@@ -17,6 +17,9 @@ Gradle 9.9 wrapper, Java 21 toolchain. On Windows use `.\gradlew.bat` in PowerSh
 ./gradlew :MekWarsServer:checkstyleMain
 ./gradlew test                                   # see below
 ./gradlew distributions                          # folders that are ready to run, see below
+./gradlew installAll                             # the same; or installClient, installDedicated, installServer
+./gradlew runServer                              # install, then start; also runClient, runDedicated
+./gradlew runServerNoBuild                       # start what is installed; also runClientNoBuild, runDedicatedNoBuild
 ```
 
 - A cold build also compiles MegaMek, MegaMekLab and MekHQ and takes several minutes.
@@ -28,6 +31,10 @@ Gradle 9.9 wrapper, Java 21 toolchain. On Windows use `.\gradlew.bat` in PowerSh
   - The first run copies about 100,000 files and takes over 10 minutes; later runs take about a minute.
   - Running it again updates programs and MegaMek data, but keeps settings, operations and campaigns. `gradlew clean` deletes all of it.
   - Stop programs that run from these folders first. A running program breaks when its jars are replaced.
+  - `-PmekwarsInstallDir=<folder>` installs and runs in another place than `build/distributions`. Do not run two installs at the same time; Gradle fails with a lock timeout.
+  - The distribution tasks use `doNotTrackState`. Without it, Gradle deletes a folder in `build` that it has no record of, including the campaign in it.
+  - The memory and JVM options of the run tasks are also in the start scripts of the templates; change both.
+  - `.run` holds shared IntelliJ run configurations for the install and run tasks. When a task is renamed, change them too.
   - `gradle/runnable-jar.gradle` gives the jars their `Main-Class`, `Class-Path` and `Add-Opens`. `gradle/distributions.gradle` builds the folders.
 - `MekWars/build.xml` (Ant) and `MekWars/*Manifest.txt` are the pre-Gradle packaging and refer to old paths and package names.
 

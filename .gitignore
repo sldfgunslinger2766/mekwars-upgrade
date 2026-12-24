@@ -21,10 +21,8 @@ out/
 .claude/
 .idea/
 .vscode/
-.run/
 .classpath
 .project
-.run
 settings_local.gradle
 properties_local.gradle
 

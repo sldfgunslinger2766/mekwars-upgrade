@@ -5,6 +5,20 @@
 //   gradlew dedicatedDistribution  a dedicated host
 //   gradlew serverDistribution     a campaign server
 //
+// Installs and starts them:
+//
+//   gradlew installClient     compiles everything the client needs and installs or updates its folder
+//   gradlew runClient         does the same and then starts the client from that folder
+//   gradlew runClientNoBuild  starts the client as it was last installed, without compiling or copying
+//
+// The same tasks exist for Dedicated and Server, and "gradlew installAll" installs all three. A run task ends when
+// the program does; Ctrl+C stops the program. Use one terminal for each program.
+// Programs can run while another one is installed, but do not install two at the same time in different terminals:
+// Gradle then fails with "Timeout waiting to lock". Use installAll for that.
+//
+// The folders are in build/distributions unless mekwarsInstallDir names another place, on the command line
+// (-PmekwarsInstallDir=D:/MekWars) or in gradle.properties. "gradlew clean" does not delete folders outside of build.
+//
 // MegaMek's data and settings come from the sibling checkouts ../mm-data and ../megamek. The MekWars files come from
 // MekWars/client-dist, MekWars/dedicated-dist and MekWars/server-dist.
 //
@@ -20,6 +34,7 @@
     evaluationDependsOn(":${it}")
 }
 
+def installDirectory = file(findProperty('mekwarsInstallDir') ?: layout.buildDirectory.dir('distributions'))
 def mmDataDirectory = file('../mm-data/data')
 def megaMekSettingsDirectory = file('../megamek/megamek/mmconf')
 def clientTemplate = file('MekWars/client-dist')
@@ -80,15 +95,16 @@ def addTemplate = { Copy task, File template, Closure filter ->
 
 def configureDistribution = { Copy task, String folderName, List<String> programs ->
     task.group = 'distribution'
-    task.into layout.buildDirectory.dir("distributions/${folderName}")
+    task.into new File(installDirectory, folderName)
     task.from(megaMekSettingsDirectory) {
         into 'mmconf'
     }
     addPrograms(task, programs)
     // current MegaMek files are added first and win over old copies in the templates
     task.duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    // the running programs change the folder, so always check it
-    task.outputs.upToDateWhen { false }
+    // The running programs change the folder, so always check it. Without this, Gradle also deletes a folder in build
+    // that it has no record of, for example after .gradle was deleted, and a campaign with it.
+    task.doNotTrackState('The folder holds settings and campaigns that Gradle must not delete')
 
     task.doFirst {
         [new File(mmDataDirectory, 'universe'), new File(mmDataDirectory, 'mekfiles'),
@@ -152,4 +168,60 @@ tasks.register('distributions') {
     group = 'distribution'
     description = 'Builds folders with the client, a dedicated host and a campaign server that are ready to run'
     dependsOn 'clientDistribution', 'dedicatedDistribution', 'serverDistribution'
+}
+
+// The memory and options are the same as in the start scripts of the templates; change them in both places.
+def programs = [
+        Client   : [folder: 'client', jar: 'MekWarsClient.jar', title: 'client', memory: '4096m',
+                    options: ['-Dsun.awt.disablegrab=true']],
+        Dedicated: [folder: 'dedicated', jar: 'MekWarsDed.jar', title: 'dedicated host', memory: '1024m',
+                    options: ['-Djava.awt.headless=true']],
+        Server   : [folder: 'server', jar: 'MekWarsServer.jar', title: 'campaign server', memory: '2048m',
+                    options: ['-Djava.awt.headless=true']]
+]
+
+programs.each { name, program ->
+    def programDirectory = new File(installDirectory, program.folder)
+    def programJar = new File(programDirectory, program.jar)
+
+    tasks.register("install${name}") {
+        group = 'install'
+        description = "Compiles and installs the ${program.title}, or updates it"
+        dependsOn "${program.folder}Distribution"
+        doLast {
+            logger.lifecycle("Installed in ${programDirectory}")
+        }
+    }
+
+    def configureRun = { JavaExec task ->
+        task.group = 'run'
+        // a single jar without a main class is started like "java -jar"
+        task.classpath = files(programJar)
+        task.workingDir = programDirectory
+        task.maxHeapSize = program.memory
+        task.jvmArgs(['-XX:-UseBASE64Intrinsics'] + program.options)
+        task.doFirst {
+            if (!programJar.exists()) {
+                throw new GradleException("${programJar} is missing. Run \"gradlew install${name}\" first.")
+            }
+            new File(programDirectory, 'logs').mkdirs()
+        }
+    }
+
+    tasks.register("run${name}", JavaExec) {
+        description = "Compiles and installs the ${program.title}, then starts it"
+        dependsOn "install${name}"
+        configureRun(delegate)
+    }
+
+    tasks.register("run${name}NoBuild", JavaExec) {
+        description = "Starts the installed ${program.title} without compiling or copying anything"
+        configureRun(delegate)
+    }
+}
+
+tasks.register('installAll') {
+    group = 'install'
+    description = 'Compiles and installs the client, the dedicated host and the campaign server, or updates them'
+    dependsOn programs.keySet().collect { "install${it}" }
 }
