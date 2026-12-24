@@ -127,7 +127,7 @@ public class CHSPanel extends JPanel {
     /** Read-only HTML pane that renders the status table/bays built by {@link #updateDisplay()}. */
     private final JEditorPane mainPane = new JEditorPane();
     /** Display name of the (sub-)faction this panel is showing status for; set via {@link #setFactionName(String)} and used as the status table's header. */
-    private String HouseName;
+    private String HouseName = "";
 
     /**
      * Builds the panel layout: a scrollable {@link #mainPane} on top (via {@link GridBagLayout}) and a bottom row

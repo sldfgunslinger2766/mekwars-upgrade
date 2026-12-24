@@ -62,11 +62,18 @@ import mekwars.server.campaign.pilot.skills.TraitSkill;
 import megamek.logging.MMLogger;
 
 /**
+ * The pilots that wait in a faction's barracks, in one queue for each unit type.
+ * <p>
+ * Commands of several players use the queues at the same time. Every access to {@link #queues} must therefore hold its
+ * lock. Do not call {@link CampaignMain} while holding it: ticks and slices lock the campaign first, so that could block
+ * both threads for good.
+ *
  * @author Helge Richter
  */
 
 public class PilotQueues {
     private static final MMLogger LOGGER = MMLogger.create(PilotQueues.class);
+    private static final int MINIMUM_QUEUE_SIZE = 10;
 
     private java.util.Vector<java.util.LinkedList<SPilot>> queues = new java.util.Vector<java.util.LinkedList<SPilot>>(
           Unit.MAX_BUILD,
@@ -76,7 +83,6 @@ public class PilotQueues {
     private java.util.Vector<String> basePilotSkills = new java.util.Vector<String>(Unit.MAX_BUILD, 1);
     private String factionString = "";//string for faction specific name list
     private int factionID;
-    private java.io.BufferedReader dis;
 
     public PilotQueues(java.util.Vector<Integer> baseGunnery, java.util.Vector<Integer> basePiloting,
           java.util.Vector<String> basePilotSkill) {
@@ -103,14 +109,25 @@ public class PilotQueues {
      */
     public void loadPilot(int type, SPilot p) {
         p.setCurrentFaction(factionString);
-        queues.get(type).addLast(p);
+        appendPilot(type, p);
     }//end void loadPilot()
 
+    /**
+     * Takes a random pilot out of a queue. Fills the queue with new pilots first if it is short.
+     *
+     * @param type the unit type of the pilot, such as {@link Unit#MEK}
+     *
+     * @return a pilot with at least the base skills of the faction
+     */
     public SPilot getPilot(int type) {
-        java.util.LinkedList<SPilot> list = queues.get(type);
-        while (list.size() < 10) {addPilot(type, rollNewPilot(type), true);}
-
-        SPilot pilot = list.remove(CampaignMain.campaignMain.getRandomNumber(list.size()));
+        SPilot pilot = null;
+        // other players can empty the queue between filling it and taking a pilot
+        while (pilot == null) {
+            while (getQueueSize(type) < MINIMUM_QUEUE_SIZE) {
+                addPilot(type, rollNewPilot(type), true);
+            }
+            pilot = takePilot(type, CampaignMain.campaignMain.getRandomNumber(getQueueSize(type)));
+        }
 
         java.util.StringTokenizer ST = new java.util.StringTokenizer(getBasePilotSkill(type), "$");
 
@@ -157,7 +174,7 @@ public class PilotQueues {
         if (!skipSkillChange) {
             this.addPilot(type, p);
         } else {//skip the skill adjustmebnt
-            queues.get(type).addLast(p);
+            appendPilot(type, p);
         }//end else(bypass the adjustmenbt)
     }
 
@@ -297,9 +314,25 @@ public class PilotQueues {
             }//end else if(both pilot and gunner have skill improvements)
         }//end if(downgrade elites)
 
-        queues.get(type).addLast(p);
+        appendPilot(type, p);
 
     }//end void addPilot()
+
+    private void appendPilot(int type, SPilot pilot) {
+        synchronized (queues) {
+            queues.get(type).addLast(pilot);
+        }
+    }
+
+    /**
+     * @return the pilot at this position, or {@code null} if the queue is shorter
+     */
+    private SPilot takePilot(int type, int position) {
+        synchronized (queues) {
+            java.util.LinkedList<SPilot> queue = queues.get(type);
+            return (position < queue.size()) ? queue.remove(position) : null;
+        }
+    }
 
     /**
      * @return int this queue's base gunnery #
@@ -328,10 +361,8 @@ public class PilotQueues {
             return SPilot.getRandomPilotName(CampaignMain.campaignMain.getRandom());
         }
 
-        try {
-            java.io.File configFile = new java.io.File("./data/pilotnames/" + factionString + "Pilotnames.txt");
-            java.io.FileInputStream fis = new java.io.FileInputStream(configFile);
-            dis = new java.io.BufferedReader(new java.io.InputStreamReader(fis));
+        java.io.File configFile = new java.io.File("./data/pilotnames/" + factionString + "Pilotnames.txt");
+        try (java.io.BufferedReader dis = new java.io.BufferedReader(new java.io.FileReader(configFile))) {
             int names = Integer.parseInt(dis.readLine());
             int pilotid = CampaignMain.campaignMain.getRandomNumber(names);
             while (dis.ready()) {
@@ -340,24 +371,25 @@ public class PilotQueues {
                 //else
                 pilotid--;
             }
-
-            dis.close();
-            fis.close();
-
         } catch (Exception e) {
             LOGGER.error("A problem occured while retreiving a name from the " +
                                   factionString +
                                   " Pilotnames File! Tried using Pilotnames.txt instead.");
             result = SPilot.getRandomPilotName(CampaignMain.campaignMain.getRandom());
-        } finally {
-
         }
 
         return result;
     }//end getRandomPilotName
 
+    /**
+     * @param type the unit type of the pilots
+     *
+     * @return the number of pilots in this queue at the moment
+     */
     public int getQueueSize(int type) {
-        return queues.get(type).size();
+        synchronized (queues) {
+            return queues.get(type).size();
+        }
     }
 
     /**
@@ -419,19 +451,55 @@ public class PilotQueues {
         this.factionID = factionID;
     }
 
+    /**
+     * Copies a queue, so that it can be read while other players use the queue. Changes to the copy do not change the
+     * queue; use {@link #removePilot(int, int)} and {@link #clearPilotQueue(int)} for that.
+     *
+     * @param type the unit type of the pilots
+     *
+     * @return a copy of the queue
+     */
     public java.util.LinkedList<SPilot> getPilotQueue(int type) {
-        java.util.LinkedList<SPilot> list = queues.get(type);
-        return list;
+        synchronized (queues) {
+            return new java.util.LinkedList<>(queues.get(type));
+        }
+    }
+
+    /**
+     * Removes one pilot from a queue.
+     *
+     * @param type     the unit type of the pilot
+     * @param position the position in the queue, starting at 0
+     *
+     * @return the removed pilot
+     *
+     * @throws IndexOutOfBoundsException if the queue has no such position
+     */
+    public SPilot removePilot(int type, int position) {
+        synchronized (queues) {
+            return queues.get(type).remove(position);
+        }
+    }
+
+    /**
+     * Removes all pilots from one queue.
+     *
+     * @param type the unit type of the pilots
+     */
+    public void clearPilotQueue(int type) {
+        synchronized (queues) {
+            queues.get(type).clear();
+        }
     }
 
     /**
      * Obliterate all queued pilots.
      */
     public void flushQueue() {
-        queues.removeAllElements();
-        for (int i = Unit.MEK; i < Unit.MAX_BUILD; i++) {
-            java.util.LinkedList<SPilot> v = new java.util.LinkedList<SPilot>();
-            queues.add(v);
+        synchronized (queues) {
+            for (java.util.LinkedList<SPilot> queue : queues) {
+                queue.clear();
+            }
         }
     }
 

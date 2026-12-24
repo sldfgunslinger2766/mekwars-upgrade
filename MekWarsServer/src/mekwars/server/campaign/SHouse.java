@@ -2411,21 +2411,9 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         result.append(getId());
         result.append(getHousePlayerColor());
         result.append(getHouseDefectionFrom());
-        result.append(getPilotQueues().getQueueSize(Unit.MEK));// Mek pilots first
-        java.util.LinkedList<SPilot> PilotList = getPilotQueues().getPilotQueue(Unit.MEK);
-        for (SPilot currP : PilotList) {
-            result.append(currP.toFileFormat("#", false));
-        }// veehs next
-        result.append(getPilotQueues().getQueueSize(Unit.VEHICLE));
-        PilotList = getPilotQueues().getPilotQueue(Unit.VEHICLE);
-        for (SPilot currP : PilotList) {
-            result.append(currP.toFileFormat("#", false));
-        }// inf
-        result.append(getPilotQueues().getQueueSize(Unit.INFANTRY));
-        PilotList = getPilotQueues().getPilotQueue(Unit.INFANTRY);
-        for (SPilot currP : PilotList) {
-            result.append(currP.toFileFormat("#", false));
-        }
+        appendPilots(result, Unit.MEK);
+        appendPilots(result, Unit.VEHICLE);
+        appendPilots(result, Unit.INFANTRY);
 
         result.append(getHouseFluFile());
 
@@ -2453,18 +2441,10 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         }
 
         // Store BattleArmor (Pilots)
-        result.append(getPilotQueues().getQueueSize(Unit.BATTLEARMOR));
-        PilotList = getPilotQueues().getPilotQueue(Unit.BATTLEARMOR);
-        for (SPilot currPilot : PilotList) {
-            result.append(currPilot.toFileFormat("#", false));
-        }
+        appendPilots(result, Unit.BATTLEARMOR);
 
         // Store ProtoMeks (Pilots)
-        result.append(getPilotQueues().getQueueSize(Unit.PROTOMEK));
-        PilotList = getPilotQueues().getPilotQueue(Unit.PROTOMEK);
-        for (SPilot currPilot : PilotList) {
-            result.append(currPilot.toFileFormat("#", false));
-        }
+        appendPilots(result, Unit.PROTOMEK);
 
         // Save faction MOTD
         if (getMessageOfTheDay().equals("")) {
@@ -2523,13 +2503,18 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         }
 
         // Store Aero (Pilots)
-        result.append(getPilotQueues().getQueueSize(Unit.AERO));
-        PilotList = getPilotQueues().getPilotQueue(Unit.AERO);
-        for (SPilot currPilot : PilotList) {
-            result.append(currPilot.toFileFormat("#", false));
-        }
+        appendPilots(result, Unit.AERO);
 
         return result.toString();
+    }
+
+    private void appendPilots(SerializedMessage result, int type) {
+        // the size and the pilots must come from the same copy, because players use the queue during a save
+        java.util.LinkedList<SPilot> pilots = getPilotQueues().getPilotQueue(type);
+        result.append(pilots.size());
+        for (SPilot pilot : pilots) {
+            result.append(pilot.toFileFormat("#", false));
+        }
     }
 
     public String getAnnouncement() {

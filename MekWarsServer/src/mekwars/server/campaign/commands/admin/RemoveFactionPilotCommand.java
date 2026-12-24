@@ -82,16 +82,16 @@ public class RemoveFactionPilotCommand implements mekwars.server.campaign.comman
             } else {
                 position = command.nextToken();
                 if (position.equalsIgnoreCase("all")) {
-                    h.getPilotQueues().getPilotQueue(Unit.getTypeIDForName(type)).clear();
+                    h.getPilotQueues().clearPilotQueue(Unit.getTypeIDForName(type));
                 } else if (position.indexOf("-") > 0) {
                     int end = Integer.parseInt(position.substring(0, position.indexOf("-")));
                     int start = Integer.parseInt(position.substring(position.indexOf("-") + 1));
                     //search backwards through the queue so you stay ahead of the shrinkinage.
                     for (int pos = start; pos >= end; pos--) {
-                        h.getPilotQueues().getPilotQueue(Unit.getTypeIDForName(type)).remove(pos);
+                        h.getPilotQueues().removePilot(Unit.getTypeIDForName(type), pos);
                     }
                 } else {
-                    h.getPilotQueues().getPilotQueue(Unit.getTypeIDForName(type)).remove(Integer.parseInt(position));
+                    h.getPilotQueues().removePilot(Unit.getTypeIDForName(type), Integer.parseInt(position));
                 }
             }
         } catch (Exception ex) {

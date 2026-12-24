@@ -104,7 +104,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
     private CHQPanel HQPanel = null;
     /** Black Market (unit buy/sell) tab; {@code null} unless {@code BM_TAB_VISIBLE} is set. */
     private CBMPanel BMPanel = null;
-    /** House Status tab; always constructed, but only added to a tab strip when {@code HOUSE_STATUS_TAB_VISIBLE} is set. */
+    /** House Status tab; always constructed, but only added to a tab strip when {@code H_STATUS_TAB_VISIBLE} is set. */
     private CHSPanel HSPanel = null;
     /** Rules tab; {@code null} unless {@code RULES_TAB_VISIBLE} is set. */
     private CRulesPanel RulesPanel = null; //@salient
@@ -272,12 +272,12 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
         }
 
         HSPanel = new CHSPanel(client);
-        if (client.getConfig().isParam("HOUSE_STATUS_TAB_VISIBLE")) {
+        if (client.getConfig().isParam("H_STATUS_TAB_VISIBLE")) {
             HSSelect = new CMainPanel.CSelectTabAction(HSPanel);
-            tabText = client.getConfig().getParam("HOUSE_STATUS_TAB_NAME");
-            mnemonicText = client.getConfig().getParam("HOUSE_STATUS_MNEMONIC");
+            tabText = client.getConfig().getParam("H_STATUS_TAB_NAME");
+            mnemonicText = client.getConfig().getParam("H_STATUS_MNEMONIC");
 
-            if (client.getConfig().isParam("HOUSE_STATUS_IN_TOP_ROW")) {
+            if (client.getConfig().isParam("H_STATUS_IN_TOP_ROW")) {
                 addPanelMain(HSPanel,
                       HSSelect,
                       tabText,
@@ -836,7 +836,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             }
         }
 
-        if (client.getConfig().isParam("HOUSE_STATUS_TAB_VISIBLE")) {
+        if (client.getConfig().isParam("H_STATUS_TAB_VISIBLE")) {
             if (HSPanel == null) {
                 HSPanel = new CHSPanel(client);
                 HSSelect = new CMainPanel.CSelectTabAction(HSPanel);
@@ -844,10 +844,10 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
                 HSSelect = new CMainPanel.CSelectTabAction(HSPanel);
             }
 
-            tabText = client.getConfig().getParam("HOUSE_STATUS_TAB_NAME");
-            mnemonicText = client.getConfig().getParam("HOUSE_STATUS_MNEMONIC");
+            tabText = client.getConfig().getParam("H_STATUS_TAB_NAME");
+            mnemonicText = client.getConfig().getParam("H_STATUS_MNEMONIC");
 
-            if (client.getConfig().isParam("HOUSE_STATUS_IN_TOP_ROW")) {
+            if (client.getConfig().isParam("H_STATUS_IN_TOP_ROW")) {
                 addPanelMain(HSPanel,
                       HSSelect,
                       tabText,
