@@ -78,15 +78,8 @@ public class UpdateServerUnitsCacheCommand implements mekwars.server.campaign.co
             }
         }
 
-        /*
-         * clear any cache'd unit files. these will be rebuilt later in the
-         * start process. clearing @ each start ensures that updates take hold
-         * properly.
-         */
-        java.io.File cache = new java.io.File("./data/mechfiles/units.cache");
-        if (cache.exists()) {cache.delete();}
-
-        MekSummaryCache.getInstance();
+        // reads new and changed unit files, and forgets deleted ones, in the background
+        MekSummaryCache.refreshUnitData(false);
 
         CampaignMain.campaignMain.doSendModMail("NOTE", Username + " has updated the servers unit cache.");
 

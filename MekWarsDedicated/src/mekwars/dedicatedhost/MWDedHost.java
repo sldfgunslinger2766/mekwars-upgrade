@@ -308,16 +308,6 @@ public final class MWDedHost extends GameHost implements IClient {
             config = new DedConfig(true);
 
             /*
-             * clear any cache'd unit files. these will be rebuilt later in the
-             * start process. clearing @ each start ensures that updates take
-             * hold properly.
-             */
-            File cache = new File("./data/mechfiles/units.cache");
-            if (cache.exists()) {
-                cache.delete();
-            }
-
-            /*
              * Config files have been loaded, and command line args have been
              * parsed. Construct the actual client.
              *

@@ -36,9 +36,6 @@
 
 package mekwars.common.campaign;
 
-import java.io.BufferedReader;
-import java.io.FileInputStream;
-import java.io.InputStreamReader;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.StringJoiner;
@@ -895,40 +892,9 @@ public class CUnit extends Unit {
         return getBV();
     }
 
-    /**
-     * @return whether this unit counts as an OmniMek/OmniVehicle. Delegates to the entity's own {@code isOmni()}
-     *         for most types, but for non-omni-flagged vehicles additionally checks the vehicle's chassis name
-     *         against a local {@code ./data/mechfiles/omnivehiclelist.txt} file - a workaround for vehicles whose
-     *         omni status isn't otherwise encoded on the entity. Any I/O error reading that file is logged and
-     *         treated as "not omni" for that check.
-     */
+    /** @return whether this unit is an OmniMek or OmniVehicle */
     public boolean isOmni() {
-        boolean isOmni = getEntity().isOmni();
-        String targetChassis = getEntity().getChassis();
-
-        if ((getType() == Unit.VEHICLE) && !isOmni) {
-            try {
-                FileInputStream fis = new FileInputStream("./data/mechfiles/omnivehiclelist.txt");
-                BufferedReader dis = new BufferedReader(new InputStreamReader(
-                      fis));
-                while (dis.ready()) {
-                    String chassis = dis.readLine();
-                    // check to see if the chassis listed in the file match
-                    // omni vehicle chassis.
-                    if (targetChassis.equalsIgnoreCase(chassis)) {
-                        dis.close();
-                        fis.close();
-                        return true;
-                    }
-                }
-                dis.close();
-                fis.close();
-            } catch (Exception ex) {
-                LOGGER.error(ex, "Error reading omnivehiclelist.txt");
-            }
-        }
-
-        return isOmni;
+        return getEntity().isOmni();
     }
 
     /**

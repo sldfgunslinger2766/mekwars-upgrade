@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -43,7 +76,6 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
     private final static String okayCommand = "Okay";
     private final static String cancelCommand = "Cancel";
     private final static String camoCommand = "Camo";
-    private final static String lookAndFeelCommand = "LAF";
     private final static String windowName = "MekWars Configuration";
     // store the client backlink for other things to use
     private final IClient client;
@@ -140,8 +172,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
     private final String[] schemeChoices = { "Grey", "Tan", "Classic" };
     private final javax.swing.JComboBox schemeComboBox = new javax.swing.JComboBox(schemeChoices);
 
-    private final String[] lookandFeelChoices = { "Native", "CDE/Motif", "Java/Ocean", "Metouia", "Plastic (Desert)",
-                                                  "Plastic (Sky)", "Plastic XP", "Steel", "Windows - J", "Skins" };
+    private final String[] lookandFeelChoices = { "Native", "Java/Ocean" };
     private final javax.swing.JComboBox lookandfeelComboBox = new javax.swing.JComboBox(lookandFeelChoices);
 
     private final String[] playerChatColorChoices = { "Player Defined", "Faction Colors", "Mixed (Faction Tag)",
@@ -243,8 +274,6 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
     private final javax.swing.JCheckBox rightCommanderCB = new javax.swing.JCheckBox();
     // package-visible (not private) tabbed pane holding one tab per settings category built in the constructor
     javax.swing.JTabbedPane ConfigPane = new javax.swing.JTabbedPane(javax.swing.SwingConstants.TOP);
-    // combo box listing the contents of ./data/skins; only enabled when "Skins" look-and-feel is selected
-    private javax.swing.JComboBox skinComboBox = null;
     // STOCK DIALOG AND PANE
     private javax.swing.JDialog dialog;
     private javax.swing.JOptionPane pane;
@@ -256,7 +285,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
      * <p>
      * Flow:
      * <ol>
-     *   <li>Snapshot a handful of "before" values (column count, unit-hex flag, color scheme, look and feel, skin,
+     *   <li>Snapshot a handful of "before" values (column count, unit-hex flag, color scheme, look and feel,
      *       BM preview flag) so that, after the dialog closes, it can tell whether anything requiring a UI refresh
      *       actually changed.</li>
      *   <li>Build each settings tab (Player/User, Chat, Sounds, HUD Layout, Tab Visibility, Tab Naming, Function
@@ -284,7 +313,6 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         String originalUnitHex = this.client.getConfigParam("UNITHEX");
         String originalScheme = this.client.getConfigParam("HQCOLORSCHEME").toLowerCase();
         String originalLookAndFeel = this.client.getConfigParam("LOOKANDFEEL").toLowerCase();
-        String originalSkin = this.client.getConfigParam("LOOKANDFEELSKIN").toLowerCase();
         // String originalMapBrightness =
         // client.getConfigParam("DARKERMAP").toLowerCase();
         String originalBMPreview = this.client.getConfigParam("BMPREVIEWIMAGE").toLowerCase();
@@ -449,8 +477,6 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         java.awt.Dimension comboDim = new java.awt.Dimension();
         comboDim.setSize(lookandfeelComboBox.getMinimumSize().getWidth() * 1.6,
               uNameField.getMinimumSize().getHeight() + 2);
-        lookandfeelComboBox.addActionListener(this);
-        lookandfeelComboBox.setActionCommand(lookAndFeelCommand);
 
         javax.swing.JLabel schemeHeader = new javax.swing.JLabel("HQ Color Scheme:");
         schemeHeader.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
@@ -472,26 +498,6 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         skinWrapper.add(lookandfeelComboBox);
         lookandfeelComboBox.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
         lookandfeelComboBox.setMaximumSize(comboDim);
-
-        java.io.File skinFiles = new java.io.File("./data/skins");
-
-        if (!skinFiles.exists()) {
-            skinFiles.mkdir();
-        }
-
-        skinComboBox = new javax.swing.JComboBox(skinFiles.list());
-
-        for (int pos = 0; pos < skinComboBox.getItemCount(); pos++) {
-            if (skinComboBox.getItemAt(pos).toString().equalsIgnoreCase(originalSkin)) {
-                skinComboBox.setSelectedIndex(pos);
-                break;
-            }
-        }
-        skinComboBox.setEnabled(false);
-        skinWrapper.add(new javax.swing.JLabel("Skins:", javax.swing.SwingConstants.CENTER));
-        skinWrapper.add(skinComboBox);
-        skinComboBox.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
-        skinComboBox.setMaximumSize(comboDim);
 
         // sys message combo box
         javax.swing.JPanel sysMessageWrapper = new javax.swing.JPanel();
@@ -1340,25 +1346,9 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
 
         // Set the selected look and feel button
         String skin = this.client.getConfigParam("LOOKANDFEEL").toLowerCase();
-        if (skin.equals("motif")) {
+        if (skin.equals("metal")) {// note: this is actually Ocean in 1.5
             lookandfeelComboBox.setSelectedIndex(1);
-        } else if (skin.equals("metal")) {// note: this is actually Ocean in 1.5
-            lookandfeelComboBox.setSelectedIndex(2);
-        } else if (skin.equals("metouia")) {
-            lookandfeelComboBox.setSelectedIndex(3);
-        } else if (skin.equals("plastic")) {
-            lookandfeelComboBox.setSelectedIndex(4);
-        } else if (skin.equals("plastic3d")) {
-            lookandfeelComboBox.setSelectedIndex(5);
-        } else if (skin.equals("plasticxp")) {
-            lookandfeelComboBox.setSelectedIndex(6);
-        } else if (skin.equals("steel")) {
-            lookandfeelComboBox.setSelectedIndex(7);
-        } else if (skin.equals("jwindows")) {
-            lookandfeelComboBox.setSelectedIndex(8);
-        } else if (skin.equals("skins")) {
-            lookandfeelComboBox.setSelectedIndex(9);
-        } else {// scheme is system
+        } else {// scheme is system, or was removed
             lookandfeelComboBox.setSelectedIndex(0);
         }
 
@@ -1617,29 +1607,8 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
 
             // set the LOOKANDFEEL based on selected button.
             if (lookandfeelComboBox.getSelectedIndex() == 1) {
-                this.client.getConfig().setParam("LOOKANDFEEL", "motif");
-            } else if (lookandfeelComboBox.getSelectedIndex() == 2) {
-                this.client.getConfig().setParam("LOOKANDFEEL", "metal");// note:
-                // this is
-                // actually
-                // "Ocean"
-                // in Java
-                // 1.5
-            } else if (lookandfeelComboBox.getSelectedIndex() == 3) {
-                this.client.getConfig().setParam("LOOKANDFEEL", "metouia");
-            } else if (lookandfeelComboBox.getSelectedIndex() == 4) {
-                this.client.getConfig().setParam("LOOKANDFEEL", "plastic");
-            } else if (lookandfeelComboBox.getSelectedIndex() == 5) {
-                this.client.getConfig().setParam("LOOKANDFEEL", "plastic3d");
-            } else if (lookandfeelComboBox.getSelectedIndex() == 6) {
-                this.client.getConfig().setParam("LOOKANDFEEL", "plasticxp");
-            } else if (lookandfeelComboBox.getSelectedIndex() == 7) {
-                this.client.getConfig().setParam("LOOKANDFEEL", "steel");
-            } else if (lookandfeelComboBox.getSelectedIndex() == 8) {
-                this.client.getConfig().setParam("LOOKANDFEEL", "jwindows");
-            } else if (lookandfeelComboBox.getSelectedIndex() == 9) {
-                this.client.getConfig().setParam("LOOKANDFEEL", "skins");
-                this.client.getConfig().setParam("LOOKANDFEELSKIN", skinComboBox.getSelectedItem().toString());
+                // this is actually "Ocean" since Java 1.5
+                this.client.getConfig().setParam("LOOKANDFEEL", "metal");
             } else {// skin is system
                 this.client.getConfig().setParam("LOOKANDFEEL", "system");
             }
@@ -1862,9 +1831,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
             boolean unitHexChanged = false;
             boolean mapBrightnessChanged = false;
 
-            if (!this.client.getConfigParam("LOOKANDFEEL").equalsIgnoreCase(originalLookAndFeel) ||
-                      (this.client.getConfigParam("LOOKANDFEEL").equalsIgnoreCase("skins") &&
-                             !this.client.getConfigParam("LOOKANDFEELSKIN").equalsIgnoreCase(originalSkin))) {
+            if (!this.client.getConfigParam("LOOKANDFEEL").equalsIgnoreCase(originalLookAndFeel)) {
                 this.client.setLookAndFeel(true);
             }
 
@@ -1919,11 +1886,10 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
     /**
      * Handles button/combo-box events fired from inside this dialog while it is on screen. Because the actual
      * save/discard logic lives in the constructor (gated on {@code pane.getValue()}), this method's job is just
-     * to record which button was pressed and close the dialog window, or to react immediately to a couple of
-     * live UI interactions ({@code camoCommand}, {@code lookAndFeelCommand}) that don't require closing the
-     * dialog.
+     * to record which button was pressed and close the dialog window, or to react immediately to the camo button,
+     * which doesn't require closing the dialog.
      *
-     * @param e the event fired by the OK button, Cancel button, Camo button, or the look-and-feel combo box
+     * @param e the event fired by the OK button, Cancel button, or Camo button
      */
     public void actionPerformed(java.awt.event.ActionEvent e) {
         String command = e.getActionCommand();
@@ -1940,14 +1906,6 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
             // Opens the separate Camo selection dialog on top of this one; does not close this dialog.
             CamoSelectionDialog camoDialog = new CamoSelectionDialog(client.getMainFrame(), client);
             camoDialog.setVisible(true);
-        } else if (command.equals(lookAndFeelCommand)) {
-            // The skin picker is only meaningful (and only enabled) when "Skins" (index 9) is the selected
-            // look and feel; otherwise it is disabled/grayed out.
-            if (lookandfeelComboBox.getSelectedIndex() == 9) {
-                skinComboBox.setEnabled(true);
-            } else {
-                skinComboBox.setEnabled(false);
-            }
         }
     }
 

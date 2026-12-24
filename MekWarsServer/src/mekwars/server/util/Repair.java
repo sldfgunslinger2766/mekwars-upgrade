@@ -105,7 +105,7 @@ public class Repair {
             int templocation = location;
             if (slot != UnitUtils.LOC_INTERNAL_ARMOR) {
                 switch (location) {
-                    case UnitUtils.LOC_CENTER_TORSO:
+                    case UnitUtils.LOC_CENTER_TORSOR:
                         templocation = UnitUtils.LOC_CENTER_TORSO;
                         break;
                     case UnitUtils.LOC_LTR:

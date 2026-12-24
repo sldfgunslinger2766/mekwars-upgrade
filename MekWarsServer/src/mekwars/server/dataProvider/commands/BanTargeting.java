@@ -49,6 +49,9 @@
 
 package mekwars.server.dataProvider.commands;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
 import java.util.Date;
 
 import mekwars.common.CampaignData;
@@ -56,26 +59,30 @@ import mekwars.common.persistence.BinWriter;
 import mekwars.server.dataProvider.ServerCommand;
 
 /**
- * Retrieve all planet information (if the data cache is lost at client side)
+ * Sends the banned targeting systems. The first line is the time of the last change, see {@link BanTargetingTimeStamp};
+ * the second line lists the codes of the banned systems, each followed by "#". Sends nothing if there never was a ban.
  *
  * @author Imi (immanuel.scholz@gmx.de)
  */
-public class BanTargeting implements mekwars.server.dataProvider.ServerCommand {
+public class BanTargeting implements ServerCommand {
+    /** The file in which CampaignMain saves the banned targeting systems. */
+    static final File BAN_FILE = new File("./campaign/bantarget.dat");
 
     /**
      * @see ServerCommand#execute(Date, java.io.PrintWriter, mekwars.common.CampaignData)
      */
-    public void execute(java.util.Date timestamp, BinWriter out, CampaignData data) throws Exception {
+    @Override
+    public void execute(Date timestamp, BinWriter out, CampaignData data) throws Exception {
 
-        if (!new java.io.File("./campaign/bantargeting.dat").exists()) {
+        if (!BAN_FILE.exists()) {
             return;
         }
-        java.io.FileInputStream configFile = new java.io.FileInputStream("./campaign/bantargeting.dat");
-        java.io.BufferedReader config = new java.io.BufferedReader(new java.io.InputStreamReader(configFile));
 
-        while (config.ready()) {
-            out.println(config.readLine(), "BanTargeting");
+        out.println(Long.toString(BAN_FILE.lastModified()), "BanTargeting");
+        try (BufferedReader bans = new BufferedReader(new FileReader(BAN_FILE))) {
+            while (bans.ready()) {
+                out.println(bans.readLine(), "BanTargeting");
+            }
         }
-        config.close();
     }
 }

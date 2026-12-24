@@ -51,36 +51,16 @@ package mekwars.server.dataProvider.commands;
 
 import mekwars.common.CampaignData;
 import mekwars.common.persistence.BinWriter;
-import megamek.logging.MMLogger;
 
 /**
- * Retrieve the MD5 of the current campaignconfig file.
+ * Sends the time at which the banned targeting systems were last changed, or -1 if there never was a ban. Clients use
+ * it to decide whether they need {@link BanTargeting}.
  */
 public class BanTargetingTimeStamp implements mekwars.server.dataProvider.ServerCommand {
-    private static final MMLogger LOGGER = MMLogger.create(BanTargetingTimeStamp.class);
-
+    @Override
     public void execute(java.util.Date timestamp, BinWriter out, CampaignData data) throws Exception {
-
-        String bannedAmmoTimestamp = "-1";
-        java.io.File bannedAmmo = new java.io.File("./campaign/bantargeting.dat");
-
-        if (bannedAmmo.exists()) {
-
-            try {
-                java.io.FileInputStream in = new java.io.FileInputStream(bannedAmmo);
-                java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(in));
-                bannedAmmoTimestamp = br.readLine();
-                br.close();
-                in.close();
-
-            } catch (Exception e) {
-                LOGGER.info("Error reading first line from bantargeting.dat");
-            }
-        } else {
-            LOGGER.info("bantargeting.dat didn't exist. returning ficticious timestamp to requesting client.");
-        }
-
-        out.println(bannedAmmoTimestamp, "BanTargetingTimeStamp");
+        String banTimestamp = BanTargeting.BAN_FILE.exists() ? Long.toString(BanTargeting.BAN_FILE.lastModified()) : "-1";
+        out.println(banTimestamp, "BanTargetingTimeStamp");
     }
 
 }

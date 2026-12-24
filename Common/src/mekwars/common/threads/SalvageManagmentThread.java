@@ -225,7 +225,7 @@ public class SalvageManagmentThread extends Thread {
                         } else {
                             if (slot == UnitUtils.LOC_FRONT_ARMOR) {
                                 int tempLocation = location;
-                                if (location >= UnitUtils.LOC_CENTER_TORSO) {
+                                if (location >= UnitUtils.LOC_CENTER_TORSOR) {
                                     tempLocation -= 7;
                                 }
 
@@ -238,11 +238,13 @@ public class SalvageManagmentThread extends Thread {
                                 }
 
                             } else if (slot == UnitUtils.LOC_REAR_ARMOR) {
-                                if (location >= UnitUtils.LOC_CENTER_TORSO) {
-                                    location -= 7;
+                                // the server needs the unchanged location to recognize rear armor
+                                int tempLocation = location;
+                                if (location >= UnitUtils.LOC_CENTER_TORSOR) {
+                                    tempLocation -= 7;
                                 }
 
-                                if (unit.getEntity().getArmor(location, true) <= 0) {
+                                if (unit.getEntity().getArmor(tempLocation, true) <= 0) {
                                     client.systemMessage(new StringBuilder(UnitUtils.techDescription(pos))
                                           .append(" tech work order canceled, that sections armor has already been salvaged.")
                                           .toString());

@@ -41,12 +41,10 @@ Gradle 9.9 wrapper, Java 21 toolchain. On Windows use `.\gradlew.bat` in PowerSh
 The code is mid-migration to Java 21/Gradle and to `mekwars.*` packages. Remove items here as they are fixed.
 
 - All modules compile. The server starts, reads the template campaign, and accepts sign-on, enroll, login and logout. The GUI client runs against it (login, all main tabs, map, most player dialogs). Two clients on one computer have played a full game: attack, defend, host, join, battle, result and payout. The same works on a `MekWarsDedicated` host, including its management commands and an operation with buildings.
-- `MekWars/server-dist` and `MekWars/client-dist` are only templates: `gradlew distributions` adds the programs and current MegaMek data. `SUnit.loadMech` prefers `data/mekfiles`, but other code still checks `data/mechfiles`.
+- `MekWars/server-dist` and `MekWars/client-dist` are only templates: `gradlew distributions` adds the programs and current MegaMek data. `SUnit.loadMech` prefers `data/mekfiles` and falls back to the old archives in `data/mechfiles`.
 - The server and client read all unit files the first time they start (about a minute) and keep the result in `data/mekfiles/units.cache`. The client does not answer while it needs a unit before that is done.
 - The client needs `data/universe/factions` to open the MegaMek window, and the current unit pictures; the ones in `MekWars/client-dist` are outdated and are left out of the build. The code reads the pictures' `mekset.txt`, or the old `mechset.txt` if that is missing.
-- Client and server exchange data and messages: the client's data fetching, sign-on, enrolling and chat work against a running server without a GUI, and the dedicated host signs on. Known gaps:
-  - The server sends `TL|` (running operation) but no client handler exists, so it is ignored with a warning.
-  - `BanTargeting` serves `bantargeting.dat`, while the server saves `bantarget.dat`. Clients get these bans from `SBT|` at login instead.
+- Client and server exchange data and messages: the client's data fetching, sign-on, enrolling and chat work against a running server without a GUI, and the dedicated host signs on. The server also sends `TL|` when an operation starts; the client ignores it on purpose, because the same text arrives as chat.
 
 Message tokens are mapped to handlers in `ClientCommandFactory` (Common). They are part of the protocol and must not follow class renames. When renaming a class or package, search for string literals and `Class.forName` as well as references.
 

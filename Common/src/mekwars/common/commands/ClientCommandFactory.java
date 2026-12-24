@@ -35,6 +35,7 @@ package mekwars.common.commands;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 import jakarta.annotation.Nullable;
@@ -49,6 +50,11 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
  */
 public final class ClientCommandFactory {
     private static final MMLogger LOGGER = MMLogger.create(ClientCommandFactory.class);
+
+    /**
+     * Messages that need no handler. TL describes an operation that starts; players get the same text in the chat.
+     */
+    private static final Set<String> IGNORED = Set.of("TL");
 
     private static final Map<String, Function<IClient, Command>> HANDLERS = new HashMap<>();
 
@@ -97,13 +103,15 @@ public final class ClientCommandFactory {
      * @param token  the token at the start of the message
      * @param client the client that received the message
      *
-     * @return the handler, or {@code null} if this client does not support the message
+     * @return the handler, or {@code null} if this client does not support or need the message
      */
     @Nullable
     public static Command create(String token, IClient client) {
         Function<IClient, Command> constructor = HANDLERS.get(token);
         if (constructor == null) {
-            LOGGER.warn("Ignored a message of unknown type {} from the server.", token);
+            if (!IGNORED.contains(token)) {
+                LOGGER.warn("Ignored a message of unknown type {} from the server.", token);
+            }
             return null;
         }
         return constructor.apply(client);

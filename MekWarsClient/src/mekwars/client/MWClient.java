@@ -771,16 +771,6 @@ public final class MWClient extends GameHost implements IClient {
                 config.setParam("ENABLESPLASHSCREEN", "true");
             }
             /*
-             * clear any cache'd unit files. these will be rebuilt later in the
-             * start process. clearing @ each start ensures that updates take
-             * hold properly.
-             */
-            java.io.File cache = new java.io.File("./data/mechfiles/units.cache");
-            if (cache.exists()) {
-                cache.delete();
-            }
-
-            /*
              * Config files have been loaded, and command line args have been
              * parsed. Construct the actual client. NOTE: client constrtuctor
              * attempts to pull the oplist, campaign config and other
