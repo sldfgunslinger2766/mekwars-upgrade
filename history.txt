@@ -4,6 +4,9 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Fixed: factions lost their waiting pilots and their logo when the server started.
+  The logo was then shown as the announcement, and the real announcement was lost.
++ Fixed: a new campaign had the training faction twice if factions.xml lists it.
 + Fixed: players who enrolled at the same moment could get an error and no units.
 + Fixed: the Faction Status tab never appeared in the client. It is on by default;
   the client configuration can hide it.

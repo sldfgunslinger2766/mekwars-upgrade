@@ -205,6 +205,8 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         try {
             StringTokenizer stringTokenizer = new StringTokenizer(string, "|");
             setName(TokenReader.readString(stringTokenizer));
+            // the pilots loaded below get this name
+            getPilotQueues().setFactionString(getName());
             setMoney(TokenReader.readInt(stringTokenizer));
             setHouseColor(TokenReader.readString(stringTokenizer));
             setBaseGunner(TokenReader.readInt(stringTokenizer));
@@ -293,17 +295,18 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
                 }// end for(4 weight classes)
             }// end if("Use Infantry")
 
-            setAnnouncement(TokenReader.readString(stringTokenizer));
-
             /*
-             * Another bad-old-code feature. "Components" will be the next token
-             * on any modern server. Loop remains in case someone tries to use
-             * old MMNET data with players saved in-line.
+             * The logo and the announcement come before "Components". The loop
+             * remains in case someone tries to use old MMNET data with players
+             * saved in-line.
              */
+            java.util.List<String> texts = new java.util.ArrayList<>();
             String next = TokenReader.readString(stringTokenizer);
-            while (!next.equals("Components")) {
+            while (!next.equals("Components") && stringTokenizer.hasMoreTokens()) {
+                texts.add(next);
                 next = TokenReader.readString(stringTokenizer);
             }
+            readLogoAndAnnouncement(texts);
 
             // init the componet array(vectors)
             getComponents().put(Unit.MEK, new java.util.Vector<Integer>(4, 1));
@@ -454,30 +457,14 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
 
             setHouseDefectionTo(TokenReader.readBoolean(stringTokenizer));
 
-            try {
-                for (int pos = 0; pos < Unit.MAX_BUILD; pos++) {
-                    setBaseGunner(TokenReader.readInt(stringTokenizer), pos);
-                    setBasePilot(TokenReader.readInt(stringTokenizer), pos);
-                }
-            } catch (Exception ex) {
-                setPilotQueues(new PilotQueues(getBaseGunnerVector(), getBasePilotVector(), getBasePilotSkillVector()));
-                getPilotQueues().setFactionString(getName());// set the
-                // faction
-                // name for
-                // the queue
+            for (int pos = 0; pos < Unit.MAX_BUILD; pos++) {
+                setBaseGunner(TokenReader.readInt(stringTokenizer), pos);
+                setBasePilot(TokenReader.readInt(stringTokenizer), pos);
             }
 
-            try {
-                for (int pos = 0; pos < Unit.MAX_BUILD; pos++) {
-                    String skill = TokenReader.readString(stringTokenizer);
-                    setBasePilotSkill(skill, pos);
-                }
-            } catch (Exception ex) {
-                setPilotQueues(new PilotQueues(getBaseGunnerVector(), getBasePilotVector(), getBasePilotSkillVector()));
-                getPilotQueues().setFactionString(getName());// set the
-                // faction
-                // name for
-                // the queue
+            for (int pos = 0; pos < Unit.MAX_BUILD; pos++) {
+                String skill = TokenReader.readString(stringTokenizer);
+                setBasePilotSkill(skill, pos);
             }
 
             setTechLevel(TokenReader.readInt(stringTokenizer));
@@ -548,11 +535,6 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
                 converter.setMinCritLevel(100);
                 getComponentConverter().put(converter.getCritName(), converter);
             }
-
-            setPilotQueues(new PilotQueues(getBaseGunnerVector(), getBasePilotVector(), getBasePilotSkillVector()));
-            getPilotQueues().setFactionString(getName());// set the
-            // faction name
-            // for the queue
 
             // Stuff for MercHouse.. Has to be here until someone tells me how
             // to move it :) - McWiz
@@ -2383,7 +2365,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             }
         }
 
-        result.append(getLogo());
+        // an empty text would vanish when the file is read
+        if (getLogo().isBlank()) {
+            result.append(" ");
+        } else {
+            result.append(stripReturns(getLogo()));
+        }
 
         if (getAnnouncement().equals("")) {
             result.append(" ");
@@ -2506,6 +2493,26 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         appendPilots(result, Unit.AERO);
 
         return result.toString();
+    }
+
+    /**
+     * Sets the logo and the announcement from a saved faction.
+     *
+     * @param texts the saved texts: the logo and the announcement. Files of older versions lack an empty logo. These
+     *              versions also saved the logo as the announcement, so a web address on its own is the logo.
+     */
+    private void readLogoAndAnnouncement(java.util.List<String> texts) {
+        if (texts.size() > 1) {
+            setLogo(texts.get(0));
+            setAnnouncement(texts.get(1));
+        } else if (texts.size() == 1) {
+            String text = texts.getFirst();
+            if (text.matches("https?://\\S+")) {
+                setLogo(text);
+            } else {
+                setAnnouncement(text);
+            }
+        }
     }
 
     private void appendPilots(SerializedMessage result, int type) {

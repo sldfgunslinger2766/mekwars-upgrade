@@ -46,6 +46,10 @@ apply from: "${rootDir}/gradle/suite-libraries.gradle"
 ext.unitTestData = ['universe/**']
 apply from: "${rootDir}/gradle/unit-tests.gradle"
 
+dependencies {
+    testImplementation 'org.mockito:mockito-core:5.23.0'
+}
+
 def buildTables = file("${rootDir}/MekWars/server-dist/data/buildtables")
 def unitFiles = file("${rootDir}/../mm-data/data/mekfiles")
 test {

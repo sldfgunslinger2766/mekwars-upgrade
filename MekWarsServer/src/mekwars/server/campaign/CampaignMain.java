@@ -1725,14 +1725,11 @@ public final class CampaignMain implements Serializable {
                 System.exit(1);
             }
 
-            // Add the Newbie-SHouse
-            SHouse solaris = new NewbieHouse(data.getUnusedHouseID(),
-                  mekwars.server.campaign.CampaignMain.campaignMain.getConfig("NewbieHouseName"),
-                  "#33CCCC",
-                  4,
-                  5,
-                  "SOL");
-            addHouse(solaris);
+            // Add the Newbie-SHouse, unless factions.xml has it
+            String trainingFactionName = campaignMain.getConfig("NewbieHouseName");
+            if (data.getHouseByName(trainingFactionName) == null) {
+                addHouse(new NewbieHouse(data.getUnusedHouseID(), trainingFactionName, "#33CCCC", 4, 5, "SOL"));
+            }
             SHouse none = new MercHouse();
             none.createNoneHouse();
             addHouse(none);
