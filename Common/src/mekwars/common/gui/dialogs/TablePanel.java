@@ -33,12 +33,7 @@ import javax.swing.JTable;
 
 import jakarta.annotation.Nonnull;
 import megamek.client.ui.dialogs.unitDisplay.UnitDisplayPanel;
-import megamek.common.loaders.EntityLoadingException;
-import megamek.common.loaders.MekFileParser;
-import megamek.common.loaders.MekSummary;
-import megamek.common.loaders.MekSummaryCache;
 import megamek.common.units.Entity;
-import megamek.logging.MMLogger;
 import mekwars.common.House;
 import mekwars.common.Unit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
@@ -46,6 +41,7 @@ import mekwars.common.gui.MWUnitDisplay;
 import mekwars.common.gui.dialogs.buildtableviewer.BuildTable;
 import mekwars.common.gui.dialogs.buildtableviewer.BuildTableViewer;
 import mekwars.common.gui.dialogs.buildtableviewer.SelectorPanel;
+import mekwars.common.util.UnitUtils;
 
 /**
  * A JPanel containing a JTable representing a BuildTable.
@@ -65,8 +61,6 @@ import mekwars.common.gui.dialogs.buildtableviewer.SelectorPanel;
  *
  */
 public class TablePanel extends JPanel implements ActionListener {
-    private static final MMLogger LOGGER = MMLogger.create(TablePanel.class);
-
     @Serial
     private static final long serialVersionUID = 1348587767892438630L;
     /** Combo boxes for choosing faction/weight class/unit type; this panel listens to it. */
@@ -211,16 +205,12 @@ public class TablePanel extends JPanel implements ActionListener {
      * Distinguishes the two cases by whether {@code cellContents} contains a '.': a bare faction
      * name (no dot) is treated as a nested table reference and selects that faction in the
      * {@link SelectorPanel}; a string containing a dot is treated as a unit file name (e.g.
-     * "SomeUnit.mtf"), whose last 4 characters (the extension) are stripped before looking the
-     * unit up in {@link MekSummaryCache} and opening a standalone {@link JFrame} with a
-     * {@link MWUnitDisplay} showing its stat sheet.
+     * "SomeUnit.mtf") and opens a standalone {@link JFrame} with a {@link MWUnitDisplay} showing its
+     * stat sheet. A file that does not exist shows the placeholder of {@link UnitUtils#createEntity(String)}.
      * <p>
      * Quirk: a brand new {@code JFrame} is created every time a unit row is double-clicked and
      * is never tracked or disposed by this class, so repeated double-clicks accumulate detached
-     * windows. Also, if {@code MekSummaryCache.getInstance().getMek(fileName)} returns null (unit
-     * not found in the cache), the subsequent {@code mekSummary.getSourceFile()} call will throw
-     * an unhandled {@code NullPointerException} rather than being caught by the
-     * {@code EntityLoadingException} handler below.
+     * windows.
      *
      * @param cellContents A string indicating either a table (faction name) or a unit (file name)
      */
@@ -233,27 +223,19 @@ public class TablePanel extends JPanel implements ActionListener {
         } else {
             // Unit
             // Show a unit dialog
-            String fileName = cellContents.trim();
-            fileName = fileName.substring(0, fileName.length() - 4);
+            // the file name also finds units whose name in the game is different
+            entity = UnitUtils.createEntity(cellContents.trim());
 
-            MekSummary mekSummary = MekSummaryCache.getInstance().getMek(fileName);
-
-            try {
-                entity = new MekFileParser(mekSummary.getSourceFile(), mekSummary.getEntryName()).getEntity();
-
-                JFrame infoWindow = new JFrame();
-                UnitDisplayPanel unitDisplay = new MWUnitDisplay(null, client);
-                entity.loadAllWeapons();
-                infoWindow.getContentPane().add(unitDisplay);
-                infoWindow.setSize(300, 400);
-                infoWindow.setResizable(false);
-                infoWindow.setTitle(entity.getModel());
-                infoWindow.setLocationRelativeTo(null);
-                infoWindow.setVisible(true);
-                unitDisplay.displayEntity(entity);
-            } catch (EntityLoadingException e) {
-                LOGGER.error(e, "Unable to load Entity: {}", e.getLocalizedMessage());
-            }
+            JFrame infoWindow = new JFrame();
+            UnitDisplayPanel unitDisplay = new MWUnitDisplay(null, client);
+            entity.loadAllWeapons();
+            infoWindow.getContentPane().add(unitDisplay);
+            infoWindow.setSize(300, 400);
+            infoWindow.setResizable(false);
+            infoWindow.setTitle(entity.getModel());
+            infoWindow.setLocationRelativeTo(null);
+            infoWindow.setVisible(true);
+            unitDisplay.displayEntity(entity);
         }
     }
 }

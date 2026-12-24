@@ -10,7 +10,7 @@
 5 Warhammer WHM-6R.mtf
 5 Orion ON1-K.mtf
 5 Catapult CPLT-C1.mtf
-5 Jagermech JM6-S.mtf
+5 JagerMech JM6-S.mtf
 1 Ostsol OTL-4F.mtf
 1 Ostroc OSR-3C.mtf
 1 Grasshopper GHR-5N.mtf

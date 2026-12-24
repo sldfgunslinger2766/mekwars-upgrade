@@ -6,8 +6,5 @@
 3 Flashman FLS-7K.mtf
 4 Guillotine GLT-4L.mtf
 4 Lancelot LNC25-02.mtf
-4 Templar CRD-3T.MTF
 4 Thunderbolt TDR-5SE.mtf
-4 Marauder MAD-3C.mtf
-4 Orion ON1-G.mtf
 

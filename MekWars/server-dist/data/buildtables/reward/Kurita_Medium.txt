@@ -5,5 +5,4 @@
 5 Shadow Hawk SHD-2K.mtf
 5 Hermes III HER-4K.mtf
 5 Phoenix Hawk PXH-1K.mtf
-5 Trebuchet TBT-5K.mtf
 5 Wolverine WVR-6K.mtf

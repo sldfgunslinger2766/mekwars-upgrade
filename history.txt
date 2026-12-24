@@ -4,6 +4,18 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Corrected the unit names in the build tables. Units that MegaMek renamed have
+  their current name; units that MegaMek does not have were removed.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * Existing servers keep their old build tables. Copy the folder     *
+  * data/buildtables from the server template if you never edited it.  *
+  * BuildTableValidator lists entries with unknown units.             *
+  * It also lists entries that name another table; those are correct.  *
+  * AdminListAndRemoveOMG removes placeholder units from the bays of  *
+  * factions, but not from players.                                   *
+  *********************************************************************
 + Updated xstream to current for MM compatibility
   **********************************************
   * NOTE TO OPERATORS                          *

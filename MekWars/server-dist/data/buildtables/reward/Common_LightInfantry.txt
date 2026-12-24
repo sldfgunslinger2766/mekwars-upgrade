@@ -13,13 +13,5 @@
 5 Jump Platoon (MG).blk
 5 Jump Platoon (Flamer).blk
 5 Jump Platoon (Rifle).blk
-3 Anti-Mech Foot Platoon (SRM).blk
-3 Anti-Mech Foot Platoon (Laser).blk
-3 Anti-Mech Motorized Platoon (SRM).blk
-3 Anti-Mech Motorized Platoon (Laser).blk
-3 Anti-Mech Motorized Platoon (MG).blk
-3 Anti-Mech Motorized Platoon (Flamer).blk
-3 Anti-Mech Jump Platoon (SRM).blk
-3 Anti-Mech Jump Platoon (Laser).blk
-3 Anti-Mech Jump Platoon (MG).blk
-3 Anti-Mech Jump Platoon (Flamer).blk
+3 Foot Platoon AMT (SRM).blk
+3 Foot Platoon AMT (Laser).blk

@@ -3,14 +3,13 @@
 2 Awesome AWS-8R.mtf
 2 Awesome AWS-8T.mtf
 2 Awesome AWS-8V.mtf
-1 Awesome AWS-8G.hmp
 4 Charger CGR-1A1.mtf
 3 Victor VTR-9B.mtf
 3 Victor VTR-9A.mtf
 3 Victor VTR-9A1.mtf
-5 Battlemaster BLR-1G.mtf
+5 BattleMaster BLR-1G.mtf
 2 Longbow LGB-7Q.mtf
-2 Longbow LGB-OW.mtf
+2 Longbow LGB-0W.mtf
 4 Cyclops CP-10-Z.mtf
 2 Cyclops CP-10-Q.mtf
 5 Banshee BNC-3E.mtf

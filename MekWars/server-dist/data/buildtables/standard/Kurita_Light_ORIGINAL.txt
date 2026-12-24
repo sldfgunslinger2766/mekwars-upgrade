@@ -1,20 +1,20 @@
-1 2 Commando COM-2D.blk
-3 7 Firestarter FS9-H.blk
-8 8 Hussar HSR-300-D.blk
-9 10 Javelin JVN-10N.blk
-11 22 Jenner JR7-D.blk
-23 29 Jenner JR7-F.blk
-30 31 Locust LCT-1E.blk
-32 33 Locust LCT-1S.blk
-34 38 Locust LCT-1V.blk
-39 40 Locust LCT-3V.blk
-41 41 Mongoose MON-67.blk
-42 46 Ostscout OTT-7J.blk
-47 67 Panther PNT-9R.blk
-68 72 Spider SDR-5K.blk
-73 77 Spider SDR-5V.blk
-78 82 Stinger STG-3R.blk
-83 87 Urbanmech UM-R60.blk
-88 88 Valkyrie VLK-QA.blk
-89 95 Wasp WSP-1A.blk
-96 100 Wasp WSP-1K.blk
+2 Commando COM-2D.mtf
+5 Firestarter FS9-H.mtf
+1 Hussar HSR-300-D.mtf
+2 Javelin JVN-10N.mtf
+12 Jenner JR7-D.mtf
+7 Jenner JR7-F.mtf
+2 Locust LCT-1E.mtf
+2 Locust LCT-1S.mtf
+5 Locust LCT-1V.mtf
+2 Locust LCT-3V.mtf
+1 Mongoose MON-67.mtf
+5 Ostscout OTT-7J.mtf
+21 Panther PNT-9R.mtf
+5 Spider SDR-5K.mtf
+5 Spider SDR-5V.mtf
+5 Stinger STG-3R.mtf
+5 UrbanMech UM-R60.mtf
+1 Valkyrie VLK-QA.mtf
+7 Wasp WSP-1A.mtf
+5 Wasp WSP-1K.mtf
