@@ -845,8 +845,15 @@ public final class MWDedHost extends GameHost implements IClient {
         } // server can't send commands to itself
         command = st.nextToken().trim();
 
-        if (HOST_LOG_COMMANDS.contains(command) && !mayReadHostLogs(name)) {
+        if (HOST_LOG_COMMANDS.contains(command) && !isOwnerOrModerator(name)) {
             sendChat(PROTOCOL_PREFIX + "mail " + name + ", Only the owners of this host and moderators can read its logs.");
+            LOGGER.info("Command error: {}: access denied for {}.", command, name);
+            return;
+        }
+
+        // otherwise anyone could take over a host that has no owners
+        if (command.startsWith("owner ") && !isOwnerOrModerator(name)) {
+            sendChat(PROTOCOL_PREFIX + "mail " + name + ", Only the owners of this host and moderators can add owners.");
             LOGGER.info("Command error: {}: access denied for {}.", command, name);
             return;
         }
@@ -1400,14 +1407,14 @@ public final class MWDedHost extends GameHost implements IClient {
     }
 
     /**
-     * The logs show the network addresses of players. Unlike the other management commands, they are therefore not open
-     * to everyone when the host has no owners.
+     * Checks for the rights that a player needs even when the host has no owners, unlike for the other management
+     * commands: reading the logs, which show the network addresses of players, and adding owners.
      *
-     * @param playerName the player who asked for a log
+     * @param playerName the player who sent the command
      *
      * @return {@code true} if the player is a listed owner of this host or a moderator
      */
-    private boolean mayReadHostLogs(String playerName) {
+    private boolean isOwnerOrModerator(String playerName) {
         return Arrays.asList(myDedOwners.split("\\$")).contains(playerName)
                      || (getUser(playerName).getUserLevel() >= MODERATOR_LEVEL);
     }
