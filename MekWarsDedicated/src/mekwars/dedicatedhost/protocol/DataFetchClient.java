@@ -1,12 +1,48 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
 package mekwars.dedicatedhost.protocol;
 
 import java.io.*;
 import java.net.Socket;
 import java.net.SocketException;
+import java.nio.file.Files;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.Map;
 import javax.swing.JOptionPane;
 
@@ -385,6 +421,18 @@ public class DataFetchClient {
     }
 
     /**
+     * Calculates a file's MD5 for comparison with the checksum sent by the server.
+     *
+     * @param file the file to hash
+     *
+     * @return the MD5 as lowercase hexadecimal
+     */
+    private static String getMD5(File file) throws IOException, NoSuchAlgorithmException {
+        byte[] digest = MessageDigest.getInstance("MD5").digest(Files.readAllBytes(file.toPath()));
+        return HexFormat.of().formatHex(digest);
+    }
+
+    /**
      * Transfer the server game options for MegaMek.
      */
     public void getServerMegaMekGameOptions() throws IOException {
@@ -403,7 +451,7 @@ public class DataFetchClient {
                 try {
 
                     //get the local MD5
-                    String localOptionsMD5 = MD5.getHashString(localGameOptions);
+                    String localOptionsMD5 = getMD5(localGameOptions);
 
                     //now get the Server MD5
                     String ServerMegaMekGameOptionsMD5 = this.getServerMegaMekGameOptionsMD5();
@@ -428,7 +476,7 @@ public class DataFetchClient {
                 fops = new FileOutputStream(options);
                 out = new PrintStream(fops);
                 while (true) {
-                    String tempString = in.readStringLine("GameOption");
+                    String tempString = in.readLine("GameOption");
                     if (tempString.equals("NoFileFound")) {
                         out.close();
                         fops.close();
@@ -570,7 +618,7 @@ public class DataFetchClient {
             LOGGER.error(se, "");
             this.closeDataConnection();
             return openConnection(cmd, timeout);
-        } catch (NullPointerException NPE) {
+        } catch (EOFException ex) {
             this.closeDataConnection();
             return openConnection(cmd, timeout);
         }

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -35,12 +68,15 @@ import megamek.common.enums.GamePhase;
 import megamek.common.event.GameCFREvent;
 import megamek.common.event.PostGameResolution;
 import megamek.common.game.Game;
-import megamek.common.options.IOption;
+import megamek.common.options.IBasicOption;
 import megamek.common.preference.ClientPreferences;
 import megamek.common.preference.PreferenceManager;
 import megamek.common.units.Entity;
+import megamek.common.units.Mek;
+import megamek.common.units.MekWarrior;
 import megamek.logging.MMLogger;
 import megamek.server.Server;
+import megamek.server.totalWarfare.TWGameManager;
 import mekwars.common.AdvancedTerrain;
 import mekwars.common.CampaignData;
 import mekwars.common.Equipment;
@@ -59,6 +95,7 @@ import mekwars.common.campaign.clientutils.IClientUser;
 import mekwars.common.campaign.clientutils.SerializeEntity;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.commands.AcknowledgeSignOnPlayerCommand;
 import mekwars.common.commands.CommPCmd;
 import mekwars.common.commands.Command;
 import mekwars.common.commands.IProtCommand;
@@ -86,8 +123,8 @@ public final class MWDedHost extends GameHost implements IClient {
     public Properties serverConfigs = new Properties();
     DataFetchClient dataFetcher;
     TimeOutThread TO;
-    Collection<CUser> Users;
-    Vector<IOption> GameOptions = new Vector<IOption>(1, 1);
+    List<CUser> Users;
+    Vector<IBasicOption> GameOptions = new Vector<>(1, 1);
     boolean SignOff = false;
     String password = "";
     String myDedOwners = "";
@@ -215,7 +252,7 @@ public final class MWDedHost extends GameHost implements IClient {
         addProtCommand(new CommPCmd(this));
         addProtCommand(new PingPlayerCommand(this));
         addProtCommand(new PongPCmd(this));
-        addProtCommand(new AckSignonPCmd(this));
+        addProtCommand(new AcknowledgeSignOnPlayerCommand(this));
     }
 
     protected void addProtCommand(IProtCommand command) {
@@ -226,8 +263,6 @@ public final class MWDedHost extends GameHost implements IClient {
     public static void main(String[] args) {
 
         DedConfig config;
-
-        createLoggers();
 
         /*
          * put StdErr and StdOut into ./logs/megameklog.txt, because MegaMek
@@ -277,13 +312,6 @@ public final class MWDedHost extends GameHost implements IClient {
             LOGGER.error("Couldn't create client Object");
             System.exit(1);
         }
-    }
-
-    private static void createLoggers() {
-        PKLogManager logger = PKLogManager.getInstance();
-        logger.addLog("infolog");
-        logger.addLog("errlog");
-        logger.addLog("debuglog");
     }
 
     /*
@@ -363,7 +391,8 @@ public final class MWDedHost extends GameHost implements IClient {
     public void resetGame() { // reset hosted game
         if (myServer != null) {
             myServer.resetGame();
-            ((Game) myServer.getGame()).purgeGameListeners();
+            // Remove this host first so that it is never registered twice
+            ((Game) myServer.getGame()).removeGameListener(this);
             ((Game) myServer.getGame()).addGameListener(this);
         }
     }
@@ -592,7 +621,7 @@ public final class MWDedHost extends GameHost implements IClient {
                              CLIENT_VERSION +
                              "\t" +
                              ST.nextToken());
-        Status = STATUS_LOGGEDOUT;
+        Status = STATUS_LOGGED_OUT;
     }
 
     public String getProtocolVersion() {
@@ -642,7 +671,7 @@ public final class MWDedHost extends GameHost implements IClient {
             gpassword = "";
         }
         try {
-            myServer = new Server(gpassword, myPort, new GameManager());
+            myServer = new Server(gpassword, myPort, new TWGameManager());
         } catch (Exception ex) {
             try {
                 if (myServer == null) {
@@ -879,7 +908,7 @@ public final class MWDedHost extends GameHost implements IClient {
                 owner = "";
             }
 
-            if (myDedOwners.equals("") || name.equals(owner) || (getUser(name).getUserlevel() >= 100)) {
+            if (myDedOwners.equals("") || name.equals(owner) || (getUser(name).getUserLevel() >= 100)) {
                 // if no owners set, anyone can send commands
 
                 if (command.equals("restart")) { // Restart the dedicated
@@ -1584,7 +1613,7 @@ public final class MWDedHost extends GameHost implements IClient {
         return Status;
     }
 
-    public synchronized Collection<CUser> getUsers() {
+    public synchronized List<CUser> getUsers() {
         return Users;
     }
 
@@ -1789,8 +1818,7 @@ public final class MWDedHost extends GameHost implements IClient {
     }
 
     public String getShortTime() {
-        mytime = new Date();
-        StringTokenizer s = new StringTokenizer(mytime.toString());
+        StringTokenizer s = new StringTokenizer(new Date().toString());
         s.nextElement();
         s.nextElement();
         s.nextElement();
@@ -1808,7 +1836,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
     }
 
-    public Vector<IOption> getGameOptions() {
+    public Vector<IBasicOption> getGameOptions() {
         return GameOptions;
     }
 
@@ -1924,7 +1952,7 @@ public final class MWDedHost extends GameHost implements IClient {
         if (Status == STATUS_DISCONNECTED) {
             return ("Not connected");
         }
-        if (Status == STATUS_LOGGEDOUT) {
+        if (Status == STATUS_LOGGED_OUT) {
             return ("Logged out");
         }
         return ("");
@@ -2252,16 +2280,14 @@ public final class MWDedHost extends GameHost implements IClient {
     }
 
     protected void sendServerGameUpdate() {
-        // Report the mech stat
+        // Report the mek stat
 
         // Only send data for units currently on the board.
         // any units removed from play will have already sent thier final
         // update.
-        Iterator<Entity> en = ((Game) myServer.getGame()).getEntities();
-        while (en.hasNext()) {
-            Entity ent = en.next();
+        for (Entity ent : ((Game) myServer.getGame()).getEntitiesVector()) {
             if (ent.getOwner().getName().startsWith("War Bot")
-                      || (!(ent instanceof MechWarrior)
+                      || (!(ent instanceof MekWarrior)
                                 && !UnitUtils.hasArmorDamage(ent)
                                 && !UnitUtils.hasISDamage(ent)
                                 && !UnitUtils.hasCriticalDamage(ent)
@@ -2269,7 +2295,7 @@ public final class MWDedHost extends GameHost implements IClient {
                                                                         .hasEmptyAmmo(ent))) {
                 continue;
             }
-            if ((ent instanceof Mech) && (ent.getInternal(Mech.LOC_CT) <= 0)) {
+            if ((ent instanceof Mek) && (ent.getInternal(Mek.LOC_CENTER_TORSO) <= 0)) {
                 serverSend("IPU|"
                                  + SerializeEntity.serializeEntity(ent, true, true,
                       isUsingAdvanceRepairs()));
@@ -2350,7 +2376,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
         result.append(winnerName);
 
-        // Report the mech stat
+        // Report the mek stat
         Enumeration<Entity> en = ((Game)myServer.getGame()).getDevastatedEntities();
         while (en.hasMoreElements()) {
             Entity ent = en.nextElement();
@@ -2460,7 +2486,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
         result.append(winnerName);
 
-        // Report the mech stat
+        // Report the mek stat
         Enumeration<Entity> en = myGame.getDevastatedEntities();
         while (en.hasMoreElements()) {
             Entity ent = en.nextElement();
