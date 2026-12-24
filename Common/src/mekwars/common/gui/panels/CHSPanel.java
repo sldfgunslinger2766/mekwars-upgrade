@@ -1521,8 +1521,6 @@ public class CHSPanel extends JPanel {
               "",
               1,
               gunnery,
-              gunnery,
-              gunnery,
               piloting,
               RandomGenderGenerator.generate(),
               true,

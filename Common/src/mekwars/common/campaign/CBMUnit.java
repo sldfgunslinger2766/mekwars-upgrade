@@ -152,8 +152,6 @@ public class CBMUnit {
                         "Generic Pilot",
                         1,
                         factionGunnery,
-                        factionGunnery,
-                        factionGunnery,
                         factionPiloting,
                         Gender.RANDOMIZE,
                         false,

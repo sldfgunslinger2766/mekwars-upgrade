@@ -194,7 +194,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
 
         item = new JMenuItem("Save");
         item.setMnemonic('S');
-        item.addActionListener(_ -> {
+        item.addActionListener(event -> {
             if (currentOpType == OperationsDialog.SHORT_OP) {
                 saveShortOperations();
             }
@@ -209,7 +209,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         fileMenu.addSeparator();
         item = new JMenuItem("Exit");
         item.setMnemonic('X');
-        item.addActionListener(_ -> {
+        item.addActionListener(event -> {
             if (changesMade) {
                 int result = JOptionPane.showConfirmDialog(null,
                       "Changes have been made\n\rDo you want to exit without saving?",

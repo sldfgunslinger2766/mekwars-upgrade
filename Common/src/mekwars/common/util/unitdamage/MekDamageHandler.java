@@ -238,7 +238,7 @@ public class MekDamageHandler extends AbstractUnitDamageHandler {
                     Mounted<?> mounted = criticalSlot.getMount();
                     if ((mounted instanceof MiscMounted miscMounted) &&
                               (mounted.getType() instanceof MiscType miscType) &&
-                              miscType.isShield() &&
+                              miscType.hasFlag(MiscType.F_SHIELD) &&
                               (miscType.getBaseDamageCapacity() != miscMounted.getCurrentDamageCapacity(unit, x)) &&
                               (shieldHitsLeft == -1) &&
                               ((x == Mek.LOC_LEFT_ARM) || (x == Mek.LOC_RIGHT_ARM))) {
@@ -311,7 +311,7 @@ public class MekDamageHandler extends AbstractUnitDamageHandler {
                         hasData = true;
                     } else if ((mounted != null) &&
                                      (mounted.getType() instanceof MiscType) &&
-                                     ((MiscType) mounted.getType()).isShield() &&
+                                     mounted.getType().hasFlag(MiscType.F_SHIELD) &&
                                      ((x == Mek.LOC_LEFT_ARM) || (x == Mek.LOC_RIGHT_ARM)) &&
                                      (shieldHitsLeft > 0)) {
                         // Emit a synthetic "^" (damaged) marker for one of the shield's crit
