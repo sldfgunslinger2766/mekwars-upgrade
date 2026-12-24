@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  *
@@ -17,6 +50,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.Calendar;
 import java.util.Date;
 import javax.swing.*;
@@ -24,6 +58,7 @@ import javax.swing.*;
 import megamek.logging.MMLogger;
 import mekwars.admin.dialog.serverConfigDialogs.*;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import org.jdatepicker.DateModel;
 import org.jdatepicker.JDatePicker;
 
 public final class ServerConfigurationDialog implements ActionListener {
@@ -396,9 +431,12 @@ public final class ServerConfigurationDialog implements ActionListener {
                                           "#CONFIRM");
                 }
             } else if (field instanceof JDatePicker picker) {
-                
-                value = picker.getJFormattedTextField().getText();
                 key = picker.getName();
+                value = getIsoDate(picker);
+
+                if ((key == null) || (value == null)) {
+                    continue;
+                }
                 // reduce bandwidth only send things that have changed.
                 if (!client.getServerConfigs(key).equalsIgnoreCase(value)) {
                     client.sendChat(IClient.CAMPAIGN_PREFIX +
@@ -435,5 +473,22 @@ public final class ServerConfigurationDialog implements ActionListener {
             pane.setValue(cancelButton);
             dialog.dispose();
         }
+    }
+
+    /**
+     * Reads the selected date in the {@code yyyy-MM-dd} form that the server parses. The picker's own text cannot be
+     * used because it is formatted for display.
+     *
+     * @param picker the date picker to read
+     *
+     * @return the selected date, or {@code null} if no date is selected
+     */
+    private static String getIsoDate(JDatePicker picker) {
+        DateModel<?> model = picker.getModel();
+        if (!model.isSelected()) {
+            return null;
+        }
+        // DateModel months are zero-based, like Calendar's
+        return LocalDate.of(model.getYear(), model.getMonth() + 1, model.getDay()).toString();
     }
 }

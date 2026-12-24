@@ -1,3 +1,35 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
 package mekwars.OperationsEditor.dialog;
 
 import java.awt.Color;
@@ -17,7 +49,6 @@ import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 
-import mekwars.common.commands.PlayerFlagsCommand;
 import mekwars.common.flags.FlagSet;
 import mekwars.common.flags.PlayerFlags;
 import mekwars.common.flags.ResultsFlags;
@@ -28,7 +59,7 @@ public class FlagTable extends JTable implements ActionListener {
      *
      */
     private static final long serialVersionUID = 1674365115046546502L;
-    private PlayerFlagsCommand flags;
+    private PlayerFlags flags;
     private PlayerFlags availableFlags = new PlayerFlags();
 
     private JPopupMenu popup;
@@ -43,9 +74,9 @@ public class FlagTable extends JTable implements ActionListener {
      * @param parentObject
      */
     public FlagTable(Component parentObject, int flagType) {
-        if (flagType == FlagSet.FLAGTYPE_PLAYER) {
+        if (flagType == FlagSet.FLAG_TYPE_PLAYER) {
             flags = new PlayerFlags();
-        } else if (flagType == FlagSet.FLAGTYPE_RESULTS) {
+        } else if (flagType == FlagSet.FLAG_TYPE_RESULTS) {
             flags = new ResultsFlags();
         }
         parent = parentObject;
@@ -53,24 +84,24 @@ public class FlagTable extends JTable implements ActionListener {
         this.flagType = flagType;
 
         String[] cNames = { "Bad FlagType" };
-        if (flagType == FlagSet.FLAGTYPE_PLAYER) {
+        if (flagType == FlagSet.FLAG_TYPE_PLAYER) {
             cNames = new String[] { "Flag Name", "Value" };
-        } else if (flagType == FlagSet.FLAGTYPE_RESULTS) {
+        } else if (flagType == FlagSet.FLAG_TYPE_RESULTS) {
             cNames = new String[] { "Flag Name", "Value", "Apply To Attacker", "Apply To Defender" };
         }
 
         PFTableModel model = new PFTableModel(cNames);
         this.setModel(model);
-        if (flagType == FlagSet.FLAGTYPE_PLAYER) {
+        if (flagType == FlagSet.FLAG_TYPE_PLAYER) {
             model.addRow(new Object[] { " ", false });
-        } else if (flagType == FlagSet.FLAGTYPE_RESULTS) {
+        } else if (flagType == FlagSet.FLAG_TYPE_RESULTS) {
             model.addRow(new Object[] { " ", false, false, false });
         }
 
         this.getColumnModel().getColumn(0).setPreferredWidth(200);
         this.getColumnModel().getColumn(1).setPreferredWidth(40);
 
-        if (flagType == FlagSet.FLAGTYPE_RESULTS) {
+        if (flagType == FlagSet.FLAG_TYPE_RESULTS) {
             //this.getColumnModel().getColumn(2).setPreferredWidth(40);
             //this.getColumnModel().getColumn(3).setPreferredWidth(40);
         }
@@ -129,17 +160,17 @@ public class FlagTable extends JTable implements ActionListener {
             boolean appliesToAttacker = false;
             if (element.hasMoreTokens()) {
                 int appliesTo = Integer.parseInt(element.nextToken());
-                if (appliesTo >= ResultsFlags.APPLIESTO_DEFENDER) {
+                if (appliesTo >= ResultsFlags.APPLIES_TO_DEFENDER) {
                     appliesToDefender = true;
-                    appliesTo -= ResultsFlags.APPLIESTO_DEFENDER;
+                    appliesTo -= ResultsFlags.APPLIES_TO_DEFENDER;
                 }
-                if (appliesTo >= ResultsFlags.APPLIESTO_ATTACKER) {
+                if (appliesTo >= ResultsFlags.APPLIES_TO_ATTACKER) {
                     appliesToAttacker = true;
                 }
             }
-            if (flagType == FlagSet.FLAGTYPE_PLAYER) {
+            if (flagType == FlagSet.FLAG_TYPE_PLAYER) {
                 flags.addFlag(flagName, flags.getAvailableID(), value);
-            } else if (flagType == FlagSet.FLAGTYPE_RESULTS) {
+            } else if (flagType == FlagSet.FLAG_TYPE_RESULTS) {
                 ((ResultsFlags) flags).addFlag(flagName,
                       flags.getAvailableID(),
                       value,
@@ -147,9 +178,9 @@ public class FlagTable extends JTable implements ActionListener {
                       appliesToDefender);
             }
             DefaultTableModel model = (DefaultTableModel) this.getModel();
-            if (flagType == FlagSet.FLAGTYPE_PLAYER) {
+            if (flagType == FlagSet.FLAG_TYPE_PLAYER) {
                 model.addRow(new Object[] { flagName, value });
-            } else if (flagType == FlagSet.FLAGTYPE_RESULTS) {
+            } else if (flagType == FlagSet.FLAG_TYPE_RESULTS) {
                 model.addRow(new Object[] { flagName, value, appliesToAttacker, appliesToDefender });
             }
         }
@@ -172,13 +203,13 @@ public class FlagTable extends JTable implements ActionListener {
             toReturn.append(flag);
             toReturn.append("#");
             toReturn.append(Boolean.toString(flags.getFlagStatus(flag)));
-            if (flagType == FlagSet.FLAGTYPE_RESULTS) {
+            if (flagType == FlagSet.FLAG_TYPE_RESULTS) {
                 int appliesTo = 0;
                 if (((ResultsFlags) flags).flagAppliesToDefender(flag)) {
-                    appliesTo += ResultsFlags.APPLIESTO_DEFENDER;
+                    appliesTo += ResultsFlags.APPLIES_TO_DEFENDER;
                 }
                 if (((ResultsFlags) flags).flagAppliesToAttacker(flag)) {
-                    appliesTo += ResultsFlags.APPLIESTO_ATTACKER;
+                    appliesTo += ResultsFlags.APPLIES_TO_ATTACKER;
                 }
                 toReturn.append("#");
                 toReturn.append(Integer.toString(appliesTo));
@@ -193,7 +224,7 @@ public class FlagTable extends JTable implements ActionListener {
     }
 
     private void replaceFlagsFromTable() {
-        if (flagType == FlagSet.FLAGTYPE_PLAYER) {
+        if (flagType == FlagSet.FLAG_TYPE_PLAYER) {
             flags = new PlayerFlags();
 
             for (int i = 0; i < this.getRowCount(); i++) {
@@ -202,7 +233,7 @@ public class FlagTable extends JTable implements ActionListener {
                     flags.addFlag(flagName, flags.getAvailableID(), (Boolean) getValueAt(i, 1));
                 }
             }
-        } else if (flagType == FlagSet.FLAGTYPE_RESULTS) {
+        } else if (flagType == FlagSet.FLAG_TYPE_RESULTS) {
             flags = new ResultsFlags();
             for (int i = 0; i < this.getRowCount(); i++) {
                 String flagName = (String) this.getValueAt(i, 0);

@@ -34,7 +34,7 @@ Gradle 9.9 wrapper, Java 21 toolchain. On Windows use `.\gradlew.bat` in PowerSh
 
 The code is mid-migration to Java 21/Gradle and to `mekwars.*` packages. Remove items here as they are fixed.
 
-- `Common`, `HPGNet`, `MekWarsAutoUpdate` and `MekWarsTracker` compile. `MekWarsAdmin`, `MekWarsOpEditor`, `MekWarsDedicated`, `MekWarsClient` and `MekWarsServer` do not yet.
+- `Common`, `HPGNet`, `MekWarsAdmin`, `MekWarsAutoUpdate`, `MekWarsOpEditor` and `MekWarsTracker` compile. `MekWarsDedicated`, `MekWarsClient` and `MekWarsServer` do not yet.
 - `MekWarsServer` still has many imports from the old roots (`common.*`, `server.*`) and uses `gd.xml` (TinyXML) in its four `XML*DataParser` classes, which is not in the repo or on Maven Central.
 - The package move and class renames broke things the compiler cannot catch:
   - `MWClient` and `MWDedHost` load protocol handlers by reflection from `<their package>.cmd.<TASK>`, but those handlers now live in `mekwars.common.commands` and take an `IClient`.
