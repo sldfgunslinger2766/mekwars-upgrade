@@ -47,6 +47,7 @@ import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 
 import megamek.logging.MMLogger;
+import mekwars.common.campaign.clientutils.ClientProperties;
 import mekwars.common.campaign.clientutils.IClientConfig;
 
 /**
@@ -178,7 +179,7 @@ public class GUIClientConfig implements IClientConfig, Serializable {
      * configs in their default position and ensuring that no config value is even missing.
      */
     private Properties setDefaults() {
-        Properties defaults = new Properties();
+        Properties defaults = new ClientProperties();
         // general properties
         defaults.setProperty("NAME", "");
         defaults.setProperty("NAME_PASSWORD", "");

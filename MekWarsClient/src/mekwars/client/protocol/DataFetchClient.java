@@ -621,7 +621,7 @@ public class DataFetchClient {
      */
     public boolean getPlanetsUpdate(CampaignData Data) {
         try {
-            BinReader in = openConnection("PDiff", 60000);
+            BinReader in = openConnection("PDiff", 60000, true);
             data = Data;
             if (data == null) {
                 LOGGER.error("data is null getPlanetsUpdate");
@@ -703,15 +703,19 @@ public class DataFetchClient {
     }
 
     private BinReader openConnection(String cmd) throws java.io.IOException {
-        return openConnection(cmd, socketDelayTime);
+        return openConnection(cmd, socketDelayTime, true);
     }
 
     /**
-     * Open a connection to the server.
+     * Sends a request to the server, connecting first if necessary.
      *
-     * @return
+     * @param cmd     the data provider command to run
+     * @param timeout how long to wait for data, in milliseconds
+     * @param retry   {@code true} to connect again and repeat the request if the connection turns out to be closed
+     *
+     * @return a reader for the server's answer
      */
-    private BinReader openConnection(String cmd, int timeout) throws java.io.IOException {
+    private BinReader openConnection(String cmd, int timeout, boolean retry) throws java.io.IOException {
         java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyyMMddHHmmss");
         LOGGER.info("Command: " + cmd);
         if (dataSocket == null ||
@@ -743,14 +747,14 @@ public class DataFetchClient {
         } catch (java.text.ParseException e) {
             LOGGER.error(e, "");
             LOGGER.info("Timestamp could not be parsed.. left unchanged.");
-        } catch (java.net.SocketException se) {
-            LOGGER.error("Socket Exception Error: DataFetchClient");
-            LOGGER.error(se, "");
+        } catch (java.io.IOException ex) {
+            // The server has closed the connection, or data from an earlier request was left unread.
             closeDataConnection();
-            return openConnection(cmd, timeout);
-        } catch (java.io.EOFException ex) {
-            closeDataConnection();
-            return openConnection(cmd, timeout);
+            if (!retry) {
+                throw ex;
+            }
+            LOGGER.warn("Lost the data connection. Connecting again to send {}.", cmd);
+            return openConnection(cmd, timeout, false);
         }
         return in;
     }

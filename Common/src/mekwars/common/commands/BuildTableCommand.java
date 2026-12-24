@@ -46,7 +46,7 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.panels.CCommPanel;
 
 /**
- * Handles the {@code "BuildTableCommand"}-prefixed protocol messages used to distribute admin/moderator "build
+ * Handles the {@code "BT"}-prefixed protocol messages used to distribute admin/moderator "build
  * table" files (unit-availability/build lists stored under {@code ./data/buildtables/}) from server to client.
  * {@link #execute(String)} multiplexes on a sub-command token immediately following the prefix:
  * <ul>
@@ -56,13 +56,13 @@ import mekwars.common.gui.panels.CCommPanel;
  * request that the build table viewer be opened server-side.</li>
  * <li>{@code "PLS"} — the same listing/timestamp logic as {@code "LS"}, but requesting via
  * {@code RequestBuildTable get#...} (the non-admin/player-facing variant) instead.</li>
- * <li>{@code "BuildTableCommand"} — receives the actual file content: creates
+ * <li>{@code "BT"} — receives the actual file content: creates
  * {@code ./data/buildtables/<folder>/<table>} (creating parent directories as needed) and writes each remaining
  * token as one line of the file; notifies moderators in chat once written.</li>
  * <li>{@code "VS"} — clears the client's "waiting" flag ({@code client.setWaiting(false)}).</li>
  * </ul>
  * Note the {@code if}/{@code else if} structure: the {@code "LS"} branch is a standalone {@code if}, so if
- * {@code cmd} is {@code "LS"} the subsequent {@code "PLS"}/{@code "BuildTableCommand"}/{@code "VS"} branches are
+ * {@code cmd} is {@code "LS"} the subsequent {@code "PLS"}/{@code "BT"}/{@code "VS"} branches are
  * still evaluated in sequence as a separate {@code if}/{@code else if} chain (though none of their conditions can
  * also match {@code "LS"}, so this has no practical effect).
  * This class is client-inbound only: {@link #parseReplyArgs(String)}, {@link #setClient(IClient)} and
@@ -84,7 +84,7 @@ public class BuildTableCommand extends Command {
     }
 
     /**
-     * Dispatches on the sub-command token ({@code "LS"}, {@code "PLS"}, {@code "BuildTableCommand"}, or
+     * Dispatches on the sub-command token ({@code "LS"}, {@code "PLS"}, {@code "BT"}, or
      * {@code "VS"}) following the prefix; see the class-level docs for what each sub-command does.
      *
      * @param input the full raw protocol line, prefix included
@@ -162,7 +162,7 @@ public class BuildTableCommand extends Command {
             if (viewer) {
                 client.sendChat(String.format("%sRequestBuildTable view", IClient.CAMPAIGN_PREFIX));
             }
-        } else if (cmd.equalsIgnoreCase("BuildTableCommand")) {
+        } else if (cmd.equalsIgnoreCase("BT")) {
             String folder = stringTokenizer.nextToken();
             String table = stringTokenizer.nextToken();
             boolean isMod = client.isMod();

@@ -59,7 +59,6 @@ import java.io.FileOutputStream;
 import java.io.FilenameFilter;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
-import java.lang.reflect.Constructor;
 import java.net.InetAddress;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -97,6 +96,7 @@ import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.commands.AcknowledgeSignOnPlayerCommand;
 import mekwars.common.commands.CommPCmd;
+import mekwars.common.commands.ClientCommandFactory;
 import mekwars.common.commands.Command;
 import mekwars.common.commands.IProtCommand;
 import mekwars.common.commands.PingPlayerCommand;
@@ -340,20 +340,9 @@ public final class MWDedHost extends GameHost implements IClient {
             ST = new StringTokenizer(input, COMMAND_DELIMITER);
             task = ST.nextToken();
 
-            if (!commands.containsKey(task)) {
-                try {
-                    Class<?> cmdClass = Class.forName(getClass().getPackage().getName() + ".cmd." + task);
-                    Constructor<?> c = cmdClass.getConstructor(new Class[]
-                                                                     { MWDedHost.class });
-                    Command cmd = (Command) c.newInstance(new Object[]
-                                                                { this });
-                    commands.put(task, cmd);
-                } catch (Exception e) {
-                    LOGGER.error(e, "");
-                }
-            }
-            if (commands.containsKey(task)) {
-                commands.get(task).execute(input);
+            Command handler = commands.computeIfAbsent(task, token -> ClientCommandFactory.create(token, this));
+            if (handler != null) {
+                handler.execute(input);
             }
         } catch (Exception ex) {
             LOGGER.error(ex, "");
@@ -723,11 +712,11 @@ public final class MWDedHost extends GameHost implements IClient {
      * Used only by the Server: ServerListCommand|NG = Games
      * (GS|<MMGame.toString()>|<MMGame.toString()|...) ServerListCommand|CG = close game ServerListCommand|JG
      * = add a player to game list ServerListCommand|LG = remove a player from game list ServerListCommand|SHS
-     * = Set Host Status (SHS|<GameID>|<Status>) UsersCommand = Users
-     * (UsersCommand|<MMClientInfo.toString()>|<MMClientInfo.toString()>|..) UserGoneCommand = User
-     * Gone (UserGoneCommand|<MMClientInfo.toString>|[Gone]) Gone is used when the client
+     * = Set Host Status (SHS|<GameID>|<Status>) US = Users
+     * (US|<MMClientInfo.toString()>|<MMClientInfo.toString()>|..) UG = User
+     * Gone (UG|<MMClientInfo.toString>|[Gone]) Gone is used when the client
      * didn't just change his name NU = New User
-     * (NU|<MMClientInfo.toString>|[NEW]) NEW is used the same way as GONE in UserGoneCommand
+     * (NU|<MMClientInfo.toString>|[NEW]) NEW is used the same way as GONE in UG
      * ER = Error (Not yet used) (ER|<ErrorLevel>|<description>) NN = New name
      * (My name Change was successful) CT = Campaign Task Offset (CT|Offset) CS
      * = Campaign Status (CS|Status) GO = Game Options
@@ -769,9 +758,9 @@ public final class MWDedHost extends GameHost implements IClient {
          * have a main frame, so no null check or buffer needed) and call
          * doParseDataHelper() directly.
          */
-        if (data.startsWith("UsersCommand|") ||
+        if (data.startsWith("US|") ||
                   data.startsWith("NU|") ||
-                  data.startsWith("UserGoneCommand|") ||
+                  data.startsWith("UG|") ||
                   data.startsWith("RGTS|") ||
                   data.startsWith("DSD|") ||
                   data.startsWith("USD|")) {
@@ -1411,7 +1400,7 @@ public final class MWDedHost extends GameHost implements IClient {
      */
     @Override
     public String getServerConfigs(String rpShortName) {
-        return "";
+        return getserverConfigs(rpShortName);
     }
 
     /**
@@ -1422,7 +1411,7 @@ public final class MWDedHost extends GameHost implements IClient {
      */
     @Override
     public void setServerConfigs(String rpShortName, String rpValue) {
-
+        getServerConfigs().setProperty(rpShortName, rpValue);
     }
 
     /**
@@ -1508,7 +1497,7 @@ public final class MWDedHost extends GameHost implements IClient {
      */
     @Override
     public void putServerConfigs(String config, String text) {
-
+        setServerConfigs(config, text);
     }
 
     /**

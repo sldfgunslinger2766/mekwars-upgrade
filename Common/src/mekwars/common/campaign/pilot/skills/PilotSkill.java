@@ -81,7 +81,7 @@ public class PilotSkill implements IPilotSkill {
     /**
      * Each skill has an abbreviation to display for when the name takes too much space.
      */
-    private String abbreviation = "UsersCommand";
+    private String abbreviation = "US";
 
 
     private String description = "None";

@@ -96,7 +96,7 @@ public class MailGCmd extends CGUICommand {
                         String sysColour = mwclient.getConfigParam("SYSMESSAGECOLOR");
                         mwclient.addToChat("<font color=\"" +
                                                  sysColour +
-                                                 "\"><b>You already have the max number of PrivateMessageCommand tabs open! Close one before starting a new session.</b></font>");
+                                                 "\"><b>You already have the max number of PM tabs open! Close one before starting a new session.</b></font>");
                         return false;
                     }
                 }

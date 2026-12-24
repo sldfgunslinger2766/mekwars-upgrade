@@ -111,7 +111,7 @@ public class PI extends Command {
                     }
                 }
             }
-            case "ChangeStatusCommand" -> {
+            case "CS" -> {
                 user = (CUser) client.getUser(stringTokenizer.nextToken());
                 if (user != null) {
                     user.setStatus(MathUtility.parseInt(stringTokenizer.nextToken(), 0));

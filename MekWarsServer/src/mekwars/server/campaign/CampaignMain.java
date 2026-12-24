@@ -1463,7 +1463,7 @@ public final class CampaignMain implements Serializable {
         commands.put("ISSTATUS", new ISStatusCommand());// legace commands for
         // the client
         commands.put("ISS", new ISStatusCommand());
-        commands.put("UsersCommand", new ISStatusCommand());
+        commands.put("US", new ISStatusCommand());
         commands.put("UNIVERSESTATUS", new ISStatusCommand());
         //
         commands.put("JOINATTACK", new JoinAttackCommand());

@@ -98,6 +98,7 @@ import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.commands.AcknowledgeSignOnPlayerCommand;
 import mekwars.common.commands.CommPCmd;
+import mekwars.common.commands.ClientCommandFactory;
 import mekwars.common.commands.Command;
 import mekwars.common.commands.IProtCommand;
 import mekwars.common.commands.PingPlayerCommand;
@@ -154,7 +155,7 @@ public final class MWClient extends GameHost implements IClient {
     TreeMap<String, IGUICommand> GUICommands = new TreeMap<>();
 
     /**
-     * Maps the task prefixes as FactionStatusScreenUpdateCommand, PL, SP etc. to a command under package cmd. key:
+     * Maps the task prefixes as HS, PL, SP etc. to a command under package cmd. key:
      * String, value: cmd.Command
      */
     HashMap<String, Command> commands = new HashMap<>();
@@ -517,7 +518,7 @@ public final class MWClient extends GameHost implements IClient {
 
             /*
              * Send a client version and saved mail request to the server. Doing this after the main frame is build
-             * and visible will (I hope) fix the "PrivateMessageCommand Ping Crash" TT users have with client 0.1.44.5.
+             * and visible will (I hope) fix the "PM Ping Crash" TT users have with client 0.1.44.5.
              */
             sendChat(mekwars.client.MWClient.CAMPAIGN_PREFIX +
                            "c setclientversion#" +
@@ -815,22 +816,9 @@ public final class MWClient extends GameHost implements IClient {
             ST = new java.util.StringTokenizer(input, COMMAND_DELIMITER);
             task = ST.nextToken();
 
-            if (!commands.containsKey(task)) {
-                try {
-                    Class<?> cmdClass = Class.forName(getClass().getPackage()
-                                                            .getName() + ".cmd." + task);
-                    java.lang.reflect.Constructor<?> c = cmdClass
-                                                               .getConstructor(new Class[] {
-                                                                     mekwars.client.MWClient.class });
-                    Command cmd = (Command) c
-                                                  .newInstance(new Object[] { this });
-                    commands.put(task, cmd);
-                } catch (Exception e) {
-                    LOGGER.error(e, "");
-                }
-            }
-            if (commands.containsKey(task)) {
-                commands.get(task).execute(input);
+            Command handler = commands.computeIfAbsent(task, token -> ClientCommandFactory.create(token, this));
+            if (handler != null) {
+                handler.execute(input);
             }
         } catch (Exception ex) {
             LOGGER.error(ex, "");
@@ -1148,16 +1136,16 @@ public final class MWClient extends GameHost implements IClient {
      * (CH|<UserName>|<Color>|<Text>) Used only by the Server: ServerListCommand|NG = Games
      * (GS|<MMGame.toString()>|<MMGame.toString()|...) ServerListCommand|CG = close game ServerListCommand|JG
      * = add a player to game list ServerListCommand|LG = remove a player from game list ServerListCommand|SHS
-     * = Set Host Status (SHS|<GameID>|<Status>) UsersCommand = Users
-     * (UsersCommand|<MMClientInfo.toString()>|<MMClientInfo.toString()>|..) UserGoneCommand = User
-     * Gone (UserGoneCommand|<MMClientInfo.toString>|[Gone]) Gone is used when the client
-     * didn't just change his name NewUserCommand = New User
-     * (NewUserCommand|<MMClientInfo.toString>|[NEW]) NEW is used the same way as GONE in UserGoneCommand
+     * = Set Host Status (SHS|<GameID>|<Status>) US = Users
+     * (US|<MMClientInfo.toString()>|<MMClientInfo.toString()>|..) UG = User
+     * Gone (UG|<MMClientInfo.toString>|[Gone]) Gone is used when the client
+     * didn't just change his name NU = New User
+     * (NU|<MMClientInfo.toString>|[NEW]) NEW is used the same way as GONE in UG
      * ER = Error (Not yet used) (ER|<ErrorLevel>|<description>) NN = New name
-     * (My name Change was successful) CT = Campaign Task Offset (CT|Offset) ChangeStatusCommand
-     * = Campaign Status (ChangeStatusCommand|Status) GameOptionsCommand = Game Options
-     * (GameOptionsCommand|OPTION1NAME|OPTION1VALUE|OPTION2NAME...) PlanetEnvironmentCommand = SPlanet Environment
-     * (Used to initialize the MM map generator) FactionStatusScreenUpdateCommand = SHouse Status TI = Tick
+     * (My name Change was successful) CT = Campaign Task Offset (CT|Offset) CS
+     * = Campaign Status (CS|Status) GO = Game Options
+     * (GO|OPTION1NAME|OPTION1VALUE|OPTION2NAME...) PE = SPlanet Environment
+     * (Used to initialize the MM map generator) HS = SHouse Status TI = Tick
      * Info (TI|TIMETILLNEXT) SP = Show PopupWindow SM = Show Miscellaneous
      * (Puts text into Misc Tab)
      */
@@ -1187,25 +1175,25 @@ public final class MWClient extends GameHost implements IClient {
 
         /*
          * New users, report requests and data should be sent to standard
-         * processor. PrivateMessageCommand's are checked below, and all other commands are tossed
+         * processor. PM's are checked below, and all other commands are tossed
          * (e.g. - CH). Note that ded's bypass the doParseDeda() buffering
          * process (never have a main frame, so no null check or buffer needed)
          * and call doParseDataHelper() directly.
          */
-        if (data.startsWith("UsersCommand|") || data.startsWith("NewUserCommand|")
-                  || data.startsWith("UserGoneCommand|") || data.startsWith("RGTS|")
+        if (data.startsWith("US|") || data.startsWith("NU|")
+                  || data.startsWith("UG|") || data.startsWith("RGTS|")
                   || data.startsWith("DSD|") || data.startsWith("USD|")) {
             doParseDataHelper(data);// bypass the buffering process -
             // ded's never have a main fraime
             return;
         }
 
-        // only parse PrivateMessageCommand's for commands
-        if (!data.startsWith("PrivateMessageCommand|")) {
+        // only parse PM's for commands
+        if (!data.startsWith("PM|")) {
             return;
         }
 
-        data = data.substring(3);// strip "PrivateMessageCommand|"
+        data = data.substring(3);// strip "PM|"
         st = new java.util.StringTokenizer(data, "|");
         own = new java.util.StringTokenizer(myDedOwners, "$");
 
@@ -1950,7 +1938,7 @@ public final class MWClient extends GameHost implements IClient {
 
     @Override
     public void setServerConfigs(String rpShortName, String rpValue) {
-
+        getServerConfigs().setProperty(rpShortName, rpValue);
     }
 
     /**
@@ -2133,7 +2121,7 @@ public final class MWClient extends GameHost implements IClient {
 
     @Override
     public void putServerConfigs(String config, String text) {
-
+        setServerConfigs(config, text);
     }
 
     /**

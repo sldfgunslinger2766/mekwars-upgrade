@@ -122,16 +122,16 @@ public class MWServ {
      * Used only by the Server:
      * - GS = Games (GS|<MMGame.toString()>|<MMGame.toString()|...)
      *
-     * UsersCommand = Users
-     * (UsersCommand|<MWClientInfo.toString()>|<MWClientInfo.toString()>|..)
+     * US = Users
+     * (US|<MWClientInfo.toString()>|<MWClientInfo.toString()>|..)
      * - UR = Update Request (UR|<Text to Show>)
      *
-     * UserGoneCommand = User Gone
-     * (UserGoneCommand|<MWClientInfo.toString>|[Gone])
+     * UG = User Gone
+     * (UG|<MWClientInfo.toString>|[Gone])
      * Gone is used when the client didn't just change his name
      *
      * NU = New User (NU|<MWClientInfo.toString>|[NEW])
-     * NEW is used the same way as GONE in UserGoneCommand
+     * NEW is used the same way as GONE in UG
      *
      * ER = Error (Not yet used) (ER|<ErrorLevel>|<description>)
      * CR = Campaign Result -> Just give to CampaignMain
@@ -621,13 +621,13 @@ public class MWServ {
             if (currGame == null) {
                 continue;
             }
-            clientSend("ServerListCommand|NG|" + currGame.toString(), name);
-            clientSend("ServerListCommand|SHS|" + currGame.getHostName() + "|" + currGame.getStatus(), name);
+            clientSend("SL|NG|" + currGame.toString(), name);
+            clientSend("SL|SHS|" + currGame.getHostName() + "|" + currGame.getStatus(), name);
         }
 
         // send all online users to the client. future updates incremental.
         java.util.Enumeration<MWClientInfo> u = users.elements();
-        String toSend = "UsersCommand";
+        String toSend = "US";
         while (u.hasMoreElements()) {
             toSend = toSend.concat("|" + u.nextElement().toString());
         }
@@ -716,7 +716,7 @@ public class MWServ {
          * String country = getLandForIP(ip); if (country.equals("DE")) return
          * "Germany";
          *
-         * // || country.length() > 7 if (country.equals("UsersCommand")) return
+         * // || country.length() > 7 if (country.equals("US")) return
          * "the USA"; if (country.equals("CA")) return "Canada"; else return
          * country;
          */
@@ -800,25 +800,25 @@ public class MWServ {
         } else if (userGone) {
             LOGGER.info(name + " left the room");
         }
-        myCommunicator.broadcastComm("UserGoneCommand|" + getUser(name) + (userGone ? "|GONE" : ""));
+        myCommunicator.broadcastComm("UG|" + getUser(name) + (userGone ? "|GONE" : ""));
     }
 
     public void sendRemoveUserToAll(String name, boolean userGone) {
         if (userGone) {
             LOGGER.info(name + " left the room.");
         }
-        myCommunicator.broadcastComm("UserGoneCommand|" + getUser(name) + (userGone ? "|GONE" : ""));
+        myCommunicator.broadcastComm("UG|" + getUser(name) + (userGone ? "|GONE" : ""));
     }
 
     private void doCloseGame(MMGame game) {
         if (game != null) {
-            myCommunicator.broadcastComm("ServerListCommand|CG|" + game.getHostName());
+            myCommunicator.broadcastComm("SL|CG|" + game.getHostName());
         }
     }
 
     public void doRemoveUserFromGame(String name, MMGame mygame) {
         if (mygame.getCurrentPlayers().remove(name)) {
-            myCommunicator.broadcastComm("ServerListCommand|LG|" + mygame.getHostName() + "|" + name);
+            myCommunicator.broadcastComm("SL|LG|" + mygame.getHostName() + "|" + name);
         }
     }
 
@@ -853,7 +853,7 @@ public class MWServ {
                 }
 
                 games.put(name, newGame);
-                myCommunicator.broadcastComm("ServerListCommand|NG|" + newGame.toString());
+                myCommunicator.broadcastComm("SL|NG|" + newGame.toString());
 
             } else if (task.equals("CG")) { // close game command, received from
                 // player
@@ -870,7 +870,7 @@ public class MWServ {
                 MMGame toUpdate = games.get(hostName);
                 if (toUpdate != null) {
                     if (toUpdate.getCurrentPlayers().add(name)) {
-                        myCommunicator.broadcastComm("ServerListCommand|JG|" + toUpdate.getHostName() + "|" + name);
+                        myCommunicator.broadcastComm("SL|JG|" + toUpdate.getHostName() + "|" + name);
                     }
                 }
 
@@ -878,12 +878,12 @@ public class MWServ {
                     clientSend("PM|SERVER|You joined " + hostName + ". Please remember where you parked.", name);
                 }
 
-            } else if (task.equals("SHS")) { //@salient - i found this elsewhere -> Set Host Status (SHS|<GameID>|<Status>) UsersCommand = Users
+            } else if (task.equals("SHS")) { //@salient - i found this elsewhere -> Set Host Status (SHS|<GameID>|<Status>) US = Users
 
                 MMGame toUpdate = games.get(st.nextToken());
                 if (toUpdate.getHostName().startsWith("[Dedicated]") || name.equals(toUpdate.getHostName())) {
                     toUpdate.setStatus(st.nextToken());
-                    myCommunicator.broadcastComm("ServerListCommand|SHS|" +
+                    myCommunicator.broadcastComm("SL|SHS|" +
                                                        toUpdate.getHostName() +
                                                        "|" +
                                                        toUpdate.getStatus());

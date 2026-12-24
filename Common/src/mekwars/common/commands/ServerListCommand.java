@@ -90,12 +90,12 @@ public class ServerListCommand extends Command {
 
         if (!stringTokenizer.hasMoreTokens()) {
             return;
-        } else if (cmd.equals("NG")) { // new server opened, ServerListCommand|NG|<MMGame.toString>
+        } else if (cmd.equals("NG")) { // new server opened, SL|NG|<MMGame.toString>
             MMGame newGame = new MMGame(stringTokenizer.nextToken());
             client.getServers().put(newGame.getHostName(), newGame);
-        } else if (cmd.equals("CG")) { // server closed, ServerListCommand|CG|Hostname
+        } else if (cmd.equals("CG")) { // server closed, SL|CG|Hostname
             client.getServers().remove(stringTokenizer.nextToken());
-        } else if (cmd.equals("SHS")) { // set host status, ServerListCommand|SHS|Hostname
+        } else if (cmd.equals("SHS")) { // set host status, SL|SHS|Hostname
             MMGame toUpdate = client.getServers().get(stringTokenizer.nextToken());
             if (toUpdate != null) {
                 toUpdate.setStatus(stringTokenizer.nextToken());

@@ -120,7 +120,7 @@ public class PrivateMessageCommand extends Command {
                             client.sendChat(String.format("%smail %s, %s", IClient.CAMPAIGN_PREFIX, name, client.getConfigParam(
                                   "MAX_PM_MESSAGE")));
                             String sysColour = client.getConfigParam("SYS_MESSAGE_COLOR");
-                            message = String.format("<font color=\"%s\"><b>%s tried to PrivateMessageCommand you while you where busy</b></font>", sysColour, name);
+                            message = String.format("<font color=\"%s\"><b>%s tried to PM you while you where busy</b></font>", sysColour, name);
                             client.addToChat(message);
                             return;
                         }

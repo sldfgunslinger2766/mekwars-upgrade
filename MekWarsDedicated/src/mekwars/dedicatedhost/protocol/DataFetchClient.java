@@ -34,7 +34,6 @@ package mekwars.dedicatedhost.protocol;
 
 import java.io.*;
 import java.net.Socket;
-import java.net.SocketException;
 import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -575,15 +574,19 @@ public class DataFetchClient {
     }
 
     private BinReader openConnection(String cmd) throws IOException {
-        return openConnection(cmd, socketDelayTime);
+        return openConnection(cmd, socketDelayTime, true);
     }
 
     /**
-     * Open a connection to the server.
+     * Sends a request to the server, connecting first if necessary.
      *
-     * @return
+     * @param cmd     the data provider command to run
+     * @param timeout how long to wait for data, in milliseconds
+     * @param retry   {@code true} to connect again and repeat the request if the connection turns out to be closed
+     *
+     * @return a reader for the server's answer
      */
-    private BinReader openConnection(String cmd, int timeout) throws IOException {
+    private BinReader openConnection(String cmd, int timeout, boolean retry) throws IOException {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
         LOGGER.info("Command: " + cmd);
         if (dataSocket == null
@@ -613,14 +616,14 @@ public class DataFetchClient {
         } catch (ParseException e) {
             LOGGER.error(e, "");
             LOGGER.info("Timestamp could not be parsed.. left unchanged.");
-        } catch (SocketException se) {
-            LOGGER.error("Socket Exception Error: DataFetchClient");
-            LOGGER.error(se, "");
-            this.closeDataConnection();
-            return openConnection(cmd, timeout);
-        } catch (EOFException ex) {
-            this.closeDataConnection();
-            return openConnection(cmd, timeout);
+        } catch (IOException ex) {
+            // The server has closed the connection, or data from an earlier request was left unread.
+            closeDataConnection();
+            if (!retry) {
+                throw ex;
+            }
+            LOGGER.warn("Lost the data connection. Connecting again to send {}.", cmd);
+            return openConnection(cmd, timeout, false);
         }
         return in;
     }
