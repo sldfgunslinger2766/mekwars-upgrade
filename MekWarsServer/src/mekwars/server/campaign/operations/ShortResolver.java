@@ -3920,7 +3920,10 @@ public class ShortResolver {
                     // check for buildings left this is tacked onto the end of
                     // the results string.
                     else if (currentUnit.startsWith("BL*")) {
-                        buildingsLeft = Integer.parseInt(currentUnit.substring(3));
+                        // the map may have buildings that do not matter to the operation
+                        if (so.getTotalBuildings() > 0) {
+                            buildingsLeft = Integer.parseInt(currentUnit.substring(3));
+                        }
                     } else {
 
                         OperationEntity oEntity = new OperationEntity(currentUnit);

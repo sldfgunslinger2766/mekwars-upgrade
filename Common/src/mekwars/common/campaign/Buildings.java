@@ -146,7 +146,7 @@ public final class Buildings {
         result += "|";
         result += getMaxCF();
         result += "|";
-        result += getBuildingType();
+        result += getBuildingType().getTypeValue();
         result += "|";
         result += getStartingEdge();
         result += "|";
@@ -237,7 +237,9 @@ public final class Buildings {
     /**
      * Populates this template's core fields (all except {@code cityType}/{@code cityBlocks}) by consuming tokens
      * from the given tokenizer, in the exact order written by {@link #toString()}: total buildings, min buildings,
-     * min floors, max floors, min CF, max CF, building type (by {@link BuildingType} enum name), then starting edge.
+     * min floors, max floors, min CF, max CF,
+     * building type (as its {@link BuildingType#getTypeValue()} number, which operators use in operation files),
+     * then starting edge.
      * Throws {@link NumberFormatException} or {@link IllegalArgumentException} if a token is malformed, and
      * {@link java.util.NoSuchElementException} if the tokenizer runs out of tokens early.
      */
@@ -248,7 +250,7 @@ public final class Buildings {
         setMaxFloors(Integer.parseInt(buildingTemplate.nextToken()));
         setMinCF(Integer.parseInt(buildingTemplate.nextToken()));
         setMaxCF(Integer.parseInt(buildingTemplate.nextToken()));
-        setBuildingType(BuildingType.valueOf(buildingTemplate.nextToken()));
+        setBuildingType(BuildingType.getType(Integer.parseInt(buildingTemplate.nextToken())));
         setStartingEdge(Integer.parseInt(buildingTemplate.nextToken()));
     }
 }

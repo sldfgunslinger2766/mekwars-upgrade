@@ -3407,6 +3407,8 @@ public final class MWClient extends GameHost implements IClient {
 
         java.io.File saveFiles = new java.io.File("./savegames/");
         if (!saveFiles.exists()) {
+            // without this folder MegaMek does not save the first round
+            saveFiles.mkdirs();
             return;
         }
         java.io.File[] fileList = saveFiles.listFiles();
@@ -3602,7 +3604,10 @@ public final class MWClient extends GameHost implements IClient {
 
         StringBuilder result = prepareReport(new GameWrapper(((Game) myServer.getGame())),
               isUsingAdvanceRepairs(),
-              getBuildingTemplate());
+              null);
+        if (getBuildingTemplate() != null) {
+            result.append("BL*").append(getBuildingsLeft());
+        }
 
         // send the auto report
         serverSend("CR|" + result);

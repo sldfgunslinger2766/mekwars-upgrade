@@ -60,6 +60,7 @@ public final class ClientCommandFactory {
         HANDLERS.put("CC", CampaignCommand::new);
         HANDLERS.put("CH", CH::new);
         HANDLERS.put("CS", ChangeStatusCommand::new);
+        HANDLERS.put("DMML", DedicatedHostLogCommand::new);
         HANDLERS.put("FSM", FSM::new);
         HANDLERS.put("GMEP", GameMapEdgePlacementCommand::new);
         HANDLERS.put("GO", GameOptionsCommand::new);
