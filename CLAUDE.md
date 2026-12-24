@@ -8,7 +8,7 @@ MekWars is a persistent online campaign layer for MegaMek: a central server trac
 
 Gradle 9.9 wrapper, Java 21 toolchain. On Windows use `.\gradlew.bat` in PowerShell.
 
-`settings.gradle` pulls in **sibling checkouts** as composite builds: `../megamek`, `../megameklab`, `../mekhq` (which in turn need `../mm-data`). They must exist, and `org.megamek:megamek` resolves to that local source, not to a published artifact. MegaMek API changes in the sibling checkout therefore break this build directly; check the sibling source for current signatures.
+`settings.gradle` pulls in **sibling checkouts** as composite builds: `../megamek`, `../megameklab`, `../mekhq` (which in turn need `../mm-data`). They must exist, and `org.megamek:megamek` resolves to that local source, not to a published artifact. The same goes for `org.megamek:megameklab` and `org.megamek:MekHQ`. MegaMek API changes in the sibling checkout therefore break this build directly; check the sibling source for current signatures.
 
 ```
 ./gradlew classes --parallel --continue          # compile everything
@@ -19,11 +19,12 @@ Gradle 9.9 wrapper, Java 21 toolchain. On Windows use `.\gradlew.bat` in PowerSh
 ./gradlew distributions                          # folders that are ready to run, see below
 ```
 
-- A cold build also compiles MegaMek and takes several minutes.
+- A cold build also compiles MegaMek, MegaMekLab and MekHQ and takes several minutes.
 - Local overrides go in git-ignored `settings_local.gradle` / `properties_local.gradle`.
-- **There are no tests.** Each module's test source set is `<module>/unittests` (resources in `testresources`), but none of those directories exist, and no test framework is declared in any `build.gradle`. Adding tests requires adding JUnit and `useJUnitPlatform()` first; then a single test runs with `./gradlew :Common:test --tests 'mekwars.common.SomeTest'`.
+- **Tests** exist only for the libraries so far: `Common` and `MekWarsServer` have JUnit tests in `<module>/unittests`. `gradle/unit-tests.gradle` sets them up. They run in `<module>/build/test-data`, which gets only the files from `../mm-data/data` that the module lists in `unitTestData`. To add tests to another module, set `unitTestData` and apply that script. A single test runs with `./gradlew :Common:test --tests 'mekwars.common.MegaMekLabLibraryTest'`.
 - The `application` plugin is applied but no `mainClass` is set, so `gradlew run` does not work. Entry points: `mekwars.server.MWServ`, `mekwars.client.MWClient`, `mekwars.dedicatedhost.MWDedHost`, `mekwars.tracker.MWTracker`, `mekwars.hpgnet.HPGNet`, `mekwars.OperationsEditor.MainOperations`, `mekwars.updaters.MekWarsAutoUpdate`.
 - `distributions` (or `clientDistribution`, `dedicatedDistribution`, `serverDistribution`) builds `build/distributions/{client,dedicated,server}`. Each holds the program, its libraries, the data from `../mm-data`, the settings from `../megamek`, and the files from `MekWars/{client,dedicated,server}-dist`. Start it with the `.bat` or `.sh` file in it. The client folder includes the admin tools and the operation editor.
+  - All folders hold the MegaMekLab and MekHQ libraries. The server and client folders also hold the data these read; the server has no other pictures, boards or sounds. The dedicated host has no record sheet templates or fonts.
   - The first run copies about 100,000 files and takes over 10 minutes; later runs take about a minute.
   - Running it again updates programs and MegaMek data, but keeps settings, operations and campaigns. `gradlew clean` deletes all of it.
   - Stop programs that run from these folders first. A running program breaks when its jars are replaced.
@@ -53,6 +54,17 @@ Message tokens are mapped to handlers in `ClientCommandFactory` (Common). They a
 `Common` is the shared library; every other module depends on it and on MegaMek, and not on each other. `Common` is not just data: it also holds most of the client's Swing UI (`common.gui`, including `CMainFrame`) and the client-side protocol handlers, written against the `IClient` interface that both `MWClient` and `MWDedHost` implement (each extends `GameHost`, which hosts MegaMek games).
 
 `MekWarsDedicated` is a headless game host; `MekWarsAdmin` is admin menus/dialogs for the client; `MekWarsOpEditor` edits operation files; `MekWarsTracker` and `HPGNet` collect reports from running servers and generate web pages (HPGNet is intended to replace the tracker).
+
+### Using MekHQ and MegaMekLab
+
+`Common`, `MekWarsServer`, `MekWarsClient` and `MekWarsAdmin` can import classes of MekHQ (`mekhq.*`) and MegaMekLab (`megameklab.*`), set up in `gradle/suite-libraries.gradle`. Call them rather than copying code; both are GPLv3. `MegaMekLabLibraryTest` and `MekHqLibraryTest` are working examples.
+
+- Many MekHQ classes need a MekHQ `Campaign`, which MekWars does not have. Data classes such as `mekhq.campaign.universe.Factions` and `Systems` work without one; call `Systems.setInstance(Systems.loadDefault())` first.
+- Most of MegaMekLab's helpers work on a MegaMek `Entity` alone (`UnitUtil`, `printing.PrintRecordSheet` and its subclasses). Record sheets need `data/images/recordsheets` and `data/fonts`; without `data/fonts` the export fails.
+- MekHQ's `Faction` and `PlanetarySystem` are not the campaign's `House` and `Planet`.
+- Their own libraries are only on the runtime class path. A module that uses such a type directly, for example joda-money, must declare it.
+- Both read their data relative to the working directory.
+- MekHQ and MegaMek keep some options in the Java user preferences (the registry on Windows), which the tests do not isolate. Do not change `MekHQ.getMHQOptions()` in a test.
 
 ### Shared vs. server domain types
 

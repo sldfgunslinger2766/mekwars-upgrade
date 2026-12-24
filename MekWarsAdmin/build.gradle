@@ -40,6 +40,8 @@ dependencies {
     implementation 'org.jdatepicker:jdatepicker:2.0.1'
 }
 
+apply from: "${rootDir}/gradle/suite-libraries.gradle"
+
 apply from: "${rootDir}/gradle/runnable-jar.gradle"
 
 checkstyle {

@@ -1,0 +1,15 @@
+// Lets a module use the classes of MekHQ and MegaMekLab. Both come from the sibling checkouts, like MegaMek.
+//
+// Their own libraries are there when the programs run, but not when this code is compiled. A module that needs one of
+// them directly (for example joda-money for MekHQ's Money) has to declare it itself.
+
+dependencies {
+    ['org.megamek:megameklab', 'org.megamek:MekHQ'].each { suiteProject ->
+        implementation(suiteProject) {
+            // the same exclusions as in MekHQ: script engines that are not needed, and copies of JDK classes
+            exclude group: 'org.python', module: 'jython'
+            exclude group: 'org.mozilla', module: 'rhino'
+            exclude group: 'xml-apis', module: 'xml-apis'
+        }
+    }
+}

@@ -41,6 +41,11 @@ dependencies {
     implementation 'org.quartz-scheduler:quartz:2.5.2'
 }
 
+apply from: "${rootDir}/gradle/suite-libraries.gradle"
+
+ext.unitTestData = ['universe/**']
+apply from: "${rootDir}/gradle/unit-tests.gradle"
+
 ext.runnableMainClass = 'mekwars.server.MWServ'
 apply from: "${rootDir}/gradle/runnable-jar.gradle"
 

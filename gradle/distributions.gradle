@@ -11,6 +11,7 @@
 // Running a task again updates the programs and the MegaMek data. It never replaces a file from those three
 // folders that is already there, and never deletes anything, so settings and campaigns survive. "gradlew clean"
 // does delete the folders: copy a server elsewhere before using it for a real campaign.
+// An old version of a library can therefore stay in lib after an update. The programs do not load it.
 //
 // Stop the programs in these folders first. Replacing the jars of a running program breaks it later, without a clear
 // error, when it loads its next class.
@@ -28,6 +29,11 @@ def serverTemplate = file('MekWars/server-dist')
 // Jars that the programs look for in the folder they are started from; all others belong in lib
 def topLevelJars = ['MegaMek.jar', 'MekWarsClient.jar', 'MekWarsAdmin.jar', 'MekWarsOpEditor.jar', 'MekWarsDed.jar',
                     'MekWarsServer.jar']
+
+// What MegaMek, MegaMekLab and MekHQ read without a window. The fonts are for record sheets.
+def serverData = ['mekfiles/**', 'universe/**', 'names/**', 'rat/**', 'forcegenerator/**', 'scenario*/**',
+                  'stratcon*/**', 'storyarcs/**', 'sourcebooks/**', 'campaignPresets/**', 'randomEvents/**',
+                  'oracles/**', 'images/recordsheets/**', 'fonts/**']
 
 /** Adds the program jars and their libraries to a distribution. */
 def addPrograms = { Copy task, List<String> programs ->
@@ -113,9 +119,7 @@ def configureDistribution = { Copy task, String folderName, List<String> program
 tasks.register('clientDistribution', Copy) {
     description = 'Builds a folder with the client that is ready to run'
     configureDistribution(delegate, 'client', ['MekWarsClient', 'MekWarsAdmin', 'MekWarsOpEditor'])
-    addMegaMekData(delegate) {
-        exclude 'strat*/**', 'storyarcs/**', 'sourcebooks/**'
-    }
+    addMegaMekData(delegate) {}
     addTemplate(delegate, clientTemplate) {
         // old libraries, and old MegaMek data that mm-data replaces
         exclude '*.jar', 'data/mechfiles/**', 'data/forcegenerator/**', 'data/images/units/**'
@@ -139,7 +143,7 @@ tasks.register('serverDistribution', Copy) {
     description = 'Builds a folder with a campaign server that is ready to run'
     configureDistribution(delegate, 'server', ['MekWarsServer'])
     addMegaMekData(delegate) {
-        include 'mekfiles/**'
+        include serverData
     }
     addTemplate(delegate, serverTemplate) {}
 }

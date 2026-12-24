@@ -1,0 +1,43 @@
+// Runs the tests of a module with JUnit. The tests are in <module>/unittests.
+//
+// MegaMek, MegaMekLab and MekHQ look for their data in the folder that a program is started from. The tests therefore
+// run in build/test-data, which holds MegaMek's settings and the files from ../mm-data/data that the module lists in
+// unitTestData. Set unitTestData before applying this script.
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:6.0.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:6.0.3'
+}
+
+def testDataDirectory = layout.buildDirectory.dir('test-data')
+
+tasks.register('testData', Sync) {
+    description = 'Collects the MegaMek data that the tests read'
+    from("${rootDir}/../megamek/megamek/mmconf") {
+        into 'mmconf'
+    }
+    from("${rootDir}/../mm-data/data") {
+        include project.property('unitTestData')
+        into 'data'
+    }
+    into testDataDirectory
+    // the tests write logs and settings into this folder
+    outputs.upToDateWhen { false }
+}
+
+test {
+    useJUnitPlatform()
+    dependsOn 'testData'
+    workingDir = testDataDirectory
+    maxHeapSize = '2g'
+    systemProperty 'java.awt.headless', 'true'
+    systemProperty 'user.language', 'en'
+    systemProperty 'user.country', 'US'
+    // keeps the tests away from the MegaMek settings of the person who runs them
+    systemProperty 'cfgfilename', 'mmconf/test-clientsettings.xml'
+
+    testLogging {
+        events 'failed'
+        exceptionFormat = 'full'
+    }
+}
