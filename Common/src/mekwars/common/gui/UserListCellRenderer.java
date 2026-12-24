@@ -58,7 +58,7 @@ import mekwars.common.gui.models.CUserListModel;
  * intentionally reused across all list cells (the standard {@link ListCellRenderer} pattern) rather than one
  * instance per row.
  */
-public class UserListCellRenderer extends javax.swing.JLabel implements ListCellRenderer<CUserListModel> {
+public class UserListCellRenderer extends javax.swing.JLabel implements ListCellRenderer<CUser> {
     private static final MMLogger LOGGER = MMLogger.create(UserListCellRenderer.class);
 
     /**
@@ -174,7 +174,7 @@ public class UserListCellRenderer extends javax.swing.JLabel implements ListCell
      * @see ListModel
      */
     @Override
-    public Component getListCellRendererComponent(JList<? extends CUserListModel> list, CUserListModel value, int index,
+    public Component getListCellRendererComponent(JList<? extends CUser> list, CUser value, int index,
           boolean isSelected, boolean cellHasFocus) {
         //have to make this renderer faster
         int userLevel;

@@ -673,10 +673,15 @@ public class ClientThread extends Thread implements CloseClientListener {
                 cs.setKeepGameLog(MathUtility.parseBoolean(client.getServerConfigs("MMKeepGameLog"), false));
                 cs.setGameLogFilename(client.getServerConfigs("MMGameLogName"));
 
-                if (!client.getConfig().getParam("UNIT_CAMO").equals(Camouflage.NO_CAMOUFLAGE)) {
+                String camoName = client.getConfig().getParam("UNIT_CAMO");
+                if (!camoName.equals(Camouflage.NO_CAMOUFLAGE)) {
+                    // MegaMek calls the subfolder, including its final slash, the category
+                    int fileNameStart = camoName.lastIndexOf('/') + 1;
+                    String category = (fileNameStart == 0) ?
+                                            Camouflage.ROOT_CATEGORY :
+                                            camoName.substring(0, fileNameStart);
                     mmClient.getLocalPlayer()
-                          .setCamouflage(new Camouflage(Camouflage.ROOT_CATEGORY,
-                                client.getConfig().getParam("UNIT_CAMO")));
+                          .setCamouflage(new Camouflage(category, camoName.substring(fileNameStart)));
                     playerUpdate = true;
                 }
 

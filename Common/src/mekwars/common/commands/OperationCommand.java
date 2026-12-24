@@ -36,16 +36,16 @@
 
 package mekwars.common.commands;
 
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileWriter;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.util.Hashtable;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.StringTokenizer;
-import java.util.Vector;
+import java.util.TreeMap;
 
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.clientutils.protocol.IClient;
@@ -62,13 +62,10 @@ import mekwars.common.util.MMNetXStream;
  * <li>{@code "add"} — deserializes an XML-encoded {@link java.util.Properties} payload (via {@link MMNetXStream})
  * into a new {@link Operation} and writes it to {@code ./data/operations/xml/<name>.xml}.</li>
  * <li>{@code "view"} — opens an {@link OperationViewerDialog} on a new background thread.</li>
- * <li>{@code "md5"} — reconciles this client's local operation XML cache against a table of
- * {@code opName#md5} pairs sent by the server: if no local {@code opsmd5.txt} checksum file exists yet, every
- * local operation XML is deleted and a full re-download is requested (server round-trip via
- * {@code getops getall}); otherwise the existing checksums are compared, any mismatched or missing operations are
- * collected, stale XML files no longer referenced are deleted, the (possibly updated) checksum file is rewritten,
- * and either a follow-up {@code getops getsome#<names>} request is sent for the outdated/missing operations, or —
- * if everything is already in sync — the operation viewer is opened directly.</li>
+ * <li>{@code "md5"} — brings this client's saved operation XML files in line with a list of
+ * {@code opName#md5} pairs sent by the server: files that are outdated or no longer on the server are deleted, the
+ * checksum file {@code opsmd5.txt} is rewritten, and the missing operations are requested with {@code getops getall}
+ * or {@code getops getsome#<names>}. If nothing is missing, the operation viewer is opened directly.</li>
  * </ul>
  * The class comment on this last branch is self-aware about a known limitation: MD5 mismatches caused by a
  * hand-edited or manually-updated local file are not proactively re-synced ("meh, I can't account for player
@@ -107,7 +104,9 @@ public class OperationCommand extends Command {
             case "add":
                 String name = stringTokenizer.nextToken().trim();
                 MMNetXStream xml = new MMNetXStream();
-                Properties properties = (Properties) xml.fromXML(stringTokenizer.nextToken());
+                // the rest of the line, as a setting's value may contain the delimiter
+                String xmlText = stringTokenizer.nextToken("").substring(IClient.COMMAND_DELIMITER.length());
+                Properties properties = (Properties) xml.fromXML(xmlText);
                 Operation operation = new Operation(name, new DefaultOperation(), properties);
                 String folder = "./data/operations/xml";
                 String fileName = String.format("%s.xml", name);
@@ -118,161 +117,97 @@ public class OperationCommand extends Command {
                 new Thread(operationViewerDialog).start();
                 break;
             case "md5":
-                Hashtable<String, String> serverMd5s = new Hashtable<>();
-                StringTokenizer tokenizer = new StringTokenizer(stringTokenizer.nextToken(), "#");
-
-                while (tokenizer.hasMoreTokens()) {
-                    String opName = tokenizer.nextToken();
-                    String opMd5 = tokenizer.nextToken();
-                    serverMd5s.put(opName, opMd5);
-                }
-
-                // Do we have a local md5 file?
-                File md5File = new File("./data/operations/opsmd5.txt");
-                if (!md5File.exists()) {
-                    // No, we do not.
-                    // Write it out. Since we don't know if we're synced up
-                    // locally, pull *all* operations
-                    FileWriter fileWriter;
-
-                    try {
-                        fileWriter = new FileWriter(md5File);
-
-                        for (String key : serverMd5s.keySet()) {
-                            fileWriter.write(String.format("%s#%s\n", key, serverMd5s.get(key)));
-                        }
-
-                        fileWriter.close();
-                    } catch (IOException e) {
-                        LOGGER.error(e, "Unable to write opsmd5.txt");
-                    }
-
-                    // Delete all local op xmls
-                    File dir = new File("./data/operations/xml");
-                    if (dir.exists()) {
-                        String[] fileList = dir.list();
-
-                        if (fileList != null) {
-                            for (String string : fileList) {
-                                if (string.endsWith(".xml")) {
-                                    File file = new File(String.format("%s/%s", dir, string));
-                                    file.delete();
-                                }
-                            }
-                        }
-                    }
-
-                    client.sendChat(String.format("%sgetops getall", IClient.CAMPAIGN_PREFIX));
-                    return;
-                } else {
-                    // We *do* have the file.  Check the contents.
-                    Vector<String> opsToGet = new Vector<>();
-                    Vector<String> opsToTest = new Vector<>();
-                    try (FileInputStream fileInputStream = new FileInputStream(md5File)) {
-                        BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(fileInputStream));
-                        while (bufferedReader.ready()) {
-                            String line = bufferedReader.readLine();
-                            String[] arr = line.split("#");
-                            String opName = arr[0];
-                            String opMd5 = arr[1];
-
-                            if (!opMd5.equalsIgnoreCase(serverMd5s.get(opName))) {
-                                opsToGet.add(opName);
-                            } else {
-                                opsToTest.add(opName);
-                            }
-                        }
-                    } catch (IOException e) {
-                        LOGGER.error(e, "Unable to read opsmd5.txt");
-                    }
-
-                    // If opsToGet is populated, then our MD5 file is wrong.
-                    // Write out a new one
-                    if (!opsToGet.isEmpty()) {
-                        FileWriter fileWriter;
-
-                        try {
-                            fileWriter = new FileWriter(md5File);
-
-                            for (String key : serverMd5s.keySet()) {
-                                fileWriter.write(String.format("""
-%s#%s
-""", key, serverMd5s.get(key)));
-                            }
-
-                            fileWriter.close();
-                        } catch (IOException e) {
-                            LOGGER.error(e, "Unable to write opsmd5.txt");
-                        }
-                    }
-
-                    // First, check that we don't have extraneous old xml files
-                    File dir = new File("./data/operations/xml");
-                    if (dir.exists()) {
-                        String[] fileList = dir.list();
-
-                        if (fileList != null) {
-                            for (String string : fileList) {
-                                if (string.endsWith(".xml")) {
-                                    if (!opsToTest.contains(string.replace(".xml", ""))) {
-                                        File file = new File(String.format("%s/%s", dir, string));
-                                        file.delete();
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Now, check that files that should exist do
-                    if (!dir.exists()) {
-                        // The xml dir doesn't exist.  Obviously we need to get everything
-                        client.sendChat(String.format("%sgetops getall", IClient.CAMPAIGN_PREFIX));
-                        return;
-                    } else {
-                        for (String opName : opsToTest) {
-                            File file = new File(String.format("%s/%s.xml", dir, opName));
-
-                            if (!file.exists()) {
-                                opsToGet.add(opName);
-                            }
-                        }
-                    }
-
-                    // Now, do we *really* want to check the MD5?  At this point,
-                    // if it's wrong, it's because the player hand-edited the
-                    // thing, or a SO updated files not through the GUI and
-                    // neglected to delete the md5 file.  The latter, we can't do
-                    // anything about, and this would not fix anyway.  The former,
-                    // meh, I can't account for player stupidity.
-
-                    // In other words, maybe later.  Not now.
-
-                    if (!opsToGet.isEmpty()) {
-                        StringBuilder sb = new StringBuilder();
-                        boolean first = true;
-                        for (String opName : opsToGet) {
-                            if (first) {
-                                sb.append(opName);
-                                first = false;
-                            } else {
-                                sb.append("#").append(opName);
-                            }
-                        }
-
-                        // Now, request these
-                        client.sendChat(String.format("%sgetops getsome#%s", IClient.CAMPAIGN_PREFIX, sb.toString()));
-                    } else {
-                        // Our ops are good
-                        operationViewerDialog = new OperationViewerDialog(client.getMainFrame(), client);
-                        new Thread(operationViewerDialog).start();
-                    }
-                }
+                // a server without operations sends an empty list
+                synchronizeOperations(stringTokenizer.hasMoreTokens() ? stringTokenizer.nextToken() : "");
                 break;
             default:
                 LOGGER.debug("Default case reached in OperationCommand command");
                 break;
         }
 
+    }
+
+    /**
+     * Compares the operations saved on this computer with the server's. Files the server no longer has, or has
+     * changed, are deleted and the missing ones requested; if nothing is missing, the viewer is opened.
+     *
+     * @param serverList the server's operations as {@code name#md5#name#md5...}, possibly empty
+     */
+    private void synchronizeOperations(String serverList) {
+        Map<String, String> serverMd5s = new TreeMap<>();
+        StringTokenizer tokenizer = new StringTokenizer(serverList, "#");
+        while (tokenizer.countTokens() >= 2) {
+            String opName = tokenizer.nextToken();
+            serverMd5s.put(opName, tokenizer.nextToken());
+        }
+
+        Path md5File = Path.of("data/operations/opsmd5.txt");
+        Map<String, String> localMd5s = readMd5File(md5File);
+        File xmlFolder = new File("data/operations/xml");
+        List<String> opsToGet = new ArrayList<>();
+
+        for (Map.Entry<String, String> serverMd5 : serverMd5s.entrySet()) {
+            String opName = serverMd5.getKey();
+            boolean hasCurrentVersion = serverMd5.getValue().equalsIgnoreCase(localMd5s.get(opName));
+            if (!hasCurrentVersion || !new File(xmlFolder, opName + ".xml").exists()) {
+                opsToGet.add(opName);
+            }
+        }
+
+        File[] xmlFiles = xmlFolder.listFiles((folder, name) -> name.endsWith(".xml"));
+        if (xmlFiles != null) {
+            for (File xmlFile : xmlFiles) {
+                String opName = xmlFile.getName().replace(".xml", "");
+                if (!serverMd5s.containsKey(opName) || opsToGet.contains(opName)) {
+                    xmlFile.delete();
+                }
+            }
+        }
+
+        // Players who edit the downloaded files by hand are not noticed: only the recorded checksums are compared.
+        if (!localMd5s.equals(serverMd5s)) {
+            writeMd5File(md5File, serverMd5s);
+        }
+
+        if (opsToGet.isEmpty()) {
+            new Thread(new OperationViewerDialog(client.getMainFrame(), client)).start();
+        } else if (opsToGet.size() == serverMd5s.size()) {
+            client.sendChat(String.format("%sgetops getall", IClient.CAMPAIGN_PREFIX));
+        } else {
+            client.sendChat(String.format("%sgetops getsome#%s",
+                  IClient.CAMPAIGN_PREFIX,
+                  String.join("#", opsToGet)));
+        }
+    }
+
+    private static Map<String, String> readMd5File(Path md5File) {
+        Map<String, String> md5s = new TreeMap<>();
+        if (!Files.exists(md5File)) {
+            return md5s;
+        }
+
+        try {
+            for (String line : Files.readAllLines(md5File)) {
+                String[] parts = line.split("#");
+                if (parts.length == 2) {
+                    md5s.put(parts[0], parts[1]);
+                }
+            }
+        } catch (IOException ex) {
+            LOGGER.error(ex, "Unable to read {}", md5File);
+        }
+        return md5s;
+    }
+
+    private static void writeMd5File(Path md5File, Map<String, String> md5s) {
+        List<String> lines = new ArrayList<>();
+        md5s.forEach((opName, md5) -> lines.add(opName + "#" + md5));
+
+        try {
+            Files.write(md5File, lines);
+        } catch (IOException ex) {
+            LOGGER.error(ex, "Unable to write {}", md5File);
+        }
     }
 
     /**

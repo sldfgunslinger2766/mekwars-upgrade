@@ -65,6 +65,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 
+import com.thoughtworks.xstream.XStreamException;
 import com.thoughtworks.xstream.io.xml.DomDriver;
 import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
@@ -211,6 +212,7 @@ public class InnerStellarMap extends JComponent
         addMouseWheelListener(this);
 
         MMNetXStream xml = new MMNetXStream(new DomDriver());
+        xml.allowTypes(new Class<?>[] { InnerStellarMapConfig.class });
 
         try {
             File dir = new File(client.getCacheDir());
@@ -218,7 +220,9 @@ public class InnerStellarMap extends JComponent
                 LOGGER.info("Made cache dir...");
             }
 
-            conf = (InnerStellarMapConfig) xml.fromXML(new FileReader(String.format("%s/mapconf.xml", client.getCacheDir())));
+            try (FileReader reader = new FileReader(String.format("%s/mapconf.xml", client.getCacheDir()))) {
+                conf = (InnerStellarMapConfig) xml.fromXML(reader);
+            }
 
             if (conf.getDisplay().length != displayStr.length) {
                 conf = new InnerStellarMapConfig();
@@ -370,12 +374,14 @@ public class InnerStellarMap extends JComponent
 
     /**
      * At each tick, save the config file... (I just needed a time to do this)
+     * <p>
+     * A failure to save is logged and otherwise ignored, so that it cannot interrupt the message being handled.
      */
     public void processTick() {
-        try {
-            new MMNetXStream().toXML(conf, new FileWriter(String.format("%s/mapconf.xml", client.getCacheDir())));
-        } catch (IOException e1) {
-            LOGGER.error(e1, "Error loading map conf... {}", e1.getLocalizedMessage());
+        try (FileWriter writer = new FileWriter(String.format("%s/mapconf.xml", client.getCacheDir()))) {
+            new MMNetXStream().toXML(conf, writer);
+        } catch (IOException | XStreamException e1) {
+            LOGGER.error(e1, "Error saving map conf... {}", e1.getLocalizedMessage());
         }
     }
 

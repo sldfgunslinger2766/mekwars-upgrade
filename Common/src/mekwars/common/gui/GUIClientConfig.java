@@ -430,8 +430,8 @@ public class GUIClientConfig implements IClientConfig, Serializable {
 
         // Window Locations
         defaults.setProperty("WINDOWSTATE", "0");
-        defaults.setProperty("WINDOWHEIGHT", "100");
-        defaults.setProperty("WINDOWWIDTH", "100");
+        defaults.setProperty("WINDOWHEIGHT", "768");
+        defaults.setProperty("WINDOWWIDTH", "1024");
         defaults.setProperty("WINDOWLEFT", "0");
         defaults.setProperty("WINDOWTOP", "0");
 

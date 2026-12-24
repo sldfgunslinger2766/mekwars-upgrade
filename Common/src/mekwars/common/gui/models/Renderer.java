@@ -35,8 +35,6 @@ package mekwars.common.gui.models;
 
 import java.awt.Color;
 import java.awt.Component;
-import java.io.File;
-import java.io.IOException;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Enumeration;
@@ -44,7 +42,6 @@ import java.util.StringTokenizer;
 import javax.swing.JTable;
 import javax.swing.table.TableCellRenderer;
 
-import megamek.client.ui.tileset.MekTileset;
 import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
 import mekwars.common.Unit;
@@ -91,8 +88,6 @@ public class Renderer extends MekInfo implements TableCellRenderer, Serializable
      *  {@link #getTableCellRendererComponent}); not read elsewhere in this class beyond that use. */
     int mekNum;
 
-    /** Loads unit silhouette/portrait mappings used by the inherited {@link MekInfo} image display. */
-    MekTileset mekTileset = new MekTileset(new File("data/images/units/"));
     /** Base neutral-gray background color used as the anchor for weight-class color gradients. */
     Color dcolor = new Color(220, 220, 220);
 
@@ -103,12 +98,6 @@ public class Renderer extends MekInfo implements TableCellRenderer, Serializable
     public Renderer(MekTableModel mekTableModel, IClient client) {
         super(client);
         this.mekTableModel = mekTableModel;
-
-        try {
-            mekTileset.loadFromFile("mechset.txt");
-        } catch (IOException ex) {
-            LOGGER.error(ex, "Unable to read data/images/units/mechset.txt");
-        }
     }
 
     /**
