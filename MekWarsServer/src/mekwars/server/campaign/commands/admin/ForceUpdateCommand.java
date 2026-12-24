@@ -55,7 +55,7 @@ import mekwars.server.campaign.commands.Command;
 public class ForceUpdateCommand implements Command {
     private final static MMLogger LOGGER = MMLogger.create(ForceUpdateCommand.class);
     private final String syntax = "Update Key#[Player/Dedicated/All]";
-    private IAuthenticator accessLevel = IAuthenticator.MODERATOR;
+    private int accessLevel = IAuthenticator.MODERATOR;
 
     public String getSyntax() {
         return syntax;

@@ -47,7 +47,25 @@ import mekwars.server.MWChatServer.MWChatClient;
 public interface IAuthenticator {
 
     //global & per-room
-    AccessRole role = AccessRole.NONE;
+    // Access levels are plain numbers because operators can configure any value, such as 30 for faction leaders.
+
+    /** Level of a user who may not connect. */
+    int NONE = AccessRole.NONE.value;
+
+    /** Level of a user without a registered name. */
+    int GUEST = AccessRole.GUEST.value;
+
+    /** Level of a user with a registered name. */
+    int REGISTERED = AccessRole.REGISTERED.value;
+
+    /** Default level of moderators. */
+    int MODERATOR = AccessRole.MODERATOR.value;
+
+    /** Default level of administrators. */
+    int ADMIN = AccessRole.ADMIN.value;
+
+    /** Level of the server itself. */
+    int SERVER = AccessRole.SERVER.value;
 
     /**
      * Check the authentication of a user.

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -17,9 +50,10 @@
 package mekwars.server.campaign.commands;
 
 
-import megamek.common.AmmoType;
-import megamek.common.Entity;
-import megamek.common.Mounted;
+import megamek.common.equipment.AmmoType;
+import megamek.common.units.Entity;
+import megamek.common.equipment.Mounted;
+import mekwars.common.util.MunitionUtils;
 import mekwars.server.campaign.CampaignMain;
 
 public class ReloadAllAmmoCommand implements Command {
@@ -41,9 +75,9 @@ public class ReloadAllAmmoCommand implements Command {
             }
         }
 
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
 
-        int unitid = 0;//ID# of the mech which is to set ammo change
+        int unitid = 0;//ID# of the mek which is to set ammo change
 
         try {
             unitid = Integer.parseInt(command.nextToken());
@@ -55,7 +89,7 @@ public class ReloadAllAmmoCommand implements Command {
             return;
         }
 
-        server.campaign.SUnit unit = p.getUnit(unitid);
+        mekwars.server.campaign.SUnit unit = p.getUnit(unitid);
         Entity en = unit.getEntity();
         int cost = 0;
         int refillShots = 0;
@@ -68,7 +102,7 @@ public class ReloadAllAmmoCommand implements Command {
                 AmmoType baseAmmo = (AmmoType) ammo.getType();
 
                 refillShots = baseAmmo.getShots();
-                if (ammo.byShot()) {
+                if (MunitionUtils.hasOwnShotCount(ammo)) {
                     // Capital Weapon
                     refillShots = ammo.getOriginalShots();
                 }
@@ -111,14 +145,14 @@ public class ReloadAllAmmoCommand implements Command {
                 }
 
                 refillShots = baseAmmo.getShots();
-                if (ammo.byShot()) {
+                if (MunitionUtils.hasOwnShotCount(ammo)) {
                     refillShots = ammo.getOriginalShots();
                 }
 
                 //Single shot weapons should only cost 1 short i.e. total shots = 10 then price is 1/10th minium 1.
                 if (ammo.getLocation() == Entity.LOC_NONE) {
                     refillShots = 1;
-                } else if (baseAmmo.getAmmoType() == AmmoType.T_ROCKET_LAUNCHER) {
+                } else if (baseAmmo.getAmmoType() == AmmoType.AmmoTypeEnum.ROCKET_LAUNCHER) {
                     refillShots = 1;
                 }
                 ammo.setShotsLeft(refillShots);
@@ -128,13 +162,13 @@ public class ReloadAllAmmoCommand implements Command {
                 AmmoType baseAmmo = (AmmoType) ammo.getType();
                 //ammo.changeAmmoType(baseAmmo);
                 refillShots = baseAmmo.getShots();
-                if (ammo.byShot()) {
+                if (MunitionUtils.hasOwnShotCount(ammo)) {
                     refillShots = ammo.getOriginalShots();
                 }
                 int ammoAmount = 0;
 
                 if (((ammo.getLocation() == Entity.LOC_NONE) ||
-                           (baseAmmo.getAmmoType() == AmmoType.T_ROCKET_LAUNCHER))
+                           (baseAmmo.getAmmoType() == AmmoType.AmmoTypeEnum.ROCKET_LAUNCHER))
                           && (ammo.getUsableShotsLeft() != 1)) {
                     ammoAmount = 1;
                     refillShots = 1;

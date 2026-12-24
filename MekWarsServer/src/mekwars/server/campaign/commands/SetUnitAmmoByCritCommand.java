@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -16,11 +49,13 @@
 
 package mekwars.server.campaign.commands;
 
-import megamek.common.AmmoType;
-import megamek.common.BattleArmor;
+import megamek.common.equipment.AmmoType;
+import megamek.common.battleArmor.BattleArmor;
 import megamek.common.CriticalSlot;
-import megamek.common.Entity;
-import megamek.common.Mounted;
+import megamek.common.equipment.AmmoMounted;
+import megamek.common.units.Entity;
+import megamek.common.equipment.Mounted;
+import mekwars.common.util.MunitionUtils;
 import mekwars.server.campaign.CampaignMain;
 
 public class SetUnitAmmoByCritCommand implements Command {
@@ -42,9 +77,9 @@ public class SetUnitAmmoByCritCommand implements Command {
             }
         }
 
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
 
-        int unitid = 0;// ID# of the mech which is to set ammo change
+        int unitid = 0;// ID# of the mek which is to set ammo change
         int weaponType = 0;// Standard weapon
         String ammoName = ""; // Standard Ammo
         int weaponLocation = 0; // starting position for weapon
@@ -68,15 +103,15 @@ public class SetUnitAmmoByCritCommand implements Command {
             return;
         }
 
-        server.campaign.SUnit unit = p.getUnit(unitid);
-        server.campaign.SHouse faction = p.getMyHouse();
+        mekwars.server.campaign.SUnit unit = p.getUnit(unitid);
+        mekwars.server.campaign.SHouse faction = p.getMyHouse();
         Entity en = unit.getEntity();
-        Mounted mWeapon = null;
+        AmmoMounted mWeapon = null;
 
         cs = en.getCritical(weaponLocation, weaponSlot);
-        mWeapon = cs.getMount();
-        AmmoType currAmmo = (AmmoType) mWeapon.getType();
-        AmmoType at = unit.getEntityAmmo(weaponType, ammoName);
+        mWeapon = (AmmoMounted) cs.getMount();
+        AmmoType currAmmo = mWeapon.getType();
+        AmmoType at = unit.getEntityAmmo(AmmoType.AmmoTypeEnum.fromIndex(weaponType), ammoName);
 
         if (shots == 0) {// dumping ammo
 
@@ -99,13 +134,12 @@ public class SetUnitAmmoByCritCommand implements Command {
             return;
         }
 
-        String munitionType = Long.toString(at.getMunitionType());
         // dont make players confirm the command on a server which doesnt charge
         // for ammo
         double ammoCharge = CampaignMain.campaignMain.getAmmoCost(currAmmo.getInternalName());
 
-        if ((CampaignMain.campaignMain.getData().getServerBannedAmmo().get(munitionType) != null) ||
-                  (faction.getBannedAmmo().get(munitionType) != null) ||
+        if (MunitionUtils.isBanned(CampaignMain.campaignMain.getServerBannedAmmo(), at) ||
+                  MunitionUtils.isBanned(faction.getBannedAmmo(), at) ||
                   ((ammoCharge < 0) && !usingCrits)) {
             CampaignMain.campaignMain.toUser(
                   "AM:<font color=green>Quartermaster Command regretfully informs you that " +
@@ -129,7 +163,7 @@ public class SetUnitAmmoByCritCommand implements Command {
                 refillShots = getWeaponRefillShots(unit, mWeapon);
             }
 
-            if (mWeapon.byShot()) {
+            if (MunitionUtils.hasOwnShotCount(mWeapon)) {
                 refillShots = mWeapon.getOriginalShots();
             }
 
@@ -313,14 +347,14 @@ public class SetUnitAmmoByCritCommand implements Command {
         return syntax;
     }
 
-    private int getWeaponRefillShots(server.campaign.SUnit unit, Mounted weapon) {
+    private int getWeaponRefillShots(mekwars.server.campaign.SUnit unit, Mounted weapon) {
         int shots = 0;
 
         if (weapon.getLocation() == Entity.LOC_NONE) {
             return 1;
         }
 
-        Entity tempEnt = server.campaign.SUnit.loadMech(unit.getUnitFilename());
+        Entity tempEnt = mekwars.server.campaign.SUnit.loadMech(unit.getUnitFilename());
 
         for (Mounted ammoWeapon : tempEnt.getWeaponList()) {
             if (ammoWeapon.equals(weapon)) {

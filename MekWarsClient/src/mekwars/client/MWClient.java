@@ -57,7 +57,6 @@ import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
-import java.util.EnumSet;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
@@ -93,6 +92,7 @@ import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.GameHost;
+import mekwars.common.campaign.clientutils.GameReport;
 import mekwars.common.campaign.clientutils.SerializeEntity;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
@@ -113,6 +113,7 @@ import mekwars.common.threads.ClientThread;
 import mekwars.common.threads.RepairManagmentThread;
 import mekwars.common.threads.SalvageManagmentThread;
 import mekwars.common.threads.ThreadManager;
+import mekwars.common.util.MunitionUtils;
 import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitUtils;
 
@@ -685,91 +686,16 @@ public final class MWClient extends GameHost implements IClient {
         }
 
         return vector;
-    }    public static StringBuilder prepareReport(GameInterface myGame, boolean usingAdvancedRepairs,
+    }
+
+    /**
+     * Builds the result of a finished game for the server.
+     *
+     * @see GameReport#prepareReport(GameInterface, boolean, Buildings)
+     */
+    public static StringBuilder prepareReport(GameInterface myGame, boolean usingAdvancedRepairs,
           Buildings buildingTemplate) {
-        StringBuilder result = new StringBuilder();
-        String name = "";
-        // Parse the real player name from the Modified In game one..
-        StringBuilder winnerName = new StringBuilder();
-        if (myGame.hasWinner()) {
-
-            int numberOfWinners = 0;
-            // Multiple Winners
-            List<String> winners = myGame.getWinners();
-
-            // TODO: Winners is sometimes coming up empty. Let's see why
-            LOGGER.error("Finding winners:");
-            LOGGER.error(winners.toString());
-
-            for (String winner : winners) {
-                java.util.StringTokenizer st = new java.util.StringTokenizer(winner, "~");
-                name = "";
-                while (st.hasMoreElements()) {
-                    name = st.nextToken().trim();
-                }
-                // some players set themselves as a team of 1.
-                // This keeps that from happening.
-                if (numberOfWinners > 0) {
-                    winnerName.append("*");
-                }
-                numberOfWinners++;
-
-                winnerName.append(name);
-            }
-            if (winnerName.toString().endsWith("*")) {
-                winnerName = new StringBuilder(winnerName.substring(0, winnerName.length() - 1));
-            }
-            winnerName.append("#");
-        } else {
-            winnerName = new StringBuilder("DRAW#");
-        }
-
-        result.append(winnerName);
-
-        // Report the mek stat
-        Enumeration<Entity> en = myGame.getDevastatedEntities();
-        while (en.hasMoreElements()) {
-            Entity ent = en.nextElement();
-            if (ent.getOwner().getName().startsWith("War Bot")) {
-                continue;
-            }
-            result.append(SerializeEntity.serializeEntity(ent, true, false, usingAdvancedRepairs));
-            result.append("#");
-        }
-        en = myGame.getGraveyardEntities();
-        while (en.hasMoreElements()) {
-            Entity ent = en.nextElement();
-            if (ent.getOwner().getName().startsWith("War Bot")) {
-                continue;
-            }
-            result.append(SerializeEntity.serializeEntity(ent, true, false, usingAdvancedRepairs));
-            result.append("#");
-
-        }
-        java.util.Iterator<Entity> en2 = myGame.getEntities();
-        while (en2.hasNext()) {
-            Entity ent = en2.next();
-            if (ent.getOwner().getName().startsWith("War Bot")) {
-                continue;
-            }
-            result.append(SerializeEntity.serializeEntity(ent, true, false, usingAdvancedRepairs));
-            result.append("#");
-        }
-        en = myGame.getRetreatedEntities();
-        while (en.hasMoreElements()) {
-            Entity ent = en.nextElement();
-            if (ent.getOwner().getName().startsWith("War Bot")) {
-                continue;
-            }
-            result.append(SerializeEntity.serializeEntity(ent, true, false, usingAdvancedRepairs));
-            result.append("#");
-        }
-
-        if (buildingTemplate != null) {
-            result.append("BL*").append(buildingTemplate);
-        }
-        LOGGER.info("CR|" + result);
-        return result;
+        return GameReport.prepareReport(myGame, usingAdvancedRepairs, buildingTemplate);
     }
 
     private void addProtCommand(IProtCommand command) {
@@ -3577,40 +3503,13 @@ public final class MWClient extends GameHost implements IClient {
             House faction = null;
             if (!HouseName.equalsIgnoreCase("server")) {
                 faction = getData().getHouseByName(HouseName);
-                faction.getBannedAmmo().addAll(parseMunitions(st));
+                faction.getBannedAmmo().addAll(MunitionUtils.parseMunitions(st));
             } else {
-                getData().getServerBannedAmmo().addAll(parseMunitions(st));
+                getData().getServerBannedAmmo().addAll(MunitionUtils.parseMunitions(st));
             }
         } catch (Exception ex) {
         }// make it compatible with people that had the old format,without
         // the timestamp on the first line, the first time and now dont.
-    }
-
-    /**
-     * Reads the remaining tokens as munition names. Names that MegaMek does not know, such as the numeric IDs used by
-     * older versions, are skipped so that they do not discard the rest of the list.
-     *
-     * @param tokenizer the source of the names, positioned after the server or faction name
-     *
-     * @return the recognized munitions
-     */
-    private static EnumSet<AmmoType.Munitions> parseMunitions(java.util.StringTokenizer tokenizer) {
-        EnumSet<AmmoType.Munitions> munitions = EnumSet.noneOf(AmmoType.Munitions.class);
-        List<String> unknownNames = new ArrayList<>();
-        while (tokenizer.hasMoreTokens()) {
-            String name = tokenizer.nextToken();
-            try {
-                munitions.add(AmmoType.Munitions.valueOf(name));
-            } catch (IllegalArgumentException ex) {
-                unknownNames.add(name);
-            }
-        }
-
-        if (!unknownNames.isEmpty()) {
-            LOGGER.warn("Ignored unknown banned ammo {}. Ask the server operator to set these bans again.",
-                  unknownNames);
-        }
-        return munitions;
     }
 
     public void saveBannedAmmo(String timestamp) {

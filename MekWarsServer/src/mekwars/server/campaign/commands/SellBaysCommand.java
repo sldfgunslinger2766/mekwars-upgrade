@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -43,8 +76,8 @@ public class SellBaysCommand implements Command {
             return;
         }
 
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
-        server.campaign.SHouse house = p.getMyHouse();
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SHouse house = p.getMyHouse();
 
         //use /c firetech#numbertofire
         int numtosell = 1;//default to 1
@@ -74,7 +107,7 @@ public class SellBaysCommand implements Command {
         }
 
         //Check to see if the player is fighting. Engaged players can't fire techs.
-        if (p.getDutyStatus() == server.campaign.SPlayer.STATUS_FIGHTING) {
+        if (p.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_FIGHTING) {
             CampaignMain.campaignMain.toUser(
                   "AM:You may not return bays while you are engaged! Wait until your units are out of battle and fully repaired.",
                   Username,
@@ -83,7 +116,7 @@ public class SellBaysCommand implements Command {
         }//end if(fighting)
 
         //dont want a unit being marked unmaintained while its in an active army, so only let reserve players fire techs
-        if (p.getDutyStatus() == server.campaign.SPlayer.STATUS_ACTIVE) {
+        if (p.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
             CampaignMain.campaignMain.toUser(
                   "AM:You may not return bays while you are active. Withdraw from the front lines " +
                         "before reducing your support levels.",

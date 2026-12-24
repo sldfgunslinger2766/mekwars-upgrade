@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -16,11 +49,11 @@
 
 package mekwars.server.campaign.commands;
 
-import common.Unit;
-import common.util.StringUtils;
-import common.util.UnitUtils;
+import mekwars.common.Unit;
+import mekwars.common.util.StringUtils;
+import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
-import server.campaign.pilot.SPilot;
+import mekwars.server.campaign.pilot.SPilot;
 
 public class RequestDonatedCommand implements Command {
 
@@ -43,7 +76,7 @@ public class RequestDonatedCommand implements Command {
 
         /*
          * A command which checks qualifications for a request for a DONATED
-         * mech (XP/Cbills/IP, etc) and generates a string which describes the
+         * mek (XP/Cbills/IP, etc) and generates a string which describes the
          * outcome of the request. Note that donated units cost HALF as much as
          * new units in terms of Cbills and influence.
          *
@@ -51,8 +84,8 @@ public class RequestDonatedCommand implements Command {
          */
 
         // load player, faction and defaults
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
-        server.campaign.SHouse house = p.getMyHouse();
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SHouse house = p.getMyHouse();
         int weightclass = Unit.LIGHT;
         int type_id = Unit.MEK;
         StringBuilder result = new StringBuilder();
@@ -87,7 +120,7 @@ public class RequestDonatedCommand implements Command {
         }
 
         if (p.mayAcquireWelfareUnits()) {
-            server.campaign.SUnit unit = buildWelfareMek(house.getName());
+            mekwars.server.campaign.SUnit unit = buildWelfareMek(house.getName());
 
             SPilot pilot = house.getNewPilot(unit.getType());
             unit.setPilot(pilot);
@@ -119,7 +152,7 @@ public class RequestDonatedCommand implements Command {
 
         // get the unit from the faction vector. break out if there is no unit
         // to be had.
-        server.campaign.SUnit u = house.getEntity(weightclass, type_id);
+        mekwars.server.campaign.SUnit u = house.getEntity(weightclass, type_id);
         if (u == null) {// if getEntity returned null, there is none to give the
             // player
             result.append("AM:There is no unit of the requested weight class/type avaliable");
@@ -142,16 +175,16 @@ public class RequestDonatedCommand implements Command {
         if (p.hasUnmaintainedUnit()) {
             result.append(
                   "AM:Your faction refuses to assign additional units to you force while existing resources are not being properly maintained!");
-            house.addUnit(u, false);// add the retrieved mech back to the pool
+            house.addUnit(u, false);// add the retrieved mek back to the pool
             CampaignMain.campaignMain.toUser(result.toString(), Username, true);
             return;
         }// end if(has an unmaintained unit)
 
         // get money and inf costs.
         int unitCbills = Math.round(Float.parseFloat(house.getConfig("UsedPurchaseCostMulti")) *
-                                          house.getPriceForUnit(u.getWeightclass(), u.getType()));
+                                          house.getPriceForUnit(u.getWeightClass(), u.getType()));
         int unitInfluence = Math.round(Float.parseFloat(house.getConfig("UsedPurchaseCostMulti")) *
-                                             house.getInfluenceForUnit(u.getWeightclass(), u.getType()));
+                                             house.getInfluenceForUnit(u.getWeightClass(), u.getType()));
         if (unitCbills < 0) {
             unitCbills = 0;
         }
@@ -163,7 +196,7 @@ public class RequestDonatedCommand implements Command {
             double costMulti = house.getDoubleConfig("UsedPurchaseCostMulti");
             double unitCost = u.getEntity().getCost(false);
             if (unitCost < 1) {
-                unitCost = house.getPriceForUnit(u.getWeightclass(), u.getType());
+                unitCost = house.getPriceForUnit(u.getWeightClass(), u.getType());
             }
             double costMod = house.getDoubleConfig("CostModifier");
 
@@ -188,9 +221,9 @@ public class RequestDonatedCommand implements Command {
         }
 
         if (unitCbills > p.getMoney() || unitInfluence > p.getInfluence()) {
-            house.addUnit(u, false);// add the retrieved mech back to the pool
+            house.addUnit(u, false);// add the retrieved mek back to the pool
             CampaignMain.campaignMain.toUser("AM:You cannot afford to purchase " +
-                                                   StringUtils.aOrAn(Unit.getWeightClassDesc(u.getWeightclass()),
+                                                   StringUtils.aOrAn(Unit.getWeightClassDesc(u.getWeightClass()),
                                                          true) +
                                                    " " +
                                                    Unit.getTypeClassDesc(u.getType()) +
@@ -208,7 +241,7 @@ public class RequestDonatedCommand implements Command {
 
         // check to make sure the player has enough support for the unit
         // requested. if not, send hire and buy links.
-        int spaceTaken = server.campaign.SUnit.getHangarSpaceRequired(type_id, weightclass, 0, "null", p.getMyHouse());
+        int spaceTaken = mekwars.server.campaign.SUnit.getHangarSpaceRequired(type_id, weightclass, 0, "null", p.getMyHouse());
         if (spaceTaken > p.getFreeBays()) {// if only needs more technicians
             int techCost = p.getTechHiringFee();
             if (useBays) {
@@ -236,7 +269,7 @@ public class RequestDonatedCommand implements Command {
                     result.append(".");
                 }
                 house.addUnit(u, false);// couldnt afford, so add the retrieved
-                // mech back to the pool
+                // mek back to the pool
                 CampaignMain.campaignMain.toUser(result.toString(), Username, true);
                 return;
             }
@@ -280,7 +313,7 @@ public class RequestDonatedCommand implements Command {
             }
 
             house.addUnit(u, false);// didnt complete the buy, so add the
-            // retrieved mech back to the pool
+            // retrieved mek back to the pool
             CampaignMain.campaignMain.toUser(result.toString(), Username, true);
             return;// break out ...
         }// end if (needsMoreTechs)
@@ -331,7 +364,7 @@ public class RequestDonatedCommand implements Command {
      * Private method which builds a welfare unit. Duplicated in RequestCommand. Kept private in these classes in order
      * to ensure that ONLY requests generate welfare units (had previously been a public call in CampaignMain).
      */
-    private server.campaign.SUnit buildWelfareMek(String producer) {
+    private mekwars.server.campaign.SUnit buildWelfareMek(String producer) {
         String Filename = "./data/buildtables/standard/" + producer + "_Welfare.txt";
 
         // Check for Faction Specific welfare tables first
@@ -339,8 +372,8 @@ public class RequestDonatedCommand implements Command {
             Filename = "./data/buildtables/standard/Welfare.txt";
         }
 
-        String unitFileName = server.campaign.BuildTable.getUnitFilename(Filename);
-        server.campaign.SUnit cm = new server.campaign.SUnit(producer, unitFileName, Unit.LIGHT);
+        String unitFileName = mekwars.server.campaign.BuildTable.getUnitFilename(Filename);
+        mekwars.server.campaign.SUnit cm = new mekwars.server.campaign.SUnit(producer, unitFileName, Unit.LIGHT);
 
         return cm;
     }

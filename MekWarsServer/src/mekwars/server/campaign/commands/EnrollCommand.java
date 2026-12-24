@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -17,7 +50,7 @@
 package mekwars.server.campaign.commands;
 
 
-import common.House;
+import mekwars.common.House;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
@@ -123,7 +156,7 @@ public class EnrollCommand implements Command {
         }
 
         //this shouldn't ever happen, but still needs to be checked ...
-        server.campaign.SHouse h = CampaignMain.campaignMain.getHouseFromPartialString(
+        mekwars.server.campaign.SHouse h = CampaignMain.campaignMain.getHouseFromPartialString(
               CampaignMain.campaignMain.getConfig("NewbieHouseName"), null);
         if (h == null) {
             CampaignMain.campaignMain.toUser("AM:Training faction is null. Contact an admin immediately.",
@@ -133,8 +166,8 @@ public class EnrollCommand implements Command {
         }
 
         //cast the house into a newbie house
-        server.campaign.NewbieHouse nh = null;
-        if (h instanceof server.campaign.NewbieHouse) {nh = (server.campaign.NewbieHouse) h;}
+        mekwars.server.campaign.NewbieHouse nh = null;
+        if (h instanceof mekwars.server.campaign.NewbieHouse) {nh = (mekwars.server.campaign.NewbieHouse) h;}
 
         if (nh == null) {
             CampaignMain.campaignMain.toUser(
@@ -149,7 +182,7 @@ public class EnrollCommand implements Command {
          * give him some units, give him some money, and send him a
          * pleasant welcome msg.
          */
-        server.campaign.SPlayer newPlayer = new server.campaign.SPlayer();
+        mekwars.server.campaign.SPlayer newPlayer = new mekwars.server.campaign.SPlayer();
         newPlayer.setName(Username);
         newPlayer.setMyHouse(nh);
 
@@ -182,7 +215,7 @@ public class EnrollCommand implements Command {
         CampaignMain.campaignMain.toUser(result, Username, true);
 
         if (CampaignMain.campaignMain.getServer().getUserLevel(Username) <
-                  server.MWChatServer.auth.IAuthenticator.REGISTERED) {
+                  mekwars.server.MWChatServer.auth.IAuthenticator.REGISTERED) {
             CampaignMain.campaignMain.toUser(
                   "AM:<font color=\"navy\"><br>---<br>NOTE: Your account will not be password protected until you [<a href=\"MWREG\">register</a>] your nickname.<br>---<br></font>",
                   Username,

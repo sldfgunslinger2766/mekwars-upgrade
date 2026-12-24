@@ -1343,7 +1343,7 @@ public class ShortOperation implements Comparable<Object> {
                     aTerrain.setEMI(EMI.EMI);
                 }
 
-                if (aTerrain.getAtmosphere().isLighterOrEqualThan(Atmosphere.TRACE)) {
+                if (aTerrain.getAtmosphere().isLighterThan(Atmosphere.THIN)) {
                     gameOptions.append("|fire|false");
                     aTerrain.setShiftingWindDirection(false);
                     aTerrain.setShiftingWindStrength(false);
@@ -1371,7 +1371,7 @@ public class ShortOperation implements Comparable<Object> {
             intelWind = aTerrain.getWindStrength();
             intelTemp = aTerrain.getTemperature();
             intelGravity = aTerrain.getGravity();
-            intelVacuum = aTerrain.getAtmosphere() <= PlanetaryConditions.ATMO_TRACE;
+            intelVacuum = aTerrain.getAtmosphere().isLighterThan(Atmosphere.THIN);
             intelVisibility = planetaryConditions.getVisualRange(null, false);
 
 
@@ -1454,11 +1454,11 @@ public class ShortOperation implements Comparable<Object> {
 
                 // attacking units
                 for (String currN : attackers.keySet()) {
-                    server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
-                    server.campaign.SArmy currA = currP.getArmy(attackers.get(currN));
+                    mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
+                    mekwars.server.campaign.SArmy currA = currP.getArmy(attackers.get(currN));
                     java.util.Enumeration<Unit> units = currA.getUnits().elements();
                     while (units.hasMoreElements()) {
-                        server.campaign.SUnit u = (server.campaign.SUnit) units.nextElement();
+                        mekwars.server.campaign.SUnit u = (mekwars.server.campaign.SUnit) units.nextElement();
                         if (UnitUtils.isRepairing(u.getEntity())) {
                             CampaignMain.campaignMain.getRTT().stopAllRepairJobs(u.getId(), currP);
                         }
@@ -1473,27 +1473,27 @@ public class ShortOperation implements Comparable<Object> {
 
             // defending units
             for (String currN : defenders.keySet()) {
-                server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
-                server.campaign.SArmy currA = currP.getArmy(defenders.get(currN));
+                mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
+                mekwars.server.campaign.SArmy currA = currP.getArmy(defenders.get(currN));
                 java.util.Enumeration<Unit> units = currA.getUnits().elements();
                 defenderArmyCount += currA.getRawForceSize();
 
                 while (units.hasMoreElements()) {
-                    server.campaign.SUnit u = (server.campaign.SUnit) units.nextElement();
-                    totalWeight += server.campaign.SUnit.getMapSizeModification(u);
+                    mekwars.server.campaign.SUnit u = (mekwars.server.campaign.SUnit) units.nextElement();
+                    totalWeight += mekwars.server.campaign.SUnit.getMapSizeModification(u);
                 }
             }
 
             // attacking units
             for (String currN : attackers.keySet()) {
-                server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
-                server.campaign.SArmy currA = currP.getArmy(attackers.get(currN));
+                mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
+                mekwars.server.campaign.SArmy currA = currP.getArmy(attackers.get(currN));
                 attackerArmyCount += currA.getRawForceSize();
 
                 java.util.Enumeration<Unit> units = currA.getUnits().elements();
                 while (units.hasMoreElements()) {
-                    server.campaign.SUnit u = (server.campaign.SUnit) units.nextElement();
-                    totalWeight += server.campaign.SUnit.getMapSizeModification(u);
+                    mekwars.server.campaign.SUnit u = (mekwars.server.campaign.SUnit) units.nextElement();
+                    totalWeight += mekwars.server.campaign.SUnit.getMapSizeModification(u);
                 }
             }
 
@@ -1574,7 +1574,7 @@ public class ShortOperation implements Comparable<Object> {
             // Attackers
             modHeader += "[Attacker" + StringUtils.addAnS(attackers.size()) + ": ";
             for (String currName : attackers.keySet()) {
-                server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currName);
+                mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currName);
                 modHeader += currP.getColoredName() + ", ";
             }
             modHeader = modHeader.substring(0, modHeader.length() - 2);
@@ -1582,7 +1582,7 @@ public class ShortOperation implements Comparable<Object> {
             // Defenders
             modHeader += " / Defender" + StringUtils.addAnS(defenders.size()) + ":";
             for (String currName : defenders.keySet()) {
-                server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currName);
+                mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currName);
                 modHeader += currP.getColoredName() + ", ";
             }
             modHeader = modHeader.substring(0, modHeader.length() - 2);
@@ -1666,9 +1666,9 @@ public class ShortOperation implements Comparable<Object> {
              * starting a game, sift through the factions to avoid spam'ing a
              * housechan with duplicate entries.
              */
-            java.util.TreeMap<String, server.campaign.SHouse> houseMap = new java.util.TreeMap<String, server.campaign.SHouse>();
+            java.util.TreeMap<String, mekwars.server.campaign.SHouse> houseMap = new java.util.TreeMap<String, mekwars.server.campaign.SHouse>();
             for (String currN : getAllPlayerNames()) {
-                server.campaign.SHouse currH = CampaignMain.campaignMain.getPlayer(currN).getHouseFightingFor();
+                mekwars.server.campaign.SHouse currH = CampaignMain.campaignMain.getPlayer(currN).getHouseFightingFor();
                 if (houseMap.get(currH.getName()) == null) {
                     houseMap.put(currH.getName(), currH);
                 }
@@ -1682,7 +1682,7 @@ public class ShortOperation implements Comparable<Object> {
             } else {
                 toSend = incompleteFinishedString.replaceAll("<br>", " ");
             }
-            for (server.campaign.SHouse currH : houseMap.values()) {
+            for (mekwars.server.campaign.SHouse currH : houseMap.values()) {
                 CampaignMain.campaignMain.doSendHouseMail(currH, "Finished Game", toSend);
             }
         }
@@ -1692,7 +1692,7 @@ public class ShortOperation implements Comparable<Object> {
     public void switchPlayerStatusToFighting() {
         Operation o = CampaignMain.campaignMain.getOpsManager().getOperation(opName);
         for (String currN : getAllPlayerNames()) {
-            server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
+            mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
 
             currP.setFighting(true);
             CampaignMain.campaignMain.sendPlayerStatusUpdate(currP, true);// send
@@ -1717,14 +1717,14 @@ public class ShortOperation implements Comparable<Object> {
          * TreeMap in order to filtouer out duplicates, then send to all
          * involved houses.
          */
-        java.util.TreeMap<String, server.campaign.SHouse> houseMap = new java.util.TreeMap<String, server.campaign.SHouse>();
+        java.util.TreeMap<String, mekwars.server.campaign.SHouse> houseMap = new java.util.TreeMap<String, mekwars.server.campaign.SHouse>();
         for (String currN : getAllPlayerNames()) {
-            server.campaign.SHouse currH = CampaignMain.campaignMain.getPlayer(currN).getHouseFightingFor();
+            mekwars.server.campaign.SHouse currH = CampaignMain.campaignMain.getPlayer(currN).getHouseFightingFor();
             if (houseMap.get(currH.getName()) == null) {
                 houseMap.put(currH.getName(), currH);
             }
         }
-        for (server.campaign.SHouse currH : houseMap.values()) {
+        for (mekwars.server.campaign.SHouse currH : houseMap.values()) {
             CampaignMain.campaignMain.doSendHouseMail(currH, "New Game:", getInfo(true, false));
         }
 
@@ -1740,8 +1740,8 @@ public class ShortOperation implements Comparable<Object> {
          */
         String firstAttackName = attackers.firstKey();
         String firstDefendName = defenders.firstKey();
-        server.campaign.SPlayer firstAttPlayer = CampaignMain.campaignMain.getPlayer(firstAttackName);
-        server.campaign.SPlayer firstDefPlayer = CampaignMain.campaignMain.getPlayer(firstDefendName);
+        mekwars.server.campaign.SPlayer firstAttPlayer = CampaignMain.campaignMain.getPlayer(firstAttackName);
+        mekwars.server.campaign.SPlayer firstDefPlayer = CampaignMain.campaignMain.getPlayer(firstDefendName);
 
         // Players logo stores House logo as default if they don't have one.
         String attackLogo = "<img height=\"150\" width=\"150\" src =\"" + firstAttPlayer.getMyLogo() + "\">";
@@ -1756,11 +1756,11 @@ public class ShortOperation implements Comparable<Object> {
         double averageDefendELO = 0;
 
         for (String currN : defenders.keySet()) {
-            server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
+            mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
             averageDefendELO += currP.getRating();
         }
         for (String currN : attackers.keySet()) {
-            server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
+            mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
             averageAttackELO += currP.getRating();
         }
 
@@ -1844,7 +1844,7 @@ public class ShortOperation implements Comparable<Object> {
                 unitList.append("unit ");
             }
 
-            for (server.campaign.SUnit unit : preCapturedUnits) {
+            for (mekwars.server.campaign.SUnit unit : preCapturedUnits) {
                 unitList.append(unit.getModelName());
                 unitList.append(", ");
             }
@@ -1865,7 +1865,7 @@ public class ShortOperation implements Comparable<Object> {
         // send the logos and intel to all players, then send .getInfo()
         for (String currN : attackers.keySet()) {
             if (CampaignMain.campaignMain.getBooleanConfig("AllowPreliminaryOperationsReports")) {
-                server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
+                mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
                 CampaignMain.campaignMain.toUser(logos + planetIntel(attackIntel, currP.getHouseFightingFor()),
                       currP.getName(),
                       true);
@@ -1877,7 +1877,7 @@ public class ShortOperation implements Comparable<Object> {
         }
         for (String currN : defenders.keySet()) {
             if (CampaignMain.campaignMain.getBooleanConfig("AllowPreliminaryOperationsReports")) {
-                server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
+                mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
                 CampaignMain.campaignMain.toUser(logos + planetIntel(defendIntel, currP.getHouseFightingFor()),
                       currP.getName(),
                       true);
@@ -1894,7 +1894,7 @@ public class ShortOperation implements Comparable<Object> {
      * Method which sends all game information - autoarty, map info, planet info, game options, etc. Used when a
      * participant disconnects and then returns to the campaign server.
      */
-    public void sendReconnectInfoToPlayer(server.campaign.SPlayer p) {
+    public void sendReconnectInfoToPlayer(mekwars.server.campaign.SPlayer p) {
 
         String lowerName = p.getName().toLowerCase();
 
@@ -2038,7 +2038,7 @@ public class ShortOperation implements Comparable<Object> {
     /**
      * Method which returns world targetted by this op.
      */
-    public server.campaign.SPlanet getTargetWorld() {
+    public mekwars.server.campaign.SPlanet getTargetWorld() {
         return targetWorld;
     }
 
@@ -2110,9 +2110,9 @@ public class ShortOperation implements Comparable<Object> {
     public void informPossibleDefenders() {
 
         // look at every army in the potential defender list
-        for (server.campaign.SArmy currArmy : pdList) {
+        for (mekwars.server.campaign.SArmy currArmy : pdList) {
 
-            server.campaign.SPlayer currPlayer = CampaignMain.campaignMain.getPlayer(currArmy.getPlayerName());
+            mekwars.server.campaign.SPlayer currPlayer = CampaignMain.campaignMain.getPlayer(currArmy.getPlayerName());
             String playername = currPlayer.getName().toLowerCase();
 
             /*
@@ -2238,7 +2238,7 @@ public class ShortOperation implements Comparable<Object> {
 
         // add unit info
         if (numAttackers == 1) {
-            server.campaign.SArmy attackArm = CampaignMain.campaignMain.getPlayer(attackers.firstKey())
+            mekwars.server.campaign.SArmy attackArm = CampaignMain.campaignMain.getPlayer(attackers.firstKey())
                                                     .getArmy(attackers.get(attackers.firstKey()));
             resultString += attackArm.getInaccurateDescription();// show same
             // for
@@ -2252,7 +2252,7 @@ public class ShortOperation implements Comparable<Object> {
             int totalUnits = 0;
 
             for (String currN : attackers.keySet()) {
-                server.campaign.SArmy currArmy = CampaignMain.campaignMain.getPlayer(currN)
+                mekwars.server.campaign.SArmy currArmy = CampaignMain.campaignMain.getPlayer(currN)
                                                        .getArmy(attackers.get(currN));
                 totalBV = totalBV + currArmy.getOperationsBV(null);
                 totalUnits = totalUnits + currArmy.getAmountOfUnits();
@@ -2299,7 +2299,7 @@ public class ShortOperation implements Comparable<Object> {
         // add unit info
         if (numAttackers == 1) {
 
-            server.campaign.SArmy attackArm = CampaignMain.campaignMain.getPlayer(attackers.firstKey())
+            mekwars.server.campaign.SArmy attackArm = CampaignMain.campaignMain.getPlayer(attackers.firstKey())
                                                     .getArmy(attackers.get(attackers.firstKey()));
             if (complete) {
                 resultString += attackArm.getInaccurateDescription();// show
@@ -2326,7 +2326,7 @@ public class ShortOperation implements Comparable<Object> {
             int totalUnits = 0;
 
             for (String currN : attackers.keySet()) {
-                server.campaign.SArmy currArmy = CampaignMain.campaignMain.getPlayer(currN)
+                mekwars.server.campaign.SArmy currArmy = CampaignMain.campaignMain.getPlayer(currN)
                                                        .getArmy(attackers.get(currN));
                 totalBV = totalBV + currArmy.getOperationsBV(null);
                 totalUnits = totalUnits + currArmy.getAmountOfUnits();
@@ -2391,9 +2391,9 @@ public class ShortOperation implements Comparable<Object> {
         // add unit info
         if ((numAttackers == 1) && (numDefenders < 2)) {
 
-            server.campaign.SArmy attackArm = CampaignMain.campaignMain.getPlayer(attackers.firstKey())
+            mekwars.server.campaign.SArmy attackArm = CampaignMain.campaignMain.getPlayer(attackers.firstKey())
                                                     .getArmy(attackers.get(attackers.firstKey()));
-            server.campaign.SArmy defendArm = CampaignMain.campaignMain.getPlayer(defenders.firstKey())
+            mekwars.server.campaign.SArmy defendArm = CampaignMain.campaignMain.getPlayer(defenders.firstKey())
                                                     .getArmy(defenders.get(defenders.firstKey()));
             if (mod || (complete && !blindDrop)) {
                 resultString += " with " + attackArm.getDescription(true, defendArm);
@@ -2406,7 +2406,7 @@ public class ShortOperation implements Comparable<Object> {
             int totalUnits = 0;
 
             for (String currN : attackers.keySet()) {
-                server.campaign.SArmy currArmy = CampaignMain.campaignMain.getPlayer(currN)
+                mekwars.server.campaign.SArmy currArmy = CampaignMain.campaignMain.getPlayer(currN)
                                                        .getArmy(attackers.get(currN));
                 totalBV = totalBV + currArmy.getOperationsBV(null);
                 totalUnits = totalUnits + currArmy.getAmountOfUnits();
@@ -2432,9 +2432,9 @@ public class ShortOperation implements Comparable<Object> {
         // add unit info
         if ((numDefenders == 1) && (numAttackers < 2)) {
             try {
-                server.campaign.SArmy attackArm = CampaignMain.campaignMain.getPlayer(attackers.firstKey())
+                mekwars.server.campaign.SArmy attackArm = CampaignMain.campaignMain.getPlayer(attackers.firstKey())
                                                         .getArmy(attackers.get(attackers.firstKey()));
-                server.campaign.SArmy defendArm = CampaignMain.campaignMain.getPlayer(defenders.firstKey())
+                mekwars.server.campaign.SArmy defendArm = CampaignMain.campaignMain.getPlayer(defenders.firstKey())
                                                         .getArmy(defenders.get(defenders.firstKey()));
 
                 if (mod || (complete && !blindDrop)) {
@@ -2452,7 +2452,7 @@ public class ShortOperation implements Comparable<Object> {
 
             for (String currN : defenders.keySet()) {
                 try {
-                    server.campaign.SArmy currArmy = CampaignMain.campaignMain.getPlayer(currN)
+                    mekwars.server.campaign.SArmy currArmy = CampaignMain.campaignMain.getPlayer(currN)
                                                            .getArmy(defenders.get(currN));
                     totalBV = totalBV + currArmy.getOperationsBV(null);
                     totalUnits = totalUnits + currArmy.getAmountOfUnits();
@@ -2543,7 +2543,7 @@ public class ShortOperation implements Comparable<Object> {
             while (i.hasNext()) {
 
                 // load next (or first) player
-                server.campaign.SPlayer currPlayer = CampaignMain.campaignMain.getPlayer(i.next());
+                mekwars.server.campaign.SPlayer currPlayer = CampaignMain.campaignMain.getPlayer(i.next());
                 currAttacker++;// increment counter
 
                 attackString += currPlayer.getColoredName() +
@@ -2605,7 +2605,7 @@ public class ShortOperation implements Comparable<Object> {
             while (i.hasNext()) {
 
                 // load next (or first) player
-                server.campaign.SPlayer currPlayer = CampaignMain.campaignMain.getPlayer(i.next());
+                mekwars.server.campaign.SPlayer currPlayer = CampaignMain.campaignMain.getPlayer(i.next());
                 currDefender++;// increment counter
 
                 defendString += currPlayer.getColoredName() +
@@ -2627,7 +2627,7 @@ public class ShortOperation implements Comparable<Object> {
             try {
                 // get *a* defender. all are from same faction, or he'll be the
                 // only one.
-                server.campaign.SPlayer defender = CampaignMain.campaignMain.getPlayer(defenders.firstKey());
+                mekwars.server.campaign.SPlayer defender = CampaignMain.campaignMain.getPlayer(defenders.firstKey());
 
                 String nameString;
                 if (numDefenders == 1) {
@@ -2673,7 +2673,7 @@ public class ShortOperation implements Comparable<Object> {
     /**
      * Method which loops through the player collection looking for a given SPlayer.
      */
-    public boolean hasPlayer(server.campaign.SPlayer p) {
+    public boolean hasPlayer(mekwars.server.campaign.SPlayer p) {
         for (String currN : getAllPlayerNames()) {
             if (currN.equalsIgnoreCase(p.getName())) {
                 return true;
@@ -2698,9 +2698,9 @@ public class ShortOperation implements Comparable<Object> {
      * Method which loops through the attacker and defender maps in order to determine if any of the participating
      * players is from a given house.
      */
-    public boolean hasPlayerFrom(server.campaign.SHouse h) {
+    public boolean hasPlayerFrom(mekwars.server.campaign.SHouse h) {
         for (String currN : getAllPlayerNames()) {
-            server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
+            mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
             if (currP.getHouseFightingFor().equals(h)) {
                 return true;
             }
@@ -2719,7 +2719,7 @@ public class ShortOperation implements Comparable<Object> {
      */
     public boolean hasPlayerWhoseHouseBeginsWith(String s) {
         for (String currN : getAllPlayerNames()) {
-            server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
+            mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
             if (currP.getHouseFightingFor().getName().toLowerCase().startsWith(s)) {
                 return true;
             }
@@ -2780,7 +2780,7 @@ public class ShortOperation implements Comparable<Object> {
         shortID = newID;
     }
 
-    public String planetIntel(String intel, server.campaign.SHouse house) {
+    public String planetIntel(String intel, mekwars.server.campaign.SHouse house) {
         String result = intel;
 
         int factionOwnerShip = getTargetWorld().getInfluence().getInfluence(house.getId());
@@ -2810,23 +2810,23 @@ public class ShortOperation implements Comparable<Object> {
         if (((intelTemp > 50) || (intelTemp < -30)) && (factionOwnerShip >= chanceTemp)) {
             result += "<b>Current Temp:</b> " + intelTemp + "<br>";
         }
-        if ((intelTimeFrame != PlanetaryConditions.L_DAY) && (factionOwnerShip >= chanceTime)) {
+        if ((intelTimeFrame != Light.DAY) && (factionOwnerShip >= chanceTime)) {
             result += "<b>Current Time of Day:</b> " +
-                            PlanetaryConditions.getLightDisplayableName(intelTimeFrame) +
+                            intelTimeFrame +
                             "<br>";
         }
         if (doubleBlind && (factionOwnerShip >= chanceTime)) {
             result += "<b>Visibility is :</b> " + (intelVisibility * 30) + " meters<br>";
         }
 
-        if (intelWeather != PlanetaryConditions.WE_NONE) {
+        if (intelWeather != Weather.CLEAR) {
             result += ("<b>Weather Condition: </b>");
-            result += (PlanetaryConditions.getWeatherDisplayableName(intelWeather));
+            result += intelWeather;
         }
 
-        if (intelWind != PlanetaryConditions.WI_NONE) {
+        if (intelWind != Wind.CALM) {
             result += ("<b>Wind Condition: </b>");
-            result += (PlanetaryConditions.getWindDisplayableName(intelWind));
+            result += intelWind;
         }
 
         return result;
@@ -2888,7 +2888,7 @@ public class ShortOperation implements Comparable<Object> {
         }
 
         for (String playerName : getAllPlayerNames()) {
-            server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(playerName);
+            mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(playerName);
             if (player.getTeamNumber() == teamNumber) {
                 teamCount++;
 
@@ -2929,7 +2929,7 @@ public class ShortOperation implements Comparable<Object> {
         int team = 1;
 
         for (String playerName : getAllPlayerNames()) {
-            server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(playerName);
+            mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(playerName);
 
             if (factionName.equalsIgnoreCase(player.getHouseFightingFor().getName())) {
                 return player.getTeamNumber();
@@ -2953,10 +2953,10 @@ public class ShortOperation implements Comparable<Object> {
         int bv = 0;
 
         for (String attacker : getAttackers().keySet()) {
-            server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(attacker);
+            mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(attacker);
 
             if (player != null) {
-                server.campaign.SArmy army = player.getArmy(getAttackers().get(attacker));
+                mekwars.server.campaign.SArmy army = player.getArmy(getAttackers().get(attacker));
                 if (army != null) {
                     bv += army.getBV();
                 }
@@ -2984,12 +2984,12 @@ public class ShortOperation implements Comparable<Object> {
 
         for (int teamNumber = 1; teamNumber <= teams; teamNumber++) {
             for (String defenders : getDefenders().keySet()) {
-                server.campaign.SPlayer defender = CampaignMain.campaignMain.getPlayer(defenders);
+                mekwars.server.campaign.SPlayer defender = CampaignMain.campaignMain.getPlayer(defenders);
                 if (defender == null) {
                     continue;
                 }
                 if (defender.getTeamNumber() == teamNumber) {
-                    server.campaign.SArmy army = defender.getArmy(getDefenders().get(defenders));
+                    mekwars.server.campaign.SArmy army = defender.getArmy(getDefenders().get(defenders));
                     if (army == null) {
                         continue;
                     }
@@ -3006,15 +3006,15 @@ public class ShortOperation implements Comparable<Object> {
         return true;
     }
 
-    public server.campaign.SPlayer getInitiator() {
+    public mekwars.server.campaign.SPlayer getInitiator() {
         return initiator;
     }
 
-    public java.util.TreeMap<String, server.campaign.SPlayer> getWinners() {
+    public java.util.TreeMap<String, mekwars.server.campaign.SPlayer> getWinners() {
         return winners;
     }
 
-    public java.util.TreeMap<String, server.campaign.SPlayer> getLosers() {
+    public java.util.TreeMap<String, mekwars.server.campaign.SPlayer> getLosers() {
         return losers;
     }
 
@@ -3053,11 +3053,11 @@ public class ShortOperation implements Comparable<Object> {
         return position;
     }
 
-    private java.util.Vector<server.campaign.SUnit> createMulArmy(int number, String list) {
+    private java.util.Vector<mekwars.server.campaign.SUnit> createMulArmy(int number, String list) {
 
         java.util.StringTokenizer st = new java.util.StringTokenizer(list, ";");
         java.util.Vector<String> mulFileList = new java.util.Vector<String>(1, 1);
-        java.util.Vector<server.campaign.SUnit> returnList = new java.util.Vector<server.campaign.SUnit>(1, 1);
+        java.util.Vector<mekwars.server.campaign.SUnit> returnList = new java.util.Vector<mekwars.server.campaign.SUnit>(1, 1);
 
         while (st.hasMoreElements()) {
             mulFileList.add(st.nextToken());
@@ -3070,9 +3070,9 @@ public class ShortOperation implements Comparable<Object> {
 
         for (; number > 0; number--) {
             if (mulFileList.size() == 1) {
-                returnList.addAll(server.campaign.SUnit.createMULUnits(mulFileList.firstElement()));
+                returnList.addAll(mekwars.server.campaign.SUnit.createMULUnits(mulFileList.firstElement()));
             } else {
-                returnList.addAll(server.campaign.SUnit.createMULUnits(mulFileList.remove(CampaignMain.campaignMain.getRandomNumber(
+                returnList.addAll(mekwars.server.campaign.SUnit.createMULUnits(mulFileList.remove(CampaignMain.campaignMain.getRandomNumber(
                       mulFileList.size()))));
             }
         }
@@ -3082,8 +3082,8 @@ public class ShortOperation implements Comparable<Object> {
         return returnList;
     }
 
-    public java.util.ArrayList<server.campaign.SUnit> captureUnits(Operation o, int unitsToCapture,
-          server.campaign.SPlanet target, server.campaign.SHouse losingHouse, boolean forced) {
+    public java.util.ArrayList<mekwars.server.campaign.SUnit> captureUnits(Operation o, int unitsToCapture,
+          mekwars.server.campaign.SPlanet target, mekwars.server.campaign.SHouse losingHouse, boolean forced) {
         // for (all unit types, mek preferred)
         int numCaptured = 0;
 
@@ -3093,16 +3093,16 @@ public class ShortOperation implements Comparable<Object> {
          * assault mechs.
          */
         java.util.ArrayList<UnitFactory> factoriesSearched = new java.util.ArrayList<UnitFactory>(target.getUnitFactories());
-        java.util.ArrayList<server.campaign.SUnit> capturedUnits = new java.util.ArrayList<server.campaign.SUnit>();
+        java.util.ArrayList<mekwars.server.campaign.SUnit> capturedUnits = new java.util.ArrayList<mekwars.server.campaign.SUnit>();
         while ((factoriesSearched.size() > 0) && (numCaptured < unitsToCapture)) {
 
             // get a random factory
-            server.campaign.SUnitFactory currFacility = (server.campaign.SUnitFactory) factoriesSearched.remove(
+            mekwars.server.campaign.SUnitFactory currFacility = (mekwars.server.campaign.SUnitFactory) factoriesSearched.remove(
                   CampaignMain.campaignMain.getRandomNumber(factoriesSearched.size()));
 
             int currWeight = currFacility.getWeightclass();
 
-            for (int type = Unit.MEK; type < Unit.MAXBUILD; type++) {
+            for (int type = Unit.MEK; type < Unit.MAX_BUILD; type++) {
 
                 // skip this type if the facility cannot
                 // produce
@@ -3144,13 +3144,13 @@ public class ShortOperation implements Comparable<Object> {
                 boolean noUnits = false;
                 while (!noUnits && (numCaptured < unitsToCapture)) {
                     SPilot pilot = new SPilot("Vacant", 99, 99);
-                    java.util.Vector<server.campaign.SUnit> captured = new java.util.Vector<server.campaign.SUnit>(1,
+                    java.util.Vector<mekwars.server.campaign.SUnit> captured = new java.util.Vector<mekwars.server.campaign.SUnit>(1,
                           1);
                     if (forced) {
                         captured.addAll(currFacility.getMechProduced(type, pilot));
                         losingHouse.addPP(currFacility.getWeightclass(), type, -ppNeed, false);
                     } else {
-                        server.campaign.SUnit capturedUnit = losingHouse.getEntity(currWeight, type);
+                        mekwars.server.campaign.SUnit capturedUnit = losingHouse.getEntity(currWeight, type);
                         if ((capturedUnit != null) && UnitUtils.canStartUp(capturedUnit.getEntity())) {
                             captured.add(capturedUnit);
                         }
@@ -3161,7 +3161,7 @@ public class ShortOperation implements Comparable<Object> {
                     //that makes multiple unit types
                     //13 Sept 2011 - Cord Awtry
                     for (int i = captured.size() - 1; i >= 0; i--) {
-                        server.campaign.SUnit unit = captured.get(i);
+                        mekwars.server.campaign.SUnit unit = captured.get(i);
 
                         if (unit.isOMGUnit()) {
                             LOGGER.debug("Removing an OMG-UR-FD from captured units for operation '" +
@@ -3193,11 +3193,11 @@ public class ShortOperation implements Comparable<Object> {
         return capturedUnits;
     }
 
-    public java.util.Vector<server.campaign.SUnit> getPreOperationUnits(Operation o) {
-        java.util.Vector<server.campaign.SUnit> units = new java.util.Vector<server.campaign.SUnit>(1, 1);
+    public java.util.Vector<mekwars.server.campaign.SUnit> getPreOperationUnits(Operation o) {
+        java.util.Vector<mekwars.server.campaign.SUnit> units = new java.util.Vector<mekwars.server.campaign.SUnit>(1, 1);
 
         int unitCaptureCap = o.getIntValue("UnitCaptureCap");
-        server.campaign.SHouse defendingHouse = CampaignMain.campaignMain.getPlayer(defenders.firstKey())
+        mekwars.server.campaign.SHouse defendingHouse = CampaignMain.campaignMain.getPlayer(defenders.firstKey())
                                                       .getHouseFightingFor();
 
         int unitsToCapture = o.getIntValue("AttackerBaseUnitsTaken");
@@ -3234,10 +3234,10 @@ public class ShortOperation implements Comparable<Object> {
 
         StringBuilder results = new StringBuilder("HS|");
 
-        for (server.campaign.SUnit unit : units) {
+        for (mekwars.server.campaign.SUnit unit : units) {
 
             if (unit.hasVacantPilot()) {
-                server.campaign.SHouse attackingHouse = initiator.getHouseFightingFor();
+                mekwars.server.campaign.SHouse attackingHouse = initiator.getHouseFightingFor();
                 SPilot pilot = new SPilot(SPilot.getRandomPilotName(CampaignMain.campaignMain.getRandom()),
                       attackingHouse.getBaseGunner(Unit.MEK),
                       attackingHouse.getBasePilot(Unit.MEK));
@@ -3265,13 +3265,13 @@ public class ShortOperation implements Comparable<Object> {
         return true;
     }
 
-    public void checkMercContracts(server.campaign.SPlayer player, int contractType, int amount) {
+    public void checkMercContracts(mekwars.server.campaign.SPlayer player, int contractType, int amount) {
 
         if (!player.getMyHouse().isMercHouse()) {
             return;
         }
 
-        server.campaign.mercenaries.ContractInfo contract = (((server.campaign.mercenaries.MercHouse) player.getMyHouse()).getContractInfo(
+        mekwars.server.campaign.mercenaries.ContractInfo contract = (((mekwars.server.campaign.mercenaries.MercHouse) player.getMyHouse()).getContractInfo(
               player));
 
         if (contract == null) {
@@ -3297,14 +3297,14 @@ public class ShortOperation implements Comparable<Object> {
         if ((minArmies > 0) && (armyList != null) && (armyList.trim().length() > 0) && (maxArmies >= minArmies)) {
             int numOfArmies = CampaignMain.campaignMain.getRandomNumber(maxArmies - minArmies) + minArmies;
 
-            java.util.Vector<server.campaign.SUnit> units = new java.util.Vector<server.campaign.SUnit>(1, 1);
+            java.util.Vector<mekwars.server.campaign.SUnit> units = new java.util.Vector<mekwars.server.campaign.SUnit>(1, 1);
             units.addAll(createMulArmy(numOfArmies, armyList));
 
             if (unitsStolenBeforeFight) {
                 preCapturedUnits.addAll(getPreOperationUnits(o));
                 units.addAll(preCapturedUnits);
             }
-            for (server.campaign.SUnit unit : units) {
+            for (mekwars.server.campaign.SUnit unit : units) {
                 returnString.append(unit.toString(true));
                 returnString.append("|");
             }
@@ -3312,7 +3312,7 @@ public class ShortOperation implements Comparable<Object> {
 
             preCapturedUnits.addAll(getPreOperationUnits(o));
 
-            for (server.campaign.SUnit unit : preCapturedUnits) {
+            for (mekwars.server.campaign.SUnit unit : preCapturedUnits) {
                 returnString.append(unit.toString(true));
                 returnString.append("|");
             }

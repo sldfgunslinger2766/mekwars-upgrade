@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -16,18 +49,21 @@
 
 package mekwars.server.campaign.commands.mod;
 
-import common.util.StringUtils;
-import megamek.common.AmmoType;
-import megamek.common.Entity;
-import megamek.common.Mounted;
+import java.util.List;
+
+import megamek.common.equipment.AmmoMounted;
+import mekwars.common.util.StringUtils;
+import megamek.common.equipment.AmmoType;
+import megamek.common.units.Entity;
+import megamek.common.equipment.Mounted;
 import mekwars.server.campaign.CampaignMain;
 
 /**
  * @author Helge Richter
  */
-public class FixAmmoCommand implements server.campaign.commands.Command {
+public class FixAmmoCommand implements mekwars.server.campaign.commands.Command {
 
-    int accessLevel = server.MWChatServer.auth.IAuthenticator.MODERATOR;
+    int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "Player Name#Unit ID";
 
     public String getSyntax() {return syntax;}
@@ -46,7 +82,7 @@ public class FixAmmoCommand implements server.campaign.commands.Command {
         }
 
         String targetName;
-        server.campaign.SPlayer target = null;
+        mekwars.server.campaign.SPlayer target = null;
         int unitID;
 
         try {
@@ -65,7 +101,7 @@ public class FixAmmoCommand implements server.campaign.commands.Command {
         }
 
         //non null target, so attempt the scrap
-        server.campaign.SUnit m = target.getUnit(unitID);
+        mekwars.server.campaign.SUnit m = target.getUnit(unitID);
 
         //break out if the player doesn't have a unit with that id
         if (m == null) {
@@ -106,14 +142,14 @@ public class FixAmmoCommand implements server.campaign.commands.Command {
      *
      * @param unit
      */
-    private void fixAmmo(server.campaign.SUnit unit) {
+    private void fixAmmo(mekwars.server.campaign.SUnit unit) {
         Entity baseLine = null;
         Entity en = unit.getEntity();
 
-        baseLine = server.campaign.SUnit.loadMech(unit.getUnitFilename());
+        baseLine = mekwars.server.campaign.SUnit.loadMech(unit.getUnitFilename());
 
-        java.util.ArrayList<Mounted> baseLineAmmo = baseLine.getAmmo();
-        java.util.ArrayList<Mounted> currentAmmo = en.getAmmo();
+        List<AmmoMounted> baseLineAmmo = baseLine.getAmmo();
+        List<AmmoMounted> currentAmmo = en.getAmmo();
 
         if (baseLineAmmo.size() < 1) {unit.getEntity().getAmmo().clear();}
 

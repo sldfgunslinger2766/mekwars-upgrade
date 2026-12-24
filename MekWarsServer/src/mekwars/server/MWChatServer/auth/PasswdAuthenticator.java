@@ -76,7 +76,7 @@ public class PasswdAuthenticator extends NullAuthenticator {
                     Auth auth = super.authenticate(client, password);
 
                     if (_storeGuests) {
-                        MWPasswd.writeRecord(auth.getUserId(), AccessRole.GUEST, password);
+                        MWPasswd.writeRecord(auth.getUserId(), IAuthenticator.GUEST, password);
                     }
 
                     return auth;

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -12,15 +45,15 @@
 
 package mekwars.server.campaign.commands;
 
-import common.Unit;
-import common.campaign.operations.Operation;
-import common.util.UnitUtils;
-import megamek.common.Mech;
+import mekwars.common.Unit;
+import mekwars.common.campaign.operations.Operation;
+import mekwars.common.util.UnitUtils;
+import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
-import server.campaign.util.scheduler.MWScheduler;
-import server.util.SPlayerToJSON;
-import server.util.StringUtil;
+import mekwars.server.campaign.util.scheduler.MWScheduler;
+import mekwars.server.util.SPlayerToJSON;
+import mekwars.server.util.StringUtil;
 
 public class ActivateCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(ActivateCommand.class);
@@ -42,7 +75,7 @@ public class ActivateCommand implements Command {
             }
         }
 
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
         if (Boolean.parseBoolean(CampaignMain.campaignMain.getConfig("CampaignLock")) == true) {
             CampaignMain.campaignMain.toUser(
                   "AM:The campaign is currently locked. Player activation is disabled until the campaign is unlocked. NOTE: Running games will resolve normally.",
@@ -57,7 +90,7 @@ public class ActivateCommand implements Command {
 
         // Put it into a try block. One user was causing FormatExceptions
         try {
-            if (!(server.MWServ.SERVER_VERSION).substring(0, server.MWServ.SERVER_VERSION.lastIndexOf("."))
+            if (!(mekwars.server.MWServ.SERVER_VERSION).substring(0, mekwars.server.MWServ.SERVER_VERSION.lastIndexOf("."))
                        .equals(p.getPlayerClientVersion().substring(0, p.getPlayerClientVersion().lastIndexOf(".")))) {
                 // server.MWLogger.modLog(Username + " failed to activate. Was using version " + p.getPlayerClientVersion()+" Server Version: "+
                 // MWServ.SERVER_VERSION);
@@ -66,10 +99,10 @@ public class ActivateCommand implements Command {
                             " failed to activate. Was using version " +
                             p.getPlayerClientVersion() +
                             " Server Version: " +
-                            server.MWServ.SERVER_VERSION);
+                            mekwars.server.MWServ.SERVER_VERSION);
                 CampaignMain.campaignMain.toUser(
                       "AM:You may not go active with an incompatible client version! Please switch to version " +
-                            server.MWServ.SERVER_VERSION +
+                            mekwars.server.MWServ.SERVER_VERSION +
                             "!",
                       Username,
                       true);
@@ -84,19 +117,19 @@ public class ActivateCommand implements Command {
                   "AM:Your clients version was not reported to the server. <a href=\"MEKWARS/c setclientversion#" +
                         Username +
                         "#" +
-                        server.MWServ.SERVER_VERSION +
+                        mekwars.server.MWServ.SERVER_VERSION +
                         "\">Click here to update the server.</a> then try to activate again.",
                   Username);
             return;
         }
 
         int currentStatus = p.getDutyStatus();
-        if (currentStatus == server.campaign.SPlayer.STATUS_FIGHTING) {
+        if (currentStatus == mekwars.server.campaign.SPlayer.STATUS_FIGHTING) {
             CampaignMain.campaignMain.toUser("AM:You are already fighting!", Username, true);
             return;
         }
 
-        if (currentStatus == server.campaign.SPlayer.STATUS_ACTIVE) {
+        if (currentStatus == mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
             CampaignMain.campaignMain.toUser("AM:You are already on active duty!", Username, true);
             return;
         }
@@ -107,7 +140,7 @@ public class ActivateCommand implements Command {
         }
 
         // this should never come up, but better safe than sorry
-        if (currentStatus == server.campaign.SPlayer.STATUS_LOGGEDOUT) {
+        if (currentStatus == mekwars.server.campaign.SPlayer.STATUS_LOGGED_OUT) {
             CampaignMain.campaignMain.toUser("AM:You are logged out and may not activate.", Username, true);
             return;
         }
@@ -123,7 +156,7 @@ public class ActivateCommand implements Command {
 
         // if player has no enabled armies, break out
         int enabledArmies = 0;
-        for (server.campaign.SArmy a : p.getArmies()) {
+        for (mekwars.server.campaign.SArmy a : p.getArmies()) {
             if (!a.isDisabled()) {
                 enabledArmies++;
                 // All we need is one enabled army
@@ -139,7 +172,7 @@ public class ActivateCommand implements Command {
         }
 
         // check for empty armies, pilotless units
-        for (server.campaign.SArmy currA : p.getArmies()) {
+        for (mekwars.server.campaign.SArmy currA : p.getArmies()) {
 
             if (currA.getAmountOfUnits() == 0 && !MULOnlyOps) {
                 CampaignMain.campaignMain.toUser("AM:You may not activate with empty armies.", Username, true);
@@ -236,7 +269,7 @@ public class ActivateCommand implements Command {
          * and call as needed, but this should be the only place this check
          * is currently done.
          */
-        for (server.campaign.SArmy currA : p.getArmies()) {
+        for (mekwars.server.campaign.SArmy currA : p.getArmies()) {
             for (Unit currUnit : currA.getUnits()) {
                 if (currUnit.getStatus() == Unit.STATUS_UNMAINTAINED) {
                     CampaignMain.campaignMain.toUser(
@@ -337,7 +370,7 @@ public class ActivateCommand implements Command {
         }
 
 
-        for (server.campaign.SArmy army : p.getArmies()) {
+        for (mekwars.server.campaign.SArmy army : p.getArmies()) {
             CampaignMain.campaignMain.getOpsManager().checkOperations(army, false);
         }
 
@@ -376,10 +409,10 @@ public class ActivateCommand implements Command {
         return syntax;
     }
 
-    private boolean hasCommanderlessUnits(java.util.Vector<server.campaign.SArmy> armies) {
+    private boolean hasCommanderlessUnits(java.util.Vector<mekwars.server.campaign.SArmy> armies) {
         // start Baruk Khazad!  20151108a
         Boolean result = false;
-        for (server.campaign.SArmy army : armies) {
+        for (mekwars.server.campaign.SArmy army : armies) {
             if (army.getCommanders().size() == 0 && !army.isDisabled()) {
                 result = true;
             }
@@ -394,13 +427,13 @@ public class ActivateCommand implements Command {
      * Separate method, instead of inline in process(), so this can be moved into SPlayer easily if other code needs to
      * do engine checks.
      */
-    private boolean armiesContainEnginedUnit(java.util.Vector<server.campaign.SArmy> armies) {
+    private boolean armiesContainEnginedUnit(java.util.Vector<mekwars.server.campaign.SArmy> armies) {
 
         // loop though all units in all armies
-        for (server.campaign.SArmy army : armies) {
+        for (mekwars.server.campaign.SArmy army : armies) {
             java.util.Iterator<Unit> units = army.getUnits().iterator();
             while (units.hasNext()) {
-                server.campaign.SUnit unit = (server.campaign.SUnit) units.next();
+                mekwars.server.campaign.SUnit unit = (mekwars.server.campaign.SUnit) units.next();
                 if (UnitUtils.isCored(unit.getEntity())) {
                     return true;
                 }
@@ -417,36 +450,36 @@ public class ActivateCommand implements Command {
      * Separate method, instead of inline in process(), so this can be moved into SPlayer easily if other code needs to
      * do leglessness (sp?) checks.
      */
-    private boolean armiesContainLeggedUnit(java.util.Vector<server.campaign.SArmy> armies) {
+    private boolean armiesContainLeggedUnit(java.util.Vector<mekwars.server.campaign.SArmy> armies) {
 
         // loop though all units in all armies
-        for (server.campaign.SArmy army : armies) {
+        for (mekwars.server.campaign.SArmy army : armies) {
             java.util.Iterator<Unit> units = army.getUnits().iterator();
             while (units.hasNext()) {
 
                 // check RL/LL on a standard mek
-                server.campaign.SUnit unit = (server.campaign.SUnit) units.next();
+                mekwars.server.campaign.SUnit unit = (mekwars.server.campaign.SUnit) units.next();
                 if (unit.getType() == Unit.MEK) {
-                    if (unit.getEntity().getInternal(Mech.LOC_LLEG) <= 0) {
+                    if (unit.getEntity().getInternal(Mek.LOC_LEFT_LEG) <= 0) {
                         return true;
                     }
-                    if (unit.getEntity().getInternal(Mech.LOC_RLEG) <= 0) {
+                    if (unit.getEntity().getInternal(Mek.LOC_RIGHT_LEG) <= 0) {
                         return true;
                     }
                 }
 
                 // check all 4 legs on a quad
                 else if (unit.getType() == Unit.QUAD) {
-                    if (unit.getEntity().getInternal(Mech.LOC_LLEG) <= 0) {
+                    if (unit.getEntity().getInternal(Mek.LOC_LEFT_LEG) <= 0) {
                         return true;
                     }
-                    if (unit.getEntity().getInternal(Mech.LOC_RLEG) <= 0) {
+                    if (unit.getEntity().getInternal(Mek.LOC_RIGHT_LEG) <= 0) {
                         return true;
                     }
-                    if (unit.getEntity().getInternal(Mech.LOC_LARM) <= 0) {
+                    if (unit.getEntity().getInternal(Mek.LOC_LEFT_ARM) <= 0) {
                         return true;
                     }
-                    if (unit.getEntity().getInternal(Mech.LOC_RARM) <= 0) {
+                    if (unit.getEntity().getInternal(Mek.LOC_RIGHT_ARM) <= 0) {
                         return true;
                     }
                 }
@@ -463,15 +496,15 @@ public class ActivateCommand implements Command {
      * Separate method, instead of inline in process(), so this can be moved into SPlayer easily if other code needs to
      * do damaged unit checks.
      */
-    private boolean armiesDamagedUnits(java.util.Vector<server.campaign.SArmy> armies) {
+    private boolean armiesDamagedUnits(java.util.Vector<mekwars.server.campaign.SArmy> armies) {
 
         // loop though all units in all armies
-        for (server.campaign.SArmy army : armies) {
+        for (mekwars.server.campaign.SArmy army : armies) {
             java.util.Iterator<Unit> units = army.getUnits().iterator();
             while (units.hasNext()) {
 
                 // check RL/LL on a standard mek
-                server.campaign.SUnit unit = (server.campaign.SUnit) units.next();
+                mekwars.server.campaign.SUnit unit = (mekwars.server.campaign.SUnit) units.next();
                 if (UnitUtils.hasArmorDamage(unit.getEntity())) {
                     return true;
                 }
@@ -489,14 +522,14 @@ public class ActivateCommand implements Command {
      * This checks all the units in the army to see if they have partial ammo bins.
      *
      */
-    private boolean armiesPartialAmmoBinUnits(java.util.Vector<server.campaign.SArmy> armies) {
+    private boolean armiesPartialAmmoBinUnits(java.util.Vector<mekwars.server.campaign.SArmy> armies) {
 
         // loop though all units in all armies
-        for (server.campaign.SArmy army : armies) {
+        for (mekwars.server.campaign.SArmy army : armies) {
             java.util.Iterator<Unit> units = army.getUnits().iterator();
             while (units.hasNext()) {
 
-                server.campaign.SUnit unit = (server.campaign.SUnit) units.next();
+                mekwars.server.campaign.SUnit unit = (mekwars.server.campaign.SUnit) units.next();
                 if (!UnitUtils.hasAllAmmo(unit.getEntity())) {
                     return true;
                 }
@@ -507,9 +540,9 @@ public class ActivateCommand implements Command {
         return false;
     }
 
-    private int hasIllegalOpArmies(server.campaign.SPlayer player, java.util.Vector<server.campaign.SArmy> armies) {
+    private int hasIllegalOpArmies(mekwars.server.campaign.SPlayer player, java.util.Vector<mekwars.server.campaign.SArmy> armies) {
 
-        for (server.campaign.SArmy army : armies) {
+        for (mekwars.server.campaign.SArmy army : armies) {
 
             boolean canAttack = false;
             boolean canDefend = false;
@@ -520,7 +553,7 @@ public class ActivateCommand implements Command {
             }
 
             // check for legal defense
-            server.campaign.operations.newopmanager.I_OperationManager manager = CampaignMain.campaignMain.getOpsManager();
+            mekwars.server.campaign.operations.newopmanager.I_OperationManager manager = CampaignMain.campaignMain.getOpsManager();
             for (Operation op : manager.getOperations().values()) {
                 if (manager.validateShortDefense(player, army, op, null) == null) {
                     canDefend = true;
@@ -536,9 +569,9 @@ public class ActivateCommand implements Command {
         return -1;
     }
 
-    private int hasNoAttackOptions(server.campaign.SPlayer player, java.util.Vector<server.campaign.SArmy> armies) {
+    private int hasNoAttackOptions(mekwars.server.campaign.SPlayer player, java.util.Vector<mekwars.server.campaign.SArmy> armies) {
 
-        for (server.campaign.SArmy army : armies) {
+        for (mekwars.server.campaign.SArmy army : armies) {
 
             boolean canAttack = false;
             boolean requireAttackCapable = CampaignMain.campaignMain.getBooleanConfig(
@@ -561,11 +594,11 @@ public class ActivateCommand implements Command {
      * @author Salient see if any units in armies are locked, if so return true.
      *
      */
-    private boolean hasLockedUnitsInArmies(java.util.Vector<server.campaign.SArmy> armies) {
-        for (server.campaign.SArmy army : armies) {
+    private boolean hasLockedUnitsInArmies(java.util.Vector<mekwars.server.campaign.SArmy> armies) {
+        for (mekwars.server.campaign.SArmy army : armies) {
             java.util.Iterator<Unit> units = army.getUnits().iterator();
             while (units.hasNext()) {
-                server.campaign.SUnit unit = (server.campaign.SUnit) units.next();
+                mekwars.server.campaign.SUnit unit = (mekwars.server.campaign.SUnit) units.next();
                 if (unit.isLocked()) {
                     return true;
                 }

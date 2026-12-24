@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * Original author - nmorris (urgru@users.sourceforge.net)
@@ -26,10 +59,12 @@ package mekwars.server.campaign.operations;
 // IMPORTS
 
 import megamek.common.battleArmor.BattleArmor;
+import megamek.common.units.ProtoMek;
 import megamek.logging.MMLogger;
 import mekwars.common.House;
 import mekwars.common.Planet;
 import mekwars.common.Unit;
+import mekwars.common.campaign.operations.Operation;
 import mekwars.common.flags.PlayerFlags;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.operations.validation.I_SpreadValidator;
@@ -468,10 +503,10 @@ public class ShortValidator {
      * <p>
      * If <code>display</code> is true, the client receives a standard system message as well as the silent update.
      */
-    public void checkOperations(server.campaign.SArmy a, boolean display,
+    public void checkOperations(mekwars.server.campaign.SArmy a, boolean display,
           java.util.TreeMap<String, Operation> operations) {
 
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(a.getPlayerName());
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(a.getPlayerName());
         if (p == null) {return;}
 
         /*
@@ -479,7 +514,7 @@ public class ShortValidator {
          * sending updates to disconnected players when their games
          * auto-resolve.
          */
-        if (p.getDutyStatus() < server.campaign.SPlayer.STATUS_RESERVE) {return;}
+        if (p.getDutyStatus() < mekwars.server.campaign.SPlayer.STATUS_RESERVE) {return;}
 
         java.util.ArrayList<String> addNames = new java.util.ArrayList<String>();
         java.util.ArrayList<String> removeNames = new java.util.ArrayList<String>();
@@ -589,8 +624,8 @@ public class ShortValidator {
      * @return - an ArrayList with reasons the player (basic checks) or army (advanced checks) is not eligible to
      *       participate in the operation.
      */
-    public java.util.ArrayList<Integer> validateShortAttacker(server.campaign.SPlayer ap, server.campaign.SArmy aa,
-          Operation o, server.campaign.SPlanet target, int longID, boolean joiningAttack) {
+    public java.util.ArrayList<Integer> validateShortAttacker(mekwars.server.campaign.SPlayer ap, mekwars.server.campaign.SArmy aa,
+          Operation o, mekwars.server.campaign.SPlanet target, int longID, boolean joiningAttack) {
 
         /*
          * List failure reasons in a vector, in order to keep count and format
@@ -656,21 +691,21 @@ public class ShortValidator {
 
             // else
 
-            java.util.ArrayList<server.campaign.SArmy> planetMatches = new java.util.ArrayList<server.campaign.SArmy>();
-            java.util.ArrayList<server.campaign.SArmy> fullMatches = new java.util.ArrayList<server.campaign.SArmy>();
+            java.util.ArrayList<mekwars.server.campaign.SArmy> planetMatches = new java.util.ArrayList<mekwars.server.campaign.SArmy>();
+            java.util.ArrayList<mekwars.server.campaign.SArmy> fullMatches = new java.util.ArrayList<mekwars.server.campaign.SArmy>();
 
-            java.util.Iterator<server.campaign.SArmy> i = aa.getOpponents().iterator();
+            java.util.Iterator<mekwars.server.campaign.SArmy> i = aa.getOpponents().iterator();
             while (i.hasNext()) {
 
                 // load the army/player/house
-                server.campaign.SArmy currArmy = i.next();
-                server.campaign.SPlayer currPlayer = CampaignMain.campaignMain.getPlayer(currArmy.getPlayerName());
+                mekwars.server.campaign.SArmy currArmy = i.next();
+                mekwars.server.campaign.SPlayer currPlayer = CampaignMain.campaignMain.getPlayer(currArmy.getPlayerName());
                 // Weird ass bug with nameChange and unenroll some times it
                 // doesn't remove their
                 // Old armies.
                 if (currPlayer == null) {continue;}
 
-                server.campaign.SHouse currHouse = currPlayer.getHouseFightingFor();
+                mekwars.server.campaign.SHouse currHouse = currPlayer.getHouseFightingFor();
 
                 // check the currHouse's planetary holdings
                 if (o.getBooleanValue("FreeForAllOperation") ||
@@ -715,10 +750,10 @@ public class ShortValidator {
                                                     point +
                                                     " of " +
                                                     newOp.getTargetWorld().getNameAsColoredLink();
-                    newOp.checkMercContracts(ap, server.campaign.mercenaries.ContractInfo.CONTRACT_LAND, totalConquest);
+                    newOp.checkMercContracts(ap, mekwars.server.campaign.mercenaries.ContractInfo.CONTRACT_LAND, totalConquest);
                     CampaignMain.campaignMain.toUser("You've" + winnerMetaString, ap.getName());
                     for (House house : newOp.getTargetWorld().getInfluence().getHouses()) {
-                        server.campaign.SHouse h = (server.campaign.SHouse) house;
+                        mekwars.server.campaign.SHouse h = (mekwars.server.campaign.SHouse) house;
                         if (h.equals(ap.getHouseFightingFor())) {continue;}
                         CampaignMain.campaignMain.doSendToAllOnlinePlayers(h,
                               ap.getName() + winnerMetaString,
@@ -778,8 +813,8 @@ public class ShortValidator {
              * ability to defend this specific kind of operation.
              */
             int maxELO = o.getIntValue("MaxELODifference");
-            for (server.campaign.SArmy currArmy : planetMatches) {
-                server.campaign.SPlayer currPlayer = CampaignMain.campaignMain.getPlayer(currArmy.getPlayerName());
+            for (mekwars.server.campaign.SArmy currArmy : planetMatches) {
+                mekwars.server.campaign.SPlayer currPlayer = CampaignMain.campaignMain.getPlayer(currArmy.getPlayerName());
                 java.util.ArrayList<Integer> defenderFails = this.validateShortDefender(currPlayer,
                       currArmy,
                       o,
@@ -852,7 +887,7 @@ public class ShortValidator {
      * Method which checks attacker milestones, like experience and rank. The milestone check includes a few "static"
      * status items - faction, etc.
      */
-    public void checkAttackerMilestones(java.util.ArrayList<Integer> failureReasons, server.campaign.SPlayer ap,
+    public void checkAttackerMilestones(java.util.ArrayList<Integer> failureReasons, mekwars.server.campaign.SPlayer ap,
           Operation o) {
 
         boolean solCanAttack = o.getBooleanValue("AllowSOLToUse");
@@ -898,7 +933,7 @@ public class ShortValidator {
      * MinTotalAttackerTonnage - AttackerAllowedMeks - AttackerAllowedVehs - AttackerAllowedInf - AttackerOmniMeksOnly -
      * PoweredInfAllowed, if !AttackerAllowedInf
      */
-    public void checkAttackerConstruction(java.util.ArrayList<Integer> failureReasons, server.campaign.SArmy aa,
+    public void checkAttackerConstruction(java.util.ArrayList<Integer> failureReasons, mekwars.server.campaign.SArmy aa,
           Operation o) {
 
         //There is no army to check the army will be provided by the server.
@@ -1050,7 +1085,7 @@ public class ShortValidator {
         while (i.hasNext()) {
 
             // load the next unit
-            server.campaign.SUnit currUnit = (server.campaign.SUnit) i.next();
+            mekwars.server.campaign.SUnit currUnit = (mekwars.server.campaign.SUnit) i.next();
 
             // Check to see if its a unit commander.
             numberOfCommanders = aa.getCommanders().size();
@@ -1076,7 +1111,7 @@ public class ShortValidator {
                            currUnit.getType() == Unit.BATTLEARMOR ||
                            currUnit.getType() == Unit.PROTOMEK) {
                 hasInf = true;
-                if ((currUnit.getEntity() instanceof BattleArmor) || (currUnit.getEntity() instanceof Protomech)) {
+                if ((currUnit.getEntity() instanceof BattleArmor) || (currUnit.getEntity() instanceof ProtoMek)) {
                     powerInf = true;
                 } else {normInf = true;}
             }
@@ -1276,11 +1311,11 @@ public class ShortValidator {
      * or attack on any world which they had a foothold on. Some operations will overload the default setting and allow
      * attacks with non-controlling territory on a world (suggested op: Guerilla Engagement).
      */
-    public void checkAttackerRange(java.util.ArrayList<Integer> failureReasons, server.campaign.SPlayer ap, Operation o,
-          server.campaign.SPlanet target) {
+    public void checkAttackerRange(java.util.ArrayList<Integer> failureReasons, mekwars.server.campaign.SPlayer ap, Operation o,
+          mekwars.server.campaign.SPlanet target) {
 
         // Always allow attacks on newbie worlds
-        if (target.getOwner() != null && target.getOwner() instanceof server.campaign.NewbieHouse) {return;}
+        if (target.getOwner() != null && target.getOwner() instanceof mekwars.server.campaign.NewbieHouse) {return;}
 
         // Check for a long op. If present, autopass.
         // if (manager.factionHasLongRunningOn(target))
@@ -1298,11 +1333,11 @@ public class ShortValidator {
          * Check to ensure that the player is in a proper duty status
          */
         if (o.getBooleanValue("OnlyAllowedFromReserve") &&
-                  ap.getDutyStatus() >= server.campaign.SPlayer.STATUS_ACTIVE) {
+                  ap.getDutyStatus() >= mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
             failureReasons.add(SFAIL_ATTACK_AFRONLY);
         }
         if (o.getBooleanValue("OnlyAllowedFromActive") &&
-                  ap.getDutyStatus() <= server.campaign.SPlayer.STATUS_RESERVE) {
+                  ap.getDutyStatus() <= mekwars.server.campaign.SPlayer.STATUS_RESERVE) {
             failureReasons.add(SFAIL_ATTACK_ACTIVEONLY);
         }
 
@@ -1376,7 +1411,7 @@ public class ShortValidator {
 
         java.util.Iterator<Planet> e = CampaignMain.campaignMain.getData().getAllPlanets().iterator();
         while (e.hasNext()) {
-            server.campaign.SPlanet currP = (server.campaign.SPlanet) e.next();
+            mekwars.server.campaign.SPlanet currP = (mekwars.server.campaign.SPlanet) e.next();
             percentOwned = (double) 100 *
                                  ((double) currP.getInfluence().getInfluence(ahID) /
                                         (double) currP.getConquestPoints());
@@ -1398,7 +1433,7 @@ public class ShortValidator {
      * <p>
      * Random Trivia: This was MekWars' first use of Java 1.5 autoboxing. Exciting!?
      */
-    public void checkAttackerCosts(java.util.ArrayList<Integer> failureReasons, server.campaign.SPlayer ap,
+    public void checkAttackerCosts(java.util.ArrayList<Integer> failureReasons, mekwars.server.campaign.SPlayer ap,
           Operation o) {
 
         if (ap.getMoney() < o.getIntValue("AttackerCostMoney")) {failureReasons.add(SFAIL_ATTACK_MONEY);}
@@ -1409,7 +1444,7 @@ public class ShortValidator {
     }
 
     private void checkAttackerFlags(java.util.ArrayList<Integer> failureReasons,
-          server.campaign.SPlayer ap, Operation o) {
+          mekwars.server.campaign.SPlayer ap, Operation o) {
         PlayerFlags pFlags = ap.getFlags();
         String requiredFlags = o.getValue("AttackerFlags");
         // Loop through the flag string, checking settings
@@ -1438,8 +1473,8 @@ public class ShortValidator {
      * @param - SPlayer da, defending army
      * @param - Operation o, operation type/settings
      */
-    public java.util.ArrayList<Integer> validateShortDefender(server.campaign.SPlayer dp, server.campaign.SArmy da,
-          Operation o, server.campaign.SPlanet target) {
+    public java.util.ArrayList<Integer> validateShortDefender(mekwars.server.campaign.SPlayer dp, mekwars.server.campaign.SArmy da,
+          Operation o, mekwars.server.campaign.SPlanet target) {
 
         java.util.ArrayList<Integer> failureReasons = new java.util.ArrayList<Integer>();
 
@@ -1938,8 +1973,8 @@ public class ShortValidator {
     /**
      * Method which checks defender milestones, like experience and rank.
      */
-    private void checkDefenderMilestones(java.util.ArrayList<Integer> failureReasons, server.campaign.SPlayer dp,
-          Operation o, server.campaign.SPlanet target) {
+    private void checkDefenderMilestones(java.util.ArrayList<Integer> failureReasons, mekwars.server.campaign.SPlayer dp,
+          Operation o, mekwars.server.campaign.SPlanet target) {
 
         boolean solCanDefend = o.getBooleanValue("AllowAgainstSOL");
         boolean nonConqCanDefend = o.getBooleanValue("AllowAgainstNonConq");
@@ -2004,7 +2039,7 @@ public class ShortValidator {
     /**
      * Method which checks to ensure that a defender can meet the costs associated with begining an operation.
      */
-    private void checkDefenderCosts(java.util.ArrayList<Integer> failureReasons, server.campaign.SPlayer dp,
+    private void checkDefenderCosts(java.util.ArrayList<Integer> failureReasons, mekwars.server.campaign.SPlayer dp,
           Operation o) {
 
         if (dp.getMoney() < o.getIntValue("DefenderCostMoney")) {failureReasons.add(SFAIL_DEFEND_MONEY);}
@@ -2023,7 +2058,7 @@ public class ShortValidator {
      * MinTotalDefenderTonnage - DefenderAllowedMeks - DefenderAllowedVehs - DefenderAllowedInf - DefenderOmniMeksOnly -
      * PoweredInfAllowed, if !DefenderAllowedInf
      */
-    private void checkDefenderConstruction(java.util.ArrayList<Integer> failureReasons, server.campaign.SArmy da,
+    private void checkDefenderConstruction(java.util.ArrayList<Integer> failureReasons, mekwars.server.campaign.SArmy da,
           Operation o) {
 
 
@@ -2171,7 +2206,7 @@ public class ShortValidator {
         while (i.hasNext()) {
 
             // load the next unit
-            server.campaign.SUnit currUnit = (server.campaign.SUnit) i.next();
+            mekwars.server.campaign.SUnit currUnit = (mekwars.server.campaign.SUnit) i.next();
 
             // Check to see if the unit is a commander
             numberOfCommanders = da.getCommanders().size();
@@ -2190,7 +2225,7 @@ public class ShortValidator {
                              currUnit.getType() == Unit.BATTLEARMOR ||
                              currUnit.getType() == Unit.PROTOMEK) {
                 hasInf = true;
-                if ((currUnit.getEntity() instanceof BattleArmor) || (currUnit.getEntity() instanceof Protomech)) {
+                if ((currUnit.getEntity() instanceof BattleArmor) || (currUnit.getEntity() instanceof ProtoMek)) {
                     powerInf = true;
                 } else {normInf = true;}
             }
@@ -2366,7 +2401,7 @@ public class ShortValidator {
     }// end checkDefenderConstruction
 
     private void checkDefenderFlags(java.util.ArrayList<Integer> failureReasons,
-          server.campaign.SPlayer dp, Operation o) {
+          mekwars.server.campaign.SPlayer dp, Operation o) {
         // TODO Auto-generated method stub
         PlayerFlags pFlags = dp.getFlags();
         String requiredFlags = o.getValue("DefenderFlags");

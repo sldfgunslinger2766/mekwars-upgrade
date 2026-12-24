@@ -1,3 +1,36 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
 package mekwars.server.util;
 
 import megamek.logging.MMLogger;
@@ -11,9 +44,9 @@ public class BattleToJSON {
     private static boolean skipComma = false;
 
     public static void writeToFile(
-          server.campaign.operations.ShortOperation theOp,
-          java.util.TreeMap<Integer, server.campaign.operations.OperationEntity> livingUnitsMap,
-          java.util.TreeMap<Integer, server.campaign.operations.OperationEntity> deadUnitsMap,
+          mekwars.server.campaign.operations.ShortOperation theOp,
+          java.util.TreeMap<Integer, mekwars.server.campaign.operations.OperationEntity> livingUnitsMap,
+          java.util.TreeMap<Integer, mekwars.server.campaign.operations.OperationEntity> deadUnitsMap,
           boolean gameEndedInDraw) {
         //I could just randomly pick a winner...
         if (gameEndedInDraw) {
@@ -25,8 +58,8 @@ public class BattleToJSON {
         java.util.Date opDate = new java.util.Date(); //I tried using theOP get time value, didnt seem to work. so
         //i think this will return the current time
         //currently only supports 1v1 , so take first entry of each tree
-        server.campaign.SPlayer winner = theOp.getWinners().firstEntry().getValue();
-        server.campaign.SPlayer loser = theOp.getLosers().firstEntry().getValue();
+        mekwars.server.campaign.SPlayer winner = theOp.getWinners().firstEntry().getValue();
+        mekwars.server.campaign.SPlayer loser = theOp.getLosers().firstEntry().getValue();
 
         startJson();
         stringJson("datetime", opDate.toString());
@@ -37,10 +70,10 @@ public class BattleToJSON {
         stringJson("location", theOp.getTargetWorld().getName());
         startArray("units");
 
-        for (server.campaign.operations.OperationEntity currOpEnt : livingUnitsMap.values()) {
+        for (mekwars.server.campaign.operations.OperationEntity currOpEnt : livingUnitsMap.values()) {
             // load the player and unit
             String ownerName = currOpEnt.getOwnerName().toLowerCase();
-            server.campaign.SPlayer owner = CampaignMain.campaignMain.getPlayer(ownerName);
+            mekwars.server.campaign.SPlayer owner = CampaignMain.campaignMain.getPlayer(ownerName);
             /*
              * There is a note in short resolver that some sort of bug would cause null owners.
              * Not sure if it was ever resolved. Leaving the check here just in case.
@@ -60,7 +93,7 @@ public class BattleToJSON {
                 continue;
             }
 
-            server.campaign.SUnit currUnit = owner.getUnit(currOpEnt.getID());
+            mekwars.server.campaign.SUnit currUnit = owner.getUnit(currOpEnt.getID());
 
             startArrayObject();
             intJson("unit_id", currUnit.getId());
@@ -77,10 +110,10 @@ public class BattleToJSON {
             closeObject();
         }
 
-        for (server.campaign.operations.OperationEntity currOpEnt : deadUnitsMap.values()) {
+        for (mekwars.server.campaign.operations.OperationEntity currOpEnt : deadUnitsMap.values()) {
             // load the player and unit
             String ownerName = currOpEnt.getOwnerName().toLowerCase();
-            server.campaign.SPlayer owner = CampaignMain.campaignMain.getPlayer(ownerName);
+            mekwars.server.campaign.SPlayer owner = CampaignMain.campaignMain.getPlayer(ownerName);
             /*
              * There is a note in short resolver that some sort of bug would cause null owners.
              * Not sure if it was ever resolved. Leaving the check here just in case.
@@ -100,7 +133,7 @@ public class BattleToJSON {
                 continue;
             }
 
-            server.campaign.SUnit currUnit = owner.getUnit(currOpEnt.getID());
+            mekwars.server.campaign.SUnit currUnit = owner.getUnit(currOpEnt.getID());
 
             startArrayObject();
             intJson("unit_id", currUnit.getId());

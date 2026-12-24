@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2007
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -20,8 +53,8 @@
  */
 package mekwars.server.campaign.commands;
 
-import common.Unit;
-import megamek.common.VTOL;
+import mekwars.common.Unit;
+import megamek.common.units.VTOL;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -47,8 +80,8 @@ public class SetUnitCommanderCommand implements Command {
             }
         }
 
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
-        server.campaign.SHouse house = p.getMyHouse();
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SHouse house = p.getMyHouse();
         int mechid = -1;
         int armyid = -1;
         boolean commander = false;
@@ -66,15 +99,15 @@ public class SetUnitCommanderCommand implements Command {
             return;
         }
 
-        server.campaign.SUnit m = p.getUnit(mechid);
-        server.campaign.SArmy army = p.getArmy(armyid);
+        mekwars.server.campaign.SUnit m = p.getUnit(mechid);
+        mekwars.server.campaign.SArmy army = p.getArmy(armyid);
 
         if (m == null) {
             CampaignMain.campaignMain.toUser("AM:Could not find a unit with the given ID.", Username, true);
             return;
         }
 
-        if (m.getStatus() == Unit.STATUS_FORSALE) {
+        if (m.getStatus() == Unit.STATUS_FOR_SALE) {
             CampaignMain.campaignMain.toUser("AM:Units that are for sale on the Market.", Username, true);
             return;
         }
@@ -117,13 +150,13 @@ public class SetUnitCommanderCommand implements Command {
         }
         //start Baruk Khazad!  20151108b
         boolean isInArmy = false;
-        for (server.campaign.SArmy currA : p.getArmies()) {
+        for (mekwars.server.campaign.SArmy currA : p.getArmies()) {
             if (currA.isUnitInArmy(m) && !currA.isDisabled()) {
                 isInArmy = true;
                 break;
             }
         }
-        if (isInArmy && p.getDutyStatus() != server.campaign.SPlayer.STATUS_RESERVE) {
+        if (isInArmy && p.getDutyStatus() != mekwars.server.campaign.SPlayer.STATUS_RESERVE) {
             CampaignMain.campaignMain.toUser(
                   "AM:Your army is on patrol or fighting and needs to return to base first.",
                   Username,

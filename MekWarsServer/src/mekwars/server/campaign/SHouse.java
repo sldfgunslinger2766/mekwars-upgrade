@@ -239,11 +239,11 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
                     sUnit.fromString(TokenReader.readString(stringTokenizer));
 
                     if (newbieHouse) {
-                        int priceForUnit = getPriceForUnit(sUnit.getWeightclass(), sUnit.getType());
+                        int priceForUnit = getPriceForUnit(sUnit.getWeightClass(), sUnit.getType());
                         int rareSalesTime = Integer.parseInt(this.getConfig("RareMinSaleTime"));
                         CampaignMain.campaignMain.getMarket()
                               .addListing("Faction_" + getName(), sUnit, priceForUnit, rareSalesTime);
-                        sUnit.setStatus(Unit.STATUS_FORSALE);
+                        sUnit.setStatus(Unit.STATUS_FOR_SALE);
                     }
                     addUnit(sUnit, false);
 
@@ -260,11 +260,11 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
                     m.fromString(TokenReader.readString(stringTokenizer));
 
                     if (newbieHouse) {
-                        int priceForUnit = getPriceForUnit(m.getWeightclass(), m.getType());
+                        int priceForUnit = getPriceForUnit(m.getWeightClass(), m.getType());
                         int rareSalesTime = Integer.parseInt(this.getConfig("RareMinSaleTime"));
                         CampaignMain.campaignMain.getMarket()
                               .addListing("Faction_" + getName(), m, priceForUnit, rareSalesTime);
-                        m.setStatus(Unit.STATUS_FORSALE);
+                        m.setStatus(Unit.STATUS_FOR_SALE);
                     }
                     addUnit(m, false);
 
@@ -281,11 +281,11 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
                         m.fromString(TokenReader.readString(stringTokenizer));
 
                         if (newbieHouse) {
-                            int priceForUnit = getPriceForUnit(m.getWeightclass(), m.getType());
+                            int priceForUnit = getPriceForUnit(m.getWeightClass(), m.getType());
                             int rareSalesTime = Integer.parseInt(this.getConfig("RareMinSaleTime"));
                             CampaignMain.campaignMain.getMarket()
                                   .addListing("Faction_" + getName(), m, priceForUnit, rareSalesTime);
-                            m.setStatus(Unit.STATUS_FORSALE);
+                            m.setStatus(Unit.STATUS_FOR_SALE);
                         }
                         addUnit(m, false);
 
@@ -402,11 +402,11 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
                     m.fromString(TokenReader.readString(stringTokenizer));
 
                     if (newbieHouse) {
-                        int priceForUnit = getPriceForUnit(m.getWeightclass(), m.getType());
+                        int priceForUnit = getPriceForUnit(m.getWeightClass(), m.getType());
                         int rareSalesTime = Integer.parseInt(this.getConfig("RareMinSaleTime"));
                         CampaignMain.campaignMain.getMarket()
                               .addListing("Faction_" + getName(), m, priceForUnit, rareSalesTime);
-                        m.setStatus(Unit.STATUS_FORSALE);
+                        m.setStatus(Unit.STATUS_FOR_SALE);
                     }
                     addUnit(m, false);
 
@@ -423,11 +423,11 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
                     m.fromString(TokenReader.readString(stringTokenizer));
 
                     if (newbieHouse) {
-                        int priceForUnit = getPriceForUnit(m.getWeightclass(), m.getType());
+                        int priceForUnit = getPriceForUnit(m.getWeightClass(), m.getType());
                         int rareSalesTime = Integer.parseInt(this.getConfig("RareMinSaleTime"));
                         CampaignMain.campaignMain.getMarket()
                               .addListing("Faction_" + getName(), m, priceForUnit, rareSalesTime);
-                        m.setStatus(Unit.STATUS_FORSALE);
+                        m.setStatus(Unit.STATUS_FOR_SALE);
                     }
                     addUnit(m, false);
 
@@ -455,7 +455,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             setHouseDefectionTo(TokenReader.readBoolean(stringTokenizer));
 
             try {
-                for (int pos = 0; pos < Unit.MAXBUILD; pos++) {
+                for (int pos = 0; pos < Unit.MAX_BUILD; pos++) {
                     setBaseGunner(TokenReader.readInt(stringTokenizer), pos);
                     setBasePilot(TokenReader.readInt(stringTokenizer), pos);
                 }
@@ -468,7 +468,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             }
 
             try {
-                for (int pos = 0; pos < Unit.MAXBUILD; pos++) {
+                for (int pos = 0; pos < Unit.MAX_BUILD; pos++) {
                     String skill = TokenReader.readString(stringTokenizer);
                     setBasePilotSkill(skill, pos);
                 }
@@ -522,11 +522,11 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
                     m.fromString(TokenReader.readString(stringTokenizer));
 
                     if (newbieHouse) {
-                        int priceForUnit = getPriceForUnit(m.getWeightclass(), m.getType());
+                        int priceForUnit = getPriceForUnit(m.getWeightClass(), m.getType());
                         int rareSalesTime = Integer.parseInt(this.getConfig("RareMinSaleTime"));
                         CampaignMain.campaignMain.getMarket()
                               .addListing("Faction_" + getName(), m, priceForUnit, rareSalesTime);
-                        m.setStatus(Unit.STATUS_FORSALE);
+                        m.setStatus(Unit.STATUS_FOR_SALE);
                     }
                     addUnit(m, false);
 
@@ -657,10 +657,10 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         }
 
         if (Boolean.parseBoolean(this.getConfig("UseOnlyOneVehicleSize")) && unit.getType() == Unit.VEHICLE) {
-            unit.setWeightclass(Unit.LIGHT);
+            unit.setWeightClass(Unit.LIGHT);
         }
 
-        java.util.Vector<mekwars.server.campaign.SUnit> weightClass = getHangar(unit.getType()).elementAt(unit.getWeightclass());
+        java.util.Vector<mekwars.server.campaign.SUnit> weightClass = getHangar(unit.getType()).elementAt(unit.getWeightClass());
         if (weightClass.contains(unit)) {
             return "";
         }
@@ -725,7 +725,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         SerializedMessage result = new SerializedMessage("$");
 
         // header info
-        result.append("AU|" + u.getWeightclass());
+        result.append("AU|" + u.getWeightClass());
         result.append(u.getType());
 
         // unit information (note: no pilot info included)
@@ -1000,7 +1000,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
          * there are more units than allowed in the hangar, dispose of random
          * units by scrapping or selling (on Market) until back at cap.
          */
-        for (int type_id = 0; type_id < Unit.TOTALTYPES; type_id++) {
+        for (int type_id = 0; type_id < Unit.TOTAL_TYPES; type_id++) {
             for (int i = Unit.LIGHT; i <= Unit.ASSAULT; i++) {
 
                 // keep scrapping/selling until we're at cap.
@@ -1020,7 +1020,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
                         // So, find the first unit thatis not already for sale
                         int unitToGet = -1;
                         for (int j = 0; j < v.size(); j++) {
-                            if (unitToGet == -1 && v.elementAt(j).getStatus() != Unit.STATUS_FORSALE) {
+                            if (unitToGet == -1 && v.elementAt(j).getStatus() != Unit.STATUS_FOR_SALE) {
                                 unitToGet = j;
                             }
                         }
@@ -1033,7 +1033,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
                         randUnit = v.elementAt(CampaignMain.campaignMain.getRandomNumber(v.size()));
                     }
 
-                    if (randUnit.getStatus() == Unit.STATUS_FORSALE) {
+                    if (randUnit.getStatus() == Unit.STATUS_FOR_SALE) {
                         continue;
                     }
 
@@ -1046,7 +1046,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
                         // configured ticks.
                         //int minPrice = getPriceForUnit(i, type_id);
                         int minPrice = getBMPriceForUnit(i, type_id);
-                        String saleTicksString = Unit.getWeightClassDesc(randUnit.getWeightclass()) + "SaleTicks";
+                        String saleTicksString = Unit.getWeightClassDesc(randUnit.getWeightClass()) + "SaleTicks";
                         // add 1 to the sale tick due to a quirk with the BM
                         // autoupdate.
                         // The the unit is sent to the player before the new
@@ -1065,7 +1065,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
                         // from
                         // client's
                         // perspective
-                        randUnit.setStatus(Unit.STATUS_FORSALE);
+                        randUnit.setStatus(Unit.STATUS_FOR_SALE);
                     } else {
                         String currScrapExcuse = getExcuseForUnitFailure(randUnit);
                         scrapExcuses.append(currScrapExcuse + "<br>");
@@ -1095,7 +1095,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
          * sure that newly autoproduced units aren't immediately dumped onto the
          * market or nuked.
          */
-        for (int type_id = 0; type_id < Unit.TOTALTYPES; type_id++) {
+        for (int type_id = 0; type_id < Unit.TOTAL_TYPES; type_id++) {
             for (int weight = 0; weight < 4; weight++) {
 
                 while (getPP(weight, type_id) > getMaxAllowedPP(weight, type_id)) {
@@ -1681,7 +1681,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
                   1);
             for (int pos = 0; pos < s.size(); pos++) {
                 m = s.elementAt(pos);
-                if (m.getStatus() != Unit.STATUS_FORSALE) {
+                if (m.getStatus() != Unit.STATUS_FOR_SALE) {
                     unitsToBuy.add(m);
                     m.setStatus(Unit.STATUS_OK);
                 }
@@ -1700,7 +1700,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         int count = 0;
 
         for (SUnit unit : units) {
-            if (unit.getStatus() != Unit.STATUS_FORSALE) {
+            if (unit.getStatus() != Unit.STATUS_FOR_SALE) {
                 count++;
             }
         }
@@ -1777,9 +1777,9 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     }
 
     /**
-     * A method which returns the influence cost of a specified campaign mech.
+     * A method which returns the influence cost of a specified campaign mek.
      *
-     * @return int - # of PP it takes to buy a mech of the given units weight class
+     * @return int - # of PP it takes to buy a mek of the given units weight class
      */
     public int getInfluenceForUnit(int weightclass, int type_id) {
         int result = Integer.MAX_VALUE;
@@ -1994,7 +1994,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     public String removeUnit(SUnit unitToRemove, boolean sendUpdate) {
 
         java.util.Vector<mekwars.server.campaign.SUnit> Weightclass = this.getHangar(unitToRemove.getType())
-                                                                            .elementAt(unitToRemove.getWeightclass());
+                                                                            .elementAt(unitToRemove.getWeightClass());
         Weightclass.remove(unitToRemove);
 
         String hsUpdate = getHSUnitRemovalString(unitToRemove);
@@ -2227,7 +2227,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
          *
          * Structure: CC|weight$type$components$producableunits|
          */
-        for (int type_id = 0; type_id < Unit.TOTALTYPES; type_id++) {
+        for (int type_id = 0; type_id < Unit.TOTAL_TYPES; type_id++) {
             for (int weight = Unit.LIGHT; weight <= Unit.ASSAULT; weight++) {
                 result.append(getHSPPChangeString(weight, type_id));
             }
@@ -2271,7 +2271,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
          */
 
         if (!(this.isNewbieHouse() && Boolean.parseBoolean(CampaignMain.campaignMain.getConfig("HiddenBMUnits")))) {
-            for (int type_id = 0; type_id < Unit.TOTALTYPES; type_id++) {
+            for (int type_id = 0; type_id < Unit.TOTAL_TYPES; type_id++) {
 
                 for (int weight = Unit.LIGHT; weight <= Unit.ASSAULT; weight++) {
 
@@ -2279,7 +2279,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
                     java.util.Vector<mekwars.server.campaign.SUnit> unitSet = this.getHangar(type_id).elementAt(
                           weight);
                     for (SUnit currU : unitSet) {
-                        if (currU.getStatus() == Unit.STATUS_FORSALE) {
+                        if (currU.getStatus() == Unit.STATUS_FOR_SALE) {
                             continue;
                         }
                         result.append(getHSUnitAdditionString(currU));
@@ -2476,12 +2476,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
 
         result.append(getHouseDefectionTo());
 
-        for (int pos = 0; pos < Unit.MAXBUILD; pos++) {
+        for (int pos = 0; pos < Unit.MAX_BUILD; pos++) {
             result.append(getBaseGunner(pos));
             result.append(getBasePilot(pos));
         }
 
-        for (int pos = 0; pos < Unit.MAXBUILD; pos++) {
+        for (int pos = 0; pos < Unit.MAX_BUILD; pos++) {
             String skill = getBasePilotSkill(pos);
             if (skill.length() < 1) {
                 result.append(" ");
@@ -2772,7 +2772,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
 
         // header info
         result.append("RU|");
-        result.append(u.getWeightclass() + "$" + u.getType() + "$");
+        result.append(u.getWeightClass() + "$" + u.getType() + "$");
         result.append(u.getId());
 
         // fianlize and return
@@ -2838,7 +2838,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     public SUnit getUnit(int unitIDtoFind) {
 
         // for all types and weight classes
-        for (int type_id = 0; type_id < Unit.TOTALTYPES; type_id++) {
+        for (int type_id = 0; type_id < Unit.TOTAL_TYPES; type_id++) {
             for (int i = Unit.LIGHT; i <= Unit.ASSAULT; i++) {
 
                 // Loop through all units of the current type/weightclass
@@ -3038,7 +3038,6 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         setHouseColor(CampaignMain.campaignMain.getConfig("DisputedPlanetColor"));
         setHousePlayerColors(CampaignMain.campaignMain.getConfig("DisputedPlanetColor"));
 
-        PKLogManager.getInstance().addLog(getName());
         // Vehicles = new Vector();
 
         for (int j = 0; j < 5; j++) // Type
@@ -3143,7 +3142,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
 
         int techLevel = 1;
         switch (tech) {
-            case TechConstants.T_INTRO_BOXSET:
+            case TechConstants.T_INTRO_BOX_SET:
             case TechConstants.T_TW_ALL:
             case TechConstants.T_IS_TW_NON_BOX:
                 techLevel = 1;

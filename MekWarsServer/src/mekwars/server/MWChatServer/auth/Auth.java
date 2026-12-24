@@ -41,9 +41,9 @@ package mekwars.server.MWChatServer.auth;
 
 public class Auth {
     private final String _userId;
-    private final AccessRole _level;
+    private final int _level;
 
-    public Auth(String userId, AccessRole level) {
+    public Auth(String userId, int level) {
         _userId = userId;
         _level = level;
     }
@@ -52,7 +52,7 @@ public class Auth {
         return _userId;
     }
 
-    public AccessRole getAccess() {
+    public int getAccess() {
         return _level;
     }
 }

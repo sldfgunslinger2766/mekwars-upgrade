@@ -31,15 +31,19 @@
  * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
  * affiliated with Microsoft.
  */
+
 package mekwars.server.campaign;
+
 
 import java.io.File;
 import java.util.EnumSet;
 import java.util.Enumeration;
+import java.util.List;
 import java.util.Vector;
 
 import megamek.common.CriticalSlot;
 import megamek.common.battleArmor.BattleArmor;
+import megamek.common.enums.Gender;
 import megamek.common.equipment.AmmoMounted;
 import megamek.common.equipment.AmmoType;
 import megamek.common.equipment.Mounted;
@@ -53,15 +57,17 @@ import megamek.common.units.Crew;
 import megamek.common.units.CrewType;
 import megamek.common.units.Entity;
 import megamek.common.units.Infantry;
+import megamek.common.units.Mek;
 import megamek.common.units.Tank;
 import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.Unit;
+import mekwars.common.campaign.operations.Operation;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.campaign.targetsystems.TargetSystem;
-import mekwars.common.campaign.targetsystems.TargetTypeNotImplementedException;
 import mekwars.common.campaign.targetsystems.TargetTypeOutOfBoundsException;
+import mekwars.common.util.MunitionUtils;
 import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.pilot.SPilot;
@@ -76,7 +82,7 @@ import mekwars.server.util.QuirkHandler;
  * A class representing an MM.Net Entity
  *
  * @author Helge Richter (McWizard) Jun 10/04 - Dave Poole added an overloaded constructor to allow creation of a new
- *       SUnit with the same UnitID as an existing Mech to facilitate repodding
+ *       SUnit with the same UnitID as an existing Mek to facilitate repodding
  */
 
 public final class SUnit extends Unit implements Comparable<SUnit> {
@@ -123,7 +129,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
             setPilot(new SPilot(SPilot.getRandomPilotName(CampaignMain.campaignMain.getRandom()), gunnery, piloting));
         }
 
-        setWeightclass(weightClass); // default weight class.
+        setWeightClass(weightClass); // default weight class.
 
         setProducer(partialHouseName);
         setId(CampaignMain.campaignMain.getAndUpdateCurrentUnitID());
@@ -190,8 +196,8 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
                 continue;
             }
 
-            if (CampaignMain.campaignMain.getData().getServerBannedAmmo().containsAll(munition) ||
-                      h.getBannedAmmo().containsAll(munition)) {
+            if (CampaignMain.campaignMain.getData().getServerBannedAmmo().containsAll(munition)
+                      || h.getBannedAmmo().containsAll(munition)) {
 
                 Vector<AmmoType> types = AmmoType.getMunitionsFor(ammoType.getAmmoType());
                 Enumeration<AmmoType> allTypes = types.elements();
@@ -204,7 +210,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
                               (currType.getRackSize() == ammoType.getRackSize())) {
                         mAmmo.changeAmmoType(currType);
 
-                        if (mAmmo.byShot()) {
+                        if (MunitionUtils.hasOwnShotCount(mAmmo)) {
                             mAmmo.setShotsLeft(mAmmo.getOriginalShots());
                         } else {
                             mAmmo.setShotsLeft(ammoType.getShots());
@@ -338,6 +344,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
 
             // check types
             boolean isFoot = model.startsWith("Foot");
+            // CHECKSTYLE IGNORE ForbiddenWords FOR 1 LINES
             boolean isAMFoot = model.startsWith("Anti-Mech Foot");
 
             if (isFoot || isAMFoot) {
@@ -384,7 +391,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
      */
     public static int getHangarSpaceRequired(mekwars.server.campaign.SUnit u, SHouse faction) {
         return mekwars.server.campaign.SUnit.getHangarSpaceRequired(u.getType(),
-              u.getWeightclass(),
+              u.getWeightClass(),
               u.getPilot().getBayModifier(),
               u.getModelName(),
               faction);
@@ -393,13 +400,13 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
     public static int getHangarSpaceRequired(mekwars.server.campaign.SUnit u, boolean unitSupported, SHouse faction) {
         if (unitSupported) {
             return mekwars.server.campaign.SUnit.getHangarSpaceRequired(u.getType(),
-                  u.getWeightclass(),
+                  u.getWeightClass(),
                   u.getPilot().getBayModifier(),
                   u.getModelName(),
                   faction);
         }
         return mekwars.server.campaign.SUnit.getHangarSpaceRequired(u.getType(),
-              u.getWeightclass(),
+              u.getWeightClass(),
               u.getPilot().getBayModifier(),
               u.getModelName(),
               unitSupported,
@@ -576,11 +583,11 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
                 String skill = skillList.nextToken();
 
                 if (skill.toLowerCase().startsWith("weapon_specialist")) {
-                    pilot.addMegamekOption(new MegaMekPilotOption("weapon_specialist", true));
+                    pilot.addMegaMekOption(new MegaMekPilotOption("weapon_specialist", true));
                     pilot.getSkills().add(SPilotSkills.getPilotSkill(PilotSkill.WeaponSpecialistSkillID));
                     pilot.setWeapon(skill.substring("weapon_specialist".length()).trim());
                 } else if (skill.toLowerCase().startsWith("edge ")) {
-                    pilot.addMegamekOption(new MegaMekPilotOption("edge", true));
+                    pilot.addMegaMekOption(new MegaMekPilotOption("edge", true));
                     pilot.getSkills().add(SPilotSkills.getPilotSkill(PilotSkill.EdgeSkillID));
                     try {
                         pilot.getSkills()
@@ -599,7 +606,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
                     pilot.setExplosion(true);
                 } else {
                     pilot.getSkills().add(SPilotSkills.getPilotSkill(PilotSkill.getMMSkillID(skill)));
-                    pilot.addMegamekOption(new MegaMekPilotOption(skill, true));
+                    pilot.addMegaMekOption(new MegaMekPilotOption(skill, true));
                 }
             }
 
@@ -609,12 +616,12 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
                 String skill = skillList.nextToken();
 
                 pilot.getSkills().add(SPilotSkills.getPilotSkill(PilotSkill.getMMSkillID(skill)));
-                pilot.addMegamekOption(new MegaMekPilotOption(skill, true));
+                pilot.addMegaMekOption(new MegaMekPilotOption(skill, true));
             }
 
             cm.setPilot(pilot);
 
-            cm.setWeightclass(99);// let the SUnit code handle the weightclass
+            cm.setWeightClass(99);// let the SUnit code handle the weightclass
 
             mulUnits.add(cm);
         }
@@ -649,7 +656,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         mekwars.server.campaign.SUnit cm = new mekwars.server.campaign.SUnit(fluff, filename, weight);
 
         if (refigureWeightClass) {
-            cm.setWeightclass(cm.getEntity().getWeightClass());
+            cm.setWeightClass(cm.getEntity().getWeightClass());
             LOGGER.debug("Setting " +
                                     cm.getEntity().getModel() +
                                     " to weight class " +
@@ -725,18 +732,18 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         msg.append(getProducer());
         msg.append(((SPilot) getPilot()).toFileFormat("#", toPlayer));
         if (toPlayer) {
-            java.util.LinkedList<MegaMekPilotOption> mmoptions = getPilot().getMegamekOptions();
+            java.util.LinkedList<MegaMekPilotOption> mmoptions = getPilot().getMegaMekOptions();
             msg.append(mmoptions.size());
             java.util.Iterator<MegaMekPilotOption> i = mmoptions.iterator();
             while (i.hasNext()) {
                 MegaMekPilotOption mmo = i.next();
-                msg.append(mmo.getMmname());
+                msg.append(mmo.getMegaMekName());
                 msg.append(mmo.isValue());
             }
             msg.append(getType());
             msg.append(getBV());
         }
-        msg.append(getWeightclass());
+        msg.append(getWeightClass());
         msg.append(getId());
 
         // error units don't need the rest of this data sent.
@@ -744,34 +751,34 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
             return msg.getMessage();
         }
 
-        if (getEntity() instanceof Mech) {
+        if (getEntity() instanceof Mek) {
             unitEntity = getEntity();
-            msg.append(((Mech) unitEntity).isAutoEject());
+            msg.append(((Mek) unitEntity).isAutoEject());
         }
-        java.util.ArrayList<Mounted> en_Ammo = unitEntity.getAmmo();
+        List<AmmoMounted> en_Ammo = unitEntity.getAmmo();
         msg.append(en_Ammo.size());
-        for (Mounted mAmmo : en_Ammo) {
+        for (AmmoMounted mAmmo : en_Ammo) {
 
             boolean hotloaded = mAmmo.isHotLoaded();
             if (!CampaignMain.campaignMain.getMegaMekClient().getGame().getOptions().booleanOption("tacops_hotload")) {
                 hotloaded = false;
             }
 
-            AmmoType at = (AmmoType) mAmmo.getType();
-            msg.append(at.getAmmoType());
+            AmmoType at = mAmmo.getType();
+            msg.append(at.getAmmoType().getIndex());
             msg.append(at.getInternalName());
             msg.append(mAmmo.getUsableShotsLeft());
             msg.append(hotloaded);
         }
 
-        if ((unitEntity instanceof Mech) || (unitEntity instanceof Tank)) {
+        if ((unitEntity instanceof Mek) || (unitEntity instanceof Tank)) {
             int mgCount = CampaignMain.campaignMain.getMachineGunCount(unitEntity.getWeaponList());
             msg.append(mgCount);
 
             if (mgCount > 0) {
 
                 for (int location = 0; location < unitEntity.locations(); location++) {
-                    for (int slot = 0; slot < unitEntity.getNumberOfCriticals(location); slot++) {
+                    for (int slot = 0; slot < unitEntity.getNumberOfCriticalSlots(location); slot++) {
                         CriticalSlot crit = unitEntity.getCritical(location, slot);
 
                         if ((crit == null) || (crit.getType() != CriticalSlot.TYPE_EQUIPMENT)) {
@@ -792,7 +799,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
 
                         msg.append(location);
                         msg.append(slot);
-                        msg.append(m.isRapidfire());
+                        msg.append(m.isRapidFire());
                     }
                 }
             }
@@ -848,7 +855,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
             SPilot p = new SPilot();
             p.fromFileFormat(TokenReader.readString(ST), "#");
 
-            setWeightclass(TokenReader.readInt(ST));
+            setWeightClass(TokenReader.readInt(ST));
 
             setId(TokenReader.readInt(ST));
             if (CampaignMain.campaignMain.getCurrentUnitID() <= getId()) {
@@ -864,7 +871,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
              * still exists. If not, the server probably crashed and the unit
              * should be returned to normal.
              */
-            if ((newstate == STATUS_FORSALE) &&
+            if ((newstate == STATUS_FOR_SALE) &&
                       (CampaignMain.campaignMain.getMarket().getListingForUnit(getId()) == null)) {
                 setStatus(STATUS_OK);
             } else if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
@@ -883,15 +890,15 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
                 return s;
             }
 
-            if (unitEntity instanceof Mech) {
-                ((Mech) unitEntity).setAutoEject(TokenReader.readBoolean(ST));
+            if (unitEntity instanceof Mek) {
+                ((Mek) unitEntity).setAutoEject(TokenReader.readBoolean(ST));
             }
             String defaultField = "0";
             if (ST.hasMoreElements()) {
                 Entity en = getEntity();
                 int maxCrits = TokenReader.readInt(ST);
                 defaultField = TokenReader.readString(ST);
-                java.util.ArrayList<Mounted> e = en.getAmmo();
+                List<AmmoMounted> e = en.getAmmo();
                 for (int count = 0; count < maxCrits; count++) {
                     int weaponType = Integer.parseInt(defaultField);
                     String ammoName = TokenReader.readString(ST);
@@ -913,17 +920,16 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
                         hotloaded = false;
                     }
 
-                    Mounted mWeapon = e.get(count);
+                    AmmoMounted mWeapon = e.get(count);
 
-                    AmmoType at = getEntityAmmo(weaponType, ammoName);
+                    AmmoType at = getEntityAmmo(AmmoType.AmmoTypeEnum.fromIndex(weaponType), ammoName);
                     if (at == null) {
                         // loaded --Torren.
                         continue;
                     }
-                    String munition = Long.toString(at.getMunitionType());
 
                     // check banned ammo
-                    if (CampaignMain.campaignMain.getData().getServerBannedAmmo().get(munition) != null) {
+                    if (MunitionUtils.isBanned(CampaignMain.campaignMain.getServerBannedAmmo(), at)) {
                         continue;
                     }
 
@@ -942,7 +948,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
                 try {
                     CriticalSlot cs = en.getCritical(location, slot);
                     Mounted m = cs.getMount();
-                    m.setRapidfire(selection);
+                    m.setRapidFire(selection);
                 } catch (Exception ex) {
                 }
             }
@@ -969,7 +975,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
             setScrappableFor(TokenReader.readInt(ST));
 
             if (CampaignMain.campaignMain.isUsingAdvanceRepair() &&
-                      ((unitEntity instanceof Mech) || (unitEntity instanceof Tank))) {
+                      ((unitEntity instanceof Mek) || (unitEntity instanceof Tank))) {
                 UnitUtils.applyBattleDamage(unitEntity,
                       TokenReader.readString(ST),
                       ((CampaignMain.campaignMain.getRTT() != null) &&
@@ -1014,9 +1020,9 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
             }
         } else {
             if (getStatus() == Unit.STATUS_UNMAINTAINED) {
-                status = "Unmaintained" + " (" + getMaintainanceLevel() + "%)";
+                status = "Unmaintained" + " (" + getMaintenanceLevel() + "%)";
             } else {
-                status = "Maintained" + " (" + getMaintainanceLevel() + "%)";
+                status = "Maintained" + " (" + getMaintenanceLevel() + "%)";
             }
         }
 
@@ -1167,8 +1173,8 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
 
         try {
             if (hasVacantPilot()) {
-                getEntity().getCrew().setGunnery(4);
-                getEntity().getCrew().setPiloting(5);
+                getEntity().getCrew().setGunnery(4, 0);
+                getEntity().getCrew().setPiloting(5, 0);
             } else {
                 getEntity().setCrew(UnitUtils.createEntityPilot(this));
             }
@@ -1182,7 +1188,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
             int FastHoverBVMod = CampaignMain.campaignMain.getIntegerConfig("FastHoverBVMod");
             if ((FastHoverBVMod > 0) &&
                       (getType() == Unit.VEHICLE) &&
-                      (getEntity().getMovementMode() == megamek.common.EntityMovementMode.HOVER)) {
+                      (getEntity().getMovementMode() == megamek.common.units.EntityMovementMode.HOVER)) {
                 if (getEntity().getWalkMP() >= 8) {
                     calcedBV += FastHoverBVMod;
                 }
@@ -1197,12 +1203,12 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
                 }
             }
 
-            // Increase BV if the pilot has MaxTech/MechWarrior skills.
+            // Increase BV if the pilot has MaxTech/MekWarrior skills.
             calcedBV += getPilotSkillBV();
 
             if (hasVacantPilot()) {
-                getEntity().getCrew().setGunnery(99);
-                getEntity().getCrew().setPiloting(99);
+                getEntity().getCrew().setGunnery(99, 0);
+                getEntity().getCrew().setPiloting(99, 0);
             }
             return calcedBV;
         } catch (Exception ex) {
@@ -1250,14 +1256,21 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         }
 
         // any time the pilot changes set the unit commander flag to false.
-        Crew mPilot = new Crew(CrewType.SINGLE, p.getName(), 1, p.getGunnery(), p.getPiloting());
+        Crew mPilot = new Crew(CrewType.SINGLE,
+              p.getName(),
+              1,
+              p.getGunnery(),
+              p.getPiloting(),
+              Gender.RANDOMIZE,
+              false,
+              null);
         Entity entity = getEntity();
 
         // Lazy Bug report. non Anti-Mek BA should not have a Piloting skill
         // better/worse then 5
         if ((getEntity() instanceof BattleArmor)
                   && !((BattleArmor) getEntity()).canMakeAntiMekAttacks() && !hasVacantPilot()) {
-            mPilot.setPiloting(5);
+            mPilot.setPiloting(5, 0);
         }
 
         entity.setCrew(mPilot);
@@ -1292,13 +1305,13 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
          */
         // Set Modelname
         if ((getType() != Unit.MEK) || getEntity().isOmni()) {
-            setModelname(new String(unitEntity.getChassis() + " " + unitEntity.getModel()).trim());
+            setModelName(new String(unitEntity.getChassis() + " " + unitEntity.getModel()).trim());
         } else {
 
             if (unitEntity.getModel().trim().length() > 0) {
-                setModelname(unitEntity.getModel().trim());
+                setModelName(unitEntity.getModel().trim());
             } else {
-                setModelname(unitEntity.getChassis().trim());
+                setModelName(unitEntity.getChassis().trim());
             }
 
         }
@@ -1306,7 +1319,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
 
         if (getModelName().equals("OMG-UR-FD")) {
             setProducer("Error loading unit. Tried to build from " + getUnitFilename());
-            setWeightclass(Unit.LIGHT);
+            setWeightClass(Unit.LIGHT);
         }
 
         /*
@@ -1340,10 +1353,10 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
          * now change the maintainance levels. if the unit is well maintained,
          * drop it to the basevalue. otherwise, apply the standard penalty.
          */
-        if (getMaintainanceLevel() >= (baseUnmaintained + unmaintPenalty)) {
-            setMaintainanceLevel(baseUnmaintained);
+        if (getMaintenanceLevel() >= (baseUnmaintained + unmaintPenalty)) {
+            setMaintenanceLevel(baseUnmaintained);
         } else {
-            addToMaintainanceLevel(-unmaintPenalty);
+            addToMaintenanceLevel(-unmaintPenalty);
         }
 
     }// end setUnmaintainedStatus()
@@ -1446,8 +1459,8 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
 
     public boolean hasHoming() {
 
-        for (Mounted ammo : getEntity().getAmmo()) {
-            if (((AmmoType) ammo.getType()).getMunitionType() == AmmoType.M_HOMING) {
+        for (AmmoMounted ammo : getEntity().getAmmo()) {
+            if (ammo.getType().getMunitionType().contains(AmmoType.Munitions.M_HOMING)) {
                 return true;
             }
         }
@@ -1455,10 +1468,8 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
     }
 
     public boolean hasSemiGuided() {
-        for (Mounted ammo : getEntity().getAmmo()) {
-            // MWLogger.errLog("ammo type:
-            // "+((AmmoType)ammo.getType()).getMunitionType());
-            if (((AmmoType) ammo.getType()).getMunitionType() == AmmoType.M_SEMIGUIDED) {
+        for (AmmoMounted ammo : getEntity().getAmmo()) {
+            if (ammo.getType().getMunitionType().contains(AmmoType.Munitions.M_SEMIGUIDED)) {
                 return true;
             }
         }
@@ -1500,13 +1511,13 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
     }
 
     @Override
-    public void setWeightclass(int i) {
+    public void setWeightClass(int i) {
 
         if ((i > Unit.ASSAULT) || (i < Unit.LIGHT)) {
             i = Unit.getEntityWeight(getEntity());
         }
 
-        super.setWeightclass(i);
+        super.setWeightClass(i);
     }
 
     /**
@@ -1525,9 +1536,6 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         try {
             targetSystem.setTargetSystem(type);
         } catch (TargetTypeOutOfBoundsException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        } catch (TargetTypeNotImplementedException e) {
             // TODO Auto-generated catch block
             e.printStackTrace();
         }

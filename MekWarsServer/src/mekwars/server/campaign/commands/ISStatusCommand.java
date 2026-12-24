@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -17,9 +50,9 @@
 package mekwars.server.campaign.commands;
 
 
-import common.Planet;
+import mekwars.common.Planet;
 import mekwars.server.campaign.CampaignMain;
-import server.campaign.util.PlanetNameComparator;
+import mekwars.server.campaign.util.PlanetNameComparator;
 
 public class ISStatusCommand implements Command {
 
@@ -43,7 +76,7 @@ public class ISStatusCommand implements Command {
         if (command.hasMoreElements()) {
             String HouseString = (String) command.nextElement();
             //Check if the factionname was only partial and complete it..
-            server.campaign.SHouse theone = CampaignMain.campaignMain.getHouseFromPartialString(HouseString,
+            mekwars.server.campaign.SHouse theone = CampaignMain.campaignMain.getHouseFromPartialString(HouseString,
                   Username);
             if (theone == null) {return;}
             if (command.hasMoreElements()) {
@@ -67,7 +100,7 @@ public class ISStatusCommand implements Command {
 
     public void doShowISStatus(String User, String h, String h2, boolean onlyOwner) {
         String result = "<h2>Universe Status";
-        java.util.TreeSet<server.campaign.SPlanet> Sorted = new java.util.TreeSet<server.campaign.SPlanet>(new PlanetNameComparator());
+        java.util.TreeSet<mekwars.server.campaign.SPlanet> Sorted = new java.util.TreeSet<mekwars.server.campaign.SPlanet>(new PlanetNameComparator());
         int hID = CampaignMain.campaignMain.getData().getHouseByName(h).getId();
         int hID2 = -1;
         if (CampaignMain.campaignMain.getData().getHouseByName(h2) != null) {
@@ -82,7 +115,7 @@ public class ISStatusCommand implements Command {
         result += ":</h2>";
         java.util.Iterator<Planet> e = CampaignMain.campaignMain.getData().getAllPlanets().iterator();
         while (e.hasNext()) {
-            server.campaign.SPlanet p = (server.campaign.SPlanet) e.next();
+            mekwars.server.campaign.SPlanet p = (mekwars.server.campaign.SPlanet) e.next();
             boolean show = false;
             if (h != null) {
                 if (onlyOwner) {
@@ -106,7 +139,7 @@ public class ISStatusCommand implements Command {
             if (show) {Sorted.add(p);}
         }
 
-        java.util.Iterator<server.campaign.SPlanet> it = Sorted.iterator();
+        java.util.Iterator<mekwars.server.campaign.SPlanet> it = Sorted.iterator();
         while (it.hasNext()) {
             result += it.next().getSmallStatus(true);
         }

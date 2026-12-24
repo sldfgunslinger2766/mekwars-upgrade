@@ -34,8 +34,8 @@ Gradle 9.9 wrapper, Java 21 toolchain. On Windows use `.\gradlew.bat` in PowerSh
 
 The code is mid-migration to Java 21/Gradle and to `mekwars.*` packages. Remove items here as they are fixed.
 
-- All modules compile except `MekWarsServer`.
-- `MekWarsServer` still has many imports from the old roots (`common.*`, `server.*`) and uses `gd.xml` (TinyXML) in its four `XML*DataParser` classes, which is not in the repo or on Maven Central.
+- All modules compile. The server starts, reads the template campaign, and accepts sign-on, enroll, login and logout; no GUI client has been run against it and no game has been played.
+- `MekWars/server-dist` cannot start a server by itself: MegaMek also needs `mmconf/milestoneReleases.yml`, and the unit archives in `data/mechfiles` are empty. `SUnit.loadMech` prefers `data/mekfiles`, but other code still checks `data/mechfiles`.
 - The package move and class renames broke things the compiler cannot catch:
   - `MWClient` and `MWDedHost` load protocol handlers by reflection from `<their package>.cmd.<TASK>`, but those handlers now live in `mekwars.common.commands` and take an `IClient`.
   - `CommandTaskThread` loads `server.dataProvider.commands.<name>`; the package is now `mekwars.server.dataProvider.commands`.
@@ -61,7 +61,7 @@ Two separate channels:
 1. **Chat socket** (`mekwars.server.MWChatServer`, wrapped by `ServerWrapper`): text lines. Server to client is `TASK|arg|...` (e.g. `PL|` player updates, `CH|` chat, `SM|` misc messages), dispatched by `doParseDataHelper` to a `Command` subclass. Low-level protocol commands (ping, sign-on) are instead tab-delimited with a `/` prefix and extend `CProtCommand`.
 2. **Data provider** (`mekwars.server.dataProvider`, `DATA_PORT`, default 4867): the client's `DataFetchClient` pulls bulk data (planets, op list, server config, access levels) by naming a class in `dataProvider/commands`.
 
-User commands (`/c name#arg#arg`) go `MWServ.clientRecieve` → `CampaignMain.fromUser`, which looks up the upper-cased name in a table and calls `Command.process(StringTokenizer, username)`. To add one: implement `mekwars.server.campaign.commands.Command` (in `commands/`, or `admin/`, `mod/`, `leader/`) and register it with `commands.put("NAME", ...)` in `CampaignMain.init()`. Unregistered classes are never reachable. Each command carries an `AccessRole` execution level that operators can reconfigure.
+User commands (`/c name#arg#arg`) go `MWServ.clientRecieve` → `CampaignMain.fromUser`, which looks up the upper-cased name in a table and calls `Command.process(StringTokenizer, username)`. To add one: implement `mekwars.server.campaign.commands.Command` (in `commands/`, or `admin/`, `mod/`, `leader/`) and register it with `commands.put("NAME", ...)` in `CampaignMain.init()`. Unregistered classes are never reachable. Each command carries a numeric execution level that operators can reconfigure. Levels are plain ints because custom values (such as the faction leader level 30) are allowed; `IAuthenticator` has constants for the standard ones.
 
 Note there are several unrelated `Command` types: `mekwars.server.campaign.commands.Command` (server) and `mekwars.common.commands.Command` (protocol handler).
 

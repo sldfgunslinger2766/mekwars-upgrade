@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * original author: nmorris (urgru@users.sourceforge.net)
@@ -16,11 +49,11 @@
 
 package mekwars.server.campaign.market;
 
-import common.Unit;
-import common.util.UnitUtils;
+import mekwars.common.Unit;
+import mekwars.common.util.UnitUtils;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
-import server.campaign.pilot.SPilot;
+import mekwars.server.campaign.pilot.SPilot;
 
 
 /**
@@ -66,15 +99,15 @@ public class Market {
      * Add a listing to the market. This method assumes that a player's sale request has successfully passed checks in
      * SellCommand (legal min bid, etc).
      */
-    public void addListing(String sellername, server.campaign.SUnit unit, int minbid, int salesticks) {
+    public void addListing(String sellername, mekwars.server.campaign.SUnit unit, int minbid, int salesticks) {
         addListing(sellername, unit, minbid, salesticks, false);
 
     }
 
-    public void addListing(String sellername, server.campaign.SUnit unit, int minbid, int salesticks,
+    public void addListing(String sellername, mekwars.server.campaign.SUnit unit, int minbid, int salesticks,
           boolean tickListing) {
 
-        server.campaign.SPlayer sellingPlayer = null;
+        mekwars.server.campaign.SPlayer sellingPlayer = null;
 
         if (!sellername.toLowerCase().startsWith("faction_") &&
                   CampaignMain.campaignMain.getHouseFromPartialString(sellername, null) == null) {
@@ -105,7 +138,7 @@ public class Market {
         int auctionID = this.getFreeID();
 
         // Set the unit's forSale boolean and send an update to the player.
-        unit.setStatus(Unit.STATUS_FORSALE);
+        unit.setStatus(Unit.STATUS_FOR_SALE);
 
         // create the new listing and add it to the auction hashtable
         MarketListing newAuction = new MarketListing(sellername, unit, minbid, salesticks);
@@ -127,7 +160,7 @@ public class Market {
             CampaignMain.campaignMain.toUser("BM|CU|" + newAuction.toString(auctionID, sellingPlayer),
                   sellername,
                   false);
-            CampaignMain.campaignMain.toUser("PL|SUS|" + unit.getId() + "#" + Unit.STATUS_FORSALE,
+            CampaignMain.campaignMain.toUser("PL|SUS|" + unit.getId() + "#" + Unit.STATUS_FOR_SALE,
                   sellername,
                   false);
         }
@@ -196,7 +229,7 @@ public class Market {
             if (seller == null) {return;}
 
             // load the unit, return to STATUS_OK
-            server.campaign.SUnit auctionU = seller.getUnit(currAuction.getListedUnitID());
+            mekwars.server.campaign.SUnit auctionU = seller.getUnit(currAuction.getListedUnitID());
 
             // Something bad happend now lets get rid of the evil NPE before
             // something even worse happens!
@@ -217,13 +250,13 @@ public class Market {
              * isn't being destroyed.
              */
             if (seller.isHuman()) {
-                server.campaign.SPlayer p = (server.campaign.SPlayer) seller;
+                mekwars.server.campaign.SPlayer p = (mekwars.server.campaign.SPlayer) seller;
                 CampaignMain.campaignMain.toUser("PL|SUS|" + auctionU.getId() + "#" + Unit.STATUS_OK,
                       sellerName,
                       false);
                 p.setSave();
             } else {
-                server.campaign.SHouse h = (server.campaign.SHouse) seller;
+                mekwars.server.campaign.SHouse h = (mekwars.server.campaign.SHouse) seller;
                 if (destroyFactionUnits) {
                     h.removeUnit(auctionU, false);
                 } else {
@@ -233,9 +266,9 @@ public class Market {
                 }
             }
         } else {
-            server.campaign.SHouse sellingFaction = CampaignMain.campaignMain.getHouseFromPartialString(
+            mekwars.server.campaign.SHouse sellingFaction = CampaignMain.campaignMain.getHouseFromPartialString(
                   CampaignMain.campaignMain.getConfig("NewbieHouseName"), null);
-            server.campaign.SUnit auctionU = sellingFaction.getUnit(currAuction.getListedUnitID());
+            mekwars.server.campaign.SUnit auctionU = sellingFaction.getUnit(currAuction.getListedUnitID());
             if (auctionU != null) {
                 sellingFaction.removeUnit(auctionU, false);
             }
@@ -251,7 +284,7 @@ public class Market {
     /**
      * Method that removes all of a player's listings. Called by AdminRemoveUnitsOnMarketCommand.java.
      */
-    public void removePlayerListings(server.campaign.SPlayer p) {
+    public void removePlayerListings(mekwars.server.campaign.SPlayer p) {
 
         // decide which listings to remove
         java.util.ArrayList<Integer> listingsToRemove = new java.util.ArrayList<Integer>();
@@ -299,7 +332,7 @@ public class Market {
      * Method which determines whether or not a player has units on the market. Used by DefectCommand and
      * UnenrollCommand to ensure that a player who is moving/leaving isn't selling anything.
      */
-    public boolean hasActiveListings(server.campaign.SPlayer player) {
+    public boolean hasActiveListings(mekwars.server.campaign.SPlayer player) {
         for (MarketListing currList : currentAuctions.values()) {
             if (currList.getSellerName().equalsIgnoreCase(player.getName())) {return true;}
         }
@@ -429,7 +462,7 @@ public class Market {
                         sellingActor = CampaignMain.campaignMain.getPlayer(currList.getSellerName());
                     }
 
-                    server.campaign.SUnit unitForSale = sellingActor.getUnit(currList.getListedUnitID());
+                    mekwars.server.campaign.SUnit unitForSale = sellingActor.getUnit(currList.getListedUnitID());
 
                     if (unitForSale == null) {
                         LOGGER.error("Unable to get unit for sale " +
@@ -448,7 +481,7 @@ public class Market {
                             CampaignMain.campaignMain.toUser("No one purchased your " +
                                                                    currList.getListedModelName() +
                                                                    ".", currList.getSellerName(), true);
-                            server.campaign.SPlayer p = (server.campaign.SPlayer) sellingActor;
+                            mekwars.server.campaign.SPlayer p = (mekwars.server.campaign.SPlayer) sellingActor;
                             CampaignMain.campaignMain.toUser("PL|SUS|" + currAuctionID + "#" + Unit.STATUS_OK,
                                   p.getName(),
                                   false);
@@ -549,13 +582,13 @@ public class Market {
                             // If the old owner is human, he keeps the pilot and gets an updated PPQ. If a
                             // faction, just eat the pilot. They'll make more. =)
                             if (sellingActor.isHuman()) {
-                                server.campaign.SPlayer p = (server.campaign.SPlayer) sellingActor;
+                                mekwars.server.campaign.SPlayer p = (mekwars.server.campaign.SPlayer) sellingActor;
                                 p.getPersonalPilotQueue()
-                                      .addPilot(unitForSale.getPilot(), unitForSale.getWeightclass());
+                                      .addPilot(unitForSale.getPilot(), unitForSale.getWeightClass());
                                 CampaignMain.campaignMain.toUser("PL|AP2PPQ|" +
                                                                        unitForSale.getType() +
                                                                        "|" +
-                                                                       unitForSale.getWeightclass() +
+                                                                       unitForSale.getWeightClass() +
                                                                        "|" +
                                                                        ((SPilot) unitForSale.getPilot()).toFileFormat(
                                                                              "#",
@@ -563,7 +596,7 @@ public class Market {
                                 p.getPersonalPilotQueue()
                                       .checkQueueAndWarn(p.getName(),
                                             unitForSale.getType(),
-                                            unitForSale.getWeightclass());
+                                            unitForSale.getWeightClass());
                             }
 
                             // vacate the unit
@@ -572,19 +605,19 @@ public class Market {
 
                             // add to the faction queue
                             if (sellingActor.isHuman()) {
-                                server.campaign.SPlayer p = (server.campaign.SPlayer) sellingActor;
+                                mekwars.server.campaign.SPlayer p = (mekwars.server.campaign.SPlayer) sellingActor;
                                 p.getMyHouse().addDispossessedPilot(unitForSale, false);
                             } else {
-                                server.campaign.SHouse h = (server.campaign.SHouse) sellingActor;
+                                mekwars.server.campaign.SHouse h = (mekwars.server.campaign.SHouse) sellingActor;
                                 h.addDispossessedPilot(unitForSale, false);
                             }
 
                             // get a new pilot from the future owner's faction pool
                             if (buyingActor.isHuman()) {
-                                server.campaign.SPlayer p = (server.campaign.SPlayer) buyingActor;
+                                mekwars.server.campaign.SPlayer p = (mekwars.server.campaign.SPlayer) buyingActor;
                                 unitForSale.setPilot(p.getMyHouse().getNewPilot(unitForSale.getType()));
                             } else {
-                                server.campaign.SHouse h = (server.campaign.SHouse) buyingActor;
+                                mekwars.server.campaign.SHouse h = (mekwars.server.campaign.SHouse) buyingActor;
                                 unitForSale.setPilot(h.getNewPilot(unitForSale.getType()));
                             }
                         }
@@ -645,17 +678,17 @@ public class Market {
             String unitFluff = "Sold by mysterious figures";
 
             // get a filename for a unit (ex: Wahrammer WHM-6R.MTF) from a build table
-            String unitFilename = server.campaign.BuildTable.getUnitFilename(factionName,
+            String unitFilename = mekwars.server.campaign.BuildTable.getUnitFilename(factionName,
                   Unit.getWeightClassDesc(weightClass),
                   Unit.MEK,
-                  server.campaign.BuildTable.RARE);//rare units onto BM
-            java.util.Vector<server.campaign.SUnit> rareUnits = new java.util.Vector<server.campaign.SUnit>(1, 1);
+                  mekwars.server.campaign.BuildTable.RARE);//rare units onto BM
+            java.util.Vector<mekwars.server.campaign.SUnit> rareUnits = new java.util.Vector<mekwars.server.campaign.SUnit>(1, 1);
 
             if (unitFilename.toLowerCase().trim().endsWith(".mul")) {
-                rareUnits.addAll(server.campaign.SUnit.createMULUnits(unitFilename, unitFluff));
-            } else {rareUnits.add(new server.campaign.SUnit(unitFluff, unitFilename, weightClass));}
+                rareUnits.addAll(mekwars.server.campaign.SUnit.createMULUnits(unitFilename, unitFluff));
+            } else {rareUnits.add(new mekwars.server.campaign.SUnit(unitFluff, unitFilename, weightClass));}
             // build the new unit
-            for (server.campaign.SUnit rareUnit : rareUnits) {
+            for (mekwars.server.campaign.SUnit rareUnit : rareUnits) {
 
                 /*
                  * Have the newbie-house sell the unit. Although this can lead to
@@ -664,9 +697,9 @@ public class Market {
                  *
                  * List it for the stock factory purchase price.
                  */
-                server.campaign.SHouse sellingFaction = CampaignMain.campaignMain.getHouseFromPartialString(
+                mekwars.server.campaign.SHouse sellingFaction = CampaignMain.campaignMain.getHouseFromPartialString(
                       CampaignMain.campaignMain.getConfig("NewbieHouseName"), null);
-                int priceForUnit = sellingFaction.getPriceForUnit(rareUnit.getWeightclass(), rareUnit.getType());
+                int priceForUnit = sellingFaction.getPriceForUnit(rareUnit.getWeightClass(), rareUnit.getType());
 
                 // Create the listing
                 //add 1 to the sale tick due to a quirk with the BM autoupdate.
@@ -675,7 +708,7 @@ public class Market {
                 int rareSalesTime = CampaignMain.campaignMain.getIntegerConfig("RareMinSaleTime");
                 this.addListing("Faction_" + sellingFaction.getName(), rareUnit, priceForUnit, rareSalesTime, true);
                 sellingFaction.addUnit(rareUnit, true);
-                rareUnit.setStatus(Unit.STATUS_FORSALE);
+                rareUnit.setStatus(Unit.STATUS_FOR_SALE);
             }
         }
     }
@@ -711,7 +744,7 @@ public class Market {
      * Method which returns a client-readable string detailing the current contents of the market. Sent when a player
      * first logs in to the
      */
-    public void sendCompleteMarketStatus(server.campaign.SPlayer p) {
+    public void sendCompleteMarketStatus(mekwars.server.campaign.SPlayer p) {
 
         StringBuilder marketData = new StringBuilder();
         for (Integer currListID : currentAuctions.keySet()) {

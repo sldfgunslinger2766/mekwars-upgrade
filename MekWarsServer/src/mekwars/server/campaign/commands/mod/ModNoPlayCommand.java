@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * original author - nmorris (urgru@users.sourceforge.net)
@@ -18,11 +51,11 @@ package mekwars.server.campaign.commands.mod;
 
 
 import mekwars.server.campaign.CampaignMain;
-import server.campaign.util.ExclusionList;
+import mekwars.server.campaign.util.ExclusionList;
 
-public class ModNoPlayCommand implements server.campaign.commands.Command {
+public class ModNoPlayCommand implements mekwars.server.campaign.commands.Command {
 
-    int accessLevel = server.MWChatServer.auth.IAuthenticator.MODERATOR;
+    int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "mode[add/remove]#lister#excludee";
 
     public String getSyntax() {return syntax;}
@@ -71,7 +104,7 @@ public class ModNoPlayCommand implements server.campaign.commands.Command {
         }
 
         //get the listing SPlayer
-        server.campaign.SPlayer lister = CampaignMain.campaignMain.getPlayer(listerName);
+        mekwars.server.campaign.SPlayer lister = CampaignMain.campaignMain.getPlayer(listerName);
         if (lister == null) {
             CampaignMain.campaignMain.toUser("Couldn't find " + listerName, Username, true);
             return;

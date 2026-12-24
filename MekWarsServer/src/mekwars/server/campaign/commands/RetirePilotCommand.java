@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -17,7 +50,7 @@
 package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
-import server.campaign.pilot.SPilot;
+import mekwars.server.campaign.pilot.SPilot;
 
 
 public class RetirePilotCommand implements Command {
@@ -42,9 +75,9 @@ public class RetirePilotCommand implements Command {
         if (command.hasMoreElements()) {
 
             //load the player issuing the command
-            server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
+            mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
 
-            //try to load the mech whose pilot is being retired
+            //try to load the mek whose pilot is being retired
             int mechid = -1;
             try {
                 mechid = Integer.parseInt((String) command.nextElement());
@@ -56,7 +89,7 @@ public class RetirePilotCommand implements Command {
             }
 
             //get the actual unit, and check for a null
-            server.campaign.SUnit m = p.getUnit(mechid);
+            mekwars.server.campaign.SUnit m = p.getUnit(mechid);
             if (m == null) {
                 CampaignMain.campaignMain.toUser("AM:You do not have unit #" + mechid + ".", Username, true);
                 return;
@@ -74,12 +107,12 @@ public class RetirePilotCommand implements Command {
             }
 
             //don't let someone retire while active, if unit is in an army
-            if (p.getDutyStatus() != server.campaign.SPlayer.STATUS_RESERVE) {
+            if (p.getDutyStatus() != mekwars.server.campaign.SPlayer.STATUS_RESERVE) {
 
                 //check the unit's armies.
-                java.util.Enumeration<server.campaign.SArmy> f = p.getArmies().elements();
+                java.util.Enumeration<mekwars.server.campaign.SArmy> f = p.getArmies().elements();
                 while (f.hasMoreElements()) {
-                    server.campaign.SArmy currArmy = f.nextElement();
+                    mekwars.server.campaign.SArmy currArmy = f.nextElement();
                     if (currArmy.getUnit(m.getId()) != null) {
                         CampaignMain.campaignMain.toUser(
                               "AM:You may not dismiss/retire a pilot while his unit is part of an active army.",
@@ -236,9 +269,9 @@ public class RetirePilotCommand implements Command {
             //continue normally. update unit and its armies, etc.
             CampaignMain.campaignMain.toUser("PL|UU|" + m.getId() + "|" + m.toString(true), Username, false);
 
-            java.util.Enumeration<server.campaign.SArmy> f = p.getArmies().elements();
+            java.util.Enumeration<mekwars.server.campaign.SArmy> f = p.getArmies().elements();
             while (f.hasMoreElements()) {
-                server.campaign.SArmy currArmy = f.nextElement();
+                mekwars.server.campaign.SArmy currArmy = f.nextElement();
                 if (currArmy.getUnit(m.getId()) != null) {
                     currArmy.setBV(0);//not null so recalc BV of the army
                     CampaignMain.campaignMain.toUser("PL|SAD|" + currArmy.toString(true, "%"), Username, false);

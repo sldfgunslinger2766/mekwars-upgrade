@@ -1,10 +1,45 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
 package mekwars.server.util;
 
 
-import java.lang.ref.Cleaner;
-
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.safety.Cleaner;
+import org.jsoup.safety.Safelist;
 
 public class StringUtil {
     private static final MMLogger LOGGER = MMLogger.create(StringUtil.class);
@@ -46,13 +81,13 @@ public class StringUtil {
     }
 
     public static void loadSanitizer() {
-        Whitelist whitelist = Whitelist.relaxed();
+        Safelist safelist = Safelist.relaxed();
         if (!CampaignMain.campaignMain.getBooleanConfig("AllowLinksInMOTD")) {
-            whitelist.addEnforcedAttribute("a", "rel", "nofollow");
+            safelist.addEnforcedAttribute("a", "rel", "nofollow");
         }
 
-        whitelist.addTags("planet");
-        whitelist.addAttributes("planet", "name");
+        safelist.addTags("planet");
+        safelist.addAttributes("planet", "name");
 
         java.util.Vector<String> allowedTags = new java.util.Vector<String>();
         java.util.HashMap<String, java.util.Vector<String>> allowedAttributes = new java.util.HashMap<String, java.util.Vector<String>>();
@@ -100,18 +135,18 @@ public class StringUtil {
 
         for (String tag : allowedTags) {
             LOGGER.error("Adding to whitelist: " + tag);
-            whitelist.addTags(tag);
+            safelist.addTags(tag);
         }
 
         for (String att : allowedAttributes.keySet()) {
             java.util.Vector<String> attributes = allowedAttributes.get(att);
 
             for (String attribute : attributes) {
-                whitelist.addAttributes(att, attribute);
+                safelist.addAttributes(att, attribute);
             }
         }
-        LOGGER.error(whitelist.toString());
-        Cleaner c = new Cleaner(whitelist);
+        LOGGER.error(safelist.toString());
+        Cleaner c = new Cleaner(safelist);
         HTMLCleaner = c;
     }
 

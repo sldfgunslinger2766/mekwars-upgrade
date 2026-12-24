@@ -33,6 +33,7 @@
 
 package mekwars.server.campaign;
 
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -42,8 +43,10 @@ import java.io.PrintStream;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Hashtable;
+import java.util.List;
 import java.util.Properties;
 import java.util.Random;
 import java.util.StringTokenizer;
@@ -53,10 +56,13 @@ import java.util.Vector;
 import megamek.client.Client;
 import megamek.codeUtilities.MathUtility;
 import megamek.common.CriticalSlot;
+import megamek.common.equipment.AmmoType;
 import megamek.common.equipment.Mounted;
+import megamek.common.equipment.WeaponMounted;
 import megamek.common.equipment.WeaponType;
 import megamek.common.options.IOption;
 import megamek.common.units.Entity;
+import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
 import mekwars.common.Equipment;
@@ -66,8 +72,9 @@ import mekwars.common.Planet;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.common.flags.PlayerFlags;
 import mekwars.common.util.MekWarsFileReader;
+import mekwars.common.util.MunitionUtils;
 import mekwars.common.util.UnitUtils;
-import mekwars.server.MWChatServer.auth.AccessRole;
+import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.MWServ;
 import mekwars.server.campaign.commands.*;
 import mekwars.server.campaign.commands.admin.*;
@@ -278,9 +285,14 @@ public final class CampaignMain implements Serializable {
             unitCostLists.loadUnitCosts();
         }
 
-        // Load the Mech-Statistics
+        // Load the Mek-Statistics
         try {
-            MekWarsFileReader dis = new MekWarsFileReader("./campaign/mechstat.dat");
+            // Older releases read this name although the file was always saved as mekstat.dat.
+            java.io.File statisticsFile = new java.io.File("./campaign/mekstat.dat");
+            if (!statisticsFile.exists()) {
+                statisticsFile = new java.io.File("./campaign/mechstat.dat");
+            }
+            MekWarsFileReader dis = new MekWarsFileReader(statisticsFile);
 
             while (dis.ready()) {
                 String line = dis.readLine();
@@ -291,7 +303,7 @@ public final class CampaignMain implements Serializable {
             dis.close();
         } catch (Exception ex) {
             LOGGER.error(ex, "Problems reading unit statistics data");
-            LOGGER.info("No Mech Statistic Data found");
+            LOGGER.info("No Mek Statistic Data found");
         }
 
         if (Boolean.parseBoolean(getConfig("HTML_OUTPUT"))) {
@@ -395,7 +407,7 @@ public final class CampaignMain implements Serializable {
             // Save omni variant mods
             campaignMain.saveOmniVariantMods();
 
-            // Save Mech-Stats
+            // Save Mek-Stats
             FileOutputStream out = new FileOutputStream("./campaign/mekstat.dat");
             PrintStream printStream = new PrintStream(out);
 
@@ -764,17 +776,17 @@ public final class CampaignMain implements Serializable {
      * Loop through all online players (all houses, all three duty modes) and send mail to those players who are mods.
      */
     public void doSendModMail(String username, String text) {
-        AccessRole sendCommandLevel = AccessRole.NONE;
-        AccessRole commandLevel = CampaignMain.campaignMain.getServerCommands().get("MM").getExecutionLevel();
+        int sendCommandLevel = IAuthenticator.NONE;
+        int commandLevel = CampaignMain.campaignMain.getServerCommands().get("MM").getExecutionLevel();
 
-        AccessRole userLevel;
+        int userLevel;
 
         if (username.equalsIgnoreCase("NOTE")) {
             if (!CampaignMain.campaignMain.getBooleanConfig("AllowLowerLevelUsersToSeeUpperLevelUsersDoings")) {
                 sendCommandLevel = CampaignMain.campaignMain.getServer()
                                          .getUserLevel(text.substring(0, text.indexOf(" ")).trim());
             } else {
-                sendCommandLevel = AccessRole.MODERATOR;
+                sendCommandLevel = IAuthenticator.MODERATOR;
             }
         }
 
@@ -788,7 +800,7 @@ public final class CampaignMain implements Serializable {
             for (String currName : sHouse.getReservePlayers().keySet()) {
                 userLevel = CampaignMain.campaignMain.getServer().getUserLevel(currName);
 
-                if (userLevel.isGreaterOrEqual(commandLevel) && userLevel.isGreaterOrEqual(sendCommandLevel)) {
+                if ((userLevel >= commandLevel) && (userLevel >= sendCommandLevel)) {
                     this.toUser(text, currName, true);
                 }
             }
@@ -796,7 +808,7 @@ public final class CampaignMain implements Serializable {
             for (String currName : sHouse.getActivePlayers().keySet()) {
                 userLevel = CampaignMain.campaignMain.getServer().getUserLevel(currName);
 
-                if (userLevel.isGreaterOrEqual(commandLevel) && userLevel.isGreaterOrEqual(sendCommandLevel)) {
+                if ((userLevel >= commandLevel) && (userLevel >= sendCommandLevel)) {
                     this.toUser(text, currName, true);
                 }
             }
@@ -804,7 +816,7 @@ public final class CampaignMain implements Serializable {
             for (String currName : sHouse.getFightingPlayers().keySet()) {
                 userLevel = CampaignMain.campaignMain.getServer().getUserLevel(currName);
 
-                if (userLevel.isGreaterOrEqual(commandLevel) && userLevel.isGreaterOrEqual(sendCommandLevel)) {
+                if ((userLevel >= commandLevel) && (userLevel >= sendCommandLevel)) {
                     this.toUser(text, currName, true);
                 }
             }
@@ -823,8 +835,7 @@ public final class CampaignMain implements Serializable {
                 Command command = CampaignMain.campaignMain.getServerCommands().get("MM");
 
                 if (CampaignMain.campaignMain.getServer()
-                          .getUserLevel(currName)
-                          .isGreaterOrEqual(command.getExecutionLevel())) {
+                          .getUserLevel(currName) >= command.getExecutionLevel()) {
                     this.toUser(text, currName, true);
                 }
             }
@@ -832,8 +843,7 @@ public final class CampaignMain implements Serializable {
                 Command command = CampaignMain.campaignMain.getServerCommands().get("MM");
 
                 if (CampaignMain.campaignMain.getServer()
-                          .getUserLevel(currName)
-                          .isGreaterOrEqual(command.getExecutionLevel())) {
+                          .getUserLevel(currName) >= command.getExecutionLevel()) {
                     this.toUser(text, currName, true);
                 }
             }
@@ -841,8 +851,7 @@ public final class CampaignMain implements Serializable {
                 Command command = CampaignMain.campaignMain.getServerCommands().get("MM");
 
                 if (CampaignMain.campaignMain.getServer()
-                          .getUserLevel(currName)
-                          .isGreaterOrEqual(command.getExecutionLevel())) {
+                          .getUserLevel(currName) >= command.getExecutionLevel()) {
                     this.toUser(text, currName, true);
                 }
             }
@@ -1650,7 +1659,7 @@ public final class CampaignMain implements Serializable {
         // ok we've put all the commands in the command hash now lets set the
         // levels
         try {
-            MekwarsFileReader dis = new MekwarsFileReader("./data/commands/commands.dat");
+            MekWarsFileReader dis = new MekWarsFileReader("./data/commands/commands.dat");
             while (dis.ready()) {
                 java.util.StringTokenizer command = new java.util.StringTokenizer(dis.readLine(), "#");
                 String commandName = command.nextToken();
@@ -2399,7 +2408,7 @@ public final class CampaignMain implements Serializable {
         newsFeed.addMessage(new FeedMessage(title, category, body));
     }
 
-    public Market2 getMarket() {
+    public Market getMarket() {
         return market;
     }
 
@@ -2666,14 +2675,9 @@ public final class CampaignMain implements Serializable {
             SHouse faction = null;
             if (!HouseName.equalsIgnoreCase("server")) {
                 faction = mekwars.server.campaign.CampaignMain.campaignMain.getHouseFromPartialString(HouseName, null);
-                while (st.hasMoreTokens()) {
-                    faction.getBannedAmmo().put(st.nextToken(), "Banned");
-                }
+                faction.getBannedAmmo().addAll(MunitionUtils.parseMunitions(st));
             } else {
-                while (st.hasMoreElements()) {
-                    mekwars.server.campaign.CampaignMain.campaignMain.getServerBannedAmmo()
-                          .put(st.nextToken(), "Banned");
-                }
+                getServerBannedAmmo().addAll(MunitionUtils.parseMunitions(st));
             }
         } catch (Exception ex) {
         }// make it compatible with people that had the old format,without
@@ -2687,7 +2691,7 @@ public final class CampaignMain implements Serializable {
         }
 
         try {
-            MekwarsFileReader dis = new MekwarsFileReader(tsFile);
+            MekWarsFileReader dis = new MekWarsFileReader(tsFile);
             java.util.Vector<Integer> bans = new java.util.Vector<Integer>(1, 1);
             String line = dis.readLine();
             java.util.StringTokenizer st = new java.util.StringTokenizer(line, "#");
@@ -2713,7 +2717,7 @@ public final class CampaignMain implements Serializable {
                 return;
             }
 
-            MekwarsFileReader dis = new MekwarsFileReader(bmFile);
+            MekWarsFileReader dis = new MekWarsFileReader(bmFile);
 
             // Ignore Time Stamp
             dis.readLine();
@@ -2755,7 +2759,7 @@ public final class CampaignMain implements Serializable {
 
     public void loadTopUnitID() {
         try {
-            MekwarsFileReader dis = new MekwarsFileReader("./campaign/topserverid.dat");
+            MekWarsFileReader dis = new MekWarsFileReader("./campaign/topserverid.dat");
             campaignMain.setCurrentUnitID(Integer.parseInt(dis.readLine()));
             campaignMain.setCurrentPilotID(Integer.parseInt(dis.readLine()));
             dis.close();
@@ -2779,11 +2783,11 @@ public final class CampaignMain implements Serializable {
         gamesCompleted = i;
     }
 
-    public int getMachineGunCount(java.util.ArrayList<Mounted> weaponList) {
+    public int getMachineGunCount(List<WeaponMounted> weaponList) {
         int count = 0;
 
-        for (Mounted weapons : weaponList) {
-            WeaponType weapon = (WeaponType) weapons.getType();
+        for (WeaponMounted weapons : weaponList) {
+            WeaponType weapon = weapons.getType();
             if (weapon.hasFlag(WeaponType.F_MG)) {
                 count++;
             }
@@ -2810,7 +2814,7 @@ public final class CampaignMain implements Serializable {
 
         try {
 
-            MekwarsFileReader dis = new MekwarsFileReader(traitNames);
+            MekWarsFileReader dis = new MekWarsFileReader(traitNames);
             while (dis.ready()) {
                 traits.addElement(dis.readLine());
             }
@@ -3073,7 +3077,7 @@ public final class CampaignMain implements Serializable {
 
     public void loadOmniVariantMods() {
         try {
-            MekwarsFileReader dis = new MekwarsFileReader("./campaign/omnivariantmods.dat");
+            MekWarsFileReader dis = new MekWarsFileReader("./campaign/omnivariantmods.dat");
             while (dis.ready()) {
                 java.util.StringTokenizer line = new java.util.StringTokenizer(dis.readLine(), "#");
                 campaignMain.getOmniVariantMods().put(line.nextToken(), line.nextToken());
@@ -3221,7 +3225,7 @@ public final class CampaignMain implements Serializable {
         }
 
         for (int location = 0; location < unit.locations(); location++) {
-            for (int slot = 0; slot < unit.getNumberOfCriticals(location); slot++) {
+            for (int slot = 0; slot < unit.getNumberOfCriticalSlots(location); slot++) {
                 CriticalSlot cs = unit.getCritical(location, slot);
                 if (cs == null) {
                     continue;
@@ -3229,7 +3233,7 @@ public final class CampaignMain implements Serializable {
                 if (!cs.isBreached() && !cs.isDamaged()) {
                     continue;
                 }
-                if (cs.getType() == CriticalSlot.TYPE_SYSTEM && cs.getIndex() != Mech.SYSTEM_ENGINE) {
+                if (cs.getType() == CriticalSlot.TYPE_SYSTEM && cs.getIndex() != Mek.SYSTEM_ENGINE) {
                     if (techType != UnitUtils.TECH_PILOT) {
                         techWorkMod = UnitUtils.getTechRoll(unit,
                               location,
@@ -3271,7 +3275,7 @@ public final class CampaignMain implements Serializable {
         }
 
         for (int location = 0; location < unit.locations(); location++) {
-            for (int slot = 0; slot < unit.getNumberOfCriticals(location); slot++) {
+            for (int slot = 0; slot < unit.getNumberOfCriticalSlots(location); slot++) {
                 CriticalSlot cs = unit.getCritical(location, slot);
                 if (cs == null) {
                     continue;
@@ -3326,7 +3330,7 @@ public final class CampaignMain implements Serializable {
         }
 
         for (int location = 0; location < unit.locations(); location++) {
-            for (int slot = 0; slot < unit.getNumberOfCriticals(location); slot++) {
+            for (int slot = 0; slot < unit.getNumberOfCriticalSlots(location); slot++) {
                 CriticalSlot cs = unit.getCritical(location, slot);
                 if (cs == null) {
                     continue;
@@ -3383,8 +3387,8 @@ public final class CampaignMain implements Serializable {
             techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
         }
 
-        for (int x = UnitUtils.LOC_CT; x <= UnitUtils.LOC_LT; x++) {
-            for (int y = 0; y < unit.getNumberOfCriticals(x); y++) {
+        for (int x = UnitUtils.LOC_CENTER_TORSO; x <= UnitUtils.LOC_LT; x++) {
+            for (int y = 0; y < unit.getNumberOfCriticalSlots(x); y++) {
                 cs = unit.getCritical(x, y);
 
                 if (cs == null) {
@@ -3501,7 +3505,7 @@ public final class CampaignMain implements Serializable {
                     // Need to move this above the getArmorCost because it's
                     // sending back index to get the loc.
                     // 07 Sept 2011 - Cord Awtry
-                    if (critLocation >= UnitUtils.LOC_CTR) {
+                    if (critLocation >= UnitUtils.LOC_CENTER_TORSOR) {
                         critLocation -= 7;
                     }
                     cost = SUnit.getArmorCost(unit, critLocation);
@@ -3580,8 +3584,8 @@ public final class CampaignMain implements Serializable {
             // server banned ammo
             p.println(System.currentTimeMillis());
             p.print("server#");
-            for (String ammo : mekwars.server.campaign.CampaignMain.campaignMain.getServerBannedAmmo().keySet()) {
-                p.print(ammo);
+            for (AmmoType.Munitions ammo : getServerBannedAmmo()) {
+                p.print(ammo.name());
                 p.print("#");
             }
             p.println();
@@ -3595,8 +3599,8 @@ public final class CampaignMain implements Serializable {
                 }
 
                 p.print(h.getName() + "#");
-                for (String ammo : h.getBannedAmmo().keySet()) {
-                    p.print(ammo);
+                for (AmmoType.Munitions ammo : h.getBannedAmmo()) {
+                    p.print(ammo.name());
                     p.print("#");
                 }
                 p.println();
@@ -3611,7 +3615,10 @@ public final class CampaignMain implements Serializable {
         }
     }
 
-    public java.util.Hashtable<String, String> getServerBannedAmmo() {
+    /**
+     * @return the munitions that nobody on this server may use; changes to the set take effect immediately
+     */
+    public EnumSet<AmmoType.Munitions> getServerBannedAmmo() {
         return campaignMain.getData().getServerBannedAmmo();
     }
 
@@ -3644,7 +3651,7 @@ public final class CampaignMain implements Serializable {
         }
 
         try {
-            MekwarsFileReader dis = new MekwarsFileReader(configFile);
+            MekWarsFileReader dis = new MekWarsFileReader(configFile);
             dis.readLine();// Time Stamp
 
             String nextLine = dis.readLine();
@@ -3702,7 +3709,7 @@ public final class CampaignMain implements Serializable {
         // load each file
         for (java.io.File faction : factionFileList) {
             try {
-                MekwarsFileReader dis = new MekwarsFileReader(faction);
+                MekWarsFileReader dis = new MekWarsFileReader(faction);
                 String line = dis.readLine();
                 SHouse h;
                 if (line.startsWith("[N][C]")) {
@@ -3749,7 +3756,7 @@ public final class CampaignMain implements Serializable {
                 continue;
             }
             try {
-                MekwarsFileReader dis = new MekwarsFileReader(faction);
+                MekWarsFileReader dis = new MekWarsFileReader(faction);
 
                 String currLine = null;
                 while ((currLine = dis.readLine()) != null) {
@@ -3895,7 +3902,7 @@ public final class CampaignMain implements Serializable {
         for (java.io.File planet : planetFileList) {
 
             try {
-                MekwarsFileReader dis = new MekwarsFileReader(planet);
+                MekWarsFileReader dis = new MekWarsFileReader(planet);
                 String line = dis.readLine();
                 SPlanet p;
                 if (line.startsWith("[N]")) {

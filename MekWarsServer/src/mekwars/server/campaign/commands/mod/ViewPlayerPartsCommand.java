@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2007
  *
  * Original author - jtighe (torren@users.sourceforge.net)
@@ -18,7 +51,7 @@ package mekwars.server.campaign.commands.mod;
 
 import java.util.StringTokenizer;
 
-import mekwars.server.MWChatServer.auth.AccessRole;
+import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.commands.Command;
@@ -28,12 +61,12 @@ import mekwars.server.campaign.commands.Command;
  */
 public class ViewPlayerPartsCommand implements Command {
 
-    AccessRole accessLevel = AccessRole.MODERATOR;
+    int accessLevel = IAuthenticator.MODERATOR;
     String syntax = "Player Name";
 
     public void process(StringTokenizer command, String Username) {
 
-        if (accessLevel != AccessRole.NONE) {
+        if (accessLevel != IAuthenticator.NONE) {
             int userLevel = CampaignMain.campaignMain.getServer().getUserLevel(Username);
             if (userLevel < getExecutionLevel()) {
                 CampaignMain.campaignMain.toUser(String.format("AM:Insufficient access level for command. Level: %s. Required: %s.", userLevel, accessLevel),
@@ -66,12 +99,12 @@ public class ViewPlayerPartsCommand implements Command {
               String.format("%s has viewed %s's parts cache.", Username, player.getName()));
     }
 
-    public AccessRole getExecutionLevel() {
+    public int getExecutionLevel() {
         return accessLevel;
     }
 
-    public void setExecutionLevel(AccessRole accessRole) {
-        accessLevel = accessRole;
+    public void setExecutionLevel(int executionLevel) {
+        accessLevel = executionLevel;
     }
 
     public String getSyntax() {

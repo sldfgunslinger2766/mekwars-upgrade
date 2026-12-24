@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * This program is free software; you can redistribute it and/or modify it
@@ -14,7 +47,7 @@
 
 package mekwars.server.campaign.commands;
 
-import common.campaign.operations.Operation;
+import mekwars.common.campaign.operations.Operation;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
@@ -58,14 +91,14 @@ public class DefendCommand implements Command {
         }
 
         // get the player
-        server.campaign.SPlayer dp = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SPlayer dp = CampaignMain.campaignMain.getPlayer(Username);
         if (dp == null) {
             CampaignMain.campaignMain.toUser("AM:Null player. Report this immediately!", Username, true);
             return;
         }
 
         // check the attack
-        server.campaign.operations.ShortOperation so = CampaignMain.campaignMain.getOpsManager()
+        mekwars.server.campaign.operations.ShortOperation so = CampaignMain.campaignMain.getOpsManager()
                                                              .getRunningOps()
                                                              .get(opID);
 
@@ -79,10 +112,10 @@ public class DefendCommand implements Command {
         Operation o = CampaignMain.campaignMain.getOpsManager().getOperation(so.getName());
 
         // check the army
-        server.campaign.SArmy da = dp.getArmy(armyID);
+        mekwars.server.campaign.SArmy da = dp.getArmy(armyID);
         if (da == null) {
             if (o.getBooleanValue("MULArmiesOnly")) {
-                da = new server.campaign.SArmy(-1, Username);
+                da = new mekwars.server.campaign.SArmy(-1, Username);
             } else {
                 CampaignMain.campaignMain.toUser("AM:Defend failed. Army #" + armyID + " does not exist.",
                       Username,
@@ -92,7 +125,7 @@ public class DefendCommand implements Command {
         }
 
         // don't let players defend multiple games
-        if (dp.getDutyStatus() == server.campaign.SPlayer.STATUS_FIGHTING) {
+        if (dp.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_FIGHTING) {
             CampaignMain.campaignMain.toUser("AM:You are already fighting!", Username, true);
             return;
         }
@@ -106,7 +139,7 @@ public class DefendCommand implements Command {
         }
 
         // check the player's activity
-        if (dp.getDutyStatus() != server.campaign.SPlayer.STATUS_ACTIVE) {
+        if (dp.getDutyStatus() != mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
             CampaignMain.campaignMain.toUser("AM:Defend failed. You must be active to defend against an attack.",
                   Username,
                   true);
@@ -114,9 +147,9 @@ public class DefendCommand implements Command {
         }
 
         // make sure the operation is accepting defenders
-        if (so.getStatus() != server.campaign.operations.ShortOperation.STATUS_WAITING) {
+        if (so.getStatus() != mekwars.server.campaign.operations.ShortOperation.STATUS_WAITING) {
 
-            if (so.getStatus() == server.campaign.operations.ShortOperation.STATUS_FINISHED) {
+            if (so.getStatus() == mekwars.server.campaign.operations.ShortOperation.STATUS_FINISHED) {
                 CampaignMain.campaignMain.toUser("AM:Defend failed. Attack #" + opID + " is finished.",
                       Username,
                       true);
@@ -139,16 +172,16 @@ public class DefendCommand implements Command {
          * reasons. If he doesn't fail he probably activated after the attack,
          * and we should let him defend ...
          */
-        server.campaign.operations.OpsChickenThread pThread = so.getChickenThreads().get(dp.getName().toLowerCase());
+        mekwars.server.campaign.operations.OpsChickenThread pThread = so.getChickenThreads().get(dp.getName().toLowerCase());
 
         if (pThread == null || !pThread.getArmies().contains(da)) {
 
             // check to see if the attacking army is on the da's oplist
-            server.campaign.SPlayer attacker = CampaignMain.campaignMain.getPlayer(so.getAttackers().firstKey());
-            server.campaign.SArmy aa = attacker.getArmy(so.getAttackers().get(so.getAttackers().firstKey()));
+            mekwars.server.campaign.SPlayer attacker = CampaignMain.campaignMain.getPlayer(so.getAttackers().firstKey());
+            mekwars.server.campaign.SArmy aa = attacker.getArmy(so.getAttackers().get(so.getAttackers().firstKey()));
 
             boolean isAnOpponent = false;
-            for (server.campaign.SArmy currA : da.getOpponents()) {
+            for (mekwars.server.campaign.SArmy currA : da.getOpponents()) {
                 if (currA.equals(aa)) {
                     isAnOpponent = true;
                     break;
@@ -313,11 +346,11 @@ public class DefendCommand implements Command {
         // terminated.
         int altID = CampaignMain.campaignMain.getOpsManager().playerIsAnAttacker(dp);
         if (altID > 0) {
-            server.campaign.operations.ShortOperation attackingOp = CampaignMain.campaignMain.getOpsManager()
+            mekwars.server.campaign.operations.ShortOperation attackingOp = CampaignMain.campaignMain.getOpsManager()
                                                                           .getRunningOps()
                                                                           .get(altID);
             CampaignMain.campaignMain.getOpsManager()
-                  .terminateOperation(attackingOp, server.campaign.operations.OperationManager.TERM_NOATTACKERS, null);
+                  .terminateOperation(attackingOp, mekwars.server.campaign.operations.OperationManager.TERM_NO_ATTACKERS, null);
         }
 
     }// end process

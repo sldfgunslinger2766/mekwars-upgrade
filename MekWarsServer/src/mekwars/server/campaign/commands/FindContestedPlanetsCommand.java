@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -16,11 +49,11 @@
 
 package mekwars.server.campaign.commands;
 
-import common.Planet;
+import mekwars.common.Planet;
 import mekwars.server.campaign.CampaignMain;
-import server.campaign.util.PlanetNameComparator;
+import mekwars.server.campaign.util.PlanetNameComparator;
 
-//import server.campaign.operations.ShortOperation;
+//import mekwars.server.campaign.operations.ShortOperation;
 
 //BarukKahzad 20151129 with much copy and paste from HouseCommand.java
 public class FindContestedPlanetsCommand implements Command {
@@ -33,8 +66,8 @@ public class FindContestedPlanetsCommand implements Command {
         String sret = "";
         String Name1 = "";
         String Name2 = "";
-        server.campaign.SHouse h1 = null;
-        server.campaign.SHouse h2 = null;
+        mekwars.server.campaign.SHouse h1 = null;
+        mekwars.server.campaign.SHouse h2 = null;
         int PercentAmount = -1;
 
         if (accessLevel != 0) {
@@ -52,14 +85,14 @@ public class FindContestedPlanetsCommand implements Command {
         try {
             sret = "AM:Could not find attacking faction.<br>...Try /FindCP#AttackingHouse#DefendingHouse#%Owned";
             Name1 = (String) command.nextToken();
-            h1 = (server.campaign.SHouse) CampaignMain.campaignMain.getData().getHouseByName(Name1);
+            h1 = (mekwars.server.campaign.SHouse) CampaignMain.campaignMain.getData().getHouseByName(Name1);
             if (h1 == null || h1.getId() < 0) {
                 CampaignMain.campaignMain.toUser(sret, Username, true);
                 return;
             }
             sret = "AM:Could not find defending faction.<br>...Try /FindCP#AttackingHouse#DefendingHouse#%Owned";
             Name2 = (String) command.nextToken();
-            h2 = (server.campaign.SHouse) CampaignMain.campaignMain.getData().getHouseByName(Name2);
+            h2 = (mekwars.server.campaign.SHouse) CampaignMain.campaignMain.getData().getHouseByName(Name2);
             if (h2 == null || h2.getId() < 0) {
                 CampaignMain.campaignMain.toUser(sret, Username, true);
                 return;
@@ -81,12 +114,12 @@ public class FindContestedPlanetsCommand implements Command {
                              ":</u></b><br>";
 
             //sort out planets owned/fighting on, etc.
-            java.util.Vector<server.campaign.SPlanet> contestedWorlds = new java.util.Vector<server.campaign.SPlanet>(1,
+            java.util.Vector<mekwars.server.campaign.SPlanet> contestedWorlds = new java.util.Vector<mekwars.server.campaign.SPlanet>(1,
                   1);
 
             java.util.Iterator<Planet> it = CampaignMain.campaignMain.getData().getAllPlanets().iterator();
             while (it.hasNext()) {
-                server.campaign.SPlanet p = (server.campaign.SPlanet) it.next();
+                mekwars.server.campaign.SPlanet p = (mekwars.server.campaign.SPlanet) it.next();
                 if (p.getInfluence().getInfluence(h1.getId()) >= 0.01 * PercentAmount * p.getConquestPoints() &&
                           p.getInfluence().getInfluence(h2.getId()) > 0) {
                     //update lists
@@ -95,11 +128,11 @@ public class FindContestedPlanetsCommand implements Command {
             }
             //sort planets by alpha, instead of ID
             java.util.Collections.sort(contestedWorlds, new PlanetNameComparator());
-            java.util.Iterator<server.campaign.SPlanet> i = contestedWorlds.iterator();
+            java.util.Iterator<mekwars.server.campaign.SPlanet> i = contestedWorlds.iterator();
             if (!i.hasNext()) {s += " none<br>";}
 
             while (i.hasNext()) {
-                server.campaign.SPlanet currPlanet = (server.campaign.SPlanet) i.next();
+                mekwars.server.campaign.SPlanet currPlanet = (mekwars.server.campaign.SPlanet) i.next();
                 s += currPlanet.getNameAsColoredLink();
                 if (currPlanet.getFactoryCount() > 0) {s += "*";}
                 s += "(";

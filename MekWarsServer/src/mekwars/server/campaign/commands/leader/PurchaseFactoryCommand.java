@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2007
  *
  * Original author - jtighe (torren@users.sourceforge.net)
@@ -15,14 +48,14 @@
 
 package mekwars.server.campaign.commands.leader;
 
-import common.UnitFactory;
+import mekwars.common.UnitFactory;
 import megamek.common.TechConstants;
 import mekwars.server.campaign.CampaignMain;
 
-public class PurchaseFactoryCommand implements server.campaign.commands.Command {
+public class PurchaseFactoryCommand implements mekwars.server.campaign.commands.Command {
 
     // Starting out at mod level this can be lowered as needed
-    int accessLevel = server.MWChatServer.auth.IAuthenticator.MODERATOR;
+    int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "Factory Name#Type#Weight#Planet";
 
     public String getSyntax() {
@@ -43,15 +76,15 @@ public class PurchaseFactoryCommand implements server.campaign.commands.Command 
             }
         }
 
-        server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(Username);
-        server.campaign.SPlanet planet;
-        server.campaign.SHouse house;
+        mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SPlanet planet;
+        mekwars.server.campaign.SHouse house;
         double cost = 0.0;
         double flu = 0.0;
-        int type = server.campaign.SUnit.MEK;
-        int weight = server.campaign.SUnit.LIGHT;
+        int type = mekwars.server.campaign.SUnit.MEK;
+        int weight = mekwars.server.campaign.SUnit.LIGHT;
         String name = "";
-        int buildType = UnitFactory.BUILDMEK;
+        int buildType = UnitFactory.BUILD_MEK;
 
         name = command.nextToken();
         type = Integer.parseInt(command.nextToken());
@@ -70,14 +103,14 @@ public class PurchaseFactoryCommand implements server.campaign.commands.Command 
             return;
         }
 
-        if (type == server.campaign.SUnit.BATTLEARMOR && house.getTechLevel() < TechConstants.T_IS_TW_ALL) {
+        if (type == mekwars.server.campaign.SUnit.BATTLEARMOR && house.getTechLevel() < TechConstants.T_IS_TW_ALL) {
             CampaignMain.campaignMain.toUser(
                   "Your factions tech level is not high enough to purchase Battle Armor factories",
                   Username);
             return;
         }
 
-        if (type == server.campaign.SUnit.PROTOMEK && house.getTechLevel() < TechConstants.T_CLAN_TW) {
+        if (type == mekwars.server.campaign.SUnit.PROTOMEK && house.getTechLevel() < TechConstants.T_CLAN_TW) {
             CampaignMain.campaignMain.toUser(
                   "Your factions tech level is not high enough to purchase ProtoMek factories",
                   Username);
@@ -89,9 +122,9 @@ public class PurchaseFactoryCommand implements server.campaign.commands.Command 
             return;
         }
 
-        String buildTable = server.campaign.BuildTable.getFileName("Common",
-              server.campaign.SUnit.getWeightClassDesc(weight),
-              server.campaign.BuildTable.STANDARD,
+        String buildTable = mekwars.server.campaign.BuildTable.getFileName("Common",
+              mekwars.server.campaign.SUnit.getWeightClassDesc(weight),
+              mekwars.server.campaign.BuildTable.STANDARD,
               type);
 
         if (!new java.io.File(buildTable).exists()) {
@@ -100,36 +133,36 @@ public class PurchaseFactoryCommand implements server.campaign.commands.Command 
         }
 
         switch (type) {
-            case server.campaign.SUnit.MEK:
-                buildType = UnitFactory.BUILDMEK;
+            case mekwars.server.campaign.SUnit.MEK:
+                buildType = UnitFactory.BUILD_MEK;
                 break;
-            case server.campaign.SUnit.INFANTRY:
-                buildType = UnitFactory.BUILDINFANTRY;
+            case mekwars.server.campaign.SUnit.INFANTRY:
+                buildType = UnitFactory.BUILD_INFANTRY;
                 break;
-            case server.campaign.SUnit.VEHICLE:
-                buildType = UnitFactory.BUILDVEHICLES;
+            case mekwars.server.campaign.SUnit.VEHICLE:
+                buildType = UnitFactory.BUILD_VEHICLES;
                 break;
-            case server.campaign.SUnit.BATTLEARMOR:
-                buildType = UnitFactory.BUILDBATTLEARMOR;
+            case mekwars.server.campaign.SUnit.BATTLEARMOR:
+                buildType = UnitFactory.BUILD_BATTLEARMOR;
                 break;
-            case server.campaign.SUnit.PROTOMEK:
-                buildType = UnitFactory.BUILDPROTOMECHS;
+            case mekwars.server.campaign.SUnit.PROTOMEK:
+                buildType = UnitFactory.BUILD_PROTOMEKS;
                 break;
         }
 
         cost = CampaignMain.campaignMain.getDoubleConfig("NewFactoryBaseCost");
         cost *= CampaignMain.campaignMain.getDoubleConfig("NewFactoryCostModifier" +
-                                                                server.campaign.SUnit.getWeightClassDesc(weight));
+                                                                mekwars.server.campaign.SUnit.getWeightClassDesc(weight));
         cost *= CampaignMain.campaignMain.getDoubleConfig("NewFactoryCostModifier" +
-                                                                server.campaign.SUnit.getTypeClassDesc(type));
+                                                                mekwars.server.campaign.SUnit.getTypeClassDesc(type));
 
         cost = Math.round(cost);
 
         flu = CampaignMain.campaignMain.getDoubleConfig("NewFactoryBaseFlu");
         flu *= CampaignMain.campaignMain.getDoubleConfig("NewFactoryFluModifier" +
-                                                               server.campaign.SUnit.getWeightClassDesc(weight));
+                                                               mekwars.server.campaign.SUnit.getWeightClassDesc(weight));
         flu *= CampaignMain.campaignMain.getDoubleConfig("NewFactoryFluModifier" +
-                                                               server.campaign.SUnit.getTypeClassDesc(type));
+                                                               mekwars.server.campaign.SUnit.getTypeClassDesc(type));
 
         flu = Math.round(flu);
 
@@ -157,14 +190,14 @@ public class PurchaseFactoryCommand implements server.campaign.commands.Command 
         player.addMoney((int) -cost);
         player.addInfluence((int) -flu);
 
-        server.campaign.SUnitFactory fac = new server.campaign.SUnitFactory(name,
+        mekwars.server.campaign.SUnitFactory fac = new mekwars.server.campaign.SUnitFactory(name,
               planet,
-              server.campaign.SUnit.getWeightClassDesc(weight),
+              mekwars.server.campaign.SUnit.getWeightClassDesc(weight),
               house.getName(),
               0,
               CampaignMain.campaignMain.getIntegerConfig("BaseFactoryRefreshRate"),
               buildType,
-              server.campaign.BuildTable.STANDARD,
+              mekwars.server.campaign.BuildTable.STANDARD,
               0);
         java.util.Vector<UnitFactory> uf = planet.getUnitFactories();
         uf.add(fac);

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2007
  *
  * Original author - Jason Tighe (torren@users.sourceforge.net)
@@ -18,9 +51,9 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
-public class CreateArmyFromMulCommand implements server.campaign.commands.Command {
+public class CreateArmyFromMulCommand implements mekwars.server.campaign.commands.Command {
 
-    int accessLevel = server.MWChatServer.auth.IAuthenticator.ADMIN;
+    int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
 
     String syntax = "Filename#Army Name#[Target Player]";
 
@@ -40,7 +73,7 @@ public class CreateArmyFromMulCommand implements server.campaign.commands.Comman
             return;
         }
 
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
         String filename;
         String armyname;
 
@@ -69,14 +102,14 @@ public class CreateArmyFromMulCommand implements server.campaign.commands.Comman
             return;
         }
 
-        java.util.Vector<server.campaign.SUnit> units = new java.util.Vector<server.campaign.SUnit>(1, 1);
-        units.addAll(server.campaign.SUnit.createMULUnits(filename));
+        java.util.Vector<mekwars.server.campaign.SUnit> units = new java.util.Vector<mekwars.server.campaign.SUnit>(1, 1);
+        units.addAll(mekwars.server.campaign.SUnit.createMULUnits(filename));
 
-        server.campaign.SArmy army = new server.campaign.SArmy(p.getName());
+        mekwars.server.campaign.SArmy army = new mekwars.server.campaign.SArmy(p.getName());
 
         army.setID(p.getFreeArmyId());
         army.setName(armyname);
-        for (server.campaign.SUnit cm : units) {
+        for (mekwars.server.campaign.SUnit cm : units) {
             cm.setProducer("Mul Army Unit " + armyname);
             p.addUnit(cm, true);
             army.addUnit(cm);

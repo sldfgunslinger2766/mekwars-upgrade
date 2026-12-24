@@ -30,8 +30,10 @@
  * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
  * affiliated with Microsoft.
  */
+
 package mekwars.common.commands;
 
+import mekwars.common.campaign.clientutils.protocol.CConnector;
 import java.util.StringTokenizer;
 
 import mekwars.common.campaign.clientutils.protocol.IClient;
@@ -56,7 +58,7 @@ public class CommPCmd extends CProtCommand {
 
     /**
      * Validates that {@code input}'s first token matches this command's name/prefix, then extracts the next token
-     * (the nested payload) and hands it off to the client for parsing: {@code doParseDataInput} for a normal GUI
+     * (the Base64-encoded nested payload), decodes it and hands it off to the client for parsing: {@code doParseDataInput} for a normal GUI
      * client, or {@code parseDedDataInput} when running as a dedicated (headless) host.
      *
      * @param input the raw tab-delimited protocol line, e.g. {@code "/comm<TAB>payload"}
@@ -68,7 +70,7 @@ public class CommPCmd extends CProtCommand {
 
         StringTokenizer stringTokenizer = new StringTokenizer(input, delimiter);
         if (check(stringTokenizer.nextToken()) && stringTokenizer.hasMoreTokens()) {
-            input = stringTokenizer.nextToken();
+            input = CConnector.decodeText(stringTokenizer.nextToken());
 
             if (!client.isDedicated()) {
                 client.doParseDataInput(input);

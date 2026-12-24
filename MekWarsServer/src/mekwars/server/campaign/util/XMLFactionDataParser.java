@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -15,13 +48,12 @@
  */
 
 package mekwars.server.campaign.util;
-import gd.xml.ParseException;
-import gd.xml.XMLParser;
-import gd.xml.XMLResponder;
+import java.io.File;
+
 import megamek.logging.MMLogger;
 
 
-public class XMLFactionDataParser implements XMLResponder {
+public class XMLFactionDataParser implements XMLDataResponder {
     private static final MMLogger LOGGER = MMLogger.create(XMLFactionDataParser.class);
 
     String lastElement = "";
@@ -44,18 +76,16 @@ public class XMLFactionDataParser implements XMLResponder {
     boolean canDefectTo = true;
     boolean isNewbie = false;
 
-    java.util.Vector<server.campaign.SHouse> Factions = new java.util.Vector<server.campaign.SHouse>(1, 1);
+    java.util.Vector<mekwars.server.campaign.SHouse> Factions = new java.util.Vector<mekwars.server.campaign.SHouse>(1, 1);
 
     private String Filename;
-    private String prefix;
 
 
     public XMLFactionDataParser(String Filename) {
 
         this.Filename = Filename;
         try {
-            XMLParser xp = new XMLParser();
-            xp.parseXML(this);
+            XMLDataReader.read(new File(Filename), this);
         } catch (Exception ex) {
             LOGGER.error(ex, "");
         }
@@ -111,65 +141,15 @@ public class XMLFactionDataParser implements XMLResponder {
         }
     }
 
-    public java.util.Vector<server.campaign.SHouse> getFactions() {
+    public java.util.Vector<mekwars.server.campaign.SHouse> getFactions() {
         return Factions;
     }
 
-    /* DTD METHODS */
-
-    public void recordNotationDeclaration(String name, String pubID, String sysID) throws ParseException {
-        System.out.print(prefix + "!NOTATION: " + name);
-        if (pubID != null) {System.out.print("  pubID = " + pubID);}
-        if (sysID != null) {System.out.print("  sysID = " + sysID);}
-        LOGGER.info("");
-    }
-
-    public void recordEntityDeclaration(String name, String value, String pubID, String sysID, String notation)
-          throws ParseException {
-        System.out.print(prefix + "!ENTITY: " + name);
-        if (value != null) {System.out.print("  value = " + value);}
-        if (pubID != null) {System.out.print("  pubID = " + pubID);}
-        if (sysID != null) {System.out.print("  sysID = " + sysID);}
-        if (notation != null) {System.out.print("  notation = " + notation);}
-        LOGGER.info("");
-    }
-
-    public void recordElementDeclaration(String name, String content) throws ParseException {
-        System.out.print(prefix + "!ELEMENT: " + name);
-        LOGGER.info("  content = " + content);
-    }
-
-    public void recordAttlistDeclaration(String element, String attr, boolean notation, String type, String defmod,
-          String def) throws ParseException {
-        System.out.print(prefix + "!ATTLIST: " + element);
-        System.out.print("  attr = " + attr);
-        System.out.print("  type = " + ((notation) ? "NOTATIONS " : "") + type);
-        System.out.print("  def. modifier = " + defmod);
-        LOGGER.info((def == null) ? "" : "  def = " + notation);
-    }
-
-    public void recordDoctypeDeclaration(String name, String pubID, String sysID) throws ParseException {
-        System.out.print(prefix + "!DOCTYPE: " + name);
-        if (pubID != null) {System.out.print("  pubID = " + pubID);}
-        if (sysID != null) {System.out.print("  sysID = " + sysID);}
-        LOGGER.info("");
-        prefix = "";
-    }
 
 
-
-    /* DOC METHDODS */
-
-    public void recordDocStart() {
-    }
-
-    public void recordDocEnd() {
-        LOGGER.info("");
-        LOGGER.info("Faction Parsing finished without error");
-    }
-
-    public void recordElementStart(String name, java.util.Hashtable attr) throws ParseException {
-        LOGGER.info(prefix + "Element: " + name);
+    @Override
+    public void recordElementStart(String name) {
+        LOGGER.info("Element: " + name);
         lastElement = name;
 		/*        if (attr!=null) {
 		 Enumeration e = attr.keys();
@@ -185,22 +165,23 @@ public class XMLFactionDataParser implements XMLResponder {
 		 prefix = prefix+"  ";*/
     }
 
-    public void recordElementEnd(String name) throws ParseException {
+    @Override
+    public void recordElementEnd(String name) {
         if (name.equalsIgnoreCase("FACTION")) {
             LOGGER.info("FACTION READ");
-            server.campaign.SHouse h;
+            mekwars.server.campaign.SHouse h;
             // search for an unused ID
             idcounter++;
             if (this.isMercenary) {
-                h = new server.campaign.mercenaries.MercHouse(idcounter,
+                h = new mekwars.server.campaign.mercenaries.MercHouse(idcounter,
                       Name,
                       Color,
                       BaseGunner,
                       BasePilot,
                       Abbreviation);
             } else if (this.isNewbie) {
-                h = new server.campaign.NewbieHouse(idcounter, Name, Color, BaseGunner, BasePilot, Abbreviation);
-            } else {h = new server.campaign.SHouse(idcounter, Name, Color, BaseGunner, BasePilot, Abbreviation);}
+                h = new mekwars.server.campaign.NewbieHouse(idcounter, Name, Color, BaseGunner, BasePilot, Abbreviation);
+            } else {h = new mekwars.server.campaign.SHouse(idcounter, Name, Color, BaseGunner, BasePilot, Abbreviation);}
 
             if (Logo != null) {h.setLogo(Logo);}
             h.setInHouseAttacks(inHouseAttacks);
@@ -226,12 +207,8 @@ public class XMLFactionDataParser implements XMLResponder {
         }
     }
 
-    public void recordPI(String name, String pValue) {
-        LOGGER.info(prefix + "*" + name + " PI: " + pValue);
-    }
-
+    @Override
     public void recordCharData(String charData) {
-        LOGGER.info(prefix + charData);
         if (!charData.equalsIgnoreCase("")) {LOGGER.info(lastElement + " --> " + charData);} else {
             lastElement = "";
         }
@@ -260,34 +237,7 @@ public class XMLFactionDataParser implements XMLResponder {
         } else if (lastElement.equalsIgnoreCase("ISNEWBIE")) {isNewbie = Boolean.parseBoolean(charData);}
     }
 
-    public void recordComment(String comment) {
-        LOGGER.info(prefix + "*Comment: " + comment);
-    }
 
-
-
-    /* INPUT METHODS */
-
-    public java.io.InputStream getDocumentStream() throws ParseException {
-        try {return new java.io.FileInputStream(Filename);} catch (java.io.FileNotFoundException e) {
-            throw new ParseException("could not find the specified file");
-        }
-    }
-
-    public java.io.InputStream resolveDTDEntity(String name, String pubID, String sysID) throws ParseException {
-        return resolveExternalEntity(name, pubID, sysID);
-    }
-
-    public java.io.InputStream resolveExternalEntity(String name, String pubID, String sysID) throws ParseException {
-        if (sysID != null) {
-            java.io.File f = new java.io.File((new java.io.File(Filename)).getParent(), sysID);
-            try {return new java.io.FileInputStream(f);} catch (java.io.FileNotFoundException e) {
-                throw new ParseException("file not found (" + f + ")");
-            }
-        }
-        //else
-        return null;
-    }
 
 
 }

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * Copyright (c) 2000 Lyrisoft Solutions, Inc.
  * Used by permission
  */
@@ -12,7 +45,6 @@
 
 package mekwars.server.util;
 
-import mekwars.server.MWChatServer.auth.AccessRole;
 
 /**
  * Represents a line in the passwd file.  All fields are public
@@ -20,7 +52,7 @@ import mekwars.server.MWChatServer.auth.AccessRole;
 public class MWPasswdRecord {
     public String userId;
     public String passwd;
-    public AccessRole access;
+    public int access;
     public long time;
     private Long id;
 
@@ -31,7 +63,7 @@ public class MWPasswdRecord {
     /**
      * Constructor for convenience
      */
-    public MWPasswdRecord(String userId, AccessRole access, String cryptedPasswd, long time, String logo) {
+    public MWPasswdRecord(String userId, int access, String cryptedPasswd, long time, String logo) {
         this.userId = userId;
         this.access = access;
         this.passwd = cryptedPasswd;
@@ -83,14 +115,14 @@ public class MWPasswdRecord {
     /**
      * @return Returns the access.
      */
-    public AccessRole getAccess() {
+    public int getAccess() {
         return access;
     }
 
     /**
      * @param access The access to set.
      */
-    public void setAccess(AccessRole access) {
+    public void setAccess(int access) {
         this.access = access;
     }
 

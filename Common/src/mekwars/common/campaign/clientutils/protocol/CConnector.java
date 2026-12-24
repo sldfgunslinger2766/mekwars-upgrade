@@ -125,6 +125,16 @@ public class CConnector implements IConnectionListener {
     }
 
     /**
+     * Decodes text that was encoded with {@link #encode(String)}.
+     *
+     * @param data the Base64 string to decode
+     * @return the original text
+     */
+    public static String decodeText(String data) {
+        return new String(decode(data));
+    }
+
+    /**
      * @return true if a socket connection to the server is currently established.
      */
     public boolean isConnected() {

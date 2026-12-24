@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -16,7 +49,7 @@
 
 package mekwars.server.campaign.commands;
 
-import common.campaign.operations.Operation;
+import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
 
 public class CheckAttackCommand implements Command {
@@ -39,11 +72,11 @@ public class CheckAttackCommand implements Command {
             }
         }
 
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
 
         //break if player isnt active
         boolean canProbeFromReserve = CampaignMain.campaignMain.getBooleanConfig("ProbeInReserve");
-        if (!canProbeFromReserve && p.getDutyStatus() < server.campaign.SPlayer.STATUS_ACTIVE) {
+        if (!canProbeFromReserve && p.getDutyStatus() < mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
             CampaignMain.campaignMain.toUser(
                   "AM:You are not on the frontline. You can't probe enemy forces from reserve!",
                   Username,
@@ -52,7 +85,7 @@ public class CheckAttackCommand implements Command {
         }
 
         //don't allow fighting players to /c ca spot for their comrades
-        if (p.getDutyStatus() == server.campaign.SPlayer.STATUS_FIGHTING) {
+        if (p.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_FIGHTING) {
             CampaignMain.campaignMain.toUser("AM:You should focus on playing your game!", Username, true);
             return;
         }
@@ -95,7 +128,7 @@ public class CheckAttackCommand implements Command {
                 return;
             }
 
-            server.campaign.SArmy arm = p.getArmy(armyID);
+            mekwars.server.campaign.SArmy arm = p.getArmy(armyID);
             if (arm == null) {
                 CampaignMain.campaignMain.toUser("AM:Army #" + armyID + " doesn't exist.", Username, true);
                 return;
@@ -109,10 +142,10 @@ public class CheckAttackCommand implements Command {
             Desc += arm.getID() + " (" + arm.getBV() + " BV) ";
             Desc += " may attack: </td><td>&nbsp;</td><td>&nbsp;</td></tr>";
 
-            java.util.Enumeration<server.campaign.SArmy> targets = arm.getOpponents().elements();
+            java.util.Enumeration<mekwars.server.campaign.SArmy> targets = arm.getOpponents().elements();
             while (targets.hasMoreElements()) {
-                server.campaign.SArmy currTarget = targets.nextElement();
-                server.campaign.SPlayer currTargetP = CampaignMain.campaignMain.getPlayer(currTarget.getPlayerName());
+                mekwars.server.campaign.SArmy currTarget = targets.nextElement();
+                mekwars.server.campaign.SPlayer currTargetP = CampaignMain.campaignMain.getPlayer(currTarget.getPlayerName());
                 String coloredHouseName = currTargetP.getMyHouse().getHouseFightingFor(currTargetP).getColoredName();
                 String defendableOps = listDefendableOperations(arm, currTargetP, currTarget, p.getHouseFightingFor());
 
@@ -139,19 +172,19 @@ public class CheckAttackCommand implements Command {
         //otherwise, loop out *all* the armies
         else {
             Desc = "Intelligence reports the following attack options:<br>";
-            java.util.Enumeration<server.campaign.SArmy> e = p.getArmies().elements();
+            java.util.Enumeration<mekwars.server.campaign.SArmy> e = p.getArmies().elements();
             while (e.hasMoreElements()) {
-                server.campaign.SArmy arm = e.nextElement();
+                mekwars.server.campaign.SArmy arm = e.nextElement();
                 Desc += "<table><tr><td>";
                 if (arm != null && !arm.isDisabled()) {
                     Desc += "Army " + arm.getID();
                     if (usingOpRules) {Desc += " (" + arm.getBV() + " BV)";}
                     Desc += ": </td>";
 
-                    java.util.Enumeration<server.campaign.SArmy> targets = arm.getOpponents().elements();
+                    java.util.Enumeration<mekwars.server.campaign.SArmy> targets = arm.getOpponents().elements();
                     while (targets.hasMoreElements()) {
-                        server.campaign.SArmy currTarget = targets.nextElement();
-                        server.campaign.SPlayer currTargetP = CampaignMain.campaignMain.getPlayer(currTarget.getPlayerName());
+                        mekwars.server.campaign.SArmy currTarget = targets.nextElement();
+                        mekwars.server.campaign.SPlayer currTargetP = CampaignMain.campaignMain.getPlayer(currTarget.getPlayerName());
                         if (currTargetP == null) {continue;}
                         String defendableOps = listDefendableOperations(arm,
                               currTargetP,
@@ -191,10 +224,10 @@ public class CheckAttackCommand implements Command {
 
     public String getSyntax() {return syntax;}
 
-    private String listDefendableOperations(server.campaign.SArmy aa, server.campaign.SPlayer dp,
-          server.campaign.SArmy da, server.campaign.SHouse ah) {
+    private String listDefendableOperations(mekwars.server.campaign.SArmy aa, mekwars.server.campaign.SPlayer dp,
+          mekwars.server.campaign.SArmy da, mekwars.server.campaign.SHouse ah) {
         StringBuffer report = new StringBuffer(" [");
-        server.campaign.operations.newopmanager.I_OperationManager manager = CampaignMain.campaignMain.getOpsManager();
+        mekwars.server.campaign.operations.newopmanager.I_OperationManager manager = CampaignMain.campaignMain.getOpsManager();
         for (String attack : aa.getLegalOperations().keySet()) {
             Operation o = manager.getOperation(attack);
             // Don't show AFR-only attacks

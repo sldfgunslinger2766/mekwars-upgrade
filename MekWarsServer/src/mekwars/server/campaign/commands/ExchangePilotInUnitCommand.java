@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -17,7 +50,7 @@
 package mekwars.server.campaign.commands;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
-import server.campaign.pilot.SPilot;
+import mekwars.server.campaign.pilot.SPilot;
 
 public class ExchangePilotInUnitCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(ExchangePilotInUnitCommand.class);
@@ -42,13 +75,13 @@ public class ExchangePilotInUnitCommand implements Command {
         if (!Boolean.parseBoolean(CampaignMain.campaignMain.getConfig("AllowPersonalPilotQueues"))) {return;}
 
         if (command.hasMoreElements()) {
-            server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
+            mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
             int mechid = Integer.parseInt(command.nextToken());
             int newPilotId = -1;
 
             if (command.hasMoreElements()) {newPilotId = Integer.parseInt(command.nextToken());}
 
-            server.campaign.SUnit m = p.getUnit(mechid);
+            mekwars.server.campaign.SUnit m = p.getUnit(mechid);
             if (m != null) {
 
                 if (!m.isSinglePilotUnit()) {
@@ -58,7 +91,7 @@ public class ExchangePilotInUnitCommand implements Command {
                     return;
                 }
 
-                if (p.getDutyStatus() == server.campaign.SPlayer.STATUS_ACTIVE &&
+                if (p.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_ACTIVE &&
                           p.getAmountOfTimesUnitExistsInArmies(mechid) > 0) {
                     CampaignMain.campaignMain.toUser(m.getModelName() +
                                                            " cannot have its pilot switched out while active and in an exisiting army.",
@@ -82,7 +115,7 @@ public class ExchangePilotInUnitCommand implements Command {
                 int capSize = CampaignMain.campaignMain.getIntegerConfig("MaxAllowedPilotsInQueueToBuyFromHouse");
 
                 if (newPilotId == -1 &&
-                          p.getPersonalPilotQueue().getPilotQueue(m.getType(), m.getWeightclass()).size() >= capSize) {
+                          p.getPersonalPilotQueue().getPilotQueue(m.getType(), m.getWeightClass()).size() >= capSize) {
                     CampaignMain.campaignMain.toUser("AM:There are no free beds in the barracks " +
                                                            pilot.getName() +
                                                            " will have to sleep in his unit.", Username);
@@ -91,12 +124,12 @@ public class ExchangePilotInUnitCommand implements Command {
                 //issues where protomeks are getting set to the wrong unit type so they become Mek pilots.
                 pilot.setUnitType(m.getType());
                 if (!pilot.getName().equals("Vacant")) {
-                    p.getPersonalPilotQueue().addPilot(pilot, m.getWeightclass());
+                    p.getPersonalPilotQueue().addPilot(pilot, m.getWeightClass());
 
                     CampaignMain.campaignMain.toUser("PL|AP2PPQ|" +
                                                            m.getType() +
                                                            "|" +
-                                                           m.getWeightclass() +
+                                                           m.getWeightClass() +
                                                            "|" +
                                                            pilot.toFileFormat("#", true), Username, false);
                     CampaignMain.campaignMain.toUser(pilot.getName() +
@@ -109,12 +142,12 @@ public class ExchangePilotInUnitCommand implements Command {
 
                 if (newPilotId > -1) {
                     try {
-                        p2 = (SPilot) p.getPersonalPilotQueue().getPilot(m.getType(), m.getWeightclass(), newPilotId);
+                        p2 = (SPilot) p.getPersonalPilotQueue().getPilot(m.getType(), m.getWeightClass(), newPilotId);
                         if (p2 != null) {
                             CampaignMain.campaignMain.toUser("PL|RPPPQ|" +
                                                                    m.getType() +
                                                                    "|" +
-                                                                   m.getWeightclass() +
+                                                                   m.getWeightClass() +
                                                                    "|" +
                                                                    newPilotId, Username, false);
                             m.setPilot(p2);
@@ -143,9 +176,9 @@ public class ExchangePilotInUnitCommand implements Command {
                 //CampaignMain.cm.toUser("PL|PPQ|"+p.getPersonalPilotQueue().toString(true),Username,false);
                 CampaignMain.campaignMain.toUser("PL|UU|" + m.getId() + "|" + m.toString(true), Username, false);
 
-                java.util.Enumeration<server.campaign.SArmy> f = p.getArmies().elements();
+                java.util.Enumeration<mekwars.server.campaign.SArmy> f = p.getArmies().elements();
                 while (f.hasMoreElements()) {
-                    server.campaign.SArmy currArmy = f.nextElement();
+                    mekwars.server.campaign.SArmy currArmy = f.nextElement();
                     if (currArmy.getUnit(m.getId()) != null) {
                         currArmy.setBV(0);//not null so recalc BV of the army
                         CampaignMain.campaignMain.toUser("PL|SAD|" + currArmy.toString(true, "%"),

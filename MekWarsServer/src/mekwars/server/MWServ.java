@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -41,7 +74,7 @@ import mekwars.common.commands.Command;
 import mekwars.common.commands.ServerCommand;
 import mekwars.server.MWChatServer.MWChatClient;
 import mekwars.server.MWChatServer.MWChatServer;
-import mekwars.server.MWChatServer.auth.AccessRole;
+import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.DefaultServerOptions;
 import mekwars.server.campaign.SPlayer;
@@ -166,11 +199,25 @@ public class MWServ {
         loadISPs();
     }
 
+    /**
+     * Reads a setting from {@code serverconfig.txt}. Underscores in names are ignored, because files written by older
+     * versions use names such as {@code SERVERPORT} where newer ones use {@code SERVER_PORT}.
+     *
+     * @param propertyName the name of the setting
+     *
+     * @return the value, or {@code "-1"} if the setting is missing
+     */
     public String getConfigParam(String propertyName) {
-        String res = config.getProperty(propertyName);
+        String value = config.getProperty(propertyName);
+        if (value != null) {
+            return value;
+        }
 
-        if (res != null) {
-            return res;
+        String plainName = propertyName.replace("_", "");
+        for (String key : config.stringPropertyNames()) {
+            if (key.replace("_", "").equals(plainName)) {
+                return config.getProperty(key);
+            }
         }
 
         return "-1";
@@ -494,7 +541,7 @@ public class MWServ {
             bansUpdate();
         }
 
-        AccessRole status = AccessRole.REGISTERED;
+        int status = IAuthenticator.REGISTERED;
         MWChatClient chatClient = myCommunicator.getClient(MWChatServer.clientKey(name));
 
         if (chatClient != null) {
@@ -675,14 +722,14 @@ public class MWServ {
          */
     }
 
-    public AccessRole getUserLevel(String username) {
+    public int getUserLevel(String username) {
         MWChatClient chatClient = myCommunicator.getClient(MWChatServer.clientKey(username));
 
         if (chatClient != null) {
             return chatClient.getAccessLevel();
         }
 
-        return AccessRole.NONE;
+        return IAuthenticator.NONE;
     }
 
     public void clientLogout(String name) {
@@ -927,7 +974,7 @@ public class MWServ {
             return true;
         }
         if (myCommunicatorClient != null) {
-            return myCommunicatorClient.getAccessLevel().isGreaterOrEqual((AccessRole.ADMIN));
+            return myCommunicatorClient.getAccessLevel() >= IAuthenticator.ADMIN;
         }
         return false;
 
@@ -939,7 +986,7 @@ public class MWServ {
             return true;
         }
         if (myCommunicatorClient != null) {
-            return myCommunicatorClient.getAccessLevel().isGreaterOrEqual(AccessRole.MODERATOR);
+            return myCommunicatorClient.getAccessLevel() >= IAuthenticator.MODERATOR;
         }
         return false;
     }
@@ -1043,7 +1090,7 @@ public class MWServ {
                 }
                 text = text + mailtext;
                 if (getUser(target).getName().equalsIgnoreCase(target)) {
-                    if (getUser(target).isInvis() && getUser(target).getLevel().isGreater(getUser(name).getLevel())) {
+                    if (getUser(target).isInvis() && (getUser(target).getLevel() > getUser(name).getLevel())) {
                         clientSend("CH|AM:Saved mail to " + target + ".", name);
                     }
                     clientSend("PM|" + name + "|" + mailtext, target);

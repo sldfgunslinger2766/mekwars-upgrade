@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -20,12 +53,12 @@
  */
 package mekwars.server.campaign;
 
-import common.Unit;
-import common.campaign.pilot.skills.PilotSkill;
-import server.campaign.pilot.SPilot;
-import server.campaign.pilot.SPilotSkills;
-import server.campaign.pilot.skills.SPilotSkill;
-import server.campaign.pilot.skills.TraitSkill;
+import mekwars.common.Unit;
+import mekwars.common.campaign.pilot.skills.PilotSkill;
+import mekwars.server.campaign.pilot.SPilot;
+import mekwars.server.campaign.pilot.SPilotSkills;
+import mekwars.server.campaign.pilot.skills.SPilotSkill;
+import mekwars.server.campaign.pilot.skills.TraitSkill;
 import megamek.logging.MMLogger;
 
 /**
@@ -36,18 +69,18 @@ public class PilotQueues {
     private static final MMLogger LOGGER = MMLogger.create(PilotQueues.class);
 
     private java.util.Vector<java.util.LinkedList<SPilot>> queues = new java.util.Vector<java.util.LinkedList<SPilot>>(
-          Unit.MAXBUILD,
+          Unit.MAX_BUILD,
           1);
-    private java.util.Vector<Integer> baseGunnery = new java.util.Vector<Integer>(Unit.MAXBUILD, 1);
-    private java.util.Vector<Integer> basePiloting = new java.util.Vector<Integer>(Unit.MAXBUILD, 1);
-    private java.util.Vector<String> basePilotSkills = new java.util.Vector<String>(Unit.MAXBUILD, 1);
+    private java.util.Vector<Integer> baseGunnery = new java.util.Vector<Integer>(Unit.MAX_BUILD, 1);
+    private java.util.Vector<Integer> basePiloting = new java.util.Vector<Integer>(Unit.MAX_BUILD, 1);
+    private java.util.Vector<String> basePilotSkills = new java.util.Vector<String>(Unit.MAX_BUILD, 1);
     private String factionString = "";//string for faction specific name list
     private int factionID;
     private java.io.BufferedReader dis;
 
     public PilotQueues(java.util.Vector<Integer> baseGunnery, java.util.Vector<Integer> basePiloting,
           java.util.Vector<String> basePilotSkill) {
-        for (int i = Unit.MEK; i < Unit.MAXBUILD; i++) {
+        for (int i = Unit.MEK; i < Unit.MAX_BUILD; i++) {
             java.util.LinkedList<SPilot> v = new java.util.LinkedList<SPilot>();
             queues.add(i, v);
         }
@@ -396,7 +429,7 @@ public class PilotQueues {
      */
     public void flushQueue() {
         queues.removeAllElements();
-        for (int i = Unit.MEK; i < Unit.MAXBUILD; i++) {
+        for (int i = Unit.MEK; i < Unit.MAX_BUILD; i++) {
             java.util.LinkedList<SPilot> v = new java.util.LinkedList<SPilot>();
             queues.add(v);
         }

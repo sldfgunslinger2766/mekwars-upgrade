@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -16,17 +49,17 @@
 
 package mekwars.server.campaign.commands.admin;
 
-import common.Continent;
-import common.House;
-import common.Planet;
-import common.Unit;
-import common.UnitFactory;
+import mekwars.common.Continent;
+import mekwars.common.House;
+import mekwars.common.Planet;
+import mekwars.common.Unit;
+import mekwars.common.UnitFactory;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
-public class AdminSavePlanetsToXMLCommand implements server.campaign.commands.Command {
+public class AdminSavePlanetsToXMLCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(AdminSavePlanetsToXMLCommand.class);
-    int accessLevel = server.MWChatServer.auth.IAuthenticator.ADMIN;
+    int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "";
 
     public String getSyntax() {
@@ -54,7 +87,7 @@ public class AdminSavePlanetsToXMLCommand implements server.campaign.commands.Co
             p.println("<MEGAMEKNETPLANETDATA>");
 
             for (Planet planets : CampaignMain.campaignMain.getData().getAllPlanets()) {
-                server.campaign.SPlanet planet = (server.campaign.SPlanet) planets;
+                mekwars.server.campaign.SPlanet planet = (mekwars.server.campaign.SPlanet) planets;
                 p.println("	<PLANET>");
                 p.println("		<NAME>" + planet.getName() + "</NAME>");
                 p.println("		<COMPPRODUCTION>" + planet.getCompProduction() + "</COMPPRODUCTION>");
@@ -63,7 +96,7 @@ public class AdminSavePlanetsToXMLCommand implements server.campaign.commands.Co
                 p.println("		<INFLUENCE>");
                 for (House flu : planet.getInfluence().getHouses()) {
                     p.println("			<INF>");
-                    server.campaign.SHouse faction = (server.campaign.SHouse) flu;
+                    mekwars.server.campaign.SHouse faction = (mekwars.server.campaign.SHouse) flu;
                     p.println("				<FACTION>" + faction.getName() + "</FACTION>");
                     p.println("				<AMOUNT>" +
                                     planet.getInfluence().getInfluence(faction.getId()) +
@@ -76,12 +109,12 @@ public class AdminSavePlanetsToXMLCommand implements server.campaign.commands.Co
                 p.println("</ORIGINALOWNER>");
                 for (UnitFactory UF : planet.getUnitFactories()) {
                     p.println("		<UNITFACTORY>");
-                    server.campaign.SUnitFactory factory = (server.campaign.SUnitFactory) UF;
+                    mekwars.server.campaign.SUnitFactory factory = (mekwars.server.campaign.SUnitFactory) UF;
                     p.println("			<FACTORYNAME>" + factory.getName() + "</FACTORYNAME>");
                     p.println("			<SIZE>" + factory.getSize() + "</SIZE>");
                     p.println("			<FOUNDER>" + factory.getFounder() + "</FOUNDER>");
                     p.println("			<BUILDTABLEFOLDER>" + factory.getBuildTableFolder().substring(
-                          server.campaign.BuildTable.STANDARD.length()) + "</BUILDTABLEFOLDER>");
+                          mekwars.server.campaign.BuildTable.STANDARD.length()) + "</BUILDTABLEFOLDER>");
                     if (factory.canProduce(Unit.MEK)) {
                         p.println("			<TYPE>Mek</TYPE>");
                     }

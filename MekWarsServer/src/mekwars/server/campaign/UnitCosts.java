@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * Original author - nmorris (urgru@users.sourceforge.net)
@@ -16,11 +49,11 @@
 
 package mekwars.server.campaign;
 
-import common.Unit;
-import megamek.common.Entity;
-import megamek.common.MechFileParser;
-import megamek.common.MechSummary;
-import megamek.common.MechSummaryCache;
+import mekwars.common.Unit;
+import megamek.common.units.Entity;
+import megamek.common.loaders.MekFileParser;
+import megamek.common.loaders.MekSummary;
+import megamek.common.loaders.MekSummaryCache;
 import megamek.logging.MMLogger;
 
 /**
@@ -36,7 +69,7 @@ public class UnitCosts {
         for (int weight = Unit.LIGHT; weight <= Unit.ASSAULT; weight++) {
             java.util.Vector<Double> maxVector = new java.util.Vector<Double>(4, 1);
             java.util.Vector<Double> minVector = new java.util.Vector<Double>(4, 1);
-            for (int type = Unit.MEK; type < Unit.MAXBUILD; type++) {
+            for (int type = Unit.MEK; type < Unit.MAX_BUILD; type++) {
                 maxVector.add(0.0);
                 minVector.add(0.0);
             }
@@ -51,9 +84,9 @@ public class UnitCosts {
 
         if (new java.io.File("./data/mechfiles").exists()) {
             try {
-                MechSummary[] units = MechSummaryCache.getInstance().getAllMechs();
-                for (MechSummary unit : units) {
-                    Entity ent = new MechFileParser(unit.getSourceFile(), unit.getEntryName()).getEntity();
+                MekSummary[] units = MekSummaryCache.getInstance().getAllMeks();
+                for (MekSummary unit : units) {
+                    Entity ent = new MekFileParser(unit.getSourceFile(), unit.getEntryName()).getEntity();
                     double cost = unit.getCost();
                     double maxCost = getMaxCostValue(Unit.getEntityWeight(ent), Unit.getEntityType(ent));
                     double minCost = getMinCostValue(Unit.getEntityWeight(ent), Unit.getEntityType(ent));
@@ -80,15 +113,15 @@ public class UnitCosts {
                 SUnit unit = new SUnit("null", entityName, Unit.LIGHT);
                 double cost = unit.getEntity().getCost(true);
 
-                double maxCost = getMaxCostValue(unit.getWeightclass(), unit.getType());
+                double maxCost = getMaxCostValue(unit.getWeightClass(), unit.getType());
                 if (cost > maxCost) {
-                    addMaxCost(unit.getWeightclass(), unit.getType(), cost);
+                    addMaxCost(unit.getWeightClass(), unit.getType(), cost);
                     continue;
                 }
 
-                double minCost = getMinCostValue(unit.getWeightclass(), unit.getType());
+                double minCost = getMinCostValue(unit.getWeightClass(), unit.getType());
                 if (minCost == 0 || cost < minCost) {
-                    addMinCost(unit.getWeightclass(), unit.getType(), cost);
+                    addMinCost(unit.getWeightClass(), unit.getType(), cost);
                 }
             }
 
@@ -112,15 +145,15 @@ public class UnitCosts {
                 SUnit unit = new SUnit("null", entityName, Unit.LIGHT);
                 double cost = unit.getEntity().getCost(true);
 
-                double maxCost = getMaxCostValue(unit.getWeightclass(), unit.getType());
+                double maxCost = getMaxCostValue(unit.getWeightClass(), unit.getType());
                 if (cost > maxCost) {
-                    addMaxCost(unit.getWeightclass(), unit.getType(), cost);
+                    addMaxCost(unit.getWeightClass(), unit.getType(), cost);
                     continue;
                 }
 
-                double minCost = getMinCostValue(unit.getWeightclass(), unit.getType());
+                double minCost = getMinCostValue(unit.getWeightClass(), unit.getType());
                 if (minCost == 0 || cost < minCost) {
-                    addMinCost(unit.getWeightclass(), unit.getType(), cost);
+                    addMinCost(unit.getWeightClass(), unit.getType(), cost);
                 }
 
             }
@@ -145,14 +178,14 @@ public class UnitCosts {
                 SUnit unit = new SUnit("null", entityName, Unit.LIGHT);
                 double cost = unit.getEntity().getCost(true);
 
-                double maxCost = getMaxCostValue(unit.getWeightclass(), unit.getType());
+                double maxCost = getMaxCostValue(unit.getWeightClass(), unit.getType());
                 if (cost > maxCost) {
-                    addMaxCost(unit.getWeightclass(), unit.getType(), cost);
+                    addMaxCost(unit.getWeightClass(), unit.getType(), cost);
                     continue;
                 }
-                double minCost = getMinCostValue(unit.getWeightclass(), unit.getType());
+                double minCost = getMinCostValue(unit.getWeightClass(), unit.getType());
                 if (minCost == 0 || cost < minCost) {
-                    addMinCost(unit.getWeightclass(), unit.getType(), cost);
+                    addMinCost(unit.getWeightClass(), unit.getType(), cost);
                 }
 
             }
@@ -213,7 +246,7 @@ public class UnitCosts {
     public String displayUnitCostsLists() {
         StringBuilder result = new StringBuilder("<b>Max Costs</b><br>");
         for (int weight = 0; weight <= Unit.ASSAULT; weight++) {
-            for (int type = 0; type < Unit.MAXBUILD; type++) {
+            for (int type = 0; type < Unit.MAX_BUILD; type++) {
                 result.append(Unit.getWeightClassDesc(weight) +
                                     " " +
                                     Unit.getTypeClassDesc(type) +

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2006
  *
  * Original author - Torren (torren@users.sourceforge.net)
@@ -20,17 +53,17 @@
  */
 package mekwars.server.campaign.commands;
 
-import common.campaign.pilot.Pilot;
-import common.campaign.pilot.skills.PilotSkill;
-import common.util.UnitUtils;
+import mekwars.common.campaign.pilot.Pilot;
+import mekwars.common.campaign.pilot.skills.PilotSkill;
+import mekwars.common.util.UnitUtils;
 import megamek.common.CriticalSlot;
-import megamek.common.Entity;
-import megamek.common.Mech;
-import megamek.common.Mounted;
-import megamek.common.WeaponType;
+import megamek.common.units.Entity;
+import megamek.common.units.Mek;
+import megamek.common.equipment.Mounted;
+import megamek.common.equipment.WeaponType;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
-import server.util.RepairTrackingThread;
+import mekwars.server.util.RepairTrackingThread;
 
 /**
  * @author Torren (Jason Tighe) this parses out what the User wants reparied on thier unit and sends that data to the
@@ -70,13 +103,13 @@ public class SimpleRepairCommand implements Command {
                 rolls.add(Integer.parseInt(command.nextToken()));
             }
 
-            server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(Username);
-            server.campaign.SUnit unit = player.getUnit(unitID);
+            mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(Username);
+            mekwars.server.campaign.SUnit unit = player.getUnit(unitID);
             Pilot pilot = unit.getPilot();
             int ATLevel = 0;
 
-            if (pilot.getSkills().has(PilotSkill.AstechSkillID)) {
-                ATLevel = pilot.getSkills().getPilotSkill(PilotSkill.AstechSkillID).getLevel();
+            if (pilot.getSkills().has(PilotSkill.AsTechSkillID)) {
+                ATLevel = pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel();
             }
 
             int cost = CampaignMain.campaignMain.getTotalRepairCosts(unit.getEntity(),
@@ -103,7 +136,7 @@ public class SimpleRepairCommand implements Command {
                 return;
             }
 
-            if (player.getDutyStatus() == server.campaign.SPlayer.STATUS_ACTIVE &&
+            if (player.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_ACTIVE &&
                       player.getAmountOfTimesUnitExistsInArmies(unitID) > 0) {
                 CampaignMain.campaignMain.toUser("FSM|You man not repair that unit while it is in an active army.",
                       Username,
@@ -182,7 +215,7 @@ public class SimpleRepairCommand implements Command {
     public String getSyntax() {return syntax;}
 
     private int setWorkHours(
-          java.util.Vector<Integer> rolls, java.util.Vector<Integer> techs, Entity unit, server.campaign.SHouse house) {
+          java.util.Vector<Integer> rolls, java.util.Vector<Integer> techs, Entity unit, mekwars.server.campaign.SHouse house) {
 
         int techType;
         int baseRoll;
@@ -212,12 +245,12 @@ public class SimpleRepairCommand implements Command {
                       house);
             }
 
-            for (int slot = 0; slot < unit.getNumberOfCriticals(location); slot++) {
+            for (int slot = 0; slot < unit.getNumberOfCriticalSlots(location); slot++) {
                 CriticalSlot cs = unit.getCritical(location, slot);
                 if (cs == null) {continue;}
 
                 if (!cs.isBreached() && !cs.isDamaged()) {continue;}
-                if (cs.getType() == CriticalSlot.TYPE_SYSTEM && cs.getIndex() != Mech.SYSTEM_ENGINE) {
+                if (cs.getType() == CriticalSlot.TYPE_SYSTEM && cs.getIndex() != Mek.SYSTEM_ENGINE) {
                     techType = techs.elementAt(UnitUtils.SYSTEMS);
                     baseRoll = rolls.elementAt(UnitUtils.SYSTEMS);
                     totalTime += calculateTime(unit, location, slot, techType, baseRoll, false, house);
@@ -225,7 +258,7 @@ public class SimpleRepairCommand implements Command {
                     slot += Math.max(0, UnitUtils.getNumberOfCrits(unit, cs) - 1);
                     continue;
                 }
-                if (cs.getType() == CriticalSlot.TYPE_SYSTEM && cs.getIndex() == Mech.SYSTEM_ENGINE
+                if (cs.getType() == CriticalSlot.TYPE_SYSTEM && cs.getIndex() == Mek.SYSTEM_ENGINE
                           && !engineFound) {
                     techType = techs.elementAt(UnitUtils.ENGINES);
                     baseRoll = rolls.elementAt(UnitUtils.ENGINES);
@@ -253,7 +286,7 @@ public class SimpleRepairCommand implements Command {
     }
 
     private int calculateTime(Entity unit, int location, int slot, int tech, int baseRoll, boolean armor,
-          server.campaign.SHouse house) {
+          mekwars.server.campaign.SHouse house) {
         int roll = 0;
         int repairTime = CampaignMain.campaignMain.getIntegerConfig("TimeForEachRepairPoint");
 

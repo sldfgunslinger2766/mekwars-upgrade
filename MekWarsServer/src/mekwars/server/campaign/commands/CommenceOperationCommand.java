@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2006
  *
  * Created by Jason Tighe(Torren)
@@ -15,7 +48,7 @@
 
 package mekwars.server.campaign.commands;
 
-import common.campaign.operations.Operation;
+import mekwars.common.campaign.operations.Operation;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
@@ -56,7 +89,7 @@ public class CommenceOperationCommand implements Command {
         }
 
         //get the player
-        server.campaign.SPlayer ap = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SPlayer ap = CampaignMain.campaignMain.getPlayer(Username);
         if (ap == null) {
             CampaignMain.campaignMain.toUser("AM:Null player. Report this immediately!", Username, true);
             return;
@@ -68,7 +101,7 @@ public class CommenceOperationCommand implements Command {
         }
 
         //check the attack
-        server.campaign.operations.ShortOperation so = CampaignMain.campaignMain.getOpsManager()
+        mekwars.server.campaign.operations.ShortOperation so = CampaignMain.campaignMain.getOpsManager()
                                                              .getRunningOps()
                                                              .get(opID);
         if (so == null) {
@@ -92,9 +125,9 @@ public class CommenceOperationCommand implements Command {
         }
 
         //make sure the operation is accepting defenders
-        if (so.getStatus() != server.campaign.operations.ShortOperation.STATUS_WAITING) {
+        if (so.getStatus() != mekwars.server.campaign.operations.ShortOperation.STATUS_WAITING) {
 
-            if (so.getStatus() == server.campaign.operations.ShortOperation.STATUS_FINISHED) {
+            if (so.getStatus() == mekwars.server.campaign.operations.ShortOperation.STATUS_FINISHED) {
                 CampaignMain.campaignMain.toUser("AM:Operation #" + opID + " is finished.", Username, true);
                 return;
             }
@@ -118,7 +151,7 @@ public class CommenceOperationCommand implements Command {
             return;
         }
 
-        so.changeStatus(server.campaign.operations.ShortOperation.STATUS_INPROGRESS);
+        so.changeStatus(mekwars.server.campaign.operations.ShortOperation.STATUS_IN_PROGRESS);
 
         //tell the defender that he has succesfully joined the attack.
         LOGGER.info("Operation Commenced: " + so.getShortID() + "/" + ap.getName());
