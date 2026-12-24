@@ -185,6 +185,7 @@ final public class AdvancedTerrain {
         setLowTemp(TokenReader.readInt(command));
         setHighTemp(TokenReader.readInt(command));
         setGravity(TokenReader.readDouble(command));
+        vacuum = TokenReader.readBoolean(command);
         setNightChance(TokenReader.readInt(command));
         setNightTempMod(TokenReader.readInt(command));
         setMinVisibility(TokenReader.readInt(command));
@@ -754,7 +755,7 @@ final public class AdvancedTerrain {
         result += "$";
         result += tornadoF4WindsChance;
         result += "$";
-        result += atmosphere;
+        result += atmosphere.ordinal();
         result += "$";
         result += lightFogChance;
         result += "$";
@@ -833,27 +834,27 @@ final public class AdvancedTerrain {
 
         return this +
                      "$" +
-                     lightConditions +
+                     lightConditions.ordinal() +
                      "$" +
-                     weatherConditions +
+                     weatherConditions.ordinal() +
                      "$" +
-                     windStrength +
+                     windStrength.ordinal() +
                      "$" +
-                     windDirection +
+                     windDirection.ordinal() +
                      "$" +
                      shiftWindDirection +
                      "$" +
                      shiftWindStrength +
                      "$" +
-                     fog +
+                     fog.ordinal() +
                      "$" +
                      temperature +
                      "$" +
-                     emi +
+                     emi.isEMI() +
                      "$" +
                      terrainAffected +
                      "$" +
-                     maxWindStrength;
+                     maxWindStrength.ordinal();
     }
 
     /** @return whether the selected weather/lighting actually affects terrain ({@link #terrainAffected}). */

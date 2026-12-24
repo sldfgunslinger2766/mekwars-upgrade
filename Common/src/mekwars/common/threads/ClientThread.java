@@ -34,7 +34,6 @@
 
 package mekwars.common.threads;
 
-import java.awt.KeyboardFocusManager;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -51,9 +50,9 @@ import megamek.client.bot.BotClient;
 import megamek.client.bot.princess.Princess;
 import megamek.client.bot.ui.swing.BotGUI;
 import megamek.client.ui.clientGUI.ClientGUI;
+import megamek.client.ui.clientGUI.MegaMekGUI;
 import megamek.client.ui.util.MegaMekController;
 import megamek.codeUtilities.MathUtility;
-import megamek.common.KeyBindParser;
 import megamek.common.OffBoardDirection;
 import megamek.common.board.Board;
 import megamek.common.board.BoardDimensions;
@@ -126,7 +125,7 @@ public class ClientThread extends Thread implements CloseClientListener {
     private final int serverPort;
     /** The MekWars campaign client this battle was launched from; used to read campaign/environment state and to report status back to the server. */
     private final IClient client;
-    /** Keybinding dispatcher installed on the AWT {@link KeyboardFocusManager} for the embedded MegaMek GUI. */
+    /** Keybinding dispatcher shared by all panels of the embedded MegaMek GUI. */
     private final MegaMekController controller;
     /** The player's own units to add to the MegaMek game as entities. */
     private final ArrayList<Unit> meks;
@@ -171,11 +170,9 @@ public class ClientThread extends Thread implements CloseClientListener {
             serverip = "127.0.0.1";
         }
 
-        controller = new MegaMekController();
-        KeyboardFocusManager keyboardFocusManager = KeyboardFocusManager.getCurrentKeyboardFocusManager();
-        keyboardFocusManager.addKeyEventDispatcher(controller);
-
-        KeyBindParser.parseKeyBindings(controller);
+        // MegaMek's lobby and phase panels use the shared key handler, which otherwise only MegaMek's main menu creates
+        new MegaMekGUI().createController();
+        controller = MegaMekGUI.getKeyDispatcher();
     }
 
     /**
@@ -264,8 +261,17 @@ public class ClientThread extends Thread implements CloseClientListener {
             swingGui.getLocalBots().clear();
         }
 
-        swingGui = new ClientGUI(mmClient, controller);
-        swingGui.initialize();
+        try {
+            swingGui = new ClientGUI(mmClient, controller);
+            controller.clientGUI = swingGui;
+            swingGui.initialize();
+        } catch (RuntimeException ex) {
+            LOGGER.error(ex, "Unable to open the MegaMek window. The MegaMek data files may be missing or outdated.");
+            swingGui = null;
+            mmClient = null;
+            client.showInfoWindow(MESSAGES.getString("run.CouldNotOpenMegaMek"));
+            return;
+        }
 
 
         if (client.getGameOptions().isEmpty()) {

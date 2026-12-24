@@ -34,9 +34,9 @@ Gradle 9.9 wrapper, Java 21 toolchain. On Windows use `.\gradlew.bat` in PowerSh
 
 The code is mid-migration to Java 21/Gradle and to `mekwars.*` packages. Remove items here as they are fixed.
 
-- All modules compile. The server starts, reads the template campaign, and accepts sign-on, enroll, login and logout. The GUI client runs against it (login, all main tabs, map, most player dialogs); no game has been hosted or played.
+- All modules compile. The server starts, reads the template campaign, and accepts sign-on, enroll, login and logout. The GUI client runs against it (login, all main tabs, map, most player dialogs). Two clients on one computer have played a full game: attack, defend, host, join, battle, result and payout.
 - `MekWars/server-dist` cannot start a server by itself: MegaMek also needs `mmconf/milestoneReleases.yml`, and the unit archives in `data/mechfiles` are empty. `SUnit.loadMech` prefers `data/mekfiles`, but other code still checks `data/mechfiles`.
-- `MekWars/client-dist` has outdated unit pictures: `data/images/units` must come from `../mm-data`, otherwise every unit shows a red X. The code reads its `mekset.txt`, or the old `mechset.txt` if that is missing.
+- `MekWars/client-dist` has outdated MegaMek data. `data` must come from `../mm-data`: without the current unit pictures every unit shows a red X, and without `data/universe/factions` the MegaMek window cannot open to host or join a game. The code reads its `mekset.txt`, or the old `mechset.txt` if that is missing.
 - Client and server exchange data and messages: the client's data fetching, sign-on, enrolling and chat work against a running server without a GUI, and the dedicated host signs on. Known gaps:
   - The server sends `DMML|` (host logs) and `TL|` (running operation) but no client handler exists, so they are ignored with a warning.
   - `BanTargeting` serves `bantargeting.dat`, while the server saves `bantarget.dat`. Clients get these bans from `SBT|` at login instead.

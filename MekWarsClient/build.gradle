@@ -38,6 +38,13 @@ dependencies {
     implementation 'jakarta.annotation:jakarta.annotation-api:3.0.0'
 }
 
+jar {
+    manifest {
+        // MegaMek needs these to save games
+        attributes 'Add-Opens': 'java.base/java.util java.base/java.util.concurrent'
+    }
+}
+
 checkstyle {
     toolVersion = '13.4.0'
     configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")

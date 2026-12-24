@@ -65,7 +65,6 @@ import java.util.*;
 
 import megamek.common.enums.GamePhase;
 import megamek.common.event.GameCFREvent;
-import megamek.common.event.PostGameResolution;
 import megamek.common.game.Game;
 import megamek.common.options.IBasicOption;
 import megamek.common.preference.ClientPreferences;
@@ -2564,11 +2563,6 @@ public final class MWDedHost extends GameHost implements IClient {
         } catch (Exception ex) {
             LOGGER.error("Unable to find MekWarsDed.jar");
         }
-    }
-
-    @Override
-    public void gameVictory(PostGameResolution e) {
-
     }
 
     /*

@@ -69,7 +69,6 @@ import megamek.common.CriticalSlot;
 import megamek.common.equipment.AmmoType;
 import megamek.common.equipment.EquipmentType;
 import megamek.common.event.GameEvent;
-import megamek.common.event.PostGameResolution;
 import megamek.common.game.Game;
 import megamek.common.options.GameOptions;
 import megamek.common.options.IBasicOption;
@@ -3564,11 +3563,6 @@ public final class MWClient extends GameHost implements IClient {
      * redundant code since MM does not always send a disconnected event.
      */
     public void gamePlayerStatusChange(GameEvent e) {
-    }
-
-    @Override
-    public void gameVictory(PostGameResolution e) {
-
     }
 
 

@@ -62,6 +62,7 @@ import megamek.common.planetaryConditions.Light;
 import megamek.common.planetaryConditions.PlanetaryConditions;
 import megamek.common.planetaryConditions.Weather;
 import megamek.common.planetaryConditions.Wind;
+import megamek.common.units.BipedMek;
 import megamek.logging.MMLogger;
 import mekwars.common.AdvancedTerrain;
 import mekwars.common.Continent;
@@ -1372,7 +1373,8 @@ public class ShortOperation implements Comparable<Object> {
             intelTemp = aTerrain.getTemperature();
             intelGravity = aTerrain.getGravity();
             intelVacuum = aTerrain.getAtmosphere().isLighterThan(Atmosphere.THIN);
-            intelVisibility = planetaryConditions.getVisualRange(null, false);
+            // the range depends on the kind of unit; report what a Mek without a searchlight sees
+            intelVisibility = planetaryConditions.getVisualRange(new BipedMek(), false);
 
 
             // if this is a DB game then exclusive_db_deployment needs to be

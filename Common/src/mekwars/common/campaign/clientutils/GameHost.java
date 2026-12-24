@@ -214,7 +214,7 @@ public abstract class GameHost implements GameListener, IGameHost {
 
     /**
      * {@link GameListener} callback fired when the MegaMek game ends. Currently unimplemented (no-op stub); note this
-     * is distinct from {@link #gameVictory(GameVictoryEvent)}, which is where MekWars actually reacts to the game
+     * is distinct from {@link #gameVictory(PostGameResolution)}, which is where MekWars actually reacts to the game
      * concluding.
      */
     @Override
@@ -376,7 +376,8 @@ public abstract class GameHost implements GameListener, IGameHost {
      * {@link GameListener} callback fired when the game ends in victory. Triggers the final game report via
      * {@link #sendGameReport()} and logs that the game has ended.
      */
-    public void gameVictory(GameVictoryEvent event) {
+    @Override
+    public void gameVictory(PostGameResolution event) {
         sendGameReport();
         LOGGER.info("GAME END");
     }
