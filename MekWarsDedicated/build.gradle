@@ -38,11 +38,12 @@ dependencies {
     implementation 'jakarta.annotation:jakarta.annotation-api:3.0.0'
 }
 
+ext.runnableMainClass = 'mekwars.dedicatedhost.MWDedHost'
+apply from: "${rootDir}/gradle/runnable-jar.gradle"
+
 jar {
-    manifest {
-        // MegaMek needs these to save games
-        attributes 'Add-Opens': 'java.base/java.util java.base/java.util.concurrent'
-    }
+    // the name that the client and the updater start
+    archiveFileName = 'MekWarsDed.jar'
 }
 
 checkstyle {

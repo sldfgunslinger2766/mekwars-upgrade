@@ -1,0 +1,23 @@
+# Settings of the dedicated host. Change them while the host is stopped. The host removes these comments when it saves
+# its settings.
+
+# Name in the players' list of hosts
+NAME=ExampleHost
+# Password, if the name is registered on the campaign server
+NAMEPASSWORD=
+
+# Address and ports of the campaign server
+SERVERIP=127.0.0.1
+SERVERPORT=2347
+DATAPORT=4867
+
+# Port on which this host accepts players; must be reachable for all of them
+PORT=2346
+
+# Players who may manage this host, separated by $. If nobody is named, every player can use most host commands.
+DEDICATEDOWNERNAME=
+
+# Restart after this many games
+DEDAUTORESTART=10
+# Memory in MB after a restart; use the same amount as in startDedicatedHost
+DEDMEMORY=1024

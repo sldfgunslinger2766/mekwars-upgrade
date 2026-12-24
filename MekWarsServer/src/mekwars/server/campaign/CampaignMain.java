@@ -60,6 +60,7 @@ import megamek.common.equipment.AmmoType;
 import megamek.common.equipment.Mounted;
 import megamek.common.equipment.WeaponMounted;
 import megamek.common.equipment.WeaponType;
+import megamek.common.loaders.MekSummaryCache;
 import megamek.common.options.IOption;
 import megamek.common.units.Entity;
 import megamek.common.units.Mek;
@@ -231,6 +232,10 @@ public final class CampaignMain implements Serializable {
         partsMarket = new PartsMarket();
 
         SPilotSkills.initializePilotSkills();
+
+        // Reading all unit files takes about a minute after an update. Start now, in MegaMek's own thread, so that the
+        // first player who needs a unit does not have to wait.
+        MekSummaryCache.getInstance();
 
         // Load & Init Data
         data = new CampaignData();

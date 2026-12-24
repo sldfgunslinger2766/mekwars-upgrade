@@ -18,6 +18,8 @@ allprojects {
 // rootProject.ext.hqGitRoot = 'file:///path/to/local/repo' will cause the release target to clone a
 // local copy of the repository rather than downloading it.
 
+apply from: 'gradle/distributions.gradle'
+
 def localProperties = file('properties_local.gradle')
 if (localProperties.exists()) {
     apply from: localProperties

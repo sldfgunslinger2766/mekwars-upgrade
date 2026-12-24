@@ -40,6 +40,8 @@ dependencies {
     implementation 'org.jdatepicker:jdatepicker:2.0.1'
 }
 
+apply from: "${rootDir}/gradle/runnable-jar.gradle"
+
 checkstyle {
     toolVersion = '13.4.0'
     configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")

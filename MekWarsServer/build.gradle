@@ -41,6 +41,9 @@ dependencies {
     implementation 'org.quartz-scheduler:quartz:2.5.2'
 }
 
+ext.runnableMainClass = 'mekwars.server.MWServ'
+apply from: "${rootDir}/gradle/runnable-jar.gradle"
+
 checkstyle {
     toolVersion = '13.4.0'
     configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")

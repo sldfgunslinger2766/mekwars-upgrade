@@ -1,0 +1,151 @@
+// Builds folders from which the programs can be started:
+//
+//   gradlew distributions          all of them, in build/distributions
+//   gradlew clientDistribution     the player's client, with the admin tools and the operation editor
+//   gradlew dedicatedDistribution  a dedicated host
+//   gradlew serverDistribution     a campaign server
+//
+// MegaMek's data and settings come from the sibling checkouts ../mm-data and ../megamek. The MekWars files come from
+// MekWars/client-dist, MekWars/dedicated-dist and MekWars/server-dist.
+//
+// Running a task again updates the programs and the MegaMek data. It never replaces a file from those three
+// folders that is already there, and never deletes anything, so settings and campaigns survive. "gradlew clean"
+// does delete the folders: copy a server elsewhere before using it for a real campaign.
+//
+// Stop the programs in these folders first. Replacing the jars of a running program breaks it later, without a clear
+// error, when it loads its next class.
+
+['MekWarsClient', 'MekWarsAdmin', 'MekWarsOpEditor', 'MekWarsDedicated', 'MekWarsServer'].each {
+    evaluationDependsOn(":${it}")
+}
+
+def mmDataDirectory = file('../mm-data/data')
+def megaMekSettingsDirectory = file('../megamek/megamek/mmconf')
+def clientTemplate = file('MekWars/client-dist')
+def dedicatedTemplate = file('MekWars/dedicated-dist')
+def serverTemplate = file('MekWars/server-dist')
+
+// Jars that the programs look for in the folder they are started from; all others belong in lib
+def topLevelJars = ['MegaMek.jar', 'MekWarsClient.jar', 'MekWarsAdmin.jar', 'MekWarsOpEditor.jar', 'MekWarsDed.jar',
+                    'MekWarsServer.jar']
+
+/** Adds the program jars and their libraries to a distribution. */
+def addPrograms = { Copy task, List<String> programs ->
+    programs.each { program ->
+        task.from(tasks.getByPath(":${program}:programFiles")) {
+            include { topLevelJars.contains(it.name) }
+        }
+        task.from(tasks.getByPath(":${program}:programFiles")) {
+            exclude { topLevelJars.contains(it.name) }
+            into 'lib'
+        }
+    }
+}
+
+/** Adds MegaMek data. Files that are already there and current are skipped, which saves minutes. */
+def addMegaMekData = { Copy task, Closure filter ->
+    task.from(mmDataDirectory) {
+        into 'data'
+        filter.delegate = delegate
+        filter.resolveStrategy = Closure.DELEGATE_FIRST
+        filter.call()
+        eachFile { details ->
+            def existing = details.relativePath.getFile(task.destinationDir)
+            if ((existing.length() == details.size) && (existing.lastModified() >= details.lastModified)) {
+                details.exclude()
+            }
+        }
+    }
+}
+
+/** Adds template files, but keeps the ones that are already in the distribution. */
+def addTemplate = { Copy task, File template, Closure filter ->
+    task.from(template) {
+        filter.delegate = delegate
+        filter.resolveStrategy = Closure.DELEGATE_FIRST
+        filter.call()
+        eachFile { details ->
+            if (details.relativePath.getFile(task.destinationDir).exists()) {
+                details.exclude()
+            }
+        }
+    }
+}
+
+def configureDistribution = { Copy task, String folderName, List<String> programs ->
+    task.group = 'distribution'
+    task.into layout.buildDirectory.dir("distributions/${folderName}")
+    task.from(megaMekSettingsDirectory) {
+        into 'mmconf'
+    }
+    addPrograms(task, programs)
+    // current MegaMek files are added first and win over old copies in the templates
+    task.duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    // the running programs change the folder, so always check it
+    task.outputs.upToDateWhen { false }
+
+    task.doFirst {
+        [new File(mmDataDirectory, 'universe'), new File(mmDataDirectory, 'mekfiles'),
+         megaMekSettingsDirectory].each { required ->
+            if (!required.exists()) {
+                throw new GradleException("${required} is missing. Check out the sibling repositories completely.")
+            }
+        }
+    }
+    task.doLast {
+        new File(task.destinationDir, 'logs').mkdirs()
+        new File(task.destinationDir, 'savegames').mkdirs()
+        // a jar that lists a library which is not there fails only when the library is first used
+        task.destinationDir.listFiles().findAll { topLevelJars.contains(it.name) && (it.name != 'MegaMek.jar') }.each {
+            def classPath = new java.util.jar.JarFile(it).withCloseable { jarFile ->
+                jarFile.manifest.mainAttributes.getValue('Class-Path')
+            }
+            def missing = (classPath ?: '').tokenize(' ').findAll { entry ->
+                !new File(task.destinationDir, entry).exists()
+            }
+            if (!missing.isEmpty()) {
+                throw new GradleException("${it.name} needs libraries that are missing: ${missing}")
+            }
+        }
+    }
+}
+
+tasks.register('clientDistribution', Copy) {
+    description = 'Builds a folder with the client that is ready to run'
+    configureDistribution(delegate, 'client', ['MekWarsClient', 'MekWarsAdmin', 'MekWarsOpEditor'])
+    addMegaMekData(delegate) {
+        exclude 'strat*/**', 'storyarcs/**', 'sourcebooks/**'
+    }
+    addTemplate(delegate, clientTemplate) {
+        // old libraries, and old MegaMek data that mm-data replaces
+        exclude '*.jar', 'data/mechfiles/**', 'data/forcegenerator/**', 'data/images/units/**'
+    }
+}
+
+tasks.register('dedicatedDistribution', Copy) {
+    description = 'Builds a folder with a dedicated host that is ready to run'
+    configureDistribution(delegate, 'dedicated', ['MekWarsDedicated'])
+    addMegaMekData(delegate) {
+        // a dedicated host has no window
+        exclude 'images/**', 'fonts/**', 'sounds/**', 'strat*/**', 'storyarcs/**', 'sourcebooks/**'
+    }
+    addTemplate(delegate, dedicatedTemplate) {}
+    addTemplate(delegate, clientTemplate) {
+        include 'docs/**', 'licenses/**', 'data/*.*', 'data/operations/**'
+    }
+}
+
+tasks.register('serverDistribution', Copy) {
+    description = 'Builds a folder with a campaign server that is ready to run'
+    configureDistribution(delegate, 'server', ['MekWarsServer'])
+    addMegaMekData(delegate) {
+        include 'mekfiles/**'
+    }
+    addTemplate(delegate, serverTemplate) {}
+}
+
+tasks.register('distributions') {
+    group = 'distribution'
+    description = 'Builds folders with the client, a dedicated host and a campaign server that are ready to run'
+    dependsOn 'clientDistribution', 'dedicatedDistribution', 'serverDistribution'
+}
