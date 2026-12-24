@@ -1,3 +1,35 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
 package mekwars.client.protocol;
 
 import megamek.logging.MMLogger;
@@ -101,7 +133,7 @@ public class DataFetchClient {
                 timestampMatch = true;
                 try {
                     java.io.FileInputStream configFile = new java.io.FileInputStream(cacheDir + "/campaignconfig.txt");
-                    mwclient.getserverConfigs().load(configFile);
+                    mwclient.getServerConfigs().load(configFile);
                     configFile.close();
                 } catch (Exception ex) {
                     timestampMatch = false;
@@ -144,7 +176,7 @@ public class DataFetchClient {
                     try {
                         java.io.FileInputStream configFile = new java.io.FileInputStream(cacheDir +
                                                                                                "/campaignconfig.txt");
-                        mwclient.getserverConfigs().load(configFile);
+                        mwclient.getServerConfigs().load(configFile);
                         configFile.close();
                     } catch (Exception ex) {
                         LOGGER.error(ex, "");
@@ -177,7 +209,7 @@ public class DataFetchClient {
     /**
      * Transfer the Black Market Settings Only called from Admin.ComponentDisplayDialog
      */
-    public void getBlackMarketSettings(client.MWClient mwclient) throws java.io.IOException {
+    public void getBlackMarketSettings(MWClient mwclient) throws java.io.IOException {
 
         // open the connection to the server, and write out the config
         try {
@@ -218,7 +250,7 @@ public class DataFetchClient {
      * Transfers server wide banned ammo data from the server to the client.
      *
      */
-    public void getBannedAmmoData(client.MWClient mwclient) throws java.io.IOException {
+    public void getBannedAmmoData(MWClient mwclient) throws java.io.IOException {
 
         boolean timestampMatch = false;
         java.io.File localban = new java.io.File(cacheDir + "/banammo.dat");
@@ -281,7 +313,7 @@ public class DataFetchClient {
      * Transfers server wide banned targeting systems from the server to the client.
      *
      */
-    public void getBanTargetingData(client.MWClient mwclient) throws java.io.IOException {
+    public void getBanTargetingData(MWClient mwclient) throws java.io.IOException {
 
         boolean timestampMatch = false;
         java.io.File localban = new java.io.File(cacheDir + "/bantargeting.dat");
@@ -342,7 +374,7 @@ public class DataFetchClient {
     public void checkServerVersion(IClient client) throws java.io.IOException {
 
         boolean mustUpdate = false;
-        String clientVersion = client.MWClient.CLIENT_VERSION;
+        String clientVersion = MWClient.CLIENT_VERSION;
 
         clientVersion = clientVersion.substring(0, clientVersion.lastIndexOf("."));
 
@@ -716,7 +748,7 @@ public class DataFetchClient {
             LOGGER.error(se, "");
             closeDataConnection();
             return openConnection(cmd, timeout);
-        } catch (NullPointerException NPE) {
+        } catch (java.io.EOFException ex) {
             closeDataConnection();
             return openConnection(cmd, timeout);
         }

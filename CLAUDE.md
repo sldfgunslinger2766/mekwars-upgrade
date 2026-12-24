@@ -34,12 +34,12 @@ Gradle 9.9 wrapper, Java 21 toolchain. On Windows use `.\gradlew.bat` in PowerSh
 
 The code is mid-migration to Java 21/Gradle and to `mekwars.*` packages. Remove items here as they are fixed.
 
-- `Common`, `HPGNet`, `MekWarsAdmin`, `MekWarsAutoUpdate`, `MekWarsDedicated`, `MekWarsOpEditor` and `MekWarsTracker` compile. `MekWarsClient` and `MekWarsServer` do not yet.
+- All modules compile except `MekWarsServer`.
 - `MekWarsServer` still has many imports from the old roots (`common.*`, `server.*`) and uses `gd.xml` (TinyXML) in its four `XML*DataParser` classes, which is not in the repo or on Maven Central.
 - The package move and class renames broke things the compiler cannot catch:
   - `MWClient` and `MWDedHost` load protocol handlers by reflection from `<their package>.cmd.<TASK>`, but those handlers now live in `mekwars.common.commands` and take an `IClient`.
   - `CommandTaskThread` loads `server.dataProvider.commands.<name>`; the package is now `mekwars.server.dataProvider.commands`.
-  - The data provider cannot exchange data: `BinWriter.println` omits the line break for String, double and boolean values; the client sends `cmd=<name>` but `CommandTaskThread` uses the whole line as a class name; and the server writes `lastTimestamp` where clients expect `lasttimestamp`.
+  - The data provider cannot exchange data: `BinWriter.println` omits the line break for String, double and boolean values; the client sends `cmd=<name>` but `CommandTaskThread` uses the whole line as a class name; and the server writes `lastTimestamp` where clients expect `lasttimestamp`. `House` also writes banned munitions as ordinals but reads them back by name.
   - Class renames leaked into protocol strings. The wire token *is* the class name for reflective lookup, and the sides now disagree: e.g. the server sends `PM|` and `NU|` while the dedicated-host parser in `MWClient` expects `PrivateMessageCommand|` (then strips 3 characters) and `NewUserCommand|`.
 
 When renaming a class or package, search for string literals and `Class.forName` as well as references.
