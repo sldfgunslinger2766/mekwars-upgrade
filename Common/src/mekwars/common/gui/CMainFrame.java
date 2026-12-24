@@ -48,8 +48,6 @@ import java.io.InputStreamReader;
 import java.io.Serial;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.net.URL;
-import java.net.URLClassLoader;
 import java.util.Objects;
 import java.util.StringTokenizer;
 import java.util.Vector;
@@ -76,6 +74,7 @@ import mekwars.common.gui.panels.CMainPanel;
 import mekwars.common.sounds.MenuPopupSound;
 import mekwars.common.sounds.MenuSound;
 import mekwars.common.threads.ClientThread;
+import mekwars.common.util.PluginJarLoader;
 import mekwars.common.util.StringUtils;
 
 //import client.gui.dialog.TableViewerDialog;
@@ -476,9 +475,7 @@ public class CMainFrame extends JFrame {
             } else {
                 // assume mod
                 try {
-                    java.net.URLClassLoader loader = new java.net.URLClassLoader(new java.net.URL[] {
-                          loadJar.toURI().toURL()
-                    });
+                    ClassLoader loader = PluginJarLoader.getLoader(loadJar);
 
                     Class<?> clazz = loader.loadClass("mekwars.admin.ModeratorMenu");
                     Object object = clazz.getDeclaredConstructor().newInstance();
@@ -486,20 +483,17 @@ public class CMainFrame extends JFrame {
                     jMenuBar1.remove(jMenuMod);
                     jMenuMod = (JMenu) object;
                     jMenuBar1.add(jMenuMod);
-                    loader.close();
                 } catch (Exception ex) {
                     LOGGER.error(ex, "ModeratorMenu creation FAILED!");
                 }
                 try {
-                    java.net.URLClassLoader loader = new java.net.URLClassLoader(new java.net.URL[] {
-                          loadJar.toURI().toURL() });
+                    ClassLoader loader = PluginJarLoader.getLoader(loadJar);
                     Class<?> clazz = loader.loadClass("mekwars.admin.AdminMenu");
                     Object object = clazz.getDeclaredConstructor().newInstance();
                     clazz.getDeclaredMethod("createMenu", new Class[] { IClient.class }).invoke(object, client);
                     jMenuBar1.remove(jMenuAdmin);
                     jMenuAdmin = (JMenu) object;
                     jMenuBar1.add(jMenuAdmin);
-                    loader.close();
                 } catch (Exception ex) {
                     LOGGER.error(ex, "AdminMenu creation FAILED!");
                 }
@@ -614,12 +608,10 @@ public class CMainFrame extends JFrame {
         JMenuItem item = new JMenuItem("Op Editor");
         item.addActionListener(actionEvent -> {
             try {
-                URLClassLoader loader = new URLClassLoader(new URL[] {
-                      new File("./MekWarsOpEditor.jar").toURI().toURL() });
+                ClassLoader loader = PluginJarLoader.getLoader(new File("./MekWarsOpEditor.jar"));
                 Class<?> clazz = loader.loadClass("mekwars.OperationsEditor.MainOperations");
                 Object object = clazz.getDeclaredConstructor().newInstance();
                 clazz.getDeclaredMethod("main", new Class[] { Object.class }).invoke(object, client);
-                loader.close();
             } catch (Exception ex) {
                 LOGGER.error(ex, "Unable to create class loader {}", ex.getLocalizedMessage());
             }

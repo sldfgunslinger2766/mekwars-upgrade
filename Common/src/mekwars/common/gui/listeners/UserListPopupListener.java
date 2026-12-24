@@ -37,8 +37,6 @@ import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
-import java.net.URL;
-import java.net.URLClassLoader;
 import java.util.StringTokenizer;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JMenu;
@@ -50,6 +48,7 @@ import megamek.logging.MMLogger;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.panels.CUserListPanel;
+import mekwars.common.util.PluginJarLoader;
 
 /**
  * Mouse and action listener attached to the online user/player list ({@link CUserListPanel}). Handles:
@@ -111,15 +110,6 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
      * status; and whether the local player is a moderator (which attempts to dynamically load an
      * optional {@code mekwars.admin.StaffUserlistPopupMenu} class from an external {@code MekWarsAdmin.jar} via
      * reflection, so moderator-only tooling can ship separately from the base client).
-     *
-     * <p><b>Bug:</b> the {@code URLClassLoader loader} used to load {@code MekWarsAdmin.jar} is declared
-     * {@code null} and only assigned inside the {@code else} branch that runs when the jar file exists.
-     * The {@code finally} block unconditionally calls {@code loader.close()} with no null check, so on
-     * any server/install where {@code ./MekWarsAdmin.jar} is simply absent (the normal case for most
-     * deployments), a moderator right-clicking a user throws an uncaught {@link NullPointerException}
-     * from that {@code finally} block — which aborts the rest of this method, meaning the entire context
-     * menu (including the separator and everything added after this block: mail, send, block, sort,
-     * settings, etc.) fails to display for moderators whenever the admin jar isn't present.
      */
     private void maybeShowPopup(MouseEvent mouseEvent) {
         JMenuItem item;
@@ -145,15 +135,12 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
                  * a handful has access to.
                  */
                 if (cUserListPanel.getClient().isMod()) {
-                    // BUG: loader stays null when the jar is absent (see below), but the finally block
-                    // below unconditionally calls loader.close() with no null check -> NullPointerException.
-                    URLClassLoader loader = null;
                     try {
                         File loadJar = new File("./MekWarsAdmin.jar");
                         if (!loadJar.exists()) {
                             LOGGER.debug("StaffUserlistPopupMenu creation skipped. No MekWarsAdmin.jar present.");
                         } else {
-                            loader = new URLClassLoader(new URL[] { loadJar.toURI().toURL() });
+                            ClassLoader loader = PluginJarLoader.getLoader(loadJar);
                             Class<?> loadedClass = loader.loadClass("mekwars.admin.StaffUserlistPopupMenu");
                             Object newInstance = loadedClass.getDeclaredConstructor().newInstance();
                             loadedClass.getDeclaredMethod("createMenu", new Class[] { IClient.class, CUser.class })
@@ -162,15 +149,6 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
                         }
                     } catch (Exception ex) {
                         LOGGER.error(ex, "StaffUserlistPopupMenu creation FAILED!");
-                    } finally {
-                        // BUG: loader is null here whenever loadJar didn't exist above; this throws NPE
-                        // (uncaught by the surrounding catch, which only handles IOException), which
-                        // propagates out of maybeShowPopup and skips building the rest of the popup menu.
-                        try {
-                            loader.close();
-                        } catch (java.io.IOException e1) {
-                            LOGGER.error(e1, "URLClassLoader close FAILED!");
-                        }
                     }
 
                     popup.addSeparator();
