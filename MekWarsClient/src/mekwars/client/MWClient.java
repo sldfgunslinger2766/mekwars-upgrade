@@ -55,11 +55,13 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.Vector;
 import javax.swing.JOptionPane;
@@ -119,6 +121,13 @@ import mekwars.common.util.UnitUtils;
 
 public final class MWClient extends GameHost implements IClient {
     private static final MMLogger LOGGER = MMLogger.create(MWClient.class);
+
+    /** The lowest access level of a moderator. */
+    private static final int MODERATOR_LEVEL = 100;
+
+    /** The commands that send a log of this host to a player. */
+    private static final Set<String> HOST_LOG_COMMANDS = Set.of("displaymegameklog", "displaydederrorlog",
+          "displaydedlog");
     private final HashMap<String, Equipment> blackMarketEquipmentList = new HashMap<>();
 
     CampaignData data = null;
@@ -1205,8 +1214,14 @@ public final class MWClient extends GameHost implements IClient {
         } // server can't send commands to itself
         command = st.nextToken().trim();
 
+        if (HOST_LOG_COMMANDS.contains(command) && !mayReadHostLogs(name)) {
+            sendChat(IClient.PROTOCOL_PREFIX + "mail " + name + ", Only the owners of this host and moderators can read its logs.");
+            LOGGER.info("Command error: {}: access denied for {}.", command, name);
+            return;
+        }
+
         /*
-         * Commands that can be executed by ANY user.
+         * Commands that can be executed by ANY user, except for the logs, which are checked above.
          */
         if (command.equals("checkrestartcount")) {// check the restart amount.
             checkForRestart();
@@ -1847,6 +1862,19 @@ public final class MWClient extends GameHost implements IClient {
                        + ", You do not have management rights for this host!");
         LOGGER.info("Command error: " + command
                           + ": access denied for " + name + ".");
+    }
+
+    /**
+     * The logs show the network addresses of players. Unlike the other management commands, they are therefore not open
+     * to everyone when the host has no owners.
+     *
+     * @param playerName the player who asked for a log
+     *
+     * @return {@code true} if the player is a listed owner of this host or a moderator
+     */
+    private boolean mayReadHostLogs(String playerName) {
+        return Arrays.asList(myDedOwners.split("\\$")).contains(playerName)
+                     || (getUser(playerName).getUserLevel() >= MODERATOR_LEVEL);
     }
 
     public void setLastPing(long lastping) {
