@@ -37,6 +37,7 @@ package mekwars.common.gui.panels;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Toolkit;
 import java.awt.datatransfer.Clipboard;
@@ -51,9 +52,9 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.io.Serial;
 import java.io.StringReader;
+import java.util.List;
 import java.util.StringTokenizer;
 import javax.swing.*;
-import javax.swing.border.LineBorder;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.text.BadLocationException;
@@ -62,6 +63,7 @@ import jakarta.annotation.Nonnull;
 import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.MyHTMLEditorKit;
 import mekwars.common.gui.listeners.MMNetHyperLinkListener;
 import mekwars.common.util.StringUtils;
@@ -248,6 +250,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         MChannelEPane.setCaret(new ScrollCaret());
         MChannelEPane.addHyperlinkListener(chatHLL);
         MChannelEPane.setEditorKit(kit);
+        ClientTheme.applyChatColors(MChannelEPane, client);
         MChannelEPane.addMouseListener(this);
         MChannelEPane.setName(Integer.toString(CHANNEL_MAIN));
         MChannelSPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
@@ -279,10 +282,11 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         HMailEPane.setCaret(new ScrollCaret());
         HMailEPane.addHyperlinkListener(chatHLL);
         HMailEPane.setEditorKit(kit);
+        ClientTheme.applyChatColors(HMailEPane, client);
         HMailEPane.addMouseListener(this);
         HMailEPane.setName(Integer.toString(CHANNEL_HOUSE_MAIL));
         HMailSPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        HMailSPane.setViewportBorder(new LineBorder(new java.awt.Color(0, 0, 0)));
+        HMailSPane.setViewportBorder(ClientTheme.createLineBorder());
         HMailSPane.setViewportView(HMailEPane);
         HMailPanel.setLayout(new BorderLayout());
         HMailPanel.add(HMailSPane, BorderLayout.CENTER);
@@ -315,11 +319,12 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         RPGChannelEPane.setCaret(new ScrollCaret());
         RPGChannelEPane.addHyperlinkListener(chatHLL);
         RPGChannelEPane.setEditorKit(kit);
+        ClientTheme.applyChatColors(RPGChannelEPane, client);
         RPGChannelEPane.addMouseListener(this);
         RPGChannelEPane.setName(Integer.toString(CHANNEL_RPG));
 
         RPGChannelSPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        RPGChannelSPane.setViewportBorder(new LineBorder(new Color(0, 0, 0)));
+        RPGChannelSPane.setViewportBorder(ClientTheme.createLineBorder());
         RPGChannelSPane.setViewportView(RPGChannelEPane);
         RPGChannelPanel.setLayout(new BorderLayout());
         RPGChannelPanel.add(RPGChannelSPane, BorderLayout.CENTER);
@@ -348,10 +353,11 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
             PMailEPane.setCaret(new ScrollCaret());
             PMailEPane.addHyperlinkListener(chatHLL);
             PMailEPane.setEditorKit(kit);
+            ClientTheme.applyChatColors(PMailEPane, client);
             PMailEPane.addMouseListener(this);
             PMailEPane.setName(Integer.toString(CHANNEL_PRIVATE_MAIL));
             PMailSPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-            PMailSPane.setViewportBorder(new LineBorder(new Color(0, 0, 0)));
+            PMailSPane.setViewportBorder(ClientTheme.createLineBorder());
             PMailSPane.setViewportView(PMailEPane);
             PMailPanel.setLayout(new BorderLayout());
             PMailPanel.add(PMailSPane, BorderLayout.CENTER);
@@ -381,10 +387,11 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         PLogEPane.setCaret(new ScrollCaret());
         PLogEPane.addHyperlinkListener(chatHLL);
         PLogEPane.setEditorKit(kit);
+        ClientTheme.applyChatColors(PLogEPane, client);
         PLogEPane.addMouseListener(this);
         PLogEPane.setName(Integer.toString(CHANNEL_PERSONAL_LOG));
         PLogSPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        PLogSPane.setViewportBorder(new LineBorder(new Color(0, 0, 0)));
+        PLogSPane.setViewportBorder(ClientTheme.createLineBorder());
         PLogSPane.setViewportView(PLogEPane);
         PLogPanel.setLayout(new BorderLayout());
         PLogPanel.add(PLogSPane, BorderLayout.CENTER);
@@ -412,10 +419,11 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         SLogEPane.setCaret(new ScrollCaret());
         SLogEPane.addHyperlinkListener(chatHLL);
         SLogEPane.setEditorKit(kit);
+        ClientTheme.applyChatColors(SLogEPane, client);
         SLogEPane.addMouseListener(this);
         SLogEPane.setName(Integer.toString(CHANNEL_SYSTEM_LOG));
         SLogSPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        SLogSPane.setViewportBorder(new LineBorder(new Color(0, 0, 0)));
+        SLogSPane.setViewportBorder(ClientTheme.createLineBorder());
         SLogSPane.setViewportView(SLogEPane);
         SLogPanel.setLayout(new BorderLayout());
         SLogPanel.add(SLogSPane, BorderLayout.CENTER);
@@ -444,10 +452,11 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         MiscChannelEPane.setCaret(new ScrollCaret());
         MiscChannelEPane.addHyperlinkListener(chatHLL);
         MiscChannelEPane.setEditorKit(kit);
+        ClientTheme.applyChatColors(MiscChannelEPane, client);
         MiscChannelEPane.addMouseListener(this);
         MiscChannelEPane.setName(Integer.toString(CHANNEL_MISC));
         MiscChannelSPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        MiscChannelSPane.setViewportBorder(new LineBorder(new Color(0, 0, 0)));
+        MiscChannelSPane.setViewportBorder(ClientTheme.createLineBorder());
         MiscChannelSPane.setViewportView(MiscChannelEPane);
         MiscChannelPanel.setLayout(new BorderLayout());
         MiscChannelPanel.add(MiscChannelSPane, BorderLayout.CENTER);
@@ -478,10 +487,11 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         ModMailEPane.setCaret(new ScrollCaret());
         ModMailEPane.addHyperlinkListener(chatHLL);
         ModMailEPane.setEditorKit(kit);
+        ClientTheme.applyChatColors(ModMailEPane, client);
         ModMailEPane.addMouseListener(this);
         ModMailEPane.setName(Integer.toString(CHANNEL_MOD));
         ModMailSPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        ModMailSPane.setViewportBorder(new LineBorder(new java.awt.Color(0, 0, 0)));
+        ModMailSPane.setViewportBorder(ClientTheme.createLineBorder());
         ModMailSPane.setViewportView(ModMailEPane);
         ModMailPanel.setLayout(new BorderLayout());
         ModMailPanel.add(ModMailSPane, BorderLayout.CENTER);
@@ -490,10 +500,11 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         ErrorLogEPane.setCaret(new ScrollCaret());
         ErrorLogEPane.addHyperlinkListener(chatHLL);
         ErrorLogEPane.setEditorKit(kit);
+        ClientTheme.applyChatColors(ErrorLogEPane, client);
         ErrorLogEPane.addMouseListener(this);
         ErrorLogEPane.setName(Integer.toString(CHANNEL_ERROR));
         ErrorLogSPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        ErrorLogSPane.setViewportBorder(new LineBorder(new java.awt.Color(0, 0, 0)));
+        ErrorLogSPane.setViewportBorder(ClientTheme.createLineBorder());
         ErrorLogSPane.setViewportView(ErrorLogEPane);
         ErrorLogPanel.setLayout(new BorderLayout());
         ErrorLogPanel.add(ErrorLogSPane, BorderLayout.CENTER);
@@ -695,8 +706,9 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         newETab.setCaret(new ScrollCaret());
         newETab.addHyperlinkListener(chatHLL);
         newETab.setEditorKit(kit);
+        ClientTheme.applyChatColors(newETab, client);
         newSTab.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        newSTab.setViewportBorder(new LineBorder(new Color(0, 0, 0)));
+        newSTab.setViewportBorder(ClientTheme.createLineBorder());
         newSTab.setViewportView(newETab);
         newPanel.setLayout(new BorderLayout());
         newPanel.add(newSTab, BorderLayout.CENTER);
@@ -891,11 +903,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
                 mnemo++;
                 CommTPane.setTitleAt(tabChannel, String.format("*%s", title));
                 CommTPane.setDisplayedMnemonicIndexAt(tabChannel, mnemo);
-                if (CommTPane.getComponentAt(tabChannel) != PLogPanel &&
-                          CommTPane.getComponentAt(tabChannel) != SLogPanel) {
-                    CommTPane.setForegroundAt(tabChannel, TabForeground); // invert
-
-                }
+                highlightTab(tabChannel);
             }
         }
         // if scrollbar was moved up, add text, but keep scrollbar as it is,
@@ -1213,6 +1221,48 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
             JScrollBar scrollbar = scrollPane.getVerticalScrollBar();
             editorPane.setCaretPosition(editorPane.getDocument().getLength());
             scrollbar.setValue(scrollbar.getMaximum() - scrollbar.getVisibleAmount());
+        }
+    }
+
+    /**
+     * Shows the chat in the current theme and in the chat colors from the configuration. Channels that are not visible
+     * at the moment are updated as well.
+     */
+    public void refreshTheme() {
+        List<JPanel> channels = List.of(MChannelPanel, HMailPanel, PMailPanel, PLogPanel, SLogPanel, MiscChannelPanel,
+              ModMailPanel, ErrorLogPanel, RPGChannelPanel);
+        for (JPanel channel : channels) {
+            if (channel.getParent() == null) {
+                SwingUtilities.updateComponentTreeUI(channel);
+                refreshChatColors(channel);
+            }
+        }
+
+        for (int tab = 0; tab < CommTPane.getTabCount(); tab++) {
+            if (CommTPane.getTitleAt(tab).startsWith("*")) {
+                highlightTab(tab);
+            }
+        }
+
+        refreshChatColors(CommTPane);
+        ClientTheme.applyChatColors(chatField, client);
+    }
+
+    /** Colors the title of a tab with new messages. The logs always have new messages, so they are not colored. */
+    private void highlightTab(int tab) {
+        Component channel = CommTPane.getComponentAt(tab);
+        if ((channel != PLogPanel) && (channel != SLogPanel)) {
+            CommTPane.setForegroundAt(tab, ClientTheme.readable(TabForeground, ClientTheme.getBackgroundColor()));
+        }
+    }
+
+    private void refreshChatColors(Container container) {
+        for (Component component : container.getComponents()) {
+            if ((component instanceof JEditorPane editorPane) && (editorPane.getEditorKit() == kit)) {
+                ClientTheme.applyChatColors(editorPane, client);
+            } else if (component instanceof Container child) {
+                refreshChatColors(child);
+            }
         }
     }
 

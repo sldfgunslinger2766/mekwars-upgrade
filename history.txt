@@ -4,6 +4,17 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ The client uses the FlatLaf themes of MekHQ: Flat Light, Flat IntelliJ, Flat
+  Dark and Flat Darcula (default). Choose one in the client configuration. The
+  old choices Native and Java/Ocean and the skins were removed. The MegaMek
+  game window uses the same theme.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * The client no longer uses skinlf.jar and the folder data/skins.   *
+  * The chat uses the colors of the theme unless a player has set     *
+  * other colors than black on white.                                 *
+  *********************************************************************
 + Corrected the unit names in the build tables. Units that MegaMek renamed have
   their current name; units that MegaMek does not have were removed.
   *********************************************************************

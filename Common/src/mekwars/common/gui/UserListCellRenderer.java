@@ -275,8 +275,10 @@ public class UserListCellRenderer extends javax.swing.JLabel implements ListCell
             setBackground(list.getSelectionBackground());
         } else {
             setBackground(list.getBackground());
-            if (TextColor && LoggedIn) {setForeground(user.getRGBColor());} else {
-                setForeground(java.awt.Color.black);
+            if (TextColor && LoggedIn) {
+                setForeground(ClientTheme.readable(user.getRGBColor(), list.getBackground()));
+            } else {
+                setForeground(list.getForeground());
             }
         }
 

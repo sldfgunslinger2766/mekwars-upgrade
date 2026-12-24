@@ -50,8 +50,11 @@
 
 package mekwars.common.gui.dialogs;
 
+import megamek.client.ui.clientGUI.UITheme;
+import mekwars.common.I18N.I18NMessages;
 import mekwars.common.VerticalLayout;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.ClientTheme;
 import mekwars.common.util.SpringLayoutHelper;
 
 /**
@@ -71,6 +74,8 @@ import mekwars.common.util.SpringLayoutHelper;
  * construction, so simply constructing the object is enough to display it and (on OK) persist the user's changes.
  */
 public final class ConfigurationDialog implements java.awt.event.ActionListener {
+    private static final I18NMessages MESSAGES = new I18NMessages(ConfigurationDialog.class);
+
 
     // Action-command strings used to identify which button/combo box fired an ActionEvent in actionPerformed().
     private final static String okayCommand = "Okay";
@@ -172,8 +177,8 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
     private final String[] schemeChoices = { "Grey", "Tan", "Classic" };
     private final javax.swing.JComboBox schemeComboBox = new javax.swing.JComboBox(schemeChoices);
 
-    private final String[] lookandFeelChoices = { "Native", "Java/Ocean" };
-    private final javax.swing.JComboBox lookandfeelComboBox = new javax.swing.JComboBox(lookandFeelChoices);
+    private final javax.swing.JComboBox<UITheme> themeComboBox =
+          new javax.swing.JComboBox<>(ClientTheme.getThemes().toArray(new UITheme[0]));
 
     private final String[] playerChatColorChoices = { "Player Defined", "Faction Colors", "Mixed (Faction Tag)",
                                                       "Mixed (Faction Name)" };
@@ -376,14 +381,12 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
 
         playerFieldsPanel.add(new javax.swing.JLabel("Text Color:", javax.swing.SwingConstants.TRAILING));
         foregroundColorField.setMaximumSize(newDim);
-        foregroundColorField.setToolTipText(
-              "<HTML>Foreground text colour. Can be any HTML keyword<br>colour (blue) or hex code (#003366)</HTML>");
+        foregroundColorField.setToolTipText(MESSAGES.getString("chatFontColor.tooltip"));
         playerFieldsPanel.add(foregroundColorField);
 
         playerFieldsPanel.add(new javax.swing.JLabel("Back Ground:", javax.swing.SwingConstants.TRAILING));
         backgroundColorField.setMaximumSize(newDim);
-        backgroundColorField.setToolTipText(
-              "<HTML>Background colour. Can be any HTML keyword<br>colour (blue) or hex code (#003366)</HTML>");
+        backgroundColorField.setToolTipText(MESSAGES.getString("chatBackgroundColor.tooltip"));
         playerFieldsPanel.add(backgroundColorField);
 
         playerFieldsPanel.add(new javax.swing.JLabel("Chat Font:", javax.swing.SwingConstants.TRAILING));
@@ -474,9 +477,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         javax.swing.JPanel schemeWrapper = new javax.swing.JPanel();
         schemeWrapper.setLayout(new javax.swing.BoxLayout(schemeWrapper, javax.swing.BoxLayout.Y_AXIS));
 
-        java.awt.Dimension comboDim = new java.awt.Dimension();
-        comboDim.setSize(lookandfeelComboBox.getMinimumSize().getWidth() * 1.6,
-              uNameField.getMinimumSize().getHeight() + 2);
+        java.awt.Dimension comboDim = getComboBoxSize(themeComboBox);
 
         javax.swing.JLabel schemeHeader = new javax.swing.JLabel("HQ Color Scheme:");
         schemeHeader.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
@@ -492,12 +493,13 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         javax.swing.JPanel skinWrapper = new javax.swing.JPanel();
         skinWrapper.setLayout(new javax.swing.BoxLayout(skinWrapper, javax.swing.BoxLayout.Y_AXIS));
 
-        javax.swing.JLabel skinHeader = new javax.swing.JLabel("Look and Feel:");
+        javax.swing.JLabel skinHeader = new javax.swing.JLabel(MESSAGES.getString("theme.label"));
         skinHeader.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
         skinWrapper.add(skinHeader);
-        skinWrapper.add(lookandfeelComboBox);
-        lookandfeelComboBox.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
-        lookandfeelComboBox.setMaximumSize(comboDim);
+        skinWrapper.add(themeComboBox);
+        themeComboBox.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
+        themeComboBox.setMaximumSize(comboDim);
+        themeComboBox.setToolTipText(MESSAGES.getString("theme.tooltip"));
 
         // sys message combo box
         javax.swing.JPanel sysMessageWrapper = new javax.swing.JPanel();
@@ -747,8 +749,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         mailDirectionPanel.add(pmUseMultipleTabs);
 
         // set up the chat color combo box
-        comboDim.setSize(playerChatColorComboBox.getMinimumSize().getWidth() * 1.2,
-              playerChatColorComboBox.getMinimumSize().getHeight() + 2);
+        comboDim.setSize(getComboBoxSize(playerChatColorComboBox));
 
         javax.swing.JLabel chatNameColorHeader = new javax.swing.JLabel("Chat Name Color Modes:");
         chatNameColorHeader.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
@@ -771,8 +772,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         mapOnClickBox.setToolTipText("If checked, clicking planet name links will activate the map tab.");
 
         // set up the chat tab combo box
-        comboDim.setSize(playerMessageTabComboBox.getMinimumSize().getWidth() * 1.2,
-              playerMessageTabComboBox.getMinimumSize().getHeight() + 2);
+        comboDim.setSize(getComboBoxSize(playerMessageTabComboBox));
 
         javax.swing.JLabel playerMessageTabHeader = new javax.swing.JLabel("Tick Info Tab:");
         playerMessageTabHeader.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
@@ -1344,13 +1344,8 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
             sysMessageColorComboBox.setSelectedIndex(7);
         }
 
-        // Set the selected look and feel button
-        String skin = this.client.getConfigParam("LOOKANDFEEL").toLowerCase();
-        if (skin.equals("metal")) {// note: this is actually Ocean in 1.5
-            lookandfeelComboBox.setSelectedIndex(1);
-        } else {// scheme is system, or was removed
-            lookandfeelComboBox.setSelectedIndex(0);
-        }
+        // Set the selected theme
+        themeComboBox.setSelectedItem(new UITheme(this.client.getConfigParam("LOOKANDFEEL")));
 
         // set the chat name color button
         String chatNameColorMode = this.client.getConfigParam("PLAYERCHATCOLORMODE").toLowerCase();
@@ -1605,12 +1600,10 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
                 this.client.getConfig().setParam("HQCOLORSCHEME", "classic");
             }
 
-            // set the LOOKANDFEEL based on selected button.
-            if (lookandfeelComboBox.getSelectedIndex() == 1) {
-                // this is actually "Ocean" since Java 1.5
-                this.client.getConfig().setParam("LOOKANDFEEL", "metal");
-            } else {// skin is system
-                this.client.getConfig().setParam("LOOKANDFEEL", "system");
+            // set the LOOKANDFEEL based on the selected theme.
+            UITheme theme = (UITheme) themeComboBox.getSelectedItem();
+            if (theme != null) {
+                this.client.getConfig().setParam("LOOKANDFEEL", theme.getClassName());
             }
 
             // set the SYSMESSAGECOLOR based on selected button
@@ -1833,6 +1826,9 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
 
             if (!this.client.getConfigParam("LOOKANDFEEL").equalsIgnoreCase(originalLookAndFeel)) {
                 this.client.setLookAndFeel(true);
+            } else {
+                // The chat colors may have changed.
+                this.client.getMainFrame().refreshTheme();
             }
 
             if (!this.client.getConfigParam("UNITHEX").equals(originalUnitHex)) {
@@ -1871,16 +1867,16 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
             if (!this.client.getConfigParam("BMPREVIEWIMAGE").equalsIgnoreCase(originalBMPreview)) {
                 this.client.getMainFrame().getMainPanel().getBMPanel().resetButtonBar();
             }
-
-            this.client.addToChat("</BODY></html><html><BODY  TEXT=\"" +
-                                        this.client.getConfig().getParam("CHATFONTCOLOR") +
-                                        "\" BGCOLOR=\"" +
-                                        this.client.getConfig().getParam("BACKGROUNDCOLOR") +
-                                        "\"></BODY>");
         } else {
             // Cancel (or window closed without pressing OK): discard all edits, nothing is written to config.
             dialog.dispose();
         }
+    }
+
+    /** Returns a size with enough room for the longest choice, because themes add different amounts of space around it. */
+    private static java.awt.Dimension getComboBoxSize(javax.swing.JComboBox<?> comboBox) {
+        java.awt.Dimension size = comboBox.getPreferredSize();
+        return new java.awt.Dimension(size.width + (2 * size.height), size.height);
     }
 
     /**

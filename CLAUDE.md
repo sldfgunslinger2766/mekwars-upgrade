@@ -53,6 +53,8 @@ Message tokens are mapped to handlers in `ClientCommandFactory` (Common). They a
 
 `Common` is the shared library; every other module depends on it and on MegaMek, and not on each other. `Common` is not just data: it also holds most of the client's Swing UI (`common.gui`, including `CMainFrame`) and the client-side protocol handlers, written against the `IClient` interface that both `MWClient` and `MWDedHost` implement (each extends `GameHost`, which hosts MegaMek games).
 
+The client uses FlatLaf themes, set up in `common.gui.ClientTheme`. Do not use fixed colors in the UI: leave colors to the theme, or adapt them with the methods of that class so that they are readable in light and dark themes and follow a change of the theme.
+
 `MekWarsDedicated` is a headless game host; `MekWarsAdmin` is admin menus/dialogs for the client; `MekWarsOpEditor` edits operation files; `MekWarsTracker` and `HPGNet` collect reports from running servers and generate web pages (HPGNet is intended to replace the tracker).
 
 ### Using MekHQ and MegaMekLab

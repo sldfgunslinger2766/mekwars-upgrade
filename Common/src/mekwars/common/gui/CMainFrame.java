@@ -2934,7 +2934,6 @@ How much do you wish to offer? (%s)
         CPlayer player = client.getPlayer();
         boolean trueCost = Boolean.parseBoolean(client.getServerConfigs("UseCalculatedCosts"));
         StringBuilder result = new StringBuilder();
-        result.append("<font color=\"black\">");
         result.append("MEKWARS ONLINE HELP<br>");
 
         result.append("<table><tr><th>Name</th><th>")
@@ -3215,7 +3214,6 @@ How much do you wish to offer? (%s)
         // info from those classes step one was adding pilot xp costs to the help menu, step two will be adding bv
         // costs, drawn via the skill
         String result = "";
-        result += "<font color=\"black\">";
         result += "<b><i>MekWars/MegaMek Pilot Skills</b></i><br>";
         result += "<table><tr><th>Name</th>" + "<th>Abbreviation</th>" + "<th>Description</th></tr>";
         if (useAdvanceRepairs) {
@@ -3387,13 +3385,27 @@ How much do you wish to offer? (%s)
     }
 
     /**
+     * Shows the main window in the current theme and in the chat colors from the configuration.
+     */
+    public void refreshTheme() {
+        colorHostMenu(jMenuCSHostStop.isEnabled());
+        getMainPanel().refreshTheme();
+    }
+
+    /** Shows the name of the Host menu in red while hosting. FlatLaf ignores the text color of menus in the menu bar. */
+    private void colorHostMenu(boolean isHosting) {
+        String red = ClientTheme.readableHtml("red", "MenuBar.background");
+        jMenuHost.setText(isHosting ? String.format("<html><font color=\"%s\">Host</font></html>", red) : "Host");
+    }
+
+    /**
      * Updates the Host menu's visual/enabled state to reflect that this client
      * is now hosting a game: turns the menu label red, disables the "start"
      * options, and swaps visibility so only "Stop Hosting" is shown. Does not
      * itself start the host process; called alongside {@link IClient#startHost}.
      */
     public void startHost() {
-        jMenuHost.setForeground(java.awt.Color.red);
+        colorHostMenu(true);
         jMenuCSHostAndJoin.setEnabled(false);
         jMenuCSHostDedicated.setEnabled(false);
         jMenuCSHostStop.setEnabled(true);
@@ -3411,7 +3423,7 @@ How much do you wish to offer? (%s)
      * are shown again instead of "Stop Hosting". Called alongside {@link IClient#stopHost}.
      */
     public void stopHost() {
-        jMenuHost.setForeground(java.awt.Color.black);
+        colorHostMenu(false);
         jMenuCSHostAndJoin.setEnabled(true);
         jMenuCSHostDedicated.setEnabled(true);
         jMenuCSHostStop.setEnabled(false);

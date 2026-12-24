@@ -56,9 +56,9 @@ import mekwars.client.MWClient;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.GUIClientConfig;
 import mekwars.common.gui.panels.CCommPanel;
-import mekwars.common.util.StringUtils;
 
 /**
  * Mail command
@@ -154,8 +154,8 @@ public class MailGCmd extends CGUICommand {
         String fontcolor = mwclient.getConfig().getParam("CHATFONTCOLOR");
 
         if (Boolean.parseBoolean(mwclient.getConfigParam("INVERTCHATCOLOR"))) {
-            factioncolor = StringUtils.color2html(StringUtils.invertColor(StringUtils.html2Color(factioncolor)));
-            usercolor = StringUtils.color2html(StringUtils.invertColor(StringUtils.html2Color(usercolor)));
+            factioncolor = ClientTheme.invertChatColor(factioncolor);
+            usercolor = ClientTheme.invertChatColor(usercolor);
         }
 
         message = "=> " + name + addon + "<b>:</b> " + message.trim();

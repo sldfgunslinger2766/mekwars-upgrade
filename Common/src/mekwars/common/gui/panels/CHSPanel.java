@@ -47,7 +47,6 @@ import java.util.StringTokenizer;
 import java.util.TreeMap;
 import java.util.Vector;
 import javax.swing.*;
-import javax.swing.border.LineBorder;
 
 import megamek.client.generator.RandomGenderGenerator;
 import megamek.common.units.Crew;
@@ -62,6 +61,7 @@ import mekwars.common.campaign.CCampaign;
 import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.HSMek;
 import mekwars.common.gui.MWUnitDisplay;
 import mekwars.common.gui.MyHTMLEditorKit;
@@ -147,10 +147,11 @@ public class CHSPanel extends JPanel {
         MyHTMLEditorKit kit = new MyHTMLEditorKit();
         mainPane.setEditorKit(kit);
         mainPane.setEditable(false);
+        ClientTheme.applyChatColors(mainPane, this.client);
         mainPane.addHyperlinkListener(new MMNetHyperLinkListener(this.client, this));
         JScrollPane scrollPane = new JScrollPane();
         scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        scrollPane.setViewportBorder(new LineBorder(new java.awt.Color(0, 0, 0)));
+        scrollPane.setViewportBorder(ClientTheme.createLineBorder());
         scrollPane.setViewportView(mainPane);
         GridBagConstraints gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -1056,6 +1057,13 @@ public class CHSPanel extends JPanel {
     }
 
     /**
+     * Shows the status in the current theme and in the chat colors from the configuration.
+     */
+    public void refreshTheme() {
+        ClientTheme.applyChatColors(mainPane, client);
+    }
+
+    /**
      * Rebuilds and pushes the full HTML content of {@link #mainPane} from the current contents of
      * {@link #componentsInfo}, {@link #factoriesInfo} and {@link #unitsInfo}. This is the panel's main "render"
      * step and should be called after any of the {@code addFaction*}/{@code removeFaction*}/{@code changeFaction*}
@@ -1088,9 +1096,7 @@ public class CHSPanel extends JPanel {
     public void updateDisplay() {
 
         // Returns the Private Status for Members only
-        StringBuilder result =
-              new StringBuilder(String.format("<BODY  TEXT=\"%s\" BGCOLOR=\"%s\">", client.getConfigParam("CHAT_FONT_COLOR"), client.getConfigParam(
-                    "BACKGROUND_COLOR")));
+        StringBuilder result = new StringBuilder("<BODY>");
         boolean usingAdvanceRepairs = client.isUsingAdvanceRepairs();
         int playerAccessLevel = client.getPlayer().getSubFactionAccess();
         result.append(String.format("<TABLE Border=\"1\"><TR><TH>%s</TH><TH>%s</TH><TH>%s</TH><TH>%s</TH><TH>%s</TH></TR>", HouseName, client.getServerConfigs(

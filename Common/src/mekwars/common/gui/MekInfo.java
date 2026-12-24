@@ -34,6 +34,7 @@
 
 package mekwars.common.gui;
 
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Graphics;
 import java.awt.GridBagConstraints;
@@ -632,6 +633,18 @@ public class MekInfo extends JPanel {
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         add(lblName, gridBagConstraints);
+    }
+
+    /**
+     * Also colors the name of the unit.
+     */
+    @Override
+    public void setForeground(Color foreground) {
+        super.setForeground(foreground);
+        // The constructor of the superclass calls this before the label exists.
+        if (lblName != null) {
+            lblName.setForeground(foreground);
+        }
     }
 
     /** The index of unit pictures in current MegaMek data, inside {@link #UNIT_IMAGE_FOLDER}. */

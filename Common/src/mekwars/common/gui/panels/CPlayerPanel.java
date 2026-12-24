@@ -47,12 +47,12 @@ import javax.swing.JEditorPane;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.border.LineBorder;
 
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.clientutils.IClientConfig;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.MyHTMLEditorKit;
 import mekwars.common.gui.listeners.MMNetHyperLinkListener;
 import mekwars.common.util.UnitUtils;
@@ -234,7 +234,7 @@ public class CPlayerPanel extends JScrollPane {
             setMaximumSize(new Dimension(140, height + 40));
         }
 
-        setBorder(new LineBorder(java.awt.Color.black));
+        setBorder(ClientTheme.createLineBorder());
         setViewportView(PlayerPanel);
 
         Thread clockT = new CPlayerPanel.TThread(this);
@@ -253,7 +253,7 @@ public class CPlayerPanel extends JScrollPane {
     public void refresh() {
         if (client.getConfig().isParam("LOGO")) {
             try {
-                lblLogo.setBackground(client.getMainFrame().getBackground());
+                lblLogo.setBackground(ClientTheme.getBackgroundColor());
                 lblLogo.getDocument().remove(0, lblLogo.getDocument().getLength());
                 lblLogo.getEditorKit().read(new StringReader(client.getPlayer().getLogo()), lblLogo.getDocument(), 0);
                 lblLogo.setCaretPosition(lblLogo.getDocument().getLength());

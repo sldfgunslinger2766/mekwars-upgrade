@@ -35,7 +35,6 @@
 package mekwars.common.gui.panels;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Desktop;
 import java.awt.Dimension;
@@ -55,16 +54,15 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
-import javax.swing.border.LineBorder;
 import javax.swing.plaf.basic.BasicButtonUI;
 
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.listeners.UserListPopupListener;
 import mekwars.common.gui.models.CUserListModel;
 import mekwars.common.threads.ActivationThread;
-import mekwars.common.util.StringUtils;
 
 /**
  * Backs the connected-users list shown in the lower half of {@link CMainPanel}'s side column (below
@@ -173,11 +171,11 @@ public class CUserListPanel extends JPanel implements ActionListener {
         userListSP.setPreferredSize(new Dimension(180, 380));
         userListSP.setMinimumSize(new Dimension(180, 100));
         userListSP.setMaximumSize(new Dimension(180, 2000));
-        userListSP.setBorder(new LineBorder(Color.black));
+        userListSP.setBorder(ClientTheme.createLineBorder());
         userListSP.setViewportView(cUserListModelJList);
         add(userListSP, BorderLayout.CENTER);
 
-        cUserListModelJList.setBackground(StringUtils.html2Color(this.client.getConfigParam("BACKGROUND_COLOR")));
+        ClientTheme.applyChatColors(cUserListModelJList, this.client);
         //set up the count label
         countLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         countLabel.setAlignmentY(Component.CENTER_ALIGNMENT);
@@ -288,6 +286,14 @@ public class CUserListPanel extends JPanel implements ActionListener {
     }
 
     /**
+     * Shows the user list in the current theme and in the chat colors from the configuration.
+     */
+    public void refreshTheme() {
+        ClientTheme.applyChatColors(cUserListModelJList, client);
+        resetActivityButton();
+    }
+
+    /**
      * Strips the activity button down to a plain, borderless, unfilled image button (no margin/insets), but only
      * if a custom activate icon image was actually found on disk; otherwise the button keeps the platform's
      * default look and just shows text (see {@link #setActivateButtonText(String)}).
@@ -392,7 +398,6 @@ public class CUserListPanel extends JPanel implements ActionListener {
 
 
         linksPanel.setLayout(new FlowLayout(FlowLayout.TRAILING));
-        linksPanel.setBackground(Color.LIGHT_GRAY);
         linksPanel.setPreferredSize(new Dimension(175, 34));
         linksPanel.setMinimumSize(new Dimension(175, 34));
         linksPanel.setMaximumSize(new Dimension(175, 34));

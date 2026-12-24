@@ -105,6 +105,7 @@ import mekwars.common.commands.IProtCommand;
 import mekwars.common.commands.PingPlayerCommand;
 import mekwars.common.commands.PongPCmd;
 import mekwars.common.gui.CMainFrame;
+import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.GUIClientConfig;
 import mekwars.common.gui.SplashWindow;
 import mekwars.common.gui.dialogs.InfluencePointsDialog;
@@ -2410,51 +2411,17 @@ public final class MWClient extends GameHost implements IClient {
      */
 
     /**
-     * Applies the configured theme. Only the system and metal themes are still available, so any other setting uses the
-     * system theme.
+     * Applies the FlatLaf theme from the client configuration.
      *
      * @param isRedraw {@code true} to also update a main window that is already open
      */
+    @Override
     public void setLookAndFeel(boolean isRedraw) {
-
-        String lookAndFeel = Config.getParam("LOOKANDFEEL");
-        boolean isMetal = lookAndFeel.equals("metal");
-        if (!isMetal && !lookAndFeel.isBlank() && !lookAndFeel.equalsIgnoreCase("system")) {
-            LOGGER.warn("Theme {} is no longer available, so the system theme is used. "
-                              + "Choose Native or Java/Ocean in the client configuration.", lookAndFeel);
+        ClientTheme.apply(Config.getParam("LOOKANDFEEL"));
+        if (isRedraw) {
+            getMainFrame().refreshTheme();
         }
-
-        try {
-            if (isRedraw) {
-                MainFrame.setVisible(false);
-            }
-
-            if (isMetal) {
-                javax.swing.UIManager.setLookAndFeel(new javax.swing.plaf.metal.MetalLookAndFeel());
-            } else {
-                javax.swing.UIManager.setLookAndFeel(javax.swing.UIManager
-                                                           .getSystemLookAndFeelClassName());
-            }
-
-            if (isRedraw) {
-                javax.swing.SwingUtilities.updateComponentTreeUI(MainFrame);
-                // MainFrame.setExtendedState(java.awt.Frame.MAXIMIZED_BOTH);
-                MainFrame.setVisible(true);
-                getMainFrame().getMainPanel().getUserListPanel()
-                      .resetActivityButton();
-            }
-
-        } catch (Exception ex) {
-            LOGGER.error(ex, "");
-            try {
-                javax.swing.UIManager.setLookAndFeel(javax.swing.UIManager
-                                                           .getSystemLookAndFeelClassName());
-            } catch (Exception e) {
-                LOGGER.error(e, "");
-            }
-        }// end catch
-
-    }// end setLookAndFeel
+    }
 
     public void showInfoWindow(String Text) {
 
@@ -2790,7 +2757,7 @@ public final class MWClient extends GameHost implements IClient {
             addon = addon.isEmpty() ? "" : " [" + addon + "]";
             s = "<font color=\"" + color + "\"><b>" + myUsername + addon + "</b></font><b>:</b> " + input;
             if (Config.isParam("TIMESTAMP")) {
-                s = "<font color=\"" + Config.isParam("CHATFONTCOLOR") + "\">" + getShortTime() + "</font>" + s;
+                s = "<font color=\"" + Config.getParam("CHATFONTCOLOR") + "\">" + getShortTime() + "</font>" + s;
 
             }
             addToChat(s, CCommPanel.CHANNEL_PERSONAL_LOG, null);
@@ -2851,9 +2818,7 @@ public final class MWClient extends GameHost implements IClient {
 
     public void addToChat(String s, int channelMail, String tabName) {
 
-        s = "<BODY  TEXT=\"" + Config.getParam("CHATFONTCOLOR")
-                  + "\" BGCOLOR=\"" + Config.getParam("BACKGROUNDCOLOR")
-                  + "\"><font size=\"" + Config.getParam("CHATFONTSIZE") + "\">"
+        s = "<BODY><font size=\"" + Config.getParam("CHATFONTSIZE") + "\">"
                   + s + "</font></BODY>";
         // MWLogger.infoLog("String: "+s);
         try {

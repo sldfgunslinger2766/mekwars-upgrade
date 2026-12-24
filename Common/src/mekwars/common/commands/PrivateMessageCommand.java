@@ -44,8 +44,8 @@ import megamek.codeUtilities.MathUtility;
 import mekwars.common.House;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.panels.CCommPanel;
-import mekwars.common.util.StringUtils;
 
 /**
  * Handles the {@code "PM"} protocol command sent by the server to deliver a private (whisper) message to this
@@ -105,8 +105,8 @@ public class PrivateMessageCommand extends Command {
                 String fontSize = client.getConfig().getParam("CHAT_FONT_SIZE");
 
                 if (MathUtility.parseBoolean(client.getConfigParam("INVERT_CHAT_COLOR"), false)) {
-                    factioncolor = StringUtils.color2html(StringUtils.invertColor(StringUtils.html2Color(factioncolor)));
-                    usercolor = StringUtils.color2html(StringUtils.invertColor(StringUtils.html2Color(usercolor)));
+                    factioncolor = ClientTheme.invertChatColor(factioncolor);
+                    usercolor = ClientTheme.invertChatColor(usercolor);
                 }
 
                 if (client.getConfig().isParam("USE_MULTIPLE_PM")) {

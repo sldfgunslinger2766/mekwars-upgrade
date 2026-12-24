@@ -32,7 +32,6 @@
  */
 package mekwars.OperationsEditor.dialog;
 
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Point;
 import java.awt.event.ActionEvent;
@@ -41,7 +40,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.StringTokenizer;
 
-import javax.swing.BorderFactory;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
@@ -52,6 +50,7 @@ import javax.swing.table.DefaultTableModel;
 import mekwars.common.flags.FlagSet;
 import mekwars.common.flags.PlayerFlags;
 import mekwars.common.flags.ResultsFlags;
+import mekwars.common.gui.ClientTheme;
 
 public class FlagTable extends JTable implements ActionListener {
 
@@ -106,7 +105,7 @@ public class FlagTable extends JTable implements ActionListener {
             //this.getColumnModel().getColumn(3).setPreferredWidth(40);
         }
 
-        this.setBorder(BorderFactory.createLineBorder(Color.BLACK));
+        this.setBorder(ClientTheme.createLineBorder());
         this.setVisible(true);
 
         this.addMouseListener(new MouseAdapter() {

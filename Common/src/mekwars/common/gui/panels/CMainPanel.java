@@ -39,7 +39,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
 import java.io.Serial;
-
+import java.util.stream.Stream;
 import javax.swing.AbstractAction;
 import javax.swing.JPanel;
 import javax.swing.JSplitPane;
@@ -47,6 +47,7 @@ import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
@@ -709,6 +710,21 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
 
     // component listener
     // actions
+
+    /**
+     * Shows all panels in the current theme and in the chat colors from the configuration. This includes panels that
+     * the player has hidden, because Swing itself only updates those that belong to a window.
+     */
+    public void refreshTheme() {
+        Stream.of(HQPanel, BMPanel, HSPanel, RulesPanel, BMETabbed, BattlePanel, MapPanel)
+              .filter(panel -> (panel != null) && (panel.getParent() == null))
+              .forEach(SwingUtilities::updateComponentTreeUI);
+
+        CommPanel.refreshTheme();
+        UserListPanel.refreshTheme();
+        HSPanel.refreshTheme();
+        PlayerPanel.refresh();
+    }
 
     /**
      * Tears down and rebuilds the main/comm tab structure from scratch, re-reading current config flags — used

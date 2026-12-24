@@ -51,6 +51,7 @@ import megamek.codeUtilities.MathUtility;
 import mekwars.common.BMEquipment;
 import mekwars.common.campaign.CCampaign;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.ClientTheme;
 
 /**
  * Table model backing the black-market equipment/parts JTable — a sibling of
@@ -299,17 +300,9 @@ public class BlackMarketPartsModel extends AbstractTableModel {
                 return jLabel;
             }
 
-            if (row % 2 == 0) {
-                jLabel.setBackground(Color.lightGray);
-            } else {
-                jLabel.setBackground(Color.white);
-            }
-
-            if (bme.isCostUp()) {
-                jLabel.setForeground(new Color(195, 11, 0));
-            } else {
-                jLabel.setForeground(new Color(3, 149, 50));
-            }
+            ClientTheme.setTableColors(jLabel, table, (row % 2) == 0);
+            Color priceColor = bme.isCostUp() ? new Color(195, 11, 0) : new Color(3, 149, 50);
+            jLabel.setForeground(ClientTheme.readable(priceColor, jLabel.getBackground()));
 
             return jLabel;
         }
