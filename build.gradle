@@ -1,0 +1,24 @@
+plugins {
+    id 'java'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+allprojects {
+    repositories {
+        mavenCentral()
+    }
+}
+
+// A properties_local.gradle file can be used to override any of the above options. For instance,
+// rootProject.ext.hqGitRoot = 'file:///path/to/local/repo' will cause the release target to clone a
+// local copy of the repository rather than downloading it.
+
+def localProperties = file('properties_local.gradle')
+if (localProperties.exists()) {
+    apply from: localProperties
+}

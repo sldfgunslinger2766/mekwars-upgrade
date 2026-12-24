@@ -1,0 +1,205 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+MekWars is a persistent online campaign layer for MegaMek: a central server tracks factions, planets, players and units; players use a Swing client to manage forces and launch MegaMek games whose results feed back into the campaign. GPL-licensed, derived from MegaMekNET.
+
+## Build
+
+Gradle 9.5 wrapper, Java 21 toolchain. On Windows use `.\gradlew.bat` in PowerShell.
+
+`settings.gradle` pulls in **sibling checkouts** as composite builds: `../megamek`, `../megameklab`, `../mekhq` (which in turn need `../mm-data`). They must exist, and `org.megamek:megamek` resolves to that local source, not to a published artifact. MegaMek API changes in the sibling checkout therefore break this build directly; check the sibling source for current signatures.
+
+```
+./gradlew classes --parallel --continue          # compile everything
+./gradlew :Common:compileJava                    # compile one module
+./gradlew checkstyleMain --continue              # lint (compiles first)
+./gradlew :MekWarsServer:checkstyleMain
+./gradlew test                                   # see below
+```
+
+- A cold build also compiles MegaMek and takes several minutes.
+- Local overrides go in git-ignored `settings_local.gradle` / `properties_local.gradle`.
+- **There are no tests.** Each module's test source set is `<module>/unittests` (resources in `testresources`), but none of those directories exist, and no test framework is declared in any `build.gradle`. Adding tests requires adding JUnit and `useJUnitPlatform()` first; then a single test runs with `./gradlew :Common:test --tests 'mekwars.common.SomeTest'`.
+- The `application` plugin is applied but no `mainClass` is set, so `gradlew run` does not work. Entry points: `mekwars.server.MWServ`, `mekwars.client.MWClient`, `mekwars.dedicatedhost.MWDedHost`, `mekwars.tracker.MWTracker`, `mekwars.hpgnet.HPGNet`, `mekwars.OperationsEditor.MainOperations`, `mekwars.updaters.MekWarsAutoUpdate`.
+- `MekWars/build.xml` (Ant) and `MekWars/*Manifest.txt` are the pre-Gradle packaging and refer to old paths and package names.
+
+### Checkstyle rules
+
+`config/checkstyle/checkstyle.xml` fails on any violation:
+- Every file needs a license/copyright header.
+- The words "mech", "battlemech", "mechwarrior", "omnimech", "protomech", "aerotech" etc. are forbidden as whole words (case-insensitive), including in comments. Use the "Mek" spellings. Suppress with `// CHECKSTYLE IGNORE ForbiddenWords FOR n LINES`.
+
+## Migration state (observed 2026-12-24)
+
+The code is mid-migration to Java 21/Gradle and to `mekwars.*` packages. Remove items here as they are fixed.
+
+- `Common` does not compile against the sibling MegaMek (9 errors), so no dependent module gets compiled and their own errors are still hidden. Causes: `megamek.common.annotations.Nullable` is gone (`MWUnitDisplay`), `Crew` constructor signatures changed (`CBMUnit`, `CHSPanel`, `HSMek`), and missing symbols in `MekDamageHandler`.
+- `MekWarsServer` still has many imports from the old roots (`common.*`, `server.*`) and uses `org.quartz`, which no `build.gradle` declares.
+- The package move and class renames broke things the compiler cannot catch:
+  - `MWClient` and `MWDedHost` load protocol handlers by reflection from `<their package>.cmd.<TASK>`, but those handlers now live in `mekwars.common.commands` and take an `IClient`.
+  - `CommandTaskThread` loads `server.dataProvider.commands.<name>`; the package is now `mekwars.server.dataProvider.commands`.
+  - Class renames leaked into protocol strings. The wire token *is* the class name for reflective lookup, and the sides now disagree: e.g. the server sends `PM|` and `NU|` while the dedicated-host parser in `MWClient` expects `PrivateMessageCommand|` (then strips 3 characters) and `NewUserCommand|`.
+
+When renaming a class or package, search for string literals and `Class.forName` as well as references.
+
+## Architecture
+
+`Common` is the shared library; every other module depends on it and on MegaMek, and not on each other. `Common` is not just data: it also holds most of the client's Swing UI (`common.gui`, including `CMainFrame`) and the client-side protocol handlers, written against the `IClient` interface that both `MWClient` and `MWDedHost` implement (each extends `GameHost`, which hosts MegaMek games).
+
+`MekWarsDedicated` is a headless game host; `MekWarsAdmin` is admin menus/dialogs for the client; `MekWarsOpEditor` edits operation files; `MekWarsTracker` and `HPGNet` collect reports from running servers and generate web pages (HPGNet is intended to replace the tracker).
+
+### Shared vs. server domain types
+
+Base types are in `mekwars.common` (`House`, `Planet`, `Unit`, `Army`, `Player`). Server subclasses are prefixed `S` (`SHouse`, `SPlanet`, `SUnit`, `SArmy`, `SPlayer`) in `mekwars.server.campaign`; client counterparts are prefixed `C` (`CPlayer`, `CUnit`, ...) in `mekwars.common.campaign`. "House" and "faction" mean the same thing.
+
+### Client/server communication
+
+Two separate channels:
+
+1. **Chat socket** (`mekwars.server.MWChatServer`, wrapped by `ServerWrapper`): text lines. Server to client is `TASK|arg|...` (e.g. `PL|` player updates, `CH|` chat, `SM|` misc messages), dispatched by `doParseDataHelper` to a `Command` subclass. Low-level protocol commands (ping, sign-on) are instead tab-delimited with a `/` prefix and extend `CProtCommand`.
+2. **Data provider** (`mekwars.server.dataProvider`, `DATA_PORT`, default 4867): the client's `DataFetchClient` pulls bulk data (planets, op list, server config, access levels) by naming a class in `dataProvider/commands`.
+
+User commands (`/c name#arg#arg`) go `MWServ.clientRecieve` → `CampaignMain.fromUser`, which looks up the upper-cased name in a table and calls `Command.process(StringTokenizer, username)`. To add one: implement `mekwars.server.campaign.commands.Command` (in `commands/`, or `admin/`, `mod/`, `leader/`) and register it with `commands.put("NAME", ...)` in `CampaignMain.init()`. Unregistered classes are never reachable. Each command carries an `AccessRole` execution level that operators can reconfigure.
+
+Note there are several unrelated `Command` types: `mekwars.server.campaign.commands.Command` (server) and `mekwars.common.commands.Command` (protocol handler).
+
+### Campaign server
+
+`CampaignMain` is a global singleton (`CampaignMain.campaignMain`) used throughout the server. Its constructor loads all state and starts the data provider and background threads: `TickThread` and `SliceThread` (which drive periodic campaign processing through `CampaignMain.tick`/`slice`) and `ImmunityThread`.
+
+**Operations** are the game types, defined by operator-written files in `data/operations/{short,long,modifiers}` and read by `OperationLoader`, with defaults in `DefaultOperation` (Common). `OperationManager` owns running ops: `ShortValidator` decides who may attack/defend, `ShortOperation` holds the state of one game, and `ShortResolver` turns the reported MegaMek result into payouts, salvage and planet influence. Running short ops are not persisted. `NewOperationManager` is an alternative selected by the `UseNewOpManager` config.
+
+### Configuration and persistence
+
+Paths are relative to the server's working directory; `MekWars/server-dist` is the template for one.
+
+- `data/serverconfig.txt`: network-level settings, read via `MWServ.getConfigParam` (returns `"-1"` if missing).
+- `data/campaignconfig.txt`: gameplay settings, read via `CampaignMain.getConfig` and typed variants. Every key must have a default in `DefaultServerOptions`: at startup, keys without one are deleted from the operator's file (except `*RewardPointMultiplier`). Admin-editable settings also need a control in `MekWarsAdmin`'s `serverConfigDialogs`.
+- `data/factions.xml` and `data/planets.xml` only seed a new campaign; live state is saved under `campaign/` and takes precedence afterwards. Terrain XML is read on every start.
+
+`history.txt` is the changelog, including notes to server operators.
+
+# MekWars Java 21 Upgrade & MegaMek Suite Alignment
+
+## Project Context & Goal
+- **Objective**: Upgrade MekWars to **Java 21 (LTS)** to align with current MegaMek, MegaMekLab, and MekHQ core releases.
+- **Build System**: Gradle (verify `build.gradle` / `build.gradle.kts` uses Java 21 toolchain: `JavaLanguageVersion.of(21)`).
+- **Scope**: Modernize Gradle configurations, replace removed/deprecated JDK APIs, update MegaMek suite integrations, and bring touched files into compliance with MegaMek coding standards without unsolicited refactors unrelated to the upgrade task.
+- **Fallback Reference**: For any style edge case not covered below, follow the **Google Java Style Guide**.
+
+## Build & Verification Commands (Token-Efficient)
+Always run Gradle with `--quiet` (`-q`) and `--console=plain` to prevent verbose progress bars and logs from wasting context tokens:
+- **Compile Java**: `./gradlew compileJava compileTestJava --quiet --console=plain`
+- **Run Targeted Tests**: `./gradlew test --tests "fully.qualified.ClassName" --quiet --console=plain`
+- **Full Check / Build**: `./gradlew check --quiet --console=plain`
+- **Dependency / Deprecation Audit**: `./gradlew compileJava --warning-mode=all --console=plain` (use selectively when hunting Java 21 deprecation warnings).
+
+## Mandatory Source File Header & Licensing
+Every source file must begin with the exact block comment below with package name set to `MekWars`.
+- **New Files**: Set the copyright year to the current year (`2026`).
+- **Existing Files**: Merge at the top above any existing copyrights NOT belonging to The MegaMek Team. If updating a single year, hyphenate with the current year (e.g., `2020-2026`). If already hyphenated, update the end year to `2026`.
+- **Dual License**: Java source code uses GPLv3 (as below); non-code assets/data use CC-BY-NC-SA-4.0.
+
+```java
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+```
+
+## MegaMek Coding Style Rules (Strict Compliance)
+
+### Imports & Indentation
+- **Indentation**: Always **4 spaces** per block. **Never use tabs**. Indent each `case` block inside a `switch` statement one level.
+- **Wildcard Imports**: Permitted **only** when importing more than 10 classes from the same package.
+
+### Braces (Kernighan & Ritchie Style)
+- Opening brace `{` goes at the end of the declaration/control line, separated from `)` by a single space.
+- Closing brace `}` goes on its own line, unless followed by a connecting keyword (`else`, `catch`, `finally`, `while`).
+- **Never omit braces** on `if`, `else`, `for`, `while`, or `do`, even for single statements or empty blocks.
+- **Empty blocks**: Single-line `{}` is allowed *only* when not part of a multi-block statement (`if`/`else`, `try`/`catch`).
+  - Allowed: `public void maybeDoTheThing() {}`
+  - Forbidden: `try { defuseBomb(); } catch (WrongWireException ex) {}`
+
+### Whitespace & Parentheses
+- Always place a space:
+  - Between a reserved word and `(` or `{`.
+  - Between `)` and `{`.
+  - On both sides of binary and ternary operators (except `::` and `.`).
+  - After every comma `,`.
+- **Boolean Grouping**: Always wrap component boolean expressions in explicit parentheses:
+  - Use `if ((a == b) && (c == d))`, never `if (a == b && c == d)`.
+  - If nested parentheses become hard to read, extract into named intermediate `boolean` variables.
+
+### Naming & Localization
+- **Classes / Interfaces / Enums / Records**: `UpperCamelCase`
+- **Methods / Variables / Parameters**: `lowerCamelCase` (use `this.` only when necessary to disambiguate, such as in constructors/setters).
+- **Constants (`static final` and `enum` values)**: `UPPER_SNAKE_CASE`
+- **`var` keyword**: Allowed only when the type is immediately obvious from the right-hand side. Never write `var result = getResult();`.
+- **Localization**: Never hardcode UI text or Report strings in Java files; place all user-facing strings in the appropriate `messages.properties` file.
+
+### Modern Java 21, Streams & Optionals
+- Prioritize **human readability over cleverness**. Use descriptive identifiers (`AmmoType ammoType`, never `AmmoType at`).
+- **Streams**: Never use streams directly inside an `if (...)` test expression. Keep multi-line streams readable by storing results in descriptively named variables or extracting them into helper methods.
+- **Optionals**: Use judiciously—primarily as method return types where callers must handle absence—and avoid where they add clutter.
+
+### Comments, JavaDoc & Annotations
+- Add JavaDoc (`/** ... */`) to **all** new or modified `public` and `protected` classes and methods (and package/private ones unless trivial like basic getters/setters). Write JavaDoc for readers unfamiliar with the code.
+- Do not repeat parent JavaDoc on overridden methods unless behavior changes.
+- Always annotate overridden methods with `@Override`.
+
+### Deprecating & Deleting Public APIs
+- **Never delete** non-private classes, methods, or fields directly.
+- Annotate with `@Deprecated(since = "<CURRENT_SEMVER>", forRemoval = true)` and provide a clear, drop-in replacement alternative.
+- Remove internal codebase usages of the deprecated element before marking `forRemoval = true`. (Private members may be deleted directly without deprecation.)
+
+### Logging Standards
+- Declare loggers as `private static final` and always name the field `LOGGER`.
+- Use parameterized/templated messages (`LOGGER.debug("Loaded {} with crew {}", entity, entity.getCrew());`), never string concatenation.
+- **No logging inside loops** (`for`/`while`/`forEach`), except lightweight `LOGGER.trace(...)` calls when strictly necessary. For loops, log aggregate counts/summaries before and after the loop instead.
+- Match severity accurately: `fatal` (unrecoverable crash), `error` (unexpected blocker/exception), `warn` (recoverable bad data/config—include actionable fix details for users), `info` (high-level lifecycle milestones, low frequency), `debug` (state/parameters outside loops), `trace` (execution path tracing only).
+
+## Java 21 Upgrade Guidelines
+- **Gradle Modernization**: Update Gradle wrapper and plugins to Java 21-compatible versions; replace deprecated Gradle configurations (`compile`, `testCompile`, `runtime`) with `implementation`, `testImplementation`, and `runtimeOnly`.
+- **Removed/Deprecated JDK APIs**: Replace `SecurityManager`, `finalize()`, `Thread.stop()`, internal `sun.*` APIs, and removed Java EE/CORBA modules (`javax.xml.bind`, etc.) with standard Java 21 equivalents or explicit Gradle dependencies.
+- **Legacy Collections & I/O**: Modernize `Vector`, `Hashtable`, and `StringBuffer` to `ArrayList`, `HashMap`/`ConcurrentHashMap`, and `StringBuilder` only where synchronization behavior is verified safe. Prefer `java.nio.file.Path` and `Files` over `java.io.File`.
+- **Compatibility Guardrails**: Preserve MekWars client-server network protocol compatibility and BattleTech game-rule logic unless explicitly instructed otherwise.
+
+## Model Routing & Token Efficiency
+- **Default (`Sonnet` / medium effort)**: Use for 90% of tasks—file-by-file Java 21 upgrades, Gradle script updates, compiler error fixes, style compliance, and unit tests.
+- **Escalation (`Opus` / `/opusplan`)**: Reserve strictly for cross-module architecture, concurrency/networking rewrites, or tangled dependency conflicts.
+- **Subagents (`Haiku`)**: Delegate mechanical searches, copyright header audits, and file discovery.
+- **Context Hygiene**:
+  - Read only target files and direct dependencies; never load whole packages into context.
+  - Run `/clear` between unrelated modules and `/compact` when context reaches ~50%.
+  - Output concise diffs or targeted edits instead of echoing full unchanged files.
+  - Compile and run targeted tests after small batches of changes using the quiet Gradle commands above.
