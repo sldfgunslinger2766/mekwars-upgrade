@@ -468,7 +468,7 @@ public class InnerStellarMap extends JComponent
      * attack menu (when a planet is selected), a "Find Planet" search dialog, "Center Map" actions, the
      * Display/Filter toggle submenus, a leader-only "Purchase Factory" item, a "Refresh" item that clears the
      * recent-changes set and re-fetches campaign data, and (for mods, if present) a dynamically loaded
-     * {@code admin.AdminMapPopupMenu} from an optional {@code MekWarsAdmin.jar} plugin, loaded via reflection so
+     * {@code mekwars.admin.AdminMapPopupMenu} from an optional {@code MekWarsAdmin.jar} plugin, loaded via reflection so
      * this module has no compile-time dependency on the admin package.
      * <p>
      * Left-click (BUTTON1) double-click: shows the same kind of planet-information dialog directly, without a
@@ -637,7 +637,7 @@ public class InnerStellarMap extends JComponent
                         LOGGER.debug("AdminMapPopupMenu creation skipped. No MekWarsAdmin.jar present.");
                     } else {
                         URLClassLoader loader = new URLClassLoader(new URL[] { loadJar.toURI().toURL() });
-                        Class<?> clazz = loader.loadClass("admin.AdminMapPopupMenu");
+                        Class<?> clazz = loader.loadClass("mekwars.admin.AdminMapPopupMenu");
                         Object object = clazz.getDeclaredConstructor().newInstance();
                         clazz.getDeclaredMethod("createMenu",
                                     new Class[] { IClient.class, mekwars.common.gui.InnerStellarMap.class,

@@ -415,8 +415,8 @@ public class CMainFrame extends JFrame {
      * first time this player is detected as a mod or admin.
      * <p>
      * The Mod and Admin menus are loaded reflectively from an external
-     * {@code ./MekWarsAdmin.jar} (classes {@code admin.ModeratorMenu} and
-     * {@code admin.AdminMenu}), and the Operations menu is built inline if
+     * {@code ./MekWarsAdmin.jar} (classes {@code mekwars.admin.ModeratorMenu} and
+     * {@code mekwars.admin.AdminMenu}), and the Operations menu is built inline if
      * {@code ./MekWarsOpEditor.jar} is present on disk. This indirection lets
      * server operators distribute privileged tooling only to trusted clients
      * without bundling it into the base MekWars client. If neither jar is
@@ -480,7 +480,7 @@ public class CMainFrame extends JFrame {
                           loadJar.toURI().toURL()
                     });
 
-                    Class<?> clazz = loader.loadClass("admin.ModeratorMenu");
+                    Class<?> clazz = loader.loadClass("mekwars.admin.ModeratorMenu");
                     Object object = clazz.getDeclaredConstructor().newInstance();
                     clazz.getDeclaredMethod("createMenu", new Class[] { IClient.class }).invoke(object, client);
                     jMenuBar1.remove(jMenuMod);
@@ -493,7 +493,7 @@ public class CMainFrame extends JFrame {
                 try {
                     java.net.URLClassLoader loader = new java.net.URLClassLoader(new java.net.URL[] {
                           loadJar.toURI().toURL() });
-                    Class<?> clazz = loader.loadClass("admin.AdminMenu");
+                    Class<?> clazz = loader.loadClass("mekwars.admin.AdminMenu");
                     Object object = clazz.getDeclaredConstructor().newInstance();
                     clazz.getDeclaredMethod("createMenu", new Class[] { IClient.class }).invoke(object, client);
                     jMenuBar1.remove(jMenuAdmin);
@@ -604,7 +604,7 @@ public class CMainFrame extends JFrame {
     /**
      * Builds the "Op Editor" menu item that launches the external Operations
      * Editor application (from {@code ./MekWarsOpEditor.jar}) via reflection,
-     * invoking {@code OperationsEditor.MainOperations.main(Object)} on a freshly
+     * invoking {@code mekwars.OperationsEditor.MainOperations.main(Object)} on a freshly
      * loaded class. Used only within the Operations menu construction in
      * {@link #enableMenu()} when that jar is present.
      *
@@ -616,7 +616,7 @@ public class CMainFrame extends JFrame {
             try {
                 URLClassLoader loader = new URLClassLoader(new URL[] {
                       new File("./MekWarsOpEditor.jar").toURI().toURL() });
-                Class<?> clazz = loader.loadClass("OperationsEditor.MainOperations");
+                Class<?> clazz = loader.loadClass("mekwars.OperationsEditor.MainOperations");
                 Object object = clazz.getDeclaredConstructor().newInstance();
                 clazz.getDeclaredMethod("main", new Class[] { Object.class }).invoke(object, client);
                 loader.close();
