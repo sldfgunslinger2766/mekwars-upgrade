@@ -49,7 +49,8 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import mekhq.campaign.mission.scenarios.TerrainConditionsOdds;
 
 /**
- * Makes an entry for {@code advterr.xml} from the climate of a world, with MekHQ's odds for weather, wind and light.
+ * Makes the entries for {@code advterr.xml}, one for each continent, from the climate of a world and MekHQ's odds for
+ * weather, wind and light.
  */
 final class ClimateWriter {
     private static final Path ODDS = Path.of("data", "terrainconditionsodds", "TerrainConditionsOddsManifest.yaml");
@@ -91,6 +92,9 @@ final class ClimateWriter {
     private static final Map<String, String> SAND = orderedMap("blowingSandChance", "BLOWING_SAND");
     private static final Map<String, String> INTERFERENCE = orderedMap("emiChance", "EMI");
 
+    /** The name of MekHQ's weather odds for deserts, badlands and other dry land. */
+    private static final String DRY_WEATHER = "dry";
+
     private static final Set<String> RAIN = Set.of("WEATHER_LIGHT_RAIN", "WEATHER_MOD_RAIN", "WEATHER_HEAVY_RAIN",
           "WEATHER_DOWNPOUR", "WEATHER_GUSTING_RAIN");
     private static final Set<String> SNOW = Set.of("WEATHER_LIGHT_SNOW", "WEATHER_MOD_SNOW", "WEATHER_HEAVY_SNOW",
@@ -129,23 +133,24 @@ final class ClimateWriter {
 
     /**
      * @param world the name of a world
+     * @param biome the biome of one of its continents, for example {@code HotHillsDry}
      *
-     * @return the name of its entry in {@code advterr.xml}
+     * @return the name of the continent's entry in {@code advterr.xml}, for example {@code Tikonov Hot Hills Dry Climate}
      */
-    static String getClimateName(String world) {
-        return world + " Climate";
+    static String getClimateName(String world, String biome) {
+        return world + " " + BiomeTerrainWriter.getDisplayName(biome) + " Climate";
     }
 
     /**
-     * Appends the entry for a world.
+     * Appends the entry for one continent. Its weather, wind and light depend on the biome, all else on the world.
      *
      * @param text  receives the {@code ADVANCEDTERRAIN} element
      * @param world the world
-     * @param biome the largest biome of the world, which decides the weather
+     * @param biome the biome of the continent
      */
     void append(StringBuilder text, MapWorld world, String biome) {
         text.append("\t<ADVANCEDTERRAIN>\n");
-        XmlText.append(text, 2, "NAME", getClimateName(world.name()));
+        XmlText.append(text, 2, "NAME", getClimateName(world.name(), biome));
         XmlText.append(text, 2, "effectTerrain", true);
         XmlText.append(text, 2, "lowtemp", world.temperature() - TEMPERATURE_RANGE);
         XmlText.append(text, 2, "hitemp", world.temperature() + TEMPERATURE_RANGE);
@@ -161,7 +166,9 @@ final class ClimateWriter {
             appendChances(text, WEATHER, removeImpossibleWeather(getOdds("Weather", biome), world.temperature()));
             appendChances(text, WIND, getOdds("Wind", biome));
             appendChances(text, FOG, getOdds("Fog", biome));
-            appendChances(text, SAND, getOdds("BlowingSand", biome));
+            if (isDry(biome)) {
+                appendChances(text, SAND, getOdds("BlowingSand", biome));
+            }
         }
         text.append("\t</ADVANCEDTERRAIN>\n");
     }
@@ -173,6 +180,13 @@ final class ClimateWriter {
             }
         }
         return Map.of();
+    }
+
+    /** MekHQ has some blowing sand everywhere, even in jungles and at sea. Here it needs dry land. */
+    private boolean isDry(String biome) {
+        return odds.stream()
+              .filter(entry -> entry.type.equals("Weather") && entry.terrain.contains(biome))
+              .anyMatch(entry -> entry.name.equals(DRY_WEATHER));
     }
 
     private static Map<String, Integer> removeImpossibleWeather(Map<String, Integer> weather, int temperature) {

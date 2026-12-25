@@ -159,7 +159,6 @@ public class XMLAdvancedTerrainDataParser implements XMLDataResponder {
 
     @Override
     public void recordElementEnd(String tagName) {
-        LOGGER.info("Advanced Terrain READ");
         if (tagName.equals("ADVANCEDTERRAIN")) {
             planetTerrain = new AdvancedTerrain();
             planetTerrain.setAtmosphere(Atmosphere.getAtmosphere(atmo));
@@ -207,7 +206,6 @@ public class XMLAdvancedTerrainDataParser implements XMLDataResponder {
 
             planetTerrain.setName(name);
             planetTerrain.setDisplayName(name);
-            LOGGER.info("ADVTERRAIN: adding " + planetTerrain.getName());
             CampaignMain.campaignMain.getData().addAdvancedTerrain(planetTerrain);
             name = "reset";
         }
@@ -270,15 +268,12 @@ public class XMLAdvancedTerrainDataParser implements XMLDataResponder {
 
     @Override
     public void recordCharData(String charData) {
-        if (!charData.equalsIgnoreCase("")) {
-            LOGGER.info(lastElement + " --> " + charData);
-        } else {
+        if (charData.isEmpty()) {
             lastElement = "";
         }
 
         if (lastElement.equalsIgnoreCase("NAME")) {
             name = charData;
-            LOGGER.info(name);
         } else if (lastElement.equalsIgnoreCase("lowtemp")) {
             lowtemp = Integer.parseInt(charData);
         } else if (lastElement.equalsIgnoreCase("hitemp")) {

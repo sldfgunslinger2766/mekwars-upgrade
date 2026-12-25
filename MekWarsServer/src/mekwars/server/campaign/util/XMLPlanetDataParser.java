@@ -55,6 +55,7 @@ import mekwars.common.AdvancedTerrain;
 import mekwars.common.Continent;
 import mekwars.common.Influences;
 import mekwars.common.PlanetEnvironments;
+import mekwars.common.Terrain;
 import mekwars.common.UnitFactory;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
@@ -206,27 +207,17 @@ public class XMLPlanetDataParser implements XMLDataResponder {
             }
         }
         if (name.equalsIgnoreCase("CONTINENT")) {
-            //TODO remove this later MDR
-            LOGGER.info("continent to try and add is: " +
-                                   terrainProb +
-                                   "% " +
-                                   terrainName +
-                                   "[" +
-                                   CampaignMain.campaignMain.getData().getTerrainByName(terrainName).getId() +
-                                   "]"
-                                   +
-                                   "(" +
-                                   advTerrainName +
-                                   "[" +
-                                   CampaignMain.campaignMain.getData()
-                                         .getAdvancedTerrainByName(advTerrainName)
-                                         .getId() +
-                                   "])");
-
-            Continent cont = new Continent(terrainProb,
-                  CampaignMain.campaignMain.getData().getTerrainByName(terrainName),
-                  CampaignMain.campaignMain.getData().getAdvancedTerrainByName(advTerrainName));
-            PlanEnv.add(cont);
+            Terrain terrain = CampaignMain.campaignMain.getData().getTerrainByName(terrainName);
+            AdvancedTerrain climate = CampaignMain.campaignMain.getData().getAdvancedTerrainByName(advTerrainName);
+            if (climate.getId() < 0) {
+                LOGGER.warn("{} has the climate {}, which is not in advterr.xml. It gets normal conditions.", Name,
+                      advTerrainName);
+            }
+            if (terrain == null) {
+                LOGGER.warn("{} has the terrain {}, which is not in terrain.xml. It is left out.", Name, terrainName);
+            } else {
+                PlanEnv.add(new Continent(terrainProb, terrain, climate));
+            }
             terrainProb = 0;
             terrainName = "";
             advTerrainName = "";
@@ -240,7 +231,6 @@ public class XMLPlanetDataParser implements XMLDataResponder {
         }
 
         if (name.equalsIgnoreCase("PLANET")) {
-            LOGGER.info("PLANET READ");
             mekwars.server.campaign.SPlanet p;
             p = new mekwars.server.campaign.SPlanet(counter++,
                   Name,
@@ -257,7 +247,6 @@ public class XMLPlanetDataParser implements XMLDataResponder {
             p.setEnvironments(PlanEnv);
             p.setDescription(Description);
             p.setBaysProvided(Warehousesize);
-            LOGGER.info("Influence: " + Influence);
             // This has to be called last since the Bays provided are added to
             // the faction then for instance
             p.setInfluence(new Influences(Influence));
@@ -330,15 +319,12 @@ public class XMLPlanetDataParser implements XMLDataResponder {
 
     @Override
     public void recordCharData(String charData) {
-        if (!charData.equalsIgnoreCase("")) {
-            LOGGER.info(lastElement + " --> " + charData);
-        } else {
+        if (charData.isEmpty()) {
             lastElement = "";
         }
 
         if (lastElement.equalsIgnoreCase("NAME")) {
             Name = charData;
-            LOGGER.info(Name);
         } else if (lastElement.equalsIgnoreCase("INCOME")) {
             Income = Integer.parseInt(charData);
         } else if (lastElement.equalsIgnoreCase("XCOOD")) {
@@ -357,9 +343,8 @@ public class XMLPlanetDataParser implements XMLDataResponder {
             mekwars.server.campaign.SHouse h = CampaignMain.campaignMain.getHouseFromPartialString(lastInfFaction, null);
             if (h != null) {
                 Influence.put(h.getId(), Integer.parseInt(charData));
-                LOGGER.info("Parsed: " + h.toString() + " - " + charData);
             } else {
-                LOGGER.info("ERROR READING FACTION: " + lastInfFaction);
+                LOGGER.warn("planets.xml gives {} to the faction {}, which does not exist", Name, lastInfFaction);
             }
         } else if (lastElement.equalsIgnoreCase("FACTORYNAME")) {
             MFName = charData;

@@ -206,7 +206,6 @@ public class XMLTerrainDataParser implements XMLDataResponder {
 
     @Override
     public void recordElementEnd(String tagName) {
-        LOGGER.info("ENVIRONMENT READ");
         if (tagName.equals("ENVIRONMENT")) {
             PlanetEnvironment PE = new PlanetEnvironment();
 
@@ -455,7 +454,6 @@ public class XMLTerrainDataParser implements XMLDataResponder {
         } else {lastElement = "";}
         if (lastElement.equalsIgnoreCase("NAME")) {
             name = charData;
-            LOGGER.info(name);
         } else if (lastElement.equalsIgnoreCase("CRATERPROB")) {
             CraterProb = Integer.parseInt(charData);
         } else if (lastElement.equalsIgnoreCase("CRATERMINNUM")) {

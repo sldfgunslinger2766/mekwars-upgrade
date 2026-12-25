@@ -134,7 +134,6 @@ public class StringUtil {
         }
 
         for (String tag : allowedTags) {
-            LOGGER.error("Adding to whitelist: " + tag);
             safelist.addTags(tag);
         }
 
@@ -145,7 +144,7 @@ public class StringUtil {
                 safelist.addAttributes(att, attribute);
             }
         }
-        LOGGER.error(safelist.toString());
+        LOGGER.debug("Additional HTML tags allowed in messages: {}", allowedTags);
         Cleaner c = new Cleaner(safelist);
         HTMLCleaner = c;
     }

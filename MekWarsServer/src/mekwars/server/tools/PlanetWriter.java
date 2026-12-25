@@ -54,6 +54,8 @@ final class PlanetWriter {
 
     private static final Pattern PLANET = Pattern.compile("[ \t]*<PLANET>.*?</PLANET>", Pattern.DOTALL);
     private static final Pattern FACTORY = Pattern.compile("[ \t]*<UNITFACTORY>.*?</UNITFACTORY>", Pattern.DOTALL);
+    /** Old files have this element, which the server does not use any more. */
+    private static final Pattern TIME_ZONE = Pattern.compile("\\s*<TIMEZONE>.*?</TIMEZONE>", Pattern.DOTALL);
     private static final Pattern FOUNDER = Pattern.compile("<FOUNDER>([^<]*)</FOUNDER>");
     private static final Pattern OWNER = Pattern.compile("<FACTION>[^<]*</FACTION>");
     private static final Pattern X = Pattern.compile("<XCOOD>([^<]*)</XCOOD>");
@@ -156,7 +158,7 @@ final class PlanetWriter {
         biomes.forEach((biome, share) -> {
             text.append("\t\t\t<CONTINENT>\n");
             XmlText.append(text, 4, "TERRAIN", BiomeTerrainWriter.getTerrainName(biome));
-            XmlText.append(text, 4, "ADVTERRAIN", ClimateWriter.getClimateName(world.name()));
+            XmlText.append(text, 4, "ADVTERRAIN", ClimateWriter.getClimateName(world.name(), biome));
             XmlText.append(text, 4, "SIZE", share);
             text.append("\t\t\t</CONTINENT>\n");
         });
@@ -250,7 +252,7 @@ final class PlanetWriter {
         if (founder == null) {
             founder = factionNames.containsValue(oldFounder) ? oldFounder : factionNames.get(world.owners().getFirst());
         }
-        return FOUNDER.matcher(factory)
+        return FOUNDER.matcher(TIME_ZONE.matcher(factory).replaceAll(""))
               .replaceAll(Matcher.quoteReplacement("<FOUNDER>" + founder + "</FOUNDER>"));
     }
 }

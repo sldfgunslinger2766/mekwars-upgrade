@@ -237,9 +237,14 @@ public class FlagSet {
 
     /**
      * Reads a data file from disk.  This should be overloaded by any class extending FlagSet to allow for a simple
-     * .loadFromDisk() to be sent.
+     * .loadFromDisk() to be sent. A missing file is normal: it exists only after flags were saved.
      */
     public void loadFromDisk(File file) {
+        if (!file.exists()) {
+            LOGGER.info("No {}. There are no flags until an administrator saves some.", file.getName());
+            return;
+        }
+
         try {
             FileReader fileReader = new FileReader(file);
             BufferedReader bufferedReader = new BufferedReader(fileReader);

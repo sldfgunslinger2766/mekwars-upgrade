@@ -102,7 +102,16 @@ final class BiomeTerrainWriter {
      *       terrains of the template.
      */
     static String getTerrainName(String biome) {
-        return biome.replaceAll("(?<=[a-z])(?=[A-Z])", " ") + " Region";
+        return getDisplayName(biome) + " Region";
+    }
+
+    /**
+     * @param biome the name in MekHQ, for example {@code HotHillsDry}
+     *
+     * @return the same name with spaces, for example {@code Hot Hills Dry}
+     */
+    static String getDisplayName(String biome) {
+        return biome.replaceAll("(?<=[a-z])(?=[A-Z])", " ");
     }
 
     /**

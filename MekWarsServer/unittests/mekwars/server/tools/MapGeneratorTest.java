@@ -59,7 +59,9 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
 import mekhq.campaign.universe.PlanetarySystem;
+import mekwars.common.AdvancedTerrain;
 import mekwars.common.CampaignData;
+import mekwars.common.ConditionFeature;
 import mekwars.common.Continent;
 import mekwars.common.House;
 import mekwars.common.UnitFactory;
@@ -173,7 +175,7 @@ class MapGeneratorTest {
             assertEquals(100, planet.getEnvironments().getTotalEnvironmentProbabilities(), name);
             for (Continent continent : planet.getEnvironments().toArray()) {
                 assertNotNull(continent.getEnvironment(), name);
-                assertNotNull(continent.getAdvancedTerrain(), name);
+                assertTrue(continent.getAdvancedTerrain().getId() >= 0, name);
             }
             for (UnitFactory factory : planet.getUnitFactories()) {
                 assertNotNull(data.getHouseByName(factory.getFounder()), name + " " + factory.getFounder());
@@ -241,6 +243,35 @@ class MapGeneratorTest {
 
     private static boolean hasFaction(MapGenerator.GeneratedMap map, String name) {
         return map.factions().stream().anyMatch(faction -> faction.name().equals(name));
+    }
+
+    /** The jungle of a world must not have the sand storms of its badlands. */
+    @Test
+    void continentsHaveTheirOwnWeather() throws IOException {
+        SPlanet tikonov = readWithServer(generate(3025, true, false, 1, TEMPLATE)).get("tikonov");
+        Map<String, AdvancedTerrain> climates = new HashMap<>();
+        for (Continent continent : tikonov.getEnvironments().toArray()) {
+            climates.put(continent.getEnvironment().getName(), continent.getAdvancedTerrain());
+        }
+        assertEquals(tikonov.getEnvironments().size(), Set.copyOf(climates.values()).size());
+
+        AdvancedTerrain jungle = climates.get("Jungle Region");
+        AdvancedTerrain badlands = climates.get("Badlands Region");
+        assertEquals("Tikonov Jungle Climate", jungle.getName());
+        assertEquals(0, jungle.getFeature(ConditionFeature.BLOWING_SAND_CHANCE));
+        assertTrue(badlands.getFeature(ConditionFeature.BLOWING_SAND_CHANCE) > 0);
+        assertTrue(jungle.getHeavyRainfallChance() > badlands.getHeavyRainfallChance());
+        assertEquals(badlands.getGravity(), jungle.getGravity());
+        assertEquals(badlands.getHighTemp(), jungle.getHighTemp());
+    }
+
+    @Test
+    void namesOfClimatesAreUnique() throws IOException {
+        readWithServer(generate(3151, true, false, 1, TEMPLATE));
+        Set<String> names = new HashSet<>();
+        for (AdvancedTerrain climate : data.getAllAdvancedTerrains()) {
+            assertTrue(names.add(climate.getName().toLowerCase()), climate.getName());
+        }
     }
 
     @Test

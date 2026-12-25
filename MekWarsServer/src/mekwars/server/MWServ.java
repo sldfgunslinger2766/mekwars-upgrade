@@ -164,8 +164,8 @@ public class MWServ {
         LOGGER.info("Private messages (PM) log touched.");
         LOGGER.info("Black Market (BM) log touched.");
         LOGGER.info("Server info log touched.");
-        LOGGER.warn("Server warnings log touched.");
-        LOGGER.error("Server errors log touched.");
+        LOGGER.info("Server warnings log touched.");
+        LOGGER.info("Server errors log touched.");
         LOGGER.info("Moderators log touched.");
         LOGGER.info("Tick report log touched.");
 

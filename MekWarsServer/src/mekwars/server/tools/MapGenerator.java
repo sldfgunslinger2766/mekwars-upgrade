@@ -39,7 +39,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -126,8 +125,7 @@ final class MapGenerator {
         for (MapWorld world : worlds) {
             Map<String, Integer> worldBiomes = terrainWriter.getBiomes(world);
             biomes.put(world, worldBiomes);
-            String mainBiome = Collections.max(worldBiomes.entrySet(), Map.Entry.comparingByValue()).getKey();
-            climateWriter.append(climates, world, mainBiome);
+            worldBiomes.keySet().forEach(biome -> climateWriter.append(climates, world, biome));
             owners.addAll(world.owners());
             report.addWorld(world.owners().stream().map(factionNames::get).toList(),
                   worldBiomes.keySet().stream().map(BiomeTerrainWriter::getTerrainName).toList());

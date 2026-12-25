@@ -154,7 +154,8 @@ class TemplateTerrainTest {
             assertNotNull(data.getTerrainByName(terrain), terrain);
         }
         for (String climate : findAll(planets, "ADVTERRAIN")) {
-            assertNotNull(data.getAdvancedTerrainByName(climate), climate);
+            // an unknown name gives an empty climate instead of null
+            assertTrue(climate.equalsIgnoreCase(data.getAdvancedTerrainByName(climate).getName()), climate);
         }
 
         Set<String> factions = findAll(Files.readString(DATA.toPath().resolve("factions.xml")), "NAME");

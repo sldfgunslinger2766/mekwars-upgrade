@@ -252,6 +252,8 @@ public final class CampaignMain implements Serializable {
         }
 
         new XMLAdvancedTerrainDataParser("./data/advterr.xml");
+        LOGGER.info("Read {} terrains and {} climates", data.getAllTerrains().size(),
+              data.getAllAdvancedTerrains().size());
 
         campaignMain.loadTopUnitID();
         gamesCompleted = 0;
@@ -1674,7 +1676,11 @@ public final class CampaignMain implements Serializable {
             }
             dis.close();
         } catch (Exception ex) {
-            LOGGER.error("Unable to find commands.dat. Continuing with defaults in place");
+            if (ex instanceof FileNotFoundException) {
+                LOGGER.info("No commands.dat found. Using the default access levels.");
+            } else {
+                LOGGER.error(ex, "Unable to read commands.dat. Using the default access levels.");
+            }
             java.util.TreeMap<String, Command> commandTable = new java.util.TreeMap<String, Command>(campaignMain.getServerCommands());
             java.io.PrintStream p = null;
             try {
@@ -1977,7 +1983,6 @@ public final class CampaignMain implements Serializable {
 
         // write log header
         LOGGER.info("Slice #" + sliceID + " Started");
-        LOGGER.error("Slice #" + sliceID + " Started");
         LOGGER.info("Slice #" + sliceID + " Started: " + System.currentTimeMillis());
 
         WhoToHTML who = new WhoToHTML(mekwars.server.campaign.CampaignMain.campaignMain.getConfig("HTMLWhoPath"));
@@ -2090,7 +2095,6 @@ public final class CampaignMain implements Serializable {
 
         // write log header
         LOGGER.info("Slice #" + sliceID + " Finished");
-        LOGGER.error("Slice #" + sliceID + " Finished");
         LOGGER.info("Slice #" + sliceID + " Finished: " + System.currentTimeMillis());
 
     }// end the slice...
@@ -2766,8 +2770,8 @@ public final class CampaignMain implements Serializable {
             campaignMain.setCurrentPilotID(Integer.parseInt(dis.readLine()));
             dis.close();
         } catch (java.io.FileNotFoundException FNFE) {
-            // Do nothing.
-            LOGGER.error("Unable to fine/open ./campaign/topserverid.dat. moving on.");
+            // a new campaign has no such file until the first save
+            LOGGER.info("No topserverid.dat found.");
         } catch (Exception ex) {
             LOGGER.error(ex, "");
         }
@@ -3648,7 +3652,7 @@ public final class CampaignMain implements Serializable {
     public void loadPlanetOpFlags() {
         java.io.File configFile = new java.io.File("./campaign/planetOpFlags.dat");
         if (!configFile.exists()) {
-            LOGGER.error("No planetOpFlags.dat. Skipping.");
+            LOGGER.info("No planetOpFlags.dat. Skipping.");
             return;
         }
 
@@ -3658,7 +3662,7 @@ public final class CampaignMain implements Serializable {
 
             String nextLine = dis.readLine();
             if (nextLine == null) {
-                LOGGER.error("Timestamp-only planetOpFlags.dat. Skipping.");
+                LOGGER.info("Timestamp-only planetOpFlags.dat. Skipping.");
                 return;
             }
 
@@ -3699,8 +3703,7 @@ public final class CampaignMain implements Serializable {
 
         // Check for new faction save location
         if (!factionFile.exists() || factionFile.listFiles().length < 1) {
-            LOGGER.error("Unable to find and load faction data");
-            LOGGER.error("Going to create from XML");
+            LOGGER.info("No saved factions. They will be read from factions.xml.");
             return;
         }
 
@@ -3895,8 +3898,7 @@ public final class CampaignMain implements Serializable {
 
         // Check for faction save dir & ensure dat files exist therein
         if (!planetFile.exists() || planetFile.listFiles(filter).length == 0) {
-            LOGGER.error("Unable to find and load /planets, or /planets is empty.");
-            LOGGER.error("Planets will be read from XML during init().");
+            LOGGER.info("No saved planets. They will be read from planets.xml.");
             return;
         }
         // dir and files exist. read them.

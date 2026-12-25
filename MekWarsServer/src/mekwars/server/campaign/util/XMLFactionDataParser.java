@@ -149,7 +149,6 @@ public class XMLFactionDataParser implements XMLDataResponder {
 
     @Override
     public void recordElementStart(String name) {
-        LOGGER.info("Element: " + name);
         lastElement = name;
 		/*        if (attr!=null) {
 		 Enumeration e = attr.keys();
@@ -168,7 +167,6 @@ public class XMLFactionDataParser implements XMLDataResponder {
     @Override
     public void recordElementEnd(String name) {
         if (name.equalsIgnoreCase("FACTION")) {
-            LOGGER.info("FACTION READ");
             mekwars.server.campaign.SHouse h;
             // search for an unused ID
             idcounter++;
@@ -209,7 +207,7 @@ public class XMLFactionDataParser implements XMLDataResponder {
 
     @Override
     public void recordCharData(String charData) {
-        if (!charData.equalsIgnoreCase("")) {LOGGER.info(lastElement + " --> " + charData);} else {
+        if (charData.isEmpty()) {
             lastElement = "";
         }
         if (lastElement.equalsIgnoreCase("NAME")) {Name = charData;} else if (lastElement.equalsIgnoreCase("MONEY")) {
