@@ -67,7 +67,7 @@ final class MapGenerator {
 
     /** MegaMek's code of the collective faction. */
     static final String COLLECTIVE_FACTION = "Periphery";
-    private static final String COLLECTIVE_ABBREVIATION = "PER";
+    static final String COLLECTIVE_ABBREVIATION = "PER";
 
     /** What happens to worlds whose owners are not among the factions of the campaign. */
     enum OtherWorlds {

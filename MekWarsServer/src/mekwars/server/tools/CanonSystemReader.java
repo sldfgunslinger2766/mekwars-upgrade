@@ -41,8 +41,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -61,13 +63,15 @@ import org.jspecify.annotations.Nullable;
 final class CanonSystemReader {
     /** The world of the training faction. The server needs a planet with exactly this name. */
     static final String TRAINING_WORLD = "Solaris VII";
-    private static final String TRAINING_SYSTEM_ID = "Solaris";
+    /** MegaMek's system with the world of the training faction. */
+    static final String TRAINING_SYSTEM_ID = "Solaris";
 
-    private static final String ABANDONED = "ABN";
+    /** The owner of a system that people have left. */
+    static final String ABANDONED = "ABN";
     /** Owners that mean that nobody knows or uses the system. */
     private static final Set<String> NO_OWNER = Set.of("UND", "NONE");
     /** Stands for the owner of a system without one. */
-    private static final String UNKNOWN = "UND";
+    static final String UNKNOWN = "UND";
     private static final int DEFAULT_TEMPERATURE = 15;
     private static final int DEFAULT_WATER = 50;
     /** The limits of MegaMek. */
@@ -114,6 +118,20 @@ final class CanonSystemReader {
      * @return the worlds and the connector systems, sorted by name
      */
     List<MapWorld> read(Collection<PlanetarySystem> systems, int maxDistance) {
+        List<MapWorld> worlds = new ArrayList<>(readBySystem(systems, maxDistance).values());
+        worlds.sort(Comparator.comparing(MapWorld::name));
+        return worlds;
+    }
+
+    /**
+     * Does the same as {@link #read}, and tells which system each world comes from.
+     *
+     * @param systems     the systems to choose from
+     * @param maxDistance the greatest distance from Terra in light years
+     *
+     * @return the worlds and the connector systems by the ID of the system
+     */
+    Map<String, MapWorld> readBySystem(Collection<PlanetarySystem> systems, int maxDistance) {
         List<PlanetarySystem> sorted = systems.stream()
               .filter(system -> system.getPrimaryPlanet() != null)
               .filter(system -> system.getDistanceTo(0, 0) <= maxDistance)
@@ -122,7 +140,7 @@ final class CanonSystemReader {
               .sorted(Comparator.comparing(PlanetarySystem::isConnector).thenComparing(PlanetarySystem::getId))
               .toList();
 
-        List<MapWorld> worlds = new ArrayList<>();
+        Map<String, MapWorld> worlds = new LinkedHashMap<>();
         Set<String> usedNames = new HashSet<>(Set.of(TRAINING_WORLD.toLowerCase(Locale.ROOT)));
         for (PlanetarySystem system : sorted) {
             List<String> owners = system.isConnector() ? List.of() : readOwners(system);
@@ -130,13 +148,20 @@ final class CanonSystemReader {
                 report.countAbandonedWorld();
                 continue;
             }
-            worlds.add(readWorld(system, makeUnique(system.getName(date), usedNames), owners));
+            worlds.put(system.getId(), readWorld(system, makeUnique(system.getName(date), usedNames), owners));
         }
-        worlds.sort(Comparator.comparing(MapWorld::name));
         return worlds;
     }
 
-    private List<String> readOwners(PlanetarySystem system) {
+    /**
+     * Finds out who controls a system on the first day of the year.
+     *
+     * @param system the system
+     *
+     * @return MegaMek's codes of the owners in a fixed order; {@link #ABANDONED} alone for a system without people, and
+     *       {@link #UNKNOWN} alone if there is no known owner
+     */
+    List<String> readOwners(PlanetarySystem system) {
         Set<String> owners = new TreeSet<>();
         for (Faction faction : system.getFactionSet(date)) {
             owners.add(faction.getShortName());

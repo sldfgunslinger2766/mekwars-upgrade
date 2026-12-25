@@ -77,7 +77,7 @@ public final class BuildTableGeneratorMain {
     static final int DEFAULT_TOTAL_WEIGHT = 1000;
     /** The types that the factories of the server template make, and infantry. */
     static final List<Integer> DEFAULT_TYPES = List.of(Unit.MEK, Unit.VEHICLE, Unit.INFANTRY);
-    private static final Path SERVER_SETTINGS = Path.of("data", "campaignconfig.txt");
+    static final Path SERVER_SETTINGS = Path.of("data", "campaignconfig.txt");
     private static final List<String> TABLE_FOLDERS = List.of("standard", "reward", "rare");
     private static final String WELFARE = "Welfare";
     /** Characters that cannot be in a file name, or that separate values in messages. */
@@ -178,14 +178,14 @@ public final class BuildTableGeneratorMain {
               factions, output, removeOthers);
     }
 
-    private static String getValue(String[] arguments, int index) {
+    static String getValue(String[] arguments, int index) {
         if ((index >= arguments.length) || arguments[index].startsWith("--")) {
             throw new IllegalArgumentException(FactionGeneratorMessages.get("error.noValue", arguments[index - 1]));
         }
         return arguments[index];
     }
 
-    private static int parseNumber(String text, int lowest, int highest) {
+    static int parseNumber(String text, int lowest, int highest) {
         try {
             int number = Integer.parseInt(text);
             if ((number >= lowest) && (number <= highest)) {
@@ -220,7 +220,7 @@ public final class BuildTableGeneratorMain {
         return List.copyOf(types);
     }
 
-    private static Path parsePath(String text) {
+    static Path parsePath(String text) {
         try {
             return Path.of(text);
         } catch (InvalidPathException exception) {

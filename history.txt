@@ -88,6 +88,23 @@ New MM 0.49
   MegaMek and their worlds: --playable-only, or the list in its window. For 3025
   these are 33 factions and 2,137 worlds. --keep-hidden-worlds keeps the other
   worlds as empty systems that players do not see. Connector systems stay.
++ Added a factory creator. It reads the manufacturer and the primary factory in the
+  unit files of MegaMek and puts factories on these worlds in data/planets.xml:
+  Mek factories for .mtf files, and vehicle, BattleArmor, ProtoMek, aero or
+  infantry factories for .blk files. The founder is the faction that controls the
+  world on January 1 of the game year. Units of later years are left out, unless
+  you clear the checkbox or use --all-years. Start createfactories.bat or
+  createfactories.sh in the folder of the server; --help lists the options.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * planets.xml is only read when a new campaign starts. The old file *
+  * is kept as planets.xml.bak. The factories need build tables for   *
+  * their types: generatebuildtables --types                          *
+  * Mek,Vehicle,Infantry,BattleArmor,ProtoMek,Aero makes them.        *
+  * DropShips and other large spacecraft get heavy Aero factories,    *
+  * but the generated Aero tables only have fighters.                 *
+  *********************************************************************
 + "gradlew distributions" makes .tar.gz archives of the client, the dedicated host
   and the server in build/distributions. The folders that are ready to run are in
   build/install now. Move the folders of an older build there from
