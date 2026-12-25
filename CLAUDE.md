@@ -16,26 +16,28 @@ Gradle 9.9 wrapper, Java 21 toolchain. On Windows use `.\gradlew.bat` in PowerSh
 ./gradlew checkstyleMain --continue              # lint (compiles first)
 ./gradlew :MekWarsServer:checkstyleMain
 ./gradlew test                                   # see below
-./gradlew distributions                          # folders that are ready to run, see below
-./gradlew installAll                             # the same; or installClient, installDedicated, installServer
+./gradlew installAll                             # folders that are ready to run, see below; or installClient, installDedicated, installServer
 ./gradlew runServer                              # install, then start; also runClient, runDedicated
 ./gradlew runServerNoBuild                       # start what is installed; also runClientNoBuild, runDedicatedNoBuild
+./gradlew distributions                          # .tar.gz archives to give to others, see below
 ```
 
 - A cold build also compiles MegaMek, MegaMekLab and MekHQ and takes several minutes.
 - Local overrides go in git-ignored `settings_local.gradle` / `properties_local.gradle`.
 - **Tests** are few so far: `Common` and `MekWarsServer` have JUnit tests in `<module>/unittests`. `gradle/unit-tests.gradle` sets them up. They run in `<module>/build/test-data`, which gets only the files from `../mm-data/data` that the module lists in `unitTestData`. `TemplateBuildTablesTest` checks that every unit in the build tables of `MekWars/server-dist` is a current MegaMek file. To add tests to another module, set `unitTestData` and apply that script. A single test runs with `./gradlew :Common:test --tests 'mekwars.common.MegaMekLabLibraryTest'`.
 - The `application` plugin is applied but no `mainClass` is set, so `gradlew run` does not work. Entry points: `mekwars.server.MWServ`, `mekwars.client.MWClient`, `mekwars.dedicatedhost.MWDedHost`, `mekwars.tracker.MWTracker`, `mekwars.hpgnet.HPGNet`, `mekwars.OperationsEditor.MainOperations`, `mekwars.updaters.MekWarsAutoUpdate`.
-- `distributions` (or `clientDistribution`, `dedicatedDistribution`, `serverDistribution`) builds `build/distributions/{client,dedicated,server}`. Each holds the program, its libraries, the data from `../mm-data`, the settings from `../megamek`, and the files from `MekWars/{client,dedicated,server}-dist`. Start it with the `.bat` or `.sh` file in it. The client folder includes the admin tools and the operation editor.
+- `installAll` (or `installClient`, `installDedicated`, `installServer`) builds `build/install/{client,dedicated,server}`. Each holds the program, its libraries, the data from `../mm-data`, the settings from `../megamek`, and the files from `MekWars/{client,dedicated,server}-dist`. Start it with the `.bat` or `.sh` file in it. The client folder includes the admin tools and the operation editor.
   - All folders hold the MegaMekLab and MekHQ libraries. The server and client folders also hold the data these read; the server has no other pictures, boards or sounds. The dedicated host has no record sheet templates or fonts.
   - The first run copies about 100,000 files and takes over 10 minutes; later runs take about a minute.
   - Running it again updates programs and MegaMek data, but keeps settings, operations and campaigns. `gradlew clean` deletes all of it.
   - Stop programs that run from these folders first. A running program breaks when its jars are replaced.
-  - `-PmekwarsInstallDir=<folder>` installs and runs in another place than `build/distributions`. Do not run two installs at the same time; Gradle fails with a lock timeout.
-  - The distribution tasks use `doNotTrackState`. Without it, Gradle deletes a folder in `build` that it has no record of, including the campaign in it.
+  - `-PmekwarsInstallDir=<folder>` installs and runs in another place than `build/install`. Do not run two installs at the same time; Gradle fails with a lock timeout.
+  - The install tasks use `doNotTrackState`. Without it, Gradle deletes a folder in `build` that it has no record of, including the campaign in it.
+  - The install and run tasks refuse to work while `build/distributions` still holds a program folder of an older build, so that nobody loses sight of a campaign. Move it to `build/install`.
   - The memory and JVM options of the run tasks are also in the start scripts of the templates; change both.
   - `.run` holds shared IntelliJ run configurations for the install and run tasks. When a task is renamed, change them too.
-  - `gradle/runnable-jar.gradle` gives the jars their `Main-Class`, `Class-Path` and `Add-Opens`. `gradle/distributions.gradle` builds the folders.
+  - `gradle/runnable-jar.gradle` gives the jars their `Main-Class`, `Class-Path` and `Add-Opens`. `gradle/distributions.gradle` builds the folders and the archives.
+- `distributions` (or `clientDistribution`, `dedicatedDistribution`, `serverDistribution`) makes `build/distributions/MekWars-{Client,Dedicated,Server}-<version>.tar.gz`, together about 900 MB. They have the same contents as a new install, but come from the sources, never from `build/install`: a campaign, passwords or logs must not get into them. Add files to `contents` in `gradle/distributions.gradle`, which both use. The version is `mekwarsVersion` in `gradle.properties`; `checkVersion` compares it with the source code.
 - `MekWars/build.xml` (Ant) and `MekWars/*Manifest.txt` are the pre-Gradle packaging and refer to old paths and package names.
 
 ### Checkstyle rules
@@ -49,7 +51,7 @@ Gradle 9.9 wrapper, Java 21 toolchain. On Windows use `.\gradlew.bat` in PowerSh
 The code is mid-migration to Java 21/Gradle and to `mekwars.*` packages. Remove items here as they are fixed.
 
 - All modules compile. The server starts, reads the template campaign, and accepts sign-on, enroll, login and logout. The GUI client runs against it (login, all main tabs, map, most player dialogs). Two clients on one computer have played a full game: attack, defend, host, join, battle, result and payout. The same works on a `MekWarsDedicated` host, including its management commands and an operation with buildings.
-- `MekWars/server-dist` and `MekWars/client-dist` are only templates: `gradlew distributions` adds the programs and current MegaMek data. `SUnit.loadMech` prefers `data/mekfiles` and falls back to the old archives in `data/mechfiles`.
+- `MekWars/server-dist` and `MekWars/client-dist` are only templates: `gradlew installAll` adds the programs and current MegaMek data. `SUnit.loadMech` prefers `data/mekfiles` and falls back to the old archives in `data/mechfiles`.
 - The server and client read all unit files the first time they start (about a minute) and keep the result in `data/mekfiles/units.cache`. The client does not answer while it needs a unit before that is done.
 - The client needs `data/universe/factions` to open the MegaMek window, and the current unit pictures; the ones in `MekWars/client-dist` are outdated and are left out of the build. The code reads the pictures' `mekset.txt`, or the old `mechset.txt` if that is missing.
 - Client and server exchange data and messages: the client's data fetching, sign-on, enrolling and chat work against a running server without a GUI, and the dedicated host signs on. The server also sends `TL|` when an operation starts; the client ignores it on purpose, because the same text arrives as chat.
@@ -100,7 +102,7 @@ Note there are several unrelated `Command` types: `mekwars.server.campaign.comma
 
 ### Configuration and persistence
 
-Paths are relative to the server's working directory; `MekWars/server-dist` is the template for one, and `gradlew serverDistribution` builds a complete one.
+Paths are relative to the server's working directory; `MekWars/server-dist` is the template for one, and `gradlew installServer` builds a complete one.
 
 - `data/serverconfig.txt`: network-level settings, read via `MWServ.getConfigParam` (returns `"-1"` if missing).
 - `data/campaignconfig.txt`: gameplay settings, read via `CampaignMain.getConfig` and typed variants. Every key must have a default in `DefaultServerOptions`: at startup, keys without one are deleted from the operator's file (except `*RewardPointMultiplier`). Admin-editable settings also need a control in `MekWarsAdmin`'s `serverConfigDialogs`.
