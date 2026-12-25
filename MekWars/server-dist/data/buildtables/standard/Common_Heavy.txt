@@ -1,18 +1,19 @@
-5 Archer ARC-2R.mtf
-5 Ostroc OSR-2C.mtf
-5 Ostsol OTL-4D.mtf
-5 Quickdraw QKD-4G.mtf
-5 Rifleman RFL-3N.mtf
-5 Marauder MAD-3R.mtf
-5 Thunderbolt TDR-5S.mtf
-5 Crusader CRD-3R.mtf
-5 Grasshopper GHR-5H.mtf
-5 Warhammer WHM-6R.mtf
-5 Orion ON1-K.mtf
-5 Catapult CPLT-C1.mtf
-5 JagerMech JM6-S.mtf
-1 Ostsol OTL-4F.mtf
-1 Ostroc OSR-3C.mtf
-1 Grasshopper GHR-5N.mtf
-1 Quickdraw QKD-5A.mtf
-1 Quickdraw QKD-4H.mtf
+Common_Heavy
+Archer ARC-2R,5
+Ostroc OSR-2C,5
+Ostsol OTL-4D,5
+Quickdraw QKD-4G,5
+Rifleman RFL-3N,5
+Marauder MAD-3R,5
+Thunderbolt TDR-5S,5
+Crusader CRD-3R,5
+Grasshopper GHR-5H,5
+Warhammer WHM-6R,5
+Orion ON1-K,5
+Catapult CPLT-C1,5
+JagerMech JM6-S,5
+Ostsol OTL-4F,1
+Ostroc OSR-3C,1
+Grasshopper GHR-5N,1
+Quickdraw QKD-5A,1
+Quickdraw QKD-4H,1

@@ -1,8 +1,9 @@
-50 Common
-1 Rare
-2 Steiner
-2 Liao
-5 Hermes II HER-2M Mercury.mtf
-5 Hermes II HER-2S.mtf
-5 Wolverine WVR-6M.mtf
-5 Trebuchet TBT-5J.mtf
+Marik_Medium
+@Common_Medium,50
+@Rare_Medium,1
+@Steiner_Medium,2
+@Liao_Medium,2
+Hermes II HER-2M 'Mercury',5
+Hermes II HER-2S,5
+Wolverine WVR-6M,5
+Trebuchet TBT-5J,5

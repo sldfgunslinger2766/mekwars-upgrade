@@ -1,2 +1,3 @@
-50 Common
-1 Rare
+Davion_MediumVehicle
+@Common_MediumVehicle,50
+@Rare_MediumVehicle,1

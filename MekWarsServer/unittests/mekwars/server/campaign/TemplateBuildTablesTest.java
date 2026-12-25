@@ -36,14 +36,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import mekwars.common.util.BuildTableFile;
+import mekwars.common.util.BuildTableLine;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -54,28 +59,49 @@ class TemplateBuildTablesTest {
     private static final Path BUILD_TABLES = Path.of(System.getProperty("mekwars.buildTables"));
     private static final Path UNIT_FILES = Path.of(System.getProperty("mekwars.unitFiles"));
 
+    private static final Pattern MEK_NAME = Pattern.compile("(?im)^(chassis|model):[ \\t]*(.*?)[ \\t]*$");
+    private static final Pattern OTHER_NAME = Pattern.compile("(?i)<(Name|Model)>\\s*(.*?)\\s*</");
+
     @Test
-    void namesOnlyExistingUnitFiles() throws IOException {
-        Set<String> unitFileNames = listFiles(UNIT_FILES).stream()
-              .map(path -> path.getFileName().toString())
+    void namesOnlyExistingUnitsAndTables() throws IOException {
+        Set<String> unitNames = listFiles(UNIT_FILES).parallelStream()
+              .map(TemplateBuildTablesTest::readUnitName)
               .collect(Collectors.toSet());
         List<Path> buildTables = listFiles(BUILD_TABLES).stream()
               .filter(path -> !path.getParent().equals(BUILD_TABLES))
               .toList();
         assertFalse(buildTables.isEmpty());
 
-        List<String> unknownUnits = new ArrayList<>();
+        List<String> mistakes = new ArrayList<>();
         for (Path buildTable : buildTables) {
-            for (String line : Files.readAllLines(buildTable)) {
-                // each line is a weight, a space, and a unit file or the name of another table
-                String entry = line.substring(line.indexOf(' ') + 1).trim();
-                boolean isUnitFile = entry.contains(".");
-                if (isUnitFile && !unitFileNames.contains(entry)) {
-                    unknownUnits.add(BUILD_TABLES.relativize(buildTable) + ": " + entry);
+            BuildTableFile table = BuildTableFile.read(buildTable);
+            String shownName = BUILD_TABLES.relativize(buildTable).toString();
+            if (!table.isRat() || table.lines().isEmpty() || !table.problems().isEmpty()) {
+                mistakes.add(shownName + ": " + table.problems());
+            }
+            String suffix = BuildTableFile.getClassSuffix(BuildTableFile.getTitle(buildTable));
+            for (BuildTableLine line : table.lines()) {
+                boolean isKnown = line.isTable()
+                                        ? Files.exists(buildTable.resolveSibling(line.name() + suffix + ".txt"))
+                                        : unitNames.contains(line.name());
+                if (!isKnown) {
+                    mistakes.add(shownName + ": " + line.name());
                 }
             }
         }
-        assertEquals(List.of(), unknownUnits);
+        assertEquals(List.of(), mistakes);
+    }
+
+    /** @return the chassis and the model, which MegaMek uses as the name of the unit */
+    private static String readUnitName(Path file) {
+        try {
+            String text = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+            Pattern pattern = file.toString().endsWith(".mtf") ? MEK_NAME : OTHER_NAME;
+            return pattern.matcher(text).results().limit(2).map(match -> match.group(2))
+                         .collect(Collectors.joining(" ")).strip();
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
     }
 
     private static List<Path> listFiles(Path directory) throws IOException {

@@ -1,2 +1,3 @@
-50 Common
-1 Rare
+Periphery_LightVehicle
+@Common_LightVehicle,50
+@Rare_LightVehicle,1

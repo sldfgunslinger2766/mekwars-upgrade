@@ -1,1 +1,2 @@
-50 Common
+Rare_HeavyVehicle
+@Common_HeavyVehicle,50

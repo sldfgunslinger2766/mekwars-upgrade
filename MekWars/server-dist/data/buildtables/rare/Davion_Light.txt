@@ -1,10 +1,11 @@
-50 Common
-1 Rare
-2 Liao
-2 Kurita
-5 Spider SDR-5D.mtf
-5 Valkyrie VLK-QF.mtf
-5 Valkyrie VLK-QA.mtf
-5 Wasp WSP-1D.mtf
-5 Hornet HNT-151.mtf
-5 Locust LCT-1M.mtf
+Davion_Light
+@Common_Light,50
+@Rare_Light,1
+@Liao_Light,2
+@Kurita_Light,2
+Spider SDR-5D,5
+Valkyrie VLK-QF,5
+Valkyrie VLK-QA,5
+Wasp WSP-1D,5
+Hornet HNT-151,5
+Locust LCT-1M,5

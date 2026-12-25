@@ -1,9 +1,10 @@
-50 Common
-1 Rare
-2 Kurita
-2 Marik
-5 Hatchetman HCT-3F.mtf
-5 Centurion CN9-AL.mtf
-5 Trebuchet TBT-5S.mtf
-5 Griffin GRF-1S.mtf
-5 Whitworth WTH-1S.mtf
+Steiner_Medium
+@Common_Medium,50
+@Rare_Medium,1
+@Kurita_Medium,2
+@Marik_Medium,2
+Hatchetman HCT-3F,5
+Centurion CN9-AL,5
+Trebuchet TBT-5S,5
+Griffin GRF-1S,5
+Whitworth WTH-1S,5

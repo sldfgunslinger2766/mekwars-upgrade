@@ -1,8 +1,9 @@
-50 Common
-1 Rare
-2 Davion
-2 Steiner
-5 Charger CGR-1A9.mtf
-5 Atlas AS7-K.mtf
-5 Atlas AS7-D.mtf
-5 BattleMaster BLR-1G.mtf
+Kurita_Assault
+@Common_Assault,50
+@Rare_Assault,1
+@Davion_Assault,2
+@Steiner_Assault,2
+Charger CGR-1A9,5
+Atlas AS7-K,5
+Atlas AS7-D,5
+BattleMaster BLR-1G,5

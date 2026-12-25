@@ -1,1 +1,2 @@
-50 Common
+Rare_LightVehicle
+@Common_LightVehicle,50

@@ -1393,7 +1393,11 @@ public class AdminMenu extends JMenu {
                 BufferedReader br = new BufferedReader(new InputStreamReader(in));
                 try {
                     while (br.ready()) {
-                        line.append("#").append(br.readLine());
+                        String tableLine = br.readLine();
+                        // comments start with the character that separates the lines in the message
+                        if (!tableLine.startsWith("#")) {
+                            line.append("#").append(tableLine);
+                        }
                     }
                     br.close();
                     in.close();

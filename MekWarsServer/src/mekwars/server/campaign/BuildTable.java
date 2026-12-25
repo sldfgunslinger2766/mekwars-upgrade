@@ -53,8 +53,23 @@
  */
 package mekwars.server.campaign;
 
-import mekwars.common.Unit;
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+
 import megamek.logging.MMLogger;
+import mekwars.common.Unit;
+import mekwars.common.util.BuildTableFile;
+import mekwars.common.util.BuildTableLine;
+import mekwars.common.util.UnitFileNames;
 
 
 /**
@@ -62,6 +77,8 @@ import megamek.logging.MMLogger;
  * <p>
  * The BuildTable class does NOT construct any units. Factories or direct building (welfare, rewards) are used to create
  * actual SUnits and add them to players.
+ * <p>
+ * {@link BuildTableFile} describes the files.
  *
  * @originalauthor Helge Richter
  */
@@ -74,30 +91,104 @@ public class BuildTable {
     public static final String RARE = "rare";
     public static final String REWARD = "reward";
     public static final String TECH = "tech";
+    /** In the maps of this class, marks an entry that is the table of another producer. */
+    public static final String TABLE_MARK = "@";
+    /** The file of the placeholder that is made when a table does not lead to a unit. */
+    private static final String ERROR_UNIT = "Error OMG URFD.mtf";
+    /** The number of tables to go through before giving up, for tables that only refer to each other. */
+    private static final int MAX_TABLES = 1000;
 
     //NO CONSTRUCTOR. ALL METHODS STATIC
 
     /**
      * Method which randomly selects a unit to build (filename), given a producer, unit size, mode (rare, etc) and other
      * necessary data. This is used for all standard factory production.
+     *
+     * @param unitProducer the faction whose table is used first
+     * @param size         the weight class, for example {@code Light}
+     * @param type_id      the type of the unit, for example {@link Unit#MEK}
+     * @param dir          the folder of the tables, for example {@link #STANDARD}
+     *
+     * @return the unit file
      */
     public static String getUnitFilename(String unitProducer, String size, int type_id, String dir) {
-        boolean fileFound = false;
-        String Filename = "";
-        java.util.Vector<String> table = null;
-        while (!fileFound) {
-            String fileToRead = getFileName(unitProducer, size, dir, type_id);
-            table = getListFromFile(new java.io.File(fileToRead));
+        return drawUnit(new File(getFileName(unitProducer, size, dir, type_id)),
+              producer -> new File(getFileName(producer, size, dir, type_id)));
+    }
 
-            if (table.size() < 1) {return "Error OMG URFD.mtf";}
-
-            int ran = CampaignMain.campaignMain.getRandomNumber(table.size());
-
-            Filename = table.elementAt(ran);
-            if (Filename.indexOf(".") == -1) {unitProducer = Filename;} else {fileFound = true;}
-
+    /**
+     * Draws an entry from a table, and goes on with another table as long as the entry is one.
+     *
+     * @param firstTable the table to start with
+     * @param tables     finds the table of a producer
+     *
+     * @return the unit file
+     */
+    private static String drawUnit(File firstTable, Function<String, File> tables) {
+        File file = firstTable;
+        for (int count = 0; count < MAX_TABLES; count++) {
+            List<BuildTableLine> lines = readLines(file);
+            int totalWeight = lines.stream().mapToInt(BuildTableLine::weight).sum();
+            if (totalWeight < 1) {
+                return ERROR_UNIT;
+            }
+            BuildTableLine line = getLine(lines, CampaignMain.campaignMain.getRandomNumber(totalWeight));
+            if (!line.isTable()) {
+                return UnitFileNames.toFileName(line.name());
+            }
+            file = tables.apply(line.name());
         }
-        return Filename;
+        LOGGER.error("The build table {} refers only to other tables. Add units to it.", firstTable);
+        return ERROR_UNIT;
+    }
+
+    private static BuildTableLine getLine(List<BuildTableLine> lines, int number) {
+        int rest = number;
+        for (BuildTableLine line : lines) {
+            rest -= line.weight();
+            if (rest < 0) {
+                return line;
+            }
+        }
+        return lines.getLast();
+    }
+
+    /**
+     * Reads the entries of a table. Units have the name that is in the file, see {@link UnitFileNames#toFileName}.
+     *
+     * @param file the table
+     *
+     * @return the entries; empty if the file cannot be read
+     */
+    public static List<BuildTableLine> readLines(File file) {
+        try {
+            BuildTableFile table = BuildTableFile.read(file.toPath());
+            if (!table.problems().isEmpty()) {
+                LOGGER.warn("Correct these lines of the build table {}: {}", file, table.problems());
+            }
+            return table.lines();
+        } catch (IOException | InvalidPathException exception) {
+            LOGGER.error(exception, "Unable to read the build table {}", file);
+            return List.of();
+        }
+    }
+
+    /**
+     * Reads the units of a table, without those of the tables that it refers to.
+     *
+     * @param file the table
+     *
+     * @return the unit files
+     *
+     * @throws IOException if the file cannot be read
+     */
+    public static List<String> readUnitFiles(File file) throws IOException {
+        return BuildTableFile.read(file.toPath())
+                     .lines()
+                     .stream()
+                     .filter(line -> !line.isTable())
+                     .map(line -> UnitFileNames.toFileName(line.name()))
+                     .toList();
     }
 
     /**
@@ -141,88 +232,17 @@ public class BuildTable {
     }
 
     /**
-     * This reads the unit tables. Format should be:
-     * <p>
-     * 1  UnitA.hmp 4  UnitB.hmp 5  UnitC.hmp 10 UnitD.hmp
-     * <p>
-     * This table would produce 50% D's, 25% C's, 20% B's and 5% A's (Weight/20).
-     *
-     * @param prodFile tHe File to load from
-     * @param Type     the type of unit to load
-     *
-     * @return buildtable in a Hashtable that also contains a "TotalEntries" key
-     */
-    private static java.util.Vector<String> getListFromFile(java.io.File prodFile) {
-        java.util.Vector<String> result = new java.util.Vector<String>();
-        java.util.concurrent.ConcurrentHashMap<String, Integer> unitHolder = new java.util.concurrent.ConcurrentHashMap<String, Integer>();
-        try {
-
-            java.io.FileInputStream fis = new java.io.FileInputStream(prodFile);
-            java.io.BufferedReader dis = new java.io.BufferedReader(new java.io.InputStreamReader(fis));
-            while (dis.ready()) {
-
-                /*
-                 * Read the line and remove excess whitespace. Removing whitespace
-                 * sensitivity will allow ops to make more readable files; however,
-                 * any unit file name that contains 2 spaces consecutively (is there
-                 * such a thing?) will be broken.
-                 */
-                String l = dis.readLine();
-                if (l == null || l.trim().length() == 0) {continue;}
-
-                l = l.trim();
-                l = l.replaceAll("\\s+", " ");//reduce multi-spaces to one space
-                if (l.indexOf(" ") == 0) {l = l.substring(1, l.length());}
-
-                java.util.StringTokenizer ST = new java.util.StringTokenizer(l.trim());
-                if (ST.hasMoreElements()) {
-                    int amount = Integer.parseInt((String) ST.nextElement());
-                    StringBuilder filename = new StringBuilder();
-                    while (ST.hasMoreElements()) {
-                        filename.append(ST.nextToken());
-                        if (ST.hasMoreTokens()) {filename.append(" ");}
-                    }
-                    if (amount > 0) {unitHolder.put(filename.toString(), amount);}
-                }
-            }
-            dis.close();
-            fis.close();
-
-            while (unitHolder.size() > 0) {
-                for (String filename : unitHolder.keySet()) {
-                    result.add(filename);
-                    int count = unitHolder.get(filename);
-                    if (--count < 1) {unitHolder.remove(filename);} else {unitHolder.put(filename, count);}
-
-                }
-            }
-            result.trimToSize();
-        } catch (Exception ex) {
-            LOGGER.error(ex, "");
-        }
-        return result;
-    }
-
-    /**
      * Method which randomly selects a unit to build (filename), given only a filename. This is used only to produce
      * welfare units.
+     *
+     * @param unitFileName the path of the table; the tables that it refers to are in the same folder
+     *
+     * @return the unit file
      */
     public static String getUnitFilename(String unitFileName) {
-        boolean fileFound = false;
-        String Filename = "";
-        java.util.Vector<String> table = null;
-        while (!fileFound) {
-            table = getListFromFile(new java.io.File(unitFileName));
-
-            if (table.size() < 1) {
-                return "Error OMG URFD.mtf";
-            }
-
-            int ran = CampaignMain.campaignMain.getRandomNumber(table.size());
-            Filename = table.elementAt(ran);
-            if (Filename.indexOf(".") == -1) {unitFileName = Filename;} else {fileFound = true;}
-        }
-        return Filename;
+        File table = new File(unitFileName);
+        String suffix = BuildTableFile.getClassSuffix(BuildTableFile.getTitle(table.toPath()));
+        return drawUnit(table, producer -> new File(table.getParentFile(), producer + suffix + ".txt"));
     }
 
     public static String getTechFileName(String faction, String weightclass, int Type) {
@@ -261,59 +281,52 @@ public class BuildTable {
         mekwars.server.campaign.BuildTable.saveBuildTableFile(prodFile, unitHolder);
     }
 
-    public static void saveBuildTableFile(java.io.File file,
-          java.util.concurrent.ConcurrentHashMap<String, Integer> unitHolder) {
+    /**
+     * Writes a table in the syntax of MegaMek. A file that is there in the old syntax keeps it.
+     *
+     * @param file       the file of the table
+     * @param unitHolder the entries as in {@link #loadBuildTable(File)}
+     */
+    public static void saveBuildTableFile(File file, ConcurrentHashMap<String, Integer> unitHolder) {
         try {
-            java.io.FileOutputStream fos = new java.io.FileOutputStream(file);
-            java.io.PrintStream ps = new java.io.PrintStream(fos);
-
-            for (String key : unitHolder.keySet()) {ps.println(unitHolder.get(key) + " " + key);}
-
-            ps.close();
-            fos.close();
-        } catch (Exception ex) {
-            LOGGER.error(ex, "");
+            Path path = file.toPath();
+            boolean isOldSyntax = Files.exists(path) && isOldSyntax(BuildTableFile.read(path));
+            List<BuildTableLine> lines = new ArrayList<>();
+            for (Map.Entry<String, Integer> entry : unitHolder.entrySet()) {
+                String name = entry.getKey();
+                boolean isTable = name.startsWith(TABLE_MARK);
+                if (isTable) {
+                    name = name.substring(TABLE_MARK.length());
+                } else if (!isOldSyntax) {
+                    name = UnitFileNames.toUnitName(name);
+                }
+                lines.add(new BuildTableLine(entry.getValue(), name, isTable));
+            }
+            List<String> text = isOldSyntax ? BuildTableFile.toOldSyntax(lines)
+                                      : BuildTableFile.toRat(BuildTableFile.getTitle(path), lines);
+            Files.write(path, text, StandardCharsets.UTF_8);
+        } catch (IOException exception) {
+            LOGGER.error(exception, "Unable to write the build table {}", file);
         }
-
     }
 
-    public static java.util.concurrent.ConcurrentHashMap<String, Integer> loadBuildTable(java.io.File prodFile) {
-        java.util.concurrent.ConcurrentHashMap<String, Integer> unitHolder = new java.util.concurrent.ConcurrentHashMap<String, Integer>();
-        try {
+    private static boolean isOldSyntax(BuildTableFile table) {
+        return !table.isRat() && !table.lines().isEmpty();
+    }
 
-            java.io.FileInputStream fis = new java.io.FileInputStream(prodFile);
-            java.io.BufferedReader dis = new java.io.BufferedReader(new java.io.InputStreamReader(fis));
-            while (dis.ready()) {
-
-                /*
-                 * Read the line and remove excess whitespace. Removing whitespace
-                 * sensitivity will allow ops to make more readable files; however,
-                 * any unit file name that contains 2 spaces consecutively (is there
-                 * such a thing?) will be broken.
-                 */
-                String l = dis.readLine();
-                if (l == null || l.trim().length() == 0) {continue;}
-
-                l = l.trim();
-                l = l.replaceAll("\\s+", " ");//reduce multi-spaces to one space
-                if (l.indexOf(" ") == 0) {l = l.substring(1, l.length());}
-
-                java.util.StringTokenizer ST = new java.util.StringTokenizer(l.trim());
-                if (ST.hasMoreElements()) {
-                    int amount = Integer.parseInt((String) ST.nextElement());
-                    StringBuilder filename = new StringBuilder();
-                    while (ST.hasMoreElements()) {
-                        filename.append(ST.nextToken());
-                        if (ST.hasMoreTokens()) {filename.append(" ");}
-                    }
-                    if (amount > 0) {unitHolder.put(filename.toString(), amount);}
-                }
-            }
-            dis.close();
-            fis.close();
-
-        } catch (Exception ex) {
-            LOGGER.error(ex, "");
+    /**
+     * Reads the entries of a table.
+     *
+     * @param prodFile the file of the table
+     *
+     * @return the weights by unit file, or by {@link #TABLE_MARK} and producer for other tables; empty if the file cannot
+     *       be read
+     */
+    public static ConcurrentHashMap<String, Integer> loadBuildTable(File prodFile) {
+        ConcurrentHashMap<String, Integer> unitHolder = new ConcurrentHashMap<>();
+        for (BuildTableLine line : readLines(prodFile)) {
+            String key = line.isTable() ? (TABLE_MARK + line.name()) : UnitFileNames.toFileName(line.name());
+            unitHolder.merge(key, line.weight(), Integer::sum);
         }
         return unitHolder;
     }

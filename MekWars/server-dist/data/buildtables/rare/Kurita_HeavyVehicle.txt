@@ -1,2 +1,3 @@
-50 Common
-1 Rare
+Kurita_HeavyVehicle
+@Common_HeavyVehicle,50
+@Rare_HeavyVehicle,1

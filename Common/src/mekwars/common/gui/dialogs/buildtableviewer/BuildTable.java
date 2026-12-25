@@ -18,10 +18,10 @@ package mekwars.common.gui.dialogs.buildtableviewer;
 
 import java.awt.Component;
 import java.io.Serial;
-import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import javax.swing.JLabel;
@@ -29,6 +29,9 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumn;
+
+import mekwars.common.util.BuildTableFile;
+import mekwars.common.util.BuildTableLine;
 
 /**
  * A representation of a server-side BuildTable, used to generate the tables shown to users
@@ -44,6 +47,8 @@ public class BuildTable {
     private double weight = 0.0;
     /** The table's contents, keyed by entry text (unit/table name); see {@link BuildTableEntry}. */
     private HashMap<String, BuildTableEntry> entries = new HashMap<>();
+    /** The entries in the order of the rows of {@link #table}. */
+    private List<BuildTableEntry> sortedEntries = List.of();
     /** The build table's file name (e.g. "House_Assault.txt"), also used as its on-disk lookup key. */
     private String name = "";
     /** The rendered Swing table, built lazily by {@link #buildPanel()} once {@link #loadTable()} succeeds. */
@@ -126,6 +131,17 @@ public class BuildTable {
     }
 
     /**
+     * Get the entry in a row of the table
+     *
+     * @param row the row of the table that {@link #getTable()} returns
+     *
+     * @return the entry
+     */
+    public BuildTableEntry getEntryAt(int row) {
+        return sortedEntries.get(row);
+    }
+
+    /**
      * Manually set the lines of the build table
      *
      * @param entries the BuildTableEntries
@@ -150,23 +166,10 @@ public class BuildTable {
         String fileName = String.format("./data/buildtables/standard/%s", name);
 
         try {
-            Files.lines(Paths.get(fileName)).forEach((line) -> {
-                String number = line.substring(0, line.indexOf(' '));
-                String entry = line.substring(line.indexOf(' ') + 1);
-                int type;
-                BuildTableEntry buildTableEntry = new BuildTableEntry();
-
-                if (entry.indexOf('.') == -1) {
-                    type = BuildTableEntry.ENTRY_TYPE_TABLE;
-                } else {
-                    type = BuildTableEntry.ENTRY_TYPE_UNIT;
-                }
-
-                buildTableEntry.setChance(Integer.parseInt(number));
-                buildTableEntry.setEntry(entry);
-                buildTableEntry.setType(type);
-                addEntry(buildTableEntry);
-            });
+            for (BuildTableLine line : BuildTableFile.read(Path.of(fileName)).lines()) {
+                int type = line.isTable() ? BuildTableEntry.ENTRY_TYPE_TABLE : BuildTableEntry.ENTRY_TYPE_UNIT;
+                addEntry(new BuildTableEntry(type, line.weight(), line.name()));
+            }
             buildPanel();
             isUsed = true;
         } catch (java.io.IOException e) {
@@ -195,14 +198,14 @@ public class BuildTable {
     private void buildPanel() {
         String[] columns = new String[] { "Chance", "Entry" };
 
-        Map<String, BuildTableEntry> entries = getSortedTable();
+        sortedEntries = List.copyOf(getSortedTable().values());
 
-        Object[][] data = new Object[entries.size()][2];
+        Object[][] data = new Object[sortedEntries.size()][2];
 
         int row = 0;
-        for (String name : entries.keySet()) {
-            data[row][0] = entries.get(name).getChance();
-            data[row][1] = name;
+        for (BuildTableEntry entry : sortedEntries) {
+            data[row][0] = entry.getChance();
+            data[row][1] = entry.getDescription();
             row++;
         }
 

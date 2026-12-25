@@ -1,13 +1,14 @@
-5 Firestarter FS9-H.mtf
-5 Javelin JVN-10N.mtf
-5 Locust LCT-1V.mtf
-5 Locust LCT-1S.mtf
-2 Spider SDR-5V.mtf
-5 Stinger STG-3R.mtf
-5 Wasp WSP-1A.mtf
-5 UrbanMech UM-R60.mtf
-1 Javelin JVN-10F Fire Javelin.mtf
-3 Locust LCT-1E.mtf
-2 Ostscout OTT-7J.mtf
-2 Stinger STG-3G.mtf
-2 Locust LCT-3V.mtf
+Common_Light
+Firestarter FS9-H,5
+Javelin JVN-10N,5
+Locust LCT-1V,5
+Locust LCT-1S,5
+Spider SDR-5V,2
+Stinger STG-3R,5
+Wasp WSP-1A,5
+UrbanMech UM-R60,5
+Javelin JVN-10F 'Fire Javelin',1
+Locust LCT-1E,3
+Ostscout OTT-7J,2
+Stinger STG-3G,2
+Locust LCT-3V,2

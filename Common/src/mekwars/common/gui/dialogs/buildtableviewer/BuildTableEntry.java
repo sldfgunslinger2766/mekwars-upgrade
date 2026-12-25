@@ -16,6 +16,8 @@
  */
 package mekwars.common.gui.dialogs.buildtableviewer;
 
+import mekwars.common.util.UnitFileNames;
+
 /**
  * An object representing one line of a build table, either a unit or a link to another table
  *
@@ -63,6 +65,15 @@ public class BuildTableEntry implements Comparable<BuildTableEntry> {
      */
     public String getEntry() {
         return entry;
+    }
+
+    /**
+     * Get the text to show for the entry: the name of the table, or the unit without the extension of its file
+     *
+     * @return the text
+     */
+    public String getDescription() {
+        return (type == ENTRY_TYPE_UNIT) ? UnitFileNames.removeExtension(entry) : entry;
     }
 
     /**

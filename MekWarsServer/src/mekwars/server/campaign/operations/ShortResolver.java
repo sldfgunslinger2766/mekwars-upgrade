@@ -66,6 +66,7 @@ import megamek.common.interfaces.IEntityRemovalConditions;
 import megamek.common.units.Infantry;
 import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
+import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.util.ELORanking;
@@ -5379,27 +5380,7 @@ public class ShortResolver {
 
                         try {
 
-                            java.io.FileInputStream fis = new java.io.FileInputStream(buildTable);
-                            java.io.BufferedReader dis = new java.io.BufferedReader(new java.io.InputStreamReader(fis));
-
-                            while (dis.ready()) {
-
-                                String l = dis.readLine();
-                                java.util.StringTokenizer ST = new java.util.StringTokenizer(l);
-
-                                if (ST.hasMoreElements()) {
-
-                                    // although we don't use it here, we need to
-                                    // eat the weight
-                                    ST.nextElement();
-
-                                    String unitFile = "";
-                                    while (ST.hasMoreElements()) {
-                                        unitFile += (String) ST.nextElement();
-                                        if (ST.hasMoreElements()) {
-                                            unitFile += " ";
-                                        }
-                                    }
+                            for (String unitFile : BuildTable.readUnitFiles(new java.io.File(buildTable))) {
 
                                     // compare this File name to the chassis
                                     // type of our Omni
@@ -5424,12 +5405,9 @@ public class ShortResolver {
                                             }
                                         }
                                     }
-                                }
 
-                            }// end dis.ready()
-                            dis.close();
-                            fis.close();
-                        } catch (java.io.FileNotFoundException ex) {
+                            }// end for each unit
+                        } catch (java.nio.file.NoSuchFileException ex) {
                             LOGGER.info("File " + buildTable + " was not Found");
                         } catch (java.io.IOException ex) {
                             LOGGER.info("File " + buildTable + " had an I/O error");

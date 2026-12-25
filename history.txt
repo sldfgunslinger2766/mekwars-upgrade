@@ -34,6 +34,25 @@ New MM 0.49
   between distant regions. They belong to nobody. Players do not see them on the
   map or in lists of planets, and cannot attack them. Admins find them in the
   planet editor. The planet flag CONNECTOR marks them.
++ An attack on a connector system, also from reserve, is refused with a message.
++ Build tables can have the syntax of the random assignment tables (RAT) of
+  MegaMek: the first line is the title (the file name without .txt), the others
+  are "Atlas AS7-D,5" or "@Common_Assault,50". Tables in the old syntax still
+  work. The tables of the server template have the new syntax. The factories
+  make the same units with the same chances as before.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * To convert your own tables, start convertbuildtables.bat or       *
+  * convertbuildtables.sh in the folder of the server. The old files  *
+  * are kept in data/buildtables-old. Clients need this version too,  *
+  * because older ones cannot read the new syntax.                    *
+  *********************************************************************
++ The build table viewer shows units without the extension of their file.
++ Fixed: entries for other tables in Welfare.txt, such as "50 Common", gave a
+  broken unit. They mean the tables for light Meks now.
++ Fixed: the free build window showed wrong chances if several tables refer to
+  the same one.
 + Fixed: the planet flags in planets.xml (OPKEY, OPNAME) were ignored.
 + The client map can zoom out far enough to show Terra and the homeworlds of the
   Clans together.

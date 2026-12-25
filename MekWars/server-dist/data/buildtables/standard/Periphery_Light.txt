@@ -1,7 +1,8 @@
-50 Common
-1 Rare
-2 Steiner
-2 Marik
-2 Liao
-2 Kurita
-2 Davion
+Periphery_Light
+@Common_Light,50
+@Rare_Light,1
+@Steiner_Light,2
+@Marik_Light,2
+@Liao_Light,2
+@Kurita_Light,2
+@Davion_Light,2

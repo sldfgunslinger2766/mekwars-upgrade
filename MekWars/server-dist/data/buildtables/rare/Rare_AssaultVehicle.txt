@@ -1,1 +1,2 @@
-50 Common
+Rare_AssaultVehicle
+@Common_AssaultVehicle,50

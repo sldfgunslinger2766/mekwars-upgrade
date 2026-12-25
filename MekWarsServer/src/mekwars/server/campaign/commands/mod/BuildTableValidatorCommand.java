@@ -50,6 +50,9 @@
 package mekwars.server.campaign.commands.mod;
 import megamek.common.units.Entity;
 import megamek.logging.MMLogger;
+import mekwars.common.util.BuildTableFile;
+import mekwars.common.util.BuildTableLine;
+import mekwars.common.util.UnitFileNames;
 import mekwars.server.campaign.CampaignMain;
 
 
@@ -127,71 +130,28 @@ public class BuildTableValidatorCommand implements mekwars.server.campaign.comma
         for (int i = 0; i < fileList.length; i++) {
 
             if (!fileList[i].isFile()) {continue;}
-            java.io.BufferedReader dis = null;
+            String table = " [Table: " + fileList[i].getPath() + "]<br>";
             try {
-
-                java.io.FileReader fis = new java.io.FileReader(fileList[i]);
-                dis = new java.io.BufferedReader(fis);
-                while (dis.ready()) {
-
-                    //check for blank lines, which can throw off counts
-                    String line = dis.readLine();
-                    if (line.trim().length() == 0) {
-                        toReturn.append("Empty line! [Table: " + fileList[i].getPath() + "]<br>");
+                BuildTableFile content = BuildTableFile.read(fileList[i].toPath());
+                for (String problem : content.problems()) {
+                    toReturn.append(problem + table);
+                }
+                String suffix = BuildTableFile.getClassSuffix(BuildTableFile.getTitle(fileList[i].toPath()));
+                for (BuildTableLine line : content.lines()) {
+                    if (line.isTable()) {
+                        if (!new java.io.File(file, line.name() + suffix + ".txt").exists()) {
+                            toReturn.append("Unknown table, or missing file extension? " + line.name() + table);
+                        }
                         continue;
                     }
-
-                    if (line.startsWith(" ")) {
-                        toReturn.append("Leading space! " + line + "[Table: " + fileList[i].getPath() + "]<br>");
-                        continue;
-                    }
-
-                    //filter out named factions, but this will still show false positives
-                    if (line.indexOf(".") == -1 &&
-                              CampaignMain.campaignMain.getHouseFromPartialString(line, null) != null) {
-                        toReturn.append("Missing file extension? " +
-                                              line +
-                                              "[Table: " +
-                                              fileList[i].getPath() +
-                                              "]<br>");
-                        continue;
-                    }
-
-                    String lowerLine = line.toLowerCase();
-                    if (!lowerLine.endsWith("mtf")
-                              && !line.endsWith("blk")
-                              && !line.endsWith("hmp")
-                              && !line.endsWith("hmv")
-                              && !line.endsWith("xml")) {
-                        toReturn.append("Unknown file extension? " +
-                                              line +
-                                              "[Table: " +
-                                              fileList[i].getPath() +
-                                              "]<br>");
-                        continue;
-                    }
-
-
-                    String unitToBuild = line.substring(line.indexOf(" ")).trim();
-                    Entity ent = mekwars.server.campaign.SUnit.loadMech(unitToBuild);
+                    Entity ent = mekwars.server.campaign.SUnit.loadMech(UnitFileNames.toFileName(line.name()));
                     if (ent.getModel().equals("OMG-UR-FD")) {
-                        toReturn.append("Error loading: " +
-                                              unitToBuild.trim() +
-                                              " [Table: " +
-                                              fileList[i].getPath() +
-                                              "]<br>");
+                        toReturn.append("Error loading: " + line.name() + table);
                     }
-
                 }
             } catch (Exception e) {
                 LOGGER.error(e, "");
-                return "Error from FileReader of BufferedReader while opening files. Check permissions.";
-            } finally {
-                try {
-                    dis.close();
-                } catch (java.io.IOException e) {
-                    LOGGER.error(e, "");
-                }
+                return "Error while opening files. Check permissions.";
             }
         }
 

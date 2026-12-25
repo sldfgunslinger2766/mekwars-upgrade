@@ -1,7 +1,8 @@
-50 Common
-1 Rare
-2 Kurita
-2 Marik
-5 Archer ARC-2S.mtf
-5 Thunderbolt TDR-5SS.mtf
-5 Crusader CRD-3R.mtf
+Steiner_Heavy
+@Common_Heavy,50
+@Rare_Heavy,1
+@Kurita_Heavy,2
+@Marik_Heavy,2
+Archer ARC-2S,5
+Thunderbolt TDR-5SS,5
+Crusader CRD-3R,5

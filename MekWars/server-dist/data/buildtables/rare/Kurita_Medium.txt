@@ -1,8 +1,9 @@
-50 Common
-1 Rare
-2 Davion
-2 Steiner
-5 Shadow Hawk SHD-2K.mtf
-5 Hermes III HER-4K.mtf
-5 Phoenix Hawk PXH-1K.mtf
-5 Wolverine WVR-6K.mtf
+Kurita_Medium
+@Common_Medium,50
+@Rare_Medium,1
+@Davion_Medium,2
+@Steiner_Medium,2
+Shadow Hawk SHD-2K,5
+Hermes III HER-4K,5
+Phoenix Hawk PXH-1K,5
+Wolverine WVR-6K,5

@@ -1,20 +1,21 @@
-2 Commando COM-2D.mtf
-5 Firestarter FS9-H.mtf
-1 Hussar HSR-300-D.mtf
-2 Javelin JVN-10N.mtf
-12 Jenner JR7-D.mtf
-7 Jenner JR7-F.mtf
-2 Locust LCT-1E.mtf
-2 Locust LCT-1S.mtf
-5 Locust LCT-1V.mtf
-2 Locust LCT-3V.mtf
-1 Mongoose MON-67.mtf
-5 Ostscout OTT-7J.mtf
-21 Panther PNT-9R.mtf
-5 Spider SDR-5K.mtf
-5 Spider SDR-5V.mtf
-5 Stinger STG-3R.mtf
-5 UrbanMech UM-R60.mtf
-1 Valkyrie VLK-QA.mtf
-7 Wasp WSP-1A.mtf
-5 Wasp WSP-1K.mtf
+Kurita_Light_ORIGINAL
+Commando COM-2D,2
+Firestarter FS9-H,5
+Hussar HSR-300-D,1
+Javelin JVN-10N,2
+Jenner JR7-D,12
+Jenner JR7-F,7
+Locust LCT-1E,2
+Locust LCT-1S,2
+Locust LCT-1V,5
+Locust LCT-3V,2
+Mongoose MON-67,1
+Ostscout OTT-7J,5
+Panther PNT-9R,21
+Spider SDR-5K,5
+Spider SDR-5V,5
+Stinger STG-3R,5
+UrbanMech UM-R60,5
+Valkyrie VLK-QA,1
+Wasp WSP-1A,7
+Wasp WSP-1K,5

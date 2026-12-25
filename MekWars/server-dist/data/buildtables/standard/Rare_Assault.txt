@@ -1,12 +1,13 @@
-1 Annihilator ANH-1A.mtf
-4 Crockett CRK-5003-0.mtf
-1 Goliath GOL-1H.mtf
-1 Mackie MSK-6S.mtf
-4 Highlander HGN-733.mtf
-4 King Crab KGC-0000.mtf
-3 Imp IMP-2E.mtf
-3 Marauder II MAD-4A.mtf
-4 Shogun SHG-2E.mtf
-4 Thug THG-10E.mtf
-1 Charger CGR-SB.mtf
-3 Goliath GOL-1M.mtf
+Rare_Assault
+Annihilator ANH-1A,1
+Crockett CRK-5003-0,4
+Goliath GOL-1H,1
+Mackie MSK-6S,1
+Highlander HGN-733,4
+King Crab KGC-0000,4
+Imp IMP-2E,3
+Marauder II MAD-4A,3
+Shogun SHG-2E,4
+Thug THG-10E,4
+Charger CGR-SB 'Challenger',1
+Goliath GOL-1M,3

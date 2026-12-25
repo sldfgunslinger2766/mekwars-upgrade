@@ -58,6 +58,7 @@ import mekwars.common.util.UnitUtils;
 import megamek.common.units.Entity;
 import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
+import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 
@@ -280,27 +281,7 @@ public class RepodCommand implements Command {
 
                 try {
 
-                    java.io.FileInputStream fis = new java.io.FileInputStream(prodFile);
-                    java.io.BufferedReader dis = new java.io.BufferedReader(new java.io.InputStreamReader(fis));
-
-                    while (dis.ready()) {
-
-                        String l = dis.readLine();
-                        java.util.StringTokenizer ST = new java.util.StringTokenizer(l);
-
-                        if (ST.hasMoreElements()) {
-
-                            // although we don't use it here, we need to eat the
-                            // weight
-                            ST.nextElement();
-
-                            String Filename = "";
-                            while (ST.hasMoreElements()) {
-                                Filename += (String) ST.nextElement();
-                                if (ST.hasMoreElements()) {
-                                    Filename += " ";
-                                }
-                            }
+                    for (String Filename : BuildTable.readUnitFiles(new java.io.File(prodFile))) {
 
                             // compare this File name to the chassis type of our
                             // Omni
@@ -366,13 +347,8 @@ public class RepodCommand implements Command {
                                 }// end if(cm.isOmni() &&
                                 // chassis.equals(targetChassis)
                             }// end if (Filename.startsWith(targetChassis))
-                        } else {
-                            LOGGER.info("File " + prodFile + " has a problem with line:" + l);
-                        }
-                    }// end dis.ready()
-                    dis.close();
-                    fis.close();
-                } catch (java.io.FileNotFoundException ex) {
+                    }// end for each unit
+                } catch (java.nio.file.NoSuchFileException ex) {
                     LOGGER.info("File " + prodFile + " was not Found");
                 } catch (java.io.IOException ex) {
                     LOGGER.info("File " + prodFile + " had an I/O error");

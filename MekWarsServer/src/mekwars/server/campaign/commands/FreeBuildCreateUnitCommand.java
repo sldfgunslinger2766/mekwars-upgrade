@@ -50,6 +50,9 @@
 package mekwars.server.campaign.commands;
 
 import mekwars.common.House;
+import mekwars.common.util.BuildTableFile;
+import mekwars.common.util.BuildTableLine;
+import mekwars.common.util.UnitFileNames;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
@@ -479,48 +482,11 @@ public class FreeBuildCreateUnitCommand implements Command {
             return false;
         }
 
-        //create list of allowedUnits
-        java.util.List<String> allowedUnits = java.nio.file.Files.lines(path)
-                                                    .collect(java.util.stream.Collectors.toList());
-
-        //debug
-        //CampaignMain.cm.toUser("DEBUG: allowedUnits.size()  = " + allowedUnits.size() , p.getName() ,true);
-
-        //debug list contents of houseList
-        //allowedUnits.forEach(x->{
-        //	CampaignMain.cm.toUser("DEBUG: allowedUnits = " + x , p.getName() ,true);
-        //});
-
-
-        //remove frequency numbers
-        for (int i = 0; i < allowedUnits.size(); i++) {
-            String temp = allowedUnits.get(i);
-
-            //Catch blank lines and continue
-            if (temp.equals("") || temp == null || temp.trim().isEmpty() || temp.equals("\n") || temp.equals("\r\n")) {
-                temp = "error.mtf";
-                allowedUnits.set(i, temp);
-                //CampaignMain.cm.toUser("DEBUG: Allowed Unit = " + temp , p.getName() ,true);
-                continue;
-            }
-
-            //Check for space, if we assume a BT with no errors this isn't needed, until it is...
-            if (temp.contains(" ")) {
-                int firstSpace = temp.indexOf(" ");
-                temp = temp.substring(firstSpace);
-            }
-
-            temp = temp.trim();
-            allowedUnits.set(i, temp);
-
-            //debug
-            //CampaignMain.cm.toUser("DEBUG: Allowed Unit = " + temp, p.getName() ,true);
+        java.util.List<BuildTableLine> lines = BuildTableFile.read(path).lines();
+        String unitFile = unitToCheck.getUnitFilename().trim();
+        for (BuildTableLine line : lines) {
+            result |= !line.isTable() && unitFile.equals(UnitFileNames.toFileName(line.name()));
         }
-
-        result = allowedUnits.contains(unitToCheck.getUnitFilename().trim());
-
-        //is stream any faster than contains?
-        //result = allowedUnits.stream().anyMatch(p->p.equalsIgnoreCase(unitToCheck.getUnitFilename().trim()));
 
         //debug
         //CampaignMain.cm.toUser("DEBUG: Pre Faction Search... Result = " + result , p.getName() ,true);
@@ -531,17 +497,15 @@ public class FreeBuildCreateUnitCommand implements Command {
             //^^debug
             //CampaignMain.cm.toUser("DEBUG: Check 1", player.getName(), true);
 
-            for (int i = 0; i < allowedUnits.size(); i++) //iterate and check if unit or built table
+            for (BuildTableLine line : lines) //iterate and check if unit or built table
             {
-                if (!allowedUnits.get(i).contains(".")) //if its another build table it wont have the . character
+                if (line.isTable())
                 {
                     //^^debug
-                    //CampaignMain.cm.toUser("DEBUG: Check 2 " + allowedUnits.get(i), player.getName() , true);
                     for (int z = 0; z < houseList.size(); z++) //found another BT, find out which house
                     {
                         //^^debug
-                        //CampaignMain.cm.toUser("DEBUG: Check 3 .." + allowedUnits.get(i).trim() + ".. ?= .." + houseList.get(z)+ "..", player.getName(), true);
-                        if (houseList.get(z).equalsIgnoreCase(allowedUnits.get(i))) {
+                        if (houseList.get(z).equalsIgnoreCase(line.name())) {
                             //^^debug
                             //CampaignMain.cm.toUser("DEBUG: Check 4 " + houseList.get(z), player.getName(), true);
 

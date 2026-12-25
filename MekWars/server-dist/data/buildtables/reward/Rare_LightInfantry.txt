@@ -1,1 +1,2 @@
-50 Common
+Rare_LightInfantry
+@Common_LightInfantry,50

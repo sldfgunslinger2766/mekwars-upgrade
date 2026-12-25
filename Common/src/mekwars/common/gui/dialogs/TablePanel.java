@@ -39,6 +39,7 @@ import mekwars.common.Unit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.MWUnitDisplay;
 import mekwars.common.gui.dialogs.buildtableviewer.BuildTable;
+import mekwars.common.gui.dialogs.buildtableviewer.BuildTableEntry;
 import mekwars.common.gui.dialogs.buildtableviewer.BuildTableViewer;
 import mekwars.common.gui.dialogs.buildtableviewer.SelectorPanel;
 import mekwars.common.util.UnitUtils;
@@ -162,7 +163,7 @@ public class TablePanel extends JPanel implements ActionListener {
      * Looks up the currently selected faction/weight/type combination's cached
      * {@link BuildTable}, swaps out {@link #displayPanel} for a fresh panel containing that
      * table, and wires up a double-click listener on the table (if it's a {@link JTable}) so the
-     * user can drill into a specific row via {@link #actOnCell(String)}. Non-JTable components
+     * user can drill into a specific row via {@link #actOnEntry(BuildTableEntry)}. Non-JTable components
      * (e.g. an error/placeholder component) are added directly without scroll pane or listener.
      * Finally asks the parent {@link BuildTableViewer} to refresh.
      */
@@ -181,8 +182,9 @@ public class TablePanel extends JPanel implements ActionListener {
                     if (mouseEvent.getClickCount() == 2) {
                         JTable target = (JTable) mouseEvent.getSource();
                         int row = target.getSelectedRow();
-                        String unit = (String) target.getValueAt(row, 1);
-                        actOnCell(unit);
+                        if (row >= 0) {
+                            actOnEntry(buildTable.getEntryAt(row));
+                        }
                     }
                 }
             });
@@ -200,31 +202,29 @@ public class TablePanel extends JPanel implements ActionListener {
     }
 
     /**
-     * The user double-clicked a cell. Either display the selected table or the selected unit.
+     * The user double-clicked an entry. Either display the selected table or the selected unit.
      * <p>
-     * Distinguishes the two cases by whether {@code cellContents} contains a '.': a bare faction
-     * name (no dot) is treated as a nested table reference and selects that faction in the
-     * {@link SelectorPanel}; a string containing a dot is treated as a unit file name (e.g.
-     * "SomeUnit.mtf") and opens a standalone {@link JFrame} with a {@link MWUnitDisplay} showing its
-     * stat sheet. A file that does not exist shows the placeholder of {@link UnitUtils#createEntity(String)}.
+     * A table is selected in the {@link SelectorPanel}. A unit opens a {@link JFrame} with a
+     * {@link MWUnitDisplay} showing its stat sheet. A unit that does not exist shows the placeholder of
+     * {@link UnitUtils#createEntity(String)}.
      * <p>
      * Quirk: a brand new {@code JFrame} is created every time a unit row is double-clicked and
      * is never tracked or disposed by this class, so repeated double-clicks accumulate detached
      * windows.
      *
-     * @param cellContents A string indicating either a table (faction name) or a unit (file name)
+     * @param tableEntry the entry
      */
-    private void actOnCell(String cellContents) {
+    private void actOnEntry(BuildTableEntry tableEntry) {
         Entity entity;
 
-        if (cellContents.indexOf('.') == -1) {
+        if (tableEntry.getType() == BuildTableEntry.ENTRY_TYPE_TABLE) {
             // Table
-            selector.setSelectedFaction(cellContents);
+            selector.setSelectedFaction(tableEntry.getEntry());
         } else {
             // Unit
             // Show a unit dialog
             // the file name also finds units whose name in the game is different
-            entity = UnitUtils.createEntity(cellContents.trim());
+            entity = UnitUtils.createEntity(tableEntry.getEntry().trim());
 
             JFrame infoWindow = new JFrame();
             UnitDisplayPanel unitDisplay = new MWUnitDisplay(null, client);

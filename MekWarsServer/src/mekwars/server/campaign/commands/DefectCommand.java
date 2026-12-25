@@ -35,13 +35,16 @@
 
 package mekwars.server.campaign.commands;
 
+import java.io.File;
 import java.util.StringTokenizer;
+import java.util.concurrent.ConcurrentHashMap;
 
 import megamek.common.TechConstants;
 import megamek.logging.MMLogger;
 import mekwars.common.Planet;
 import mekwars.common.UnitFactory;
 import mekwars.common.util.UnitUtils;
+import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.util.HouseRankingHelpContainer;
@@ -865,16 +868,10 @@ public class DefectCommand implements Command {
                         buildTableName += house.getName() + "_" + weightName + typeName + ".txt";
                         rewardbuildTableName += house.getName() + "_" + weightName + typeName + ".txt";
                     }
-                    java.io.FileOutputStream out = new java.io.FileOutputStream(buildTableName);
-                    java.io.PrintStream ps = new java.io.PrintStream(out);
-                    ps.println(baseCommonBuildTableShare + " Common");
-                    ps.close();
-                    out.close();
-                    out = new java.io.FileOutputStream(rewardbuildTableName);
-                    ps = new java.io.PrintStream(out);
-                    ps.println(baseCommonBuildTableShare + " Common");
-                    ps.close();
-                    out.close();
+                    ConcurrentHashMap<String, Integer> onlyCommon = new ConcurrentHashMap<>();
+                    onlyCommon.put(BuildTable.TABLE_MARK + "Common", baseCommonBuildTableShare);
+                    BuildTable.saveBuildTableFile(new File(buildTableName), onlyCommon);
+                    BuildTable.saveBuildTableFile(new File(rewardbuildTableName), onlyCommon);
                 } catch (Exception ex) {
                     LOGGER.error(ex, "");
                 }

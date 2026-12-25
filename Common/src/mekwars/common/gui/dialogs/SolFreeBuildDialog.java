@@ -56,14 +56,11 @@ import java.awt.event.ItemListener;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.Serial;
-import java.util.StringTokenizer;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.Vector;
@@ -71,7 +68,6 @@ import javax.swing.*;
 
 import jakarta.annotation.Nullable;
 import megamek.client.ui.dialogs.unitDisplay.UnitDisplayPanel;
-import megamek.codeUtilities.MathUtility;
 import megamek.common.loaders.MULParser;
 import megamek.common.units.Entity;
 import megamek.logging.MMLogger;
@@ -81,7 +77,10 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.MWUnitDisplay;
 import mekwars.common.gui.TableSorter;
+import mekwars.common.util.BuildTableFile;
+import mekwars.common.util.BuildTableLine;
 import mekwars.common.util.SpringLayoutHelper;
+import mekwars.common.util.UnitFileNames;
 
 /**
  * "Free Unit Browser" dialog used by the SoL (Society of Lost) newbie house (and, when configured, other houses
@@ -533,11 +532,10 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
      * <p>
      * For each table name in {@code curr} (weighted by its entry in the map), opens the corresponding build-table
      * file (falling back to a lower-cased filename, and optionally overridden to the "Common" table when
-     * {@code commonOverride} is set), and reads it line by line. Each line is {@code "<weight> <name>"}: if
-     * {@code name} ends in a known unit extension ({@code .blk}/{@code .mtf}/{@code .mul}) it is treated as an
-     * actual unit and added/merged into {@link #currentUnits} with a frequency proportional to
-     * {@code weight / totalWeightForTable * tableMultiplier}; otherwise it is treated as a cross-linked table name
-     * and merged into {@code next} for the following recursion pass in {@link #loadTables()}.
+     * {@code commonOverride} is set), and reads it line by line. A unit is
+     * added/merged into {@link #currentUnits} with a frequency proportional to
+     * {@code weight / totalWeightForTable * tableMultiplier}; the name of another table is merged into
+     * {@code next} for the following recursion pass in {@link #loadTables()}.
      *
      * @param curr           table name -&gt; relative weight map for the layer currently being processed
      * @param next           table name -&gt; relative weight map to populate with any cross-linked tables discovered
@@ -584,13 +582,6 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
                 int totalWeightForTable = getTotalWeightForTable(tableEntry);
 
                 /*
-                 * InputStream and Buffered reader for a second pass through the
-                 * file.
-                 */
-                InputStream is = getEntryInputStream(tableEntry);
-                BufferedReader dis = new BufferedReader(new InputStreamReader(is));
-
-                /*
                  * TableMultiplier is used to determine the relative value of
                  * each entry. For example, if the Orion ONI-1K appears on a
                  * target table at 50%, and the table weight is .10 (aka - 10%),
@@ -599,44 +590,15 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
                 double tableMultiplier = curr.get(currTableName);
 
                 try {
-                    while (dis.ready()) {
-                        // read the line. make sure it's not empty.
-                        String line = dis.readLine();
-                        if ((line == null) || (line.trim().isEmpty())) {
-                            continue;
-                        }
-
-                        // remove excess whitespace
-                        line = line.trim();
-                        line = line.replaceAll("\\s+", " ");
-                        if (line.indexOf(" ") == 0) {
-                            line = line.substring(1);
-                        }
-
-                        /*
-                         * All lines should have weights. Set up a
-                         * StringTokenizer and grab common data before separate
-                         * file/table work is done.
-                         */
-                        StringTokenizer stringTokenizer = new StringTokenizer(line);
-                        double weight = MathUtility.parseDouble((String) stringTokenizer.nextElement(), 0.0);
+                    for (BuildTableLine line : BuildTableFile.read(tableEntry.toPath()).lines()) {
+                        double weight = line.weight();
 
                         /*
                          * Determine whether this line is a cross-linked table
-                         * or an actual unit file. Assume a valid file if the
-                         * entry ends with a known unit file extension. If no
-                         * known extension is present, assume a cross linked
-                         * table.
+                         * or an actual unit file.
                          */
-                        if (hasValidExtension(line) && (weight != 0)) {
-                            StringBuilder Filename = new StringBuilder();
-                            while (stringTokenizer.hasMoreElements()) {
-                                Filename.append(stringTokenizer.nextToken());
-
-                                if (stringTokenizer.hasMoreElements()) {
-                                    Filename.append(" ");
-                                }
-                            }
+                        if (!line.isTable()) {
+                            String Filename = UnitFileNames.toFileName(line.name());
 
                             /*
                              * Now that we have a filename, create a TableUnit.
@@ -647,7 +609,7 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
                              */
                             double frequency = (weight / totalWeightForTable) * tableMultiplier;
 
-                            if (Filename.toString().toLowerCase().endsWith(".mul")) {
+                            if (Filename.toLowerCase().endsWith(".mul")) {
                                 Vector<Entity> loadedUnits;
                                 File entityFile = new File(String.format("data/armies/%s", Filename));
 
@@ -685,19 +647,19 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
                                     }
                                 }
                             } else {
-                                TableUnit tableUnit = new TableUnit(Filename.toString(), frequency);
-                                TableUnit existingUnit = currentUnits.get(Filename.toString());// existing
+                                TableUnit tableUnit = new TableUnit(Filename, frequency);
+                                TableUnit existingUnit = currentUnits.get(Filename);// existing
                                 // unit
                                 if (existingUnit != null) {
                                     existingUnit.addFrequencyFrom(tableUnit);
                                 } else {
-                                    currentUnits.put(Filename.toString(), tableUnit);
+                                    currentUnits.put(Filename, tableUnit);
                                 }
 
                                 /*
                                  * Add this table as a source.
                                  */
-                                existingUnit = currentUnits.get(Filename.toString());// existing
+                                existingUnit = currentUnits.get(Filename);// existing
                                 // unit
                                 if (existingUnit.getTables().get(currTableName) == null) {
                                     existingUnit.getTables().put(currTableName, frequency);
@@ -708,41 +670,20 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
                                     existingUnit.getTables().put(currTableName, newFreq);
                                 }
                             }
-                        } else if (weight != 0) {// is a crossing table
-                            StringBuilder crossTableName = new StringBuilder();
-                            while (stringTokenizer.hasMoreElements()) {
-                                crossTableName.append(stringTokenizer.nextToken());
-                                if (stringTokenizer.hasMoreElements()) {
-                                    crossTableName.append(" ");
-                                }
-                            }
-
+                        } else {// is a crossing table
                             /*
                              * Put the cross link into the map, if another layer
-                             * exists. Check for duplication. If next is null
+                             * exists. Several tables can link to the same one. If next is null
                              * there are no more cross link hops to be mode,
                              * which means sorting would be a waste of time.
                              */
                             if (next != null) {
-                                // BUG: this checks the literal string "crossTableName" rather than
-                                // crossTableName.toString(), so this branch can never be taken; as a result
-                                // repeated cross-links to the same table are never summed and each occurrence
-                                // simply overwrites the previous weight via the put() call below.
-                                if (next.containsKey("crossTableName")) {
-                                    Double aDouble = next.get(crossTableName.toString());
-                                    double newTableWeight = aDouble +
-                                                                  ((weight / totalWeightForTable) * tableMultiplier);
-                                    next.remove(crossTableName.toString());
-                                    next.put(crossTableName.toString(), newTableWeight);
-                                } else {
-                                    next.put(crossTableName.toString(),
-                                          (weight / totalWeightForTable) * tableMultiplier);
-                                }
+                                next.merge(line.name(),
+                                      (weight / totalWeightForTable) * tableMultiplier,
+                                      Double::sum);
                             }
                         }
                     }
-                    is.close();// close input stream
-                    dis.close();// close buffer
                 } catch (Exception e) {
                     return;
                 }
@@ -763,36 +704,12 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
      * @return the sum of all per-line weights in the file, or {@code 0} if the file cannot be read
      */
     public int getTotalWeightForTable(File file) {
-        int totalweight = 0;
-
         try {
-            FileInputStream fis = new FileInputStream(file);
-            BufferedReader dis = new BufferedReader(new InputStreamReader(fis));
-
-            while (dis.ready()) {
-                // read the line and remove excess whitespace
-                String line = dis.readLine();
-
-                if ((line == null) || (line.trim().isEmpty())) {
-                    continue;
-                }
-
-                line = line.trim();
-                line = line.replaceAll("\\s+", " ");
-                if (line.indexOf(" ") == 0) {
-                    line = line.substring(1);
-                }
-
-                StringTokenizer stringTokenizer = new StringTokenizer(line);
-                totalweight += MathUtility.parseInt((String) stringTokenizer.nextElement(), 0);
-            }
-            fis.close();
-            dis.close();
-        } catch (Exception e) {
-            // nothing
+            return BuildTableFile.read(file.toPath()).totalWeight();
+        } catch (IOException exception) {
+            LOGGER.error(exception, "Unable to read the build table {}", file);
+            return 0;
         }
-
-        return totalweight;
     }
 
     /**
@@ -801,7 +718,10 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
      *
      * @param file the build table file to open
      * @return an open {@link InputStream} for the file, or {@code null} if it could not be opened
+     *
+     * @deprecated Use {@link BuildTableFile#read}.
      */
+    @Deprecated(since = "0.8.0", forRemoval = true)
     public @Nullable InputStream getEntryInputStream(File file) {
         InputStream inputStream;
 
@@ -819,7 +739,10 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
      * @param line a build-table line (the whole line, not just a filename); only the suffix is examined
      * @return {@code true} if the line ends with {@code .blk}, {@code .mtf}, or {@code .mul} (case-insensitive),
      *         meaning it should be treated as a unit reference rather than a cross-linked table name
+     *
+     * @deprecated Use {@link BuildTableLine#isTable()}.
      */
+    @Deprecated(since = "0.8.0", forRemoval = true)
     public boolean hasValidExtension(String line) {
         String lowerCase = line.toLowerCase();
         return lowerCase.endsWith(".blk") || lowerCase.endsWith(".mtf") || lowerCase.endsWith(".mul");

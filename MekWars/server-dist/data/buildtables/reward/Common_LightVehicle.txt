@@ -1,20 +1,21 @@
-5 Galleon Light Tank GAL-100.blk
-5 Heavy Hover APC.blk
-5 Heavy Hover APC (LRM).blk
-5 Heavy Hover APC (MG).blk
-5 Heavy Hover APC (SRM).blk
-5 Heavy Tracked APC.blk
-5 Heavy Tracked APC (LRM).blk
-5 Heavy Tracked APC (MG).blk
-5 Heavy Tracked APC (SRM).blk
-5 Heavy Wheeled APC.blk
-5 Heavy Wheeled APC (LRM).blk
-5 Heavy Wheeled APC (MG).blk
-5 Heavy Wheeled APC (SRM).blk
-5 Hunter Light Support Tank.blk
-5 Packrat LRPV PKR-T5.blk
-5 Scorpion Light Tank.blk
-5 Scorpion Light Tank (SRM).blk
-5 Skulker Wheeled Scout Tank.blk
-5 Striker Light Tank.blk
-5 Striker Light Tank (LRM).blk
+Common_LightVehicle
+Galleon Light Tank GAL-100,5
+Heavy Hover APC,5
+Heavy Hover APC (LRM),5
+Heavy Hover APC (MG),5
+Heavy Hover APC (SRM),5
+Heavy Tracked APC,5
+Heavy Tracked APC (LRM),5
+Heavy Tracked APC (MG),5
+Heavy Tracked APC (SRM),5
+Heavy Wheeled APC,5
+Heavy Wheeled APC (LRM),5
+Heavy Wheeled APC (MG),5
+Heavy Wheeled APC (SRM),5
+Hunter Light Support Tank,5
+Packrat LRPV PKR-T5,5
+Scorpion Light Tank,5
+Scorpion Light Tank (SRM),5
+Skulker Wheeled Scout Tank,5
+Striker Light Tank,5
+Striker Light Tank (LRM),5

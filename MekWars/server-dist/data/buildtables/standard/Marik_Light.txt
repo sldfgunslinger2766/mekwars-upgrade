@@ -1,6 +1,7 @@
-50 Common
-1 Rare
-2 Steiner
-2 Liao
-3 Javelin JVN-10N.mtf
-3 Locust LCT-1V.mtf
+Marik_Light
+@Common_Light,50
+@Rare_Light,1
+@Steiner_Light,2
+@Liao_Light,2
+Javelin JVN-10N,3
+Locust LCT-1V,3

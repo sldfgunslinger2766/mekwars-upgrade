@@ -1,8 +1,9 @@
-50 Common
-1 Rare
-2 Steiner
-2 Liao
-5 Banshee BNC-3M.mtf
-5 Banshee BNC-3Q.mtf
-5 Awesome AWS-8Q.mtf
-5 Stalker STK-3F.mtf
+Marik_Assault
+@Common_Assault,50
+@Rare_Assault,1
+@Steiner_Assault,2
+@Liao_Assault,2
+Banshee BNC-3M,5
+Banshee BNC-3Q,5
+Awesome AWS-8Q,5
+Stalker STK-3F,5

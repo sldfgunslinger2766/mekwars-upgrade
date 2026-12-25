@@ -1,8 +1,9 @@
-50 Common
-1 Rare
-2 Davion
-2 Marik
-5 Charger CGR-1A5.mtf
-1 Charger CGR-1L.mtf
-5 Victor VTR-9B.mtf
-5 Striker STC-2C.mtf
+Liao_Assault
+@Common_Assault,50
+@Rare_Assault,1
+@Davion_Assault,2
+@Marik_Assault,2
+Charger CGR-1A5,5
+Charger CGR-1L,1
+Victor VTR-9B,5
+Striker STC-2C,5
