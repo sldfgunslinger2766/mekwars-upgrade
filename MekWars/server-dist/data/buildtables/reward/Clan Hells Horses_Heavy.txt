@@ -1,0 +1,28 @@
+Clan Hells Horses_Heavy
+Loki (Hellbringer) Prime,167
+Vulture (Mad Dog) Prime,101
+Thor (Summoner) Prime,89
+Loki (Hellbringer) A,79
+Thresher,73
+Vulture (Mad Dog) B,50
+Thor (Summoner) D,49
+Mad Cat (Timber Wolf) Prime,42
+Loki (Hellbringer) B,40
+Lupus Prime,35
+Lupus A,32
+Mad Cat (Timber Wolf) C,32
+Vulture (Mad Dog) A,31
+Thor (Summoner) B,30
+Thresher 2,27
+Vulture (Mad Dog) C,21
+Lupus B,20
+Thor (Summoner) A,20
+Thor (Summoner) C,20
+Mad Cat (Timber Wolf) A,11
+Mad Cat (Timber Wolf) B,10
+Mad Cat (Timber Wolf) D,10
+Spirit Walker Prime,6
+Black Knight BL-6b-KNT,1
+Fire Scorpion,1
+Galahad (Glass Spider),1
+Spirit Walker A,1

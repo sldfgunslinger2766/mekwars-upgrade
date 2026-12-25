@@ -1,2 +1,15 @@
-50 Common
-1 Rare
+Periphery_MediumVehicle
+Vedette Medium Tank,455
+Vedette Medium Tank (AC2),162
+Maxim Heavy Hover Transport,91
+Hetzer Wheeled Assault Gun,71
+Condor Heavy Hover Tank,51
+Goblin Medium Tank,51
+Hawk Hover Tank (LTV-4),40
+Falcon Hover Tank,20
+Hetzer Wheeled Assault Gun (AC10),10
+Hetzer Wheeled Assault Gun (Laser),10
+Hetzer Wheeled Assault Gun (LRM),10
+Hetzer Wheeled Assault Gun (SRM),10
+Maxim Heavy Hover Transport (SRM2),10
+Maxim Heavy Hover Transport (SRM4),10

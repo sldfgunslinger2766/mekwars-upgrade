@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -20,12 +53,12 @@
  */
 package mekwars.server.campaign.pilot.skills;
 
-import common.MegaMekPilotOption;
-import common.Unit;
-import common.campaign.pilot.Pilot;
-import megamek.common.BattleArmor;
-import megamek.common.Entity;
-import megamek.common.Mech;
+import mekwars.common.MegaMekPilotOption;
+import mekwars.common.Unit;
+import mekwars.common.campaign.pilot.Pilot;
+import megamek.common.battleArmor.BattleArmor;
+import megamek.common.units.Entity;
+import megamek.common.units.Mek;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -45,7 +78,7 @@ public class MeleeSpecialistSkill extends SPilotSkill {
 
     @Override
     public void modifyPilot(Pilot p) {
-        p.addMegamekOption(new MegaMekPilotOption("melee_specialist", true));
+        p.addMegaMekOption(new MegaMekPilotOption("melee_specialist", true));
         // p.setBvMod(p.getBVMod() + 0.03);
     }
 
@@ -61,7 +94,7 @@ public class MeleeSpecialistSkill extends SPilotSkill {
 
         String chance = "chancefor" + getAbbreviation() + "for" + Unit.getTypeClassDesc(unitType);
 
-        server.campaign.SHouse house = CampaignMain.campaignMain.getHouseFromPartialString(p.getCurrentFaction());
+        mekwars.server.campaign.SHouse house = CampaignMain.campaignMain.getHouseFromPartialString(p.getCurrentFaction());
 
         if (house == null) {
             return CampaignMain.campaignMain.getIntegerConfig(chance);
@@ -76,7 +109,7 @@ public class MeleeSpecialistSkill extends SPilotSkill {
     }
 
     @Override
-    public int getBVMod(Entity unit, server.campaign.pilot.SPilot p) {
+    public int getBVMod(Entity unit, mekwars.server.campaign.pilot.SPilot p) {
         double tonnage = unit.getWeight();
         double numberOfHatchets = 0;
         double hatchetMod = CampaignMain.campaignMain.getDoubleConfig("HatchetRating");
@@ -92,7 +125,7 @@ public class MeleeSpecialistSkill extends SPilotSkill {
             speedFactor = 1.0;
         }
 
-        server.campaign.SHouse house = CampaignMain.campaignMain.getHouseFromPartialString(p.getCurrentFaction());
+        mekwars.server.campaign.SHouse house = CampaignMain.campaignMain.getHouseFromPartialString(p.getCurrentFaction());
 
         if (house == null) {
             hatchetMod = CampaignMain.campaignMain.getDoubleConfig("HatchetRating");
@@ -102,7 +135,7 @@ public class MeleeSpecialistSkill extends SPilotSkill {
             baseBV = house.getDoubleConfig("MeleeSpecialistBaseBVMod");
         }
 
-        if (!(unit instanceof Mech) && !(unit instanceof BattleArmor)) {
+        if (!(unit instanceof Mek) && !(unit instanceof BattleArmor)) {
             return 0;
         }
 

@@ -1,0 +1,10 @@
+Clan Blood Spirit_MediumVehicle
+Zephyr Hovertank (Royal),654
+Ares Medium Tank,119
+Hachiman Fire Support Tank,117
+Ku Wheeled Assault Tank,60
+Bandit (C) Hovercraft A,10
+Bandit (C) Hovercraft B,10
+Bandit (C) Hovercraft C,10
+Bandit (C) Hovercraft D,10
+Bandit (C) Hovercraft Prime,10

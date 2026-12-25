@@ -1,0 +1,5 @@
+Clan Ice Hellion_AssaultVehicle
+Mars Assault Vehicle,664
+Puma Assault Tank PAT-005b,174
+Rhino Fire Support Tank (Royal),99
+Fury Command Tank (Royal),62

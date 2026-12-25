@@ -1,0 +1,18 @@
+Niops Association_MediumVehicle
+Vedette Medium Tank,345
+Zephyr Hovertank,216
+Vedette Medium Tank (AC2),123
+Hetzer Wheeled Assault Gun,87
+Condor Heavy Hover Tank,41
+Goblin Medium Tank,33
+Maxim Heavy Hover Transport,29
+Kanga Medium Hovertank,27
+Falcon Hover Tank,16
+Hetzer Wheeled Assault Gun (Laser),16
+Hetzer Wheeled Assault Gun (LRM),16
+Hetzer Wheeled Assault Gun (SRM),16
+Hetzer Wheeled Assault Gun (AC10),11
+Maxim Heavy Hover Transport (SRM2),6
+Maxim Heavy Hover Transport (SRM4),6
+Goblin Medium Tank (LRM),5
+Hetzer Wheeled Assault Gun (Scout),5

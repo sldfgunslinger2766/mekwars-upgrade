@@ -1,0 +1,63 @@
+Lyran Commonwealth_LightInfantry
+Foot Platoon (Rifle),61
+Motorized Platoon (Rifle),61
+Foot Platoon (Flamer),60
+Motorized Platoon (Flamer),60
+Foot Platoon (MG),44
+Jump Platoon (Flamer),40
+Jump Platoon (Rifle),40
+Foot Platoon (Laser),30
+Motorized Platoon (Laser),30
+Motorized Platoon (MG),30
+Jump Platoon (MG),27
+Mechanized Tracked Platoon (Flamer),27
+Mechanized Tracked Platoon (Rifle),27
+Mechanized Wheeled Platoon (Flamer),27
+Mechanized Wheeled Platoon (Rifle),27
+Foot Platoon (Rifle Light),24
+Foot Platoon (SRM),24
+Jump Platoon (Laser),20
+Mechanized Tracked Platoon (MG),20
+Mechanized Wheeled Platoon (MG),20
+Motorized Platoon (SRM),20
+Foot Stealth Squad (Sniper Paratrooper),17
+Jump Stealth Platoon (Laser),17
+Foot Stealth Platoon (Rifle Paratrooper),13
+Jump Platoon (SRM),13
+Mechanized Hover Platoon (Flamer),13
+Mechanized Hover Platoon (Rifle),13
+Mechanized Tracked Platoon (Laser),13
+Mechanized Wheeled Platoon (Laser),13
+Motorized Sub Platoon (Laser SCUBA),13
+Field Gunners (AC10),10
+Field Gunners (AC5),10
+Foot Platoon (Laser Marine),10
+Foot Platoon (Rifle Mountain),10
+Mechanized Hover Platoon (MG),10
+Mechanized Tracked Platoon (SRM),10
+Mechanized Wheeled Platoon (SRM),10
+Field Gunners (AC2),7
+Foot Platoon (Laser Heavy XCT),7
+Foot Platoon (Laser XCT),7
+Foot Platoon (Light Scout),7
+Mechanized Hover Platoon (Laser),7
+Foot Platoon (DCMS) (Rifle 2620+),4
+Field Gunners (AC20),3
+Mechanized Hover Platoon (Demolition),3
+Mechanized Hover Platoon (SRM),3
+Mechanized Tracked Platoon (Bridging),3
+Foot Platoon (DCMS) (Laser 2620+),2
+Foot Platoon (DCMS) (MG 2620+),2
+Jump Platoon (DCMS) (Laser 2620+),2
+Field Artillery Platoon (DCMS) (Tracked Thumper 2620+),1
+Field Gun Platoon (DCMS) (Tracked AC5 2620+),1
+Foot Platoon (DCMS) (SRM 2620+),1
+Jump Platoon (DCMS) (MG 2620+),1
+Jump Platoon (DCMS) (Rifle 2620+),1
+Jump Platoon (DCMS) (SRM 2620+),1
+Mechanized Hover Platoon (DCMS) (Laser 2620+),1
+Mechanized Tracked Platoon (DCMS) (Laser 2620+),1
+Mechanized Tracked Platoon (DCMS) (Rifle 2620+),1
+Mechanized Wheeled Platoon (DCMS) (Laser 2620+),1
+Mechanized Wheeled Platoon (DCMS) (Rifle 2620+),1
+Motorized Platoon (DCMS) (Rifle 2620+),1

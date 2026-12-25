@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * Original author - nmorris (urgru@users.sourceforge.net)
@@ -15,8 +48,11 @@
  */
 
 package mekwars.server.campaign.commands.mod;
-import megamek.common.Entity;
+import megamek.common.units.Entity;
 import megamek.logging.MMLogger;
+import mekwars.common.util.BuildTableFile;
+import mekwars.common.util.BuildTableLine;
+import mekwars.common.util.UnitFileNames;
 import mekwars.server.campaign.CampaignMain;
 
 
@@ -28,10 +64,10 @@ import mekwars.server.campaign.CampaignMain;
  *       <p>
  *       Syntax  /c buildtablevalidator#era
  */
-public class BuildTableValidatorCommand implements server.campaign.commands.Command {
+public class BuildTableValidatorCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(BuildTableValidatorCommand.class);
 
-    int accessLevel = server.MWChatServer.auth.IAuthenticator.MODERATOR;
+    int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "[Standard/Reward/Rare]";
 
     public String getSyntax() {return syntax;}
@@ -94,71 +130,28 @@ public class BuildTableValidatorCommand implements server.campaign.commands.Comm
         for (int i = 0; i < fileList.length; i++) {
 
             if (!fileList[i].isFile()) {continue;}
-            java.io.BufferedReader dis = null;
+            String table = " [Table: " + fileList[i].getPath() + "]<br>";
             try {
-
-                java.io.FileReader fis = new java.io.FileReader(fileList[i]);
-                dis = new java.io.BufferedReader(fis);
-                while (dis.ready()) {
-
-                    //check for blank lines, which can throw off counts
-                    String line = dis.readLine();
-                    if (line.trim().length() == 0) {
-                        toReturn.append("Empty line! [Table: " + fileList[i].getPath() + "]<br>");
+                BuildTableFile content = BuildTableFile.read(fileList[i].toPath());
+                for (String problem : content.problems()) {
+                    toReturn.append(problem + table);
+                }
+                String suffix = BuildTableFile.getClassSuffix(BuildTableFile.getTitle(fileList[i].toPath()));
+                for (BuildTableLine line : content.lines()) {
+                    if (line.isTable()) {
+                        if (!new java.io.File(file, line.name() + suffix + ".txt").exists()) {
+                            toReturn.append("Unknown table, or missing file extension? " + line.name() + table);
+                        }
                         continue;
                     }
-
-                    if (line.startsWith(" ")) {
-                        toReturn.append("Leading space! " + line + "[Table: " + fileList[i].getPath() + "]<br>");
-                        continue;
-                    }
-
-                    //filter out named factions, but this will still show false positives
-                    if (line.indexOf(".") == -1 &&
-                              CampaignMain.campaignMain.getHouseFromPartialString(line, null) != null) {
-                        toReturn.append("Missing file extension? " +
-                                              line +
-                                              "[Table: " +
-                                              fileList[i].getPath() +
-                                              "]<br>");
-                        continue;
-                    }
-
-                    String lowerLine = line.toLowerCase();
-                    if (!lowerLine.endsWith("mtf")
-                              && !line.endsWith("blk")
-                              && !line.endsWith("hmp")
-                              && !line.endsWith("hmv")
-                              && !line.endsWith("xml")) {
-                        toReturn.append("Unknown file extension? " +
-                                              line +
-                                              "[Table: " +
-                                              fileList[i].getPath() +
-                                              "]<br>");
-                        continue;
-                    }
-
-
-                    String unitToBuild = line.substring(line.indexOf(" ")).trim();
-                    Entity ent = server.campaign.SUnit.loadMech(unitToBuild);
+                    Entity ent = mekwars.server.campaign.SUnit.loadMech(UnitFileNames.toFileName(line.name()));
                     if (ent.getModel().equals("OMG-UR-FD")) {
-                        toReturn.append("Error loading: " +
-                                              unitToBuild.trim() +
-                                              " [Table: " +
-                                              fileList[i].getPath() +
-                                              "]<br>");
+                        toReturn.append("Error loading: " + line.name() + table);
                     }
-
                 }
             } catch (Exception e) {
                 LOGGER.error(e, "");
-                return "Error from FileReader of BufferedReader while opening files. Check permissions.";
-            } finally {
-                try {
-                    dis.close();
-                } catch (java.io.IOException e) {
-                    LOGGER.error(e, "");
-                }
+                return "Error while opening files. Check permissions.";
             }
         }
 

@@ -1,0 +1,8 @@
+Clan Jade Falcon_LightVehicle
+Lightning Attack Hovercraft (Royal),399
+Maultier Hover APC,324
+Lightning Attack Hovercraft,270
+Asshur Fast Reconnaissance Vehicle,2
+Zorya Light Tank,2
+Indra Infantry Transport,1
+Mithras Light Tank,1

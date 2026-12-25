@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -16,9 +49,9 @@
 
 package mekwars.server.campaign.operations;
 
-import common.Unit;
-import megamek.common.IEntityRemovalConditions;
-import megamek.common.Mech;
+import mekwars.common.Unit;
+import megamek.common.interfaces.IEntityRemovalConditions;
+import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
@@ -38,7 +71,7 @@ public class OperationEntity {
     private int gyrohits = 0;
     private int pilothits = 0;
     private int offBoardRange = 0;
-    private int cockpitType = Mech.COCKPIT_STANDARD;
+    private int cockpitType = Mek.COCKPIT_STANDARD;
 
     private boolean isSalvage = false;
     private boolean pilotUnconscious = false;
@@ -84,7 +117,7 @@ public class OperationEntity {
                 }
             }
 
-            //if mech, load internals
+            //if mek, load internals
             if (MMUnitType == Unit.MEK || MMUnitType == Unit.QUAD) {
                 pilotUnconscious = Boolean.parseBoolean(ST.nextToken());
                 CTint = Integer.parseInt(ST.nextToken());
@@ -99,9 +132,9 @@ public class OperationEntity {
                     unitDamage = ST.nextToken();
                 }
                 unitFileName = ST.nextToken();
-                server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(ownerName);
+                mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(ownerName);
                 if (player != null) {
-                    server.campaign.SUnit currUnit = player.getUnit(ID);
+                    mekwars.server.campaign.SUnit currUnit = player.getUnit(ID);
                     if (currUnit != null) {currUnit.setLastCombatPilot(currUnit.getPilot().getPilotId());}
                 }
 
@@ -112,12 +145,12 @@ public class OperationEntity {
                 isSalvage = Boolean.parseBoolean(ST.nextToken());
                 isImmobile = Boolean.parseBoolean(ST.nextToken());
                 crewDead = Boolean.parseBoolean(ST.nextToken());
-                server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(ownerName);
+                mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(ownerName);
                 if (CampaignMain.campaignMain.isUsingAdvanceRepair() && ST.hasMoreElements()) {
                     unitDamage = ST.nextToken();
                 }
                 if (player != null && ID != -1) {
-                    server.campaign.SUnit currUnit = player.getUnit(ID);
+                    mekwars.server.campaign.SUnit currUnit = player.getUnit(ID);
                     if (currUnit != null && currUnit.getPilot() != null) //auto-assigned artillery throwing NPEs
                     {currUnit.setLastCombatPilot(currUnit.getPilot().getPilotId());}
                 }
@@ -126,9 +159,9 @@ public class OperationEntity {
                 isSalvage = Boolean.parseBoolean(ST.nextToken());
                 isImmobile = Boolean.parseBoolean(ST.nextToken());
                 crewDead = Boolean.parseBoolean(ST.nextToken());
-                server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(ownerName);
+                mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(ownerName);
                 if (player != null && ID != -1) {
-                    server.campaign.SUnit currUnit = player.getUnit(ID);
+                    mekwars.server.campaign.SUnit currUnit = player.getUnit(ID);
                     if (currUnit != null && currUnit.getPilot() != null) //auto-assigned artillery throwing NPEs
                     {currUnit.setLastCombatPilot(currUnit.getPilot().getPilotId());}
                 }
@@ -196,7 +229,7 @@ public class OperationEntity {
         return ownerName;
     }
 
-    public server.campaign.SPlayer getOwner() {
+    public mekwars.server.campaign.SPlayer getOwner() {
         return CampaignMain.campaignMain.getPlayer(ownerName);
     }
 
@@ -336,7 +369,7 @@ public class OperationEntity {
     }
 
     /**
-     * @return true if this is a Mech with one or more missing legs
+     * @return true if this is a Mek with one or more missing legs
      */
     public boolean isLegged() {
         if (MMUnitType == Unit.MEK) {
@@ -354,7 +387,7 @@ public class OperationEntity {
     }
 
     /**
-     * @return true if this is a Mech with a missing gyro, or an immobile vehicle
+     * @return true if this is a Mek with a missing gyro, or an immobile vehicle
      */
     public boolean isGyroed() {
         if (MMUnitType == Unit.MEK || MMUnitType == Unit.QUAD) {

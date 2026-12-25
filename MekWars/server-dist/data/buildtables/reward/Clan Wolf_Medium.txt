@@ -1,0 +1,30 @@
+Clan Wolf_Medium
+Fenris (Ice Ferret) Prime,172
+Ryoken (Stormcrow) Prime,144
+Fenris (Ice Ferret) B,90
+Goshawk (Vapor Eagle) 2,72
+Dragonfly (Viper) Prime,68
+Fenris (Ice Ferret) C,63
+Fenris (Ice Ferret) D,63
+Ryoken (Stormcrow) B,48
+Dragonfly (Viper) A,38
+Ryoken (Stormcrow) A,38
+Dragonfly (Viper) B,29
+Dragonfly (Viper) D,29
+Ryoken (Stormcrow) C,28
+Goshawk (Vapor Eagle) 5,27
+Ryoken (Stormcrow) D,19
+Fenris (Ice Ferret) A,18
+Goshawk (Vapor Eagle),11
+Goshawk (Vapor Eagle) 6,9
+Black Hawk (Nova) Prime,6
+Black Hawk (Nova) A,4
+Shadow Hawk IIC,4
+Battle Cobra Prime,3
+Black Hawk (Nova) B,3
+Black Hawk (Nova) D,3
+Battle Cobra A,2
+Black Hawk (Nova) C,2
+Griffin IIC,2
+Battle Cobra B,1
+Griffin IIC 2,1

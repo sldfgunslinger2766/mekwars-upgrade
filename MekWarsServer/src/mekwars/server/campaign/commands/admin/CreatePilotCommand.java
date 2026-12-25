@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -17,15 +50,15 @@
 package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
-import server.campaign.pilot.SPilot;
-import server.campaign.pilot.SPilotSkills;
-import server.campaign.pilot.skills.SPilotSkill;
-import server.campaign.pilot.skills.TraitSkill;
+import mekwars.server.campaign.pilot.SPilot;
+import mekwars.server.campaign.pilot.SPilotSkills;
+import mekwars.server.campaign.pilot.skills.SPilotSkill;
+import mekwars.server.campaign.pilot.skills.TraitSkill;
 
 // syntanx /c createunit#filename#flavortext#gunnery#pilot#skill1,skill2,skill3
-public class CreatePilotCommand implements server.campaign.commands.Command {
+public class CreatePilotCommand implements mekwars.server.campaign.commands.Command {
 
-    int accessLevel = server.MWChatServer.auth.IAuthenticator.ADMIN;
+    int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "target player#gunnery#pilot#weightclass#type#skill1,skill2,skill3[Random]";
 
     public String getSyntax() {return syntax;}
@@ -44,12 +77,12 @@ public class CreatePilotCommand implements server.campaign.commands.Command {
         }
 
 
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
-        server.campaign.SHouse h = p.getMyHouse();
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SHouse h = p.getMyHouse();
 
         if (!h.getBooleanConfig("AllowPersonalPilotQueues")) {return;}
 
-        server.campaign.SPlayer target;
+        mekwars.server.campaign.SPlayer target;
         String gunnery;
         String piloting;
         int type;
@@ -59,8 +92,8 @@ public class CreatePilotCommand implements server.campaign.commands.Command {
             target = CampaignMain.campaignMain.getPlayer(command.nextToken());
             gunnery = command.nextToken();
             piloting = command.nextToken();
-            type = server.campaign.SUnit.getTypeIDForName(command.nextToken());
-            weight = server.campaign.SUnit.getWeightIDForName(command.nextToken());
+            type = mekwars.server.campaign.SUnit.getTypeIDForName(command.nextToken());
+            weight = mekwars.server.campaign.SUnit.getWeightIDForName(command.nextToken());
         } catch (Exception ex) {
             CampaignMain.campaignMain.toUser(syntax, Username);
             return;
@@ -80,7 +113,8 @@ public class CreatePilotCommand implements server.campaign.commands.Command {
         }
 
         SPilot pilot = null;
-        pilot = new SPilot(SPilot.getRandomPilotName(CampaignMain.campaignMain.getRandom()),
+        pilot = new SPilot(SPilot.getRandomPilotName(CampaignMain.campaignMain.getRandom(),
+                    target.getMyHouse().getAbbreviation()),
               Integer.parseInt(gunnery),
               Integer.parseInt(piloting));
 
@@ -112,9 +146,9 @@ public class CreatePilotCommand implements server.campaign.commands.Command {
               false);
 
         CampaignMain.campaignMain.toUser("AM:" +
-                                               server.campaign.SUnit.getWeightClassDesc(weight) +
+                                               mekwars.server.campaign.SUnit.getWeightClassDesc(weight) +
                                                " " +
-                                               server.campaign.SUnit.getTypeClassDesc(type) +
+                                               mekwars.server.campaign.SUnit.getTypeClassDesc(type) +
                                                " Pilot created: " +
                                                pilot.getName() +
                                                " for " +
@@ -129,9 +163,9 @@ public class CreatePilotCommand implements server.campaign.commands.Command {
         CampaignMain.campaignMain.toUser("AM:" +
                                                Username +
                                                " has created a " +
-                                               server.campaign.SUnit.getWeightClassDesc(weight) +
+                                               mekwars.server.campaign.SUnit.getWeightClassDesc(weight) +
                                                " " +
-                                               server.campaign.SUnit.getTypeClassDesc(type) +
+                                               mekwars.server.campaign.SUnit.getTypeClassDesc(type) +
                                                " pilot for you.  " +
                                                pilot.getName() +
                                                " (" +
@@ -144,9 +178,9 @@ public class CreatePilotCommand implements server.campaign.commands.Command {
         CampaignMain.campaignMain.doSendModMail("NOTE",
               Username +
                     " created a " +
-                    server.campaign.SUnit.getWeightClassDesc(weight) +
+                    mekwars.server.campaign.SUnit.getWeightClassDesc(weight) +
                     " " +
-                    server.campaign.SUnit.getTypeClassDesc(type) +
+                    mekwars.server.campaign.SUnit.getTypeClassDesc(type) +
                     " pilot for " +
                     target.getName() +
                     ".  " +

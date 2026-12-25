@@ -1,0 +1,12 @@
+Clan Fire Mandrill_MediumVehicle
+Zephyr Hovertank (Royal),275
+Ares Medium Tank,273
+Hachiman Fire Support Tank,198
+Ku Wheeled Assault Tank,144
+Bandit (C) Hovercraft Prime,29
+Bandit (C) Hovercraft A,19
+Bandit (C) Hovercraft B,19
+Bandit (C) Hovercraft C,19
+Bandit (C) Hovercraft D,19
+Epona Pursuit Tank A,1
+Epona Pursuit Tank Prime,1

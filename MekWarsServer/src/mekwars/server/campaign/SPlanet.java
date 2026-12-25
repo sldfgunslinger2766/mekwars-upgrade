@@ -26,7 +26,6 @@ import java.util.TreeMap;
 import java.util.Vector;
 
 import jakarta.annotation.Nullable;
-import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
 import mekwars.common.AdvancedTerrain;
 import mekwars.common.CampaignData;
@@ -128,7 +127,7 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
              * Bug reported if you screw with the positions of the terrains in terrain.xml you'll screw up the planet terrains this will now allow you to load via int and then save via name so the terrain will always be correct no matter the position of the terrain in the terrain.xml.
              */
             try {
-                terrainNumber = MathUtility.parseInt(terrain, 0);
+                terrainNumber = Integer.parseInt(terrain);
                 planetEnvironment = data.getTerrain(terrainNumber);
             } catch (Exception ex) {
                 planetEnvironment = data.getTerrainByName(terrain);
@@ -139,11 +138,9 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
             }
 
             try {
-                advTerrainNumber = MathUtility.parseInt(advTerrain, 0);
+                advTerrainNumber = Integer.parseInt(advTerrain);
                 planetWeather = data.getAdvancedTerrain(advTerrainNumber);
             } catch (Exception ex) {
-                LOGGER.debug(ex, "advTerrain is {}", advTerrain);
-
                 planetWeather = data.getAdvancedTerrainByName(advTerrain);
             }
 
@@ -190,7 +187,9 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
         while (carrotStringTokenizer.hasMoreTokens()) {
             String key = TokenReader.readString(carrotStringTokenizer);
 
-            if (CampaignMain.campaignMain.getData().getPlanetOpFlags().containsKey(key)) {
+            if (CONNECTOR_FLAG.equals(key)) {
+                map.put(key, CONNECTOR_FLAG_NAME);
+            } else if (CampaignMain.campaignMain.getData().getPlanetOpFlags().containsKey(key)) {
                 map.put(key, CampaignMain.campaignMain.getData().getPlanetOpFlags().get(key));
             }
         }

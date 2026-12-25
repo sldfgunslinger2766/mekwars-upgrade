@@ -1,0 +1,29 @@
+Clan Steel Viper_Heavy
+Crossbow Prime,207
+Crossbow B,108
+Loki (Hellbringer) Prime,94
+Crossbow A,72
+Vulture (Mad Dog) Prime,71
+Lupus Prime,70
+Mad Cat (Timber Wolf) Prime,61
+Loki (Hellbringer) A,43
+Mad Cat (Timber Wolf) C,41
+Vulture (Mad Dog) B,40
+Lupus A,31
+Vulture (Mad Dog) A,30
+Loki (Hellbringer) B,21
+Lupus B,20
+Mad Cat (Timber Wolf) A,20
+Vulture (Mad Dog) C,20
+Mad Cat (Timber Wolf) B,11
+Mad Cat (Timber Wolf) D,11
+Thor (Summoner) Prime,8
+Spirit Walker Prime,4
+Thor (Summoner) C,4
+Thor (Summoner) D,4
+Thor (Summoner) B,3
+Thor (Summoner) A,2
+Black Knight BL-6b-KNT,1
+Fire Scorpion,1
+Galahad (Glass Spider),1
+Spirit Walker A,1

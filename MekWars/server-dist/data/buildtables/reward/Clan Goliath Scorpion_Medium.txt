@@ -1,0 +1,38 @@
+Clan Goliath Scorpion_Medium
+Shadow Hawk IIC,92
+Crab CRB-27b,69
+Lynx LNX-9Q,63
+Griffin GRF-2N,58
+Griffin IIC 2,58
+Ryoken (Stormcrow) Prime,58
+Black Hawk (Nova) Prime,53
+Dragonfly (Viper) Prime,41
+Night Chanter Prime,40
+Goshawk (Vapor Eagle) 2,38
+Fenris (Ice Ferret) Prime,36
+Dragonfly (Viper) A,28
+Dragonfly (Viper) B,28
+Black Hawk (Nova) A,27
+Goshawk (Vapor Eagle),26
+Coyotl Prime,23
+Ryoken (Stormcrow) B,22
+Fenris (Ice Ferret) B,21
+Fenris (Ice Ferret) D,21
+Black Hawk (Nova) B,20
+Coyotl A,17
+Coyotl B,17
+Night Chanter A,17
+Ryoken (Stormcrow) A,15
+Ryoken (Stormcrow) C,15
+Dragonfly (Viper) D,14
+Black Hawk (Nova) C,13
+Black Hawk (Nova) D,13
+Goshawk (Vapor Eagle) 5,13
+Lynx C,12
+Fenris (Ice Ferret) A,7
+Fenris (Ice Ferret) C,7
+Goshawk (Vapor Eagle) 6,6
+Battle Cobra Prime,4
+Battle Cobra A,3
+Battle Cobra B,2
+Griffin IIC,1

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -19,9 +52,9 @@ package mekwars.server.campaign.commands.mod;
 
 import mekwars.server.campaign.CampaignMain;
 
-public class TerminateContractCommand implements server.campaign.commands.Command {
+public class TerminateContractCommand implements mekwars.server.campaign.commands.Command {
 
-    int accessLevel = server.MWChatServer.auth.IAuthenticator.MODERATOR;
+    int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "Player Name";
 
     public String getSyntax() {return syntax;}
@@ -40,8 +73,8 @@ public class TerminateContractCommand implements server.campaign.commands.Comman
         }
 
         //forcibly cancel a mercenary contract, returning escrow funds to hiring faction.
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(command.nextToken());
-        server.campaign.SHouse faction = p.getMyHouse();
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(command.nextToken());
+        mekwars.server.campaign.SHouse faction = p.getMyHouse();
 
         if (!faction.isMercHouse()) {
             CampaignMain.campaignMain.toUser("Only mercenary players have contracts. Nice try, though.",
@@ -51,8 +84,8 @@ public class TerminateContractCommand implements server.campaign.commands.Comman
         }
 
         //cast the house and load the contract
-        server.campaign.mercenaries.MercHouse mercFaction = (server.campaign.mercenaries.MercHouse) faction;
-        server.campaign.mercenaries.ContractInfo contract = mercFaction.getContractInfo(p);
+        mekwars.server.campaign.mercenaries.MercHouse mercFaction = (mekwars.server.campaign.mercenaries.MercHouse) faction;
+        mekwars.server.campaign.mercenaries.ContractInfo contract = mercFaction.getContractInfo(p);
 
         if (contract == null) {
             CampaignMain.campaignMain.toUser(p.getName() + " has no contract to cancel", Username, true);
@@ -61,10 +94,10 @@ public class TerminateContractCommand implements server.campaign.commands.Comman
 
         //contract exists. terminate and return monies.
         int payment = contract.getPayment();
-        server.campaign.SHouse employer = contract.getEmployingHouse();
+        mekwars.server.campaign.SHouse employer = contract.getEmployingHouse();
         int refund = (int) (payment * .5);
 
-        server.campaign.SPlayer contractingPlayer = contract.getOfferingPlayer();
+        mekwars.server.campaign.SPlayer contractingPlayer = contract.getOfferingPlayer();
         if (contractingPlayer != null) {
             contractingPlayer.addMoney(refund);
             CampaignMain.campaignMain.toUser(Username +

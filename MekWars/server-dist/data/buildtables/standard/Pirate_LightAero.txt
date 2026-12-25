@@ -1,0 +1,16 @@
+Pirate_LightAero
+Seydlitz SYD-Z2,251
+Sparrowhawk SPR-H5,159
+Sabre SB-27,153
+Thrush TR-7,132
+Cheetah F-10,127
+Seydlitz SYD-21,54
+Centurion CNT-1D,36
+Centurion CNT-1A,35
+Centurion CNT-2D,18
+Sholagar SL-21,14
+Cheetah F-12-S,6
+Sholagar SL-21L,4
+Sparrowhawk SPR-H5K,4
+Seydlitz SYD-Z3,3
+Cheetah F-11-R,2

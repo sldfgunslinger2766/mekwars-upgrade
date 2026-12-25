@@ -1,7 +1,18 @@
-5 Goblin Medium Tank.blk
-5 Goblin (LRM Variant).blk
-5 Goblin (SRM Variant).blk
-5 Hetzer Wheeled Assault Gun.blk
-5 Vedette Medium Tank.blk
-5 Vedette (AC2).blk
-5 Vedette (Liao Variant).blk
+Common_MediumVehicle
+Vedette Medium Tank,450
+Vedette Medium Tank (AC2),163
+Maxim Heavy Hover Transport,85
+Condor Heavy Hover Tank,54
+Prowler Multi-Terrain Vehicle (Succession Wars),54
+Hetzer Wheeled Assault Gun,47
+Hawk Hover Tank (LTV-4),39
+Falcon Hover Tank,23
+Prowler Multi-Terrain Vehicle (Sealed),16
+Prowler Multi-Terrain Vehicle (Support),16
+Hetzer Wheeled Assault Gun (AC10),8
+Hetzer Wheeled Assault Gun (Laser),8
+Hetzer Wheeled Assault Gun (LRM),8
+Hetzer Wheeled Assault Gun (Scout),8
+Hetzer Wheeled Assault Gun (SRM),8
+Maxim Heavy Hover Transport (SRM2),8
+Maxim Heavy Hover Transport (SRM4),8

@@ -1,7 +1,34 @@
-50 Common
-1 Rare
-2 Steiner
-2 Marik
-2 Liao
-2 Kurita
-2 Davion
+Periphery_Medium
+Griffin GRF-1N,74
+Phoenix Hawk PXH-1,74
+Quasit QUA-51T MilitiaMech,74
+Scorpion SCP-1N,74
+Wolverine WVR-6R,67
+Shadow Hawk SHD-2H,61
+Blackjack BJ-1,49
+Wyvern WVE-6N,49
+Trebuchet TBT-5N,43
+Vulcan VL-2T,43
+Buster BC XV-M HaulerMech MOD,37
+Chameleon TRC-4B,37
+Clint CLNT-2-3T,37
+Cicada CDA-2A,31
+Shadow Hawk SHD-3H,31
+Assassin ASN-21,25
+Centurion CN9-A,25
+Crab CRB-20,25
+Buster BC XV-M-B HaulerMech MOD,18
+Dervish DV-6M,18
+Hunchback HBK-4G,18
+Hunchback HBK-4H,18
+Trebuchet TBT-5S,12
+Centurion CN9-AH,6
+Centurion CN9-AL,6
+Cicada CDA-3C,6
+Dervish DV-1S,6
+Hunchback HBK-4J,6
+Hunchback HBK-4N,6
+Hunchback HBK-4P,6
+Shadow Hawk SHD-1R,6
+Vulcan VL-5T,6
+Wolverine WVR-3R,6

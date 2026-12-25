@@ -1,0 +1,11 @@
+Magistracy of Canopus_LightAero
+Cheetah F-10,335
+Thrush TR-7,227
+Seydlitz SYD-Z2,174
+Sparrowhawk SPR-H5,117
+Centurion CNT-1A,39
+Centurion CNT-1D,39
+Seydlitz SYD-21,39
+Centurion CNT-2D,19
+Cheetah F-12-S,8
+Cheetah F-11-R,3

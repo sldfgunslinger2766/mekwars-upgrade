@@ -8,7 +8,7 @@ MekWars is a persistent online campaign layer for MegaMek: a central server trac
 
 Gradle 9.9 wrapper, Java 21 toolchain. On Windows use `.\gradlew.bat` in PowerShell.
 
-`settings.gradle` pulls in **sibling checkouts** as composite builds: `../megamek`, `../megameklab`, `../mekhq` (which in turn need `../mm-data`). They must exist, and `org.megamek:megamek` resolves to that local source, not to a published artifact. MegaMek API changes in the sibling checkout therefore break this build directly; check the sibling source for current signatures.
+`settings.gradle` pulls in **sibling checkouts** as composite builds: `../megamek`, `../megameklab`, `../mekhq` (which in turn need `../mm-data`). They must exist, and `org.megamek:megamek` resolves to that local source, not to a published artifact. The same goes for `org.megamek:megameklab` and `org.megamek:MekHQ`. MegaMek API changes in the sibling checkout therefore break this build directly; check the sibling source for current signatures.
 
 ```
 ./gradlew classes --parallel --continue          # compile everything
@@ -16,12 +16,28 @@ Gradle 9.9 wrapper, Java 21 toolchain. On Windows use `.\gradlew.bat` in PowerSh
 ./gradlew checkstyleMain --continue              # lint (compiles first)
 ./gradlew :MekWarsServer:checkstyleMain
 ./gradlew test                                   # see below
+./gradlew installAll                             # folders that are ready to run, see below; or installClient, installDedicated, installServer
+./gradlew runServer                              # install, then start; also runClient, runDedicated
+./gradlew runServerNoBuild                       # start what is installed; also runClientNoBuild, runDedicatedNoBuild
+./gradlew distributions                          # .tar.gz archives to give to others, see below
 ```
 
-- A cold build also compiles MegaMek and takes several minutes.
+- A cold build also compiles MegaMek, MegaMekLab and MekHQ and takes several minutes.
 - Local overrides go in git-ignored `settings_local.gradle` / `properties_local.gradle`.
-- **There are no tests.** Each module's test source set is `<module>/unittests` (resources in `testresources`), but none of those directories exist, and no test framework is declared in any `build.gradle`. Adding tests requires adding JUnit and `useJUnitPlatform()` first; then a single test runs with `./gradlew :Common:test --tests 'mekwars.common.SomeTest'`.
+- **Tests** are few so far: `Common` and `MekWarsServer` have JUnit tests in `<module>/unittests`. `gradle/unit-tests.gradle` sets them up. They run in `<module>/build/test-data`, which gets only the files from `../mm-data/data` that the module lists in `unitTestData`. `TemplateBuildTablesTest` checks that every unit in the build tables of `MekWars/server-dist` is a current MegaMek file. To add tests to another module, set `unitTestData` and apply that script. A single test runs with `./gradlew :Common:test --tests 'mekwars.common.MegaMekLabLibraryTest'`.
 - The `application` plugin is applied but no `mainClass` is set, so `gradlew run` does not work. Entry points: `mekwars.server.MWServ`, `mekwars.client.MWClient`, `mekwars.dedicatedhost.MWDedHost`, `mekwars.tracker.MWTracker`, `mekwars.hpgnet.HPGNet`, `mekwars.OperationsEditor.MainOperations`, `mekwars.updaters.MekWarsAutoUpdate`.
+- `installAll` (or `installClient`, `installDedicated`, `installServer`) builds `build/install/{client,dedicated,server}`. Each holds the program, its libraries, the data from `../mm-data`, the settings from `../megamek`, and the files from `MekWars/{client,dedicated,server}-dist`. Start it with the `.bat` or `.sh` file in it. The client folder includes the admin tools and the operation editor.
+  - All folders hold the MegaMekLab and MekHQ libraries. The server and client folders also hold the data these read; the server has no other pictures, boards or sounds. The dedicated host has no record sheet templates or fonts.
+  - The first run copies about 100,000 files and takes over 10 minutes; later runs take about a minute.
+  - Running it again updates programs and MegaMek data, but keeps settings, operations and campaigns. `gradlew clean` deletes all of it.
+  - Stop programs that run from these folders first. A running program breaks when its jars are replaced.
+  - `-PmekwarsInstallDir=<folder>` installs and runs in another place than `build/install`. Do not run two installs at the same time; Gradle fails with a lock timeout.
+  - The install tasks use `doNotTrackState`. Without it, Gradle deletes a folder in `build` that it has no record of, including the campaign in it.
+  - The install and run tasks refuse to work while `build/distributions` still holds a program folder of an older build, so that nobody loses sight of a campaign. Move it to `build/install`.
+  - The memory and JVM options of the run tasks are also in the start scripts of the templates; change both.
+  - `.run` holds shared IntelliJ run configurations for the install, run and distribution tasks. When a task is renamed, change them too.
+  - `gradle/runnable-jar.gradle` gives the jars their `Main-Class`, `Class-Path` and `Add-Opens`. `gradle/distributions.gradle` builds the folders and the archives.
+- `distributions` (or `clientDistribution`, `dedicatedDistribution`, `serverDistribution`) makes `build/distributions/MekWars-{Client,Dedicated,Server}-<version>.tar.gz`, together about 900 MB. They have the same contents as a new install, but come from the sources, never from `build/install`: a campaign, passwords or logs must not get into them. Add files to `contents` in `gradle/distributions.gradle`, which both use. The version is `mekwarsVersion` in `gradle.properties`; `checkVersion` compares it with the source code.
 - `MekWars/build.xml` (Ant) and `MekWars/*Manifest.txt` are the pre-Gradle packaging and refer to old paths and package names.
 
 ### Checkstyle rules
@@ -34,20 +50,34 @@ Gradle 9.9 wrapper, Java 21 toolchain. On Windows use `.\gradlew.bat` in PowerSh
 
 The code is mid-migration to Java 21/Gradle and to `mekwars.*` packages. Remove items here as they are fixed.
 
-- `Common`, `HPGNet`, `MekWarsAutoUpdate` and `MekWarsTracker` compile. `MekWarsAdmin`, `MekWarsOpEditor`, `MekWarsDedicated`, `MekWarsClient` and `MekWarsServer` do not yet.
-- `MekWarsServer` still has many imports from the old roots (`common.*`, `server.*`) and uses `gd.xml` (TinyXML) in its four `XML*DataParser` classes, which is not in the repo or on Maven Central.
-- The package move and class renames broke things the compiler cannot catch:
-  - `MWClient` and `MWDedHost` load protocol handlers by reflection from `<their package>.cmd.<TASK>`, but those handlers now live in `mekwars.common.commands` and take an `IClient`.
-  - `CommandTaskThread` loads `server.dataProvider.commands.<name>`; the package is now `mekwars.server.dataProvider.commands`.
-  - Class renames leaked into protocol strings. The wire token *is* the class name for reflective lookup, and the sides now disagree: e.g. the server sends `PM|` and `NU|` while the dedicated-host parser in `MWClient` expects `PrivateMessageCommand|` (then strips 3 characters) and `NewUserCommand|`.
+- All modules compile. The server starts, reads the template campaign, and accepts sign-on, enroll, login and logout. The GUI client runs against it (login, all main tabs, map, most player dialogs). Two clients on one computer have played a full game: attack, defend, host, join, battle, result and payout. The same works on a `MekWarsDedicated` host, including its management commands and an operation with buildings.
+- `MekWars/server-dist` and `MekWars/client-dist` are only templates: `gradlew installAll` adds the programs and current MegaMek data. `SUnit.loadMech` prefers `data/mekfiles` and falls back to the old archives in `data/mechfiles`.
+- The server and client read all unit files the first time they start (about a minute) and keep the result in `data/mekfiles/units.cache`. The server opens its ports, and the client connects, only when it has read them; otherwise the first unit would block all messages.
+- The client needs `data/universe/factions` to open the MegaMek window, and the current unit pictures; the ones in `MekWars/client-dist` are outdated and are left out of the build. The code reads the pictures' `mekset.txt`, or the old `mechset.txt` if that is missing.
+- Client and server exchange data and messages: the client's data fetching, sign-on, enrolling and chat work against a running server without a GUI, and the dedicated host signs on. The server also sends `TL|` when an operation starts; the client ignores it on purpose, because the same text arrives as chat.
 
-When renaming a class or package, search for string literals and `Class.forName` as well as references.
+Message tokens are mapped to handlers in `ClientCommandFactory` (Common). They are part of the protocol and must not follow class renames. When renaming a class or package, search for string literals and `Class.forName` as well as references.
 
 ## Architecture
 
 `Common` is the shared library; every other module depends on it and on MegaMek, and not on each other. `Common` is not just data: it also holds most of the client's Swing UI (`common.gui`, including `CMainFrame`) and the client-side protocol handlers, written against the `IClient` interface that both `MWClient` and `MWDedHost` implement (each extends `GameHost`, which hosts MegaMek games).
 
+The client uses FlatLaf themes, set up in `common.gui.ClientTheme`. Do not use fixed colors in the UI: leave colors to the theme, or adapt them with the methods of that class so that they are readable in light and dark themes and follow a change of the theme.
+
 `MekWarsDedicated` is a headless game host; `MekWarsAdmin` is admin menus/dialogs for the client; `MekWarsOpEditor` edits operation files; `MekWarsTracker` and `HPGNet` collect reports from running servers and generate web pages (HPGNet is intended to replace the tracker).
+
+### Using MekHQ and MegaMekLab
+
+`Common`, `MekWarsServer`, `MekWarsClient` and `MekWarsAdmin` can import classes of MekHQ (`mekhq.*`) and MegaMekLab (`megameklab.*`), set up in `gradle/suite-libraries.gradle`. Call them rather than copying code; both are GPLv3. `MegaMekLabLibraryTest` and `MekHqLibraryTest` are working examples.
+
+- Many MekHQ classes need a MekHQ `Campaign`, which MekWars does not have. Data classes such as `mekhq.campaign.universe.Factions` and `Systems` work without one; call `Systems.setInstance(Systems.loadDefault())` first.
+- Most of MegaMekLab's helpers work on a MegaMek `Entity` alone (`UnitUtil`, `printing.PrintRecordSheet` and its subclasses). Record sheets need `data/images/recordsheets` and `data/fonts`; without `data/fonts` the export fails.
+- MekHQ's `Faction` and `PlanetarySystem` are not the campaign's `House` and `Planet`.
+- Their own libraries are only on the runtime class path. A module that uses such a type directly, for example joda-money, must declare it.
+- Both read their data relative to the working directory.
+- MekHQ and MegaMek keep some options in the Java user preferences (the registry on Windows), which the tests do not isolate. Do not change `MekHQ.getMHQOptions()` in a test.
+
+To show the values of a unit, use `UnitDetails` (MegaMek's `EntityReadoutDialog`). MegaMek's `UnitDisplayPanel` stays empty outside a running game.
 
 ### Shared vs. server domain types
 
@@ -57,10 +87,10 @@ Base types are in `mekwars.common` (`House`, `Planet`, `Unit`, `Army`, `Player`)
 
 Two separate channels:
 
-1. **Chat socket** (`mekwars.server.MWChatServer`, wrapped by `ServerWrapper`): text lines. Server to client is `TASK|arg|...` (e.g. `PL|` player updates, `CH|` chat, `SM|` misc messages), dispatched by `doParseDataHelper` to a `Command` subclass. Low-level protocol commands (ping, sign-on) are instead tab-delimited with a `/` prefix and extend `CProtCommand`.
+1. **Chat socket** (`mekwars.server.MWChatServer`, wrapped by `ServerWrapper`): text lines. Server to client is `TASK|arg|...` (e.g. `PL|` player updates, `CH|` chat, `SM|` misc messages), dispatched by `doParseDataHelper` through `ClientCommandFactory` to a `Command` subclass. Low-level protocol commands (ping, sign-on) are instead tab-delimited with a `/` prefix and extend `CProtCommand`.
 2. **Data provider** (`mekwars.server.dataProvider`, `DATA_PORT`, default 4867): the client's `DataFetchClient` pulls bulk data (planets, op list, server config, access levels) by naming a class in `dataProvider/commands`.
 
-User commands (`/c name#arg#arg`) go `MWServ.clientRecieve` → `CampaignMain.fromUser`, which looks up the upper-cased name in a table and calls `Command.process(StringTokenizer, username)`. To add one: implement `mekwars.server.campaign.commands.Command` (in `commands/`, or `admin/`, `mod/`, `leader/`) and register it with `commands.put("NAME", ...)` in `CampaignMain.init()`. Unregistered classes are never reachable. Each command carries an `AccessRole` execution level that operators can reconfigure.
+User commands (`/c name#arg#arg`) go `MWServ.clientRecieve` → `CampaignMain.fromUser`, which looks up the upper-cased name in a table and calls `Command.process(StringTokenizer, username)`. To add one: implement `mekwars.server.campaign.commands.Command` (in `commands/`, or `admin/`, `mod/`, `leader/`) and register it with `commands.put("NAME", ...)` in `CampaignMain.init()`. Unregistered classes are never reachable. Each command carries a numeric execution level that operators can reconfigure. Levels are plain ints because custom values (such as the faction leader level 30) are allowed; `IAuthenticator` has constants for the standard ones.
 
 Note there are several unrelated `Command` types: `mekwars.server.campaign.commands.Command` (server) and `mekwars.common.commands.Command` (protocol handler).
 
@@ -72,11 +102,18 @@ Note there are several unrelated `Command` types: `mekwars.server.campaign.comma
 
 ### Configuration and persistence
 
-Paths are relative to the server's working directory; `MekWars/server-dist` is the template for one.
+Paths are relative to the server's working directory; `MekWars/server-dist` is the template for one, and `gradlew installServer` builds a complete one.
 
 - `data/serverconfig.txt`: network-level settings, read via `MWServ.getConfigParam` (returns `"-1"` if missing).
 - `data/campaignconfig.txt`: gameplay settings, read via `CampaignMain.getConfig` and typed variants. Every key must have a default in `DefaultServerOptions`: at startup, keys without one are deleted from the operator's file (except `*RewardPointMultiplier`). Admin-editable settings also need a control in `MekWarsAdmin`'s `serverConfigDialogs`.
 - `data/factions.xml` and `data/planets.xml` only seed a new campaign; live state is saved under `campaign/` and takes precedence afterwards. Terrain XML is read on every start.
+- `generatefactions.bat`/`.sh` in the server folder (`mekwars.server.tools.FactionGeneratorMain`) makes a `data/factions.xml` for a game year, by default from the factions and years of the Master Unit List (`MulFactionList` reads its one main page, or the supplied `mul-factions.txt` if that fails; do not read its other pages, `robots.txt` forbids the ones by era). `mul-factions.txt` also has the MegaMek key of each faction, which planets and force generator need: add new factions there. `--all-factions` takes MegaMek's factions instead. Without arguments it opens a window; `--help` lists the arguments. With `--planets` it also writes `planets.xml`, `terrain.xml`, `advterr.xml` and `map-report.md`, from MekHQ's planetary systems (`MapGenerator`). `--playable-only` takes only the factions that MegaMek tags `PLAYABLE` and leaves out worlds without such an owner, as the default does; with `--keep-hidden-worlds` they stay as empty systems with the flag `CONNECTOR`. The factories of these worlds are lost, not moved. It does not change the build tables (see `generatebuildtables`). The template holds the generated map of 3025 (all canon systems except abandoned worlds; connector systems carry the planet flag `CONNECTOR`, see `Planet.isConnector()`, and are hidden from players), and `CampaignYear` in its `campaignconfig.txt` must match.
+- `data/buildtables/<folder>/<producer>_<weight class>[<type>].txt` say what factories build, in the syntax of MegaMek's random assignment tables or in the old one of MekWars. Read and write them only with `BuildTableFile` (Common) and the server's `BuildTable`; do not split the lines elsewhere. The new syntax has unit names, but MekWars stores unit files: `UnitFileNames` translates and needs the loaded unit cache. `convertbuildtables.bat`/`.sh` in the server folder (`BuildTableConverterMain`) converts the old syntax.
+- `generatebuildtables.bat`/`.sh` in the server folder (`BuildTableGeneratorMain`) makes the build tables of all factions in `factions.xml` with MegaMek's force generator (`ForceGeneratorSource`); the abbreviation of a faction is its key there. `--help` lists the arguments. The force generator is only usable after the unit cache is loaded, and does not include salvage in its tables: `addSalvage` does that. Two runs can differ slightly in a few weights, because MegaMek rounds sums whose order varies.
+- The server creation wizard opens in `MWServ.main` before anything is read, if there is no saved campaign and no `campaign/created-by-wizard.txt` (`ServerWizardLauncher`). `ServerWizardFrame` is the window, `ServerWizard` the work: it calls the generators below, copies an old server (`OldServerImport`) or makes a blank slate. Everything is made in `wizard-work` and moved to its place at the end; replaced files go to `wizard-backup`. `--no-wizard` or a missing screen skips it, and the start scripts must not set `java.awt.headless`. The install tasks do not add template build tables or operations to a server that the wizard has set up. Players see `ServerName` of `campaignconfig.txt`; `SERVERNAME` of `serverconfig.txt` is only for the news feed, so the wizard sets both. `OldServerFiles` finds the parts of an old server: a server folder, or a backup set of folders or ZIP archives (`data2025.10.11.13.00.zip`). `OldServerImport` copies known files; other `.dat`, `.txt` and `.xml` files are copied too, or go to `data/old-server-files` if the new server has its own version. A backup has no `topserverid.dat`, so the import makes one from the saved units. Empty `.dat` files are restored from their `.bak`, and units whose file has another name in MegaMek now get the new file name, in the saves and in the build tables. `UnitImport` imports and converts custom `.mtf` and `.blk` files into `data/mekfiles/custom`; the older formats are ignored on purpose.
+- `createfactories.bat`/`.sh` in the server folder (`FactoryCreatorMain`) puts factories into `planets.xml` from the `manufacturer` and `primaryfactory` of all unit files (`UnitFile`; the two lists have the same order). A manufacturer gets one factory per world, type and weight class, named like "Defiance Industries (Heavy Mek)"; the founder is who controls the world on January 1 of the year. The next run recognizes its factories by that kind of name and replaces them. `FactoryWorldFinder` translates the names of worlds. Units that are introduced after the year are left out, except with `--all-years`. DropShips and other large spacecraft count as heavy Aero units, but the generated Aero tables only have fighters. What was not found is in `factory-report.md`. BattleArmor, ProtoMek and Aero factories need build tables of these types (`generatebuildtables --types`); the template has them for BattleArmor and Aero. Factories without a table of the founder or a Common one are left out (`FactoryTables`), but types without any table are not checked: generate the tables first. In the template this leaves out 15 BattleArmor factories.
+- Pilots get their names from `PilotNames`, which uses MegaMek's name and callsign generators (`data/names`, by the abbreviation of the faction), or `data/pilotnames` if the setting `UseMegaMekPilotNames` is off. Names must not contain the separators of the protocol; it removes them.
+- `gradlew generateMap -Pyear=3025` writes the same files to `build/generated-map/<year>` for review, starting from the template (options in `gradle/map-generator.gradle`, for example `-PallFactions`, which the template was made with). A rerun replaces the generated terrains and climates, which stand between marker comments; do not edit those by hand. Each continent has its own climate, so `advterr.xml` has about 37,000 entries: do not search or log them one by one.
 
 `history.txt` is the changelog, including notes to server operators.
 

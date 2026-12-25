@@ -1,0 +1,5 @@
+Clan Smoke Jaguar_AssaultVehicle
+Mars Assault Vehicle,670
+Puma Assault Tank PAT-005b,173
+Rhino Fire Support Tank (Royal),97
+Fury Command Tank (Royal),60

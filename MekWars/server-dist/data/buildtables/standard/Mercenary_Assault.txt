@@ -1,0 +1,35 @@
+Mercenary_Assault
+BattleMaster BLR-1G,128
+Banshee BNC-3E,98
+Stalker STK-3F,88
+Stalker STK-4N,66
+Goliath GOL-1H,64
+Victor VTR-9B,45
+Charger CGR-1A1,44
+Stalker STK-3H,44
+Zeus ZEU-6S,44
+Longbow LGB-7Q,43
+Scavenger SC-V-M MilitiaMech,42
+Atlas AS7-D,35
+Atlas AS7-RS,32
+Longbow LGB-8C,32
+Marauder II MAD-4A,31
+Awesome AWS-8Q,23
+Awesome AWS-8T,22
+Cyclops CP-10-Z,22
+Annihilator ANH-1A,21
+Cyclops CP-10-Q,11
+Longbow LGB-0W,11
+Longbow LGB-0W2,11
+Atlas AS7-A,10
+Charger CGR-1A5,10
+Charger CGR-SB 'Challenger',10
+Crockett CRK-5003-0,2
+King Crab KGC-0000,2
+Awesome AWS-8R,1
+Awesome AWS-8V,1
+BattleMaster BLR-1D,1
+Highlander HGN-733,1
+Striker STC-2C,1
+Thug THG-10E,1
+Victor VTR-9A1,1

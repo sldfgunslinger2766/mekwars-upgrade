@@ -1,0 +1,30 @@
+Clan Hells Horses_Light
+Koshi (Mist Lynx) Prime,99
+Koshi (Mist Lynx) B,78
+Peregrine (Horned Owl),75
+Dasher (Fire Moth) B,57
+Dasher (Fire Moth) D,57
+Dasher (Fire Moth) Prime,57
+Uller (Kit Fox) Prime,56
+Vixen (Incubus),55
+Peregrine (Horned Owl) 2,41
+Koshi (Mist Lynx) C,39
+Koshi (Mist Lynx) D,39
+Puma (Adder) B,38
+Puma (Adder) D,38
+Puma (Adder) Prime,38
+Dasher (Fire Moth) C,37
+Uller (Kit Fox) B,37
+Uller (Kit Fox) D,37
+Puma (Adder) A,20
+Puma (Adder) C,20
+Uller (Kit Fox) A,19
+Vixen (Incubus) 2,19
+Vixen (Incubus) 8,18
+Locust IIC,12
+Locust IIC 3,3
+Night Hawk NTK-2Q,3
+Locust IIC 2,2
+Baboon (Howler),1
+Mandrill,1
+Talon TLN-5W,1

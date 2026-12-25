@@ -1,0 +1,12 @@
+Clan Diamond Shark_LightVehicle
+Lightning Attack Hovercraft (Royal),438
+Lightning Attack Hovercraft,286
+Maultier Hover APC,260
+Zorya Light Tank,4
+Asshur Fast Reconnaissance Vehicle,3
+Mithras Light Tank,2
+Asshur Artillery Spotter,1
+Indra Infantry Transport,1
+Odin Scout Tank,1
+Shamash Reconnaissance Vehicle,1
+Zorya Light Tank (Ammo),1

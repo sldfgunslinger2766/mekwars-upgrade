@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -16,11 +49,11 @@
 
 package mekwars.server.campaign.util;
 
-import common.House;
-import common.Unit;
+import mekwars.common.House;
+import mekwars.common.Unit;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
-import server.util.StringUtil;
+import mekwars.server.util.StringUtil;
 
 
 public class Statistics {
@@ -28,7 +61,7 @@ public class Statistics {
 
     public static String doGetMechStats(int size) {
         java.util.TreeSet<MekStatistics> Sorted = new java.util.TreeSet<MekStatistics>();
-        java.util.Enumeration<MekStatistics> e = CampaignMain.campaignMain.getMechStats().elements();
+        java.util.Enumeration<MekStatistics> e = CampaignMain.campaignMain.getMekStats().elements();
         while (e.hasMoreElements()) {
             MekStatistics m = e.nextElement();
             if (m.getMekSize() == size) {Sorted.add(m);}
@@ -85,18 +118,18 @@ public class Statistics {
             result.append("<h2>Player Ranking:</h2><p>");
             //result.append("(Only Players with more than 1000 EXP shown)<p>";
             java.util.Iterator<House> e = CampaignMain.campaignMain.getData().getAllHouses().iterator();
-            java.util.Hashtable<String, server.campaign.SmallPlayer> allplayers = new java.util.Hashtable<String, server.campaign.SmallPlayer>();
+            java.util.Hashtable<String, mekwars.server.campaign.SmallPlayer> allplayers = new java.util.Hashtable<String, mekwars.server.campaign.SmallPlayer>();
             //Player DefaultPlayer = null;
             synchronized (allplayers) {
                 while (e.hasNext()) {
-                    server.campaign.SHouse h = (server.campaign.SHouse) e.next();
+                    mekwars.server.campaign.SHouse h = (mekwars.server.campaign.SHouse) e.next();
                     if (!h.isNewbieHouse()) {allplayers.putAll(h.getSmallPlayers());}
                 }
             }
-            java.util.TreeSet<server.campaign.SmallPlayer> Sorted = new java.util.TreeSet<server.campaign.SmallPlayer>(
+            java.util.TreeSet<mekwars.server.campaign.SmallPlayer> Sorted = new java.util.TreeSet<mekwars.server.campaign.SmallPlayer>(
                   allplayers.values());
-            java.util.Iterator<server.campaign.SmallPlayer> i = Sorted.iterator();
-            java.util.Vector<server.campaign.SmallPlayer> v = new java.util.Vector<server.campaign.SmallPlayer>(1, 1);
+            java.util.Iterator<mekwars.server.campaign.SmallPlayer> i = Sorted.iterator();
+            java.util.Vector<mekwars.server.campaign.SmallPlayer> v = new java.util.Vector<mekwars.server.campaign.SmallPlayer>(1, 1);
             boolean color = false;
             while (i.hasNext()) {v.add(i.next());}
             result.append(
@@ -104,7 +137,7 @@ public class Statistics {
             int rank = 1;
             //  for (int j = v.size() - 1;j >= 0 && j >= v.size() - 1000;j--) {
             for (int j = v.size() - 1; j >= 0; j--) {
-                server.campaign.SmallPlayer p = v.elementAt(j);
+                mekwars.server.campaign.SmallPlayer p = v.elementAt(j);
                 try {
                     //Show the limiter at the END of all Players with the limited Rating.
                     if (color) {result.append("<tr class=\"trcolored\">");} else {
@@ -154,9 +187,9 @@ public class Statistics {
         java.util.Hashtable<String, EXPRankingContainer> allplayers = new java.util.Hashtable<String, EXPRankingContainer>();
         //Player DefaultPlayer = null;
         while (e.hasNext()) {
-            server.campaign.SHouse h = (server.campaign.SHouse) e.next();
+            mekwars.server.campaign.SHouse h = (mekwars.server.campaign.SHouse) e.next();
             if (!h.isNewbieHouse()) {
-                java.util.Enumeration<server.campaign.SmallPlayer> en = h.getSmallPlayers().elements();
+                java.util.Enumeration<mekwars.server.campaign.SmallPlayer> en = h.getSmallPlayers().elements();
                 while (en.hasMoreElements()) {
                     EXPRankingContainer EXPRankPlayer = new EXPRankingContainer(en.nextElement());
                     allplayers.put(EXPRankPlayer.getName(), EXPRankPlayer);

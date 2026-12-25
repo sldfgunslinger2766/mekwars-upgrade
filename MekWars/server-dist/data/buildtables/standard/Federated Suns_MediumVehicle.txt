@@ -1,0 +1,27 @@
+Federated Suns_MediumVehicle
+Vedette Medium Tank,372
+Vedette Medium Tank (AC2),136
+Goblin Medium Tank,76
+Maxim Heavy Hover Transport,73
+Prowler Multi-Terrain Vehicle (Succession Wars),46
+Condor Heavy Hover Tank (Davion),44
+Hetzer Wheeled Assault Gun,43
+Hawk Hover Tank (LTV-4),33
+Goblin Medium Tank (MG),25
+Condor Heavy Hover Tank,20
+Falcon Hover Tank,19
+Goblin Medium Tank (LRM),19
+Prowler Multi-Terrain Vehicle (Sealed),13
+Prowler Multi-Terrain Vehicle (Support),13
+Vedette Medium Tank (Liao),10
+Hetzer Wheeled Assault Gun (AC10),7
+Hetzer Wheeled Assault Gun (Laser),7
+Hetzer Wheeled Assault Gun (LRM),7
+Hetzer Wheeled Assault Gun (Scout),7
+Hetzer Wheeled Assault Gun (SRM),7
+Maxim Heavy Hover Transport (SRM2),7
+Maxim Heavy Hover Transport (SRM4),7
+Condor Heavy Hover Tank (Flamer),6
+Predator Tank Destroyer (Original),2
+Condor Heavy Hover Tank (Liao),1
+Sabaku Kaze Heavy Scout Hover Tank,1

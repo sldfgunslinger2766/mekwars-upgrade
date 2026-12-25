@@ -1,0 +1,15 @@
+Draconis Combine_MediumVehicle
+Vedette Medium Tank,486
+Vedette Medium Tank (AC2),174
+Maxim Heavy Hover Transport,133
+Condor Heavy Hover Tank,62
+Sabaku Kaze Heavy Scout Hover Tank,56
+Goblin Medium Tank,23
+Falcon Hover Tank,20
+Maxim Heavy Hover Transport (SRM2),16
+Maxim Heavy Hover Transport (SRM4),16
+Goblin Medium Tank (LRM),6
+Goblin Medium Tank (SRM),5
+Condor Heavy Hover Tank (Davion),1
+Goblin Medium Tank (MG),1
+Vedette Medium Tank (Liao),1

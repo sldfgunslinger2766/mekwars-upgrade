@@ -1,0 +1,20 @@
+Bandit Caste_HeavyAero
+Hydaspes,239
+Xerxes,120
+Stuka STU-K5,107
+Rapier RPR-100b,80
+Kirghiz Prime,74
+Hammerhead HMR-HD,69
+Ahab AHB-443,49
+Thunderbird TRB-D36,49
+Kirghiz A,41
+Kirghiz B,41
+Eagle EGL-R6,40
+Kirghiz C,31
+Chippewa IIC,18
+Ahab AHB-443b,11
+Hammerhead HMR-HDb,11
+Thunderbird TRB-D36b,10
+Chippewa IIC 2,9
+Scytha Prime,1
+Stuka STU-K5b2,1

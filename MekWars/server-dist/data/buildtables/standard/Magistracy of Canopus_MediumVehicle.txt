@@ -1,0 +1,20 @@
+Magistracy of Canopus_MediumVehicle
+Vedette Medium Tank,376
+Vedette Medium Tank (AC2),139
+Hetzer Wheeled Assault Gun,106
+Maxim Heavy Hover Transport,72
+Condor Heavy Hover Tank,49
+Goblin Medium Tank,47
+Prowler Multi-Terrain Vehicle (Succession Wars),40
+Hawk Hover Tank (LTV-4),30
+Falcon Hover Tank,19
+Hetzer Wheeled Assault Gun (Laser),19
+Hetzer Wheeled Assault Gun (LRM),19
+Hetzer Wheeled Assault Gun (SRM),19
+Hetzer Wheeled Assault Gun (AC10),10
+Hetzer Wheeled Assault Gun (Scout),10
+Maxim Heavy Hover Transport (SRM2),10
+Maxim Heavy Hover Transport (SRM4),10
+Prowler Multi-Terrain Vehicle (Sealed),10
+Prowler Multi-Terrain Vehicle (Support),10
+Vedette Medium Tank (Liao),2

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -16,8 +49,8 @@
 
 package mekwars.server.campaign.commands;
 
-import common.Unit;
-import common.util.StringUtils;
+import mekwars.common.Unit;
+import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
 
 public class DirectSellUnitCommand implements Command {
@@ -40,7 +73,7 @@ public class DirectSellUnitCommand implements Command {
         }
 
         // Syntax directsellUnit#buyername#sellername#unitid#sellprice
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
 
         if (p.mayAcquireWelfareUnits()) {
             CampaignMain.campaignMain.toUser("AM:You may not sell any of you units while you are on welfare.",
@@ -55,8 +88,8 @@ public class DirectSellUnitCommand implements Command {
 
         int unitid = Integer.parseInt((String) command.nextElement());
         int sellPrice = Integer.parseInt(command.nextToken());
-        server.campaign.SPlayer pBuyer = CampaignMain.campaignMain.getPlayer(buyer);
-        server.campaign.SPlayer pSeller = CampaignMain.campaignMain.getPlayer(seller);
+        mekwars.server.campaign.SPlayer pBuyer = CampaignMain.campaignMain.getPlayer(buyer);
+        mekwars.server.campaign.SPlayer pSeller = CampaignMain.campaignMain.getPlayer(seller);
         boolean usesTechs = CampaignMain.campaignMain.getBooleanConfig("UseTechnicians");
 
         if (!CampaignMain.campaignMain.getBooleanConfig("UseDirectSell")) {
@@ -85,13 +118,13 @@ public class DirectSellUnitCommand implements Command {
         }
 
         // Acquire Unit
-        server.campaign.SUnit m = pSeller.getUnit(unitid);
+        mekwars.server.campaign.SUnit m = pSeller.getUnit(unitid);
         if (m == null) {
             CampaignMain.campaignMain.toUser("AM:Could not find a unit with ID#" + unitid + ".", Username, true);
             return;
         }
 
-        if (m.getStatus() == Unit.STATUS_FORSALE) {
+        if (m.getStatus() == Unit.STATUS_FOR_SALE) {
             CampaignMain.campaignMain.toUser("AM:You may not directly sell units already on the open market.",
                   Username,
                   true);
@@ -104,7 +137,7 @@ public class DirectSellUnitCommand implements Command {
         }
 
         // Target has no room?
-        if (pBuyer.getFreeBays() < server.campaign.SUnit.getHangarSpaceRequired(m, pBuyer.getMyHouse()) && !usesTechs) {
+        if (pBuyer.getFreeBays() < mekwars.server.campaign.SUnit.getHangarSpaceRequired(m, pBuyer.getMyHouse()) && !usesTechs) {
             // on a tech server, can accept units past limit. theyre just marked
             // unmaintained
             CampaignMain.campaignMain.toUser(pBuyer.getName() + " has no room for that unit.", seller, true);
@@ -126,10 +159,10 @@ public class DirectSellUnitCommand implements Command {
                       true);
                 return;
             }
-        } else if (!pBuyer.hasRoomForUnit(m.getType(), m.getWeightclass())) {
+        } else if (!pBuyer.hasRoomForUnit(m.getType(), m.getWeightClass())) {
             CampaignMain.campaignMain.toUser(pBuyer.getName() +
                                                    " has no room for another " +
-                                                   Unit.getWeightClassDesc(m.getWeightclass()) +
+                                                   Unit.getWeightClassDesc(m.getWeightClass()) +
                                                    " " +
                                                    Unit.getTypeClassDesc(m.getType()), Username, true);
             return;
@@ -137,14 +170,14 @@ public class DirectSellUnitCommand implements Command {
             CampaignMain.campaignMain.toUser("AM:You may not sell unmaintained mechs.", Username, true);
             return;
         } else if (pSeller.getAmountOfTimesUnitExistsInArmies(m.getId()) > 0 &&
-                         pSeller.getDutyStatus() == server.campaign.SPlayer.STATUS_ACTIVE) {
+                         pSeller.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
             CampaignMain.campaignMain.toUser("AM:You may not sell units which are in active armies.",
                   Username,
                   true);
             return;
         }// end (unit is in armies and player is active)
 
-        for (server.campaign.SArmy currA : pSeller.getArmies()) {
+        for (mekwars.server.campaign.SArmy currA : pSeller.getArmies()) {
             if (currA.isLocked() && currA.getUnit(m.getId()) != null) {
                 CampaignMain.campaignMain.toUser("AM:You may not sell units which are in fighting armies.",
                       pSeller.getName(),
@@ -162,7 +195,7 @@ public class DirectSellUnitCommand implements Command {
 
         // check transfer charge configuration
         String basePayment = "SellDirect" +
-                                   Unit.getWeightClassDesc(m.getWeightclass()) +
+                                   Unit.getWeightClassDesc(m.getWeightClass()) +
                                    Unit.getTypeClassDesc(m.getType()) +
                                    "Price";
         int transferPayment = CampaignMain.campaignMain.getIntegerConfig(basePayment);

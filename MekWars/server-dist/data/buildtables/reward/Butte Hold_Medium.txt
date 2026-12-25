@@ -1,0 +1,31 @@
+Butte Hold_Medium
+Phoenix Hawk PXH-1,108
+Griffin GRF-1N,76
+Hermes II HER-2S,76
+Shadow Hawk SHD-2H,76
+Wolverine WVR-6R,76
+Buster BC XV-M HaulerMech MOD,51
+Enforcer ENF-4R,51
+Sentinel STN-3K,51
+Vulcan VL-2T,44
+Dervish DV-6M,38
+Wyvern WVE-6N,38
+Assassin ASN-21,25
+Centurion CN9-A,25
+Cicada CDA-2B,25
+Clint CLNT-2-3T,25
+Crab CRB-20,25
+Shadow Hawk SHD-3H,25
+Trebuchet TBT-5N,25
+Trebuchet TBT-5S,25
+Whitworth WTH-1,25
+Hunchback HBK-4G,19
+Cicada CDA-2A,13
+Hunchback HBK-4H,13
+Centurion CN9-AH,6
+Centurion CN9-AL,6
+Cicada CDA-3C,6
+Hunchback HBK-4J,6
+Hunchback HBK-4N,6
+Hunchback HBK-4P,6
+Vulcan VL-5T,6

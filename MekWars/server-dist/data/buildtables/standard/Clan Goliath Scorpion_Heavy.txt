@@ -1,0 +1,55 @@
+Clan Goliath Scorpion_Heavy
+Ostroc OSR-2Cb,52
+Flashman FLS-8K,51
+Thunderbolt TDR-5Sb,43
+Bombardier BMB-12D,38
+Crusader CRD-2R,38
+Rifleman IIC,38
+Galahad (Glass Spider),37
+Warhammer C,37
+Warhammer WHM-6Rb,37
+Spirit Walker Prime,36
+Bowman,34
+Fire Scorpion,34
+Archer ARC-2Rb,30
+Lupus A,28
+Thunderbolt C,27
+Champion C,25
+Thresher,25
+Grizzly,24
+Lancelot LNC25-01,24
+Orion ON1-Kb,24
+Rifleman C,24
+Shootist ST-8A,24
+Exterminator EXT-4D,23
+Loki (Hellbringer) Prime,20
+Marauder MAD-2R,19
+Black Knight BL-6b-KNT,17
+Guillotine GLT-3N,17
+Excalibur EXC-B2,15
+Lupus Prime,14
+Archer C,11
+Excalibur EXC-B2b,10
+Loki (Hellbringer) A,10
+Mad Cat (Timber Wolf) Prime,10
+Marauder C,10
+Vulture (Mad Dog) A,10
+Vulture (Mad Dog) Prime,10
+Lupus B,9
+Spirit Walker A,9
+Black Knight BL-6-KNT,7
+Loki (Hellbringer) B,5
+Mad Cat (Timber Wolf) A,5
+Mad Cat (Timber Wolf) B,5
+Mad Cat (Timber Wolf) C,5
+Mad Cat (Timber Wolf) D,5
+Marauder MAD-1R,5
+Vulture (Mad Dog) B,5
+Vulture (Mad Dog) C,5
+Exterminator EXT-4Db,1
+Guillotine IIC,1
+Matador,1
+Thor (Summoner) A,1
+Thor (Summoner) C,1
+Thor (Summoner) D,1
+Thor (Summoner) Prime,1

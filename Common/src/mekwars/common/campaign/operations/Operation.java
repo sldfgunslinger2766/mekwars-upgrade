@@ -56,9 +56,11 @@ package mekwars.common.campaign.operations;
 
 //IMPORTS
 
+import java.io.StringWriter;
 import java.util.Properties;
 import java.util.TreeMap;
 
+import com.thoughtworks.xstream.io.xml.CompactWriter;
 import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
 import mekwars.common.MWXMLWriter;
@@ -331,14 +333,16 @@ public class Operation implements MWXmlSerializable {
 
     /**
      * Serializes this Operation's configured parameter values ({@link #opValues}) to an XML string, e.g. for
-     * network transmission to clients.
+     * network transmission to clients. The result is a single line, because messages to clients end at a line break.
      *
      * @return XML representation of {@link #opValues}
      */
     @Override
     public String getXmlString() {
         MMNetXStream xml = new MMNetXStream();
-        return xml.toXML(opValues);
+        StringWriter xmlText = new StringWriter();
+        xml.marshal(opValues, new CompactWriter(xmlText));
+        return xmlText.toString();
     }
 
 }//end OperationsManager class

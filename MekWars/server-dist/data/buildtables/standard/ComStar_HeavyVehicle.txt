@@ -1,0 +1,16 @@
+ComStar_HeavyVehicle
+Manticore Heavy Tank,194
+LRM Carrier,133
+SRM Carrier,133
+Demon Tank,112
+Burke Defense Tank,92
+Pike Support Vehicle,71
+Bulldog Medium Tank,51
+Magi Infantry Support Vehicle,51
+Demon Tank (Royal),31
+Laser Carrier,31
+Padilla Heavy Artillery Tank,31
+AC/2 Carrier,20
+Bulldog Medium Tank (AC2),20
+Bulldog Medium Tank (LRM),20
+Von Luckner Heavy Tank VNL-K65N,10

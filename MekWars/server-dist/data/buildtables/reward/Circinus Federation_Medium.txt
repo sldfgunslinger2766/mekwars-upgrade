@@ -1,0 +1,43 @@
+Circinus Federation_Medium
+Kintaro KTO-19,182
+Griffin GRF-1N,75
+Hermes II HER-2S,75
+Wolverine WVR-6R,59
+Buster BC XV-M HaulerMech MOD,47
+Phoenix Hawk LAM Mk I PHX-HK1,39
+Trebuchet TBT-5N,35
+Crab CRB-20,34
+Vulcan VL-2T,34
+Crab CRB-27,32
+Trebuchet TBT-3C,32
+Assassin ASN-21,26
+Centurion CN9-A,26
+Dervish DV-6M,25
+Hunchback HBK-4G,25
+Kintaro KTO-19b,24
+Phoenix PX-3R,24
+Sentinel STN-3K,24
+Sentinel STN-3L,24
+Shadow Hawk SHD-2H,22
+Wolverine WVR-6M,18
+Hunchback HBK-4P,17
+Hunchback HBK-4H,16
+Centurion CN9-AL,9
+Hunchback HBK-4J,9
+Hunchback HBK-4N,9
+Trebuchet TBT-5S,9
+Centurion CN9-AH,8
+Crab CRB-27b,8
+Shadow Hawk SHD-3H,8
+Vulcan VL-5T,8
+Phoenix Hawk PXH-1,5
+Griffin GRF-1S,3
+Cicada CDA-2A,2
+Blackjack BJ-1,1
+Clint CLNT-2-3T,1
+Enforcer ENF-4R,1
+Hermes II HER-2M 'Mercury',1
+Phoenix Hawk LAM PHX-HK2,1
+Phoenix Hawk LAM PHX-HK2M,1
+Trebuchet TBT-5J,1
+Whitworth WTH-1,1

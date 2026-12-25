@@ -1,0 +1,5 @@
+Clan Ghost Bear_AssaultVehicle
+Mars Assault Vehicle,652
+Puma Assault Tank PAT-005b,155
+Fury Command Tank (Royal),113
+Rhino Fire Support Tank (Royal),80

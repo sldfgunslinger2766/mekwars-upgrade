@@ -1,0 +1,21 @@
+Clan Goliath Scorpion_MediumAero
+Tyre,145
+Visigoth Prime,96
+Corsair CSR-V12b,95
+Gotha GTHA-500b,95
+Visigoth A,67
+Visigoth B,67
+Jagatai Prime,56
+Tyre 2,48
+Visigoth C,48
+Jagatai A,47
+Jagatai B,47
+Turk Prime,37
+Ironsides IRN-SD1,29
+Turk A,28
+Jagatai C,19
+Lightning LTN-G15,19
+Turk B,19
+Turk C,18
+Ironsides IRN-SD1b,10
+Lightning LTN-G15b,10

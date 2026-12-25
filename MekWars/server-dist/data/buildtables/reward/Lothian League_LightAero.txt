@@ -1,0 +1,17 @@
+Lothian League_LightAero
+Seydlitz SYD-Z2,290
+Cheetah F-10,196
+Sparrowhawk SPR-H5,194
+Thrush TR-7,136
+Seydlitz SYD-21,77
+Centurion CNT-1A,39
+Centurion CNT-1D,39
+Centurion CNT-2D,19
+Swift SWF-606,2
+Tomahawk THK-63,2
+Cheetah F-12-S,1
+Spad SPD-502,1
+Tomahawk THK-53,1
+Trident TRN-3T,1
+Trident TRN-3U,1
+Zero ZRO-114,1

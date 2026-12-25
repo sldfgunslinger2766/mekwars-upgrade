@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -16,7 +49,7 @@
 
 package mekwars.server.campaign.commands;
 
-import common.House;
+import mekwars.common.House;
 import mekwars.server.campaign.CampaignMain;
 
 public class PlayersCommand implements Command {
@@ -48,15 +81,15 @@ public class PlayersCommand implements Command {
         toSend += "<br><h2>Fighting Players:</h2><br>";
         for (House vh : CampaignMain.campaignMain.getData().getAllHouses()) {
 
-            server.campaign.SHouse h = (server.campaign.SHouse) vh;
+            mekwars.server.campaign.SHouse h = (mekwars.server.campaign.SHouse) vh;
             if (h.getFightingPlayers().size() > 0) {
 
                 //alpha-sort the players
-                java.util.TreeMap<String, server.campaign.SPlayer> sortedPlayers = new java.util.TreeMap<String, server.campaign.SPlayer>();
+                java.util.TreeMap<String, mekwars.server.campaign.SPlayer> sortedPlayers = new java.util.TreeMap<String, mekwars.server.campaign.SPlayer>();
                 sortedPlayers.putAll(h.getFightingPlayers());
 
                 toSend += "<b>" + h.getColoredNameAsLink() + ":</b> ";
-                for (server.campaign.SPlayer currP : sortedPlayers.values()) {toSend += currP.getName() + ", ";}
+                for (mekwars.server.campaign.SPlayer currP : sortedPlayers.values()) {toSend += currP.getName() + ", ";}
 
                 //strip the last comma
                 toSend = toSend.substring(0, toSend.length() - 2) + "<br>";
@@ -72,15 +105,15 @@ public class PlayersCommand implements Command {
             toSend += ("<br><h2>Active Duty Players:</h2><br>");
             for (House vh : CampaignMain.campaignMain.getData().getAllHouses()) {
 
-                server.campaign.SHouse h = (server.campaign.SHouse) vh;
+                mekwars.server.campaign.SHouse h = (mekwars.server.campaign.SHouse) vh;
                 if (h.getActivePlayers().size() > 0) {
 
                     //alpha-sort the players
-                    java.util.TreeMap<String, server.campaign.SPlayer> sortedPlayers = new java.util.TreeMap<String, server.campaign.SPlayer>();
+                    java.util.TreeMap<String, mekwars.server.campaign.SPlayer> sortedPlayers = new java.util.TreeMap<String, mekwars.server.campaign.SPlayer>();
                     sortedPlayers.putAll(h.getActivePlayers());
 
                     toSend += ("<b>" + h.getColoredNameAsLink() + ":</b> ");
-                    for (server.campaign.SPlayer currP : sortedPlayers.values()) {toSend += (currP.getName() + ", ");}
+                    for (mekwars.server.campaign.SPlayer currP : sortedPlayers.values()) {toSend += (currP.getName() + ", ");}
 
                     //strip the last comma
                     toSend = toSend.substring(0, toSend.length() - 2) + "<br>";
@@ -90,15 +123,15 @@ public class PlayersCommand implements Command {
             toSend += ("<br><h2>Reserve Duty Players:</h2><br>");
             for (House vh : CampaignMain.campaignMain.getData().getAllHouses()) {
 
-                server.campaign.SHouse h = (server.campaign.SHouse) vh;
+                mekwars.server.campaign.SHouse h = (mekwars.server.campaign.SHouse) vh;
                 if (h.getReservePlayers().size() > 0) {
 
                     //alpha-sort the players
-                    java.util.TreeMap<String, server.campaign.SPlayer> sortedPlayers = new java.util.TreeMap<String, server.campaign.SPlayer>();
+                    java.util.TreeMap<String, mekwars.server.campaign.SPlayer> sortedPlayers = new java.util.TreeMap<String, mekwars.server.campaign.SPlayer>();
                     sortedPlayers.putAll(h.getReservePlayers());
 
                     toSend += ("<b>" + h.getColoredNameAsLink() + ":</b> ");
-                    for (server.campaign.SPlayer currP : sortedPlayers.values()) {
+                    for (mekwars.server.campaign.SPlayer currP : sortedPlayers.values()) {
                         if (currP.isInvisible()) {continue;}
                         toSend += (currP.getName() + ", ");
                     }
@@ -117,13 +150,13 @@ public class PlayersCommand implements Command {
          */
         else {
 
-            java.util.TreeMap<String, server.campaign.SPlayer> combinedTable;
+            java.util.TreeMap<String, mekwars.server.campaign.SPlayer> combinedTable;
 
             toSend += ("<br><h2>Online Players (Not Fighting):</h2><br>");
             for (House vh : CampaignMain.campaignMain.getData().getAllHouses()) {
 
-                server.campaign.SHouse h = (server.campaign.SHouse) vh;
-                combinedTable = new java.util.TreeMap<String, server.campaign.SPlayer>();
+                mekwars.server.campaign.SHouse h = (mekwars.server.campaign.SHouse) vh;
+                combinedTable = new java.util.TreeMap<String, mekwars.server.campaign.SPlayer>();
                 combinedTable.putAll(h.getReservePlayers());
                 combinedTable.putAll(h.getActivePlayers());
 
@@ -134,12 +167,12 @@ public class PlayersCommand implements Command {
 
                     //add all players
                     toSend += ("<b>" + h.getColoredNameAsLink() + ":</b> ");
-                    for (server.campaign.SPlayer currP : combinedTable.values()) {
+                    for (mekwars.server.campaign.SPlayer currP : combinedTable.values()) {
 
                         if (currP.isInvisible()) {continue;}
 
                         if ((playersFaction || isAdmin) &&
-                                  currP.getDutyStatus() == server.campaign.SPlayer.STATUS_ACTIVE) {
+                                  currP.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
                             toSend += ("<i>" + currP.getName() + "</i>, ");
                         } else {toSend += (currP.getName() + ", ");}
 

@@ -1,1 +1,29 @@
-50 Common
+Rare_LightVehicle
+Harasser Missile Platform,410
+Chevalier Light Tank,52
+Galleon Light Tank GAL-200,49
+Lightning Attack Hovercraft,43
+Harasser Laser Platform,42
+Heavy Hover APC (LRM),37
+Heavy Hover APC (SRM),37
+Heavy Tracked APC (LRM),37
+Heavy Tracked APC (SRM),37
+Heavy Wheeled APC (LRM),37
+Heavy Wheeled APC (SRM),37
+Maultier Hover APC (Basic),26
+Darter Scout Car,25
+Harasser Missile Platform (LRM),24
+Gabriel Reconnaissance Hovercraft,21
+Harasser Missile Platform (Flamer),18
+Beagle Hover Scout,14
+Rotunda Scout Vehicle RND-J-1-11,14
+Chevalier Light Tank (BAP),9
+Armored Personnel Carrier (Hover Sensors),7
+Darter Scout Car (SRM),6
+Swift Wind Scout Car,5
+Darter Scout Car (SRM-2),3
+Packrat LRPV PKR-T5 (SRM2),2
+Swift Wind Scout Car (ICE - Cargo),2
+Swift Wind Scout Car (ICE - Speed),2
+Swift Wind Scout Car (ICE),2
+J. Edgar Light Hover Tank (Cell),1

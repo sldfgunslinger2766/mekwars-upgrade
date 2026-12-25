@@ -39,6 +39,11 @@ dependencies {
     implementation 'org.jspecify:jspecify:1.0.1'
 }
 
+apply from: "${rootDir}/gradle/suite-libraries.gradle"
+
+ext.unitTestData = ['fonts/**', 'images/recordsheets/**', 'mekfiles/meks/3039u/Atlas AS7-D.mtf']
+apply from: "${rootDir}/gradle/unit-tests.gradle"
+
 checkstyle {
     toolVersion = '13.4.0'
     configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")

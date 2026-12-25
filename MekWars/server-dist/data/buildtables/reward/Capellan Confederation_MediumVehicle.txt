@@ -1,0 +1,23 @@
+Capellan Confederation_MediumVehicle
+Vedette Medium Tank (Liao),288
+Hetzer Wheeled Assault Gun,132
+Vedette Medium Tank,126
+Maxim Heavy Hover Transport,99
+Vedette Medium Tank (AC2),82
+Predator Tank Destroyer (Original),59
+Condor Heavy Hover Tank (Liao),24
+Hetzer Wheeled Assault Gun (Laser),24
+Hetzer Wheeled Assault Gun (LRM),24
+Hetzer Wheeled Assault Gun (SRM),24
+Falcon Hover Tank,17
+Goblin Medium Tank,17
+Hetzer Wheeled Assault Gun (AC10),17
+Condor Heavy Hover Tank,16
+Maxim Heavy Hover Transport (SRM2),11
+Maxim Heavy Hover Transport (SRM4),11
+Hetzer Wheeled Assault Gun (Scout),10
+Goblin Medium Tank (MG),5
+Goblin Medium Tank (LRM),4
+Condor Heavy Hover Tank (Fission),3
+Condor Heavy Hover Tank (Flamer),3
+Condor Heavy Hover Tank (Davion),1

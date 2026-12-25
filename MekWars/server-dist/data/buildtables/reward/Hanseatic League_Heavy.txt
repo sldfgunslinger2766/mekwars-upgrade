@@ -1,0 +1,22 @@
+Hanseatic League_Heavy
+Crusader CRD-3R,109
+Grasshopper GHR-5H,107
+Warhammer WHM-6R,106
+Thunderbolt TDR-5S,102
+Ostwar OWR-2M,84
+Rifleman RFL-3N,79
+Archer ARC-2R,56
+Guillotine GLT-4L,49
+Orion ON1-K,38
+Bombardier BMB-10D,37
+Marauder MAD-3R,37
+Ostsol OTL-4D,37
+Ostroc OSR-2C,31
+Quickdraw QKD-4G,30
+Reconquista,30
+Archer ARC-1A,13
+Orion ON1-C,13
+Orion ON1-H,10
+Ostroc OSR-3C,10
+Quickdraw QKD-4H,10
+Quickdraw QKD-5A,10

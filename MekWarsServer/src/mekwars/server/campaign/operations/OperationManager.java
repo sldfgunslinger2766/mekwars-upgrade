@@ -31,6 +31,7 @@
  * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
  * affiliated with Microsoft.
  */
+
 package mekwars.server.campaign.operations;
 
 import java.io.File;
@@ -182,7 +183,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     public void doDisconnectCheckOnPlayer(String name) {
 
         //see if the player is real
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(name);
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(name);
         if (p == null) {return;}
 
         //see if the player is in a game
@@ -240,7 +241,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     /**
      * Method which returns the ShortOperation in which a player is participating.
      */
-    public ShortOperation getShortOpForPlayer(server.campaign.SPlayer p) {
+    public ShortOperation getShortOpForPlayer(mekwars.server.campaign.SPlayer p) {
         for (ShortOperation currSO : this.getRunningOps().values()) {
             if (currSO.hasPlayer(p) && currSO.getStatus() != ShortOperation.STATUS_FINISHED) {return currSO;}
         }
@@ -250,7 +251,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     /**
      * Method which passes Terminates w/o an ignore boolean into the full termination method.
      */
-    public void terminateOperation(ShortOperation so, int termCode, server.campaign.SPlayer terminator) {
+    public void terminateOperation(ShortOperation so, int termCode, mekwars.server.campaign.SPlayer terminator) {
         this.terminateOperation(so, termCode, terminator, false);
     }
 
@@ -276,7 +277,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * @param ignoreStatus - use true to terminate reporting and finished games. should only be passed from /c
      *                     hardterminate.
      */
-    public void terminateOperation(ShortOperation so, int termCode, server.campaign.SPlayer terminator,
+    public void terminateOperation(ShortOperation so, int termCode, mekwars.server.campaign.SPlayer terminator,
           boolean ignoreStatus) {
 
         if (so == null) {
@@ -333,7 +334,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
         int defrp = o.getIntValue("DefenderCostReward");
 
         for (String currName : so.getAttackers().keySet()) {
-            server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currName);
+            mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currName);
             boolean didReturn = false;
             String toPlayer = message;
             if (attmoney > 0) {
@@ -362,7 +363,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
         }
 
         for (String currName : so.getDefenders().keySet()) {
-            server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currName);
+            mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currName);
             boolean didReturn = false;
             String toPlayer = message;
             if (defmoney > 0) {
@@ -393,9 +394,9 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
 
             if (o.getBooleanValue("AttackerUnitsTakenBeforeFightStarts")) {
                 try {
-                    server.campaign.SHouse faction = CampaignMain.campaignMain.getHouseForPlayer(so.getDefenders()
+                    mekwars.server.campaign.SHouse faction = CampaignMain.campaignMain.getHouseForPlayer(so.getDefenders()
                                                                                                        .firstKey());
-                    for (server.campaign.SUnit unit : so.preCapturedUnits) {faction.addUnit(unit, true);}
+                    for (mekwars.server.campaign.SUnit unit : so.preCapturedUnits) {faction.addUnit(unit, true);}
                 } catch (Exception ex) {
                     LOGGER.error(ex, "");
                 }
@@ -440,7 +441,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
                     continue;
                 }
 
-                server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
+                mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
                 CampaignMain.campaignMain.getImmunityThread()
                       .removeImmunity(currP);//ensure player is not in immunity tree.
 
@@ -499,7 +500,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     public void doReconnectCheckOnPlayer(String name) {
 
         //see if the player is real
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(name);
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(name);
         if (p == null) {return;}
 
         //check to see if the player has a pending disco
@@ -567,7 +568,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * defender call need only be used for SPlayers who activated after validateShortAttack was called ...
      */
     public String validateShortAttack(
-          server.campaign.SPlayer ap, server.campaign.SArmy aa, Operation o, server.campaign.SPlanet target, int longID,
+          mekwars.server.campaign.SPlayer ap, mekwars.server.campaign.SArmy aa, Operation o, mekwars.server.campaign.SPlanet target, int longID,
           boolean joiningAttack) {
         java.util.ArrayList<Integer> failures = this.shortValidator.validateShortAttacker(ap,
               aa,
@@ -586,8 +587,8 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * <p>
      * See validateShortAttack() for a detailed explaination of how/why this works.
      */
-    public String validateShortDefense(server.campaign.SPlayer dp, server.campaign.SArmy da, Operation o,
-          server.campaign.SPlanet target) {
+    public String validateShortDefense(mekwars.server.campaign.SPlayer dp, mekwars.server.campaign.SArmy da, Operation o,
+          mekwars.server.campaign.SPlanet target) {
         java.util.ArrayList<Integer> failures = this.shortValidator.validateShortDefender(dp, da, o, target);
         if (failures.size() > 0) {return this.shortValidator.failuresToString(failures);}
         return null;
@@ -624,7 +625,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * SPlayer ap and Operation o are sent for convenience. They could be derived from the ShortOperation with ease, but
      * they're already in the validator, so ...
      */
-    public void addShortOperation(ShortOperation so, server.campaign.SPlayer ap, Operation o) {
+    public void addShortOperation(ShortOperation so, mekwars.server.campaign.SPlayer ap, Operation o) {
 
         //nullcheck, just in case.
         if (so == null) {
@@ -664,13 +665,13 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * Method which returns the ID of a specific long operation. It is assumed that hasLongOnPlanet or
      * hasSpecificLongOnPlanet will precede this in order to ensure a useful ID value.
      */
-    public int getLongID(server.campaign.SHouse h, server.campaign.SPlanet p) {
+    public int getLongID(mekwars.server.campaign.SHouse h, mekwars.server.campaign.SPlanet p) {
 
         java.util.Iterator<mekwars.server.campaign.operations.LongOperation> i = activeLongOps.values().iterator();
         while (i.hasNext()) {
             LongOperation currL = i.next();
-            server.campaign.SHouse attacker = currL.getAttackingHouse();
-            server.campaign.SPlanet planet = currL.getTargetWorld();
+            mekwars.server.campaign.SHouse attacker = currL.getAttackingHouse();
+            mekwars.server.campaign.SPlanet planet = currL.getTargetWorld();
             if (attacker.equals(h) && planet.equals(p)) {return currL.getID();}
         }
         return -1;
@@ -679,11 +680,11 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     /**
      * Method which checks whether there is a long operation, from any faction, running on a planet.
      */
-    private boolean isLongOnPlanet(server.campaign.SPlanet p) {
+    private boolean isLongOnPlanet(mekwars.server.campaign.SPlanet p) {
         java.util.Iterator<mekwars.server.campaign.operations.LongOperation> i = activeLongOps.values().iterator();
         while (i.hasNext()) {
             LongOperation currL = i.next();
-            server.campaign.SPlanet planet = currL.getTargetWorld();
+            mekwars.server.campaign.SPlanet planet = currL.getTargetWorld();
             if (planet.equals(p)) {return true;}
         }
         return false;
@@ -692,13 +693,13 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     /**
      * Method which checks to see if a Faction has a long operation running on a given world.
      */
-    public boolean hasLongOnPlanet(server.campaign.SHouse h, server.campaign.SPlanet p) {
+    public boolean hasLongOnPlanet(mekwars.server.campaign.SHouse h, mekwars.server.campaign.SPlanet p) {
 
         java.util.Iterator<mekwars.server.campaign.operations.LongOperation> i = activeLongOps.values().iterator();
         while (i.hasNext()) {
             LongOperation currL = i.next();
-            server.campaign.SHouse attacker = currL.getAttackingHouse();
-            server.campaign.SPlanet planet = currL.getTargetWorld();
+            mekwars.server.campaign.SHouse attacker = currL.getAttackingHouse();
+            mekwars.server.campaign.SPlanet planet = currL.getTargetWorld();
             if (attacker.equals(h) && planet.equals(p)) {return true;}
         }
         return false;
@@ -708,13 +709,13 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * Method which checks to see if a faction has a long operation of a specific type running on a given world. This is
      * similar to hasLongOnPlanet, but has different uses.
      */
-    public boolean hasSpecificLongOnPlanet(server.campaign.SHouse h, server.campaign.SPlanet p, Operation o) {
+    public boolean hasSpecificLongOnPlanet(mekwars.server.campaign.SHouse h, mekwars.server.campaign.SPlanet p, Operation o) {
 
         java.util.Iterator<mekwars.server.campaign.operations.LongOperation> i = activeLongOps.values().iterator();
         while (i.hasNext()) {
             LongOperation currL = i.next();
-            server.campaign.SHouse attacker = currL.getAttackingHouse();
-            server.campaign.SPlanet planet = currL.getTargetWorld();
+            mekwars.server.campaign.SHouse attacker = currL.getAttackingHouse();
+            mekwars.server.campaign.SPlanet planet = currL.getTargetWorld();
             //String opName = currL.getName();
             if (attacker.equals(h) && planet.equals(p) && currL.getName().equals(o.getName())) {return true;}
         }
@@ -724,15 +725,15 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     /**
      * Method which checks to see if a Faction has a short operation running on a given world.
      */
-    private boolean hasShortOnPlanet(server.campaign.SHouse h, server.campaign.SPlanet p) {
+    private boolean hasShortOnPlanet(mekwars.server.campaign.SHouse h, mekwars.server.campaign.SPlanet p) {
 
         java.util.Iterator<mekwars.server.campaign.operations.ShortOperation> i = runningOperations.values().iterator();
         while (i.hasNext()) {
             ShortOperation currS = i.next();
-            server.campaign.SPlayer anAttacker = CampaignMain.campaignMain.getPlayer(currS.getAttackers()
+            mekwars.server.campaign.SPlayer anAttacker = CampaignMain.campaignMain.getPlayer(currS.getAttackers()
                                                                                            .firstKey());
-            server.campaign.SHouse attacker = anAttacker.getHouseFightingFor();
-            server.campaign.SPlanet planet = currS.getTargetWorld();
+            mekwars.server.campaign.SHouse attacker = anAttacker.getHouseFightingFor();
+            mekwars.server.campaign.SPlanet planet = currS.getTargetWorld();
             if (attacker.equals(h) && planet.equals(p)) {return true;}
         }
         return false;
@@ -777,7 +778,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * the player from an attacker lists means there are no attackers left, cancel the game and return all influence,
      * etc.
      */
-    public void removePlayerFromAllAttackerLists(server.campaign.SPlayer p, ShortOperation so, boolean verbose) {
+    public void removePlayerFromAllAttackerLists(mekwars.server.campaign.SPlayer p, ShortOperation so, boolean verbose) {
 
         java.util.ArrayList<mekwars.server.campaign.operations.ShortOperation> toTerminate = new java.util.ArrayList<mekwars.server.campaign.operations.ShortOperation>();
         for (ShortOperation currO : this.getRunningOps().values()) {
@@ -836,7 +837,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * remove player from a set of multiplayer games when another game is changed from "waiting" to "inprogress"
      * status.
      */
-    public void removePlayerFromAllDefenderLists(server.campaign.SPlayer p, ShortOperation so, boolean verbose) {
+    public void removePlayerFromAllDefenderLists(mekwars.server.campaign.SPlayer p, ShortOperation so, boolean verbose) {
 
         for (ShortOperation currO : this.getRunningOps().values()) {
 
@@ -928,7 +929,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * Method which checks whether or not a player is registered as an attacker. Used by AttackCommand to ensure that a
      * player does not multilaunch.
      */
-    public int playerIsAnAttacker(server.campaign.SPlayer p) {
+    public int playerIsAnAttacker(mekwars.server.campaign.SPlayer p) {
         for (ShortOperation currO : this.getRunningOps().values()) {
             if (currO.getAttackers().get(p.getName().toLowerCase()) != null &&
                       currO.getStatus() != ShortOperation.STATUS_FINISHED) {return currO.getShortID();}
@@ -939,7 +940,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     /**
      * Method which checks whether or not a player is registered as a defender.
      */
-    public int playerIsADefender(server.campaign.SPlayer p) {
+    public int playerIsADefender(mekwars.server.campaign.SPlayer p) {
         for (ShortOperation currO : this.getRunningOps().values()) {
             if (currO.getDefenders().get(p.getName().toLowerCase()) != null &&
                       currO.getStatus() != ShortOperation.STATUS_FINISHED) {return currO.getShortID();}
@@ -955,7 +956,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * Used by ShortValidator to determine whether or not a player is under attack and to stop counterattacks if they're
      * not allowed by a given operation.
      */
-    public boolean playerHasActiveChickenThread(server.campaign.SPlayer p) {
+    public boolean playerHasActiveChickenThread(mekwars.server.campaign.SPlayer p) {
         for (ShortOperation currSO : this.getRunningOps().values()) {
             if (currSO.getChickenThreads().containsKey(p.getName().toLowerCase())) {return true;}
         }
@@ -1005,7 +1006,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     /**
      * Conduit method.
      */
-    public void checkOperations(server.campaign.SArmy a, boolean display) {
+    public void checkOperations(mekwars.server.campaign.SArmy a, boolean display) {
         shortValidator.checkOperations(a, display, ops);
     }
 

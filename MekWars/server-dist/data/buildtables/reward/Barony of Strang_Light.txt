@@ -1,0 +1,38 @@
+Barony of Strang_Light
+Wasp WSP-1A,134
+Firestarter FS9-H,120
+Stinger STG-3R,112
+Locust LCT-1V,86
+Javelin JVN-10N,55
+Panther PNT-9R,42
+Commando COM-2D,41
+Jenner JR7-D,41
+Ostscout OTT-7J,40
+Carbine CON-1 ConstructionMech (RL),38
+Harvester Ant KIC-3M AgroMech MOD,38
+Spider SDR-5V,29
+Stinger STG-3G,29
+Locust LCT-3V,28
+Locust LCT-1S,27
+Crosscut ED-X4K LoggerMech,25
+Dig King RCL-1 MiningMech MOD,25
+Harvester Ant KIC-3M-B AgroMech MOD,25
+Javelin JVN-10F 'Fire Javelin',15
+Commando COM-1D,13
+Jenner JR7-A,13
+Mongoose MON-67,2
+Stinger LAM STG-A5,2
+Valkyrie VLK-QA,2
+Wasp LAM WSP-105,2
+Wasp WSP-1L,2
+Commando COM-1B,1
+Hermes HER-1A,1
+Hermes HER-1B,1
+Javelin JVN-10A,1
+Jenner JR7-F,1
+Locust LCT-1E,1
+Locust LCT-1M,1
+UrbanMech UM-R60,1
+Valkyrie VLK-QF,1
+Wasp WSP-1D,1
+Wasp WSP-1K,1

@@ -39,7 +39,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
 import java.io.Serial;
-
+import java.util.stream.Stream;
 import javax.swing.AbstractAction;
 import javax.swing.JPanel;
 import javax.swing.JSplitPane;
@@ -47,6 +47,7 @@ import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
@@ -103,7 +104,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
     private CHQPanel HQPanel = null;
     /** Black Market (unit buy/sell) tab; {@code null} unless {@code BM_TAB_VISIBLE} is set. */
     private CBMPanel BMPanel = null;
-    /** House Status tab; always constructed, but only added to a tab strip when {@code HOUSE_STATUS_TAB_VISIBLE} is set. */
+    /** House Status tab; always constructed, but only added to a tab strip when {@code H_STATUS_TAB_VISIBLE} is set. */
     private CHSPanel HSPanel = null;
     /** Rules tab; {@code null} unless {@code RULES_TAB_VISIBLE} is set. */
     private CRulesPanel RulesPanel = null; //@salient
@@ -271,12 +272,12 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
         }
 
         HSPanel = new CHSPanel(client);
-        if (client.getConfig().isParam("HOUSE_STATUS_TAB_VISIBLE")) {
+        if (client.getConfig().isParam("H_STATUS_TAB_VISIBLE")) {
             HSSelect = new CMainPanel.CSelectTabAction(HSPanel);
-            tabText = client.getConfig().getParam("HOUSE_STATUS_TAB_NAME");
-            mnemonicText = client.getConfig().getParam("HOUSE_STATUS_MNEMONIC");
+            tabText = client.getConfig().getParam("H_STATUS_TAB_NAME");
+            mnemonicText = client.getConfig().getParam("H_STATUS_MNEMONIC");
 
-            if (client.getConfig().isParam("HOUSE_STATUS_IN_TOP_ROW")) {
+            if (client.getConfig().isParam("H_STATUS_IN_TOP_ROW")) {
                 addPanelMain(HSPanel,
                       HSSelect,
                       tabText,
@@ -711,6 +712,21 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
     // actions
 
     /**
+     * Shows all panels in the current theme and in the chat colors from the configuration. This includes panels that
+     * the player has hidden, because Swing itself only updates those that belong to a window.
+     */
+    public void refreshTheme() {
+        Stream.of(HQPanel, BMPanel, HSPanel, RulesPanel, BMETabbed, BattlePanel, MapPanel)
+              .filter(panel -> (panel != null) && (panel.getParent() == null))
+              .forEach(SwingUtilities::updateComponentTreeUI);
+
+        CommPanel.refreshTheme();
+        UserListPanel.refreshTheme();
+        HSPanel.refreshTheme();
+        PlayerPanel.refresh();
+    }
+
+    /**
      * Tears down and rebuilds the main/comm tab structure from scratch, re-reading current config flags — used
      * when the client needs to reflect a configuration change (e.g. server settings changed after reconnect)
      * without recreating the whole {@code CMainPanel}. Removes every tab from both {@link #MainTPane} and
@@ -820,7 +836,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             }
         }
 
-        if (client.getConfig().isParam("HOUSE_STATUS_TAB_VISIBLE")) {
+        if (client.getConfig().isParam("H_STATUS_TAB_VISIBLE")) {
             if (HSPanel == null) {
                 HSPanel = new CHSPanel(client);
                 HSSelect = new CMainPanel.CSelectTabAction(HSPanel);
@@ -828,10 +844,10 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
                 HSSelect = new CMainPanel.CSelectTabAction(HSPanel);
             }
 
-            tabText = client.getConfig().getParam("HOUSE_STATUS_TAB_NAME");
-            mnemonicText = client.getConfig().getParam("HOUSE_STATUS_MNEMONIC");
+            tabText = client.getConfig().getParam("H_STATUS_TAB_NAME");
+            mnemonicText = client.getConfig().getParam("H_STATUS_MNEMONIC");
 
-            if (client.getConfig().isParam("HOUSE_STATUS_IN_TOP_ROW")) {
+            if (client.getConfig().isParam("H_STATUS_IN_TOP_ROW")) {
                 addPanelMain(HSPanel,
                       HSSelect,
                       tabText,

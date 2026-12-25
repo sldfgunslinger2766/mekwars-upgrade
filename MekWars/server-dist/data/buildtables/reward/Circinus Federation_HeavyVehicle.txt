@@ -1,0 +1,20 @@
+Circinus Federation_HeavyVehicle
+Manticore Heavy Tank,154
+LRM Carrier,150
+SRM Carrier,150
+Demon Tank,112
+Burke Defense Tank,99
+Bulldog Medium Tank,50
+Magi Infantry Support Vehicle,47
+Padilla Heavy Artillery Tank,34
+Laser Carrier,31
+AC/2 Carrier,29
+Bulldog Medium Tank (AC2),27
+Bulldog Medium Tank (LRM),27
+Demon Tank (Royal),26
+Pike Support Vehicle,25
+Von Luckner Heavy Tank VNL-K65N,16
+Brutus Assault Tank,9
+Brutus Assault Tank (LRM),4
+Brutus Assault Tank (PPC 2),4
+Brutus Assault Tank (PPC),4

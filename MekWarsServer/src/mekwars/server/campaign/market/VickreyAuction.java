@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * original author: N. Morris (urgru@users.sourceforge.net)
@@ -16,7 +49,7 @@
 
 package mekwars.server.campaign.market;
 
-import common.Unit;
+import mekwars.common.Unit;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
@@ -53,7 +86,7 @@ public final class VickreyAuction implements IAuction {
         // every iteration through the loop
         int unitType;
         int unitWeightClass;
-        server.campaign.SUnit u;
+        mekwars.server.campaign.SUnit u;
         if (listing.getSellerName().toLowerCase().startsWith("faction_") ||
                   (CampaignMain.campaignMain.getHouseFromPartialString(listing.getSellerName()) != null)) {
             // It's coming from a house
@@ -65,7 +98,7 @@ public final class VickreyAuction implements IAuction {
             u = CampaignMain.campaignMain.getPlayer(listing.getSellerName()).getUnit(listing.getListedUnitID());
         }
         unitType = u.getType();
-        unitWeightClass = u.getWeightclass();
+        unitWeightClass = u.getWeightClass();
 
         /*
          * Now, loop through the ordered bids until we find someone
@@ -103,7 +136,7 @@ public final class VickreyAuction implements IAuction {
 
             if (potentialWinner.isHuman() &&
                       !hiddenBM &&
-                      !((server.campaign.SPlayer) potentialWinner).hasRoomForUnit(unitType, unitWeightClass)) {
+                      !((mekwars.server.campaign.SPlayer) potentialWinner).hasRoomForUnit(unitType, unitWeightClass)) {
                 CampaignMain.campaignMain.toUser("The " +
                                                        listing.getListedModelName()
                                                        +
@@ -120,11 +153,11 @@ public final class VickreyAuction implements IAuction {
             // Check to see if the SOs are allowing users to go into negative bays
             if (potentialWinner.isHuman() && CampaignMain.campaignMain.isUsingAdvanceRepair() && (
                   CampaignMain.campaignMain.getIntegerConfig("MaximumNegativeBaysFromBM") != -1)) {
-                server.campaign.SPlayer p = (server.campaign.SPlayer) potentialWinner;
+                mekwars.server.campaign.SPlayer p = (mekwars.server.campaign.SPlayer) potentialWinner;
                 int baysAvailable = p.getFreeBays() +
                                           CampaignMain.campaignMain.getIntegerConfig("MaximumNegativeBaysFromBM");
                 int baysNeeded;
-                server.campaign.SHouse sellingFaction;
+                mekwars.server.campaign.SHouse sellingFaction;
                 //SUnit u;
                 String sellerName = listing.getSellerName();
                 if (sellerName.toLowerCase().startsWith("faction_") ||
@@ -136,13 +169,13 @@ public final class VickreyAuction implements IAuction {
                     u = sellingFaction.getUnit(listing.getListedUnitID());
                 } else {
                     // Coming from a player
-                    server.campaign.SPlayer s = CampaignMain.campaignMain.getPlayer(sellerName);
+                    mekwars.server.campaign.SPlayer s = CampaignMain.campaignMain.getPlayer(sellerName);
                     sellingFaction = s.getMyHouse();
                     u = s.getUnit(listing.getListedUnitID());
                 }
                 if (u != null) {
                     // OK, we've got a unit to work with
-                    baysNeeded = server.campaign.SUnit.getHangarSpaceRequired(u, sellingFaction);
+                    baysNeeded = mekwars.server.campaign.SUnit.getHangarSpaceRequired(u, sellingFaction);
                 } else {
                     LOGGER.error("Spork effed something up.  Unable to find unit in HighestSealedBidAuction.getWinner()");
                     CampaignMain.campaignMain.doSendModMail("NOTE",

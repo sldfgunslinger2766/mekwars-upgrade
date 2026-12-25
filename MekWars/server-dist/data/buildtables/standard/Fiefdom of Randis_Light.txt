@@ -1,0 +1,45 @@
+Fiefdom of Randis_Light
+Stinger STG-3R,112
+Wasp WSP-1A,108
+Locust LCT-1V,74
+Firestarter FS9-H,72
+Javelin JVN-10N,51
+Panther PNT-9R,41
+Valkyrie VLK-QA,40
+Jenner JR7-D,31
+Stinger STG-3G,31
+Carbine CON-1 ConstructionMech (RL),29
+Mongoose MON-67,21
+Spider SDR-5V,21
+UrbanMech UM-R60,21
+Dig King RCL-1 MiningMech MOD,20
+Hornet HNT-151,20
+Locust LCT-1M,20
+Ostscout OTT-7J,20
+Stinger LAM STG-A5,20
+Wasp LAM WSP-105,20
+Falcon FLC-4N,19
+Powerman SC XI-M LoaderMech MOD,19
+Powerman SC XI-M-B LoaderMech MOD,19
+Commando COM-2D,11
+Javelin JVN-10F 'Fire Javelin',11
+Locust LCT-3V,11
+Commando COM-7X,10
+Commando COM-7Y,10
+Commando COM-7Y2 'Blazing Inferno',10
+Crosscut ED-X2 LoggerMech (RL),10
+Crosscut ED-X2M LoggerMech MOD,10
+Crosscut ED-X4K LoggerMech,10
+Hornet HNT-152,10
+Javelin JVN-10A,10
+Panther PNT-8Z,10
+Valkyrie VLK-QF,10
+Wasp WSP-1,10
+Wasp WSP-1D,10
+Wasp WSP-1K,10
+Commando COM-1B,1
+Hermes HER-1A,1
+Hermes HER-1B,1
+Locust LCT-1E,1
+Locust LCT-1S,1
+Wasp WSP-1L,1

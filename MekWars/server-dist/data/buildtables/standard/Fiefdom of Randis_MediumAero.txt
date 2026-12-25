@@ -1,0 +1,19 @@
+Fiefdom of Randis_MediumAero
+Shilone SL-17,200
+Lightning LTN-G15,151
+Lucifer LCF-R15,143
+Hellcat HCT-213,141
+Lucifer II LCF-R16K,141
+Stingray F-90,101
+Corsair CSR-V12,92
+Corsair CSR-V20,9
+Lucifer LCF-R20,6
+Transit TR-10,6
+Gotha GTHA-400,2
+Hellcat HCT-213D,1
+Hellcat HCT-213R,1
+Hellcat HCT-213S,1
+Samurai SL-25,1
+Shilone SL-17AC,1
+Stingray F-90S,1
+Transit TR-11,1

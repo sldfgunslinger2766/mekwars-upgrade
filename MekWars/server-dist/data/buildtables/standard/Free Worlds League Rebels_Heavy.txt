@@ -1,0 +1,30 @@
+Free Worlds League Rebels_Heavy
+Archer ARC-2R,110
+Orion ON1-K,100
+Crusader CRD-3R,80
+Warhammer WHM-6R,80
+Rifleman RFL-3N,60
+Thunderbolt TDR-5S,60
+Exterminator EXT-4A,40
+Grasshopper GHR-5H,40
+Ostroc OSR-2C,40
+Ostsol OTL-4D,40
+Quickdraw QKD-4G,40
+Catapult CPLT-C1,30
+Guillotine GLT-4L,30
+Marauder MAD-3M,30
+Orion ON1-V,30
+Bombardier BMB-10D,20
+Champion CHP-2N,20
+Orion ON1-VA,20
+Ostroc OSR-2L,20
+Viper VP-5,20
+Black Knight BL-7-KNT,10
+Black Knight BL-7-KNT-L,10
+Guillotine GLT-4P,10
+Marauder MAD-3R,10
+Orion ON1-V-DC,10
+Ostroc OSR-2M,10
+Ostroc OSR-3C,10
+Quickdraw QKD-4H,10
+Quickdraw QKD-5A,10

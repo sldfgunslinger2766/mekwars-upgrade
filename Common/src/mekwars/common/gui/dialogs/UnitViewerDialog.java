@@ -95,7 +95,7 @@ import mekwars.common.util.UnitUtils;
  * {@code OMNI_VARIANT_SELECTOR} constants below):
  * <ul>
  * <li>{@link #UNIT_VIEWER} — pure browsing, no "Select" button.</li>
- * <li>{@link #OMNI_VARIANT_SELECTOR} — picking a base chassis to register an OmniMech variant
+ * <li>{@link #OMNI_VARIANT_SELECTOR} — picking a base chassis to register an OmniMek variant
  * cost/BV/fluff modifier against.</li>
  * <li>{@link #UNIT_SELECTOR} — picking a unit file to spawn as a new in-campaign unit, prompting
  * for fluff text and pilot skills.</li>
@@ -119,7 +119,7 @@ public class UnitViewerDialog extends JFrame
 
     /** Viewer mode: plain unit browser with no "Select" action. */
     public static final int UNIT_VIEWER = 0;
-    /** Viewer mode: pick a chassis to attach an OmniMech variant cost/BV/fluff modifier to. */
+    /** Viewer mode: pick a chassis to attach an OmniMek variant cost/BV/fluff modifier to. */
     public static final int OMNI_VARIANT_SELECTOR = 1;
     /** Viewer mode: pick a unit file to spawn as a new campaign unit (prompts for fluff/skills). */
     public static final int UNIT_SELECTOR = 2;
@@ -1293,7 +1293,7 @@ public class UnitViewerDialog extends JFrame
             previewMech(entity);
         } catch (EntityLoadingException ex) {
             LOGGER.error(ex,
-                  String.format("Unable to load mech: %s: %s: %s", mekSummary.getSourceFile(), mekSummary.getEntryName(), ex.getMessage()));
+                  String.format("Unable to load Mek: %s: %s: %s", mekSummary.getSourceFile(), mekSummary.getEntryName(), ex.getMessage()));
             clearMechPreview();
         }
     }

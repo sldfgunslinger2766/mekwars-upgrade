@@ -1,0 +1,16 @@
+Lyran Commonwealth_LightAero
+Seydlitz SYD-Z2,420
+Cheetah F-10,122
+Seydlitz SYD-21,110
+Seydlitz SYD-Z3,110
+Sparrowhawk SPR-H5,75
+Sholagar SL-21,52
+Centurion CNT-1D,37
+Sholagar SL-21L,22
+Centurion CNT-1A,18
+Centurion CNT-2D,18
+Sparrowhawk SPR-H5K,5
+Thrush TR-7,5
+Cheetah F-12-S,3
+Sabre SB-27,2
+Cheetah F-11-R,1

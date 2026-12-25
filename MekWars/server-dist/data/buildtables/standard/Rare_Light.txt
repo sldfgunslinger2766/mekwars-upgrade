@@ -1,14 +1,62 @@
-5 Falcon FLC-4N.mtf
-5 Firefly FFL-4A.mtf
-5 Flea FLE-15.mtf
-5 Flea FLE-4.mtf
-5 Hermes HER-1A.mtf
-5 Hornet HNT-151.mtf
-5 Hussar HSR-300-D.mtf
-5 Valkyrie VLK-QC.mtf
-5 Jenner JR7-C.mtf
-5 Mercury MCY-98.mtf
-5 Mongoose MON-67.mtf
-5 Thorn THE-S.mtf
-5 Wasp WSP-1W.mtf
-5 Urbanmech UM-R60M2.mtf
+Rare_Light
+Commando COM-2D,131
+Panther PNT-9R,87
+Mercury MCY-99,79
+Crosscut ED-X4K LoggerMech,51
+Thorn THE-N,40
+Locust LCT-1S,30
+Commando COM-1A,25
+Mongoose MON-67,25
+Powerman SC XI-M-B LoaderMech MOD,25
+Mongoose MON-66,23
+Carbine CON-1 ConstructionMech (RL),22
+Firebee FRB-2E,22
+Valkyrie VLK-QA,22
+Harvester Ant KIC-3M AgroMech MOD,20
+Hornet HNT-151,20
+Hussar HSR-200-D,20
+Trooper TP-1R,19
+Locust LCT-1M,16
+Wasp WSP-1,16
+Wasp WSP-1D,16
+Crosscut ED-X2 LoggerMech (RL),15
+Crosscut ED-X2M LoggerMech MOD,15
+Dig King RCL-1 MiningMech MOD,15
+Hermes HER-1S,15
+Wasp WSP-1L,15
+Commando COM-1D,14
+Hermes HER-1A,14
+Javelin JVN-10A,13
+Locust LCT-1E,13
+Wasp WSP-1K,13
+Harvester Ant KIC-3M-B AgroMech MOD,12
+Valkyrie VLK-QF,12
+Hornet HNT-152,11
+Hermes HER-1B,10
+Jenner JR7-A,10
+Panther PNT-9ALAG,9
+Powerman SC XI-M LoaderMech MOD,8
+Flea FLE-4,7
+Falcon FLC-4N,6
+Flea FLE-15,6
+Commando COM-1B,5
+Stinger LAM Mk I STG-A1,5
+Commando COM-7X,4
+Commando COM-7Y,4
+Jenner JR7-F,4
+Panther PNT-8Z,4
+Commando COM-7Y2 'Blazing Inferno',3
+Toro TR-A-1,3
+Toro TR-A-6,3
+UrbanMech UM-R60L,3
+Wasp LAM Mk I WSP-100,3
+Wasp LAM WSP-105M,3
+Commando COM-1C,2
+Commando COM-3A,2
+Firebee FRB-1E (WAM-B),2
+Firestarter FS9-M 'Mirage',2
+Spider SDR-5D,2
+Wasp LAM Mk I WSP-100A,2
+Raven RVN-1X,1
+Spider SDR-5K,1
+Stinger LAM STG-A10,1

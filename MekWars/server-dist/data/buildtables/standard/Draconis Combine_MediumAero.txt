@@ -1,0 +1,16 @@
+Draconis Combine_MediumAero
+Shilone SL-17,314
+Lightning LTN-G15,226
+Lucifer II LCF-R16K,152
+Shilone SL-17AC,114
+Lucifer LCF-R15,90
+Corsair CSR-V12,48
+Samurai SL-25,29
+Lucifer LCF-R20,18
+Hellcat HCT-213,2
+Stingray F-90S,2
+Hellcat HCT-213D,1
+Hellcat HCT-213R,1
+Hellcat HCT-213S,1
+Stingray F-90,1
+Transit TR-10,1

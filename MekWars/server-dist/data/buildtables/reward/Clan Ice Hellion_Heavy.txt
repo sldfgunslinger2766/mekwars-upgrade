@@ -1,0 +1,26 @@
+Clan Ice Hellion_Heavy
+Loki (Hellbringer) Prime,157
+Thor (Summoner) Prime,105
+Vulture (Mad Dog) Prime,90
+Loki (Hellbringer) A,78
+Lupus Prime,53
+Mad Cat (Timber Wolf) Prime,52
+Vulture (Mad Dog) B,50
+Thor (Summoner) C,48
+Thor (Summoner) D,48
+Mad Cat (Timber Wolf) C,41
+Lupus A,40
+Loki (Hellbringer) B,39
+Thor (Summoner) B,38
+Vulture (Mad Dog) A,30
+Lupus B,29
+Thor (Summoner) A,29
+Mad Cat (Timber Wolf) A,20
+Vulture (Mad Dog) C,20
+Mad Cat (Timber Wolf) B,11
+Mad Cat (Timber Wolf) D,11
+Spirit Walker Prime,6
+Black Knight BL-6b-KNT,1
+Fire Scorpion,1
+Galahad (Glass Spider),1
+Spirit Walker A,1

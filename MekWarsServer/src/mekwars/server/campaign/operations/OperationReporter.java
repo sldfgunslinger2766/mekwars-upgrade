@@ -1,3 +1,36 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
 	/*
      * MekWars - Copyright (C) 2008
      *
@@ -16,8 +49,8 @@
 
     package mekwars.server.campaign.operations;
 
-    import common.Unit;
-    import megamek.common.IEntityRemovalConditions;
+    import mekwars.common.Unit;
+    import megamek.common.interfaces.IEntityRemovalConditions;
 import megamek.logging.MMLogger;
     import mekwars.server.campaign.CampaignMain;
 
@@ -38,13 +71,13 @@ import megamek.logging.MMLogger;
         }
 
         public void setWinnersAndLosers(
-              java.util.TreeMap<String, server.campaign.SPlayer> winners,
-              java.util.TreeMap<String, server.campaign.SPlayer> losers) {
+              java.util.TreeMap<String, mekwars.server.campaign.SPlayer> winners,
+              java.util.TreeMap<String, mekwars.server.campaign.SPlayer> losers) {
             setWinners(winners);
             setLosers(losers);
         }
 
-        private void setWinners(java.util.TreeMap<String, server.campaign.SPlayer> winners) {
+        private void setWinners(java.util.TreeMap<String, mekwars.server.campaign.SPlayer> winners) {
 
             for (String winner : winners.keySet()) {
                 winnerSet.add(winner);
@@ -80,7 +113,7 @@ import megamek.logging.MMLogger;
             opData.setWinnerName(wNames.toString());
         }
 
-        private void setLosers(java.util.TreeMap<String, server.campaign.SPlayer> losers) {
+        private void setLosers(java.util.TreeMap<String, mekwars.server.campaign.SPlayer> losers) {
             for (String loser : losers.keySet()) {loserSet.add(loser);}
             java.util.Iterator<String> it = loserSet.iterator();
             int count = 0;
@@ -163,7 +196,7 @@ import megamek.logging.MMLogger;
             attackerMap.put(playerName,
                   CampaignMain.campaignMain.getPlayer(playerName).getHouseFightingFor().getName());
             String playerString = playerName + " (" + attackerMap.get(playerName) + ")";
-            server.campaign.SArmy army = CampaignMain.campaignMain.getPlayer(playerName).getArmy(armyID);
+            mekwars.server.campaign.SArmy army = CampaignMain.campaignMain.getPlayer(playerName).getArmy(armyID);
             if (army != null) {
                 opData.addStartingBV(true, army.getBV());
                 addArmy(true, army);
@@ -174,14 +207,14 @@ import megamek.logging.MMLogger;
             }
         }
 
-        public void addArmy(boolean attackerArmy, server.campaign.SArmy army) {
+        public void addArmy(boolean attackerArmy, mekwars.server.campaign.SArmy army) {
             // Keep a list of units for each side
             int numUnits = army.getAmountOfUnits();
             if (attackerArmy) {opData.setAttackerSize(numUnits);} else {opData.setDefenderSize(numUnits);}
 
             for (Unit currU : army.getUnits()) {
                 int ID = currU.getId();
-                String model = ((server.campaign.SUnit) currU).getModelName();
+                String model = ((mekwars.server.campaign.SUnit) currU).getModelName();
                 if (attackerArmy) {attackerUnits.put(ID, model);} else {defenderUnits.put(ID, model);}
             }
         }
@@ -190,7 +223,7 @@ import megamek.logging.MMLogger;
             defenderMap.put(playerName,
                   CampaignMain.campaignMain.getPlayer(playerName).getHouseFightingFor().getName());
             String playerString = playerName + " (" + defenderMap.get(playerName) + ")";
-            server.campaign.SArmy army = CampaignMain.campaignMain.getPlayer(playerName).getArmy(armyID);
+            mekwars.server.campaign.SArmy army = CampaignMain.campaignMain.getPlayer(playerName).getArmy(armyID);
             if (army != null) {
                 opData.addStartingBV(false, army.getBV());
                 addArmy(false, army);
@@ -201,7 +234,7 @@ import megamek.logging.MMLogger;
             }
         }
 
-        public void addEndingUnit(server.campaign.SUnit unit, int removalReason) {
+        public void addEndingUnit(mekwars.server.campaign.SUnit unit, int removalReason) {
             if (removalReason == IEntityRemovalConditions.REMOVE_DEVASTATED ||
                       removalReason == IEntityRemovalConditions.REMOVE_PUSHED ||
                       removalReason == IEntityRemovalConditions.REMOVE_EJECTED ||

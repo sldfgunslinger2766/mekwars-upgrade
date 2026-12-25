@@ -1,0 +1,10 @@
+Clan Wolf_MediumVehicle
+Zephyr Hovertank (Royal),597
+Ares Medium Tank,182
+Hachiman Fire Support Tank,99
+Ku Wheeled Assault Tank,72
+Bandit (C) Hovercraft A,10
+Bandit (C) Hovercraft B,10
+Bandit (C) Hovercraft C,10
+Bandit (C) Hovercraft D,10
+Bandit (C) Hovercraft Prime,10

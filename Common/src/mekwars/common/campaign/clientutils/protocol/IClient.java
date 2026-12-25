@@ -509,9 +509,9 @@ public interface IClient {
     void setKeyWords();
 
     /**
-     * Switches the GUI's look-and-feel.
+     * Applies the theme from the client configuration.
      *
-     * @param b implementation-defined flag selecting which look-and-feel to use (e.g. native vs. cross-platform)
+     * @param b {@code true} to also update windows that are already open
      */
     void setLookAndFeel(boolean b);
 

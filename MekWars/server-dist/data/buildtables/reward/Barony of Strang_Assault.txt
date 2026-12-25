@@ -1,0 +1,34 @@
+Barony of Strang_Assault
+BattleMaster BLR-1G,143
+Banshee BNC-3E,136
+Stalker STK-3F,114
+Stalker STK-4N,85
+Zeus ZEU-6S,73
+Atlas AS7-RS,54
+Goliath GOL-1H,51
+Victor VTR-9B,43
+Awesome AWS-8Q,41
+Cyclops CP-10-Z,37
+Longbow LGB-7Q,37
+Longbow LGB-8C,28
+Atlas AS7-D,25
+Stalker STK-3H,22
+Awesome AWS-8T,19
+Awesome AWS-8V,12
+Awesome AWS-8R,10
+Cyclops CP-10-Q,10
+Longbow LGB-0W,9
+Longbow LGB-0W2,9
+Victor VTR-9A1,9
+Victor VTR-9A,8
+Victor VTR-9S,8
+King Crab KGC-0000,4
+BattleMaster BLR-1D,3
+Highlander HGN-733,2
+Thug THG-10E,2
+Atlas AS7-D-DC,1
+BattleMaster BLR-1G-DC,1
+Charger CGR-1A1,1
+Crockett CRK-5003-0,1
+Highlander HGN-733C,1
+Zeus ZEU-6A,1

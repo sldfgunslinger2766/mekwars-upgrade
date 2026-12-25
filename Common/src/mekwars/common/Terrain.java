@@ -16,6 +16,7 @@
 package mekwars.common;
 
 import java.io.IOException;
+import java.util.Random;
 import java.util.StringTokenizer;
 import java.util.Vector;
 
@@ -133,6 +134,13 @@ final public class Terrain {
     }
 
     /**
+     * @param id the number that identifies this terrain in the data that clients receive
+     */
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    /**
      * @return Returns the name.
      */
     public String getName() {
@@ -188,6 +196,28 @@ final public class Terrain {
         int result = 0;
         for (PlanetEnvironment pe : environments) {result += pe.getEnvironmentalProb();}
         return result;
+    }
+
+    /**
+     * Picks the environment for one game. An environment with a higher
+     * {@link PlanetEnvironment#getEnvironmentalProb() probability} is picked more often.
+     *
+     * @param random the source of random numbers
+     *
+     * @return one of the environments; the first one if none has a probability
+     */
+    public PlanetEnvironment getRandomEnvironment(Random random) {
+        int total = getTotalEnvironmentProbabilities();
+        if (total > 0) {
+            int roll = random.nextInt(total);
+            for (PlanetEnvironment environment : environments) {
+                roll -= environment.getEnvironmentalProb();
+                if (roll < 0) {
+                    return environment;
+                }
+            }
+        }
+        return environments.getFirst();
     }
 
 }

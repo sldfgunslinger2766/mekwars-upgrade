@@ -1,0 +1,45 @@
+Fiefdom of Randis_Heavy
+Archer ARC-2R,77
+Crusader CRD-3R,76
+Warhammer WHM-6R,68
+Rifleman RFL-3N,60
+Grasshopper GHR-5H,59
+Merlin MLN-1A,57
+Thunderbolt TDR-5S,52
+JagerMech JM6-S,42
+Lumberjack LM4/P,41
+Orion ON1-K,34
+Ostroc OSR-2C,34
+Dragon DRG-1N,26
+Guillotine GLT-4L,26
+Marauder MAD-3R,26
+Ostsol OTL-4D,26
+Quickdraw QKD-4G,26
+Champion CHP-2N,25
+Catapult CPLT-C1,18
+Black Knight BL-7-KNT,17
+Bombardier BMB-10D,17
+Dragon DRG-1C,17
+Orion ON1-V,17
+Ostroc OSR-2L,17
+Ostwar OWR-2M,16
+Thunderbolt TDR-5SE,16
+Viper VP-5,16
+Von Rohrs (Hebi) VON 4RH-5,16
+Orion ON1-VA,9
+Ostroc OSR-3C,9
+Quickdraw QKD-4H,9
+Quickdraw QKD-5A,9
+Warhammer WHM-6K,9
+Archer ARC-1A,8
+Guillotine GLT-4P,8
+Thunderbolt TDR-5D,8
+Archer ARC-2K,1
+Archer ARC-2S,1
+Crusader CRD-3D,1
+Crusader CRD-3K,1
+Crusader CRD-3L,1
+Flashman FLS-7K,1
+Thunderbolt TDR-5SS,1
+Warhammer WHM-6D,1
+Warhammer WHM-6L,1

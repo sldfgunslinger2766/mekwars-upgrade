@@ -1,0 +1,21 @@
+Clan Jade Falcon_MediumAero
+Tyre,136
+Visigoth Prime,121
+Corsair CSR-V12b,89
+Gotha GTHA-500b,89
+Visigoth A,86
+Visigoth B,86
+Visigoth C,61
+Jagatai Prime,53
+Tyre 2,45
+Jagatai A,44
+Jagatai B,44
+Ironsides IRN-SD1,27
+Turk Prime,27
+Jagatai C,18
+Lightning LTN-G15,18
+Turk A,18
+Turk B,10
+Ironsides IRN-SD1b,9
+Lightning LTN-G15b,9
+Turk C,9

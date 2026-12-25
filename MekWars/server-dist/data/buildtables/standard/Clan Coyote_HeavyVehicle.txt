@@ -1,0 +1,9 @@
+Clan Coyote_HeavyVehicle
+Oro Heavy Tank,318
+Demon Tank,186
+Demon Tank (Royal),128
+Ishtar Heavy Fire Support Tank,109
+Kokou Defense Tank,80
+SRM Carrier,79
+LRM Carrier,59
+Kokou Defense Tank (XL),40

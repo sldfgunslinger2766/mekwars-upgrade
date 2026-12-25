@@ -1,0 +1,25 @@
+Clan Ice Hellion_Assault
+Gladiator (Executioner) Prime,137
+Marauder IIC,107
+Man O' War (Gargoyle) A,97
+Gladiator (Executioner) A,77
+Man O' War (Gargoyle) B,77
+Man O' War (Gargoyle) D,77
+Gladiator-B (Executioner-B) Prime,76
+Gladiator (Executioner) B,58
+Man O' War (Gargoyle) C,57
+Man O' War (Gargoyle) Prime,57
+Gladiator (Executioner) C,39
+Gladiator-B (Executioner-B) A,38
+Gladiator (Executioner) D,20
+Gladiator-B (Executioner-B) B,19
+Gladiator-B (Executioner-B) C,19
+Marauder IIC 9,18
+Marauder IIC 8,17
+Highlander IIC,3
+Phoenix Hawk IIC,3
+Annihilator C,1
+Annihilator C 2,1
+Emperor EMP-6A,1
+Phoenix Hawk IIC 2,1
+Warhammer IIC,1

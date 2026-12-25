@@ -1,0 +1,55 @@
+Clan Diamond Shark_Heavy
+Champion C,56
+Thresher,55
+Rifleman IIC,50
+Archer ARC-2Rb,46
+Thunderbolt TDR-5Sb,46
+Bombardier BMB-12D,41
+Ostroc OSR-2Cb,41
+Galahad (Glass Spider),40
+Warhammer WHM-6Rb,39
+Crusader CRD-2R,35
+Flashman FLS-8K,30
+Black Knight BL-6-KNT,29
+Grizzly,29
+Lancelot LNC25-01,29
+Orion ON1-Kb,29
+Shootist ST-8A,29
+Exterminator EXT-4Db,27
+Bowman,26
+Loki (Hellbringer) Prime,24
+Rifleman C,24
+Vulture (Mad Dog) Prime,18
+Excalibur EXC-B2,17
+Excalibur EXC-B2b,17
+Marauder MAD-2R,17
+Thor (Summoner) A,17
+Thor (Summoner) Prime,17
+Lupus Prime,13
+Loki (Hellbringer) A,12
+Mad Cat (Timber Wolf) Prime,12
+Marauder MAD-1R,11
+Vulture (Mad Dog) B,11
+Warhammer C,8
+Archer C,7
+Exterminator EXT-4D,7
+Marauder C,7
+Loki (Hellbringer) B,6
+Lupus A,6
+Lupus B,6
+Mad Cat (Timber Wolf) A,6
+Mad Cat (Timber Wolf) B,6
+Mad Cat (Timber Wolf) C,6
+Mad Cat (Timber Wolf) D,6
+Thor (Summoner) B,6
+Thor (Summoner) C,6
+Thor (Summoner) D,6
+Vulture (Mad Dog) A,6
+Vulture (Mad Dog) C,6
+Matador,2
+Spirit Walker Prime,2
+Thunderbolt C,2
+Guillotine GLT-3N,1
+Guillotine IIC,1
+Masauwu,1
+Spirit Walker A,1

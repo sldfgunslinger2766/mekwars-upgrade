@@ -1,0 +1,12 @@
+Clan Star Adder_MediumVehicle
+Zephyr Hovertank (Royal),238
+Ares Medium Tank,237
+Hachiman Fire Support Tank,230
+Ku Wheeled Assault Tank,228
+Bandit (C) Hovercraft Prime,21
+Bandit (C) Hovercraft A,11
+Bandit (C) Hovercraft B,11
+Bandit (C) Hovercraft C,11
+Bandit (C) Hovercraft D,11
+Epona Pursuit Tank A,1
+Epona Pursuit Tank Prime,1

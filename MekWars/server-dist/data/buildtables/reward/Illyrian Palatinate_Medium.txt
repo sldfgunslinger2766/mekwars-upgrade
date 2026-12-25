@@ -1,0 +1,34 @@
+Illyrian Palatinate_Medium
+Trebuchet TBT-5N,81
+Hermes II HER-2S,77
+Griffin GRF-1N,75
+Phoenix Hawk PXH-1,75
+Scorpion SCP-1N,73
+Shadow Hawk SHD-2H,70
+Wolverine WVR-6R,56
+Buster BC XV-M HaulerMech MOD,49
+Wyvern WVE-6N,49
+Vulcan VL-2T,43
+Clint CLNT-2-3T,37
+Shadow Hawk SHD-3H,37
+Cicada CDA-2A,31
+Assassin ASN-21,26
+Crab CRB-20,26
+Centurion CN9-A,25
+Dervish DV-6M,25
+Hunchback HBK-4G,25
+Hunchback HBK-4H,25
+Trebuchet TBT-5S,19
+Wolverine WVR-6M,15
+Hunchback HBK-4N,13
+Hunchback HBK-4P,13
+Hunchback HBK-4J,7
+Centurion CN9-AH,6
+Centurion CN9-AL,6
+Cicada CDA-3C,6
+Vulcan VL-5T,6
+Blackjack BJ-1,1
+Hermes II HER-2M 'Mercury',1
+Phoenix Hawk LAM PHX-HK2M,1
+Trebuchet TBT-5J,1
+Whitworth WTH-1,1

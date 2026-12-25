@@ -1,0 +1,17 @@
+Clan Cloud Cobra_HeavyAero
+Hydaspes,322
+Xerxes,122
+Kirghiz Prime,101
+Rapier RPR-100b,62
+Hammerhead HMR-HD,61
+Kirghiz A,50
+Kirghiz B,50
+Thunderbird TRB-D36,50
+Ahab AHB-443,41
+Eagle EGL-R6,41
+Kirghiz C,31
+Ahab AHB-443b,20
+Hammerhead HMR-HDb,20
+Rapier RPR-200,18
+Thunderbird TRB-D36b,10
+Scytha Prime,1

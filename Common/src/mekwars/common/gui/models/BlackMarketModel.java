@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megamek)
@@ -40,6 +73,7 @@ import mekwars.common.Unit;
 import mekwars.common.campaign.CBMUnit;
 import mekwars.common.campaign.CCampaign;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.ClientTheme;
 import org.jspecify.annotations.NonNull;
 
 /**
@@ -57,7 +91,13 @@ import org.jspecify.annotations.NonNull;
 public class BlackMarketModel extends AbstractTableModel {
 
     /** Column index: unit chassis/model name (or hidden-unit placeholder text). */
-    public final static int MECH = 0;
+    public final static int MEK = 0;
+    // CHECKSTYLE IGNORE ForbiddenWords FOR 6 LINES
+    /**
+     * @deprecated use {@link #MEK} instead
+     */
+    @Deprecated(since = "0.8.0.0", forRemoval = true)
+    public final static int MECH = MEK;
     /** Column index: the unit's stock battle value. */
     public final static int BV = 1;
     /** Column index: minimum acceptable bid. */
@@ -183,7 +223,7 @@ public class BlackMarketModel extends AbstractTableModel {
      * Returns the display value for a given cell, or {@code ""} for out-of-range rows. Behavior per
      * column:
      * <ul>
-     *   <li>{@link #MECH} — hidden-unit placeholder text or the real model name, depending on
+     *   <li>{@link #MEK} — hidden-unit placeholder text or the real model name, depending on
      *       {@code hiddenUnits}</li>
      *   <li>{@link #BV} — a single space when hidden, otherwise the battle value is recalculated
      *       from the embedded entity on every call (not cached)</li>
@@ -205,7 +245,7 @@ public class BlackMarketModel extends AbstractTableModel {
 
         CBMUnit mm = this.sortedMeks.get(row);
         switch (col) {
-            case MECH:
+            case MEK:
                 if (hiddenUnits) {
                     return mm.getHiddenUnitDescription();
                 } else {
@@ -305,11 +345,11 @@ public class BlackMarketModel extends AbstractTableModel {
             }
 
             if (mm.playerIsSeller()) {
-                label.setBackground(java.awt.Color.lightGray);
+                ClientTheme.setTableColors(label, table, true);
             } else if (table.getModel().getValueAt(row, BID) != null) {
-                label.setBackground(java.awt.Color.green);
+                ClientTheme.setStatusBackground(label, java.awt.Color.green);
             } else {
-                label.setBackground(java.awt.Color.white);
+                ClientTheme.setTableColors(label, table, false);
             }
             return label;
         }

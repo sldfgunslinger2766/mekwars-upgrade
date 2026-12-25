@@ -125,6 +125,16 @@ public class CConnector implements IConnectionListener {
     }
 
     /**
+     * Decodes text that was encoded with {@link #encode(String)}.
+     *
+     * @param data the Base64 string to decode
+     * @return the original text
+     */
+    public static String decodeText(String data) {
+        return new String(decode(data));
+    }
+
+    /**
      * @return true if a socket connection to the server is currently established.
      */
     public boolean isConnected() {
@@ -148,20 +158,31 @@ public class CConnector implements IConnectionListener {
     }
 
     /**
-     * Construct and queue an outgoing message. Logs the message at INFO level, unless it is a "sendclientdata",
-     * "sendtomisc", or "/pong" message — those are excluded from logging, presumably because they fire frequently
-     * enough (or carry large enough payloads) to flood the log.
+     * Queues an outgoing message and logs it. The sign-on message is logged without its details because it contains
+     * the password. The frequent {@code pong} messages, and log lines that a dedicated host sends to a player, are not
+     * logged at all.
      *
      * @param message the fully-formed protocol message to send (already delimited/encoded as needed)
      */
     public void send(String message) {
-        if (!message.contains("CH%7c%2fc+sendclientdata%23")
-                  && !message.contains("CH%7c%2fc+sendtomisc%23")
-                  && !message.contains("/pong")) {
+        if (message.startsWith(IClient.PROTOCOL_PREFIX + "signon")) {
+            LOGGER.info("SENT: sign-on");
+        } else if (!message.contains("/pong") && !isHostLogLine(message)) {
             LOGGER.info("SENT: {}", message);
         }
 
         _connectionHandler.queueMessage(message);
+    }
+
+    /**
+     * @param message an outgoing protocol message
+     *
+     * @return {@code true} if the message sends a line of this host's log to a player
+     */
+    private static boolean isHostLogLine(String message) {
+        String prefix = IClient.PROTOCOL_PREFIX + "comm\t";
+        return message.startsWith(prefix)
+                     && decodeText(message.substring(prefix.length())).startsWith("CH|/c sendtomisc#");
     }
 
     /**

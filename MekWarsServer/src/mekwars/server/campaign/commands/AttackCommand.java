@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * This program is free software; you can redistribute it and/or modify it
@@ -13,7 +46,7 @@
  */
 package mekwars.server.campaign.commands;
 
-import common.campaign.operations.Operation;
+import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -40,8 +73,8 @@ public class AttackCommand implements Command {
             }
         }
 
-        server.campaign.operations.newopmanager.I_OperationManager manager = CampaignMain.campaignMain.getOpsManager();
-        server.campaign.SPlayer ap = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.operations.newopmanager.I_OperationManager manager = CampaignMain.campaignMain.getOpsManager();
+        mekwars.server.campaign.SPlayer ap = CampaignMain.campaignMain.getPlayer(Username);
         if (ap == null) {
             CampaignMain.campaignMain.toUser(
                   "AM:Null player. Contact an administrator to report this, immediately!",
@@ -51,7 +84,7 @@ public class AttackCommand implements Command {
         }
 
         // throw up if the player is not active or fighting
-        if (ap.getDutyStatus() < server.campaign.SPlayer.STATUS_ACTIVE) {
+        if (ap.getDutyStatus() < mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
             CampaignMain.campaignMain.toUser(
                   "AM:You aren't on the front lines! (You are currently in Reserve. Activate in order to attack.)",
                   Username,
@@ -60,7 +93,7 @@ public class AttackCommand implements Command {
         }
 
         // can't attack while in a game
-        if (ap.getDutyStatus() == server.campaign.SPlayer.STATUS_FIGHTING) {
+        if (ap.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_FIGHTING) {
             CampaignMain.campaignMain.toUser("AM:You are already fighting!", Username, true);
             return;
         }
@@ -121,11 +154,11 @@ public class AttackCommand implements Command {
             return;
         }
 
-        server.campaign.SArmy aa = ap.getArmy(armyID);
+        mekwars.server.campaign.SArmy aa = ap.getArmy(armyID);
         boolean MULArmy = o.getBooleanValue("MULArmiesOnly");
         if (aa == null) {
             if (MULArmy) {
-                aa = new server.campaign.SArmy(-1, Username);
+                aa = new mekwars.server.campaign.SArmy(-1, Username);
             } else {
                 CampaignMain.campaignMain.toUser(
                       "AM:An error occured while creating your Army (The Army was null. This usually means " +
@@ -159,7 +192,7 @@ public class AttackCommand implements Command {
             return;
         }
 
-        server.campaign.SPlanet target = CampaignMain.campaignMain.getPlanetFromPartialString(planetName,
+        mekwars.server.campaign.SPlanet target = CampaignMain.campaignMain.getPlanetFromPartialString(planetName,
               Username);
         if (target == null) {
             // getPlanetFromPartialString informs the user itself
@@ -169,7 +202,7 @@ public class AttackCommand implements Command {
         // save some resources and throw out any attack that
         // should have a long, but does not.
         int longID = -1;
-        if (o.getTypeIndicator() == Operation.TYPE_SHORTANDLONG) {
+        if (o.getTypeIndicator() == Operation.TYPE_SHORT_AND_LONG) {
 
             if (!manager.hasSpecificLongOnPlanet(ap.getHouseFightingFor(), target, o)) {
                 CampaignMain.campaignMain.toUser("AM:Your faction has no " +
@@ -210,7 +243,7 @@ public class AttackCommand implements Command {
             // Ok we got the attack and its valid. lets check to see if its a
             // team Faction game if so add all active faciton Members
             if (o.getBooleanValue("TeamsMustBeSameFaction")) {
-                server.campaign.SHouse attackingFaction = ap.getHouseFightingFor();
+                mekwars.server.campaign.SHouse attackingFaction = ap.getHouseFightingFor();
                 StringBuilder toSend;
                 teamNumber = 1;
                 boolean sendCommand = false;
@@ -223,8 +256,8 @@ public class AttackCommand implements Command {
                                                      target.getName() +
                                                      " you may join with the following armies:");
                     sendCommand = false;
-                    server.campaign.SPlayer joiningPlayer = attackingFaction.getActivePlayers().get(player);
-                    for (server.campaign.SArmy army : joiningPlayer.getArmies()) {
+                    mekwars.server.campaign.SPlayer joiningPlayer = attackingFaction.getActivePlayers().get(player);
+                    for (mekwars.server.campaign.SArmy army : joiningPlayer.getArmies()) {
                         String failures = manager.validateShortAttack(joiningPlayer, army, o, target, longID, true);
                         if (failures != null && s != null && !s.trim().equals("")) {continue;}
                         sendCommand = true;

@@ -1,0 +1,21 @@
+Nueva Castile_Light
+Firestarter FS9-H,138
+Crosscut ED-X4K LoggerMech,134
+Powerman SC XI-M-B LoaderMech MOD,93
+Commando COM-1A,79
+Wasp WSP-1,75
+Stinger STG-3R,70
+Crosscut ED-X2 LoggerMech (RL),65
+Crosscut ED-X2M LoggerMech MOD,65
+Trooper TP-1R,51
+UrbanMech UM-R60,49
+Powerman SC XI-M LoaderMech MOD,37
+Javelin JVN-10N,32
+Firebee FRB-2E,31
+Stinger STG-3G,29
+Wasp WSP-1A,24
+Commando COM-2D,13
+Firebee FRB-1E (WAM-B),9
+Jenner JR7-D,2
+Spider SDR-5V,2
+Panther PNT-8Z,1

@@ -1,0 +1,20 @@
+Mercenary_AssaultVehicle
+Partisan Heavy Tank,182
+Demolisher Heavy Tank (Mk. II),109
+Rhino Fire Support Tank,106
+Behemoth Heavy Tank,101
+Devastator Heavy Tank,98
+Rhino Fire Support Tank (Flamer),56
+Rhino Fire Support Tank (MG),56
+Schrek PPC Carrier,43
+Schrek AC Carrier,42
+Demolisher Heavy Tank (Mk. I),37
+Partisan Heavy Tank (AC2),35
+Partisan Heavy Tank (LRM),35
+Demolisher Heavy Tank (Defensive),29
+Rhino Fire Support Tank (SL),28
+Behemoth Heavy Tank (Armor),14
+Behemoth Heavy Tank (Flamer),14
+Schrek PPC Carrier (Anti-Infantry),7
+Ontos Heavy Tank,6
+SturmFeur Heavy Tank,1

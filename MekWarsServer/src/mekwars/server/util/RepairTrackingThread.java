@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * Original author - Torren (torren@users.sourceforge.net)
@@ -20,6 +53,7 @@ import java.util.Vector;
 
 import megamek.common.CriticalSlot;
 import megamek.common.equipment.Mounted;
+import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
@@ -57,7 +91,7 @@ public class RepairTrackingThread extends Thread {
               salvage);
     }
 
-    public static mekwars.server.util.Repair Repair(server.campaign.SPlayer player, int unitID,
+    public static mekwars.server.util.Repair Repair(mekwars.server.campaign.SPlayer player, int unitID,
           java.util.Vector<Integer> techs, int repairTime, boolean salvage) {
 
         return new mekwars.server.util.Repair(player, unitID, techs, repairTime, true, salvage);
@@ -97,7 +131,7 @@ public class RepairTrackingThread extends Thread {
                             if ((CampaignMain.campaignMain.getPlayer(repairOrder.getUsername()) == null)
                                       || repairOrder.finishRepair()) {
                                 repairList.removeElement(repairOrder);
-                                server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(repairOrder.getUsername());
+                                mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(repairOrder.getUsername());
                                 player.checkAndUpdateArmies(player.getUnit(repairOrder.getUnitID()));
                             }
                         } catch (Exception ex) {
@@ -188,8 +222,8 @@ public class RepairTrackingThread extends Thread {
                         if (repairOrder.getSlot() < UnitUtils.LOC_INTERNAL_ARMOR) {
 
                             switch (armorLocation) {
-                                case UnitUtils.LOC_CTR:
-                                    armorLocation = UnitUtils.LOC_CT;
+                                case UnitUtils.LOC_CENTER_TORSOR:
+                                    armorLocation = UnitUtils.LOC_CENTER_TORSO;
                                     rear = true;
                                     break;
                                 case UnitUtils.LOC_LTR:
@@ -241,9 +275,9 @@ public class RepairTrackingThread extends Thread {
                                              ".";
                         }// end CS type if
                         else {
-                            if (repairOrder.getUnit() instanceof Mech) {
+                            if (repairOrder.getUnit() instanceof Mek) {
                                 results += "Repairing " +
-                                                 ((Mech) repairOrder.getUnit()).getSystemName(cs.getIndex()) +
+                                                 ((Mek) repairOrder.getUnit()).getSystemName(cs.getIndex()) +
                                                  "(" +
                                                  repairOrder.getUnit().getLocationAbbr(repairOrder.getLocation()) +
                                                  ") ETA: " +
@@ -299,8 +333,8 @@ public class RepairTrackingThread extends Thread {
         synchronized (tempRepairList) {
             for (mekwars.server.util.Repair repairOrder : tempRepairList) {
                 if (repairOrder.matches(unitID, location, slot, armor)) {
-                    server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(repairOrder.getUsername());
-                    server.campaign.SUnit unit = player.getUnit(unitID);
+                    mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(repairOrder.getUsername());
+                    mekwars.server.campaign.SUnit unit = player.getUnit(unitID);
                     CampaignMain.campaignMain.toUser("FSM|Repair order cancelled.",
                           repairOrder.getUsername(),
                           false);
@@ -321,7 +355,7 @@ public class RepairTrackingThread extends Thread {
         }
     }
 
-    public void stopAllRepairJobs(int unitID, server.campaign.SPlayer player) {
+    public void stopAllRepairJobs(int unitID, mekwars.server.campaign.SPlayer player) {
 
         java.util.concurrent.ConcurrentLinkedQueue<Repair> tempRepairList = new java.util.concurrent.ConcurrentLinkedQueue<Repair>(
               getRepairList());
@@ -342,7 +376,7 @@ public class RepairTrackingThread extends Thread {
             }
         }
         try {
-            server.campaign.SUnit unit = player.getUnit(unitID);
+            mekwars.server.campaign.SUnit unit = player.getUnit(unitID);
             CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toString(true),
                   player.getName(),
                   false);

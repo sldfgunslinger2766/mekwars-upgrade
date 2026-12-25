@@ -1,0 +1,30 @@
+Clan Nova Cat_Light
+Locust IIC,138
+Koshi (Mist Lynx) Prime,137
+Koshi (Mist Lynx) B,98
+Peregrine (Horned Owl) 2,93
+Puma (Adder) Prime,58
+Dasher (Fire Moth) B,57
+Dasher (Fire Moth) D,57
+Dasher (Fire Moth) Prime,57
+Peregrine (Horned Owl),41
+Koshi (Mist Lynx) C,40
+Koshi (Mist Lynx) D,40
+Puma (Adder) B,39
+Puma (Adder) D,39
+Puma (Adder) C,38
+Puma (Adder) A,20
+Dasher (Fire Moth) A,19
+Night Hawk NTK-2Q,4
+Uller (Kit Fox) Prime,4
+Locust IIC 2,3
+Uller (Kit Fox) A,3
+Uller (Kit Fox) B,3
+Locust IIC 3,2
+Talon TLN-5W,2
+Uller (Kit Fox) D,2
+Vixen (Incubus),2
+Mandrill,1
+Stinger C 2,1
+Vixen (Incubus) 2,1
+Vixen (Incubus) 8,1

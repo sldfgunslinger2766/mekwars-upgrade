@@ -163,7 +163,7 @@ public class AttackMenu extends JMenu implements ActionListener {
      */
     private static @org.jspecify.annotations.NonNull JMenuItem getJMenuItem(boolean fullMenu,
           String currName, String settings) {
-        String color = settings;
+        String color = ClientTheme.readableHtml(settings, "MenuItem.background");
 
         //we don't care about range here, but we do
         //want to take notice of longs and colors.

@@ -1,0 +1,24 @@
+Clan Diamond Shark_Heavy
+Loki (Hellbringer) Prime,113
+Thor (Summoner) Prime,104
+Vulture (Mad Dog) Prime,98
+Mad Cat (Timber Wolf) Prime,69
+Thor (Summoner) C,56
+Thor (Summoner) D,56
+Lupus Prime,53
+Loki (Hellbringer) A,52
+Mad Cat (Timber Wolf) C,49
+Vulture (Mad Dog) B,49
+Lupus A,40
+Vulture (Mad Dog) A,39
+Thor (Summoner) B,38
+Loki (Hellbringer) B,30
+Lupus B,29
+Vulture (Mad Dog) C,29
+Thor (Summoner) A,28
+Mad Cat (Timber Wolf) A,20
+Mad Cat (Timber Wolf) B,19
+Mad Cat (Timber Wolf) D,19
+Spirit Walker Prime,5
+Galahad (Glass Spider),2
+Spirit Walker A,1

@@ -1,0 +1,23 @@
+Free Worlds League_AssaultVehicle
+Ontos Heavy Tank,276
+Demolisher Heavy Tank (Mk. II),134
+Partisan Heavy Tank,116
+Rhino Fire Support Tank,73
+Devastator Heavy Tank,54
+Schrek PPC Carrier,53
+Demolisher Heavy Tank (Mk. I),45
+Demolisher Heavy Tank (Defensive),36
+Rhino Fire Support Tank (Flamer),36
+Rhino Fire Support Tank (MG),36
+Ontos Heavy Tank (Fusion),25
+Soarece Superheavy MBT,25
+Partisan Heavy Tank (AC2),18
+Partisan Heavy Tank (LRM),18
+Rhino Fire Support Tank (SL),18
+Schrek AC Carrier,18
+Schrek PPC Carrier (Anti-Infantry),9
+Behemoth Heavy Tank,5
+Behemoth Heavy Tank (Armor),1
+Behemoth Heavy Tank (Flamer),1
+Ontos Heavy Tank (LRM),1
+SturmFeur Heavy Tank,1

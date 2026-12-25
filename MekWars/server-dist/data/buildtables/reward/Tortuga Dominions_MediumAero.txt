@@ -1,0 +1,8 @@
+Tortuga Dominions_MediumAero
+Lightning LTN-G15,334
+Corsair CSR-V12,204
+Lucifer LCF-R15,162
+Shilone SL-17,160
+Stingray F-90,112
+Corsair CSR-V20,18
+Lucifer LCF-R20,9

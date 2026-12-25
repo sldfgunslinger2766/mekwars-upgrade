@@ -1,0 +1,16 @@
+ComStar_LightAero
+Tomahawk THK-63,246
+Swift SWF-606,174
+Spad SPD-502,87
+Trident TRN-3T,80
+Trident TRN-3U,80
+Zero ZRO-114,80
+Tomahawk THK-53,58
+Swift SWF-606R,43
+Cheetah F-10,36
+Sparrowhawk SPR-H5,36
+Rogue RGU-133E,29
+Spad SPD-503,22
+Rogue RGU-133F,14
+Rogue RGU-133L,7
+Rogue RGU-133P,7

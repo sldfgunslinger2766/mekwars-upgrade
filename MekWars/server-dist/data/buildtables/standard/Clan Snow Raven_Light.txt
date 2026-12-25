@@ -1,0 +1,45 @@
+Clan Snow Raven_Light
+Firefly C,70
+UrbanMech IIC,70
+Stinger STG-3Gb,63
+Locust IIC,53
+Devil,47
+Night Hawk NTK-2Q,43
+Talon TLN-5W,43
+Mercury MCY-99,42
+Koshi (Mist Lynx) Prime,41
+Ostscout OTT-7Jb,41
+Thorn THE-Nb,31
+Hussar HSR-200-D,30
+Hussar HSR-200-Db,30
+Peregrine (Horned Owl),30
+Uller (Kit Fox) Prime,29
+Thorn THE-N,23
+Koshi (Mist Lynx) B,21
+Mongoose MON-66,21
+Mongoose MON-66b,21
+Peregrine (Horned Owl) 2,21
+Stinger C 2,20
+Vixen (Incubus),20
+Baboon (Howler),19
+Uller (Kit Fox) B,19
+Vixen (Incubus) 2,11
+Koshi (Mist Lynx) A,10
+Koshi (Mist Lynx) C,10
+Koshi (Mist Lynx) D,10
+Puma (Adder) A,10
+Puma (Adder) B,10
+Puma (Adder) C,10
+Puma (Adder) D,10
+Puma (Adder) Prime,10
+Uller (Kit Fox) A,10
+Uller (Kit Fox) D,10
+Vixen (Incubus) 7,10
+Vixen (Incubus) 8,10
+Baboon (Howler) 4,9
+Locust LCT-1Vb,3
+Locust C,2
+Hermes HER-1Sb,1
+Locust IIC 2,1
+Mandrill,1
+Stinger C,1

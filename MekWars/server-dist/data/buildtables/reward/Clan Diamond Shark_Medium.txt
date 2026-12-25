@@ -1,0 +1,32 @@
+Clan Diamond Shark_Medium
+Ryoken (Stormcrow) Prime,109
+Dragonfly (Viper) Prime,91
+Black Hawk (Nova) Prime,88
+Griffin IIC,70
+Black Hawk (Nova) A,63
+Fenris (Ice Ferret) Prime,54
+Dragonfly (Viper) A,45
+Black Hawk (Nova) B,44
+Black Hawk (Nova) D,44
+Ryoken (Stormcrow) B,40
+Goshawk (Vapor Eagle) 2,37
+Fenris (Ice Ferret) B,35
+Dragonfly (Viper) B,32
+Dragonfly (Viper) D,32
+Black Hawk (Nova) C,31
+Fenris (Ice Ferret) C,27
+Fenris (Ice Ferret) D,27
+Ryoken (Stormcrow) A,27
+Goshawk (Vapor Eagle),26
+Ryoken (Stormcrow) C,20
+Ryoken (Stormcrow) D,14
+Goshawk (Vapor Eagle) 5,13
+Fenris (Ice Ferret) A,7
+Goshawk (Vapor Eagle) 6,6
+Shadow Hawk IIC,6
+Battle Cobra Prime,3
+Battle Cobra A,2
+Battle Cobra B,1
+Coyotl B,1
+Coyotl Prime,1
+Shadow Hawk IIC 2,1

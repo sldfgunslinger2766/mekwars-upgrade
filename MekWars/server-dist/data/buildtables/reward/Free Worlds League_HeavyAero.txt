@@ -1,0 +1,13 @@
+Free Worlds League_HeavyAero
+Riever F-100,311
+Eagle EGL-R6,213
+Thunderbird TRB-D36,164
+Chippewa CHP-W5,110
+Riever F-100a,105
+Transgressor TR-13,48
+Transgressor TR-14 'AC',41
+Slayer SL-15,3
+Eagle EGL-R10,1
+Eagle EGL-R4,1
+Eagle EGL-R9,1
+Stuka STU-K5,1

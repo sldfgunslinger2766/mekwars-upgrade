@@ -35,6 +35,7 @@
 package mekwars.server.dataProvider;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
@@ -46,6 +47,7 @@ import java.util.Date;
 import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
 import mekwars.common.persistence.BinWriter;
+import mekwars.server.dataProvider.commands.All;
 
 /**
  *
@@ -86,10 +88,10 @@ public class CommandTaskThread extends Thread {
 
         try {
             bufferedReader = new BufferedReader(new InputStreamReader(client.getInputStream(), StandardCharsets.UTF_8));
-            while ((cmdStr = bufferedReader.readLine()) != null) {
+            while ((cmdStr = readValue(bufferedReader, "cmd")) != null) {
                 //read the command name
                 try {
-                    timeStr = bufferedReader.readLine();
+                    timeStr = readValue(bufferedReader, "lasttimestamp");
                 } catch (Exception e) {
                     bufferedReader.close();
                     LOGGER.error(e, "Error getting data provider command or timestamp from client.");
@@ -110,7 +112,7 @@ public class CommandTaskThread extends Thread {
                 Class<?> cmdClass;
                 ServerCommand cmd;
                 try {
-                    cmdClass = Class.forName(String.format("server.dataProvider.commands.%s", cmdStr));
+                    cmdClass = findCommandClass(cmdStr);
                     cmd = (ServerCommand) cmdClass.getDeclaredConstructor().newInstance();
                 } catch (Exception e) {
                     bufferedReader.close();
@@ -120,11 +122,11 @@ public class CommandTaskThread extends Thread {
                 }//end command class try/catch
 
                 //writing timestamp
-                out.println(simpleDateFormat.format(new Date()), "lastTimestamp");
+                out.println(simpleDateFormat.format(new Date()), "lasttimestamp");
 
                 //execute command
                 try {
-                    cmd.execute(timeStr.isEmpty() ? null : simpleDateFormat.parse(timeStr), out, data);
+                    cmd.execute((timeStr == null) || timeStr.isEmpty() ? null : simpleDateFormat.parse(timeStr), out, data);
                 } catch (Exception e) {
                     bufferedReader.close();
                     out.close();
@@ -165,4 +167,40 @@ public class CommandTaskThread extends Thread {
             LOGGER.error(ex);
         }//end first try
     }//end run()
+
+    /**
+     * Reads one line of a request. Requests are sent as {@code name=value}, but a bare value is accepted as well.
+     *
+     * @param reader the request to read from
+     * @param name   the name that the client puts before the value
+     *
+     * @return the value, or {@code null} if the client has closed the connection
+     *
+     * @throws IOException if reading fails
+     */
+    private static String readValue(BufferedReader reader, String name) throws IOException {
+        String line = reader.readLine();
+        String prefix = name + '=';
+
+        if ((line != null) && line.startsWith(prefix)) {
+            return line.substring(prefix.length());
+        }
+        return line;
+    }
+
+    /**
+     * Finds the class for a requested command. The name comes from the network, so only plain class names are allowed.
+     *
+     * @param commandName the simple class name of a command in the {@code commands} package
+     *
+     * @return the command's class
+     *
+     * @throws ClassNotFoundException if there is no such command
+     */
+    private static Class<?> findCommandClass(String commandName) throws ClassNotFoundException {
+        if (!commandName.matches("[A-Za-z]+")) {
+            throw new ClassNotFoundException("Not a data provider command name");
+        }
+        return Class.forName(All.class.getPackageName() + '.' + commandName);
+    }
 }

@@ -1,0 +1,25 @@
+Marian Hegemony_Assault
+BattleMaster BLR-1G,149
+Stalker STK-3F,115
+Banshee BNC-3E,100
+Stalker STK-4N,77
+Goliath GOL-1H,73
+Awesome AWS-8Q,63
+Atlas AS7-RS,56
+Zeus ZEU-6S,55
+Victor VTR-9B,48
+Cyclops CP-10-Z,38
+Longbow LGB-7Q,38
+Longbow LGB-8C,29
+Awesome AWS-8V,23
+Atlas AS7-D,21
+Awesome AWS-8T,21
+Stalker STK-3H,21
+Victor VTR-9A1,18
+Awesome AWS-8R,11
+Cyclops CP-10-Q,10
+Longbow LGB-0W,10
+Longbow LGB-0W2,10
+Victor VTR-9A,9
+King Crab KGC-0000,2
+Thug THG-10E,2

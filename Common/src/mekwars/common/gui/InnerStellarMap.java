@@ -65,6 +65,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 
+import com.thoughtworks.xstream.XStreamException;
 import com.thoughtworks.xstream.io.xml.DomDriver;
 import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
@@ -211,6 +212,7 @@ public class InnerStellarMap extends JComponent
         addMouseWheelListener(this);
 
         MMNetXStream xml = new MMNetXStream(new DomDriver());
+        xml.allowTypes(new Class<?>[] { InnerStellarMapConfig.class });
 
         try {
             File dir = new File(client.getCacheDir());
@@ -218,7 +220,12 @@ public class InnerStellarMap extends JComponent
                 LOGGER.info("Made cache dir...");
             }
 
-            conf = (InnerStellarMapConfig) xml.fromXML(new FileReader(String.format("%s/mapconf.xml", client.getCacheDir())));
+            try (FileReader reader = new FileReader(String.format("%s/mapconf.xml", client.getCacheDir()))) {
+                conf = (InnerStellarMapConfig) xml.fromXML(reader);
+            }
+            // files of older versions have a smaller range, which does not reach the homeworlds of the Clans
+            conf.setReverseScaleMax(Math.max(conf.getReverseScaleMax(),
+                  new InnerStellarMapConfig().getReverseScaleMax()));
 
             if (conf.getDisplay().length != displayStr.length) {
                 conf = new InnerStellarMapConfig();
@@ -312,7 +319,7 @@ public class InnerStellarMap extends JComponent
         if (storedPlanetName != null && !storedPlanetName.trim().isEmpty()) {
             // planet setting exists. lets see if the planet does ...
             Planet currPlan = client.getData().getPlanetByName(storedPlanetName);
-            if (currPlan != null) {
+            if ((currPlan != null) && !currPlan.isConnector()) {
                 this.activate(currPlan, false);
             }
         }
@@ -370,12 +377,14 @@ public class InnerStellarMap extends JComponent
 
     /**
      * At each tick, save the config file... (I just needed a time to do this)
+     * <p>
+     * A failure to save is logged and otherwise ignored, so that it cannot interrupt the message being handled.
      */
     public void processTick() {
-        try {
-            new MMNetXStream().toXML(conf, new FileWriter(String.format("%s/mapconf.xml", client.getCacheDir())));
-        } catch (IOException e1) {
-            LOGGER.error(e1, "Error loading map conf... {}", e1.getLocalizedMessage());
+        try (FileWriter writer = new FileWriter(String.format("%s/mapconf.xml", client.getCacheDir()))) {
+            new MMNetXStream().toXML(conf, writer);
+        } catch (IOException | XStreamException e1) {
+            LOGGER.error(e1, "Error saving map conf... {}", e1.getLocalizedMessage());
         }
     }
 
@@ -468,7 +477,7 @@ public class InnerStellarMap extends JComponent
      * attack menu (when a planet is selected), a "Find Planet" search dialog, "Center Map" actions, the
      * Display/Filter toggle submenus, a leader-only "Purchase Factory" item, a "Refresh" item that clears the
      * recent-changes set and re-fetches campaign data, and (for mods, if present) a dynamically loaded
-     * {@code admin.AdminMapPopupMenu} from an optional {@code MekWarsAdmin.jar} plugin, loaded via reflection so
+     * {@code mekwars.admin.AdminMapPopupMenu} from an optional {@code MekWarsAdmin.jar} plugin, loaded via reflection so
      * this module has no compile-time dependency on the admin package.
      * <p>
      * Left-click (BUTTON1) double-click: shows the same kind of planet-information dialog directly, without a
@@ -637,7 +646,7 @@ public class InnerStellarMap extends JComponent
                         LOGGER.debug("AdminMapPopupMenu creation skipped. No MekWarsAdmin.jar present.");
                     } else {
                         URLClassLoader loader = new URLClassLoader(new URL[] { loadJar.toURI().toURL() });
-                        Class<?> clazz = loader.loadClass("admin.AdminMapPopupMenu");
+                        Class<?> clazz = loader.loadClass("mekwars.admin.AdminMapPopupMenu");
                         Object object = clazz.getDeclaredConstructor().newInstance();
                         clazz.getDeclaredMethod("createMenu",
                                     new Class[] { IClient.class, mekwars.common.gui.InnerStellarMap.class,
@@ -789,7 +798,7 @@ public class InnerStellarMap extends JComponent
      */
     private boolean planetIsVisible(Planet planet) {
 
-        if (null == planet) {
+        if ((null == planet) || planet.isConnector()) {
             return false;
         }
 

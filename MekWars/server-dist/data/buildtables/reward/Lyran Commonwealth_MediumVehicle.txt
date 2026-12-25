@@ -1,0 +1,13 @@
+Lyran Commonwealth_MediumVehicle
+Vedette Medium Tank,405
+Condor Heavy Hover Tank,175
+Maxim Heavy Hover Transport,152
+Vedette Medium Tank (AC2),145
+Goblin Medium Tank,37
+Maxim Heavy Hover Transport (SRM2),19
+Maxim Heavy Hover Transport (SRM4),19
+Condor Heavy Hover Tank (Flamer),18
+Falcon Hover Tank,18
+Goblin Medium Tank (LRM),9
+Sabaku Kaze Heavy Scout Hover Tank,2
+Vedette Medium Tank (Liao),1

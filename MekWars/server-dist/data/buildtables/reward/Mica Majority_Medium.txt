@@ -1,0 +1,32 @@
+Mica Majority_Medium
+Griffin GRF-1N,74
+Scorpion SCP-1N,74
+Shadow Hawk SHD-2H,74
+Phoenix Hawk PXH-1,66
+Wolverine WVR-6R,66
+Buster BC XV-M HaulerMech MOD,57
+Enforcer ENF-4R,57
+Wyvern WVE-6N,57
+Vulcan VL-2T,49
+Clint CLNT-2-3T,41
+Dervish DV-6M,41
+Trebuchet TBT-5N,41
+Centurion CN9-A,33
+Cicada CDA-2A,33
+Shadow Hawk SHD-3H,33
+Assassin ASN-21,25
+Crab CRB-20,25
+Whitworth WTH-1,25
+Centurion CN9-AL,16
+Hunchback HBK-4G,16
+Hunchback HBK-4H,16
+Centurion CN9-AH,8
+Cicada CDA-3C,8
+Hunchback HBK-4J,8
+Hunchback HBK-4N,8
+Hunchback HBK-4P,8
+Phoenix Hawk PXH-1D,8
+Trebuchet TBT-5S,8
+Vulcan VL-5T,8
+Wolverine WVR-6D,8
+Wolverine WVR-6K,8

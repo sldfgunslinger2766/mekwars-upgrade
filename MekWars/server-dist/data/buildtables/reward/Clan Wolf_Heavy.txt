@@ -1,0 +1,27 @@
+Clan Wolf_Heavy
+Mad Cat (Timber Wolf) Prime,178
+Mad Cat (Timber Wolf) C,94
+Woodsman Prime,82
+Thor (Summoner) Prime,80
+Loki (Hellbringer) Prime,76
+Vulture (Mad Dog) Prime,72
+Mad Cat (Timber Wolf) A,47
+Thor (Summoner) C,40
+Thor (Summoner) D,40
+Loki (Hellbringer) A,34
+Vulture (Mad Dog) B,32
+Thor (Summoner) B,30
+Mad Cat (Timber Wolf) B,28
+Mad Cat (Timber Wolf) D,28
+Loki (Hellbringer) B,21
+Vulture (Mad Dog) A,21
+Thor (Summoner) A,20
+Vulture (Mad Dog) C,20
+Woodsman A,18
+Woodsman B,18
+Lupus Prime,7
+Spirit Walker Prime,5
+Lupus A,4
+Lupus B,2
+Galahad (Glass Spider),1
+Spirit Walker A,1

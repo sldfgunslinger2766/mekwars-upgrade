@@ -1,1 +1,12 @@
-50 Common
+Rare_AssaultVehicle
+Behemoth Heavy Tank,321
+Ontos Heavy Tank,288
+Puma Assault Tank PAT-005,141
+Alacorn Heavy Tank Mk VI,98
+Behemoth Heavy Tank (Flamer),50
+Behemoth Heavy Tank (Armor),31
+SturmFeur Heavy Tank,30
+Ontos Heavy Tank (Fusion),15
+Soarece Superheavy MBT,15
+Ontos Heavy Tank (LRM),7
+SturmFeur Heavy Tank (SRM),3

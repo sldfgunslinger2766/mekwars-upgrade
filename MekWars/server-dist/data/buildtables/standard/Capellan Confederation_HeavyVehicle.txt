@@ -1,0 +1,15 @@
+Capellan Confederation_HeavyVehicle
+Manticore Heavy Tank,182
+LRM Carrier,179
+SRM Carrier,179
+Bulldog Medium Tank,125
+Bulldog Medium Tank (AC2),58
+Bulldog Medium Tank (LRM),58
+AC/2 Carrier,50
+Laser Carrier,50
+Pike Support Vehicle,50
+Von Luckner Heavy Tank VNL-K65N,21
+Brutus Assault Tank,19
+Brutus Assault Tank (LRM),10
+Brutus Assault Tank (PPC 2),10
+Brutus Assault Tank (PPC),10

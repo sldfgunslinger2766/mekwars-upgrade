@@ -1,0 +1,16 @@
+Clan Snow Raven_HeavyAero
+Hydaspes,244
+Xerxes,168
+Kirghiz Prime,102
+Rapier RPR-100b,63
+Hammerhead HMR-HD,52
+Ahab AHB-443,50
+Kirghiz A,50
+Kirghiz B,50
+Thunderbird TRB-D36,50
+Eagle EGL-R6,41
+Kirghiz C,40
+Hammerhead HMR-HDb,38
+Ahab AHB-443b,20
+Rapier RPR-200,18
+Thunderbird TRB-D36b,10

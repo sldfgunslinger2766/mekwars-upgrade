@@ -40,9 +40,12 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.Hashtable;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
+import java.util.StringTokenizer;
 import java.util.TreeMap;
 import java.util.Vector;
 
@@ -122,6 +125,12 @@ public class CampaignData implements TerrainProvider {
 
     /** List of all "advanced" terrains (a richer/extended terrain variant) usable on planet surfaces. */
     private final ArrayList<AdvancedTerrain> advTerrains = new ArrayList<>();
+
+    /** The first of the {@link #advTerrains} with each name in lower case. A generated map has tens of thousands. */
+    private final Map<String, AdvancedTerrain> advTerrainsByName = new HashMap<>();
+
+    /** The {@link #advTerrains} by id. */
+    private final Map<Integer, AdvancedTerrain> advTerrainsById = new HashMap<>();
 
     /** Free-form per-planet operational flags. key=flag name, value=flag value (both arbitrary strings). */
     private final TreeMap<String, String> planetOpFlags = new TreeMap<>();
@@ -244,17 +253,8 @@ public class CampaignData implements TerrainProvider {
      * @return An terrain id not used yet.
      */
     public int getUnusedAdvTerrainID() {
-        int id = -1;
-        int hid = -1;
-        for (AdvancedTerrain e : advTerrains) {
-            hid = e.getId();
-            if (hid > id) {
-                id = hid;
-            }
-        }
-        id++;
-
-        return id;
+        // ids are given in rising order, and terrains are never removed
+        return advTerrains.isEmpty() ? 0 : (advTerrains.getLast().getId() + 1);
     }
 
     /**
@@ -549,6 +549,76 @@ public class CampaignData implements TerrainProvider {
     }
 
     /**
+     * Writes the {@link TerrainFeature}s and {@link ConditionFeature}s of all terrains. They are separate from {@link #binTerrainsOut(BinWriter)} so
+     * that older clients can still read that data.
+     *
+     * @param out the writer for the answer to the client
+     */
+    public void writeTerrainFeatures(BinWriter out) {
+        out.println(terrains.size(), "terrains.size");
+        for (Terrain terrain : terrains) {
+            out.println(terrain.getId(), "id");
+            out.println(terrain.getName(), "name");
+            out.println(terrain.getEnvironments().size(), "environmentsize");
+            for (PlanetEnvironment environment : terrain.getEnvironments()) {
+                out.println(environment.featuresToString(), "features");
+            }
+        }
+
+        out.println(advTerrains.size(), "advTerrains.size");
+        for (AdvancedTerrain terrain : advTerrains) {
+            out.println(terrain.getName(), "name");
+            out.println(terrain.featuresToString(), "features");
+        }
+    }
+
+    /**
+     * Reads what {@link #writeTerrainFeatures(BinWriter)} wrote and stores it in the terrains of this campaign. The
+     * data is always read to its end, because the connection is used again.
+     *
+     * @param in the reader for the answer of the server
+     *
+     * @return {@code false} if the server has other terrains than this campaign, so that all data must be fetched again
+     */
+    public boolean readTerrainFeatures(BinReader in) {
+        int size = in.readInt("terrains.size");
+        boolean isSame = size == terrains.size();
+        for (int i = 0; i < size; i++) {
+            int id = in.readInt("id");
+            String name = in.read("name");
+            int environmentCount = in.readInt("environmentsize");
+
+            Terrain terrain = (i < terrains.size()) ? terrains.get(i) : new Terrain();
+            boolean isSameTerrain = (terrain.getId() == id)
+                  && terrain.getName().equals(name)
+                  && (terrain.getEnvironments().size() == environmentCount);
+            isSame = isSame && isSameTerrain;
+
+            for (int j = 0; j < environmentCount; j++) {
+                String features = in.read("features");
+                if (isSameTerrain) {
+                    terrain.getEnvironments().get(j).readFeatures(new StringTokenizer(features, "$"));
+                }
+            }
+        }
+
+        size = in.readInt("advTerrains.size");
+        isSame = isSame && (size == advTerrains.size());
+        for (int i = 0; i < size; i++) {
+            String name = in.read("name");
+            String features = in.read("features");
+
+            AdvancedTerrain terrain = (i < advTerrains.size()) ? advTerrains.get(i) : new AdvancedTerrain();
+            boolean isSameTerrain = terrain.getName().equals(name);
+            isSame = isSame && isSameTerrain;
+            if (isSameTerrain) {
+                terrain.readFeatures(new StringTokenizer(features, "$"));
+            }
+        }
+        return isSame;
+    }
+
+    /**
      * Outputs all factions currently held by this campaign (the full set, not a differential).
      *
      * @see CampaignData#binOut(BinWriter)
@@ -680,13 +750,14 @@ public class CampaignData implements TerrainProvider {
     public void addAdvancedTerrain(AdvancedTerrain newAdvTerrain) {
         newAdvTerrain.setId(getUnusedAdvTerrainID());
         advTerrains.add(newAdvTerrain);
-        advTerrains.trimToSize();
+        advTerrainsById.put(newAdvTerrain.getId(), newAdvTerrain);
+        advTerrainsByName.putIfAbsent(newAdvTerrain.getName().toLowerCase(Locale.ROOT), newAdvTerrain);
     }
 
     /*adding the advanced terrain to the campaign data*/
 
     /**
-     * Linear search of {@link #advTerrains} by id.
+     * Finds one of the {@link #advTerrains} by id.
      * <p>
      * Quirk: unlike {@link #getTerrain(int)}/{@link #getHouse(int)}/{@link #getPlanet(int)}, an unknown id here
      * does not return {@code null} but a brand new, empty {@link AdvancedTerrain} instance (id -1, no data). Callers
@@ -695,14 +766,8 @@ public class CampaignData implements TerrainProvider {
      * @see TerrainProvider#getAdvancedTerrain(int)
      */
     public AdvancedTerrain getAdvancedTerrain(int id) {
-        for (AdvancedTerrain env : advTerrains) {
-            if (env.getId() == id) {
-                return env;
-            }
-        }
-
-        return new AdvancedTerrain();
-
+        AdvancedTerrain terrain = advTerrainsById.get(id);
+        return (terrain == null) ? new AdvancedTerrain() : terrain;
     }
 
     /**
@@ -727,18 +792,14 @@ public class CampaignData implements TerrainProvider {
     }
 
     /**
-     * Linear search of {@link #advTerrains} by name (case-insensitive).
+     * Finds one of the {@link #advTerrains} by name (case-insensitive).
      * <p>
      * Quirk: same as {@link #getAdvancedTerrain(int)} - returns a fresh empty {@link AdvancedTerrain} rather than
      * {@code null} when nothing matches.
      */
     public AdvancedTerrain getAdvancedTerrainByName(String AdvTerrainName) {
-        for (AdvancedTerrain env : advTerrains) {
-            if (env.getName().equalsIgnoreCase(AdvTerrainName)) {
-                return env;
-            }
-        }
-        return new AdvancedTerrain();
+        AdvancedTerrain terrain = advTerrainsByName.get(AdvTerrainName.toLowerCase(Locale.ROOT));
+        return (terrain == null) ? new AdvancedTerrain() : terrain;
     }
 
     /**

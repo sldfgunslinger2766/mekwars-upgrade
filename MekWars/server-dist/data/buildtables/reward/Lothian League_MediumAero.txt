@@ -1,0 +1,12 @@
+Lothian League_MediumAero
+Lightning LTN-G15,303
+Lucifer LCF-R15,215
+Stingray F-90,158
+Shilone SL-17,157
+Corsair CSR-V12,137
+Corsair CSR-V20,20
+Gotha GTHA-500,5
+Ironsides IRN-SD1,2
+Gotha GTHA-400,1
+Hellcat II HCT-213B,1
+Transit TR-10,1

@@ -1,0 +1,20 @@
+Federated Suns_HeavyAero
+Stuka STU-K5,438
+Thunderbird TRB-D36,188
+Stuka STU-K15,76
+Eagle EGL-R10,60
+Eagle EGL-R6,50
+Eagle EGL-R4,49
+Chippewa CHP-W5,36
+Chippewa CHP-W10,33
+Eagle EGL-R9,33
+Transgressor TR-13,14
+Chippewa CHP-W7,5
+Transgressor TR-14 'AC',5
+Riever F-100,4
+Slayer SL-15,3
+Riever F-100a,2
+Riever F-100b,1
+Slayer SL-15A,1
+Slayer SL-15B,1
+Slayer SL-15C,1

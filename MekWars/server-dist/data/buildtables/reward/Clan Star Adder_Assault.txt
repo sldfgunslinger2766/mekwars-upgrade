@@ -1,0 +1,26 @@
+Clan Star Adder_Assault
+Gladiator (Executioner) Prime,137
+Gladiator-B (Executioner-B) Prime,113
+Man O' War (Gargoyle) A,80
+Kingfisher Prime,73
+Gladiator (Executioner) A,60
+Man O' War (Gargoyle) B,59
+Man O' War (Gargoyle) C,59
+Man O' War (Gargoyle) D,59
+Gladiator-B (Executioner-B) A,56
+Gladiator (Executioner) B,40
+Man O' War (Gargoyle) Prime,40
+Gladiator (Executioner) C,38
+Kingfisher A,37
+Kingfisher D,37
+Gladiator (Executioner) D,20
+Gladiator-B (Executioner-B) B,19
+Gladiator-B (Executioner-B) C,19
+Kingfisher B,18
+Kingfisher C,18
+Highlander IIC,5
+Marauder IIC,5
+Phoenix Hawk IIC,3
+Emperor EMP-6A,1
+Marauder IIC 9,1
+Phoenix Hawk IIC 2,1

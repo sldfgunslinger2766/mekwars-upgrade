@@ -1,0 +1,19 @@
+Lyran Commonwealth_HeavyAero
+Thunderbird TRB-D36,286
+Chippewa CHP-W5,206
+Riever F-100,140
+Slayer SL-15,104
+Stuka STU-K5,70
+Eagle EGL-R10,48
+Eagle EGL-R4,38
+Eagle EGL-R6,36
+Chippewa CHP-W7,19
+Eagle EGL-R9,19
+Stuka STU-K10,19
+Riever F-100a,3
+Riever F-100b,3
+Slayer SL-15A,2
+Slayer SL-15B,2
+Slayer SL-15C,2
+Transgressor TR-13,2
+Transgressor TR-14 'AC',1

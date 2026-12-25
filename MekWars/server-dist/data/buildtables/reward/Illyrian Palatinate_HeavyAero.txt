@@ -1,0 +1,12 @@
+Illyrian Palatinate_HeavyAero
+Thunderbird TRB-D36,331
+Riever F-100,173
+Eagle EGL-R6,170
+Slayer SL-15,115
+Chippewa CHP-W5,99
+Stuka STU-K5,77
+Chippewa CHP-W10,19
+Stuka STU-K15,10
+Riever F-100a,3
+Transgressor TR-13,1
+Transgressor TR-14 'AC',1

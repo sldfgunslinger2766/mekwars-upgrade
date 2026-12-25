@@ -1,0 +1,16 @@
+Mercenary_LightAero
+Sparrowhawk SPR-H5,342
+Thrush TR-7,179
+Cheetah F-10,158
+Sholagar SL-21,135
+Centurion CNT-1D,57
+Centurion CNT-1A,38
+Sholagar SL-21L,38
+Centurion CNT-2D,19
+Cheetah F-11-R,19
+Seydlitz SYD-Z2,7
+Cheetah F-12-S,2
+Seydlitz SYD-21,2
+Sparrowhawk SPR-H5K,2
+Sabre SB-27,1
+Seydlitz SYD-Z3,1

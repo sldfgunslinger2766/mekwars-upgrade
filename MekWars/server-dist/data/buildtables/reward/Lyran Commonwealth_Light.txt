@@ -1,0 +1,31 @@
+Lyran Commonwealth_Light
+Wasp WSP-1A,216
+Stinger STG-3R,115
+Commando COM-2D,111
+Firestarter FS9-H,66
+Locust LCT-1S,63
+Locust LCT-1V,53
+Stinger STG-3G,34
+Javelin JVN-10N,33
+Locust LCT-3V,33
+Commando COM-1B,32
+Panther PNT-9R,20
+Jenner JR7-D,19
+Spider SDR-5V,18
+Javelin JVN-10F 'Fire Javelin',17
+Mongoose MON-67,17
+Ostscout OTT-7J,17
+Stinger LAM STG-A5,17
+Wasp LAM WSP-105,17
+Commando COM-1C,16
+Commando COM-1D,16
+Commando COM-3A,16
+Firestarter FS9-M 'Mirage',16
+Javelin JVN-10A,16
+Valkyrie VLK-QF,16
+Wasp WSP-1K,2
+Hermes HER-1A,1
+Hermes HER-1B,1
+Jenner JR7-F,1
+Panther PNT-9ALAG,1
+UrbanMech UM-R60,1

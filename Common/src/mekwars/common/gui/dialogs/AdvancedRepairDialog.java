@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * Original author - Torren (torren@users.sourceforge.net)
@@ -46,6 +79,7 @@ import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
+import mekwars.common.gui.ClientTheme;
 import mekwars.common.util.SpringLayoutHelper;
 import mekwars.common.util.UnitUtils;
 
@@ -424,88 +458,88 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
                         headArmorPanel.add(ArmorSlotList);
                         headArmorPanel.addMouseListener(this);
                         if (critDamage) {
-                            ArmorSlotList.setBackground(java.awt.Color.red);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.red);
                         } else if (armorDamage) {
-                            ArmorSlotList.setBackground(java.awt.Color.yellow);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.yellow);
                         } else {
-                            ArmorSlotList.setBackground(java.awt.Color.green);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.green);
                         }
                         break;
                     case Mek.LOC_LEFT_ARM:
                         laArmorPanel.add(ArmorSlotList);
                         laArmorPanel.addMouseListener(this);
                         if (critDamage) {
-                            ArmorSlotList.setBackground(java.awt.Color.red);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.red);
                         } else if (armorDamage) {
-                            ArmorSlotList.setBackground(java.awt.Color.yellow);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.yellow);
                         } else {
-                            ArmorSlotList.setBackground(java.awt.Color.green);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.green);
                         }
                         break;
                     case Mek.LOC_RIGHT_ARM:
                         raArmorPanel.add(ArmorSlotList);
                         raArmorPanel.addMouseListener(this);
                         if (critDamage) {
-                            ArmorSlotList.setBackground(java.awt.Color.red);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.red);
                         } else if (armorDamage) {
-                            ArmorSlotList.setBackground(java.awt.Color.yellow);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.yellow);
                         } else {
-                            ArmorSlotList.setBackground(java.awt.Color.green);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.green);
                         }
                         break;
                     case Mek.LOC_CENTER_TORSO:
                         ctArmorPanel.add(ArmorSlotList);
                         ctArmorPanel.addMouseListener(this);
                         if (critDamage) {
-                            ArmorSlotList.setBackground(java.awt.Color.red);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.red);
                         } else if (armorDamage) {
-                            ArmorSlotList.setBackground(java.awt.Color.yellow);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.yellow);
                         } else {
-                            ArmorSlotList.setBackground(java.awt.Color.green);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.green);
                         }
                         break;
                     case Mek.LOC_LEFT_TORSO:
                         ltArmorPanel.add(ArmorSlotList);
                         ltArmorPanel.addMouseListener(this);
                         if (critDamage) {
-                            ArmorSlotList.setBackground(java.awt.Color.red);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.red);
                         } else if (armorDamage) {
-                            ArmorSlotList.setBackground(java.awt.Color.yellow);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.yellow);
                         } else {
-                            ArmorSlotList.setBackground(java.awt.Color.green);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.green);
                         }
                         break;
                     case Mek.LOC_RIGHT_TORSO:
                         rtArmorPanel.add(ArmorSlotList);
                         rtArmorPanel.addMouseListener(this);
                         if (critDamage) {
-                            ArmorSlotList.setBackground(java.awt.Color.red);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.red);
                         } else if (armorDamage) {
-                            ArmorSlotList.setBackground(java.awt.Color.yellow);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.yellow);
                         } else {
-                            ArmorSlotList.setBackground(java.awt.Color.green);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.green);
                         }
                         break;
                     case Mek.LOC_LEFT_LEG:
                         llArmorPanel.add(ArmorSlotList);
                         llArmorPanel.addMouseListener(this);
                         if (critDamage) {
-                            ArmorSlotList.setBackground(java.awt.Color.red);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.red);
                         } else if (armorDamage) {
-                            ArmorSlotList.setBackground(java.awt.Color.yellow);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.yellow);
                         } else {
-                            ArmorSlotList.setBackground(java.awt.Color.green);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.green);
                         }
                         break;
                     case Mek.LOC_RIGHT_LEG:
                         rlArmorPanel.add(ArmorSlotList);
                         rlArmorPanel.addMouseListener(this);
                         if (critDamage) {
-                            ArmorSlotList.setBackground(java.awt.Color.red);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.red);
                         } else if (armorDamage) {
-                            ArmorSlotList.setBackground(java.awt.Color.yellow);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.yellow);
                         } else {
-                            ArmorSlotList.setBackground(java.awt.Color.green);
+                            ClientTheme.setStatusBackground(ArmorSlotList, java.awt.Color.green);
                         }
                         break;
                 }
@@ -580,88 +614,88 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
                         headPanel.add(CriticalSlotList);
                         headPanel.addMouseListener(this);
                         if (critDamage) {
-                            CriticalSlotList.setBackground(java.awt.Color.red);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.red);
                         } else if (armorDamage) {
-                            CriticalSlotList.setBackground(java.awt.Color.yellow);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.yellow);
                         } else {
-                            CriticalSlotList.setBackground(java.awt.Color.green);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.green);
                         }
                         break;
                     case Mek.LOC_LEFT_ARM:
                         laPanel.add(CriticalSlotList);
                         laPanel.addMouseListener(this);
                         if (critDamage) {
-                            CriticalSlotList.setBackground(java.awt.Color.red);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.red);
                         } else if (armorDamage) {
-                            CriticalSlotList.setBackground(java.awt.Color.yellow);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.yellow);
                         } else {
-                            CriticalSlotList.setBackground(java.awt.Color.green);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.green);
                         }
                         break;
                     case Mek.LOC_RIGHT_ARM:
                         raPanel.add(CriticalSlotList);
                         raPanel.addMouseListener(this);
                         if (critDamage) {
-                            CriticalSlotList.setBackground(java.awt.Color.red);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.red);
                         } else if (armorDamage) {
-                            CriticalSlotList.setBackground(java.awt.Color.yellow);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.yellow);
                         } else {
-                            CriticalSlotList.setBackground(java.awt.Color.green);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.green);
                         }
                         break;
                     case Mek.LOC_CENTER_TORSO:
                         ctPanel.add(CriticalSlotList);
                         ctPanel.addMouseListener(this);
                         if (critDamage) {
-                            CriticalSlotList.setBackground(java.awt.Color.red);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.red);
                         } else if (armorDamage) {
-                            CriticalSlotList.setBackground(java.awt.Color.yellow);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.yellow);
                         } else {
-                            CriticalSlotList.setBackground(java.awt.Color.green);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.green);
                         }
                         break;
                     case Mek.LOC_LEFT_TORSO:
                         ltPanel.add(CriticalSlotList);
                         ltPanel.addMouseListener(this);
                         if (critDamage) {
-                            CriticalSlotList.setBackground(java.awt.Color.red);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.red);
                         } else if (armorDamage) {
-                            CriticalSlotList.setBackground(java.awt.Color.yellow);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.yellow);
                         } else {
-                            CriticalSlotList.setBackground(java.awt.Color.green);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.green);
                         }
                         break;
                     case Mek.LOC_RIGHT_TORSO:
                         rtPanel.add(CriticalSlotList);
                         rtPanel.addMouseListener(this);
                         if (critDamage) {
-                            CriticalSlotList.setBackground(java.awt.Color.red);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.red);
                         } else if (armorDamage) {
-                            CriticalSlotList.setBackground(java.awt.Color.yellow);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.yellow);
                         } else {
-                            CriticalSlotList.setBackground(java.awt.Color.green);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.green);
                         }
                         break;
                     case Mek.LOC_LEFT_LEG:
                         llPanel.add(CriticalSlotList);
                         llPanel.addMouseListener(this);
                         if (critDamage) {
-                            CriticalSlotList.setBackground(java.awt.Color.red);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.red);
                         } else if (armorDamage) {
-                            CriticalSlotList.setBackground(java.awt.Color.yellow);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.yellow);
                         } else {
-                            CriticalSlotList.setBackground(java.awt.Color.green);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.green);
                         }
                         break;
                     case Mek.LOC_RIGHT_LEG:
                         rlPanel.add(CriticalSlotList);
                         rlPanel.addMouseListener(this);
                         if (critDamage) {
-                            CriticalSlotList.setBackground(java.awt.Color.red);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.red);
                         } else if (armorDamage) {
-                            CriticalSlotList.setBackground(java.awt.Color.yellow);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.yellow);
                         } else {
-                            CriticalSlotList.setBackground(java.awt.Color.green);
+                            ClientTheme.setStatusBackground(CriticalSlotList, java.awt.Color.green);
                         }
                         break;
                 }
@@ -1428,7 +1462,7 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
                                                     .toString());
                                     }
                                 });
-                                info.setActionCommand(String.format("%s#%s#%s", atCheck.getAmmoType(), atCheck.getInternalName(), atCheck.getRackSize()));
+                                info.setActionCommand(String.format("%s#%s#%s", atCheck.getAmmoType().getIndex(), atCheck.getInternalName(), atCheck.getRackSize()));
                                 popup.add(info);
                             }
                         }// end for

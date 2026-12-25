@@ -1,13 +1,65 @@
-3 Archer ARC-2W.mtf
-3 Black Knight BL-7-KNT.mtf
-4 Bombardier BMB-10D.mtf
-4 Champion CHP-2N.mtf
-3 Exterminator EXT-4A.mtf
-3 Flashman FLS-7K.mtf
-4 Guillotine GLT-4L.mtf
-4 Lancelot LNC25-02.mtf
-4 Templar CRD-3T.MTF
-4 Thunderbolt TDR-5SE.mtf
-4 Marauder MAD-3C.mtf
-4 Orion ON1-G.mtf
-
+Rare_Heavy
+Archer ARC-2R,246
+Quickdraw QKD-4G,84
+Ostwar OWR-2M,45
+JagerMech JM6-S,41
+Dragon DRG-1N,30
+Flashman FLS-8K,29
+Quickdraw QKD-5A,26
+Black Knight BL-6-KNT,25
+Quickdraw QKD-4H,24
+Lumberjack LM4/P,23
+Merlin MLN-1A,22
+Marauder MAD-1R,21
+Lancelot LNC25-01,19
+Excalibur EXC-B2,17
+Viper VP-5,17
+Archer ARC-1A,16
+Flashman FLS-7K,16
+Guillotine GLT-4P,16
+Guillotine GLT-3N,15
+Warhammer WHM-6K,14
+Archer ARC-2S,13
+Shootist ST-8A,13
+Black Knight BL-7-KNT,12
+Cestus CTS-6Y,12
+Dragon DRG-1C,12
+Exterminator EXT-4D,12
+Orion ON1-C,12
+Crusader CRD-3D,10
+Reconquista,10
+Archer ARC-2K,9
+Bombardier BMB-12D,9
+Warhammer WHM-6D,9
+Black Knight BL-6b-KNT,8
+Champion CHP-1N,8
+Exterminator EXT-4A,8
+Thunderbolt TDR-5SS,8
+Crusader CRD-3L,7
+Marauder MAD-3M,6
+Crusader CRD-3K,5
+Lancelot LNC25-05,5
+Orion ON1-H,5
+Warhammer WHM-6L,5
+Grand Dragon DRG-1G,4
+Koschei KSC-3I,4
+Marauder MAD-3L,4
+Cataphract CTF-1X,3
+Marauder MAD-3D,3
+Ostroc OSR-9C,3
+Thunderbolt TDR-5D,3
+Thunderbolt TDR-5SE,3
+Black Knight BL-7-KNT-L,2
+Catapult CPLT-C4,2
+Catapult CPLT-K2,2
+JagerMech JM6-A,2
+Koschei KSC-3L,2
+Lancelot LNC25-02,2
+Orion ON1-V-DC,2
+Ostroc OSR-2M,2
+Archer ARC-2Rb,1
+Catapult CPLT-A1,1
+Champion CHP-1N2,1
+Ostsol OTL-4F,1
+Rifleman RFL-3C,1
+Rifleman RFL-4D,1

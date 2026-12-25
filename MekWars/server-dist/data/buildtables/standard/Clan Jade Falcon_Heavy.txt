@@ -1,0 +1,56 @@
+Clan Jade Falcon_Heavy
+Thor (Summoner) Prime,41
+Ostroc OSR-2Cb,38
+Archer ARC-2Rb,37
+Bombardier BMB-12D,37
+Flashman FLS-8K,37
+Thunderbolt TDR-5Sb,37
+Rifleman IIC,36
+Champion C,30
+Crusader CRD-2R,30
+Thresher,30
+Galahad (Glass Spider),29
+Grizzly,29
+Lancelot LNC25-01,29
+Loki (Hellbringer) Prime,29
+Orion ON1-Kb,29
+Shootist ST-8A,29
+Black Knight BL-6-KNT,28
+Matador,28
+Archer C,22
+Rifleman C,22
+Warhammer C,22
+Thor (Summoner) D,20
+Warhammer WHM-6Rb,16
+Excalibur EXC-B2,15
+Exterminator EXT-4D,15
+Spirit Walker Prime,15
+Vulture (Mad Dog) Prime,15
+Crossbow A,14
+Excalibur EXC-B2b,14
+Exterminator EXT-4Db,14
+Loki (Hellbringer) A,14
+Mad Cat (Timber Wolf) Prime,14
+Marauder C,14
+Thor (Summoner) B,14
+Thunderbolt C,14
+Thor (Summoner) A,13
+Lupus Prime,9
+Marauder MAD-2R,8
+Crossbow B,7
+Crossbow Prime,7
+Loki (Hellbringer) B,7
+Lupus A,7
+Lupus B,7
+Mad Cat (Timber Wolf) A,7
+Mad Cat (Timber Wolf) B,7
+Mad Cat (Timber Wolf) C,7
+Mad Cat (Timber Wolf) D,7
+Marauder MAD-1R,7
+Spirit Walker A,7
+Thor (Summoner) C,7
+Vulture (Mad Dog) A,7
+Vulture (Mad Dog) B,7
+Vulture (Mad Dog) C,7
+Black Knight BL-6b-KNT,1
+Guillotine IIC,1

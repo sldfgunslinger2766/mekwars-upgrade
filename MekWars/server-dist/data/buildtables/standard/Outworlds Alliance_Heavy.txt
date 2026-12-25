@@ -1,0 +1,40 @@
+Outworlds Alliance_Heavy
+Merlin MLN-1A,117
+Crusader CRD-3R,83
+Rifleman RFL-3N,82
+Archer ARC-2R,78
+Warhammer WHM-6R,70
+Thunderbolt TDR-5S,58
+Grasshopper GHR-5H,57
+JagerMech JM6-S,46
+Orion ON1-K,44
+Lumberjack LM4/P,43
+Ostsol OTL-4D,32
+Guillotine GLT-4L,27
+Ostroc OSR-2C,26
+Quickdraw QKD-4G,26
+Dragon DRG-1N,22
+Catapult CPLT-C1,20
+Marauder MAD-3R,20
+Bombardier BMB-10D,19
+Ostwar OWR-2M,19
+Von Rohrs (Hebi) VON 4RH-5,19
+Warhammer WHM-6K,14
+Dragon DRG-1C,13
+Ostroc OSR-2L,13
+Ostroc OSR-3C,7
+Quickdraw QKD-4H,7
+Quickdraw QKD-5A,7
+Archer ARC-1A,6
+Catapult CPLT-C4,6
+Guillotine GLT-4P,6
+Archer ARC-2K,2
+Crusader CRD-3D,2
+Warhammer WHM-6D,2
+Black Knight BL-7-KNT,1
+Champion CHP-2N,1
+Crusader CRD-3K,1
+Grommet D90 MilitiaMech,1
+JagerMech JM6-A,1
+Marauder MAD-3D,1
+Ostroc OSR-9C,1

@@ -1,0 +1,8 @@
+Clan Jade Falcon_HeavyVehicle
+Demon Tank,451
+Demon Tank (Royal),324
+Oro Heavy Tank,134
+Ishtar Heavy Fire Support Tank,45
+Kokou Defense Tank,24
+Kokou Defense Tank (XL),21
+Athena Combat Vehicle,1

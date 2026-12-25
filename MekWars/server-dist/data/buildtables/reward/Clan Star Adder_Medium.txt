@@ -1,0 +1,33 @@
+Clan Star Adder_Medium
+Black Hawk (Nova) Prime,132
+Ryoken (Stormcrow) Prime,119
+Dragonfly (Viper) Prime,79
+Shadow Hawk IIC,68
+Black Hawk (Nova) D,66
+Fenris (Ice Ferret) Prime,59
+Black Hawk (Nova) B,47
+Fenris (Ice Ferret) B,40
+Ryoken (Stormcrow) B,40
+Dragonfly (Viper) A,39
+Black Hawk (Nova) A,37
+Black Hawk (Nova) C,37
+Fenris (Ice Ferret) C,30
+Fenris (Ice Ferret) D,30
+Ryoken (Stormcrow) A,30
+Dragonfly (Viper) B,29
+Dragonfly (Viper) D,29
+Ryoken (Stormcrow) C,20
+Ryoken (Stormcrow) D,19
+Shadow Hawk IIC 2,18
+Fenris (Ice Ferret) A,10
+Battle Cobra Prime,3
+Goshawk (Vapor Eagle),3
+Goshawk (Vapor Eagle) 2,3
+Battle Cobra A,2
+Battle Cobra B,2
+Coyotl Prime,2
+Griffin IIC,2
+Coyotl B,1
+Goshawk (Vapor Eagle) 5,1
+Griffin IIC 2,1
+Lynx C,1

@@ -1,0 +1,9 @@
+Clan Ghost Bear_HeavyVehicle
+Demon Tank,337
+Demon Tank (Royal),239
+Oro Heavy Tank,202
+Athena Combat Vehicle,85
+Ishtar Heavy Fire Support Tank,72
+Kokou Defense Tank,33
+Kokou Defense Tank (XL),30
+Burke Defense Tank,2

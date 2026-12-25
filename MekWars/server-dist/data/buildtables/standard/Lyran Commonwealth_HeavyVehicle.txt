@@ -1,0 +1,16 @@
+Lyran Commonwealth_HeavyVehicle
+Manticore Heavy Tank,313
+LRM Carrier,158
+SRM Carrier,158
+Laser Carrier,78
+AC/2 Carrier,55
+Pike Support Vehicle,55
+Von Luckner Heavy Tank VNL-K65N,55
+Bulldog Medium Tank,41
+Bulldog Medium Tank (AC2),24
+Bulldog Medium Tank (LRM),24
+Brutus Assault Tank,15
+Brutus Assault Tank (LRM),8
+Brutus Assault Tank (PPC 2),8
+Brutus Assault Tank (PPC),8
+Tokugawa Heavy Tank TKG-150,1

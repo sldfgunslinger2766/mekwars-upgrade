@@ -18,17 +18,22 @@ package mekwars.common.gui.dialogs.buildtableviewer;
 
 import java.awt.Component;
 import java.io.Serial;
-import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.nio.file.Path;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
-import javax.swing.JLabel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumn;
+
+import mekwars.common.util.BuildTableFile;
+import mekwars.common.util.BuildTableLine;
 
 /**
  * A representation of a server-side BuildTable, used to generate the tables shown to users
@@ -38,12 +43,14 @@ import javax.swing.table.TableColumn;
 public class BuildTable {
     /** Scroll pane wrapper that the rendered {@link #table} is added into (see {@link #buildPanel()}). */
     private final JScrollPane pane = new JScrollPane();
-    /** Placeholder shown by {@link #getTable()} in place of the real table when this build table isn't in use. */
-    private final JLabel unusedLabel = new JLabel("This table is not used on this server");
+    /** The standard tables that the server has, or {@code null} if it has not said so. The client keeps old files. */
+    private static volatile Set<String> serverTables = null;
     /** Relative weighting of this table's contents when combined with other tables (not yet used — see {@link #setWeight}). */
     private double weight = 0.0;
     /** The table's contents, keyed by entry text (unit/table name); see {@link BuildTableEntry}. */
     private HashMap<String, BuildTableEntry> entries = new HashMap<>();
+    /** The entries in the order of the rows of {@link #table}. */
+    private List<BuildTableEntry> sortedEntries = List.of();
     /** The build table's file name (e.g. "House_Assault.txt"), also used as its on-disk lookup key. */
     private String name = "";
     /** The rendered Swing table, built lazily by {@link #buildPanel()} once {@link #loadTable()} succeeds. */
@@ -65,6 +72,18 @@ public class BuildTable {
      */
     public BuildTable(String name) {
         this.name = name;
+    }
+
+    /**
+     * Sets which standard tables the server has. Other files are left over from earlier and not shown.
+     *
+     * @param fileNames the file names
+     */
+    public static void setServerTables(Collection<String> fileNames) {
+        // the server can run on Windows, where the case of file names does not matter
+        Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        names.addAll(fileNames);
+        serverTables = names;
     }
 
     /**
@@ -104,16 +123,19 @@ public class BuildTable {
     }
 
     /**
+     * @return {@code true} if the server has this table
+     */
+    public boolean isUsed() {
+        return isUsed;
+    }
+
+    /**
      * Get the actual table.
      *
-     * @return a JTable if there is such a table.  Otherwise a JLabel indicating that the table does not exist
+     * @return the table; empty if {@link #isUsed()} is {@code false}
      */
-    public java.awt.Component getTable() {
-        if (isUsed) {
-            return table;
-        } else {
-            return unusedLabel;
-        }
+    public JTable getTable() {
+        return table;
     }
 
     /**
@@ -123,6 +145,17 @@ public class BuildTable {
      */
     public java.util.HashMap<String, BuildTableEntry> getEntries() {
         return entries;
+    }
+
+    /**
+     * Get the entry in a row of the table
+     *
+     * @param row the row of the table that {@link #getTable()} returns
+     *
+     * @return the entry
+     */
+    public BuildTableEntry getEntryAt(int row) {
+        return sortedEntries.get(row);
     }
 
     /**
@@ -147,26 +180,18 @@ public class BuildTable {
             return;
         }
 
+        Set<String> knownTables = serverTables;
+        if ((knownTables != null) && !knownTables.contains(name)) {
+            return;
+        }
+
         String fileName = String.format("./data/buildtables/standard/%s", name);
 
         try {
-            Files.lines(Paths.get(fileName)).forEach((line) -> {
-                String number = line.substring(0, line.indexOf(' '));
-                String entry = line.substring(line.indexOf(' ') + 1);
-                int type;
-                BuildTableEntry buildTableEntry = new BuildTableEntry();
-
-                if (entry.indexOf('.') == -1) {
-                    type = BuildTableEntry.ENTRY_TYPE_TABLE;
-                } else {
-                    type = BuildTableEntry.ENTRY_TYPE_UNIT;
-                }
-
-                buildTableEntry.setChance(Integer.parseInt(number));
-                buildTableEntry.setEntry(entry);
-                buildTableEntry.setType(type);
-                addEntry(buildTableEntry);
-            });
+            for (BuildTableLine line : BuildTableFile.read(Path.of(fileName)).lines()) {
+                int type = line.isTable() ? BuildTableEntry.ENTRY_TYPE_TABLE : BuildTableEntry.ENTRY_TYPE_UNIT;
+                addEntry(new BuildTableEntry(type, line.weight(), line.name()));
+            }
             buildPanel();
             isUsed = true;
         } catch (java.io.IOException e) {
@@ -195,14 +220,14 @@ public class BuildTable {
     private void buildPanel() {
         String[] columns = new String[] { "Chance", "Entry" };
 
-        Map<String, BuildTableEntry> entries = getSortedTable();
+        sortedEntries = List.copyOf(getSortedTable().values());
 
-        Object[][] data = new Object[entries.size()][2];
+        Object[][] data = new Object[sortedEntries.size()][2];
 
         int row = 0;
-        for (String name : entries.keySet()) {
-            data[row][0] = entries.get(name).getChance();
-            data[row][1] = name;
+        for (BuildTableEntry entry : sortedEntries) {
+            data[row][0] = entry.getChance();
+            data[row][1] = entry.getDescription();
             row++;
         }
 

@@ -71,6 +71,7 @@ import mekwars.common.VerticalLayout;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.operations.DefaultOperation;
 import mekwars.common.flags.FlagSet;
+import mekwars.common.gui.ClientTheme;
 import mekwars.common.util.SpringLayoutHelper;
 
 
@@ -1356,13 +1357,13 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         attackerBox.add(attackerCBoxPanel);
         attackerBox.add(attackerPanel);
 
-        attackerBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        attackerBox.setBorder(ClientTheme.createLineBorder());
 
         defenderBox.add(new JLabel("Defender"));
         defenderBox.add(defenderCBoxPanel);
         defenderBox.add(defenderPanel);
 
-        defenderBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        defenderBox.setBorder(ClientTheme.createLineBorder());
 
         unitBox.add(attackerBox);
         unitBox.add(defenderBox);
@@ -1434,12 +1435,12 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         attackerBox.add(new JLabel("Attacker"));
         attackerBox.add(attackerPanel);
 
-        attackerBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        attackerBox.setBorder(ClientTheme.createLineBorder());
 
         defenderBox.add(new JLabel("Defender"));
         defenderBox.add(defenderPanel);
 
-        defenderBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        defenderBox.setBorder(ClientTheme.createLineBorder());
 
         costBox.add(attackerBox);
         costBox.add(defenderBox);
@@ -1544,12 +1545,12 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         attackerBox.add(new JLabel("Attacker"));
         attackerBox.add(attackerPanel);
 
-        attackerBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        attackerBox.setBorder(ClientTheme.createLineBorder());
 
         defenderBox.add(new JLabel("Defender"));
         defenderBox.add(defenderPanel);
 
-        defenderBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        defenderBox.setBorder(ClientTheme.createLineBorder());
 
         playerPropertiesBox.add(attackerBox);
         playerPropertiesBox.add(defenderBox);
@@ -1708,7 +1709,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         attackerBox.add(BaseCheckBox);
         attackerBox.add(attackerPanel);
 
-        attackerBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        attackerBox.setBorder(ClientTheme.createLineBorder());
 
         defenderBox.add(new JLabel("Defender"));
 
@@ -1720,7 +1721,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         defenderBox.add(BaseCheckBox);
         defenderBox.add(defenderPanel);
 
-        defenderBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        defenderBox.setBorder(ClientTheme.createLineBorder());
 
         scenarioBox.add(attackerBox);
         scenarioBox.add(defenderBox);
@@ -1791,7 +1792,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         attackerTurretBox.add(BaseCheckBox);
         attackerTurretBox.add(attackerTurretPanel);
 
-        attackerTurretBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        attackerTurretBox.setBorder(ClientTheme.createLineBorder());
 
         defenderTurretBox.add(new JLabel("Defender"));
 
@@ -1802,7 +1803,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         defenderTurretBox.add(BaseCheckBox);
         defenderTurretBox.add(defenderTurretPanel);
 
-        defenderTurretBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        defenderTurretBox.setBorder(ClientTheme.createLineBorder());
 
         scenarioBox2.add(attackerTurretBox);
         scenarioBox2.add(defenderTurretBox);
@@ -1880,7 +1881,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         attackerMineBox.add(BaseCheckBox);
         attackerMineBox.add(attackerMinePanel);
 
-        attackerMineBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        attackerMineBox.setBorder(ClientTheme.createLineBorder());
 
         defenderMineBox.add(new JLabel("Defender"));
 
@@ -1891,13 +1892,13 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         defenderMineBox.add(BaseCheckBox);
         defenderMineBox.add(defenderMinePanel);
 
-        defenderMineBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        defenderMineBox.setBorder(ClientTheme.createLineBorder());
 
         scenarioBox3.add(attackerMineBox);
         scenarioBox3.add(defenderMineBox);
 
         BotsBox.add(new JLabel("Bots"));
-        BotsBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        BotsBox.setBorder(ClientTheme.createLineBorder());
 
         BaseCheckBox = new JCheckBox("Bots Control all Support Units");
         BaseCheckBox.setToolTipText("<html>If true any support units giving to the task" +
@@ -2213,7 +2214,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         attackerMULBox.add(BaseCheckBox);
         attackerMULBox.add(attackerMULPanel);
 
-        attackerMULBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        attackerMULBox.setBorder(ClientTheme.createLineBorder());
 
         defenderMULBox.add(new JLabel("Defender"));
 
@@ -2223,7 +2224,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         defenderMULBox.add(BaseCheckBox);
         defenderMULBox.add(defenderMULPanel);
 
-        defenderMULBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        defenderMULBox.setBorder(ClientTheme.createLineBorder());
 
         scenarioBox5.add(attackerMULBox);
         scenarioBox5.add(defenderMULBox);
@@ -2580,7 +2581,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         outcomeBox.add(BaseCheckBox);
 
         outcomeBox.add(outcomePanel);
-        outcomeBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        outcomeBox.setBorder(ClientTheme.createLineBorder());
 
         BaseTextField = new JTextField(5);
         penaltyPanel.add(new JLabel("Min BV Difference:", SwingConstants.TRAILING));
@@ -2599,7 +2600,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         SpringLayoutHelper.setupSpringGrid(penaltyPanel, 4);
         penaltyBox.add(new JLabel("BV Payment Penalties"));
         penaltyBox.add(penaltyPanel);
-        penaltyBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        penaltyBox.setBorder(ClientTheme.createLineBorder());
 
         BaseTextField = new JTextField(5);
         fleeingPanel.add(new JLabel("Fled Salvage Chance:", SwingConstants.TRAILING));
@@ -2675,17 +2676,17 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         fleeingBox.add(new JLabel("Fleeing Penalties"));
         fleeingBox.add(fleeingPanel);
         fleeingBox.add(separateSalvagePanel);
-        fleeingBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        fleeingBox.setBorder(ClientTheme.createLineBorder());
 
         attackerBox.add(new JLabel("Attacker"));
         attackerBox.add(attackerPanel);
 
-        attackerBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        attackerBox.setBorder(ClientTheme.createLineBorder());
 
         defenderBox.add(new JLabel("Defender"));
         defenderBox.add(defenderPanel);
 
-        defenderBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        defenderBox.setBorder(ClientTheme.createLineBorder());
 
         opResultsBox.add(attackerBox);
         opResultsBox.add(defenderBox);
@@ -2778,12 +2779,12 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         attackerBox.add(new JLabel("Attacker"));
         attackerBox.add(attackerPanel);
 
-        attackerBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        attackerBox.setBorder(ClientTheme.createLineBorder());
 
         defenderBox.add(new JLabel("Defender"));
         defenderBox.add(defenderPanel);
 
-        defenderBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        defenderBox.setBorder(ClientTheme.createLineBorder());
 
         salvageBox.add(attackerBox);
         salvageBox.add(defenderBox);
@@ -3274,7 +3275,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         destructionBox.add(new JLabel("Destruction"));
         destructionBox.add(destructionCapPanel);
         destructionBox.add(destructionPanel);
-        destructionBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        destructionBox.setBorder(ClientTheme.createLineBorder());
 
         attackerBox.add(new JLabel("Attacker"));
         BaseCheckBox = new JCheckBox("Units Taken First");
@@ -3291,12 +3292,12 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
 
         attackerBox.add(attackerPanel);
 
-        attackerBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        attackerBox.setBorder(ClientTheme.createLineBorder());
 
         defenderBox.add(new JLabel("Defender"));
         defenderBox.add(defenderPanel);
 
-        defenderBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        defenderBox.setBorder(ClientTheme.createLineBorder());
 
         capsBox.add(new JLabel("Max Operation Winnings"));
         capsBox.add(capsPanel);
@@ -3662,12 +3663,12 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         attackerBox.add(new JLabel("Attacker"));
         attackerBox.add(attackerPanel);
 
-        attackerBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        attackerBox.setBorder(ClientTheme.createLineBorder());
 
         defenderBox.add(new JLabel("Defender"));
         defenderBox.add(defenderPanel);
 
-        defenderBox.setBorder(BorderFactory.createLineBorder(Color.black));
+        defenderBox.setBorder(ClientTheme.createLineBorder());
 
         buildingsBox.add(attackerBox);
         buildingsBox.add(defenderBox);

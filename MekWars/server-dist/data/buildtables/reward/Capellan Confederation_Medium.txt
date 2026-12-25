@@ -1,0 +1,38 @@
+Capellan Confederation_Medium
+Vindicator VND-1R,174
+Shadow Hawk SHD-2H,126
+Hermes II HER-2S,90
+Phoenix Hawk PXH-1,90
+Wolverine WVR-6R,90
+Griffin GRF-1N,47
+Centurion CN9-A,37
+Crab CRB-20,34
+Trebuchet TBT-5N,34
+Wyvern WVE-6N,32
+Dervish DV-6M,25
+Hunchback HBK-4G,25
+Cicada CDA-2A,23
+Blackjack BJ-1,17
+Clint CLNT-2-3T,17
+Whitworth WTH-1,17
+Vulcan VL-2T,14
+Hunchback HBK-4P,11
+Phoenix Hawk LAM PHX-HK2,11
+Trebuchet TBT-5S,11
+Hunchback HBK-4H,9
+Hunchback HBK-4N,9
+Centurion CN9-AH,6
+Centurion CN9-AL,6
+Hunchback HBK-4J,6
+Phoenix Hawk LAM PHX-HK2M,6
+Clint CLNT-2-4T,5
+Hunchback HBK-4SP,5
+Enforcer ENF-4R,4
+Clint CLNT-1-2R,3
+Shadow Hawk SHD-2D,3
+Vulcan VL-5T,3
+Phoenix Hawk PXH-1D,2
+Wolverine WVR-6D,2
+Assassin ASN-21,1
+Kintaro KTO-18,1
+Wolverine WVR-6M,1

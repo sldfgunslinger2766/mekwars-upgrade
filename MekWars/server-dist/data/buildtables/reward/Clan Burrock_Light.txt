@@ -1,0 +1,26 @@
+Clan Burrock_Light
+Locust IIC,238
+Koshi (Mist Lynx) Prime,125
+Koshi (Mist Lynx) B,84
+Peregrine (Horned Owl),81
+Night Hawk NTK-2Q,77
+Vixen (Incubus) 2,58
+Peregrine (Horned Owl) 2,43
+Koshi (Mist Lynx) C,42
+Koshi (Mist Lynx) D,42
+Puma (Adder) B,42
+Puma (Adder) D,42
+Puma (Adder) A,22
+Puma (Adder) C,22
+Puma (Adder) Prime,22
+Vixen (Incubus),22
+Vixen (Incubus) 8,20
+Uller (Kit Fox) Prime,4
+Uller (Kit Fox) A,3
+Uller (Kit Fox) B,3
+Locust IIC 2,2
+Locust IIC 3,2
+Talon TLN-5W,2
+Uller (Kit Fox) D,2
+Mandrill,1
+Stinger C 2,1

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -31,7 +64,7 @@ import mekwars.common.flags.PlayerFlags;
 import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitComponents;
 import mekwars.common.util.UnitUtils;
-import mekwars.server.MWChatServer.auth.AccessRole;
+import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.market.IBuyer;
 import mekwars.server.campaign.market.ISeller;
 import mekwars.server.campaign.mercenaries.ContractInfo;
@@ -345,11 +378,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * @param unitid the ID of the unit to remove
      */
     public void removeUnit(int unitid, boolean sendArmyUpdate) {
-        SUnit Mech = null;
+        SUnit unit = null;
         synchronized (units) {
             for (int i = 0; i < units.size(); i++) {
-                Mech = units.elementAt(i);
-                if (Mech.getId() == unitid) {
+                unit = units.elementAt(i);
+                if (unit.getId() == unitid) {
                     units.removeElementAt(i);
                 }
             }
@@ -809,7 +842,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                               name,
                               true);
                         return;
-                    }// break out if trying to scrap a SOL mech
+                    }// break out if trying to scrap a SOL mek
 
                     // if scrapping costs bills, subtract the appropriate
                     // amount.
@@ -3470,7 +3503,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         if (!toClient) {
             result.append(groupAllowance);
             if (password != null) {
-                result.append(password.getAccess().ordinal());
+                result.append(password.getAccess());
                 result.append(password.getPasswd());
                 result.append(password.getTime());
             } else {
@@ -3659,7 +3692,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             }
 
             try {
-                AccessRole access = AccessRole.valueOf(Integer.toString(TokenReader.readInt(ST)));
+                int access = TokenReader.readInt(ST);
                 String passwd = TokenReader.readString(ST);
                 long time = TokenReader.readLong(ST);
 
@@ -3701,7 +3734,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
 
             if ((password != null) && (password.getPasswd().trim().length() <= 2)) {
-                password.setAccess(AccessRole.GUEST);
+                password.setAccess(IAuthenticator.GUEST);
             }
 
             CampaignMain.campaignMain.toUser("PL|SB|" + getTotalMekBays(), name, false);

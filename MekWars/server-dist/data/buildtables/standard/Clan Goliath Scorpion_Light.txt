@@ -1,0 +1,53 @@
+Clan Goliath Scorpion_Light
+Stinger STG-3Gb,98
+Locust IIC,66
+UrbanMech IIC,66
+Commando IIC,62
+Night Hawk NTK-2Q,51
+Locust C,50
+Thorn THE-N,50
+Peregrine (Horned Owl),48
+Talon TLN-5W,44
+Firefly C,35
+Mercury MCY-99,35
+Ostscout OTT-7Jb,35
+Hussar HSR-200-D,26
+Koshi (Mist Lynx) C,26
+Peregrine (Horned Owl) 2,25
+Vixen (Incubus),25
+Hussar HSR-200-Db,18
+Mongoose MON-66,18
+Mongoose MON-66b,18
+Koshi (Mist Lynx) B,17
+Koshi (Mist Lynx) D,17
+Koshi (Mist Lynx) Prime,17
+Dasher (Fire Moth) C,16
+Koshi (Mist Lynx) A,9
+Puma (Adder) B,9
+Puma (Adder) D,9
+Puma (Adder) Prime,9
+Vixen (Incubus) 2,9
+Dasher (Fire Moth) A,8
+Dasher (Fire Moth) B,8
+Dasher (Fire Moth) D,8
+Dasher (Fire Moth) Prime,8
+Puma (Adder) A,8
+Puma (Adder) C,8
+Vixen (Incubus) 3,8
+Vixen (Incubus) 7,8
+Vixen (Incubus) 8,8
+Baboon (Howler),2
+Locust IIC 2,2
+Locust LCT-1Vb,2
+Stinger C,2
+Thorn THE-Nb,2
+Devil,1
+Drift Shag,1
+Icestorm,1
+Locust IIC 3,1
+Mandrill,1
+Stinger C 2,1
+Uller (Kit Fox) A,1
+Uller (Kit Fox) B,1
+Uller (Kit Fox) D,1
+Uller (Kit Fox) Prime,1

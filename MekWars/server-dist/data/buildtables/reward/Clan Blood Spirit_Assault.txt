@@ -1,0 +1,36 @@
+Clan Blood Spirit_Assault
+Blood Kite,72
+Highlander IIC,53
+Phoenix Hawk IIC,52
+Behemoth (Stone Rhino) 4,51
+Highlander HGN-732b,51
+Supernova,51
+Gladiator-B (Executioner-B) Prime,44
+Kingfisher Prime,43
+Atlas C 2,41
+Kraken (Bane),41
+Pillager PLG-3Z,41
+Stalker STK-3Fb,41
+Thug THG-11Eb,41
+Gladiator (Executioner) Prime,38
+Marauder IIC,32
+Warhammer IIC 2,31
+Man O' War (Gargoyle) A,25
+Man O' War (Gargoyle) Prime,25
+Gladiator-B (Executioner-B) A,22
+Kingfisher A,21
+Kingfisher D,21
+Gladiator (Executioner) A,14
+Gladiator (Executioner) B,13
+Man O' War (Gargoyle) B,13
+Man O' War (Gargoyle) C,13
+Gladiator (Executioner) C,12
+Man O' War (Gargoyle) D,12
+Gladiator (Executioner) D,11
+Gladiator-B (Executioner-B) B,11
+Gladiator-B (Executioner-B) C,11
+Kingfisher B,11
+Kingfisher C,11
+Marauder IIC 9,11
+Marauder IIC 8,10
+Warhammer IIC,10

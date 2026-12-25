@@ -1,0 +1,28 @@
+Lothian League_Light
+Locust LCT-1V,126
+Firestarter FS9-H,125
+Wasp WSP-1A,113
+Stinger STG-3R,101
+UrbanMech UM-R60,63
+Javelin JVN-10N,50
+Commando COM-2D,38
+Jenner JR7-D,38
+Ostscout OTT-7J,38
+Panther PNT-8Z,38
+Carbine CON-1 ConstructionMech (RL),25
+Dig King RCL-1 MiningMech MOD,25
+Powerman SC XI-M LoaderMech MOD,25
+Powerman SC XI-M-B LoaderMech MOD,25
+Spider SDR-5V,25
+Stinger STG-3G,25
+Trooper TP-1R,25
+Crosscut ED-X2 LoggerMech (RL),13
+Crosscut ED-X2M LoggerMech MOD,13
+Crosscut ED-X4K LoggerMech,13
+Flea FLE-15,13
+Flea FLE-4,13
+Javelin JVN-10F 'Fire Javelin',13
+Wasp WSP-1,13
+Mercury MCY-99,2
+Hussar HSR-200-D,1
+Thorn THE-N,1

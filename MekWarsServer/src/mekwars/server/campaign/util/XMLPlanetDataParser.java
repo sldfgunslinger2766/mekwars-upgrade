@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -16,18 +49,18 @@
 
 package mekwars.server.campaign.util;
 
-import common.AdvancedTerrain;
-import common.Continent;
-import common.Influences;
-import common.PlanetEnvironments;
-import common.UnitFactory;
-import gd.xml.ParseException;
-import gd.xml.XMLParser;
-import gd.xml.XMLResponder;
+import java.io.File;
+
+import mekwars.common.AdvancedTerrain;
+import mekwars.common.Continent;
+import mekwars.common.Influences;
+import mekwars.common.PlanetEnvironments;
+import mekwars.common.Terrain;
+import mekwars.common.UnitFactory;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
-public class XMLPlanetDataParser implements XMLResponder {
+public class XMLPlanetDataParser implements XMLDataResponder {
     private static final MMLogger LOGGER = MMLogger.create(XMLPlanetDataParser.class);
     public java.util.TreeMap<Integer, AdvancedTerrain> AdvTerrTreeMap = new java.util.TreeMap<Integer, AdvancedTerrain>();
     String lastElement = "";
@@ -47,7 +80,7 @@ public class XMLPlanetDataParser implements XMLResponder {
     java.util.HashMap<Integer, Integer> Influence = new java.util.HashMap<Integer, Integer>();// House
     // ID,
     // Amount
-    java.util.Vector<server.campaign.SPlanet> planets = new java.util.Vector<server.campaign.SPlanet>(1, 1);
+    java.util.Vector<mekwars.server.campaign.SPlanet> planets = new java.util.Vector<mekwars.server.campaign.SPlanet>(1, 1);
     java.util.Vector<UnitFactory> unitFactories = new java.util.Vector<UnitFactory>(1, 1);
     boolean conquerable = true;
     int xmap = 1;
@@ -86,7 +119,6 @@ public class XMLPlanetDataParser implements XMLResponder {
     boolean isHomeWorld = false;
     boolean singlePlayerFactions = CampaignMain.campaignMain.getBooleanConfig("AllowSinglePlayerFactions");
     private String filename;
-    private String prefix;
     private String Description = "";
     private PlanetEnvironments PlanEnv = new PlanetEnvironments();
     private AdvancedTerrain AdvTerr = null;
@@ -97,8 +129,7 @@ public class XMLPlanetDataParser implements XMLResponder {
 
         this.filename = filename;
         try {
-            XMLParser xp = new XMLParser();
-            xp.parseXML(this);
+            XMLDataReader.read(new File(filename), this);
         } catch (Exception ex) {
             LOGGER.error(ex, "");
         }
@@ -116,75 +147,12 @@ public class XMLPlanetDataParser implements XMLResponder {
         return result;
     }
 
-    /* DTD METHODS */
-
-    public java.util.Vector<server.campaign.SPlanet> getPlanets() {
+    public java.util.Vector<mekwars.server.campaign.SPlanet> getPlanets() {
         return planets;
     }
 
-    public void recordNotationDeclaration(String name, String pubID, String sysID) throws ParseException {
-        System.out.print(prefix + "!NOTATION: " + name);
-        if (sysID != null) {
-            System.out.print("  sysID = " + sysID);
-        }
-        LOGGER.info("");
-    }
-
-    public void recordEntityDeclaration(String name, String value, String pubID, String sysID, String notation)
-          throws ParseException {
-        System.out.print(prefix + "!ENTITY: " + name);
-        if (value != null) {
-            System.out.print("  value = " + value);
-        }
-        if (pubID != null) {
-            System.out.print("  pubID = " + pubID);
-        }
-        if (sysID != null) {
-            System.out.print("  sysID = " + sysID);
-        }
-        if (notation != null) {
-            System.out.print("  notation = " + notation);
-        }
-        LOGGER.info("");
-    }
-
-    public void recordElementDeclaration(String name, String content) throws ParseException {
-        System.out.print(prefix + "!ELEMENT: " + name);
-        LOGGER.info("  content = " + content);
-    }
-
-    public void recordAttlistDeclaration(String element, String attr, boolean notation, String type, String defmod,
-          String def) throws ParseException {
-        System.out.print(prefix + "!ATTLIST: " + element);
-        System.out.print("  attr = " + attr);
-        System.out.print("  type = " + ((notation) ? "NOTATIONS " : "") + type);
-        System.out.print("  def. modifier = " + defmod);
-        LOGGER.info((def == null) ? "" : "  def = " + notation);
-    }
-
-    /* DOC METHDODS */
-
-    public void recordDoctypeDeclaration(String name, String pubID, String sysID) throws ParseException {
-        System.out.print(prefix + "!DOCTYPE: " + name);
-        if (pubID != null) {
-            System.out.print("  pubID = " + pubID);
-        }
-        if (sysID != null) {
-            System.out.print("  sysID = " + sysID);
-        }
-        LOGGER.info("");
-        prefix = "";
-    }
-
-    public void recordDocStart() {
-    }
-
-    public void recordDocEnd() {
-        LOGGER.info("");
-        LOGGER.info("Planet Parsing finished without error");
-    }
-
-    public void recordElementStart(String name, java.util.Hashtable attr) throws ParseException {
+    @Override
+    public void recordElementStart(String name) {
         // MWLogger.mainLog(prefix+"Element: "+name);
         lastElement = name;
         if (name.equalsIgnoreCase("WAREHOUSE")) {
@@ -203,7 +171,8 @@ public class XMLPlanetDataParser implements XMLResponder {
          */
     }
 
-    public void recordElementEnd(String name) throws ParseException {
+    @Override
+    public void recordElementEnd(String name) {
 
         if (name.equalsIgnoreCase("TIMEZONE")) {
             LOGGER.error("planets.xml contains TIMEZONE field. No longer necessary!");
@@ -215,7 +184,7 @@ public class XMLPlanetDataParser implements XMLResponder {
                 // if (Type == 0)
                 // Type = Unit.MEK;
 
-                server.campaign.SUnitFactory mf = new server.campaign.SUnitFactory(MFName,
+                mekwars.server.campaign.SUnitFactory mf = new mekwars.server.campaign.SUnitFactory(MFName,
                       null,
                       MFSize,
                       MFFounder,
@@ -238,27 +207,17 @@ public class XMLPlanetDataParser implements XMLResponder {
             }
         }
         if (name.equalsIgnoreCase("CONTINENT")) {
-            //TODO remove this later MDR
-            LOGGER.info("continent to try and add is: " +
-                                   terrainProb +
-                                   "% " +
-                                   terrainName +
-                                   "[" +
-                                   CampaignMain.campaignMain.getData().getTerrainByName(terrainName).getId() +
-                                   "]"
-                                   +
-                                   "(" +
-                                   advTerrainName +
-                                   "[" +
-                                   CampaignMain.campaignMain.getData()
-                                         .getAdvancedTerrainByName(advTerrainName)
-                                         .getId() +
-                                   "])");
-
-            Continent cont = new Continent(terrainProb,
-                  CampaignMain.campaignMain.getData().getTerrainByName(terrainName),
-                  CampaignMain.campaignMain.getData().getAdvancedTerrainByName(advTerrainName));
-            PlanEnv.add(cont);
+            Terrain terrain = CampaignMain.campaignMain.getData().getTerrainByName(terrainName);
+            AdvancedTerrain climate = CampaignMain.campaignMain.getData().getAdvancedTerrainByName(advTerrainName);
+            if (climate.getId() < 0) {
+                LOGGER.warn("{} has the climate {}, which is not in advterr.xml. It gets normal conditions.", Name,
+                      advTerrainName);
+            }
+            if (terrain == null) {
+                LOGGER.warn("{} has the terrain {}, which is not in terrain.xml. It is left out.", Name, terrainName);
+            } else {
+                PlanEnv.add(new Continent(terrainProb, terrain, climate));
+            }
             terrainProb = 0;
             terrainName = "";
             advTerrainName = "";
@@ -272,9 +231,8 @@ public class XMLPlanetDataParser implements XMLResponder {
         }
 
         if (name.equalsIgnoreCase("PLANET")) {
-            LOGGER.info("PLANET READ");
-            server.campaign.SPlanet p;
-            p = new server.campaign.SPlanet(counter++,
+            mekwars.server.campaign.SPlanet p;
+            p = new mekwars.server.campaign.SPlanet(counter++,
                   Name,
                   null,
                   Income,
@@ -282,14 +240,13 @@ public class XMLPlanetDataParser implements XMLResponder {
                   Double.parseDouble(XCood),
                   Double.parseDouble(YCood));
             for (int i = 0; i < unitFactories.size(); i++) {
-                server.campaign.SUnitFactory MF = (server.campaign.SUnitFactory) unitFactories.get(i);
+                mekwars.server.campaign.SUnitFactory MF = (mekwars.server.campaign.SUnitFactory) unitFactories.get(i);
                 MF.setPlanet(p);
             }
             p.setUnitFactories(unitFactories);
             p.setEnvironments(PlanEnv);
             p.setDescription(Description);
             p.setBaysProvided(Warehousesize);
-            LOGGER.info("Influence: " + Influence);
             // This has to be called last since the Bays provided are added to
             // the faction then for instance
             p.setInfluence(new Influences(Influence));
@@ -306,7 +263,8 @@ public class XMLPlanetDataParser implements XMLResponder {
             } else {
                 p.setOriginalOwner(OriginalOwner);
             }
-            p.setPlanetFlags(OpFlags);
+            // a copy, because the map is cleared for the next planet
+            p.setPlanetFlags(new java.util.TreeMap<>(OpFlags));
             p.setHomeWorld(isHomeWorld);
 
             planets.add(p);
@@ -360,21 +318,14 @@ public class XMLPlanetDataParser implements XMLResponder {
         }
     }
 
-    public void recordPI(String name, String pValue) {
-        LOGGER.info(prefix + "*" + name + " PI: " + pValue);
-    }
-
+    @Override
     public void recordCharData(String charData) {
-        LOGGER.info(prefix + charData);
-        if (!charData.equalsIgnoreCase("")) {
-            LOGGER.info(lastElement + " --> " + charData);
-        } else {
+        if (charData.isEmpty()) {
             lastElement = "";
         }
 
         if (lastElement.equalsIgnoreCase("NAME")) {
             Name = charData;
-            LOGGER.info(Name);
         } else if (lastElement.equalsIgnoreCase("INCOME")) {
             Income = Integer.parseInt(charData);
         } else if (lastElement.equalsIgnoreCase("XCOOD")) {
@@ -390,12 +341,11 @@ public class XMLPlanetDataParser implements XMLResponder {
                 lastInfFaction = "None";
             }
         } else if (lastElement.equalsIgnoreCase("AMOUNT")) {
-            server.campaign.SHouse h = CampaignMain.campaignMain.getHouseFromPartialString(lastInfFaction, null);
+            mekwars.server.campaign.SHouse h = CampaignMain.campaignMain.getHouseFromPartialString(lastInfFaction, null);
             if (h != null) {
                 Influence.put(h.getId(), Integer.parseInt(charData));
-                LOGGER.info("Parsed: " + h.toString() + " - " + charData);
             } else {
-                LOGGER.info("ERROR READING FACTION: " + lastInfFaction);
+                LOGGER.warn("planets.xml gives {} to the faction {}, which does not exist", Name, lastInfFaction);
             }
         } else if (lastElement.equalsIgnoreCase("FACTORYNAME")) {
             MFName = charData;
@@ -415,17 +365,17 @@ public class XMLPlanetDataParser implements XMLResponder {
             MFRefreshSpeed = Integer.parseInt(charData);
         } else if (lastElement.equalsIgnoreCase("TYPE")) {
             if (charData.equalsIgnoreCase("VEHICLE")) {
-                Type = Type + UnitFactory.BUILDVEHICLES;
+                Type = Type + UnitFactory.BUILD_VEHICLES;
             } else if (charData.equalsIgnoreCase("INFANTRY")) {
-                Type = Type + UnitFactory.BUILDINFANTRY;
+                Type = Type + UnitFactory.BUILD_INFANTRY;
             } else if (charData.equalsIgnoreCase("BATTLEARMOR")) {
-                Type = Type + UnitFactory.BUILDBATTLEARMOR;
+                Type = Type + UnitFactory.BUILD_BATTLEARMOR;
             } else if (charData.equalsIgnoreCase("PROTOMEK")) {
-                Type = Type + UnitFactory.BUILDPROTOMECHS;
+                Type = Type + UnitFactory.BUILD_PROTOMEKS;
             } else if (charData.equalsIgnoreCase("AERO")) {
-                Type = Type + UnitFactory.BUILDAERO;
+                Type = Type + UnitFactory.BUILD_AERO;
             } else {
-                Type = Type + UnitFactory.BUILDMEK;
+                Type = Type + UnitFactory.BUILD_MEK;
             }
         } else if (lastElement.equalsIgnoreCase("COMPPRODUCTION")) {
             CompProduction = Integer.parseInt(charData);
@@ -493,36 +443,6 @@ public class XMLPlanetDataParser implements XMLResponder {
             highWindsChance = Integer.parseInt(charData);
         }
 
-    }
-
-    public void recordComment(String comment) {
-        LOGGER.info(prefix + "*Comment: " + comment);
-    }
-
-    /* INPUT METHODS */
-    public java.io.InputStream getDocumentStream() throws ParseException {
-        try {
-            return new java.io.FileInputStream(filename);
-        } catch (java.io.FileNotFoundException e) {
-            throw new ParseException("could not find the specified file");
-        }
-    }
-
-    public java.io.InputStream resolveDTDEntity(String name, String pubID, String sysID) throws ParseException {
-        return resolveExternalEntity(name, pubID, sysID);
-    }
-
-    public java.io.InputStream resolveExternalEntity(String name, String pubID, String sysID) throws ParseException {
-        if (sysID != null) {
-            java.io.File f = new java.io.File((new java.io.File(filename)).getParent(), sysID);
-            try {
-                return new java.io.FileInputStream(f);
-            } catch (java.io.FileNotFoundException e) {
-                throw new ParseException("file not found (" + f + ")");
-            }
-        }
-        // else
-        return null;
     }
 
 }

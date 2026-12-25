@@ -1,7 +1,8 @@
-5 Goblin Medium Tank.blk
-5 Goblin (LRM Variant).blk
-5 Goblin (SRM Variant).blk
-5 Hetzer Wheeled Assault Gun.blk
-5 Vedette Medium Tank.blk
-5 Vedette (AC2).blk
-5 Vedette (Liao Variant).blk
+Common_MediumVehicle
+Vedette Medium Tank,570
+Vedette Medium Tank (AC2),200
+Maxim Heavy Hover Transport,110
+Condor Heavy Hover Tank,70
+Falcon Hover Tank,30
+Maxim Heavy Hover Transport (SRM2),10
+Maxim Heavy Hover Transport (SRM4),10

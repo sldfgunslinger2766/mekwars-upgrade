@@ -79,9 +79,9 @@ public class MWChatServer implements ICommands {
 
     public MWChatServer(String IPAddress, int port) throws Exception {
         Properties commandProps = new Properties();
-        commandProps.setProperty("signon.class", "server.MWChatServer.commands.SignOn");
+        commandProps.setProperty("signon.class", mekwars.server.MWChatServer.commands.SignOn.class.getName());
         commandProps.setProperty("signon.access", "0");
-        commandProps.setProperty("comm.class", "server.MWChatServer.commands.Command");
+        commandProps.setProperty("comm.class", mekwars.server.MWChatServer.commands.Command.class.getName());
         initCommandProcessor(commandProps);
 
         Properties messagesProps = new Properties();

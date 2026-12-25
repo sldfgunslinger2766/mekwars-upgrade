@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * This program is free software; you can redistribute it and/or modify it
@@ -36,7 +69,7 @@ public class GamesCommand implements Command {
         }
 
         //load player
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
         if (p == null) {
             CampaignMain.campaignMain.toUser(
                   "AM:Null player. Contact an administrator to report this, immediately!",
@@ -68,9 +101,9 @@ public class GamesCommand implements Command {
         String finishedGames = "<br><h2>Finished Games:</h2>";
 
         int runningGamesCount = 0;
-        java.util.TreeMap<Long, server.campaign.operations.ShortOperation> timeSort = new java.util.TreeMap<Long, server.campaign.operations.ShortOperation>();
+        java.util.TreeMap<Long, mekwars.server.campaign.operations.ShortOperation> timeSort = new java.util.TreeMap<Long, mekwars.server.campaign.operations.ShortOperation>();
 
-        for (server.campaign.operations.ShortOperation currO : CampaignMain.campaignMain.getOpsManager()
+        for (mekwars.server.campaign.operations.ShortOperation currO : CampaignMain.campaignMain.getOpsManager()
                                                                      .getRunningOps()
                                                                      .values()) {
 
@@ -78,7 +111,7 @@ public class GamesCommand implements Command {
             if (factionSort && !currO.hasPlayerWhoseHouseBeginsWith(factionName)) {continue;}
 
             //if the game is finished, add it to a finished map, using age as a key
-            if (currO.getStatus() == server.campaign.operations.ShortOperation.STATUS_FINISHED) {
+            if (currO.getStatus() == mekwars.server.campaign.operations.ShortOperation.STATUS_FINISHED) {
                 timeSort.put(currO.getCompletionTime(), currO);
             }
 
@@ -101,7 +134,7 @@ public class GamesCommand implements Command {
 
         //list finished games
         if (timeSort.size() == 0) {finishedGames += "<br>- None";} else {
-            for (server.campaign.operations.ShortOperation currO : timeSort.values()) {
+            for (mekwars.server.campaign.operations.ShortOperation currO : timeSort.values()) {
                 finishedGames += "<br>" + currO.getInfo(true, false);
             }
         }

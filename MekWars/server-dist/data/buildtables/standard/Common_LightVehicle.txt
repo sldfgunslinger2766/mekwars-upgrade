@@ -1,20 +1,50 @@
-5 GAL-100 Galleon Light Tank.blk
-5 Heavy APC (Hover).blk
-5 Heavy APC (Hover-LRM).blk
-5 Heavy APC (Hover-MG).blk
-5 Heavy APC (Hover-SRM).blk
-5 Heavy APC (Tracked).blk
-5 Heavy APC (Tracked-LRM).blk
-5 Heavy APC (Tracked-MG).blk
-5 Heavy APC (Tracked-SRM).blk
-5 Heavy APC (Wheeled).blk
-5 Heavy APC (Wheeled-LRM).blk
-5 Heavy APC (Wheeled-MG).blk
-5 Heavy APC (Wheeled-SRM).blk
-5 Hunter Light Support Tank.blk
-5 PKR-T5 Packrat LRPV.blk
-5 Scorpion Light Tank.blk
-5 Scorpion (SRM Variant).blk
-5 Skulker Wheeled Scout Tank.blk
-5 Striker Light Tank.blk
-5 Striker (LRM).blk
+Common_LightVehicle
+Pegasus Scout Hover Tank,102
+Scorpion Light Tank,97
+Saladin Assault Hover Tank,51
+Galleon Light Tank GAL-100,45
+Heavy Tracked APC,45
+Heavy Wheeled APC,45
+Saracen Medium Hover Tank,45
+Scorpion Light Tank (SRM),45
+Scimitar Medium Hover Tank,40
+Armored Personnel Carrier (Tracked),34
+Heavy Hover APC,34
+Armored Personnel Carrier (Wheeled),23
+Heavy Tracked APC (MG),23
+Heavy Wheeled APC (MG),23
+Hunter Light Support Tank,23
+Scorpion Light Tank (LRM),23
+Scorpion Light Tank (ML),23
+Armored Personnel Carrier (Hover),17
+Heavy Hover APC (MG),17
+J. Edgar Light Hover Tank,17
+Packrat LRPV PKR-T5,17
+Skulker Wheeled Scout Tank,17
+Striker Light Tank,17
+Armored Personnel Carrier (Tracked SRM),11
+Pegasus Scout Hover Tank (Missile),11
+Pegasus Scout Hover Tank (Sensors),11
+Pegasus Scout Hover Tank (Unarmed),11
+Saladin Assault Hover Tank (Armor),11
+Armored Personnel Carrier (Hover LRM),6
+Armored Personnel Carrier (Hover MG),6
+Armored Personnel Carrier (Hover SRM),6
+Armored Personnel Carrier (Tracked LRM),6
+Armored Personnel Carrier (Tracked MG),6
+Armored Personnel Carrier (Wheeled LRM),6
+Armored Personnel Carrier (Wheeled MG),6
+Armored Personnel Carrier (Wheeled SRM),6
+Hover Scout,6
+Hunter Light Support Tank (Ammo),6
+Hunter Light Support Tank (LRM10),6
+Hunter Light Support Tank (LRM15),6
+J. Edgar Light Hover Tank (Flamer),6
+J. Edgar Light Hover Tank (ICE),6
+J. Edgar Light Hover Tank (MG),6
+Packrat LRPV PKR-T5 (ICE),6
+Scimitar Medium Hover Tank (Missile),6
+Skulker Wheeled Scout Tank (MG),6
+Skulker Wheeled Scout Tank (SRM),6
+Striker Light Tank (LRM),6
+Striker Light Tank (SRM),6

@@ -1,0 +1,38 @@
+Elysian Fields_Medium
+Griffin GRF-1N,67
+Phoenix Hawk PXH-1,67
+Quasit QUA-51T MilitiaMech,67
+Scorpion SCP-1N,67
+Vulcan VL-2T,62
+Shadow Hawk SHD-2H,56
+Wolverine WVR-6R,56
+Blackjack BJ-1,45
+Wyvern WVE-6N,45
+Trebuchet TBT-5N,39
+Buster BC XV-M HaulerMech MOD,34
+Chameleon TRC-4B,34
+Clint CLNT-2-3T,34
+Cicada CDA-2A,28
+Gladiator GLD-4R,28
+Shadow Hawk SHD-3H,28
+Assassin ASN-21,22
+Centurion CN9-A,22
+Crab CRB-20,22
+Whitworth WTH-1,22
+Buster BC XV-M-B HaulerMech MOD,17
+Dervish DV-6M,17
+Hunchback HBK-4G,17
+Hunchback HBK-4H,17
+Gladiator GLD-3R,11
+Trebuchet TBT-5S,11
+Centurion CN9-AH,6
+Centurion CN9-AL,6
+Cicada CDA-3C,6
+Dervish DV-1S,6
+Hunchback HBK-4J,6
+Hunchback HBK-4N,6
+Hunchback HBK-4P,6
+Shadow Hawk SHD-1R,6
+Vulcan VL-5T,6
+Wolverine WVR-3R,6
+Wolverine WVR-6K,6

@@ -26,10 +26,12 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.file.InvalidPathException;
+import java.util.Optional;
 import java.util.Random;
 import java.util.StringTokenizer;
 
-import megamek.codeUtilities.MathUtility;
+import jakarta.annotation.Nullable;
 import megamek.common.units.Infantry;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.pilot.Pilot;
@@ -75,44 +77,61 @@ public class SPilot extends Pilot {
     }
 
     /**
-     * Get a random pilot name.
+     * Makes a name for a pilot without a faction.
      *
+     * @param random picks the name if it comes from the common name file
+     *
+     * @return the name
      */
     public static String getRandomPilotName(Random random) {
-        String result = "John Doe";
-        BufferedReader dis = null;
+        return getRandomPilotName(random, null);
+    }
 
+    /**
+     * Makes a name for a pilot. It comes from MegaMek or from the common name file of the server, see {@link PilotNames}.
+     *
+     * @param random      picks the name if it comes from the common name file
+     * @param factionCode MegaMek's code of the faction, which is its abbreviation, or {@code null} for none
+     *
+     * @return the name
+     */
+    public static String getRandomPilotName(Random random, @Nullable String factionCode) {
+        return PilotNames.generate(factionCode).orElseGet(() -> pickCommonName(random));
+    }
+
+    private static String pickCommonName(Random random) {
         try {
-            File configFile = new File("./data/pilotnames/Pilotnames.txt");
-            FileInputStream fileInputStream = new FileInputStream(configFile);
-            dis = new BufferedReader(new InputStreamReader(fileInputStream));
-            int names = MathUtility.parseInt(dis.readLine(), 0);
-            int pilotid = random.nextInt(names);
+            return PilotNames.pickFromFile("", random);
+        } catch (IOException exception) {
+            LOGGER.error(exception, "Unable to read data/pilotnames/Pilotnames.txt");
+            return "John Doe";
+        }
+    }
 
-            while (dis.ready()) {
-                String line = dis.readLine();
-
-                if (pilotid <= 0) {
-                    return line;
-                }
-
-                // else
-                pilotid--;
-            }
-        } catch (Exception e) {
-            LOGGER.error(e, "A problem occurred with your Pilot names File!");
-        } finally {
-            if (dis != null) {
-                try {
-                    dis.close();
-                } catch (IOException e) {
-                    // TODO Auto-generated catch block
-                    LOGGER.error(e, "Unable to close reader in GetRandomPilotName: {}", e.getLocalizedMessage());
-                }
+    /**
+     * Makes a name for a new pilot of a faction. If the names come from files, it is one from the file of the faction,
+     * or from the common file if the faction has none or the server uses only the common file.
+     *
+     * @param random      picks the name if it comes from a file
+     * @param factionCode MegaMek's code of the faction, which is its abbreviation
+     * @param factionName the name of the faction, which is part of the name of its file
+     *
+     * @return the name
+     */
+    public static String getRandomFactionPilotName(Random random, @Nullable String factionCode, String factionName) {
+        Optional<String> name = PilotNames.generate(factionCode);
+        if (name.isPresent()) {
+            return name.get();
+        }
+        if (!CampaignMain.campaignMain.getBooleanConfig("UseCommonPilotNameFileOnly")) {
+            try {
+                return PilotNames.pickFromFile(factionName, random);
+            } catch (IOException | InvalidPathException exception) {
+                LOGGER.debug("No pilot names for {}, so the common ones are used: {}", factionName,
+                      exception.getMessage());
             }
         }
-
-        return result;
+        return pickCommonName(random);
     }
 
     /**

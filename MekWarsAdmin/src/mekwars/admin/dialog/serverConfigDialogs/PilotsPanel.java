@@ -42,7 +42,7 @@ public class PilotsPanel extends JPanel {
         /*
          * Pilots options panel
          */
-        JPanel pilotCBoxGrid = new JPanel(new GridLayout(4, 4));
+        JPanel pilotCBoxGrid = new JPanel(new GridLayout(0, 5));
         JPanel pilotOptionsSpring1 = new JPanel(new SpringLayout());
         JPanel pilotOptionsSpring2 = new JPanel(new SpringLayout());
 
@@ -87,8 +87,8 @@ public class PilotsPanel extends JPanel {
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Trapped In Mech Survival:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>Unique to in-mech pilots (engine kills). Penalty" +
+        pilotOptionsSpring1.add(new JLabel("Trapped In Mek Survival:", SwingConstants.TRAILING));
+        baseTextField.setToolTipText("<html>Unique to in-Mek pilots (engine kills). Penalty" +
                                            "<br>for being in a stationary unit when the capture" +
                                            "<br>crews come around and sweep the field.</html>");
         baseTextField.setName("TrappedInMechSurvivalMod");
@@ -143,7 +143,7 @@ public class PilotsPanel extends JPanel {
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Retired Pilot Takes Mech Chance:", SwingConstants.TRAILING));
+        pilotOptionsSpring2.add(new JLabel("Retired Pilot Takes Mek Chance:", SwingConstants.TRAILING));
         baseTextField.setToolTipText("<html> Chance a retiring pilot takes his unit with him.</html>");
         baseTextField.setName("RetiredPilotTakesMechChance");
         pilotOptionsSpring2.add(baseTextField);
@@ -271,8 +271,15 @@ public class PilotsPanel extends JPanel {
         baseCheckBox.setName("RandomRetirementOfElites");
         pilotCBoxGrid.add(baseCheckBox);
 
+        baseCheckBox = new JCheckBox("MegaMek Pilot Names");
+        baseCheckBox.setToolTipText("<html>New pilots get names from MegaMek that fit their faction, with a callsign.<br>"
+                                          + "Disable to use the files in data/pilotnames on the server.</html>");
+        baseCheckBox.setName("UseMegaMekPilotNames");
+        pilotCBoxGrid.add(baseCheckBox);
+
         baseCheckBox = new JCheckBox("Common Names Only");
-        baseCheckBox.setToolTipText("Pilot names are only pulled from the Pilotnames.txt");
+        baseCheckBox.setToolTipText("<html>Pilot names are only pulled from the Pilotnames.txt, not from the files of the "
+                                          + "factions.<br>Has no effect with MegaMek Pilot Names.</html>");
         baseCheckBox.setName("UseCommonPilotNameFileOnly");
         pilotCBoxGrid.add(baseCheckBox);
 

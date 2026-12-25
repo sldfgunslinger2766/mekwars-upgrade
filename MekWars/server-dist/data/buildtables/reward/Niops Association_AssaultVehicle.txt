@@ -1,0 +1,19 @@
+Niops Association_AssaultVehicle
+Partisan Heavy Tank,188
+Puma Assault Tank PAT-005,175
+Alacorn Heavy Tank Mk VI,121
+Rhino Fire Support Tank,112
+Devastator Heavy Tank,70
+Rhino Fire Support Tank (Flamer),56
+Rhino Fire Support Tank (MG),56
+Schrek PPC Carrier,36
+Partisan Heavy Tank (AC2),35
+Partisan Heavy Tank (LRM),35
+Schrek AC Carrier,35
+Rhino Fire Support Tank (SL),28
+Demolisher Heavy Tank (Mk. II),20
+Ontos Heavy Tank,13
+Demolisher Heavy Tank (Defensive),9
+Demolisher Heavy Tank (Mk. I),9
+Ontos Heavy Tank (Fusion),1
+Soarece Superheavy MBT,1

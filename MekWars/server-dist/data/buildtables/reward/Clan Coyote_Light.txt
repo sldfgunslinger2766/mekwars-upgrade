@@ -1,0 +1,29 @@
+Clan Coyote_Light
+Koshi (Mist Lynx) B,120
+Locust IIC,103
+Koshi (Mist Lynx) Prime,80
+Puma (Adder) Prime,78
+Dasher (Fire Moth) D,60
+Koshi (Mist Lynx) C,60
+Koshi (Mist Lynx) D,60
+Puma (Adder) B,58
+Puma (Adder) D,58
+Uller (Kit Fox) Prime,58
+Puma (Adder) A,39
+Puma (Adder) C,39
+Uller (Kit Fox) A,39
+Uller (Kit Fox) B,39
+Dasher (Fire Moth) B,20
+Dasher (Fire Moth) C,20
+Dasher (Fire Moth) Prime,20
+Uller (Kit Fox) D,20
+Peregrine (Horned Owl),5
+Peregrine (Horned Owl) 2,5
+Locust IIC 2,4
+Night Hawk NTK-2Q,4
+Locust IIC 3,3
+Talon TLN-5W,2
+Vixen (Incubus),2
+Mandrill,1
+Vixen (Incubus) 2,1
+Vixen (Incubus) 8,1

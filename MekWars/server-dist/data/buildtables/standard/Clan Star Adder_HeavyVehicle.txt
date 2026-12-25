@@ -1,0 +1,10 @@
+Clan Star Adder_HeavyVehicle
+Oro Heavy Tank,251
+Ishtar Heavy Fire Support Tank,165
+Kokou Defense Tank,153
+Demon Tank,145
+Demon Tank (Royal),103
+Kokou Defense Tank (XL),77
+SRM Carrier,62
+LRM Carrier,42
+Athena Combat Vehicle,1

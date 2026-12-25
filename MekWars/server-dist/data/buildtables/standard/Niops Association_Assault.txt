@@ -1,0 +1,38 @@
+Niops Association_Assault
+BattleMaster BLR-1G,213
+Thug THG-11E,105
+Charger CGR-1A1,41
+Atlas AS7-RS,39
+Crockett CRK-5003-1,38
+Emperor EMP-6A,38
+Highlander HGN-732,38
+King Crab KGC-000,38
+Goliath GOL-1H,33
+Stalker STK-3F,33
+Banshee BNC-3E,31
+Cyclops CP-10-Z,30
+Awesome AWS-8Q,29
+Striker STC-2C,29
+Stalker STK-4N,22
+Victor VTR-9B,21
+Longbow LGB-7Q,20
+Nightstar NSR-9J,19
+Pillager PLG-3Z,19
+Thunder Hawk TDK-7X,19
+Zeus ZEU-6S,19
+Awesome AWS-8R,18
+Atlas AS7-D,16
+Longbow LGB-8C,15
+Victor VTR-9A1,14
+Awesome AWS-8V,12
+Awesome AWS-8T,11
+Stalker STK-3H,7
+Cyclops CP-10-HQ,5
+Cyclops CP-10-Q,5
+Longbow LGB-0W,5
+Longbow LGB-0W2,5
+Victor VTR-9A,5
+King Crab KGC-0000,2
+Thug THG-10E,2
+Banshee BNC-3M,1
+Crockett CRK-5003-0,1

@@ -34,6 +34,7 @@
 
 package mekwars.common.gui;
 
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Graphics;
 import java.awt.GridBagConstraints;
@@ -635,8 +636,27 @@ public class MekInfo extends JPanel {
     }
 
     /**
+     * Also colors the name of the unit.
+     */
+    @Override
+    public void setForeground(Color foreground) {
+        super.setForeground(foreground);
+        // The constructor of the superclass calls this before the label exists.
+        if (lblName != null) {
+            lblName.setForeground(foreground);
+        }
+    }
+
+    /** The index of unit pictures in current MegaMek data, inside {@link #UNIT_IMAGE_FOLDER}. */
+    private static final String UNIT_IMAGE_INDEX = "mekset.txt";
+    /** The name of the same index in older data sets. */
+    private static final String OLD_UNIT_IMAGE_INDEX = "mechset.txt";
+    private static final File UNIT_IMAGE_FOLDER = new File("data/images/units/");
+
+    /**
      * Looks up the base (uncolorized) sprite image for an entity from the shared MegaMek tileset, lazily loading
-     * the tileset from {@code data/images/units/mechset.txt} on first use.
+     * the tileset from {@code data/images/units/mekset.txt} on first use, or from {@code mechset.txt} if a server
+     * operator's data set still has the older name.
      * <p>
      * The {@code component} parameter is accepted for API compatibility but, per the existing code comment, appears
      * to have no actual effect on the result ({@link MekTileset#imageFor} is called with facing {@code -1}
@@ -649,11 +669,13 @@ public class MekInfo extends JPanel {
      */
     public static Image getImageFor(Entity entity, Component component) {
         if (mekTileset == null) {
-            mekTileset = new MekTileset(new File("data/images/units/"));
+            boolean hasCurrentIndex = new File(UNIT_IMAGE_FOLDER, UNIT_IMAGE_INDEX).exists();
+            String index = hasCurrentIndex ? UNIT_IMAGE_INDEX : OLD_UNIT_IMAGE_INDEX;
+            mekTileset = new MekTileset(UNIT_IMAGE_FOLDER);
             try {
-                mekTileset.loadFromFile("mechset.txt");
+                mekTileset.loadFromFile(index);
             } catch (IOException ex) {
-                LOGGER.error(ex, "Unable to read data/images/units/mechset.txt");
+                LOGGER.error(ex, "Unable to read {} in {}", index, UNIT_IMAGE_FOLDER);
             }
         }// end if(null tileset)
         //@Salient - from what i can tell from the megamek code, passing in the component does nothing.

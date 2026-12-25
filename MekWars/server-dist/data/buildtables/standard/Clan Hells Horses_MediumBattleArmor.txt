@@ -1,0 +1,6 @@
+Clan Hells Horses_MediumBattleArmor
+Elemental Battle Armor [Flamer](Sqd5),340
+Elemental Battle Armor [MG](Sqd5),340
+Elemental Battle Armor [Laser](Sqd5),240
+Elemental Battle Armor (Space) [Flamer](Sqd5),40
+Elemental Battle Armor (Space) [MG](Sqd5),40

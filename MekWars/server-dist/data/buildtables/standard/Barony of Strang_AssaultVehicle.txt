@@ -1,0 +1,25 @@
+Barony of Strang_AssaultVehicle
+Partisan Heavy Tank,144
+Demolisher Heavy Tank (Mk. II),131
+Rhino Fire Support Tank,127
+Behemoth Heavy Tank,73
+Devastator Heavy Tank,65
+Rhino Fire Support Tank (Flamer),63
+Rhino Fire Support Tank (MG),63
+Demolisher Heavy Tank (Mk. I),49
+Ontos Heavy Tank,40
+Schrek PPC Carrier,34
+Demolisher Heavy Tank (Defensive),33
+Rhino Fire Support Tank (SL),32
+Schrek AC Carrier,32
+Partisan Heavy Tank (AC2),31
+Partisan Heavy Tank (LRM),31
+Behemoth Heavy Tank (Flamer),16
+Brunel Dump Truck (AC),15
+Brunel Dump Truck (LRM),15
+Behemoth Heavy Tank (Armor),2
+SturmFeur Heavy Tank,2
+Ontos Heavy Tank (Fusion),1
+Ontos Heavy Tank (LRM),1
+Schrek PPC Carrier (Anti-Infantry),1
+Soarece Superheavy MBT,1

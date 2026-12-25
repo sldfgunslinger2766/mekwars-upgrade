@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -20,13 +53,13 @@
  */
 package mekwars.server.campaign.pilot.skills;
 
-import common.MegaMekPilotOption;
-import common.Unit;
-import common.campaign.pilot.Pilot;
-import megamek.common.Entity;
-import megamek.common.Mounted;
-import megamek.common.WeaponType;
-import megamek.common.battlevalue.BvMultiplier;
+import mekwars.common.MegaMekPilotOption;
+import mekwars.common.Unit;
+import mekwars.common.campaign.pilot.Pilot;
+import megamek.common.units.Entity;
+import megamek.common.equipment.Mounted;
+import megamek.common.equipment.WeaponType;
+import megamek.common.battleValue.BVCalculator;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -48,7 +81,7 @@ public class GunneryLaserSkill extends SPilotSkill {
 
     @Override
     public void modifyPilot(Pilot pilot) {
-        pilot.addMegamekOption(new MegaMekPilotOption("gunnery_laser", true));
+        pilot.addMegaMekOption(new MegaMekPilotOption("gunnery_laser", true));
         // pilot.setBvMod(pilot.getBVMod() + 0.02);
     }
 
@@ -60,7 +93,7 @@ public class GunneryLaserSkill extends SPilotSkill {
 
         String chance = "chancefor" + getAbbreviation() + "for" + Unit.getTypeClassDesc(unitType);
 
-        server.campaign.SHouse house = CampaignMain.campaignMain.getHouseFromPartialString(pilot.getCurrentFaction());
+        mekwars.server.campaign.SHouse house = CampaignMain.campaignMain.getHouseFromPartialString(pilot.getCurrentFaction());
 
         if (house == null) {
             return CampaignMain.campaignMain.getIntegerConfig(chance);
@@ -81,8 +114,8 @@ public class GunneryLaserSkill extends SPilotSkill {
         double sumWeaponBV = 0;
         double effectedWeaponBV = 0;
         double bvSkillDelta =
-              BvMultiplier.bvSkillMultiplier(unit.getCrew().getGunnery() - 1, unit.getCrew().getPiloting())
-                    / BvMultiplier.bvSkillMultiplier(unit.getCrew().getGunnery(), unit.getCrew().getPiloting());
+              BVCalculator.bvSkillMultiplier(unit.getCrew().getGunnery() - 1, unit.getCrew().getPiloting())
+                    / BVCalculator.bvSkillMultiplier(unit.getCrew().getGunnery(), unit.getCrew().getPiloting());
         for (Mounted weapon : unit.getWeaponList()) {
             sumWeaponBV += weapon.getType().getBV(unit);
             if (weapon.getType().hasFlag(WeaponType.F_ENERGY) && !weapon.getType().hasFlag(WeaponType.F_AMS)) {
@@ -95,7 +128,7 @@ public class GunneryLaserSkill extends SPilotSkill {
     }
 
     @Override
-    public int getBVMod(Entity unit, server.campaign.pilot.SPilot p) {
+    public int getBVMod(Entity unit, mekwars.server.campaign.pilot.SPilot p) {
         return getBVMod(unit);
     }
 

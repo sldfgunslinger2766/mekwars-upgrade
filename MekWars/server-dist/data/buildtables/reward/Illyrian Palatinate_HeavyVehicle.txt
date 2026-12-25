@@ -1,0 +1,14 @@
+Illyrian Palatinate_HeavyVehicle
+Manticore Heavy Tank,286
+LRM Carrier,202
+SRM Carrier,202
+Bulldog Medium Tank,71
+AC/2 Carrier,50
+Pike Support Vehicle,50
+Laser Carrier,37
+Bulldog Medium Tank (AC2),36
+Bulldog Medium Tank (LRM),36
+Brutus Assault Tank,14
+Brutus Assault Tank (LRM),7
+Brutus Assault Tank (PPC),7
+Von Luckner Heavy Tank VNL-K65N,2

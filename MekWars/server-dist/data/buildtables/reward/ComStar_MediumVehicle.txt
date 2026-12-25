@@ -1,0 +1,11 @@
+ComStar_MediumVehicle
+Vedette Medium Tank,366
+Zephyr Hovertank,248
+Vedette Medium Tank (AC2),130
+Turhan Urban Combat Vehicle,124
+Condor Heavy Hover Tank,43
+Kanga Medium Hovertank,31
+Maxim Heavy Hover Transport,25
+Falcon Hover Tank,19
+Maxim Heavy Hover Transport (SRM2),6
+Maxim Heavy Hover Transport (SRM4),6

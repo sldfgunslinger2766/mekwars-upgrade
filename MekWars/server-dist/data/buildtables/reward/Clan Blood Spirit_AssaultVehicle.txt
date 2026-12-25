@@ -1,0 +1,5 @@
+Clan Blood Spirit_AssaultVehicle
+Mars Assault Vehicle,598
+Puma Assault Tank PAT-005b,210
+Rhino Fire Support Tank (Royal),115
+Fury Command Tank (Royal),77

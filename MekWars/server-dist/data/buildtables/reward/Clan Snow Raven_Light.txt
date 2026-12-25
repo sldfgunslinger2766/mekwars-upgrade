@@ -1,0 +1,26 @@
+Clan Snow Raven_Light
+Locust IIC,143
+Koshi (Mist Lynx) Prime,139
+Koshi (Mist Lynx) B,99
+Uller (Kit Fox) Prime,93
+Uller (Kit Fox) B,74
+Peregrine (Horned Owl),59
+Uller (Kit Fox) D,56
+Peregrine (Horned Owl) 2,43
+Koshi (Mist Lynx) C,41
+Koshi (Mist Lynx) D,41
+Puma (Adder) B,40
+Puma (Adder) D,40
+Puma (Adder) Prime,40
+Uller (Kit Fox) A,37
+Puma (Adder) A,20
+Puma (Adder) C,20
+Night Hawk NTK-2Q,3
+Locust IIC 2,2
+Mandrill,2
+Vixen (Incubus),2
+Baboon (Howler),1
+Locust IIC 3,1
+Talon TLN-5W,1
+Vixen (Incubus) 2,1
+Vixen (Incubus) 8,1

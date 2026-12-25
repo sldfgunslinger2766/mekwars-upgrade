@@ -1,0 +1,26 @@
+Clan Burrock_Assault
+Gladiator (Executioner) Prime,141
+Gladiator-B (Executioner-B) Prime,81
+Marauder IIC,78
+Kingfisher Prime,77
+Man O' War (Gargoyle) A,65
+Gladiator (Executioner) A,61
+Man O' War (Gargoyle) B,43
+Man O' War (Gargoyle) C,43
+Man O' War (Gargoyle) D,43
+Gladiator (Executioner) B,41
+Gladiator (Executioner) C,40
+Gladiator-B (Executioner-B) A,40
+Kingfisher A,39
+Kingfisher D,39
+Man O' War (Gargoyle) Prime,23
+Gladiator (Executioner) D,21
+Gladiator-B (Executioner-B) B,20
+Gladiator-B (Executioner-B) C,20
+Kingfisher B,19
+Kingfisher C,19
+Marauder IIC 9,19
+Marauder IIC 8,18
+Highlander IIC,3
+Phoenix Hawk IIC,2
+Phoenix Hawk IIC 2,1

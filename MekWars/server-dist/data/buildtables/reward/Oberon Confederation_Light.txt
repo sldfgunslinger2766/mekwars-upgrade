@@ -1,0 +1,27 @@
+Oberon Confederation_Light
+Firestarter FS9-H,133
+Wasp WSP-1A,132
+Stinger STG-3R,108
+Locust LCT-1V,102
+Jenner JR7-D,85
+Panther PNT-9R,71
+Commando COM-2D,68
+Javelin JVN-10N,59
+Ostscout OTT-7J,43
+Locust LCT-1S,34
+Stinger STG-3G,31
+Spider SDR-5V,29
+Panther PNT-9ALAG,28
+Commando COM-1D,15
+Javelin JVN-10F 'Fire Javelin',15
+Jenner JR7-A,14
+Wasp WSP-1K,14
+Commando COM-1B,5
+Locust LCT-3V,3
+Commando COM-1C,2
+Firestarter FS9-M 'Mirage',2
+Javelin JVN-10A,2
+Mongoose MON-67,2
+Stinger LAM STG-A5,2
+Valkyrie VLK-QF,2
+Wasp LAM WSP-105,2

@@ -49,6 +49,7 @@ package mekwars.server.campaign.operations;
 
 //IMPORTS
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.util.Properties;
 
@@ -100,12 +101,14 @@ public class OperationLoader {
             LOGGER.error(e, "Problems loading short op: {}", opName);
         }
 
-        //attempt to load long vals
-        String longFilename = String.format("./data/operations/long/%s", opName);
-        try {
-            opValues.load(new FileInputStream(longFilename));
-        } catch (Exception e) {
-            LOGGER.error(e, "Problems loading long op: {}", opName);
+        //attempt to load long vals; most operations have none
+        File longFile = new File(String.format("./data/operations/long/%s", opName));
+        if (longFile.exists()) {
+            try (FileInputStream longValues = new FileInputStream(longFile)) {
+                opValues.load(longValues);
+            } catch (Exception e) {
+                LOGGER.error(e, "Problems loading long op: {}", opName);
+            }
         }
 
         opName = opName.substring(0, opName.length() - 4);//remove ".txt"

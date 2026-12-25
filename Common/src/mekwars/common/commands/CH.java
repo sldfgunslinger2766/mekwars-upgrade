@@ -42,8 +42,8 @@ import megamek.logging.MMLogger;
 import mekwars.common.House;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.panels.CCommPanel;
-import mekwars.common.util.StringUtils;
 
 /**
  * Handles the {@code "CH"} protocol prefix — the main chat-broadcast command the server uses to deliver every
@@ -189,9 +189,8 @@ public class CH extends Command {
                      */
 
                     if (MathUtility.parseBoolean(client.getConfigParam("INVERT_CHAT_COLOR"), false)) {
-                        factioncolor = StringUtils.color2html(StringUtils.invertColor(StringUtils.html2Color(
-                              factioncolor)));
-                        usercolor = StringUtils.color2html(StringUtils.invertColor(StringUtils.html2Color(usercolor)));
+                        factioncolor = ClientTheme.invertChatColor(factioncolor);
+                        usercolor = ClientTheme.invertChatColor(usercolor);
                     }
 
                     String colorSetting = client.getConfig().getParam("PLAYER_CHAT_COLOR_MODE").toLowerCase();
@@ -330,9 +329,8 @@ public class CH extends Command {
                      */
 
                     if (MathUtility.parseBoolean(client.getConfigParam("INVERT_CHAT_COLOR"), false)) {
-                        factioncolor = StringUtils.color2html(StringUtils.invertColor(StringUtils.html2Color(
-                              factioncolor)));
-                        usercolor = StringUtils.color2html(StringUtils.invertColor(StringUtils.html2Color(usercolor)));
+                        factioncolor = ClientTheme.invertChatColor(factioncolor);
+                        usercolor = ClientTheme.invertChatColor(usercolor);
                     }
 
                     String colorSetting = client.getConfig().getParam("PLAYER_CHAT_COLOR_MODE").toLowerCase();
@@ -467,9 +465,8 @@ public class CH extends Command {
                      */
 
                     if (MathUtility.parseBoolean(client.getConfigParam("INVERT_CHAT_COLOR"), false)) {
-                        factioncolor = StringUtils.color2html(StringUtils.invertColor(StringUtils.html2Color(
-                              factioncolor)));
-                        usercolor = StringUtils.color2html(StringUtils.invertColor(StringUtils.html2Color(usercolor)));
+                        factioncolor = ClientTheme.invertChatColor(factioncolor);
+                        usercolor = ClientTheme.invertChatColor(usercolor);
                     }
 
                     String colorSetting = client.getConfig().getParam("PLAYER_CHAT_COLOR_MODE").toLowerCase();

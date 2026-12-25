@@ -1,7 +1,12 @@
-50 Common
-1 Rare
-2 Steiner
-2 Marik
-2 Liao
-2 Kurita
-2 Davion
+Periphery_Light
+Firestarter FS9-H,173
+Locust LCT-1V,173
+Wasp WSP-1A,173
+Stinger STG-3R,135
+Javelin JVN-10N,77
+Commando COM-2D,58
+Jenner JR7-D,58
+Ostscout OTT-7J,58
+Spider SDR-5V,38
+Stinger STG-3G,38
+Javelin JVN-10F 'Fire Javelin',19

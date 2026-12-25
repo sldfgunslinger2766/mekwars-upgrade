@@ -1,0 +1,9 @@
+Clan Diamond Shark_HeavyVehicle
+Demon Tank,339
+Demon Tank (Royal),240
+Oro Heavy Tank,222
+Ishtar Heavy Fire Support Tank,80
+Kokou Defense Tank,77
+Kokou Defense Tank (XL),39
+Athena Combat Vehicle,1
+Burke Defense Tank,1

@@ -1,0 +1,16 @@
+Clan Blood Spirit_HeavyAero
+Hydaspes,260
+Xerxes,131
+Kirghiz Prime,110
+Rapier RPR-100b,71
+Hammerhead HMR-HD,70
+Ahab AHB-443,50
+Eagle EGL-R6,50
+Kirghiz A,50
+Kirghiz B,50
+Thunderbird TRB-D36,50
+Kirghiz C,40
+Ahab AHB-443b,20
+Hammerhead HMR-HDb,20
+Rapier RPR-200,19
+Thunderbird TRB-D36b,10

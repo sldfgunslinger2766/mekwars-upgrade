@@ -1,0 +1,13 @@
+Tortuga Dominions_HeavyAero
+Thunderbird TRB-D36,337
+Eagle EGL-R6,163
+Stuka STU-K5,117
+Riever F-100,115
+Slayer SL-15,115
+Chippewa CHP-W5,92
+Chippewa CHP-W10,30
+Stuka STU-K15,17
+Eagle EGL-R10,6
+Eagle EGL-R4,6
+Eagle EGL-R9,3
+Chippewa CHP-W7,1

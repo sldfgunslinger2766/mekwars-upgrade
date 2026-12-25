@@ -1,0 +1,40 @@
+Clan Fire Mandrill_Medium
+Dragonfly (Viper) Prime,86
+Black Hawk (Nova) Prime,79
+Ryoken (Stormcrow) Prime,77
+Shadow Hawk IIC,71
+Goshawk (Vapor Eagle) 2,55
+Fenris (Ice Ferret) Prime,46
+Black Hawk (Nova) D,43
+Dragonfly (Viper) A,43
+Battle Cobra B,42
+Shadow Cat Prime,42
+Goshawk (Vapor Eagle),35
+Black Hawk (Nova) B,29
+Dragonfly (Viper) B,29
+Dragonfly (Viper) D,29
+Battle Cobra Prime,28
+Shadow Cat A,28
+Ryoken (Stormcrow) B,24
+Fenris (Ice Ferret) B,23
+Black Hawk (Nova) A,21
+Black Hawk (Nova) C,21
+Goshawk (Vapor Eagle) 5,21
+Shadow Cat B,21
+Fenris (Ice Ferret) C,16
+Fenris (Ice Ferret) D,16
+Ryoken (Stormcrow) A,16
+Ryoken (Stormcrow) C,15
+Battle Cobra A,14
+Ryoken (Stormcrow) D,8
+Fenris (Ice Ferret) A,7
+Goshawk (Vapor Eagle) 6,7
+Coyotl Prime,1
+Crab CRB-27b,1
+Griffin GRF-2N,1
+Griffin IIC,1
+Griffin IIC 2,1
+Lynx C,1
+Lynx LNX-9Q,1
+Night Chanter Prime,1
+Shadow Hawk IIC 2,1

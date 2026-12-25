@@ -88,7 +88,11 @@ public class PlanetSearchDialog extends javax.swing.JDialog implements java.awt.
 
         //setup the a list of names to feed into a list
         planetNames = new java.util.TreeSet<>();//tree to alpha sort
-        for (Planet planet : planets) {planetNames.add(planet.getName());}
+        for (Planet planet : planets) {
+            if (!planet.isConnector()) {
+                planetNames.add(planet.getName());
+            }
+        }
         final String[] allPlanetNames = planetNames.toArray(new String[planetNames.size()]);
 
         //construct the planet name list

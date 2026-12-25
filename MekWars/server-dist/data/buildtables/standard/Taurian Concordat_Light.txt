@@ -1,0 +1,42 @@
+Taurian Concordat_Light
+Firestarter FS9-H,98
+Commando COM-2D,96
+Javelin JVN-10N,90
+Stinger STG-3R,82
+Wasp WSP-1A,74
+Locust LCT-1V,71
+UrbanMech UM-R60,31
+Jenner JR7-D,30
+Ostscout OTT-7J,30
+Panther PNT-9R,30
+Valkyrie VLK-QA,23
+Locust LCT-1M,21
+Mongoose MON-67,21
+Stinger STG-3G,21
+Hornet HNT-151,20
+Spider SDR-5V,20
+Carbine CON-1 ConstructionMech (RL),19
+Dig King RCL-1 MiningMech MOD,19
+Firebee FRB-2E,19
+Powerman SC XI-M LoaderMech MOD,19
+Powerman SC XI-M-B LoaderMech MOD,19
+Toro TR-A-6,19
+Wasp WSP-1D,12
+Javelin JVN-10F 'Fire Javelin',11
+Crosscut ED-X2 LoggerMech (RL),10
+Crosscut ED-X2M LoggerMech MOD,10
+Crosscut ED-X4K LoggerMech,10
+Harvester Ant KIC-3M AgroMech MOD,10
+Harvester Ant KIC-3M-B AgroMech MOD,10
+Hornet HNT-152,10
+Locust LCT-1E,10
+Panther PNT-8Z,10
+Wasp WSP-1,10
+Wasp WSP-1L,10
+Valkyrie VLK-QF,2
+Javelin JVN-10A,1
+Locust LCT-3V,1
+Spider SDR-5D,1
+Stinger LAM STG-A5,1
+SuburbanMech UM-R90,1
+Wasp LAM WSP-105,1

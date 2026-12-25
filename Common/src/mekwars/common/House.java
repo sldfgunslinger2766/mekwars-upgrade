@@ -1,4 +1,36 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -29,6 +61,7 @@ import megamek.common.TechConstants;
 import megamek.common.equipment.AmmoType;
 import mekwars.common.persistence.BinReader;
 import mekwars.common.persistence.BinWriter;
+import mekwars.common.util.MunitionUtils;
 
 /**
  * Represents a major faction ("House") in the campaign galaxy — e.g. a BattleTech Great House, Clan, or
@@ -173,8 +206,10 @@ public class House {
         int size = in.readInt("faction_banned_ammo_size");
         for (; size > 0; size--) {
             String munition = in.read("munition");
-            AmmoType.Munitions mun = AmmoType.Munitions.valueOf(munition);
-            bannedAmmo.add(mun);
+            AmmoType.Munitions bannedMunition = MunitionUtils.fromName(munition);
+            if (bannedMunition != null) {
+                bannedAmmo.add(bannedMunition);
+            }
         }
 
         for (int pos = 0; pos < Unit.MAX_BUILD; pos++) {
@@ -186,7 +221,7 @@ public class House {
         this.setHouseDefectionTo(in.readBoolean("defectTo"));
         this.setUsedMekBayMultiplier((float) in.readDouble("usedMekBayMultiplier"));
 
-        size = in.readInt("sub_faction_size");
+        size = in.readInt("subfactionsize");
 
         this.subFactionList.clear();
         for (; size > 0; size--) {
@@ -489,7 +524,7 @@ public class House {
 
         out.println(this.getBannedAmmo().size(), "faction_banned_ammo_size");
         for (AmmoType.Munitions munition : this.getBannedAmmo()) {
-            out.println(munition.ordinal(), "munition");
+            out.println(munition.name(), "munition");
         }
 
         for (int pos = 0; pos < Unit.MAX_BUILD; pos++) {

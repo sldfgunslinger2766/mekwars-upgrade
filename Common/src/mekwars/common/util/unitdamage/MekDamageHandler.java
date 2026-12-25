@@ -64,9 +64,7 @@ import mekwars.common.util.UnitUtils;
  * Mek location ({@link Mek#LOC_HEAD} through {@link Mek#LOC_LEFT_LEG}) is emitted using the raw
  * Mek location index; rear torso armor is emitted separately using the
  * {@link UnitUtils#LOC_CENTER_TORSO}/{@link UnitUtils#LOC_LTR}/{@link UnitUtils#LOC_RTR} pseudo
- * location codes intended to distinguish it from front armor on decode (see the implementation
- * note on {@link #applyDamageString} - the center-torso rear case appears to reuse the same
- * numeric code as center-torso front armor, which looks like a location-encoding bug).</li>
+ * location codes intended to distinguish it from front armor on decode.</li>
  * <li><b>Internal structure</b> - repeated {@code location%points%} pairs for every location
  * whose current internal structure differs from its original value.</li>
  * <li><b>Critical slots</b> - repeated {@code location%slot%marker%} triples, where marker is
@@ -128,15 +126,9 @@ public class MekDamageHandler extends AbstractUnitDamageHandler {
 
             // Rear torso armor is reported separately from the front-armor loop above (Mek's
             // getArmor(loc)/getOArmor(loc) without the rear flag only covers front-facing
-            // armor). NOTE: UnitUtils.LOC_CENTER_TORSO (1) is the same numeric value as
-            // Mek.LOC_CENTER_TORSO, i.e. the code used to tag CT *front* armor a few lines
-            // above - this looks like it should instead be UnitUtils.LOC_CENTER_TORSOR (8),
-            // mirroring how LOC_RTR/LOC_LTR are front-index + 7. As written, CT rear-armor
-            // entries are indistinguishable from CT front-armor entries once encoded, and (see
-            // applyDamageString) the decode-side threshold check derives from this same
-            // constant, so this apparent bug affects both directions consistently.
+            // armor). It uses its own location codes, which are the front codes + 7.
             if (unit.getArmor(Mek.LOC_CENTER_TORSO, true) != unit.getOArmor(Mek.LOC_CENTER_TORSO, true)) {
-                result.append(UnitUtils.LOC_CENTER_TORSO);
+                result.append(UnitUtils.LOC_CENTER_TORSOR);
                 result.append(delimiter2);
                 result.append(Math.max(unit.getArmor(Mek.LOC_CENTER_TORSO, true), 0));
                 result.append(delimiter2);
@@ -392,16 +384,8 @@ public class MekDamageHandler extends AbstractUnitDamageHandler {
      * {@link StringTokenizer}s split first on {@code "-"} then on {@code "%"}, and replays the
      * encoded state onto {@code unit}.
      * <p>
-     * <b>Implementation note / possible bug:</b> the external-armor section decides whether an
-     * entry is rear-torso armor via {@code location >= UnitUtils.LOC_CENTER_TORSO}. Since
-     * {@code UnitUtils.LOC_CENTER_TORSO == Mek.LOC_CENTER_TORSO == 1}, this threshold is true
-     * for every location code except {@code Mek.LOC_HEAD} (0) - i.e. it also catches CT/RT/LT
-     * front-torso and arm/leg front-armor entries (codes 1-7), routing them into the
-     * {@code location - 7} rear-armor branch instead of the front-armor branch, which yields
-     * negative or otherwise incorrect location indices for everything except head armor. A
-     * threshold of {@code UnitUtils.LOC_CENTER_TORSOR} (8) - the unused constant that mirrors
-     * how {@code LOC_RTR}/{@code LOC_LTR} are defined as front-index + 7 - looks like what was
-     * intended. This is documented as observed behavior only; it has not been changed here.
+     * In the external-armor section, codes from {@code UnitUtils.LOC_CENTER_TORSOR} on stand for rear torso armor;
+     * subtracting 7 gives the location.
      * <p>
      * Critical slot markers are applied as: {@code "@"} sets the slot (and its mounted
      * equipment, if any) missing, and zeroes any remaining ammo shots on that equipment;
@@ -439,9 +423,7 @@ public class MekDamageHandler extends AbstractUnitDamageHandler {
             int location = MathUtility.parseInt(externalArmor.nextToken(), 0);
             int armor = MathUtility.parseInt(externalArmor.nextToken(), 0);
 
-            // See the "possible bug" note in this method's Javadoc: this threshold check
-            // catches far more than just rear-torso entries.
-            if (location >= UnitUtils.LOC_CENTER_TORSO) {
+            if (location >= UnitUtils.LOC_CENTER_TORSOR) {
                 unit.setArmor(armor, location - 7, true);
 
                 if (!isRepairing) {

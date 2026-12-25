@@ -1,0 +1,16 @@
+Niops Association_HeavyAero
+Rapier RPR-100,255
+Ahab AHB-443,178
+Eagle EGL-R6,102
+Thunderbird TRB-D36,100
+Hammerhead HMR-HD,91
+Hammerhead HMR-HE,91
+Riever F-100,48
+Slayer SL-15,33
+Chippewa CHP-W5,31
+Transgressor TR-13,24
+Stuka STU-K5,22
+Transgressor TR-14 'AC',9
+Chippewa CHP-W10,7
+Riever F-100a,5
+Stuka STU-K15,4

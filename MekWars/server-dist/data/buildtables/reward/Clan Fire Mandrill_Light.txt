@@ -1,0 +1,32 @@
+Clan Fire Mandrill_Light
+Mandrill,113
+Koshi (Mist Lynx) Prime,109
+Locust IIC,93
+Koshi (Mist Lynx) B,78
+Dasher (Fire Moth) Prime,60
+Baboon (Howler),56
+Peregrine (Horned Owl) 2,46
+Vixen (Incubus),46
+Dasher (Fire Moth) B,45
+Dasher (Fire Moth) D,45
+Peregrine (Horned Owl),34
+Koshi (Mist Lynx) C,32
+Koshi (Mist Lynx) D,32
+Puma (Adder) B,32
+Puma (Adder) D,32
+Puma (Adder) A,17
+Puma (Adder) C,17
+Puma (Adder) Prime,17
+Vixen (Incubus) 2,16
+Dasher (Fire Moth) A,15
+Dasher (Fire Moth) C,15
+Vixen (Incubus) 8,15
+Baboon (Howler) 4,14
+Locust IIC 2,4
+Locust IIC 3,4
+Night Hawk NTK-2Q,4
+Uller (Kit Fox) Prime,3
+Talon TLN-5W,2
+Uller (Kit Fox) A,2
+Uller (Kit Fox) B,2
+Uller (Kit Fox) D,2

@@ -1,0 +1,16 @@
+Fiefdom of Randis_LightAero
+Seydlitz SYD-Z2,228
+Sparrowhawk SPR-H5,156
+Sabre SB-27,154
+Thrush TR-7,104
+Cheetah F-10,102
+Sholagar SL-21,79
+Seydlitz SYD-21,57
+Centurion CNT-1D,38
+Sholagar SL-21L,20
+Centurion CNT-1A,19
+Centurion CNT-2D,19
+Cheetah F-11-R,19
+Cheetah F-12-S,2
+Sparrowhawk SPR-H5K,2
+Seydlitz SYD-Z3,1

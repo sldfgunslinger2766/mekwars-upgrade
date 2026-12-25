@@ -35,8 +35,6 @@ package mekwars.common.gui.models;
 
 import java.awt.Color;
 import java.awt.Component;
-import java.io.File;
-import java.io.IOException;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Enumeration;
@@ -44,13 +42,13 @@ import java.util.StringTokenizer;
 import javax.swing.JTable;
 import javax.swing.table.TableCellRenderer;
 
-import megamek.client.ui.tileset.MekTileset;
 import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
 import mekwars.common.Unit;
 import mekwars.common.campaign.CArmy;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.MekInfo;
 
 /**
@@ -91,8 +89,6 @@ public class Renderer extends MekInfo implements TableCellRenderer, Serializable
      *  {@link #getTableCellRendererComponent}); not read elsewhere in this class beyond that use. */
     int mekNum;
 
-    /** Loads unit silhouette/portrait mappings used by the inherited {@link MekInfo} image display. */
-    MekTileset mekTileset = new MekTileset(new File("data/images/units/"));
     /** Base neutral-gray background color used as the anchor for weight-class color gradients. */
     Color dcolor = new Color(220, 220, 220);
 
@@ -103,12 +99,6 @@ public class Renderer extends MekInfo implements TableCellRenderer, Serializable
     public Renderer(MekTableModel mekTableModel, IClient client) {
         super(client);
         this.mekTableModel = mekTableModel;
-
-        try {
-            mekTileset.loadFromFile("mechset.txt");
-        } catch (IOException ex) {
-            LOGGER.error(ex, "Unable to read data/images/units/mechset.txt");
-        }
     }
 
     /**
@@ -128,8 +118,16 @@ public class Renderer extends MekInfo implements TableCellRenderer, Serializable
      * relies on {@code mekNum} here can diverge from the row/column mapping the model itself uses,
      * potentially blanking the wrong cells as the hangar grows across multiple rows.
      */
+    @Override
     public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus,
           int row, int column) {
+        prepareCell(row, column);
+        ClientTheme.setStatusBackground(this, getBackground());
+        return this;
+    }
+
+    /** Sets the picture, text, tooltip and background of one cell. The colors are those for a light theme. */
+    private void prepareCell(int row, int column) {
         Component component = this;
         mekTableModel.chqPanel.setOpaque(true);
         setText(mekTableModel.getValueAt(row, column));
@@ -149,12 +147,12 @@ public class Renderer extends MekInfo implements TableCellRenderer, Serializable
                     component.setBackground(new Color(235, 225, 5));
                 }
 
-                return component;
+                return;
             }
         } else if (column == 0) {
             // Hangar Color (pale purple)
             component.setBackground(new Color(dcolor.getRed() - 33, dcolor.getBlue() - 33, dcolor.getGreen() - 7));
-            return component;
+            return;
         }
         CUnit cm = mekTableModel.getMekAt(row, column);
         if (cm != null) {
@@ -257,7 +255,7 @@ public class Renderer extends MekInfo implements TableCellRenderer, Serializable
             // (if quirks are enabled server-side) a teal "[Quirks]" block listing the unit's quirks.
             if (MathUtility.parseBoolean(mekTableModel.chqPanel.getClient().getConfig().getParam(
                   "EXPANDED_UNIT_TOOLTIP"), false)) {
-                C3Text.append("<font color=\"purple\">");
+                C3Text.append(getTooltipFont("purple"));
                 C3Text.append("<b>[General]</b><br>");
                 C3Text.append(String.format("Weight: %s Tons (%s)<br>", cm.getEntity().getWeight(), cm.getEntity()
                                                                                        .getWeightClassName()));
@@ -282,15 +280,15 @@ public class Renderer extends MekInfo implements TableCellRenderer, Serializable
                 C3Text.append("Heat Capacity: ").append(cm.getEntity().getHeatCapacity()).append("<br>");
 
                 if (cm.getEntity().canFlipArms()) {
-                    C3Text.append("Arms Flip: <font color=\"green\">YES</font><br>");
+                    C3Text.append("Arms Flip: ").append(getTooltipFont("green")).append("YES</font><br>");
                 } else {
-                    C3Text.append("Arms Flip: <font color=\"red\">NO</font><br>");
+                    C3Text.append("Arms Flip: ").append(getTooltipFont("red")).append("NO</font><br>");
                 }
 
                 C3Text.append("</font>");
                 //End General (purple)
 
-                C3Text.append("<font color=\"blue\">");
+                C3Text.append(getTooltipFont("blue"));
                 C3Text.append("<b>[Weapons]</b><br>");
                 cm.getEntity().getWeaponList().forEach(weapon -> {
                     C3Text.append(weapon.getName()).append(" (");
@@ -307,7 +305,7 @@ public class Renderer extends MekInfo implements TableCellRenderer, Serializable
                 //Quirks...
                 if (MathUtility.parseBoolean(mekTableModel.chqPanel.getClient().getServerConfigs("EnableQuirks"),
                       false)) {
-                    C3Text.append("<font color=\"teal\">");
+                    C3Text.append(getTooltipFont("teal"));
                     C3Text.append("<b>[Quirks]</b><br>");
 
                     StringTokenizer stringTokenizer = new StringTokenizer(cm.getHtmlQuirksList(), "*");
@@ -568,6 +566,9 @@ public class Renderer extends MekInfo implements TableCellRenderer, Serializable
                 setText("");
             }
         }
-        return component;
+    }
+
+    private static String getTooltipFont(String color) {
+        return String.format("<font color=\"%s\">", ClientTheme.readableHtml(color, "ToolTip.background"));
     }
 }// end Renderer

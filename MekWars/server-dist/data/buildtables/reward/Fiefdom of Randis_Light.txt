@@ -1,0 +1,36 @@
+Fiefdom of Randis_Light
+Wasp WSP-1A,141
+Stinger STG-3R,136
+Locust LCT-1V,87
+Firestarter FS9-H,85
+Javelin JVN-10N,51
+Panther PNT-9R,51
+Jenner JR7-D,35
+Stinger STG-3G,35
+Valkyrie VLK-QA,34
+Hornet HNT-151,33
+Commando COM-2D,18
+Locust LCT-3V,18
+Spider SDR-5V,18
+Javelin JVN-10A,17
+Javelin JVN-10F 'Fire Javelin',17
+Locust LCT-1M,17
+Mongoose MON-67,17
+Ostscout OTT-7J,17
+Stinger LAM STG-A5,17
+Valkyrie VLK-QF,17
+Wasp LAM WSP-105,17
+Wasp WSP-1D,17
+Wasp WSP-1K,17
+Commando COM-7X,16
+Commando COM-7Y,16
+Commando COM-7Y2 'Blazing Inferno',16
+Falcon FLC-4N,16
+Hornet HNT-152,16
+Commando COM-1B,1
+Hermes HER-1A,1
+Hermes HER-1B,1
+Locust LCT-1E,1
+Locust LCT-1S,1
+UrbanMech UM-R60,1
+Wasp WSP-1L,1

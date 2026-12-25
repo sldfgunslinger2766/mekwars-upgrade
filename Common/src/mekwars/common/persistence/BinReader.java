@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -17,12 +50,12 @@
 package mekwars.common.persistence;
 
 import java.io.BufferedReader;
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.Reader;
+import java.io.UncheckedIOException;
 
-import jakarta.annotation.Nullable;
 import megamek.codeUtilities.MathUtility;
-import megamek.logging.MMLogger;
 
 /**
  * Reads the simple {@code name=value} line-oriented text format written by {@link BinWriter}, used to persist
@@ -36,8 +69,6 @@ import megamek.logging.MMLogger;
  * @author Imi (immanuel.scholz@gmx.de)
  */
 public class BinReader {
-    final private static MMLogger LOGGER = MMLogger.create(BinReader.class);
-
     private final BufferedReader in;
 
     /**
@@ -54,7 +85,7 @@ public class BinReader {
      *
      * @param debugName expected field name; must match the key on the next line
      *
-     * @return the parsed integer, or {@code 0} if the line is missing, malformed, or the key does not match
+     * @return the parsed integer, or {@code 0} if the value is not a number
      */
     public int readInt(String debugName) {
         return MathUtility.parseInt(read(debugName), 0);
@@ -65,24 +96,44 @@ public class BinReader {
      *
      * @param debugName expected field name; must match the key on the next line
      *
-     * @return the raw value portion of the line (everything after the first {@code '='}), or {@code null} if the
-     *         key does not match {@code debugName} or the line could not be read
+     * @return the raw value portion of the line (everything after the first {@code '='})
+     *
+     * @throws UncheckedIOException if the stream has ended, reading fails or times out, or the next line is not the
+     *                              expected field
      */
-    @Nullable
     public String read(String debugName) {
         try {
-            String s = in.readLine();
-
-            if (!s.substring(0, s.indexOf('=')).equals(debugName)) {
-                return null;
-            }
-
-            return s.substring(s.indexOf('=') + 1);
+            return readLine(debugName);
         } catch (IOException e) {
-            LOGGER.error(e, "Could not read from input stream");
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /**
+     * Reads the next line as a String field, failing if it cannot be read.
+     * <p>
+     * Unlike {@link #read(String)}, this throws a checked exception. Use it for network data, where callers read until
+     * an exception tells them that the server has stopped sending.
+     *
+     * @param debugName expected field name; must match the key on the next line
+     *
+     * @return the value portion of the line (everything after the first {@code '='})
+     *
+     * @throws EOFException if the stream has ended
+     * @throws IOException  if reading fails or times out, or if the next line is not the expected field
+     */
+    public String readLine(String debugName) throws IOException {
+        String line = in.readLine();
+        if (line == null) {
+            throw new EOFException("Stream ended while reading " + debugName);
         }
 
-        return null;
+        String prefix = debugName + '=';
+        if (!line.startsWith(prefix)) {
+            throw new IOException("Expected field " + debugName + " but read: " + line);
+        }
+
+        return line.substring(prefix.length());
     }
 
     /**
@@ -90,7 +141,7 @@ public class BinReader {
      *
      * @param debugName expected field name; must match the key on the next line
      *
-     * @return the parsed double, or {@code 0.0} if the line is missing, malformed, or the key does not match
+     * @return the parsed double, or {@code 0.0} if the value is not a number
      */
     public double readDouble(String debugName) {
         return MathUtility.parseDouble(read(debugName), 0.0);
@@ -102,14 +153,10 @@ public class BinReader {
      *
      * @param debugName expected field name; must match the key on the next line
      *
-     * @return the parsed boolean, or {@code false} if the line is missing or the key does not match
+     * @return the parsed boolean
      */
     public boolean readBoolean(String debugName) {
         String string = read(debugName);
-
-        if (string == null) {
-            return false;
-        }
 
         return !string.equalsIgnoreCase("false") && !string.equals("0") && !string.isEmpty();
     }

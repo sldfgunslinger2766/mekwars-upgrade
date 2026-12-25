@@ -1,0 +1,9 @@
+Hanseatic League_AssaultVehicle
+Demolisher Heavy Tank (Mk. II),273
+Partisan Heavy Tank,273
+Rhino Fire Support Tank,211
+Rhino Fire Support Tank (MG),100
+Rhino Fire Support Tank (Flamer),51
+Schrek PPC Carrier,33
+Rhino Fire Support Tank (SL),31
+Schrek AC Carrier,29

@@ -1,0 +1,44 @@
+Bandit Caste_Heavy
+Ostroc OSR-2Cb,180
+Thunderbolt TDR-5Sb,108
+Warhammer WHM-6Rb,90
+Crusader CRD-3R,63
+Flashman FLS-8K,63
+Archer ARC-2Rb,45
+Black Knight BL-6-KNT,45
+Daedalus GTX2 (Militarized),45
+Crusader CRD-2R,36
+Grizzly,36
+Marauder C,36
+Orion ON1-K,36
+Rifleman IIC,36
+Warhammer C,36
+Archer C,18
+Thunderbolt TDR-5S,18
+Loki (Hellbringer) Prime,13
+Lupus Prime,9
+Orion ON1-Kb,9
+Vulture (Mad Dog) Prime,9
+Loki (Hellbringer) A,7
+Mad Cat (Timber Wolf) Prime,6
+Spirit Walker Prime,6
+Lupus A,5
+Thor (Summoner) Prime,5
+Vulture (Mad Dog) B,5
+Mad Cat (Timber Wolf) C,4
+Galahad (Glass Spider),3
+Loki (Hellbringer) B,3
+Lupus B,3
+Thor (Summoner) C,3
+Thor (Summoner) D,3
+Vulture (Mad Dog) A,3
+Mad Cat (Timber Wolf) A,2
+Thor (Summoner) B,2
+Vulture (Mad Dog) C,2
+Black Knight BL-6b-KNT,1
+Fire Scorpion,1
+Mad Cat (Timber Wolf) B,1
+Mad Cat (Timber Wolf) D,1
+Spirit Walker A,1
+Thor (Summoner) A,1
+Thresher,1

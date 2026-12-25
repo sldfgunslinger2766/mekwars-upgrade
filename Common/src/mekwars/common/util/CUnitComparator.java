@@ -107,7 +107,7 @@ public class CUnitComparator implements java.util.Comparator<CUnit> {
                 Integer unit2PK = rhs.getPilot().getKills();
                 return unit1PK.compareTo(unit2PK);
 
-            case HQ_SORT_TYPE: //type as in Mech, Veh, Inf, etc.
+            case HQ_SORT_TYPE: //type as in Mek, Veh, Inf, etc.
                 Integer unit1Type = lhs.getType();
                 Integer unit2Type = rhs.getType();
                 return unit1Type.compareTo(unit2Type);

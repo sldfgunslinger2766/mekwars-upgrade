@@ -1,0 +1,19 @@
+Lothian League_AssaultVehicle
+Partisan Heavy Tank,178
+Demolisher Heavy Tank (Mk. II),140
+Rhino Fire Support Tank,139
+Rhino Fire Support Tank (Flamer),79
+Rhino Fire Support Tank (MG),79
+Brunel Dump Truck (LRM),60
+Demolisher Heavy Tank (Mk. I),59
+Devastator Heavy Tank,59
+Demolisher Heavy Tank (Defensive),40
+Rhino Fire Support Tank (SL),40
+Partisan Heavy Tank (AC2),39
+Partisan Heavy Tank (LRM),39
+Schrek AC Carrier,21
+Schrek PPC Carrier,21
+Ontos Heavy Tank,2
+Puma Assault Tank PAT-005,2
+Alacorn Heavy Tank Mk VI,1
+Behemoth Heavy Tank,1

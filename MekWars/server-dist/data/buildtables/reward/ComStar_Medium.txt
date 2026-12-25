@@ -1,0 +1,24 @@
+ComStar_Medium
+Crab CRB-27,168
+Sentinel STN-3L,145
+Kintaro KTO-19,133
+Trebuchet TBT-3C,75
+Wolverine WVR-6R,75
+Wyvern WVE-5N,75
+Crab CRB-27b,40
+Dervish DV-6M,35
+Assassin ASN-21,29
+Phoenix Hawk LAM Mk I PHX-HK1,29
+Phoenix Hawk PXH-1,29
+Shadow Hawk SHD-2H,29
+Hunchback HBK-4G,23
+Vulcan VL-2T,23
+Kintaro KTO-19b,17
+Phoenix Hawk LAM PHX-HK2,17
+Phoenix Hawk LAM PHX-HK2M,17
+Hunchback HBK-4P,12
+Hunchback HBK-4H,6
+Hunchback HBK-4J,6
+Hunchback HBK-4N,6
+Hunchback HBK-4SP,6
+Vulcan VL-5T,6

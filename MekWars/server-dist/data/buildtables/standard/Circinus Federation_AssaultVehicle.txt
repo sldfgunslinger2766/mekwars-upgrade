@@ -1,0 +1,25 @@
+Circinus Federation_AssaultVehicle
+Puma Assault Tank PAT-005,165
+Alacorn Heavy Tank Mk VI,118
+Demolisher Heavy Tank (Mk. II),79
+Rhino Fire Support Tank,76
+Behemoth Heavy Tank,69
+Partisan Heavy Tank,69
+Brunel Dump Truck (LRM),57
+Devastator Heavy Tank,55
+Ontos Heavy Tank,53
+Rhino Fire Support Tank (Flamer),41
+Rhino Fire Support Tank (MG),41
+Schrek PPC Carrier,31
+Schrek AC Carrier,30
+Demolisher Heavy Tank (Mk. I),27
+Demolisher Heavy Tank (Defensive),21
+Rhino Fire Support Tank (SL),20
+Partisan Heavy Tank (AC2),11
+Partisan Heavy Tank (LRM),11
+Behemoth Heavy Tank (Armor),10
+Behemoth Heavy Tank (Flamer),10
+Schrek PPC Carrier (Anti-Infantry),5
+Ontos Heavy Tank (Fusion),1
+Soarece Superheavy MBT,1
+SturmFeur Heavy Tank,1

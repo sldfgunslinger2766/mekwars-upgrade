@@ -1,0 +1,23 @@
+Hanseatic League_Light
+Firestarter FS9-H,136
+Stinger STG-3R,77
+Commando COM-1A,69
+Trooper TP-1R,67
+Javelin JVN-10N,66
+Wasp WSP-1A,66
+Commando COM-2D,65
+Powerman SC XI-M-B LoaderMech MOD,51
+UrbanMech UM-R60,49
+Powerman SC XI-M LoaderMech MOD,48
+Crosscut ED-X4K LoggerMech,44
+Firebee FRB-2E,38
+Jenner JR7-D,37
+Spider SDR-5V,37
+Wasp WSP-1,32
+Panther PNT-8Z,28
+Crosscut ED-X2 LoggerMech (RL),22
+Crosscut ED-X2M LoggerMech MOD,22
+Stinger STG-3G,20
+Firebee FRB-1E (WAM-B),10
+Jenner JR7-A,9
+Panther PNT-9R,9

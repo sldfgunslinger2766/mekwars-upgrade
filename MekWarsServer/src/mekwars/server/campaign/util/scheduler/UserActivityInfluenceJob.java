@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2016
  *
  * Original author - Bob Eldred (billypinhead@users.sourceforge.net)
@@ -117,7 +150,7 @@ public class UserActivityInfluenceJob implements Job, MWRepeatingJob, JobIdentif
         //String factionName = data.getString(FACTION_NAME);
         //Double armyWeight = data.getDoubleFromString(ARMY_WEIGHT);
 
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(playerName);
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(playerName);
         if (p == null) {
             LOGGER.error("Null player " + playerName + " in UserActivityInfluenceJob.");
             mekwars.server.campaign.util.scheduler.UserActivityInfluenceJob.stop(playerName);
@@ -138,7 +171,7 @@ public class UserActivityInfluenceJob implements Job, MWRepeatingJob, JobIdentif
      *
      * @return true if the player qualifies, false if not
      */
-    private boolean userGetsInfluence(server.campaign.SPlayer p) {
+    private boolean userGetsInfluence(mekwars.server.campaign.SPlayer p) {
         // cant get any inf beyond ceiling, so no reason to do the math
         int fluCeiling = Integer.parseInt(p.getMyHouse().getConfig("InfluenceCeiling"));
         int influence = p.getInfluence();
@@ -157,7 +190,7 @@ public class UserActivityInfluenceJob implements Job, MWRepeatingJob, JobIdentif
             return false;
         }
 
-        if (p.getDutyStatus() != server.campaign.SPlayer.STATUS_ACTIVE) {
+        if (p.getDutyStatus() != mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
             return false;
         }
 
@@ -165,7 +198,7 @@ public class UserActivityInfluenceJob implements Job, MWRepeatingJob, JobIdentif
             return false;
         }
 
-        if (p.getDutyStatus() != server.campaign.SPlayer.STATUS_ACTIVE) {
+        if (p.getDutyStatus() != mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
             return false;
         }
 
@@ -180,7 +213,7 @@ public class UserActivityInfluenceJob implements Job, MWRepeatingJob, JobIdentif
      *
      * @return How much influence the player receives.
      */
-    private int calculateInfluence(server.campaign.SPlayer p) {
+    private int calculateInfluence(mekwars.server.campaign.SPlayer p) {
         double weightedNumArmies = p.getWeightedArmyNumber();
         double totalInfluenceGrant = 0;
         double baseFlu = Double.parseDouble(p.getMyHouse().getConfig("BaseInfluence"));
@@ -214,9 +247,9 @@ public class UserActivityInfluenceJob implements Job, MWRepeatingJob, JobIdentif
      *
      * @return the message
      */
-    private String getInfluenceMessage(server.campaign.SPlayer p, int flu) {
+    private String getInfluenceMessage(mekwars.server.campaign.SPlayer p, int flu) {
         String fileName = "";
-        server.campaign.SHouse faction = p.getHouseFightingFor();
+        mekwars.server.campaign.SHouse faction = p.getHouseFightingFor();
 
         if (faction == null) {
             fileName = "./data/influencemessages/CommonInfluenceMessages.txt";
@@ -278,9 +311,9 @@ public class UserActivityInfluenceJob implements Job, MWRepeatingJob, JobIdentif
             }
         }
 
-        java.util.Vector<server.campaign.SUnit> units = p.getUnits();
+        java.util.Vector<mekwars.server.campaign.SUnit> units = p.getUnits();
         int unitId = rand.nextInt(units.size());// random
-        server.campaign.SUnit unitForMessages = units.elementAt(unitId);
+        mekwars.server.campaign.SUnit unitForMessages = units.elementAt(unitId);
         String fluMessageWithPilotName = fluMessage.replaceAll("PILOT", unitForMessages.getPilot().getName());
         String fluMessageWithModelName = fluMessageWithPilotName.replaceAll("UNIT", unitForMessages.getModelName());
         String fluMessageWithPlayerName = fluMessageWithModelName.replaceAll("PLAYER", p.getName());

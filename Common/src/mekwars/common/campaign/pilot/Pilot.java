@@ -45,7 +45,7 @@ import mekwars.common.campaign.pilot.skills.PilotSkills;
 
 
 /**
- * MekWars' own model of a MechWarrior/pilot: name, gunnery/piloting skill ratings, campaign-specific
+ * MekWars' own model of a MekWarrior/pilot: name, gunnery/piloting skill ratings, campaign-specific
  * {@link PilotSkill}s (Weapon Specialist, Trait, etc.), kill count, and current faction assignment.
  * <p>
  * This is distinct from MegaMek's own crew/pilot classes; it is the persistent, campaign-tracked record that

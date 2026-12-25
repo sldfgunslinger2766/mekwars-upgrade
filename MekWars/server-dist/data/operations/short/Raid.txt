@@ -1,0 +1,2 @@
+MinAttackerBV=0
+MaxAttackerBV=20000

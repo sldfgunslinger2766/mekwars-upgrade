@@ -1,0 +1,5 @@
+Clan Steel Viper_AssaultVehicle
+Mars Assault Vehicle,663
+Puma Assault Tank PAT-005b,174
+Rhino Fire Support Tank (Royal),100
+Fury Command Tank (Royal),63

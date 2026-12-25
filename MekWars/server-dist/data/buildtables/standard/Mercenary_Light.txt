@@ -1,0 +1,36 @@
+Mercenary_Light
+Wasp WSP-1A,239
+Stinger STG-3R,127
+Locust LCT-1V,100
+Firestarter FS9-H,58
+Javelin JVN-10N,43
+Stinger STG-3G,42
+Commando COM-2D,29
+Jenner JR7-D,29
+Panther PNT-9R,29
+Valkyrie VLK-QA,28
+Commando COM-7X,27
+Commando COM-7Y,27
+Hornet HNT-151,27
+Javelin JVN-10F 'Fire Javelin',15
+Locust LCT-3V,15
+Mongoose MON-67,15
+Ostscout OTT-7J,15
+Spider SDR-5V,15
+UrbanMech UM-R60,15
+Hornet HNT-152,14
+Javelin JVN-10A,14
+Stinger LAM STG-A5,14
+Valkyrie VLK-QF,14
+Wasp LAM WSP-105,14
+Commando COM-7Y2 'Blazing Inferno',13
+Falcon FLC-4N,13
+Commando COM-1B,1
+Hermes HER-1A,1
+Hermes HER-1B,1
+Locust LCT-1E,1
+Locust LCT-1M,1
+Locust LCT-1S,1
+Wasp WSP-1D,1
+Wasp WSP-1K,1
+Wasp WSP-1L,1

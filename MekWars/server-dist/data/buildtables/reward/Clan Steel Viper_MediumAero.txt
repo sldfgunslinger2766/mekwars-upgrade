@@ -1,0 +1,21 @@
+Clan Steel Viper_MediumAero
+Tyre,238
+Visigoth Prime,85
+Corsair CSR-V12b,84
+Gotha GTHA-500b,84
+Tyre 2,79
+Visigoth A,59
+Visigoth B,59
+Jagatai Prime,50
+Visigoth C,42
+Jagatai A,41
+Jagatai B,41
+Ironsides IRN-SD1,25
+Turk Prime,25
+Jagatai C,17
+Lightning LTN-G15,17
+Turk A,17
+Turk B,9
+Ironsides IRN-SD1b,8
+Lightning LTN-G15b,8
+Turk C,8

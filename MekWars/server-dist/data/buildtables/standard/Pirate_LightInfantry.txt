@@ -1,0 +1,126 @@
+Pirate_LightInfantry
+Foot Squad (Generic) (Rifle Light 2200+),102
+Foot Platoon (Generic) (Rifle 2200+),69
+Motorized Platoon (Generic) (Rifle 2200+),64
+Jump Platoon (Generic) (Laser 2230+),43
+Motorized Platoon (Generic) (Laser 2230+),32
+Motorized Squad (Generic) (Rifle Light 2200+),32
+Foot Platoon (Generic) (Laser 2230+),27
+Horse Squad (Generic) (Rifle Light 2200+),27
+Jump Platoon (Generic) (Rifle 2200+),27
+Horse Platoon (Generic) (Rifle 2200+),21
+Mechanized Hover Platoon (Generic) (Laser 2230+),21
+Mechanized Hover Platoon (Generic) (Rifle 2200+),21
+Mechanized Wheeled Platoon (Generic) (Rifle 2200+),21
+Camel Squad (Generic) (Rifle Light 2200+),16
+Foot Platoon (Generic) (Flamer 2200+),16
+Foot Squad (Generic) (Rifle 2200+),16
+Jump Platoon (Generic) (MG 2200+),16
+Mechanized Wheeled Platoon (Generic) (Laser 2230+),16
+Microlite Platoon (Generic) (Rifle 2200+),16
+Motorized Platoon (Generic) (MG 2200+),16
+Motorized Platoon (Generic) (SRM 2400+),16
+Foot Platoon (Generic) (Flamer Heavy 2315+),11
+Foot Platoon (Generic) (Laser Marine 2330+),11
+Foot Platoon (Generic) (MG 2200+),11
+Foot Platoon (Generic) (Recoilless 2200+),11
+Foot Platoon (Generic) (SRM 2400+),11
+Mechanized Tracked Platoon (Generic) (MG 2200+),11
+Mechanized Tracked Platoon (Generic) (SRM 2400+),11
+Motorized Platoon (Generic) (Flamer 2200+),11
+Motorized Platoon (Generic) (Recoilless 2200+),11
+Motorized Squad (Generic) (Rifle 2200+),11
+Foot Platoon (Rifle),6
+Motorized Platoon (Rifle),6
+Camel Squad (Generic) (Rifle 2200+),5
+Foot Platoon (Flamer),5
+Horse Squad (Generic) (Rifle 2200+),5
+Jump Platoon (Generic) (Flamer 2200+),5
+Jump Platoon (Generic) (Flamer Heavy 2200+),5
+Jump Platoon (Generic) (Laser Anti-Mek 2456+),5
+Jump Platoon (Generic) (Recoilless 2200+),5
+Jump Platoon (Generic) (Rifle Anti-Mek 2456+),5
+Jump Platoon (Generic) (SRM 2400+),5
+Mechanized Hover Platoon (Generic) (MG 2200+),5
+Mechanized Hover Platoon (Generic) (Recoilless 2200+),5
+Mechanized Hover Platoon (Generic) (SRM 2400+),5
+Mechanized Tracked Platoon (Generic) (Flamer 2200+),5
+Mechanized Tracked Platoon (Generic) (Laser 2230+),5
+Mechanized Tracked Platoon (Generic) (Rifle 2200+),5
+Mechanized Wheeled Platoon (Generic) (Flamer 2200+),5
+Mechanized Wheeled Platoon (Generic) (MG 2200+),5
+Mechanized Wheeled Platoon (Generic) (SRM 2400+),5
+Microlite Platoon (Generic) (Laser 2230+),5
+Motorized Platoon (Flamer),5
+Motorized Platoon (Generic) (Laser Anti-Mek 2456+),5
+Motorized Platoon (Generic) (Rifle Anti-Mek 2456+),5
+Foot Platoon (MG),4
+Jump Platoon (Flamer),4
+Jump Platoon (Rifle),4
+Foot Platoon (DCMS) (Rifle 2620+),3
+Foot Platoon (Laser),3
+Mechanized Tracked Platoon (Rifle),3
+Mechanized Wheeled Platoon (Rifle),3
+Motorized Platoon (Laser),3
+Motorized Platoon (MG),3
+Foot Platoon (CCAF) (Rifle 2367+),2
+Foot Platoon (Light Scout),2
+Foot Platoon (Rifle Light),2
+Foot Platoon (SRM),2
+Foot Stealth Squad (Sniper Paratrooper),2
+Jump Platoon (DCMS) (Laser 2620+),2
+Jump Platoon (Laser),2
+Jump Platoon (MG),2
+Jump Stealth Platoon (Laser),2
+Mechanized Tracked Platoon (CCAF) (Rifle 2367+),2
+Mechanized Tracked Platoon (Flamer),2
+Mechanized Tracked Platoon (MG),2
+Mechanized Wheeled Platoon (Flamer),2
+Mechanized Wheeled Platoon (MG),2
+Motorized Platoon (SRM),2
+Field Artillery Platoon (DCMS) (Tracked Thumper 2620+),1
+Field Gun Platoon (DCMS) (Tracked AC5 2620+),1
+Field Gunners (AC10),1
+Field Gunners (AC2),1
+Field Gunners (AC5),1
+Foot Platoon (CCAF) (Flamer 2367+),1
+Foot Platoon (CCAF) (Laser 2367+),1
+Foot Platoon (CCAF) (MG 2367+),1
+Foot Platoon (CCAF) (SRM 2400+),1
+Foot Platoon (DCMS) (Flamer 2620+),1
+Foot Platoon (DCMS) (Laser 2620+),1
+Foot Platoon (DCMS) (MG 2620+),1
+Foot Platoon (DCMS) (Rifle Light 2620+),1
+Foot Platoon (DCMS) (SRM 2620+),1
+Foot Platoon (Laser Heavy XCT),1
+Foot Platoon (Laser Marine),1
+Foot Platoon (Laser XCT),1
+Foot Platoon (Rifle Mountain),1
+Foot Stealth Platoon (Rifle Paratrooper),1
+Jump Platoon (CCAF) (Laser 2500+),1
+Jump Platoon (CCAF) (Rifle 2500+),1
+Jump Platoon (DCMS) (Rifle 2620+),1
+Jump Platoon (DCMS) (SRM 2620+),1
+Jump Platoon (SRM),1
+Mechanized Hover Platoon (CCAF) (Rifle 2367+),1
+Mechanized Hover Platoon (DCMS) (Laser 2620+),1
+Mechanized Hover Platoon (DCMS) (Rifle 2620+),1
+Mechanized Hover Platoon (Flamer),1
+Mechanized Hover Platoon (Laser),1
+Mechanized Hover Platoon (MG),1
+Mechanized Hover Platoon (Rifle),1
+Mechanized Tracked Platoon (CCAF) (Laser 2367+),1
+Mechanized Tracked Platoon (CCAF) (SRM 2400+),1
+Mechanized Tracked Platoon (DCMS) (Rifle 2620+),1
+Mechanized Tracked Platoon (Laser),1
+Mechanized Tracked Platoon (SRM),1
+Mechanized Wheeled Platoon (CCAF) (Laser 2367+),1
+Mechanized Wheeled Platoon (CCAF) (Rifle 2367+),1
+Mechanized Wheeled Platoon (DCMS) (Laser 2620+),1
+Mechanized Wheeled Platoon (DCMS) (Rifle 2620+),1
+Mechanized Wheeled Platoon (Laser),1
+Mechanized Wheeled Platoon (SRM),1
+Motorized Platoon (CCAF) (Rifle 2367+),1
+Motorized Platoon (CCAF) (Rifle 2500+),1
+Motorized Platoon (DCMS) (Rifle 2620+),1
+Motorized Sub Platoon (Laser SCUBA),1

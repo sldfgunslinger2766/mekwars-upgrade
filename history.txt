@@ -4,6 +4,233 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Added the Server Creation Wizard. It opens when a server without a campaign
+  starts, and asks for the name, the ports and the game year. Then it generates
+  factions, build tables, planets and factories, or loads the data of an old
+  server and converts its build tables, or makes a blank slate: only the
+  training faction and its planet. An old server can be its folder, or a
+  backup of it as ZIP archives or folders: data and campaign, or data,
+  factions, planets and players. All its .dat, .txt and .xml files are kept.
+  Custom units in .mtf and .blk files, also in ZIP archives, can be imported
+  and converted to the current format.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * startserver.bat and startserver.sh have changed. Servers with a   *
+  * campaign start as before. A new server without a screen starts    *
+  * with the files in its data folder; the option --no-wizard does    *
+  * the same. The files that the wizard replaces are in the folder    *
+  * wizard-backup. Imports only read the folder of the old server.    *
+  *********************************************************************
++ The client reads all unit files before it connects to the server, and shows the
+  progress. Before, a new player got no answers from the server and saw no units
+  until this was done, which takes a few minutes after an installation or update.
++ The faction generator and the server creation wizard use the factions of the Master
+  Unit List now, https://masterunitlist.battletech.com/factions, instead of the
+  marks for playable and minor factions in the data of MegaMek. The years on that
+  page decide which of its 71 factions exist in the game year. Without internet,
+  the list that comes with MekWars is used. The map only has the worlds of these
+  factions; the other worlds can be kept as hidden systems. All factions of
+  MegaMek are still available: "All factions of MegaMek" in the windows, or
+  --all-factions. The options --no-minor and --playable-only work as before.
++ Added a faction and map generator to the server. For a game year it makes
+  data/factions.xml from the factions of MegaMek, with or without minor
+  factions, and on request planets.xml, terrain.xml and advterr.xml with the
+  worlds these factions own in that year. Start generatefactions.bat or
+  generatefactions.sh in the folder of the server.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * factions.xml and planets.xml are only read when a new campaign    *
+  * starts. The new factions have other names than those of the       *
+  * server template, so generate the planets as well, or change       *
+  * planets.xml. Set CampaignYear to the year of the map. Read        *
+  * map-report.md, which the generator writes next to the files.      *
+  * The build tables are not changed: factions without their own use  *
+  * the Common tables.                                                *
+  *********************************************************************
++ The server template has the canon factions and planets of the year 3025, made
+  with this generator, and the setting CampaignYear is 3025. It has 2,406
+  canon worlds, including the homeworlds of the Clans and the Deep Periphery, but
+  no abandoned worlds. Its old factions
+  (Davion, Steiner and so on) and planets are gone. Running campaigns do not
+  change.
++ Each continent of a generated planet has its own climate in advterr.xml, for
+  example "Tikonov Jungle Climate". Before, all continents had the weather of
+  the largest one. Blowing sand happens only on dry land.
++ Generated maps have the connector systems of MegaMek: 1,238 stars without people
+  between distant regions. They belong to nobody. Players do not see them on the
+  map or in lists of planets, and cannot attack them. Admins find them in the
+  planet editor. The planet flag CONNECTOR marks them.
++ An attack on a connector system, also from reserve, is refused with a message.
++ Build tables can have the syntax of the random assignment tables (RAT) of
+  MegaMek: the first line is the title (the file name without .txt), the others
+  are "Atlas AS7-D,5" or "@Common_Assault,50". Tables in the old syntax still
+  work. The tables of the server template have the new syntax. The factories
+  make the same units with the same chances as before.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * To convert your own tables, start convertbuildtables.bat or       *
+  * convertbuildtables.sh in the folder of the server. The old files  *
+  * are kept in data/buildtables-old. Clients need this version too,  *
+  * because older ones cannot read the new syntax.                    *
+  *********************************************************************
++ Added a generator for build tables. It asks the force generator of MegaMek what
+  each faction of data/factions.xml has in a game year, with the chances of the
+  units, including salvage. Start generatebuildtables.bat or
+  generatebuildtables.sh in the folder of the server; --help lists the options
+  for scripts. It makes standard and reward tables for each faction, and the
+  Common and Rare tables. Factions that MegaMek has no units for in that year
+  use the Common tables.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * The old tables are always copied to data/buildtables-old. Tables  *
+  * with the names of the new ones are replaced, others stay unless   *
+  * you ask to remove them. Welfare.txt stays as it is.               *
+  * The weights in a table add up to about 1000, so many units have a *
+  * weight of 10 or more. Players cannot research those units further *
+  * while MaxUnitResearchPoints is 10. Raise it, or generate the      *
+  * tables with a smaller --total.                                    *
+  *********************************************************************
++ The build tables of the server template are generated for 3025. The factions of
+  the template have their own units now. The tables of the old factions (Davion,
+  Kurita, Liao, Marik, Steiner and Solaris) are gone.
++ New pilots get names from MegaMek that fit their faction, with a callsign as
+  the nickname, for example Hiroshi "Viper" Tanaka. Clan pilots have no surname.
+  Pilots that exist keep their names. The server setting UseMegaMekPilotNames
+  (MegaMek Pilot Names on the Pilots tab) is on by default.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * To use your own files in data/pilotnames, set                     *
+  * UseMegaMekPilotNames to false. Set UseCommonPilotNameFileOnly to  *
+  * false as well to use the files of the factions, which are named   *
+  * like "Draconis CombinePilotnames.txt".                            *
+  *********************************************************************
++ The pilot name files of the server template have the names of its factions.
++ Fixed: factions of a new campaign did not use their own pilot name files until
+  the server was started again, and names with umlauts in older files were
+  broken.
++ The faction and map generator can make a map with only the playable factions of
+  MegaMek and their worlds: --playable-only, or the list in its window. For 3025
+  these are 33 factions and 2,137 worlds. --keep-hidden-worlds keeps the other
+  worlds as empty systems that players do not see. Connector systems stay.
++ Added a factory creator. It reads the manufacturer and the primary factory in the
+  unit files of MegaMek and puts factories on these worlds in data/planets.xml:
+  Mek factories for .mtf files, and vehicle, BattleArmor, ProtoMek, aero or
+  infantry factories for .blk files. The founder is the faction that controls the
+  world on January 1 of the game year. Units of later years are left out, unless
+  you clear the checkbox or use --all-years. Factories are left out if there is
+  no build table for the founder and no Common table, so make the build tables
+  first. Start createfactories.bat or
+  createfactories.sh in the folder of the server; --help lists the options.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * planets.xml is only read when a new campaign starts. The old file *
+  * is kept as planets.xml.bak. The factories need build tables for   *
+  * their types: generatebuildtables --types                          *
+  * Mek,Vehicle,Infantry,BattleArmor,ProtoMek,Aero makes them.        *
+  * DropShips and other large spacecraft get heavy Aero factories,    *
+  * but the generated Aero tables only have fighters.                 *
+  *********************************************************************
++ The server template has factories made with this tool: 1,236 on 323 worlds, for
+  the units that exist in 3025, and build tables for Aero and BattleArmor units.
+  15 BattleArmor factories were left out, because MegaMek has no such units for
+  their factions in 3025.
++ The server reads all unit files before it accepts connections. Before, a player
+  who enrolled right after the first start got no answer for minutes. The first
+  start of a new server takes a few minutes longer now, later ones only seconds.
++ "gradlew distributions" makes .tar.gz archives of the client, the dedicated host
+  and the server in build/distributions. The folders that are ready to run are in
+  build/install now. Move the folders of an older build there from
+  build/distributions to keep your campaign and settings.
++ Fixed: the server did not answer for many minutes during the automatic backup,
+  and the clients counted to negative ticks. The backup is much faster now.
++ Fixed: links in the chat and in the panels did nothing, for example "register",
+  "Use RP", the names of planets and units, and the links to defect or to remove
+  a work order.
++ Fixed: the window with the values of a unit (double-click on a unit, View Unit)
+  was empty outside a running game. It is MegaMek's readout now, with the
+  summary, the technical readout, the Alpha Strike card, the availability by
+  faction and the pilot in the title.
++ The build table viewer shows the Common table for factions without their own,
+  because their factories use it. Before, it said that the table is not used.
+  It ignores files of tables that the server does not have any more, and the
+  client does not hang if the server does not answer.
++ The build table viewer shows units without the extension of their file.
++ Fixed: entries for other tables in Welfare.txt, such as "50 Common", gave a
+  broken unit. They mean the tables for light Meks now.
++ Fixed: the free build window showed wrong chances if several tables refer to
+  the same one.
++ Fixed: the planet flags in planets.xml (OPKEY, OPNAME) were ignored.
++ The client map can zoom out far enough to show Terra and the homeworlds of the
+  Clans together.
++ The startup log of the server has no errors any more for normal messages and
+  for optional files that do not exist (pFlags.dat, long operations). Reading
+  the map no longer writes every value to the log, which makes a start with a
+  large map much faster. Unknown terrains, climates and factions in planets.xml
+  are reported with the name of the planet.
++ Fixed: a terrain with several environments always used the first one. Now the
+  environment is chosen by its probability.
++ Fixed: an entry of advterr.xml took over values that it did not set from the
+  entry before it. Now it gets the defaults, and the default atmosphere is
+  standard instead of vacuum.
++ Added the newer terrain types of MegaMek to terrain.xml: jungle (JUNGLE), low
+  woods (FOLIAGE), snow (SNOW), tundra (TUNDRA), and ultra woods, rough and
+  rubble (FORESTULTRAPROB, ROUGHULTRAPROB, RUBBLEULTRAPROB). The names are those
+  of the files in MegaMek's data/mapgen, so settings can be copied from there.
++ Added the newer planetary conditions of MegaMek to advterr.xml: glareChance,
+  solarFlareChance, gustingRainChance, snowFlurriesChance, lightningStormChance
+  and atmosphericTaint. The entry allparams in the server template lists them.
++ blowingsandchance in advterr.xml works again; it was read but never used.
++ The jungle terrains of the server template have real jungle, and the template
+  has new terrains made from MegaMek's map settings.
++ Fixed: clients showed the first terrain of terrain.xml for every planet.
++ Fixed: sand and planted fields never appeared on generated maps.
++ Fixed: the city settings of an operation (RCGUseCityGenerator) broke the
+  message with the terrain, so the client could not read it.
++ Fixed: a terrain after one with a static map in terrain.xml got that map too.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * Existing servers keep their old terrain.xml. Copy the new entries *
+  * from the server template. Put them at the end of the file.        *
+  * Planets with blowingsandchance above 0 can now have sandstorms.   *
+  * Update server and clients together. An older client must refresh  *
+  * all its data once, or it may not find the terrain of a planet.    *
+  *********************************************************************
++ Fixed: factions lost their waiting pilots and their logo when the server started.
+  The logo was then shown as the announcement, and the real announcement was lost.
++ Fixed: a new campaign had the training faction twice if factions.xml lists it.
++ Fixed: players who enrolled at the same moment could get an error and no units.
++ Fixed: the Faction Status tab never appeared in the client. It is on by default;
+  the client configuration can hide it.
++ The client uses the FlatLaf themes of MekHQ: Flat Light, Flat IntelliJ, Flat
+  Dark and Flat Darcula (default). Choose one in the client configuration. The
+  old choices Native and Java/Ocean and the skins were removed. The MegaMek
+  game window uses the same theme.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * The client no longer uses skinlf.jar and the folder data/skins.   *
+  * The chat uses the colors of the theme unless a player has set     *
+  * other colors than black on white.                                 *
+  *********************************************************************
++ Corrected the unit names in the build tables. Units that MegaMek renamed have
+  their current name; units that MegaMek does not have were removed.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * Existing servers keep their old build tables. Copy the folder     *
+  * data/buildtables from the server template if you never edited it.  *
+  * BuildTableValidator lists entries with unknown units.             *
+  * It also lists entries that name another table; those are correct.  *
+  * AdminListAndRemoveOMG removes placeholder units from the bays of  *
+  * factions, but not from players.                                   *
+  *********************************************************************
 + Updated xstream to current for MM compatibility
   **********************************************
   * NOTE TO OPERATORS                          *

@@ -1,12 +1,47 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
 package mekwars.dedicatedhost.protocol;
 
 import java.io.*;
 import java.net.Socket;
-import java.net.SocketException;
+import java.nio.file.Files;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.Map;
 import javax.swing.JOptionPane;
 
@@ -385,6 +420,18 @@ public class DataFetchClient {
     }
 
     /**
+     * Calculates a file's MD5 for comparison with the checksum sent by the server.
+     *
+     * @param file the file to hash
+     *
+     * @return the MD5 as lowercase hexadecimal
+     */
+    private static String getMD5(File file) throws IOException, NoSuchAlgorithmException {
+        byte[] digest = MessageDigest.getInstance("MD5").digest(Files.readAllBytes(file.toPath()));
+        return HexFormat.of().formatHex(digest);
+    }
+
+    /**
      * Transfer the server game options for MegaMek.
      */
     public void getServerMegaMekGameOptions() throws IOException {
@@ -403,7 +450,7 @@ public class DataFetchClient {
                 try {
 
                     //get the local MD5
-                    String localOptionsMD5 = MD5.getHashString(localGameOptions);
+                    String localOptionsMD5 = getMD5(localGameOptions);
 
                     //now get the Server MD5
                     String ServerMegaMekGameOptionsMD5 = this.getServerMegaMekGameOptionsMD5();
@@ -428,7 +475,7 @@ public class DataFetchClient {
                 fops = new FileOutputStream(options);
                 out = new PrintStream(fops);
                 while (true) {
-                    String tempString = in.readStringLine("GameOption");
+                    String tempString = in.readLine("GameOption");
                     if (tempString.equals("NoFileFound")) {
                         out.close();
                         fops.close();
@@ -527,15 +574,19 @@ public class DataFetchClient {
     }
 
     private BinReader openConnection(String cmd) throws IOException {
-        return openConnection(cmd, socketDelayTime);
+        return openConnection(cmd, socketDelayTime, true);
     }
 
     /**
-     * Open a connection to the server.
+     * Sends a request to the server, connecting first if necessary.
      *
-     * @return
+     * @param cmd     the data provider command to run
+     * @param timeout how long to wait for data, in milliseconds
+     * @param retry   {@code true} to connect again and repeat the request if the connection turns out to be closed
+     *
+     * @return a reader for the server's answer
      */
-    private BinReader openConnection(String cmd, int timeout) throws IOException {
+    private BinReader openConnection(String cmd, int timeout, boolean retry) throws IOException {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
         LOGGER.info("Command: " + cmd);
         if (dataSocket == null
@@ -565,14 +616,14 @@ public class DataFetchClient {
         } catch (ParseException e) {
             LOGGER.error(e, "");
             LOGGER.info("Timestamp could not be parsed.. left unchanged.");
-        } catch (SocketException se) {
-            LOGGER.error("Socket Exception Error: DataFetchClient");
-            LOGGER.error(se, "");
-            this.closeDataConnection();
-            return openConnection(cmd, timeout);
-        } catch (NullPointerException NPE) {
-            this.closeDataConnection();
-            return openConnection(cmd, timeout);
+        } catch (IOException ex) {
+            // The server has closed the connection, or data from an earlier request was left unread.
+            closeDataConnection();
+            if (!retry) {
+                throw ex;
+            }
+            LOGGER.warn("Lost the data connection. Connecting again to send {}.", cmd);
+            return openConnection(cmd, timeout, false);
         }
         return in;
     }

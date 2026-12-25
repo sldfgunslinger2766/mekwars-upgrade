@@ -1,10 +1,46 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
 package mekwars.common.threads;
+
+import java.text.MessageFormat;
+import java.util.ResourceBundle;
 
 import mekwars.common.gui.SplashWindow;
 
 /**
  * Drives the animated status text and progress bar on the client's {@link SplashWindow} while the
- * application is starting up (initializing, building the Swing GUI, downloading campaign data from
+ * application is starting up (initializing, reading the unit files, building the Swing GUI, downloading campaign data from
  * the server, and connecting to the server socket).
  * <p>
  * This thread has no interaction with the network reader/writer threads directly; it only polls
@@ -22,6 +58,8 @@ public class AnimationThread extends Thread {
     private final String constructing = "Constructing GUI";
     private final String fetching = "Downloading Data";
     private final String connecting = "Connecting to Server";
+    private static final ResourceBundle RESOURCES =
+          ResourceBundle.getBundle("mekwars.common.threads.AnimationThread");
     /** Counts 0-3 each animation tick (150ms); every 4th tick (i.e. every ~0.6s) the progress bar advances. */
     private int cycle;
     /** Progress bar value, 0-9, wrapping back to 0 after reaching 10 (a repeating "marquee" effect, not a real percentage). */
@@ -85,6 +123,8 @@ public class AnimationThread extends Thread {
                     this.setLabelText(initializing);
                 } else if (currStatus == splash.STATUS_FETCHING_DATA) {
                     this.setLabelText(fetching);
+                } else if (currStatus == splash.STATUS_LOADING_UNITS) {
+                    this.setLabelText(createUnitText(splash.getLoadedUnitFiles()));
                 } else if (currStatus == splash.STATUS_CONSTRUCTING_GUI) {
                     this.setLabelText(constructing);
                 } else if (currStatus == splash.STATUS_CONNECTING) {
@@ -110,6 +150,16 @@ public class AnimationThread extends Thread {
         }//end while
 
     }//end run()
+
+    /**
+     * @param fileCount how many unit files MegaMek has read so far; files that it already knows do not count
+     *
+     * @return the text for the splash window while the client reads the unit files
+     */
+    static String createUnitText(int fileCount) {
+        return (fileCount == 0) ? RESOURCES.getString("units.loading")
+              : MessageFormat.format(RESOURCES.getString("units.reading"), fileCount);
+    }
 
     /**
      * Updates the splash window's label to bold, centered HTML text and refreshes its progress bar

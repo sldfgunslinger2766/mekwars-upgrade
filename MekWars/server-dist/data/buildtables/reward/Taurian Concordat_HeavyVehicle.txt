@@ -1,0 +1,14 @@
+Taurian Concordat_HeavyVehicle
+Manticore Heavy Tank,255
+LRM Carrier,186
+SRM Carrier,186
+Bulldog Medium Tank,87
+Pike Support Vehicle,68
+AC/2 Carrier,50
+Bulldog Medium Tank (AC2),48
+Bulldog Medium Tank (LRM),48
+Laser Carrier,31
+Brutus Assault Tank,20
+Brutus Assault Tank (LRM),10
+Brutus Assault Tank (PPC),10
+Von Luckner Heavy Tank VNL-K65N,2

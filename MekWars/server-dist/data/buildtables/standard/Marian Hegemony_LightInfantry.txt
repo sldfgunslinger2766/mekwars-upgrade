@@ -1,0 +1,107 @@
+Marian Hegemony_LightInfantry
+Foot Duplus Contubernium (MHAF) (Rifle),100
+Motorized Duplus Contubernium (MHAF) (Rifle),79
+Foot Triplus Contubernium (MHAF) (Rifle),53
+Mechanized Wheeled Century (MHAF) (Rifle),41
+Motorized Triplus Contubernium (MHAF) (Rifle),38
+Foot Duplus Contubernium (MHAF) (MG),36
+Mechanized Tracked Century (MHAF) (Rifle),30
+Foot Triplus Contubernium (MHAF) (MG),27
+Foot Triplus Contubernium (MHAF) (SRM),27
+Foot Duplus Contubernium (MHAF) (Flamer),25
+Jump Triplus Contubernium (MHAF) (Laser),24
+Mechanized Wheeled Century (MHAF) (MG),21
+Motorized Duplus Contubernium (MHAF) (Flamer),19
+Motorized Duplus Contubernium (MHAF) (Laser),19
+Motorized Duplus Contubernium (MHAF) (SRM),19
+Foot Triplus Contubernium (MHAF) (Laser),18
+Motorized Triplus Contubernium (MHAF) (Laser),18
+Motorized Triplus Contubernium (MHAF) (SRM),18
+Foot Duplus Contubernium (MHAF) (Laser),17
+Foot Duplus Contubernium (MHAF) (SRM),17
+Mechanized Tracked Century (MHAF) (MG),15
+Mechanized Wheeled Century (MHAF) (SRM),14
+Foot Triplus Contubernium (MHAF) (Flamer),13
+Jump Duplus Contubernium (MHAF) (Rifle),13
+Jump Triplus Contubernium (MHAF) (MG),13
+Jump Triplus Contubernium (MHAF) (SRM),13
+Motorized Triplus Contubernium (MHAF) (MG),13
+Mechanized Hover Century (MHAF) (Rifle),11
+Mechanized Tracked Century (MHAF) (SRM),11
+Mechanized Wheeled Century (MHAF) (Flamer),11
+Mechanized Wheeled Century (MHAF) (Laser),11
+Camel Squad (Generic) (Rifle Light 2200+),10
+Field Artillery Century (MHAF) (Wheeled Thumper),10
+Horse Squad (Generic) (Rifle Light 2200+),10
+Jump Duplus Contubernium (MHAF) (Laser),10
+Motorized Triplus Contubernium (MHAF) (Flamer),10
+Camel Platoon (Generic) (Rifle 2200+),9
+Horse Platoon (Generic) (Rifle 2200+),8
+Mechanized Tracked Century (MHAF) (Laser),8
+Field Artillery Century (MHAF) (Motorized Thumper),7
+Jump Duplus Contubernium (MHAF) (MG),7
+Mechanized Tracked Century (MHAF) (Flamer),6
+Field Artillery Century (MHAF) (Motorized Sniper),5
+Field Artillery Century (MHAF) (Tracked Thumper),5
+Field Artillery Century (MHAF) (Wheeled Sniper),5
+Jump Duplus Contubernium (MHAF) (SRM),5
+Mechanized Hover Century (MHAF) (Laser),5
+Mechanized Hover Century (MHAF) (SRM),5
+Field Artillery Century (MHAF) (Tracked Sniper),4
+Field Gun Century (MHAF) (Wheeled AC5),4
+Horse Platoon (Generic) (Laser 2230+),4
+Mechanized Hover Century (MHAF) (MG),4
+Camel Platoon (Generic) (Laser 2230+),3
+Camel Squad (Generic) (Rifle 2200+),3
+Field Gun Century (MHAF) (Motorized AC2),3
+Field Gun Century (MHAF) (Motorized Light Cannon),3
+Field Gun Century (MHAF) (Tracked AC5),3
+Foot Platoon (Flamer),3
+Foot Platoon (Rifle),3
+Horse Squad (Generic) (Rifle 2200+),3
+Motorized Platoon (Flamer),3
+Motorized Platoon (Rifle),3
+Field Gun Century (MHAF) (Motorized AC5),2
+Field Gun Century (MHAF) (Wheeled AC10),2
+Foot Platoon (Laser),2
+Foot Platoon (MG),2
+Jump Platoon (Flamer),2
+Jump Platoon (Rifle),2
+Mechanized Tracked Platoon (Rifle),2
+Mechanized Wheeled Platoon (Rifle),2
+Motorized Platoon (Laser),2
+Motorized Platoon (MG),2
+Field Gun Century (MHAF) (Motorized AC10),1
+Field Gun Century (MHAF) (Motorized Heavy Cannon),1
+Field Gun Century (MHAF) (Motorized Medium Cannon),1
+Field Gun Century (MHAF) (Tracked AC10),1
+Field Gun Century (MHAF) (Tracked AC2),1
+Field Gun Century (MHAF) (Wheeled AC2),1
+Field Gun Century (MHAF) (Wheeled Heavy Cannon),1
+Field Gun Century (MHAF) (Wheeled Light Cannon),1
+Field Gun Century (MHAF) (Wheeled Medium Cannon),1
+Field Gunners (AC10),1
+Field Gunners (AC5),1
+Foot Platoon (Light Scout),1
+Foot Platoon (Rifle Light),1
+Foot Platoon (Rifle Mountain),1
+Foot Platoon (SRM),1
+Foot Stealth Platoon (Rifle Paratrooper),1
+Foot Stealth Squad (Sniper Paratrooper),1
+Jump Platoon (Laser),1
+Jump Platoon (MG),1
+Jump Platoon (SRM),1
+Jump Stealth Platoon (Laser),1
+Mechanized Hover Platoon (Flamer),1
+Mechanized Hover Platoon (MG),1
+Mechanized Hover Platoon (Rifle),1
+Mechanized Tracked Platoon (Flamer),1
+Mechanized Tracked Platoon (Laser),1
+Mechanized Tracked Platoon (MG),1
+Mechanized Tracked Platoon (SRM),1
+Mechanized Wheeled Platoon (Flamer),1
+Mechanized Wheeled Platoon (Laser),1
+Mechanized Wheeled Platoon (MG),1
+Mechanized Wheeled Platoon (SRM),1
+Motorized Platoon (SRM),1
+Motorized Sub Platoon (Laser SCUBA),1

@@ -39,7 +39,7 @@ import megamek.logging.MMLogger;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 
 /**
- * Low-level protocol command (name {@code "ack_sign_on"}) that handles the server's acknowledgement of a client's
+ * Low-level protocol command (name {@code "ack_signon"}) that handles the server's acknowledgement of a client's
  * sign-on/login handshake. Records the confirmed username on the client and, when running as a dedicated
  * (headless) host, automatically starts hosting a game after a short delay.
  */
@@ -48,13 +48,13 @@ public class AcknowledgeSignOnPlayerCommand extends CProtCommand {
     static private final MMLogger LOGGER = MMLogger.create(AcknowledgeSignOnPlayerCommand.class);
 
     /**
-     * Creates the command bound to the given client and registers its protocol name as {@code "ack_sign_on"}.
+     * Creates the command bound to the given client and registers its protocol name as {@code "ack_signon"}.
      *
      * @param client the client being signed on
      */
     public AcknowledgeSignOnPlayerCommand(IClient client) {
         super(client);
-        name = "ack_sign_on";
+        name = "ack_signon";
     }
 
     /**

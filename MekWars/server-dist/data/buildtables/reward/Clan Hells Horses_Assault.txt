@@ -1,0 +1,23 @@
+Clan Hells Horses_Assault
+Gladiator (Executioner) Prime,140
+Man O' War (Gargoyle) A,115
+Marauder IIC,93
+Man O' War (Gargoyle) B,77
+Man O' War (Gargoyle) C,77
+Man O' War (Gargoyle) D,77
+Man O' War (Gargoyle) Prime,77
+Gladiator (Executioner) A,61
+Gladiator-B (Executioner-B) Prime,60
+Gladiator (Executioner) B,41
+Gladiator (Executioner) C,40
+Gladiator-B (Executioner-B) A,38
+Gladiator (Executioner) D,21
+Gladiator-B (Executioner-B) B,19
+Gladiator-B (Executioner-B) C,19
+Marauder IIC 9,19
+Marauder IIC 8,18
+Annihilator C,2
+Annihilator C 2,2
+Highlander IIC,2
+Phoenix Hawk IIC,2
+Phoenix Hawk IIC 2,1

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -18,15 +51,16 @@
 
 package mekwars.server.campaign.commands;
 
-import common.House;
-import common.Unit;
-import common.util.StringUtils;
-import common.util.UnitUtils;
-import megamek.common.Entity;
-import megamek.common.Mech;
+import mekwars.common.House;
+import mekwars.common.Unit;
+import mekwars.common.util.StringUtils;
+import mekwars.common.util.UnitUtils;
+import megamek.common.units.Entity;
+import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
+import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
-import server.campaign.pilot.SPilot;
+import mekwars.server.campaign.pilot.SPilot;
 
 /*
  * Jun 10/04 - Dave Poole
@@ -61,10 +95,10 @@ public class RepodCommand implements Command {
         if (command.hasMoreElements()) {
 
             // vars to use during processing
-            server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
+            mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
             int unitid = Integer.parseInt(command.nextToken());
-            server.campaign.SUnit m = p.getUnit(unitid);
-            server.campaign.SHouse h = p.getHouseFightingFor();
+            mekwars.server.campaign.SUnit m = p.getUnit(unitid);
+            mekwars.server.campaign.SHouse h = p.getHouseFightingFor();
             String target = "<none>";
 
             // blow out if player has a null unit
@@ -129,7 +163,7 @@ public class RepodCommand implements Command {
             String targetChassis = mEnt.getChassis();
 
             // scan the owner's default build list for pod types.
-            java.util.Vector<server.campaign.SUnitFactory> possible = new java.util.Vector<server.campaign.SUnitFactory>(
+            java.util.Vector<mekwars.server.campaign.SUnitFactory> possible = new java.util.Vector<mekwars.server.campaign.SUnitFactory>(
                   1,
                   1);
 
@@ -140,10 +174,10 @@ public class RepodCommand implements Command {
                 String fileName = "";
                 String timeZone = h.getConfig("RewardsRepodFolder");
                 while (Houses.hasNext()) {
-                    server.campaign.SHouse faction = (server.campaign.SHouse) Houses.next();
+                    mekwars.server.campaign.SHouse faction = (mekwars.server.campaign.SHouse) Houses.next();
 
-                    fileName = server.campaign.BuildTable.getFileName(faction.getName(),
-                          Unit.getWeightClassDesc(m.getWeightclass()),
+                    fileName = mekwars.server.campaign.BuildTable.getFileName(faction.getName(),
+                          Unit.getWeightClassDesc(m.getWeightClass()),
                           timeZone,
                           m.getType());
                     // MWLogger.errLog("File: "+fileName);
@@ -153,8 +187,8 @@ public class RepodCommand implements Command {
                     }
                 }
                 if (Boolean.parseBoolean(h.getConfig("UseCommonTableForRepod"))) {
-                    fileName = server.campaign.BuildTable.getFileName("Common",
-                          Unit.getWeightClassDesc(m.getWeightclass()),
+                    fileName = mekwars.server.campaign.BuildTable.getFileName("Common",
+                          Unit.getWeightClassDesc(m.getWeightClass()),
                           timeZone,
                           m.getType());
                     if (!tables.contains(fileName)) {
@@ -165,8 +199,8 @@ public class RepodCommand implements Command {
                 String fileName = "";
                 String timeZone = h.getConfig("NoFactoryRepodFolder");
                 // MWLogger.errLog("TimeZone: "+timeZone);
-                fileName = server.campaign.BuildTable.getFileName(h.getName(),
-                      Unit.getWeightClassDesc(m.getWeightclass()),
+                fileName = mekwars.server.campaign.BuildTable.getFileName(h.getName(),
+                      Unit.getWeightClassDesc(m.getWeightClass()),
                       timeZone,
                       m.getType());
                 // MWLogger.errLog("File: "+fileName);
@@ -175,8 +209,8 @@ public class RepodCommand implements Command {
                     tables.add(fileName);
                 }
                 if (Boolean.parseBoolean(h.getConfig("UseCommonTableForRepod"))) {
-                    fileName = server.campaign.BuildTable.getFileName("Common",
-                          Unit.getWeightClassDesc(m.getWeightclass()),
+                    fileName = mekwars.server.campaign.BuildTable.getFileName("Common",
+                          Unit.getWeightClassDesc(m.getWeightClass()),
                           timeZone,
                           m.getType());
                     if (!tables.contains(fileName)) {
@@ -186,11 +220,11 @@ public class RepodCommand implements Command {
             } else {
 
                 // scan the owner's default build list for pod types.
-                possible = p.getMyHouse().getPossibleFactoryForProduction(m.getType(), m.getWeightclass(), false);
-                for (server.campaign.SUnitFactory working : possible) {
+                possible = p.getMyHouse().getPossibleFactoryForProduction(m.getType(), m.getWeightClass(), false);
+                for (mekwars.server.campaign.SUnitFactory working : possible) {
 
-                    String fileName = server.campaign.BuildTable.getFileName(working.getFounder(),
-                          Unit.getWeightClassDesc(m.getWeightclass()),
+                    String fileName = mekwars.server.campaign.BuildTable.getFileName(working.getFounder(),
+                          Unit.getWeightClassDesc(m.getWeightClass()),
                           working.getBuildTableFolder(),
                           m.getType());
 
@@ -199,8 +233,8 @@ public class RepodCommand implements Command {
                     }
 
                     if (Boolean.parseBoolean(h.getConfig("UseCommonTableForRepod"))) {
-                        fileName = server.campaign.BuildTable.getFileName("Common",
-                              Unit.getWeightClassDesc(m.getWeightclass()),
+                        fileName = mekwars.server.campaign.BuildTable.getFileName("Common",
+                              Unit.getWeightClassDesc(m.getWeightClass()),
                               working.getBuildTableFolder(),
                               m.getType());
                         if (!tables.contains(fileName)) {
@@ -247,35 +281,15 @@ public class RepodCommand implements Command {
 
                 try {
 
-                    java.io.FileInputStream fis = new java.io.FileInputStream(prodFile);
-                    java.io.BufferedReader dis = new java.io.BufferedReader(new java.io.InputStreamReader(fis));
-
-                    while (dis.ready()) {
-
-                        String l = dis.readLine();
-                        java.util.StringTokenizer ST = new java.util.StringTokenizer(l);
-
-                        if (ST.hasMoreElements()) {
-
-                            // although we don't use it here, we need to eat the
-                            // weight
-                            ST.nextElement();
-
-                            String Filename = "";
-                            while (ST.hasMoreElements()) {
-                                Filename += (String) ST.nextElement();
-                                if (ST.hasMoreElements()) {
-                                    Filename += " ";
-                                }
-                            }
+                    for (String Filename : BuildTable.readUnitFiles(new java.io.File(prodFile))) {
 
                             // compare this File name to the chassis type of our
                             // Omni
                             if (Filename.toLowerCase().startsWith(targetChassis.toLowerCase())) {
 
-                                // now, check actual mech in this file, to see
+                                // now, check actual mek in this file, to see
                                 // if it is Omni & same Chassis
-                                server.campaign.SUnit cm = new server.campaign.SUnit(unitid, m.getProducer(), Filename);
+                                mekwars.server.campaign.SUnit cm = new mekwars.server.campaign.SUnit(unitid, m.getProducer(), Filename);
 
                                 Entity cme = cm.getEntity();
                                 String chassis = cme.getChassis();
@@ -292,11 +306,11 @@ public class RepodCommand implements Command {
                                         if (!variants.contains(Filename)) {
                                             variants.add(Filename);
                                             String repodMoneyCfg = "RepodCost" +
-                                                                         Unit.getWeightClassDesc(cm.getWeightclass());
+                                                                         Unit.getWeightClassDesc(cm.getWeightClass());
                                             String repodInfluCfg = "RepodFlu" +
-                                                                         Unit.getWeightClassDesc(cm.getWeightclass());
+                                                                         Unit.getWeightClassDesc(cm.getWeightClass());
                                             String repodCompCfg = "RepodComp" +
-                                                                        Unit.getWeightClassDesc(cm.getWeightclass());
+                                                                        Unit.getWeightClassDesc(cm.getWeightClass());
 
                                             int repodMoneyMod = Integer.parseInt(h.getConfig(repodMoneyCfg));
                                             int repodFluMod = Integer.parseInt(h.getConfig(repodInfluCfg));
@@ -333,13 +347,8 @@ public class RepodCommand implements Command {
                                 }// end if(cm.isOmni() &&
                                 // chassis.equals(targetChassis)
                             }// end if (Filename.startsWith(targetChassis))
-                        } else {
-                            LOGGER.info("File " + prodFile + " has a problem with line:" + l);
-                        }
-                    }// end dis.ready()
-                    dis.close();
-                    fis.close();
-                } catch (java.io.FileNotFoundException ex) {
+                    }// end for each unit
+                } catch (java.nio.file.NoSuchFileException ex) {
                     LOGGER.info("File " + prodFile + " was not Found");
                 } catch (java.io.IOException ex) {
                     LOGGER.info("File " + prodFile + " had an I/O error");
@@ -397,11 +406,11 @@ public class RepodCommand implements Command {
     }
 
     private void createOmni(
-          server.campaign.SUnit m, String Filename, int unitid, server.campaign.SPlayer p,
-          java.util.Vector<server.campaign.SUnitFactory> possible, boolean random) {
+          mekwars.server.campaign.SUnit m, String Filename, int unitid, mekwars.server.campaign.SPlayer p,
+          java.util.Vector<mekwars.server.campaign.SUnitFactory> possible, boolean random) {
 
         // MWLogger.errLog("Filename "+Filename);
-        server.campaign.SHouse h = p.getHouseFightingFor();
+        mekwars.server.campaign.SHouse h = p.getHouseFightingFor();
         String Username = p.getName();
 
         // Optional Repod costing
@@ -421,7 +430,7 @@ public class RepodCommand implements Command {
         }
 
         // make sure a vaild unit is select for the repod first.
-        server.campaign.SUnit cm = new server.campaign.SUnit(unitid, m.getProducer(), Filename);
+        mekwars.server.campaign.SUnit cm = new mekwars.server.campaign.SUnit(unitid, m.getProducer(), Filename);
         if (cm.getModelName().equals("OMG-UR-FD")) {
             CampaignMain.campaignMain.toUser("AM:Invalid repod format try again!", Username, true);
             return;
@@ -429,7 +438,7 @@ public class RepodCommand implements Command {
 
         if (!global) {
 
-            String needPartsList = p.getUnitParts().canRepodUnit(m.getEntity(), cm.getEntity()).trim();
+            String needPartsList = p.getUnitParts().canRepoUnit(m.getEntity(), cm.getEntity()).trim();
             if (CampaignMain.campaignMain.getBooleanConfig("UsePartsRepair") && (needPartsList.length() > 0)) {
                 CampaignMain.campaignMain.toUser("You do not have enough parts to repod your " +
                                                        m.getModelName() +
@@ -440,10 +449,10 @@ public class RepodCommand implements Command {
                 return;
             }
 
-            String repodMoneyCfg = "RepodCost" + Unit.getWeightClassDesc(m.getWeightclass());
-            String repodInfluCfg = "RepodFlu" + Unit.getWeightClassDesc(m.getWeightclass());
-            String repodCompCfg = "RepodComp" + Unit.getWeightClassDesc(m.getWeightclass());
-            String repodRefreshCfg = "RepodRefreshTime" + Unit.getWeightClassDesc(m.getWeightclass());
+            String repodMoneyCfg = "RepodCost" + Unit.getWeightClassDesc(m.getWeightClass());
+            String repodInfluCfg = "RepodFlu" + Unit.getWeightClassDesc(m.getWeightClass());
+            String repodCompCfg = "RepodComp" + Unit.getWeightClassDesc(m.getWeightClass());
+            String repodRefreshCfg = "RepodRefreshTime" + Unit.getWeightClassDesc(m.getWeightClass());
             int repodMoneyMod = 0, repodCompMod = 0, repodFluMod = 0;
 
             if (CampaignMain.campaignMain.getOmniVariantMods().get(cm.getModelName()) != null) {
@@ -495,7 +504,7 @@ public class RepodCommand implements Command {
                         compCost = (compCost * repodRandomMod) / 100;
                     }
 
-                    if (h.getPP(m.getWeightclass(), m.getType()) < compCost) {
+                    if (h.getPP(m.getWeightClass(), m.getType()) < compCost) {
                         CampaignMain.campaignMain.toUser(
                               "AM:Your faction doesn't have enough components to repod this unit. You need " +
                                     compCost +
@@ -508,7 +517,7 @@ public class RepodCommand implements Command {
 
                 StringBuilder hsUpdates = new StringBuilder();
                 if (Boolean.parseBoolean(h.getConfig("RepodUsesFactory"))) {
-                    server.campaign.SUnitFactory working = possible.elementAt(0);
+                    mekwars.server.campaign.SUnitFactory working = possible.elementAt(0);
                     refreshTime = Integer.parseInt(h.getConfig(repodRefreshCfg));
                     if (random) {
                         refreshTime = (refreshTime * repodRandomMod) / 100;
@@ -516,7 +525,7 @@ public class RepodCommand implements Command {
                     hsUpdates.append(working.addRefresh(refreshTime, false));
                 }
 
-                hsUpdates.append(h.addPP(m.getWeightclass(), m.getType(), -compCost, false));
+                hsUpdates.append(h.addPP(m.getWeightClass(), m.getType(), -compCost, false));
                 if (hsUpdates.length() > 0) {
                     CampaignMain.campaignMain.doSendToAllOnlinePlayers(h, "HS|" + hsUpdates.toString(), false);
                 }
@@ -542,19 +551,19 @@ public class RepodCommand implements Command {
 
         // Take the parts for it.
         if (CampaignMain.campaignMain.getBooleanConfig("UsePartsRepair")) {
-            p.getUnitParts().repodUnit(entity, cm.getEntity());
+            p.getUnitParts().repoUnit(entity, cm.getEntity());
             CampaignMain.campaignMain.toUser("PL|RPPC|" + p.getUnitParts().toString(), Username, false);
         }
 
         // remove the old unit *before* adding the new one, since they share a
         // unit id.
         if (cm.getType() == Unit.MEK) {
-            ((Mech) cm.getEntity()).setAutoEject(((Mech) entity).isAutoEject());
+            ((Mek) cm.getEntity()).setAutoEject(((Mek) entity).isAutoEject());
         }
 
         cm.getEntity().setExternalSearchlight(entity.hasSearchlight());
         cm.getEntity().setSearchlightState(entity.isUsingSearchlight());
-        cm.setWeightclass(m.getWeightclass());
+        cm.setWeightClass(m.getWeightClass());
         cm.setType(m.getType());
         // since unit cannot be in armies, no checkOperations on remove
         p.removeUnit(unitid, false);

@@ -1,0 +1,37 @@
+Clan Cloud Cobra_LightAero
+Chaeronea 2,128
+Issus,119
+Swift C,110
+Sulla Prime,91
+Tomahawk THK-63,49
+Chaeronea,47
+Zero ZRO-114,41
+Sabre SB-27,35
+Avar Prime,28
+Bashkir A,28
+Bashkir Prime,28
+Vandal Prime,28
+Avar A,21
+Avar B,21
+Bashkir B,21
+Avar C,14
+Bashkir C,14
+Rogue RGU-133E,14
+Sabre SB-27b,14
+Sulla A,14
+Sulla B,14
+Sulla C,14
+Swift SWF-606,14
+Tomahawk THK-63b,14
+Trident TRN-3T,14
+Vandal A,14
+Rogue RGU-133Eb,7
+Rogue RGU-133F,7
+Rogue RGU-133L,7
+Trident TRN-3Tb,7
+Vandal B,7
+Vandal C,7
+Batu Prime,4
+Batu A,3
+Batu B,3
+Batu C,1

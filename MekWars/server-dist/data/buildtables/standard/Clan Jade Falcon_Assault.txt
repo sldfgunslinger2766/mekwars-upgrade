@@ -1,0 +1,58 @@
+Clan Jade Falcon_Assault
+BattleMaster BLR-1Gb,59
+Stalker STK-3Fb,59
+Crockett CRK-5003-1,51
+Kraken (Bane),46
+Atlas C 2,45
+Thug THG-11Eb,37
+Emperor EMP-6A,35
+Highlander IIC,35
+Imp C,35
+Phoenix Hawk IIC,35
+Pillager PLG-3Z,35
+Marauder IIC 9,33
+Supernova,33
+Victor C,32
+Gladiator (Executioner) Prime,29
+Warhammer IIC 2,29
+Highlander HGN-732b,24
+Atlas II AS7-D-H,23
+Man O' War (Gargoyle) Prime,23
+Gladiator-B (Executioner-B) Prime,18
+Atlas AS7-D,17
+Marauder IIC,14
+Thug THG-11E,13
+Atlas II AS7-D-H2,12
+Gladiator (Executioner) A,12
+Highlander HGN-732,12
+Man O' War (Gargoyle) A,12
+Man O' War (Gargoyle) B,12
+Man O' War (Gargoyle) C,12
+Man O' War (Gargoyle) D,12
+Warhammer IIC,12
+Atlas C 3,11
+Behemoth (Stone Rhino),11
+Behemoth (Stone Rhino) 5,11
+Gladiator (Executioner) B,11
+Masakari (Warhawk) Prime,11
+Phoenix Hawk IIC 9,11
+Behemoth (Stone Rhino) 4,6
+Behemoth (Stone Rhino) 6,6
+Gladiator (Executioner) C,6
+Gladiator (Executioner) D,6
+Gladiator-B (Executioner-B) A,6
+Gladiator-B (Executioner-B) B,6
+Gladiator-B (Executioner-B) C,6
+Phoenix Hawk IIC 2,6
+Marauder IIC 8,5
+Masakari (Warhawk) A,5
+Masakari (Warhawk) B,5
+Masakari (Warhawk) C,5
+Masakari (Warhawk) I,5
+Atlas C,1
+Crockett CRK-5003-1b,1
+King Crab KGC-000b,1
+Kodiak,1
+Shogun C,1
+Spartan C,1
+Storm Giant,1

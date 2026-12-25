@@ -1,0 +1,16 @@
+Free Worlds League_MediumVehicle
+Vedette Medium Tank,521
+Vedette Medium Tank (AC2),184
+Maxim Heavy Hover Transport,148
+Condor Heavy Hover Tank,62
+Falcon Hover Tank,28
+Maxim Heavy Hover Transport (SRM2),20
+Maxim Heavy Hover Transport (SRM4),20
+Vedette Medium Tank (Liao),8
+Hetzer Wheeled Assault Gun,4
+Predator Tank Destroyer (Original),2
+Condor Heavy Hover Tank (Liao),1
+Goblin Medium Tank,1
+Hetzer Wheeled Assault Gun (Laser),1
+Hetzer Wheeled Assault Gun (LRM),1
+Hetzer Wheeled Assault Gun (SRM),1

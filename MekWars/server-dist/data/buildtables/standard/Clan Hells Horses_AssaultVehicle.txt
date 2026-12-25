@@ -1,0 +1,8 @@
+Clan Hells Horses_AssaultVehicle
+Mars Assault Vehicle,316
+Puma Assault Tank PAT-005b,182
+Rhino Fire Support Tank (MG),159
+Fury Command Tank (Royal),151
+Rhino Fire Support Tank (Royal),100
+Rhino Fire Support Tank,57
+Puma Assault Tank PAT-005,35

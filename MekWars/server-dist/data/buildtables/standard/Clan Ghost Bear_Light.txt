@@ -1,0 +1,55 @@
+Clan Ghost Bear_Light
+Stinger STG-3Gb,70
+Locust IIC,69
+Locust C,59
+UrbanMech IIC,54
+Talon TLN-5W,48
+Firefly C,47
+Night Hawk NTK-2Q,47
+Mercury MCY-99,41
+Ostscout OTT-7Jb,32
+Peregrine (Horned Owl) 2,31
+Dasher (Fire Moth) Prime,30
+Thorn THE-N,26
+Hussar HSR-200-D,24
+Hussar HSR-200-Db,24
+Koshi (Mist Lynx) Prime,24
+Mongoose MON-66,24
+Thorn THE-Nb,23
+Vixen (Incubus) 2,23
+Koshi (Mist Lynx) B,17
+Peregrine (Horned Owl),17
+Mongoose MON-66b,16
+Puma (Adder) Prime,16
+Uller (Kit Fox) Prime,16
+Dasher (Fire Moth) A,15
+Dasher (Fire Moth) B,15
+Dasher (Fire Moth) C,15
+Dasher (Fire Moth) D,15
+Hermes HER-1S,15
+Hermes HER-1Sb,15
+Uller (Kit Fox) B,15
+Vixen (Incubus),9
+Koshi (Mist Lynx) A,8
+Koshi (Mist Lynx) C,8
+Koshi (Mist Lynx) D,8
+Puma (Adder) A,8
+Puma (Adder) B,8
+Puma (Adder) C,8
+Puma (Adder) D,8
+Uller (Kit Fox) A,8
+Uller (Kit Fox) D,8
+Vixen (Incubus) 7,8
+Vixen (Incubus) 8,8
+Vixen (Incubus) 3,7
+Locust IIC 2,2
+Locust LCT-1Vb,2
+Stinger C,2
+Baboon (Howler),1
+Commando IIC,1
+Devil,1
+Drift Shag,1
+Icestorm,1
+Locust IIC 3,1
+Snow Fox,1
+Stinger C 2,1

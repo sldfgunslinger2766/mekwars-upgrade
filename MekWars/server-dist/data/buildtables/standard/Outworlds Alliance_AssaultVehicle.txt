@@ -1,0 +1,20 @@
+Outworlds Alliance_AssaultVehicle
+Demolisher Heavy Tank (Mk. II),266
+Devastator Heavy Tank,115
+Rhino Fire Support Tank,97
+Demolisher Heavy Tank (Mk. I),95
+Brunel Dump Truck (LRM),75
+Partisan Heavy Tank,61
+Demolisher Heavy Tank (Defensive),57
+Schrek PPC Carrier,40
+Rhino Fire Support Tank (Flamer),39
+Rhino Fire Support Tank (MG),39
+Schrek AC Carrier,38
+Partisan Heavy Tank (AC2),20
+Partisan Heavy Tank (LRM),20
+Rhino Fire Support Tank (SL),20
+Behemoth Heavy Tank,12
+Ontos Heavy Tank,2
+Behemoth Heavy Tank (Armor),1
+Behemoth Heavy Tank (Flamer),1
+SturmFeur Heavy Tank,1

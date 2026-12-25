@@ -1,0 +1,9 @@
+Umayyad Caliphate_AssaultVehicle
+Demolisher Heavy Tank (Mk. II),270
+Partisan Heavy Tank,270
+Rhino Fire Support Tank,182
+Rhino Fire Support Tank (MG),91
+Schrek PPC Carrier,87
+Rhino Fire Support Tank (Flamer),60
+Rhino Fire Support Tank (SL),40
+Schrek AC Carrier,2

@@ -1,0 +1,23 @@
+Bandit Caste_MediumAero
+Tyre,163
+Visigoth Prime,80
+Jagatai Prime,67
+Gotha GTHA-500b,64
+Corsair CSR-V12,62
+Tyre 2,59
+Visigoth A,54
+Visigoth B,54
+Jagatai A,51
+Jagatai B,51
+Corsair CSR-V12b,41
+Gotha GTHA-500,39
+Visigoth C,36
+Ironsides IRN-SD1,34
+Turk Prime,34
+Jagatai C,25
+Lightning LTN-G15,25
+Turk A,17
+Turk B,17
+Ironsides IRN-SD1b,9
+Lightning LTN-G15b,9
+Turk C,9

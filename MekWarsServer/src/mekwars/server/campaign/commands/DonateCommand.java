@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -21,12 +54,12 @@
  */
 package mekwars.server.campaign.commands;
 
-import common.Unit;
-import common.util.StringUtils;
-import common.util.UnitUtils;
+import mekwars.common.Unit;
+import mekwars.common.util.StringUtils;
+import mekwars.common.util.UnitUtils;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
-import server.campaign.pilot.SPilot;
+import mekwars.server.campaign.pilot.SPilot;
 
 /**
  * @author Helge Richter
@@ -51,8 +84,8 @@ public class DonateCommand implements Command {
             }
         }
 
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
-        server.campaign.SHouse house = p.getMyHouse();
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SHouse house = p.getMyHouse();
 
         int donationsAllowed = Integer.parseInt(house.getConfig("DonationsAllowed"));
         if (donationsAllowed <= 0) {
@@ -82,7 +115,7 @@ public class DonateCommand implements Command {
             return;
         }
 
-        server.campaign.SUnit m = p.getUnit(unitid);
+        mekwars.server.campaign.SUnit m = p.getUnit(unitid);
         if (m == null) {
             CampaignMain.campaignMain.toUser("AM:You do not have a unit with ID#" + unitid + ".", Username, true);
             return;
@@ -107,7 +140,7 @@ public class DonateCommand implements Command {
             return;
         }
 
-        if (m.getStatus() == Unit.STATUS_FORSALE) {
+        if (m.getStatus() == Unit.STATUS_FOR_SALE) {
             CampaignMain.campaignMain.toUser("AM:Units that are for sale on the Market may not be donated.",
                   Username,
                   true);
@@ -115,14 +148,14 @@ public class DonateCommand implements Command {
         }
 
         if (p.getAmountOfTimesUnitExistsInArmies(unitid) > 0 &&
-                  p.getDutyStatus() == server.campaign.SPlayer.STATUS_ACTIVE) {
+                  p.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
             CampaignMain.campaignMain.toUser("AM:You may not donate units which are in active armies.",
                   Username,
                   true);
             return;
         }
 
-        for (server.campaign.SArmy currA : p.getArmies()) {
+        for (mekwars.server.campaign.SArmy currA : p.getArmies()) {
             if (currA.isLocked() && currA.getUnit(unitid) != null) {
                 CampaignMain.campaignMain.toUser("AM:You may not donate units which are in fighting armies.",
                       Username,
@@ -148,8 +181,8 @@ public class DonateCommand implements Command {
         float costMulti = Float.parseFloat(house.getConfig("DonationCostMultiplier"));
 
         //Now that we have the multimpliers, determine how much the scarp costs (or gives)
-        int moneyToDonate = Math.round(p.getMyHouse().getPriceForUnit(m.getWeightclass(), m.getType()) * costMulti);
-        int infToDonate = (int) (p.getMyHouse().getInfluenceForUnit(m.getWeightclass(), m.getType()) * costMulti);
+        int moneyToDonate = Math.round(p.getMyHouse().getPriceForUnit(m.getWeightClass(), m.getType()) * costMulti);
+        int infToDonate = (int) (p.getMyHouse().getInfluenceForUnit(m.getWeightClass(), m.getType()) * costMulti);
 
         //Allow negative monetary costs (give money back), but don't allow donations to grant flu.
         if (infToDonate < 0) {infToDonate = 0;}
@@ -221,15 +254,15 @@ public class DonateCommand implements Command {
         if (Boolean.parseBoolean(house.getConfig("AllowPersonalPilotQueues")) &&
                   !m.hasVacantPilot() &&
                   m.isSinglePilotUnit()) {
-            p.getPersonalPilotQueue().addPilot(m.getPilot(), m.getWeightclass());
+            p.getPersonalPilotQueue().addPilot(m.getPilot(), m.getWeightClass());
             CampaignMain.campaignMain.toUser("PL|AP2PPQ|" +
                                                    m.getType() +
                                                    "|" +
-                                                   m.getWeightclass() +
+                                                   m.getWeightClass() +
                                                    "|" +
                                                    oldPilot.toFileFormat("#", true), Username, false);
             CampaignMain.campaignMain.toUser(oldPilot.getName() + " was moved to your barracks.", Username, true);
-            p.getPersonalPilotQueue().checkQueueAndWarn(p.getName(), m.getType(), m.getWeightclass());
+            p.getPersonalPilotQueue().checkQueueAndWarn(p.getName(), m.getType(), m.getWeightClass());
             //Stick a vacant pilot into the unit before sending to the house
             m.setPilot(new SPilot("Vacant", 99, 99));
         } else if (!CampaignMain.campaignMain.getBooleanConfig("CrewsStayWithUnits")) {

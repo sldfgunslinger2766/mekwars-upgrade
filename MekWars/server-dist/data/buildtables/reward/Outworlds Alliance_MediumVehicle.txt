@@ -1,0 +1,19 @@
+Outworlds Alliance_MediumVehicle
+Vedette Medium Tank,457
+Vedette Medium Tank (AC2),162
+Maxim Heavy Hover Transport,92
+Hetzer Wheeled Assault Gun,67
+Goblin Medium Tank,51
+Condor Heavy Hover Tank,50
+Hawk Hover Tank (LTV-4),38
+Falcon Hover Tank,19
+Hetzer Wheeled Assault Gun (AC10),10
+Hetzer Wheeled Assault Gun (Laser),10
+Hetzer Wheeled Assault Gun (LRM),10
+Hetzer Wheeled Assault Gun (SRM),10
+Maxim Heavy Hover Transport (SRM2),10
+Maxim Heavy Hover Transport (SRM4),10
+Condor Heavy Hover Tank (Davion),1
+Goblin Medium Tank (LRM),1
+Goblin Medium Tank (MG),1
+Sabaku Kaze Heavy Scout Hover Tank,1

@@ -1,0 +1,22 @@
+Umayyad Caliphate_Heavy
+Ostwar OWR-2M,188
+Crusader CRD-3R,131
+Grasshopper GHR-5H,93
+Rifleman RFL-3N,91
+Archer ARC-1A,79
+Warhammer WHM-6R,73
+Ostroc OSR-2C,60
+Orion ON1-C,59
+Guillotine GLT-4L,51
+Reconquista,50
+Quickdraw QKD-4G,40
+Orion ON1-H,20
+Archer ARC-2R,12
+Orion ON1-K,11
+Ostroc OSR-3C,10
+Quickdraw QKD-4H,10
+Quickdraw QKD-5A,10
+Thunderbolt TDR-5S,5
+Bombardier BMB-10D,2
+Marauder MAD-3R,2
+Ostsol OTL-4D,2

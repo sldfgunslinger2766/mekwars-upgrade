@@ -1,0 +1,38 @@
+Niops Association_Light
+Mercury MCY-99,167
+Mongoose MON-66,83
+Thorn THE-N,83
+Locust LCT-1V,76
+Wasp WSP-1A,47
+Spider SDR-5V,44
+Ostscout OTT-7J,43
+UrbanMech UM-R60,43
+Hussar HSR-200-D,42
+Javelin JVN-10N,39
+Stinger STG-3R,39
+Firestarter FS9-H,34
+Commando COM-2D,31
+Jenner JR7-D,31
+Hermes HER-1S,30
+Carbine CON-1 ConstructionMech (RL),23
+Panther PNT-8Z,23
+Trooper TP-1R,23
+Firebee FRB-2E,19
+Crosscut ED-X4K LoggerMech,15
+Locust LCT-1E,15
+Toro TR-A-1,11
+Stinger STG-3G,9
+Javelin JVN-10F 'Fire Javelin',5
+Firebee FRB-1E (WAM-B),4
+Toro TR-A-6,4
+Wasp WSP-1,4
+Wasp WSP-1L,4
+Hermes HER-1A,2
+Hermes HER-1B,2
+Locust LCT-3V,2
+Flea FLE-15,1
+Flea FLE-4,1
+Javelin JVN-10A,1
+Mongoose MON-67,1
+Stinger LAM STG-A5,1
+Wasp LAM WSP-105,1

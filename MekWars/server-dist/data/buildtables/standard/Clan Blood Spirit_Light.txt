@@ -1,0 +1,41 @@
+Clan Blood Spirit_Light
+Thorn THE-N,94
+Locust IIC,68
+Night Hawk NTK-2Q,68
+Talon TLN-5W,68
+UrbanMech IIC,68
+Stinger STG-3Gb,62
+Firefly C,48
+Koshi (Mist Lynx) Prime,48
+Mercury MCY-99,48
+Ostscout OTT-7Jb,35
+Koshi (Mist Lynx) B,34
+Baboon (Howler),33
+Hussar HSR-200-D,27
+Mongoose MON-66,27
+Peregrine (Horned Owl),27
+Hussar HSR-200-Db,21
+Mongoose MON-66b,21
+Vixen (Incubus),21
+Koshi (Mist Lynx) A,14
+Koshi (Mist Lynx) C,14
+Koshi (Mist Lynx) D,14
+Peregrine (Horned Owl) 2,14
+Puma (Adder) C,14
+Puma (Adder) D,14
+Uller (Kit Fox) Prime,14
+Stinger C 2,13
+Puma (Adder) A,7
+Puma (Adder) B,7
+Puma (Adder) Prime,7
+Uller (Kit Fox) A,7
+Uller (Kit Fox) B,7
+Uller (Kit Fox) D,7
+Vixen (Incubus) 2,7
+Vixen (Incubus) 7,7
+Vixen (Incubus) 8,7
+Locust C,2
+Locust IIC 2,1
+Locust IIC 3,1
+Stinger C,1
+Thorn THE-Nb,1

@@ -1,0 +1,32 @@
+Bandit Caste_Assault
+BattleMaster BLR-1Gb,147
+Spartan SPT-NF,131
+Warhammer IIC,131
+Thug THG-11E,98
+Thug THG-11Eb,98
+Marauder IIC,87
+Highlander HGN-732,65
+Stalker STK-3Fb,49
+BattleMaster BLR-1Gc,33
+Stalker STK-3F,33
+Marauder IIC 9,18
+Highlander HGN-732b,17
+Gladiator (Executioner) Prime,15
+Man O' War (Gargoyle) A,10
+Gladiator-B (Executioner-B) Prime,8
+Gladiator (Executioner) A,7
+Man O' War (Gargoyle) B,7
+Man O' War (Gargoyle) C,7
+Man O' War (Gargoyle) D,7
+Gladiator (Executioner) B,5
+Man O' War (Gargoyle) Prime,5
+Gladiator (Executioner) C,4
+Gladiator-B (Executioner-B) A,4
+Gladiator (Executioner) D,3
+Highlander IIC,3
+Gladiator-B (Executioner-B) B,2
+Gladiator-B (Executioner-B) C,2
+Phoenix Hawk IIC,2
+Annihilator C,1
+Annihilator C 2,1
+Emperor EMP-6A,1

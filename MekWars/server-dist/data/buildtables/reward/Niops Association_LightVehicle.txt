@@ -1,0 +1,54 @@
+Niops Association_LightVehicle
+Scorpion Light Tank,88
+Saladin Assault Hover Tank,71
+Pegasus Scout Hover Tank,64
+Armored Personnel Carrier (Tracked),61
+Scimitar Medium Hover Tank,46
+Armored Personnel Carrier (Wheeled),45
+Saracen Medium Hover Tank,45
+Scorpion Light Tank (SRM),45
+Chevalier Light Tank,44
+Galleon Light Tank GAL-100,40
+Harasser Missile Platform,34
+Lightning Attack Hovercraft,31
+Heavy Tracked APC,27
+Heavy Wheeled APC,27
+Hunter Light Support Tank,23
+Scorpion Light Tank (LRM),23
+Scorpion Light Tank (ML),23
+Packrat LRPV PKR-T5 (ICE),22
+Heavy Hover APC,20
+Packrat LRPV PKR-T5,20
+Gabriel Reconnaissance Hovercraft,16
+Saladin Assault Hover Tank (Armor),16
+Heavy Tracked APC (MG),14
+Heavy Wheeled APC (MG),14
+Armored Personnel Carrier (Tracked SRM),10
+Heavy Hover APC (MG),10
+Beagle Hover Scout,9
+Rotunda Scout Vehicle RND-J-1-11,9
+Armored Personnel Carrier (Hover),7
+Armored Personnel Carrier (Wheeled MG),7
+Armored Personnel Carrier (Wheeled SRM),7
+Hover Scout,7
+Armored Personnel Carrier (Hover LRM),6
+Armored Personnel Carrier (Hover SRM),6
+Armored Personnel Carrier (Tracked LRM),6
+Armored Personnel Carrier (Tracked MG),6
+Armored Personnel Carrier (Wheeled LRM),6
+Galleon Light Tank GAL-200,6
+Armored Personnel Carrier (Hover MG),3
+Heavy Hover APC (LRM),3
+Heavy Hover APC (SRM),3
+Heavy Tracked APC (LRM),3
+Heavy Tracked APC (SRM),3
+Heavy Wheeled APC (LRM),3
+Heavy Wheeled APC (SRM),3
+Hunter Light Support Tank (Ammo),3
+Hunter Light Support Tank (LRM10),3
+Hunter Light Support Tank (LRM15),3
+Harasser Laser Platform,1
+Harasser Missile Platform (LRM),1
+Pegasus Scout Hover Tank (Sensors),1
+Skulker Wheeled Scout Tank,1
+Striker Light Tank,1

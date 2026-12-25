@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -16,8 +49,8 @@
 
 package mekwars.server.campaign.commands;
 
-import common.Unit;
-import common.util.StringUtils;
+import mekwars.common.Unit;
+import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
 
 public class TransferUnitCommand implements Command {
@@ -52,9 +85,9 @@ public class TransferUnitCommand implements Command {
             return;
         }
 
-        server.campaign.SPlayer targetplayer = CampaignMain.campaignMain.getPlayer(targetPlayer);
-        server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(Username);
-        server.campaign.SHouse house = player.getMyHouse();
+        mekwars.server.campaign.SPlayer targetplayer = CampaignMain.campaignMain.getPlayer(targetPlayer);
+        mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SHouse house = player.getMyHouse();
         boolean usesTechs = CampaignMain.campaignMain.getBooleanConfig("UseTechnicians") &&
                                   !CampaignMain.campaignMain.isUsingAdvanceRepair();
 
@@ -77,7 +110,7 @@ public class TransferUnitCommand implements Command {
         }
 
         //No unit?
-        server.campaign.SUnit m = player.getUnit(unitid);
+        mekwars.server.campaign.SUnit m = player.getUnit(unitid);
         if (m == null) {
             CampaignMain.campaignMain.toUser("AM:You do not own Unit #" + unitid + ".", Username, true);
             return;
@@ -85,7 +118,7 @@ public class TransferUnitCommand implements Command {
 
         //unit is in armies, and player is active/fighting
         if (player.getAmountOfTimesUnitExistsInArmies(unitid) > 0 &&
-                  player.getDutyStatus() >= server.campaign.SPlayer.STATUS_ACTIVE) {
+                  player.getDutyStatus() >= mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
             CampaignMain.campaignMain.toUser("AM:You may not tranfer units which are in active armies.",
                   Username,
                   true);
@@ -110,7 +143,7 @@ public class TransferUnitCommand implements Command {
             return;
             //Target has no room?
         } else if (targetplayer.getFreeBays() <
-                         server.campaign.SUnit.getHangarSpaceRequired(m, targetplayer.getMyHouse()) && !usesTechs) {
+                         mekwars.server.campaign.SUnit.getHangarSpaceRequired(m, targetplayer.getMyHouse()) && !usesTechs) {
             //on a tech server, can accept units past limit. theyre just marked unmaintained
             CampaignMain.campaignMain.toUser("AM:" + targetplayer.getName() + " has no room for that unit.",
                   Username,
@@ -137,11 +170,11 @@ public class TransferUnitCommand implements Command {
             }
         }
 
-        if (!targetplayer.hasRoomForUnit(m.getType(), m.getWeightclass())) {
+        if (!targetplayer.hasRoomForUnit(m.getType(), m.getWeightClass())) {
             CampaignMain.campaignMain.toUser("AM:Sorry, " +
                                                    targetplayer.getName() +
                                                    " already has the maximum number of " +
-                                                   Unit.getWeightClassDesc(m.getWeightclass()) +
+                                                   Unit.getWeightClassDesc(m.getWeightClass()) +
                                                    " " +
                                                    Unit.getTypeClassDesc(m.getType()) +
                                                    "s", Username);
@@ -204,7 +237,7 @@ public class TransferUnitCommand implements Command {
         //load the configurable
         int scrapLevel = Integer.parseInt(house.getConfig("TransferScrapLevel"));
 
-        if (m.getMaintainanceLevel() <= scrapLevel && !confirmedSend) {
+        if (m.getMaintenanceLevel() <= scrapLevel && !confirmedSend) {
             CampaignMain.campaignMain.toUser("AM:The unit you are trying to tranfer is not well maintained." +
                                                    " Equipment which is already in a poor state of repair may be" +
                                                    " irreparably damaged in transit.<br>" +
@@ -216,14 +249,14 @@ public class TransferUnitCommand implements Command {
                   Username,
                   true);
             return;
-        } else if (m.getMaintainanceLevel() <= scrapLevel && confirmedSend) {
+        } else if (m.getMaintenanceLevel() <= scrapLevel && confirmedSend) {
             int rnd = CampaignMain.campaignMain.getRandomNumber(100) + 1;
-            if (rnd > m.getMaintainanceLevel()) {
+            if (rnd > m.getMaintenanceLevel()) {
 
                 //if scrapping costs bills, subtract the appropriate amount.
                 int mechscrapprice = 0;
                 if (house.getIntegerConfig("ScrapsAllowed") > 0) {
-                    mechscrapprice = (int) (player.getMyHouse().getPriceForUnit(m.getWeightclass(), m.getType()) *
+                    mechscrapprice = (int) (player.getMyHouse().getPriceForUnit(m.getWeightClass(), m.getType()) *
                                                   Double.parseDouble(house.getConfig("ScrapCostMultiplier")));
                     if (player.getMoney() < mechscrapprice) {mechscrapprice = player.getMoney();}
                     player.addMoney(-mechscrapprice);

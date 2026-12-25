@@ -1,0 +1,52 @@
+Circinus Federation_Heavy
+Flashman FLS-8K,113
+Black Knight BL-6-KNT,83
+Excalibur EXC-B2,56
+Lancelot LNC25-01,56
+Warhammer WHM-6R,47
+Crusader CRD-3R,46
+Archer ARC-2R,43
+Cestus CTS-6Y,41
+Exterminator EXT-4D,41
+Shootist ST-8A,41
+Rifleman RFL-3N,33
+Thunderbolt TDR-5S,33
+Black Knight BL-6b-KNT,30
+Grasshopper GHR-5H,21
+JagerMech JM6-S,19
+Lumberjack LM4/P,19
+Ostroc OSR-2C,17
+Ostsol OTL-4D,17
+Lancelot LNC25-05,15
+Marauder MAD-1R,15
+Ostwar OWR-2M,15
+Catapult CPLT-C1,13
+Marauder MAD-3R,13
+Quickdraw QKD-4G,13
+Viper VP-5,12
+Bombardier BMB-12D,11
+Guillotine GLT-3N,11
+Lancelot LNC25-03,11
+Orion ON1-K,11
+Guillotine GLT-4L,10
+Bombardier BMB-10D,9
+Orion ON1-V,9
+Ostroc OSR-2L,9
+Champion CHP-1N,8
+Orion ON1-VA,8
+Champion CHP-2N,5
+Archer ARC-1A,4
+Champion CHP-1N2,4
+Guillotine GLT-4P,4
+Orion ON1-C,4
+Orion ON1-H,4
+Ostroc OSR-3C,4
+Quickdraw QKD-4H,4
+Quickdraw QKD-5A,4
+Archer ARC-2S,3
+Thunderbolt TDR-5SS,2
+Black Knight BL-7-KNT,1
+Exterminator EXT-4A,1
+Flashman FLS-7K,1
+Heavy Forester HFL-1M LoggerMech MOD,1
+Marauder MAD-3M,1

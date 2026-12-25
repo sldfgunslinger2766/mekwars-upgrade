@@ -522,10 +522,8 @@ public class UnitFactory implements Serializable {
      * Sets the custom build-table sub-folder for this factory.
      * <p>
      * No-ops (leaves {@link #buildTableFolder} unchanged) if {@code folder} is exactly {@code "0"} or
-     * {@code "standard"}. Otherwise strips a literal {@code "standard/" + File.separatorChar} prefix (note: this
-     * uses {@link String#replaceAll(String, String)}, so the {@code "/"} and {@link File#separatorChar} are
-     * treated as a regex, which can behave unexpectedly on platforms where the separator is a regex metacharacter
-     * such as {@code \}), then clears the value entirely if what remains is exactly {@code "standard"}.
+     * {@code "standard"}. Otherwise strips a leading {@code "standard/"} or {@code "standard\"}, then
+     * clears the value entirely if what remains is exactly {@code "standard"}.
      *
      * @param folder the sub-folder name (or path fragment) to set.
      */
@@ -533,7 +531,10 @@ public class UnitFactory implements Serializable {
 
         if (folder.equals("0") || folder.equals("standard")) {return;}
 
-        buildTableFolder = folder.replaceAll("standard" + "/" + File.separatorChar, "");
+        buildTableFolder = folder;
+        if (folder.startsWith("standard/") || folder.startsWith("standard\\")) {
+            buildTableFolder = folder.substring("standard/".length());
+        }
 
         if (buildTableFolder.equals("standard")) {buildTableFolder = "";}
     }

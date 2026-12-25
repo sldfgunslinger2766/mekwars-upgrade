@@ -1,0 +1,8 @@
+Periphery_MediumAero
+Lightning LTN-G15,280
+Hellcat HCT-213,200
+Lucifer LCF-R15,140
+Shilone SL-17,140
+Corsair CSR-V12,120
+Stingray F-90,100
+Corsair CSR-V20,20

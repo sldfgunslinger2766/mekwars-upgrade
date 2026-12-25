@@ -35,13 +35,16 @@
 
 package mekwars.server.campaign.commands;
 
+import java.io.File;
 import java.util.StringTokenizer;
+import java.util.concurrent.ConcurrentHashMap;
 
 import megamek.common.TechConstants;
 import megamek.logging.MMLogger;
 import mekwars.common.Planet;
 import mekwars.common.UnitFactory;
 import mekwars.common.util.UnitUtils;
+import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.util.HouseRankingHelpContainer;
@@ -99,9 +102,9 @@ public class DefectCommand implements Command {
                 return;
             }
 
-            server.campaign.SHouse newHouse = (server.campaign.SHouse) CampaignMain.campaignMain.getData()
+            mekwars.server.campaign.SHouse newHouse = (mekwars.server.campaign.SHouse) CampaignMain.campaignMain.getData()
                                                                              .getHouseByName(HouseName);
-            server.campaign.SHouse oldHouse = campaignMainPlayer.getMyHouse();
+            mekwars.server.campaign.SHouse oldHouse = campaignMainPlayer.getMyHouse();
             if (!oldHouse.getHouseDefectionFrom()) {
                 CampaignMain.campaignMain.toUser("AM:You may not defect from this faction!", Username, true);
                 return;
@@ -122,7 +125,7 @@ public class DefectCommand implements Command {
                 return;
             }
 
-            if (campaignMainPlayer.getDutyStatus() == server.campaign.SPlayer.STATUS_ACTIVE) {
+            if (campaignMainPlayer.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
                 CampaignMain.campaignMain.toUser(
                       "AM:You may not defect while active. Try again after you've returned to reserve.",
                       Username,
@@ -518,7 +521,7 @@ public class DefectCommand implements Command {
 
             if (isSingleFaction && !newHouse.getPlanets().values().isEmpty()) {
                 toReturn += "You've inherited planet ";
-                for (server.campaign.SPlanet planet : newHouse.getPlanets().values()) {
+                for (mekwars.server.campaign.SPlanet planet : newHouse.getPlanets().values()) {
                     toReturn += planet.getNameAsColoredLink();
                 }
                 toReturn += "<br>";
@@ -530,7 +533,7 @@ public class DefectCommand implements Command {
 
                 if (solToBeReset) {
 
-                    server.campaign.NewbieHouse nh = (server.campaign.NewbieHouse) campaignMainPlayer.getMyHouse();
+                    mekwars.server.campaign.NewbieHouse nh = (mekwars.server.campaign.NewbieHouse) campaignMainPlayer.getMyHouse();
 
                     if (replaceWithFaction) {nh.requestNewMech(campaignMainPlayer, true, HouseName);} else {
                         nh.requestNewMech(campaignMainPlayer, true, null);
@@ -570,7 +573,7 @@ public class DefectCommand implements Command {
                     if (unitsToLose == startingUnits) {
 
                         // move all units to the faction bay
-                        for (server.campaign.SUnit currU : campaignMainPlayer.getUnits()) {
+                        for (mekwars.server.campaign.SUnit currU : campaignMainPlayer.getUnits()) {
                             damaged = (!UnitUtils.canStartUp(currU.getEntity()) ||
                                              UnitUtils.hasArmorDamage(currU.getEntity()) ||
                                              UnitUtils.hasCriticalDamage(currU.getEntity()));
@@ -595,7 +598,7 @@ public class DefectCommand implements Command {
                             if (numRemoved != 0) {toReturn += ", ";}
 
                             // pick random unit
-                            server.campaign.SUnit toRemove = campaignMainPlayer.getUnits().get(
+                            mekwars.server.campaign.SUnit toRemove = campaignMainPlayer.getUnits().get(
                                   CampaignMain.campaignMain.getRandomNumber(campaignMainPlayer.getUnits().size()));
 
                             // make an actual unit, store name, remove
@@ -683,8 +686,8 @@ public class DefectCommand implements Command {
              * Player is part of his new house. Check the ammo in all of his
              * units, removing illegal ammos.
              */
-            for (server.campaign.SUnit currU : campaignMainPlayer.getUnits()) {
-                server.campaign.SUnit.checkAmmoForUnit(currU, newHouse);
+            for (mekwars.server.campaign.SUnit currU : campaignMainPlayer.getUnits()) {
+                mekwars.server.campaign.SUnit.checkAmmoForUnit(currU, newHouse);
             }
 
             /*
@@ -744,9 +747,9 @@ public class DefectCommand implements Command {
         return syntax;
     }
 
-    public server.campaign.SHouse createSingleFaction(String houseName, String shortName) {
+    public mekwars.server.campaign.SHouse createSingleFaction(String houseName, String shortName) {
 
-        server.campaign.SHouse house = new server.campaign.SHouse();
+        mekwars.server.campaign.SHouse house = new mekwars.server.campaign.SHouse();
         int maxHouseName = CampaignMain.campaignMain.getIntegerConfig("MaxFactionName");
         int maxShortName = CampaignMain.campaignMain.getIntegerConfig("MaxFactionShortName");
 
@@ -764,11 +767,11 @@ public class DefectCommand implements Command {
         house.setBaseGunner(4);
         house.setBasePilot(5);
         house.setConquerable(true);
-        house.setTechLevel(TechConstants.T_INTRO_BOXSET);
+        house.setTechLevel(TechConstants.T_INTRO_BOX_SET);
         CampaignMain.campaignMain.addHouse(house);
         CampaignMain.campaignMain.doSendToAllOnlinePlayers("PL|ANH|" + house.addNewHouse(), false);
-        for (int type = 0; type < server.campaign.SUnit.MAXBUILD; type++) {
-            for (int weight = 0; weight <= server.campaign.SUnit.ASSAULT; weight++) {
+        for (int type = 0; type < mekwars.server.campaign.SUnit.MAX_BUILD; type++) {
+            for (int weight = 0; weight <= mekwars.server.campaign.SUnit.ASSAULT; weight++) {
                 house.addPP(weight,
                       type,
                       CampaignMain.campaignMain.getIntegerConfig("BaseFactoryComponents"),
@@ -783,13 +786,15 @@ public class DefectCommand implements Command {
         return house;
     }
 
-    public void findEmptyPlanet(server.campaign.SHouse house) {
+    public void findEmptyPlanet(mekwars.server.campaign.SHouse house) {
         java.util.LinkedList<Planet> planetList = new java.util.LinkedList<Planet>();
 
         for (Planet newPlanet : CampaignMain.campaignMain.getData().getAllPlanets()) {
             int totalCP = newPlanet.getConquestPoints();
 
-            if (newPlanet.getInfluence().getInfluence(-1) == totalCP) {planetList.add(newPlanet);}
+            if (!newPlanet.isConnector() && (newPlanet.getInfluence().getInfluence(-1) == totalCP)) {
+                planetList.add(newPlanet);
+            }
         }
 
         if (planetList.size() < 1) {
@@ -803,76 +808,70 @@ public class DefectCommand implements Command {
                                   "Chi", "Psi", "Omega" };
         int planetNumber = CampaignMain.campaignMain.getRandomNumber(planetList.size());
 
-        server.campaign.SPlanet planet = (server.campaign.SPlanet) planetList.get(planetNumber);
+        mekwars.server.campaign.SPlanet planet = (mekwars.server.campaign.SPlanet) planetList.get(planetNumber);
         planet.setConquestPoints(1000);
         planet.setCompProduction(1000);
         int baseCommonBuildTableShare = CampaignMain.campaignMain.getIntegerConfig("BaseCommonBuildTableShares");
 
-        for (int weight = 0; weight <= server.campaign.SUnit.ASSAULT; weight++) {
-            for (int type = 0; type < server.campaign.SUnit.MAXBUILD; type++) {
-                String weightName = server.campaign.SUnit.getWeightClassDesc(weight);
-                String typeName = server.campaign.SUnit.getTypeClassDesc(type);
+        for (int weight = 0; weight <= mekwars.server.campaign.SUnit.ASSAULT; weight++) {
+            for (int type = 0; type < mekwars.server.campaign.SUnit.MAX_BUILD; type++) {
+                String weightName = mekwars.server.campaign.SUnit.getWeightClassDesc(weight);
+                String typeName = mekwars.server.campaign.SUnit.getTypeClassDesc(type);
                 int maxFactories = CampaignMain.campaignMain.getIntegerConfig("Starting" +
                                                                                     weightName +
                                                                                     typeName +
                                                                                     "Factory");
-                int factoryType = UnitFactory.BUILDMEK;
+                int factoryType = UnitFactory.BUILD_MEK;
 
                 switch (type) {
-                    case server.campaign.SUnit.VEHICLE:
-                        factoryType = UnitFactory.BUILDVEHICLES;
+                    case mekwars.server.campaign.SUnit.VEHICLE:
+                        factoryType = UnitFactory.BUILD_VEHICLES;
                         break;
-                    case server.campaign.SUnit.INFANTRY:
-                        factoryType = UnitFactory.BUILDINFANTRY;
+                    case mekwars.server.campaign.SUnit.INFANTRY:
+                        factoryType = UnitFactory.BUILD_INFANTRY;
                         break;
-                    case server.campaign.SUnit.BATTLEARMOR:
-                        factoryType = UnitFactory.BUILDBATTLEARMOR;
+                    case mekwars.server.campaign.SUnit.BATTLEARMOR:
+                        factoryType = UnitFactory.BUILD_BATTLEARMOR;
                         break;
-                    case server.campaign.SUnit.AERO:
-                        factoryType = UnitFactory.BUILDAERO;
+                    case mekwars.server.campaign.SUnit.AERO:
+                        factoryType = UnitFactory.BUILD_AERO;
                         break;
-                    case server.campaign.SUnit.PROTOMEK:
-                        factoryType = UnitFactory.BUILDPROTOMECHS;
+                    case mekwars.server.campaign.SUnit.PROTOMEK:
+                        factoryType = UnitFactory.BUILD_PROTOMEKS;
                         break;
                     default:
-                        factoryType = UnitFactory.BUILDMEK;
+                        factoryType = UnitFactory.BUILD_MEK;
                         break;
                 }
 
                 for (int count = 0; count < maxFactories; count++) {
                     String factoryName = factoryNames[count] + " " + weightName + " " + typeName + " Factory";
-                    server.campaign.SUnitFactory factory = new server.campaign.SUnitFactory(factoryName,
+                    mekwars.server.campaign.SUnitFactory factory = new mekwars.server.campaign.SUnitFactory(factoryName,
                           planet,
                           weightName,
                           house.getName(),
                           0,
                           CampaignMain.campaignMain.getIntegerConfig("BaseFactoryRefreshRate"),
                           factoryType,
-                          server.campaign.BuildTable.STANDARD,
+                          mekwars.server.campaign.BuildTable.STANDARD,
                           0);
                     planet.getUnitFactories().add(factory);
                 }
 
                 try {
-                    String buildTableName = "./data/buildtables/" + server.campaign.BuildTable.STANDARD + "/";
-                    String rewardbuildTableName = "./data/buildtables/" + server.campaign.BuildTable.REWARD + "/";
-                    if (type == server.campaign.SUnit.MEK) {
+                    String buildTableName = "./data/buildtables/" + mekwars.server.campaign.BuildTable.STANDARD + "/";
+                    String rewardbuildTableName = "./data/buildtables/" + mekwars.server.campaign.BuildTable.REWARD + "/";
+                    if (type == mekwars.server.campaign.SUnit.MEK) {
                         buildTableName += house.getName() + "_" + weightName + ".txt";
                         rewardbuildTableName += house.getName() + "_" + weightName + ".txt";
                     } else {
                         buildTableName += house.getName() + "_" + weightName + typeName + ".txt";
                         rewardbuildTableName += house.getName() + "_" + weightName + typeName + ".txt";
                     }
-                    java.io.FileOutputStream out = new java.io.FileOutputStream(buildTableName);
-                    java.io.PrintStream ps = new java.io.PrintStream(out);
-                    ps.println(baseCommonBuildTableShare + " Common");
-                    ps.close();
-                    out.close();
-                    out = new java.io.FileOutputStream(rewardbuildTableName);
-                    ps = new java.io.PrintStream(out);
-                    ps.println(baseCommonBuildTableShare + " Common");
-                    ps.close();
-                    out.close();
+                    ConcurrentHashMap<String, Integer> onlyCommon = new ConcurrentHashMap<>();
+                    onlyCommon.put(BuildTable.TABLE_MARK + "Common", baseCommonBuildTableShare);
+                    BuildTable.saveBuildTableFile(new File(buildTableName), onlyCommon);
+                    BuildTable.saveBuildTableFile(new File(rewardbuildTableName), onlyCommon);
                 } catch (Exception ex) {
                     LOGGER.error(ex, "");
                 }

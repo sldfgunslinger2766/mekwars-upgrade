@@ -1,0 +1,60 @@
+// Makes the factions and the map of a new campaign from the data in ../mm-data, for review:
+//
+//   gradlew generateMap -Pyear=3025
+//
+// The files go to build/generated-map/<year>. Copy them to the data folder of a new server, or to MekWars/server-dist.
+// Abandoned worlds are not on the map. Players do not see the connector systems.
+// The factions are those of the Master Unit List, which is read from the web, and the map only has their worlds.
+// Other options: -PmaxDistance=<light years>, -PminWorlds=<number>, -PkeepHiddenWorlds to keep the other worlds as empty
+// systems that players do not see, or one of these for the factions of MegaMek: -PallFactions, which the supplied map of
+// 3025 was made with, -PnoMinor, -PplayableOnly.
+// In the folder of a server, generatefactions.bat or generatefactions.sh does the same.
+
+def mapDataDirectory = layout.buildDirectory.dir('map-data')
+
+tasks.register('mapData', Sync) {
+    description = 'Collects the MegaMek data that the map generator reads'
+    from("${rootDir}/../megamek/megamek/mmconf") {
+        into 'mmconf'
+    }
+    from("${rootDir}/../mm-data/data") {
+        include 'universe/**', 'mapgen/**', 'stratconbiomedefinitions/**', 'terrainconditionsodds/**'
+        into 'data'
+    }
+    into mapDataDirectory
+    // the program writes logs and settings into this folder
+    outputs.upToDateWhen { false }
+}
+
+tasks.register('generateMap', JavaExec) {
+    group = 'distribution'
+    description = 'Makes factions.xml, planets.xml, terrain.xml and advterr.xml for -Pyear=<year>'
+    dependsOn 'mapData'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'mekwars.server.tools.FactionGeneratorMain'
+    workingDir = mapDataDirectory
+    maxHeapSize = '2g'
+    systemProperty 'java.awt.headless', 'true'
+
+    def year = findProperty('year')
+    args '--planets', '--overwrite', '--template', file("${rootDir}/MekWars/server-dist/data")
+    if (year != null) {
+        args '--year', year, '--output', file("${rootDir}/build/generated-map/${year}/factions.xml")
+    }
+    ['allFactions': '--all-factions', 'noMinor': '--no-minor', 'playableOnly': '--playable-only',
+     'keepHiddenWorlds': '--keep-hidden-worlds'].each { property, option ->
+        if (project.hasProperty(property)) {
+            args option
+        }
+    }
+    ['maxDistance': '--max-distance', 'minWorlds': '--min-worlds'].each { property, option ->
+        if (project.hasProperty(property)) {
+            args option, project.property(property)
+        }
+    }
+    doFirst {
+        if (year == null) {
+            throw new GradleException('Name the game year, for example -Pyear=3025')
+        }
+    }
+}

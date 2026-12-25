@@ -46,7 +46,6 @@ package mekwars.server.util;
 import java.io.IOException;
 
 import megamek.logging.MMLogger;
-import mekwars.server.MWChatServer.auth.AccessRole;
 import mekwars.server.MWChatServer.commands.ICommands;
 import mekwars.server.MWChatServer.translator.jcrypt;
 import mekwars.server.campaign.CampaignMain;
@@ -186,7 +185,7 @@ public class MWPasswd implements ICommands {
      * @param access the access level
      * @param passwd the plaintext password that will get encrypted
      */
-    public static void writeRecord(String userId, AccessRole access, String passwd) throws IOException {
+    public static void writeRecord(String userId, int access, String passwd) throws IOException {
         SPlayer player = CampaignMain.campaignMain.getPlayer(userId);
 
         if (player == null) {

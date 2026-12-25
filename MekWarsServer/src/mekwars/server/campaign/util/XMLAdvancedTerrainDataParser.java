@@ -1,18 +1,62 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
 /**
  *
  */
 package mekwars.server.campaign.util;
 
+import java.io.File;
+import java.util.EnumMap;
+import java.util.Map;
+
+import megamek.common.planetaryConditions.Atmosphere;
+import megamek.common.planetaryConditions.AtmosphericTaint;
 import megamek.common.planetaryConditions.EMI;
+import megamek.common.planetaryConditions.Fog;
+import megamek.common.planetaryConditions.Light;
+import megamek.common.planetaryConditions.Wind;
+import megamek.common.planetaryConditions.WindDirection;
 import megamek.logging.MMLogger;
 import mekwars.common.AdvancedTerrain;
+import mekwars.common.ConditionFeature;
 import mekwars.server.campaign.CampaignMain;
 
 /**
  * @author mike
  *
  */
-public class XMLAdvancedTerrainDataParser implements XMLResponder {
+public class XMLAdvancedTerrainDataParser implements XMLDataResponder {
     private static final MMLogger LOGGER = MMLogger.create(XMLAdvancedTerrainDataParser.class);
     String Name = "";
     String lastElement = "";
@@ -25,7 +69,6 @@ public class XMLAdvancedTerrainDataParser implements XMLResponder {
     int nightchance = 0;
     int nightmod = 0;
     int blizzardChance = 0;
-    int blowingSandChance = 0;
     int heavySnowfallChance = 0;
     int lightRainfallChance = 0;
     int heavyRainfallChance = 0;
@@ -33,10 +76,9 @@ public class XMLAdvancedTerrainDataParser implements XMLResponder {
     int highWindsChance = 0;
     int downPourChance = 0;
     int duskChance = 0;
-    int atmo = 0;
+    int atmo = Atmosphere.STANDARD.ordinal();
     int emiChance = 0;
     boolean emi = false;
-    private String prefix;
     private int windStrength;
     private int windDir;
     private int tornadoF4WindChance;
@@ -63,6 +105,10 @@ public class XMLAdvancedTerrainDataParser implements XMLResponder {
     private int heavyFogChance;
     private int fogChance;
 
+    /** The chances for the newer conditions of MegaMek that the current entry has. */
+    private final Map<ConditionFeature, Integer> features = new EnumMap<>(ConditionFeature.class);
+    private AtmosphericTaint atmosphericTaint = AtmosphericTaint.BREATHABLE;
+
     private AdvancedTerrain planetTerrain;
 
     public XMLAdvancedTerrainDataParser(String filename) {
@@ -71,8 +117,7 @@ public class XMLAdvancedTerrainDataParser implements XMLResponder {
             return;
         }
         try {
-            XMLParser xp = new XMLParser();
-            xp.parseXML(this);
+            XMLDataReader.read(new File(filename), this);
         } catch (Exception ex) {
             LOGGER.error("Error parsing " + filename);
             LOGGER.error(ex, "");
@@ -91,71 +136,39 @@ public class XMLAdvancedTerrainDataParser implements XMLResponder {
         return result;
     }
 
-    public void recordNotationDeclaration(String name, String pubID, String sysID) throws ParseException {
-        System.out.print(prefix + "!NOTATION: " + name);
-        if (pubID != null) {System.out.print("  pubID = " + pubID);}
-        if (sysID != null) {System.out.print("  sysID = " + sysID);}
-        LOGGER.info("");
-    }
-
-    public void recordEntityDeclaration(String name, String value, String pubID, String sysID, String notation)
-          throws ParseException {
-        System.out.print(prefix + "!ENTITY: " + name);
-        if (value != null) {System.out.print("  value = " + value);}
-        if (pubID != null) {System.out.print("  pubID = " + pubID);}
-        if (sysID != null) {System.out.print("  sysID = " + sysID);}
-        if (notation != null) {System.out.print("  notation = " + notation);}
-        LOGGER.info("");
-    }
-
-    public void recordElementDeclaration(String name, String content) throws ParseException {
-        System.out.print(prefix + "!ELEMENT: " + name);
-        LOGGER.info("  content = " + content);
-    }
-
-    public void recordAttlistDeclaration(String element, String attr, boolean notation, String type, String defmod,
-          String def) throws ParseException {
-        System.out.print(prefix + "!ATTLIST: " + element);
-        System.out.print("  attr = " + attr);
-        System.out.print("  type = " + ((notation) ? "NOTATIONS " : "") + type);
-        System.out.print("  def. modifier = " + defmod);
-        LOGGER.info((def == null) ? "" : "  def = " + notation);
-    }
-
-    /* DOC METHDODS */
-
-    public void recordDoctypeDeclaration(String name, String pubID, String sysID) throws ParseException {
-        System.out.print(prefix + "!DOCTYPE: " + name);
-        if (pubID != null) {System.out.print("  pubID = " + pubID);}
-        if (sysID != null) {System.out.print("  sysID = " + sysID);}
-        LOGGER.info("");
-        prefix = "";
-    }
-
-    public void recordDocStart() {
-    }
-
-    public void recordDocEnd() {
-        LOGGER.info("");
-        LOGGER.info("Parsing finished without error");
-    }
-
     @SuppressWarnings("rawtypes")
-    public void recordElementStart(String name, java.util.Hashtable attr) throws ParseException {
+    /**
+     * Converts the light numbers used in the terrain files. MegaMek has since added glare and solar flares in the
+     * middle of its own list, so its numbers no longer match.
+     */
+    private static Light lightFromNumber(int number) {
+        return switch (number) {
+            case 1 -> Light.DUSK;
+            case 2 -> Light.FULL_MOON;
+            case 3 -> Light.MOONLESS;
+            case 4 -> Light.PITCH_BLACK;
+            default -> Light.DAY;
+        };
+    }
+
+    @Override
+    public void recordElementStart(String name) {
         // MWLogger.mainLog(prefix+"Element: "+name);
         lastElement = name;
     }
 
-    public void recordElementEnd(String tagName) throws ParseException {
-        LOGGER.info("Advanced Terrain READ");
+    @Override
+    public void recordElementEnd(String tagName) {
+        // stray text between two elements belongs to none of them
+        lastElement = "";
         if (tagName.equals("ADVANCEDTERRAIN")) {
             planetTerrain = new AdvancedTerrain();
-            planetTerrain.setAtmosphere(atmo);
+            planetTerrain.setAtmosphere(Atmosphere.getAtmosphere(atmo));
             planetTerrain.setDownPourChance(downPourChance);
             planetTerrain.setDuskChance(duskChance);
             planetTerrain.setEMI(emi ? EMI.EMI : EMI.EMI_NONE);
             planetTerrain.setEMIChance(emiChance);
-            planetTerrain.setFog(fogChance);
+            planetTerrain.setFog(Fog.getFog(fogChance));
             planetTerrain.setGravity(gravity);
             planetTerrain.setHeavyFogChance(heavyFogChance);
             planetTerrain.setHeavyHailChance(heavyHailChance);
@@ -163,14 +176,14 @@ public class XMLAdvancedTerrainDataParser implements XMLResponder {
             planetTerrain.setHeavySnowfallChance(heavySnowfallChance);
             planetTerrain.setHighTemp(hitemp);
             planetTerrain.setIceStormChance(iceStormChance);
-            planetTerrain.setLightConditions(lightConditions);
+            planetTerrain.setLightConditions(lightFromNumber(lightConditions));
             planetTerrain.setLightFogChance(lightFogChance);
             planetTerrain.setLightHailChance(lightHailChance);
             planetTerrain.setLightRainfallChance(lightRainfallChance);
             planetTerrain.setLightSnowfallChance(lightSnowfallChance);
             planetTerrain.setLightWindChance(lightWindChance);
             planetTerrain.setLowTemp(lowtemp);
-            planetTerrain.setMaxWindStrength(maxWindStrength);
+            planetTerrain.setMaxWindStrength(Wind.getWind(maxWindStrength));
             planetTerrain.setModerateRainFallChance(moderateRainFallChance);
             planetTerrain.setModerateSnowFallChance(moderateSnowFallChance);
             planetTerrain.setModerateWindsChance(moderateWindsChance);
@@ -187,11 +200,14 @@ public class XMLAdvancedTerrainDataParser implements XMLResponder {
             planetTerrain.setTerrainAffected(effectTerrain);
             planetTerrain.setTornadoF13WindChance(tornadoF13WindChance);
             planetTerrain.setTornadoF4WindsChance(tornadoF4WindChance);
-            planetTerrain.setWindDirection(windDir);
-            planetTerrain.setWindStrength(windStrength);
+            planetTerrain.setWindDirection(WindDirection.getWindDirection(windDir));
+            planetTerrain.setWindStrength(Wind.getWind(windStrength));
+            features.forEach(planetTerrain::setFeature);
+            planetTerrain.setAtmosphericTaint(atmosphericTaint);
+            resetConditions();
+
             planetTerrain.setName(name);
             planetTerrain.setDisplayName(name);
-            LOGGER.info("ADVTERRAIN: adding " + planetTerrain.getName());
             CampaignMain.campaignMain.getData().addAdvancedTerrain(planetTerrain);
             name = "reset";
         }
@@ -199,27 +215,67 @@ public class XMLAdvancedTerrainDataParser implements XMLResponder {
         }
     }
 
-    @Override
-    public java.io.InputStream getDocumentStream() throws ParseException {
-        try {
-            return new java.io.FileInputStream(filename);
-        } catch (java.io.FileNotFoundException e) {
-            throw new ParseException("could not find the specified file: " + filename);
-        }
+    /** Goes back to normal conditions, so that an entry does not get values of the one before it. */
+    private void resetConditions() {
+        lowtemp = 25;
+        hitemp = 25;
+        temp = 0;
+        gravity = 1.0;
+        vacuum = false;
+        atmo = Atmosphere.STANDARD.ordinal();
+        effectTerrain = false;
+
+        lightConditions = 0;
+        duskChance = 0;
+        nightchance = 0;
+        nightmod = 0;
+        moonlessNightChance = 0;
+        pitchBlackChance = 0;
+
+        lightRainfallChance = 0;
+        moderateRainFallChance = 0;
+        heavyRainfallChance = 0;
+        downPourChance = 0;
+        lightSnowfallChance = 0;
+        moderateSnowFallChance = 0;
+        heavySnowfallChance = 0;
+        blizzardChance = 0;
+        sleetChance = 0;
+        iceStormChance = 0;
+        lightHailChance = 0;
+        heavyHailChance = 0;
+
+        windStrength = 0;
+        maxWindStrength = 0;
+        windDir = 0;
+        shiftingWindStrength = false;
+        shiftingWindDirection = false;
+        lightWindChance = 0;
+        moderateWindsChance = 0;
+        highWindsChance = 0;
+        strongWindsChance = 0;
+        stormWindsChance = 0;
+        tornadoF13WindChance = 0;
+        tornadoF4WindChance = 0;
+
+        fogChance = 0;
+        lightFogChance = 0;
+        heavyFogChance = 0;
+        emi = false;
+        emiChance = 0;
+
+        features.clear();
+        atmosphericTaint = AtmosphericTaint.BREATHABLE;
     }
 
     @Override
     public void recordCharData(String charData) {
-        LOGGER.info(prefix + charData);
-        if (!charData.equalsIgnoreCase("")) {
-            LOGGER.info(lastElement + " --> " + charData);
-        } else {
+        if (charData.isEmpty()) {
             lastElement = "";
         }
 
         if (lastElement.equalsIgnoreCase("NAME")) {
             name = charData;
-            LOGGER.info(name);
         } else if (lastElement.equalsIgnoreCase("lowtemp")) {
             lowtemp = Integer.parseInt(charData);
         } else if (lastElement.equalsIgnoreCase("hitemp")) {
@@ -234,8 +290,6 @@ public class XMLAdvancedTerrainDataParser implements XMLResponder {
             nightmod = Integer.parseInt(charData);
         } else if (lastElement.equalsIgnoreCase("blizzardchance")) {
             blizzardChance = Integer.parseInt(charData);
-        } else if (lastElement.equalsIgnoreCase("blowingsandchance")) {
-            blowingSandChance = Integer.parseInt(charData);
         } else if (lastElement.equalsIgnoreCase("heavysnowfallchance")) {
             heavySnowfallChance = Integer.parseInt(charData);
         } else if (lastElement.equalsIgnoreCase("lightRainfallChance")) {
@@ -306,35 +360,15 @@ public class XMLAdvancedTerrainDataParser implements XMLResponder {
             heavyFogChance = Integer.parseInt(charData);
         } else if (lastElement.equalsIgnoreCase("fogChance")) {
             fogChance = Integer.parseInt(charData);
-        }
-    }
-
-    @Override
-    public void recordComment(String comment) {
-        LOGGER.info(prefix + "*Comment: " + comment);
-    }
-
-    @Override
-
-    public void recordPI(String name, String pValue) {
-        LOGGER.info(prefix + "*" + name + " PI: " + pValue);
-    }
-
-    public java.io.InputStream resolveDTDEntity(String name, String pubID, String sysID) throws ParseException {
-        return resolveExternalEntity(name, pubID, sysID);
-    }
-
-    @Override
-    public java.io.InputStream resolveExternalEntity(String name, String pubID, String sysID) throws ParseException {
-        if (sysID != null) {
-            java.io.File f = new java.io.File((new java.io.File(filename)).getParent(), sysID);
-            try {
-                return new java.io.FileInputStream(f);
-            } catch (java.io.FileNotFoundException e) {
-                throw new ParseException("file not found (" + f + ")");
+        } else if (lastElement.equalsIgnoreCase("atmosphericTaint")) {
+            atmosphericTaint = AtmosphericTaint.fromString(charData);
+        } else {
+            for (ConditionFeature feature : ConditionFeature.values()) {
+                if (lastElement.equalsIgnoreCase(feature.getXmlTag())) {
+                    features.put(feature, Integer.parseInt(charData));
+                }
             }
         }
-        // else
-        return null;
     }
+
 }

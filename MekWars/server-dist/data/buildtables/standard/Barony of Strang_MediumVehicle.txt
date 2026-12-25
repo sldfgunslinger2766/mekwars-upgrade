@@ -1,0 +1,26 @@
+Barony of Strang_MediumVehicle
+Vedette Medium Tank,408
+Vedette Medium Tank (AC2),147
+Maxim Heavy Hover Transport,82
+Hetzer Wheeled Assault Gun,68
+Condor Heavy Hover Tank,51
+Prowler Multi-Terrain Vehicle (Succession Wars),49
+Goblin Medium Tank,47
+Hawk Hover Tank (LTV-4),39
+Falcon Hover Tank,18
+Hetzer Wheeled Assault Gun (AC10),10
+Hetzer Wheeled Assault Gun (Laser),10
+Hetzer Wheeled Assault Gun (LRM),10
+Hetzer Wheeled Assault Gun (SRM),10
+Maxim Heavy Hover Transport (SRM2),10
+Maxim Heavy Hover Transport (SRM4),10
+Prowler Multi-Terrain Vehicle (Sealed),10
+Prowler Multi-Terrain Vehicle (Support),10
+Vedette Medium Tank (Liao),6
+Condor Heavy Hover Tank (Davion),1
+Condor Heavy Hover Tank (Liao),1
+Goblin Medium Tank (LRM),1
+Goblin Medium Tank (MG),1
+Hetzer Wheeled Assault Gun (Scout),1
+Predator Tank Destroyer (Original),1
+Sabaku Kaze Heavy Scout Hover Tank,1

@@ -1,0 +1,33 @@
+Federated Suns_Light
+Wasp WSP-1A,128
+Stinger STG-3R,94
+Valkyrie VLK-QA,89
+Javelin JVN-10N,76
+Locust LCT-1V,66
+Wasp WSP-1D,59
+Firestarter FS9-H,47
+UrbanMech UM-R60,46
+Locust LCT-1M,45
+Valkyrie VLK-QF,45
+Stinger STG-3G,32
+Javelin JVN-10F 'Fire Javelin',30
+Mongoose MON-67,30
+SuburbanMech UM-R90,30
+Jenner JR7-D,17
+Panther PNT-9R,17
+Locust LCT-3V,16
+Ostscout OTT-7J,16
+Spider SDR-5V,16
+Hornet HNT-151,15
+Hornet HNT-152,15
+Javelin JVN-10A,15
+Spider SDR-5D,15
+Stinger LAM STG-A5,15
+Wasp LAM WSP-105,15
+Wasp WSP-1L,4
+Locust LCT-1E,2
+Firebee FRB-2E,1
+Hermes HER-1A,1
+Hermes HER-1B,1
+UrbanMech UM-R60L,1
+Wasp WSP-1K,1

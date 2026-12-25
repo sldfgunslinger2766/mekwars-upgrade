@@ -1,0 +1,27 @@
+Taurian Concordat_Light
+Firestarter FS9-H,123
+Commando COM-2D,121
+Javelin JVN-10N,109
+Wasp WSP-1A,98
+Stinger STG-3R,96
+Locust LCT-1V,94
+Jenner JR7-D,46
+Panther PNT-9R,46
+Valkyrie VLK-QA,34
+Stinger STG-3G,33
+Hornet HNT-151,31
+Ostscout OTT-7J,31
+Wasp WSP-1D,18
+Javelin JVN-10F 'Fire Javelin',17
+Locust LCT-1M,17
+Mongoose MON-67,17
+Spider SDR-5V,17
+Hornet HNT-152,16
+Locust LCT-1E,16
+Wasp WSP-1L,16
+Valkyrie VLK-QF,2
+Javelin JVN-10A,1
+Locust LCT-3V,1
+Spider SDR-5D,1
+Stinger LAM STG-A5,1
+Wasp LAM WSP-105,1

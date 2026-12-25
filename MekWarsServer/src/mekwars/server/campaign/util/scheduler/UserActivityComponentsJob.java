@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2016
  *
  * Original author - Bob Eldred (billypinhead@users.sourceforge.net)
@@ -19,7 +52,7 @@ import static org.quartz.JobBuilder.newJob;
 import static org.quartz.SimpleScheduleBuilder.simpleSchedule;
 import static org.quartz.TriggerBuilder.newTrigger;
 
-import common.campaign.operations.Operation;
+import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
 import org.quartz.Job;
 import org.quartz.JobDataMap;
@@ -120,8 +153,8 @@ public class UserActivityComponentsJob implements Job, MWRepeatingJob, JobIdenti
         //String factionName = data.getString(FACTION_NAME);
         //Double armyWeight = data.getDoubleFromString(ARMY_WEIGHT);
 
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(playerName);
-        server.campaign.SHouse house = p.getMyHouse();
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(playerName);
+        mekwars.server.campaign.SHouse house = p.getMyHouse();
 
         if (playerCountsForProduction(p)) {
             Double value = howMuch(p);
@@ -141,7 +174,7 @@ public class UserActivityComponentsJob implements Job, MWRepeatingJob, JobIdenti
      *
      * @return true if the player qualifies, false if not
      */
-    private boolean playerCountsForProduction(server.campaign.SPlayer p) {
+    private boolean playerCountsForProduction(mekwars.server.campaign.SPlayer p) {
         if (p.getWeightedArmyNumber() <= 0) {
             return false;
         }
@@ -151,8 +184,8 @@ public class UserActivityComponentsJob implements Job, MWRepeatingJob, JobIdenti
             return false;
         }
 
-        if ((p.getDutyStatus() != server.campaign.SPlayer.STATUS_ACTIVE)
-                  && (p.getDutyStatus() != server.campaign.SPlayer.STATUS_FIGHTING)) {
+        if ((p.getDutyStatus() != mekwars.server.campaign.SPlayer.STATUS_ACTIVE)
+                  && (p.getDutyStatus() != mekwars.server.campaign.SPlayer.STATUS_FIGHTING)) {
             return false;
         }
 
@@ -166,13 +199,13 @@ public class UserActivityComponentsJob implements Job, MWRepeatingJob, JobIdenti
      *
      * @return how much he is worth in Component Generation
      */
-    private double howMuch(server.campaign.SPlayer p) {
-        if (p.getDutyStatus() == server.campaign.SPlayer.STATUS_ACTIVE) {
+    private double howMuch(mekwars.server.campaign.SPlayer p) {
+        if (p.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
             return p.getWeightedArmyNumber();
         }
 
-        if (p.getDutyStatus() == server.campaign.SPlayer.STATUS_FIGHTING) {
-            server.campaign.operations.ShortOperation so = CampaignMain.campaignMain.getOpsManager()
+        if (p.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_FIGHTING) {
+            mekwars.server.campaign.operations.ShortOperation so = CampaignMain.campaignMain.getOpsManager()
                                                                  .getShortOpForPlayer(p);
             if (so == null) {
                 return 0.0;

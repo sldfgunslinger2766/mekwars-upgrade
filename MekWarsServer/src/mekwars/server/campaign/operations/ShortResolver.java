@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * Original author - nmorris (urgru@users.sourceforge.net)
@@ -20,23 +53,24 @@
  */
 package mekwars.server.campaign.operations;
 
-import common.House;
-import common.Unit;
-import common.UnitFactory;
-import common.campaign.operations.Operation;
-import common.campaign.pilot.skills.PilotSkill;
-import common.util.StringUtils;
-import common.util.ThreadManager;
-import common.util.UnitUtils;
-import megamek.common.Entity;
-import megamek.common.IEntityRemovalConditions;
-import megamek.common.Infantry;
-import megamek.common.Mech;
+import mekwars.common.House;
+import mekwars.common.Unit;
+import mekwars.common.UnitFactory;
+import mekwars.common.campaign.operations.Operation;
+import mekwars.common.campaign.pilot.skills.PilotSkill;
+import mekwars.common.util.StringUtils;
+import mekwars.common.threads.ThreadManager;
+import mekwars.common.util.UnitUtils;
+import megamek.common.units.Entity;
+import megamek.common.interfaces.IEntityRemovalConditions;
+import megamek.common.units.Infantry;
+import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
+import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
-import server.campaign.pilot.SPilot;
-import server.campaign.util.ELORanking;
-import server.util.BattleToJSON;
+import mekwars.server.campaign.pilot.SPilot;
+import mekwars.server.campaign.util.ELORanking;
+import mekwars.server.util.BattleToJSON;
 
 public class ShortResolver {
     private static final MMLogger LOGGER = MMLogger.create(ShortResolver.class);
@@ -49,9 +83,9 @@ public class ShortResolver {
      * paramater lists for each method called by a resolve(). They are reset
      * with each new resolve().
      */
-    java.util.TreeMap<String, server.campaign.SPlayer> allPlayers;
+    java.util.TreeMap<String, mekwars.server.campaign.SPlayer> allPlayers;
 
-    java.util.TreeMap<String, server.campaign.SArmy> allArmies;
+    java.util.TreeMap<String, mekwars.server.campaign.SArmy> allArmies;
 
     java.util.TreeMap<String, String> metaStrings;// You Win! messages/meta outcomes.
 
@@ -231,7 +265,7 @@ public class ShortResolver {
          */
         loserBV = 0;
         attackerBV = 0;
-        for (server.campaign.SArmy currArmy : allArmies.values()) {
+        for (mekwars.server.campaign.SArmy currArmy : allArmies.values()) {
             if (so.getLosers().containsKey(currArmy.getPlayerName().toLowerCase())) {
                 loserBV += currArmy.getBV();
             } else {
@@ -261,8 +295,8 @@ public class ShortResolver {
 
         if (so.preCapturedUnits.size() > 0) {
 
-            server.campaign.SPlayer winner = CampaignMain.campaignMain.getPlayer(so.getAttackers().firstKey());
-            for (server.campaign.SUnit unit : so.preCapturedUnits) {
+            mekwars.server.campaign.SPlayer winner = CampaignMain.campaignMain.getPlayer(so.getAttackers().firstKey());
+            for (mekwars.server.campaign.SUnit unit : so.preCapturedUnits) {
                 winner.addUnit(unit, true);
             }
         }
@@ -299,14 +333,14 @@ public class ShortResolver {
          * populated with real SPlayer pointers from the outset in order to
          * avoid continual calls to CampaignMain's getPlayer() method.
          */
-        allPlayers = new java.util.TreeMap<String, server.campaign.SPlayer>();
-        allArmies = new java.util.TreeMap<String, server.campaign.SArmy>();
+        allPlayers = new java.util.TreeMap<String, mekwars.server.campaign.SPlayer>();
+        allArmies = new java.util.TreeMap<String, mekwars.server.campaign.SArmy>();
 
         java.util.TreeMap<String, Integer> soIdentifiers = so.getAllPlayersAndArmies();
         for (String currName : soIdentifiers.keySet()) {
 
-            server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currName);
-            server.campaign.SArmy currA = currP.getArmy(soIdentifiers.get(currName));
+            mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currName);
+            mekwars.server.campaign.SArmy currA = currP.getArmy(soIdentifiers.get(currName));
 
             allPlayers.put(currName, currP);
             allArmies.put(currName, currA);
@@ -340,7 +374,7 @@ public class ShortResolver {
         /*
          * Unlock all participating armies.
          */
-        for (server.campaign.SArmy currA : allArmies.values()) {
+        for (mekwars.server.campaign.SArmy currA : allArmies.values()) {
             currA.setLocked(false);
             CampaignMain.campaignMain.toUser("PL|SAL|" + currA.getID() + "#" + false,
                   currA.getPlayerName(),
@@ -405,7 +439,7 @@ public class ShortResolver {
          * Send messages to the players, remove them from fighting status, and
          * inform them of any immunity they may have received.
          */
-        for (server.campaign.SPlayer currPlayer : allPlayers.values()) {
+        for (mekwars.server.campaign.SPlayer currPlayer : allPlayers.values()) {
 
             // send messages
             String currName = currPlayer.getName().toLowerCase();
@@ -447,7 +481,7 @@ public class ShortResolver {
             contractFinishedInfo(currPlayer);
 
             // refresh all armies and review all legal operations
-            for (server.campaign.SArmy currA : currPlayer.getArmies()) {
+            for (mekwars.server.campaign.SArmy currA : currPlayer.getArmies()) {
                 currA.setBV(0);// force BV recalculation
                 CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toString(true, "%"),
                       currA.getPlayerName(),
@@ -520,8 +554,8 @@ public class ShortResolver {
         resetVariables();
 
         // get the players
-        server.campaign.SPlayer winner = CampaignMain.campaignMain.getPlayer(winnerName);
-        server.campaign.SPlayer loser = CampaignMain.campaignMain.getPlayer(loserName);
+        mekwars.server.campaign.SPlayer winner = CampaignMain.campaignMain.getPlayer(winnerName);
+        mekwars.server.campaign.SPlayer loser = CampaignMain.campaignMain.getPlayer(loserName);
 
         // return if the game is waiting
         if (so.getStatus() != ShortOperation.STATUS_IN_PROGRESS) {
@@ -571,14 +605,14 @@ public class ShortResolver {
          * are used in the salvage method and elsewhere, so this is needed to
          * conform and use the same processing methods as an autoreport.
          */
-        allPlayers = new java.util.TreeMap<String, server.campaign.SPlayer>();
-        allArmies = new java.util.TreeMap<String, server.campaign.SArmy>();
+        allPlayers = new java.util.TreeMap<String, mekwars.server.campaign.SPlayer>();
+        allArmies = new java.util.TreeMap<String, mekwars.server.campaign.SArmy>();
 
         allPlayers.put(winnerName.toLowerCase(), winner);
         allPlayers.put(loserName.toLowerCase(), loser);
 
-        server.campaign.SArmy winnerA = null;
-        server.campaign.SArmy loserA = null;
+        mekwars.server.campaign.SArmy winnerA = null;
+        mekwars.server.campaign.SArmy loserA = null;
         if (winner != null) {
             winnerA = winner.getArmy(so.getAllPlayersAndArmies().get(winnerName.toLowerCase()));
         }
@@ -628,7 +662,7 @@ public class ShortResolver {
         if (so.preCapturedUnits.size() > 0) {
 
             winner = CampaignMain.campaignMain.getPlayer(so.getAttackers().firstKey());
-            for (server.campaign.SUnit unit : so.preCapturedUnits) {
+            for (mekwars.server.campaign.SUnit unit : so.preCapturedUnits) {
                 winner.addUnit(unit, true);
             }
         }
@@ -692,7 +726,7 @@ public class ShortResolver {
          */
 
         LOGGER.debug("Autoreporting debug [" + so.getShortID() + "]:" + "Unlock all participating armies");
-        for (server.campaign.SArmy currA : allArmies.values()) {
+        for (mekwars.server.campaign.SArmy currA : allArmies.values()) {
             currA.setLocked(false);
             CampaignMain.campaignMain.toUser("PL|SAL|" + currA.getID() + "#" + false,
                   currA.getPlayerName(),
@@ -726,7 +760,7 @@ public class ShortResolver {
         // update operations and set unbusy. we know the loser isn't
         // online, so we only need to send to the winner.
         if (winner != null) {
-            for (server.campaign.SArmy currA : winner.getArmies()) {
+            for (mekwars.server.campaign.SArmy currA : winner.getArmies()) {
                 currA.setBV(0);
                 CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toString(true, "%"),
                       currA.getPlayerName(),
@@ -877,7 +911,7 @@ public class ShortResolver {
      * Method which determines the payment which should be given to each player, adjusts the payment for salvage costs,
      * and triggers the pay of techs.
      */
-    private void assemblePaymentStrings(Operation o, ShortOperation so, server.campaign.SPlayer disconnector) {
+    private void assemblePaymentStrings(Operation o, ShortOperation so, mekwars.server.campaign.SPlayer disconnector) {
 
         // create the tree
         payStrings = new java.util.TreeMap<String, String>();
@@ -1015,7 +1049,7 @@ public class ShortResolver {
         while (it.hasNext()) {
             String currName = it.next();
             // load the player
-            server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currName);
+            mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currName);
             // Reset all players Team Number
             CampaignMain.campaignMain.toUser("PL|STN|" + -1, currName, false);
 
@@ -1457,7 +1491,7 @@ public class ShortResolver {
 
                 tempBuilder.append(earnedXP + "XP");
                 currP.addExperience(earnedXP, false);
-                so.checkMercContracts(currP, server.campaign.mercenaries.ContractInfo.CONTRACT_EXP, earnedXP);
+                so.checkMercContracts(currP, mekwars.server.campaign.mercenaries.ContractInfo.CONTRACT_EXP, earnedXP);
                 hasOtherGain = true;
             }
 
@@ -1517,8 +1551,8 @@ public class ShortResolver {
         boolean opEffectsElo = o.getBooleanValue("CountGameForRanking");
         if ((allPlayers.size() == 2) && opEffectsElo && !drawGame) {
 
-            server.campaign.SPlayer wp = so.getWinners().get(so.getWinners().firstKey());
-            server.campaign.SPlayer lp = so.getLosers().get(so.getLosers().firstKey());
+            mekwars.server.campaign.SPlayer wp = so.getWinners().get(so.getWinners().firstKey());
+            mekwars.server.campaign.SPlayer lp = so.getLosers().get(so.getLosers().firstKey());
 
             double oldWinnerRating = wp.getRating();
             double oldLoserRating = lp.getRating();
@@ -1557,7 +1591,7 @@ public class ShortResolver {
          */
         for (String currName : allPlayers.keySet()) {
 
-            server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currName);
+            mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currName);
             if (!currP.getHouseFightingFor().isNewbieHouse()) {
                 continue;
             }
@@ -1621,7 +1655,7 @@ public class ShortResolver {
 
             // load the player and unit
             String ownerName = currEntity.getOwnerName().toLowerCase();
-            server.campaign.SPlayer owner = CampaignMain.campaignMain.getPlayer(ownerName);
+            mekwars.server.campaign.SPlayer owner = CampaignMain.campaignMain.getPlayer(ownerName);
 
             /*
              * Null owners boggle my mind. Lets throw an error and look for some
@@ -1641,7 +1675,7 @@ public class ShortResolver {
                 continue;
             }
 
-            server.campaign.SUnit currU = owner.getUnit(currEntity.getID());
+            mekwars.server.campaign.SUnit currU = owner.getUnit(currEntity.getID());
 
             //@salient - unit locking, 'usually' used with mini campaigns
             if (CampaignMain.campaignMain.getBooleanConfig("LockUnits")) {
@@ -1730,8 +1764,8 @@ public class ShortResolver {
 
             // load the original player and the unit
             String oldOwnerName = currEntity.getOwnerName().toLowerCase();
-            server.campaign.SPlayer oldOwner = CampaignMain.campaignMain.getPlayer(oldOwnerName);
-            server.campaign.SUnit currU = oldOwner.getUnit(currEntity.getID());
+            mekwars.server.campaign.SPlayer oldOwner = CampaignMain.campaignMain.getPlayer(oldOwnerName);
+            mekwars.server.campaign.SUnit currU = oldOwner.getUnit(currEntity.getID());
 
             //@salient - Unit Locking, 'usually' used with mini campaigns
             if (CampaignMain.campaignMain.getBooleanConfig("LockUnits")
@@ -1791,7 +1825,7 @@ public class ShortResolver {
                  */
                 for (String currName : allPlayers.keySet()) {
 
-                    server.campaign.SPlayer captor = (server.campaign.SPlayer) pilotinformation[4];
+                    mekwars.server.campaign.SPlayer captor = (mekwars.server.campaign.SPlayer) pilotinformation[4];
                     String toSet = toOthers + pilotinformation[3];// default
                     // to
                     // otherstring
@@ -1896,7 +1930,7 @@ public class ShortResolver {
                  */
                 for (String currName : allPlayers.keySet()) {
 
-                    server.campaign.SPlayer captor = (server.campaign.SPlayer) pilotinformation[4];
+                    mekwars.server.campaign.SPlayer captor = (mekwars.server.campaign.SPlayer) pilotinformation[4];
                     String toSet = toOthers + pilotinformation[3];// default
                     // to
                     // otherstring
@@ -2001,7 +2035,7 @@ public class ShortResolver {
                  */
                 for (String currName : allPlayers.keySet()) {
 
-                    server.campaign.SPlayer captor = (server.campaign.SPlayer) pilotinformation[4];
+                    mekwars.server.campaign.SPlayer captor = (mekwars.server.campaign.SPlayer) pilotinformation[4];
                     String toSet = toOthers + pilotinformation[3];// default
                     // to
                     // otherstring
@@ -2081,7 +2115,7 @@ public class ShortResolver {
 
             // Holder. Put a new owner here, or leave
             // null if original player recovers unit
-            server.campaign.SPlayer newOwner = null;
+            mekwars.server.campaign.SPlayer newOwner = null;
 
             // roll is under winner %. winner gets the unit.
             if (CampaignMain.campaignMain.getRandomNumber(100) < winnerSalvagePercent) {
@@ -2180,7 +2214,7 @@ public class ShortResolver {
                  * message, but check to see if the name is the same as the
                  * owner.
                  */
-                server.campaign.SPlayer captor = (server.campaign.SPlayer) pilotinformation[4];
+                mekwars.server.campaign.SPlayer captor = (mekwars.server.campaign.SPlayer) pilotinformation[4];
                 String toSet = toOthers + pilotinformation[3];// default to
                 // otherstring
                 if (currName.equals(oldOwnerName)) {
@@ -2295,8 +2329,8 @@ public class ShortResolver {
 
             // load the original player and the unit
             String oldOwnerName = currEntity.getOwnerName().toLowerCase();
-            server.campaign.SPlayer oldOwner = CampaignMain.campaignMain.getPlayer(oldOwnerName);
-            server.campaign.SUnit currU = oldOwner.getUnit(currEntity.getID());
+            mekwars.server.campaign.SPlayer oldOwner = CampaignMain.campaignMain.getPlayer(oldOwnerName);
+            mekwars.server.campaign.SUnit currU = oldOwner.getUnit(currEntity.getID());
 
             String append = calculatePilotEXP(o, so, currEntity, oldOwner, false);
             // setup string.
@@ -2342,7 +2376,7 @@ public class ShortResolver {
                  * message, but check to see if the name is the same as the
                  * owner.
                  */
-                server.campaign.SPlayer captor = (server.campaign.SPlayer) pilotinformation[4];
+                mekwars.server.campaign.SPlayer captor = (mekwars.server.campaign.SPlayer) pilotinformation[4];
                 String toSet = toOthers + pilotinformation[3];// default to
                 // otherstring
                 if (currName.equals(oldOwnerName)) {
@@ -2388,8 +2422,8 @@ public class ShortResolver {
              * Before we make strings, we need to determine the outcomes.
              * Determine whether the attacking or defending team was the winner.
              */
-            server.campaign.SPlayer aWinner = so.getWinners().get(so.getWinners().firstKey());
-            server.campaign.SPlayer aLoser = so.getLosers().get(so.getLosers().firstKey());
+            mekwars.server.campaign.SPlayer aWinner = so.getWinners().get(so.getWinners().firstKey());
+            mekwars.server.campaign.SPlayer aLoser = so.getLosers().get(so.getLosers().firstKey());
             // Draw Game
             if (drawGame) {
                 attackersWon = false;
@@ -2412,8 +2446,8 @@ public class ShortResolver {
             boolean attackersPolluted = false;
             boolean defendersPolluted = false;
             if (!drawGame) {
-                for (server.campaign.SPlayer wp : so.getWinners().values()) {
-                    for (server.campaign.SPlayer compareP : so.getWinners().values()) {
+                for (mekwars.server.campaign.SPlayer wp : so.getWinners().values()) {
+                    for (mekwars.server.campaign.SPlayer compareP : so.getWinners().values()) {
                         if (!compareP.getHouseFightingFor().equals(wp.getHouseFightingFor())) {
                             attackersPolluted = true;
                         }
@@ -2423,8 +2457,8 @@ public class ShortResolver {
                     }
                 }
             }
-            for (server.campaign.SPlayer lp : so.getLosers().values()) {
-                for (server.campaign.SPlayer compareP : so.getLosers().values()) {
+            for (mekwars.server.campaign.SPlayer lp : so.getLosers().values()) {
+                for (mekwars.server.campaign.SPlayer compareP : so.getLosers().values()) {
                     if (!compareP.getHouseFightingFor().equals(lp.getHouseFightingFor())) {
                         defendersPolluted = true;
                         break;
@@ -2461,7 +2495,7 @@ public class ShortResolver {
                     int marker = 0;
                     int total = so.getWinners().size();
                     if (!drawGame) {
-                        for (server.campaign.SPlayer wp : so.getWinners().values()) {
+                        for (mekwars.server.campaign.SPlayer wp : so.getWinners().values()) {
                             genericWinnerString += wp.getName();
                             marker++;
                             if (marker + 1 == total) {
@@ -2478,7 +2512,7 @@ public class ShortResolver {
                     String genericLoserString = "";
                     marker = 0;
                     total = so.getLosers().size();
-                    for (server.campaign.SPlayer lp : so.getLosers().values()) {
+                    for (mekwars.server.campaign.SPlayer lp : so.getLosers().values()) {
                         genericLoserString += lp.getName();
                         marker++;
                         if (marker + 1 == total) {
@@ -2500,7 +2534,7 @@ public class ShortResolver {
                      */
                     int numberOfWinners = so.getWinners().size();
                     if (!drawGame) {
-                        for (server.campaign.SPlayer wp : so.getWinners().values()) {
+                        for (mekwars.server.campaign.SPlayer wp : so.getWinners().values()) {
 
                             // if only one winner, send him a singular victory
                             // message.
@@ -2511,7 +2545,7 @@ public class ShortResolver {
                                 int i = 0;
                                 int numToList = numberOfWinners - 1;
                                 String toSet = "You worked with ";
-                                for (server.campaign.SPlayer loopP : so.getWinners().values()) {
+                                for (mekwars.server.campaign.SPlayer loopP : so.getWinners().values()) {
                                     if (!wp.equals(loopP)) {
                                         toSet += loopP.getName();
                                         i++;
@@ -2538,7 +2572,7 @@ public class ShortResolver {
                      * wrong. Need to give this some thought and revise with a
                      * clearer message. For now, just say "You were defeated..."
                      */
-                    for (server.campaign.SPlayer lp : so.getLosers().values()) {
+                    for (mekwars.server.campaign.SPlayer lp : so.getLosers().values()) {
                         if (drawGame) {
                             String toSet = "The match on " +
                                                  so.getTargetWorld().getNameAsColoredLink() +
@@ -2581,7 +2615,7 @@ public class ShortResolver {
                 int numWinners = so.getWinners().size();
                 int numLosers = so.getLosers().size();
                 if (!drawGame) {
-                    for (server.campaign.SPlayer wp : so.getWinners().values()) {
+                    for (mekwars.server.campaign.SPlayer wp : so.getWinners().values()) {
 
                         String toSet = "";
                         if (numWinners > 1) {
@@ -2604,7 +2638,7 @@ public class ShortResolver {
                     }
                 }
 
-                for (server.campaign.SPlayer lp : so.getLosers().values()) {
+                for (mekwars.server.campaign.SPlayer lp : so.getLosers().values()) {
 
                     String toSet = "";
                     if (drawGame) {
@@ -2710,7 +2744,7 @@ public class ShortResolver {
              * ShortOperation must be bound isn't check until after salvage
              * resolution.
              */
-            if (o.getTypeIndicator() == Operation.TYPE_SHORTANDLONG) {
+            if (o.getTypeIndicator() == Operation.TYPE_SHORT_AND_LONG) {
                 return;
             }
 
@@ -2746,7 +2780,7 @@ public class ShortResolver {
                 StringBuilder loserHSUpdates = new StringBuilder();
 
                 // save the planet
-                server.campaign.SPlanet target = so.getTargetWorld();
+                mekwars.server.campaign.SPlanet target = so.getTargetWorld();
 
                 Double ratingMultiplier = 1.0;
                 boolean modifyBasedOnPosition = false;
@@ -2846,7 +2880,7 @@ public class ShortResolver {
                                                      " of " +
                                                      target.getNameAsColoredLink();
                             so.checkMercContracts(aWinner,
-                                  server.campaign.mercenaries.ContractInfo.CONTRACT_LAND,
+                                  mekwars.server.campaign.mercenaries.ContractInfo.CONTRACT_LAND,
                                   totalConquest);
                         }
 
@@ -2905,7 +2939,7 @@ public class ShortResolver {
                         // do the delay and string setup
                         if (totalDelay > 0) {
                             for (UnitFactory UF : target.getUnitFactories()) {
-                                server.campaign.SUnitFactory currFacility = (server.campaign.SUnitFactory) UF;
+                                mekwars.server.campaign.SUnitFactory currFacility = (mekwars.server.campaign.SUnitFactory) UF;
                                 loserHSUpdates.append(currFacility.addRefresh(totalDelay, false));
                             }
 
@@ -2927,7 +2961,7 @@ public class ShortResolver {
                                                      " miniticks";
                             hasLoss = true;
                             so.checkMercContracts(aWinner,
-                                  server.campaign.mercenaries.ContractInfo.CONTRACT_DELAY,
+                                  mekwars.server.campaign.mercenaries.ContractInfo.CONTRACT_DELAY,
                                   totalDelay);
                         }
 
@@ -2972,7 +3006,7 @@ public class ShortResolver {
                             unitsToCapture = 0;
                         }
 
-                        java.util.ArrayList<server.campaign.SUnit> capturedUnits = new java.util.ArrayList<server.campaign.SUnit>();
+                        java.util.ArrayList<mekwars.server.campaign.SUnit> capturedUnits = new java.util.ArrayList<mekwars.server.campaign.SUnit>();
                         if (unitsToCapture > 0) {
 
                             capturedUnits = so.captureUnits(o,
@@ -2985,7 +3019,7 @@ public class ShortResolver {
 
                             // add to metaString if anything was actually taken
                             if (numCaptured >= 1) {
-                                for (server.campaign.SUnit unit : capturedUnits) {
+                                for (mekwars.server.campaign.SUnit unit : capturedUnits) {
                                     loserHSUpdates.append(aLoser.getHouseFightingFor().getHSUnitRemovalString(unit));
                                     winnerHSUpdates.append(aWinner.getHouseFightingFor().addUnit(unit, false));
                                 }
@@ -2999,7 +3033,7 @@ public class ShortResolver {
 
                                 // get the units
                                 String unitString = "";
-                                for (server.campaign.SUnit currU : capturedUnits) {
+                                for (mekwars.server.campaign.SUnit currU : capturedUnits) {
                                     unitString += currU.getModelName() + ", ";
                                 }
 
@@ -3015,7 +3049,7 @@ public class ShortResolver {
                                 }
                             }
                             so.checkMercContracts(aWinner,
-                                  server.campaign.mercenaries.ContractInfo.CONTRACT_UNITS,
+                                  mekwars.server.campaign.mercenaries.ContractInfo.CONTRACT_UNITS,
                                   numCaptured);
                         }// end if(unitsToCapture > 0)
 
@@ -3042,7 +3076,7 @@ public class ShortResolver {
                         }
 
                         if (unitsToCapture > 0) {
-                            capturedUnits = new java.util.ArrayList<server.campaign.SUnit>();
+                            capturedUnits = new java.util.ArrayList<mekwars.server.campaign.SUnit>();
 
                             capturedUnits = so.captureUnits(o,
                                   unitsToCapture,
@@ -3087,7 +3121,7 @@ public class ShortResolver {
                                     unitStrings = new java.util.TreeMap<String, String>();
                                 }
 
-                                for (server.campaign.SUnit unit : capturedUnits) {
+                                for (mekwars.server.campaign.SUnit unit : capturedUnits) {
                                     loserHSUpdates.append(aLoser.getHouseFightingFor().getHSUnitRemovalString(unit));
 
                                     boolean sendToPlayer = ((numUnitsToAward > numUnitsAwarded) &&
@@ -3138,7 +3172,7 @@ public class ShortResolver {
 
                                 // get the units
                                 String unitString = "";
-                                for (server.campaign.SUnit currU : capturedUnits) {
+                                for (mekwars.server.campaign.SUnit currU : capturedUnits) {
                                     unitString += currU.getModelName() + ", ";
                                 }
 
@@ -3162,7 +3196,7 @@ public class ShortResolver {
                                 }
                             }
                             so.checkMercContracts(aWinner,
-                                  server.campaign.mercenaries.ContractInfo.CONTRACT_UNITS,
+                                  mekwars.server.campaign.mercenaries.ContractInfo.CONTRACT_UNITS,
                                   numCaptured);
                         }// end if(unitsToCapture > 0)
 
@@ -3213,7 +3247,7 @@ public class ShortResolver {
                         while ((factoriesSearched.size() > 0) && (ppCaptured < ppToCapture)) {
 
                             // get a random factory
-                            server.campaign.SUnitFactory currFacility = (server.campaign.SUnitFactory) factoriesSearched.remove(
+                            mekwars.server.campaign.SUnitFactory currFacility = (mekwars.server.campaign.SUnitFactory) factoriesSearched.remove(
                                   CampaignMain.campaignMain.getRandomNumber(factoriesSearched.size()));
 
                             // if we've already searched this factory before,
@@ -3228,7 +3262,7 @@ public class ShortResolver {
                             // all types in order of preference.
                             int currWeight = currFacility.getWeightclass();
 
-                            for (int type = Unit.MEK; type < Unit.MAXBUILD; type++) {
+                            for (int type = Unit.MEK; type < Unit.MAX_BUILD; type++) {
 
                                 // skip this type if the facility cannot produce
                                 if (!currFacility.canProduce(type)) {
@@ -3301,7 +3335,7 @@ public class ShortResolver {
                             }// end for(all types)
                         }// end while(factories remain)
                         so.checkMercContracts(aWinner,
-                              server.campaign.mercenaries.ContractInfo.CONTRACT_COMPONENTS,
+                              mekwars.server.campaign.mercenaries.ContractInfo.CONTRACT_COMPONENTS,
                               ppCaptured);
 
                         // Start Destruction of Units and Components
@@ -3321,7 +3355,7 @@ public class ShortResolver {
 
                         unitsToDestroy = Math.min(unitsToDestroy, unitDestructionCap);
 
-                        java.util.ArrayList<server.campaign.SUnit> opdestroyedUnits = new java.util.ArrayList<server.campaign.SUnit>();
+                        java.util.ArrayList<mekwars.server.campaign.SUnit> opdestroyedUnits = new java.util.ArrayList<mekwars.server.campaign.SUnit>();
                         if (unitsToDestroy > 0) {
 
                             // for (all unit types, mek preferred)
@@ -3338,7 +3372,7 @@ public class ShortResolver {
                             while (factoriesSearched.size() > 0) {
 
                                 // get a random factory
-                                server.campaign.SUnitFactory currFacility = (server.campaign.SUnitFactory) factoriesSearched.remove(
+                                mekwars.server.campaign.SUnitFactory currFacility = (mekwars.server.campaign.SUnitFactory) factoriesSearched.remove(
                                       CampaignMain.campaignMain.getRandomNumber(factoriesSearched.size()));
 
                                 // if we've already searched this factory
@@ -3354,7 +3388,7 @@ public class ShortResolver {
                                 // all types in order of preference.
                                 int currWeight = currFacility.getWeightclass();
 
-                                for (int type = Unit.MEK; type < Unit.MAXBUILD; type++) {
+                                for (int type = Unit.MEK; type < Unit.MAX_BUILD; type++) {
 
                                     // skip this type if the facility cannot
                                     // produce
@@ -3364,7 +3398,7 @@ public class ShortResolver {
 
                                     boolean noUnits = false;
                                     while (!noUnits && (numDestroyed < unitsToDestroy)) {
-                                        server.campaign.SUnit destroyed = aLoser.getHouseFightingFor()
+                                        mekwars.server.campaign.SUnit destroyed = aLoser.getHouseFightingFor()
                                                                                 .getEntity(currWeight, type);
                                         if (destroyed == null) {
                                             noUnits = true;
@@ -3393,7 +3427,7 @@ public class ShortResolver {
 
                                 // get the units
                                 String unitString = "";
-                                for (server.campaign.SUnit currU : opdestroyedUnits) {
+                                for (mekwars.server.campaign.SUnit currU : opdestroyedUnits) {
                                     unitString += currU.getModelName() + ", ";
                                 }
 
@@ -3409,7 +3443,7 @@ public class ShortResolver {
                                 }
                             }
                             so.checkMercContracts(aWinner,
-                                  server.campaign.mercenaries.ContractInfo.CONTRACT_UNITS,
+                                  mekwars.server.campaign.mercenaries.ContractInfo.CONTRACT_UNITS,
                                   numDestroyed);
                         }// end if(unitsToDestroy > 0)
 
@@ -3463,14 +3497,14 @@ public class ShortResolver {
                         while ((factoriesSearched.size() > 0) && (ppDestroyed < ppToDestroy)) {
 
                             // get a random factory
-                            server.campaign.SUnitFactory currFacility = (server.campaign.SUnitFactory) factoriesSearched.remove(
+                            mekwars.server.campaign.SUnitFactory currFacility = (mekwars.server.campaign.SUnitFactory) factoriesSearched.remove(
                                   CampaignMain.campaignMain.getRandomNumber(factoriesSearched.size()));
 
                             // get the factory's weightclass, then try
                             // all types in order of preference.
                             int currWeight = currFacility.getWeightclass();
 
-                            for (int type = Unit.MEK; type < Unit.MAXBUILD; type++) {
+                            for (int type = Unit.MEK; type < Unit.MAX_BUILD; type++) {
 
                                 // skip this type if the facility cannot produce
                                 if (!currFacility.canProduce(type)) {
@@ -3522,7 +3556,7 @@ public class ShortResolver {
                             }// end for(all types)
                         }// end while(factories remain)
                         so.checkMercContracts(aWinner,
-                              server.campaign.mercenaries.ContractInfo.CONTRACT_COMPONENTS,
+                              mekwars.server.campaign.mercenaries.ContractInfo.CONTRACT_COMPONENTS,
                               ppDestroyed);
                     } catch (Exception ex) {
                         LOGGER.error(ex, "");
@@ -3600,7 +3634,7 @@ public class ShortResolver {
                                                      " of " +
                                                      target.getNameAsColoredLink();
                             so.checkMercContracts(aWinner,
-                                  server.campaign.mercenaries.ContractInfo.CONTRACT_LAND,
+                                  mekwars.server.campaign.mercenaries.ContractInfo.CONTRACT_LAND,
                                   totalConquest);
                         }
 
@@ -3642,7 +3676,7 @@ public class ShortResolver {
                         // do the refresh and string setup
                         if (totalRefreshBoost > 0) {
                             for (UnitFactory UF : target.getUnitFactories()) {
-                                server.campaign.SUnitFactory currFacility = (server.campaign.SUnitFactory) UF;
+                                mekwars.server.campaign.SUnitFactory currFacility = (mekwars.server.campaign.SUnitFactory) UF;
                                 winnerHSUpdates.append(currFacility.addRefresh(-totalRefreshBoost, true));
                             }
 
@@ -3662,7 +3696,7 @@ public class ShortResolver {
                                                      "miniticks";
                             hasLoss = true;
                             so.checkMercContracts(aWinner,
-                                  server.campaign.mercenaries.ContractInfo.CONTRACT_DELAY,
+                                  mekwars.server.campaign.mercenaries.ContractInfo.CONTRACT_DELAY,
                                   totalRefreshBoost);
 
                         }
@@ -3713,9 +3747,9 @@ public class ShortResolver {
                             // Only generate PP if your suppose to
                             if (ppToGenerate > 0) {
                                 // get a random factory
-                                server.campaign.SUnitFactory currFacility = target.getRandomUnitFactory();
+                                mekwars.server.campaign.SUnitFactory currFacility = target.getRandomUnitFactory();
 
-                                for (int type = Unit.MEK; type < Unit.MAXBUILD; type++) {
+                                for (int type = Unit.MEK; type < Unit.MAX_BUILD; type++) {
 
                                     // skip this type if the facility cannot
                                     // produce
@@ -3754,7 +3788,7 @@ public class ShortResolver {
                                                              " components";
                                     hasLoss = true;
                                     so.checkMercContracts(aWinner,
-                                          server.campaign.mercenaries.ContractInfo.CONTRACT_COMPONENTS,
+                                          mekwars.server.campaign.mercenaries.ContractInfo.CONTRACT_COMPONENTS,
                                           ppToGenerate);
                                 }
                             }// end if ppToGenerate > 0
@@ -3867,7 +3901,7 @@ public class ShortResolver {
                     errorUnit = currentUnit;
                     //MWLogger.errLog("Testing unit: " + currentUnit);
 
-                    // MechWarrior
+                    // MekWarrior
                     if (currentUnit.startsWith("MW*")) {
 
                         java.util.StringTokenizer mwTokenizer = new java.util.StringTokenizer(currentUnit, "*");
@@ -3887,11 +3921,14 @@ public class ShortResolver {
                     // check for buildings left this is tacked onto the end of
                     // the results string.
                     else if (currentUnit.startsWith("BL*")) {
-                        buildingsLeft = Integer.parseInt(currentUnit.substring(3));
+                        // the map may have buildings that do not matter to the operation
+                        if (so.getTotalBuildings() > 0) {
+                            buildingsLeft = Integer.parseInt(currentUnit.substring(3));
+                        }
                     } else {
 
                         OperationEntity oEntity = new OperationEntity(currentUnit);
-                        server.campaign.SUnit unit = CampaignMain.campaignMain.getPlayer(oEntity.getOwnerName())
+                        mekwars.server.campaign.SUnit unit = CampaignMain.campaignMain.getPlayer(oEntity.getOwnerName())
                                                            .getUnit(oEntity.getID());
 
                         // if the player doesn't own the unit, its probably
@@ -3900,7 +3937,7 @@ public class ShortResolver {
                             if (o.getBooleanValue("SupportUnitsAreSalvageable") &&
                                       !oEntity.isLiving() &&
                                       oEntity.isSalvagable()) {
-                                unit = new server.campaign.SUnit(oEntity.getID(),
+                                unit = new mekwars.server.campaign.SUnit(oEntity.getID(),
                                       "Salvaged Support Unit",
                                       oEntity.getUnitFileName());
                                 CampaignMain.campaignMain.getPlayer(oEntity.getOwnerName()).addUnit(unit, true);
@@ -3978,18 +4015,18 @@ public class ShortResolver {
                          * disco resolutions as they are not meritorious.
                          */
                         if (saveStats) {
-                            server.campaign.SUnit currU = CampaignMain.campaignMain.getPlayer(oEntity.getOwnerName())
+                            mekwars.server.campaign.SUnit currU = CampaignMain.campaignMain.getPlayer(oEntity.getOwnerName())
                                                                 .getUnit(oEntity.getID());
                             if (so.getWinners().containsKey(oEntity.getOwnerName().toLowerCase())) {
                                 CampaignMain.campaignMain.addMechStat(currU.getUnitFilename(),
-                                      currU.getWeightclass(),
+                                      currU.getWeightClass(),
                                       1,
                                       1,
                                       0,
                                       destroyed);
                             } else if (so.getLosers().containsKey(oEntity.getOwnerName().toLowerCase())) {
                                 CampaignMain.campaignMain.addMechStat(currU.getUnitFilename(),
-                                      currU.getWeightclass(),
+                                      currU.getWeightClass(),
                                       1,
                                       0,
                                       0,
@@ -4051,7 +4088,7 @@ public class ShortResolver {
 
                         // if capture roll passes, set as salvageable
                         if (CampaignMain.campaignMain.getRandomNumber(100) < captureChance) {
-                            currO.setRemovalReason(megamek.common.IEntityRemovalConditions.REMOVE_SALVAGEABLE);
+                            currO.setRemovalReason(megamek.common.interfaces.IEntityRemovalConditions.REMOVE_SALVAGEABLE);
                             salvagableUnits.put(currO.getID(), currO);
                         } else {// destroy the piece
                             if ((currO.getType() == Unit.MEK) || (currO.getType() == Unit.QUAD)) {
@@ -4078,7 +4115,7 @@ public class ShortResolver {
      * living, salvage and dead unit treemaps, this method allows the resolver to use its remaining methods (salvage
      * assignment, etc) as usual.
      */
-    public void possibleSalvageFromInProgressInfo(ShortOperation so, server.campaign.SPlayer loser) {
+    public void possibleSalvageFromInProgressInfo(ShortOperation so, mekwars.server.campaign.SPlayer loser) {
         try {
             // make new lists and a new pilots hash.
             salvagableUnits = new java.util.TreeMap<Integer, OperationEntity>();
@@ -4115,7 +4152,7 @@ public class ShortResolver {
              * presumed to be alive for reporting purposes.
              */
             try {
-                for (server.campaign.SArmy currArmy : allArmies.values()) {
+                for (mekwars.server.campaign.SArmy currArmy : allArmies.values()) {
                     for (Unit currUnit : currArmy.getUnits()) {
                         int currID = currUnit.getId();
                         if ((livingUnits.get(currID) == null) &&
@@ -4172,7 +4209,7 @@ public class ShortResolver {
                               dropLivingUnits.size()));
 
                         // destroy the unit, killing pilot
-                        randomEntity.setRemovalReason(megamek.common.IEntityRemovalConditions.REMOVE_DEVASTATED);
+                        randomEntity.setRemovalReason(megamek.common.interfaces.IEntityRemovalConditions.REMOVE_DEVASTATED);
                         randomEntity.setSalvage(false);// for vehs
                         livingUnits.remove(randomEntity.getID());
                         destroyedUnits.put(randomEntity.getID(), randomEntity);
@@ -4187,13 +4224,13 @@ public class ShortResolver {
                         OperationEntity randomEntity = dropLivingUnits.remove(CampaignMain.campaignMain.getRandomNumber(
                               dropLivingUnits.size()));
 
-                        // if the entity if a mech, eject the pilot
+                        // if the entity if a mek, eject the pilot
                         if ((randomEntity.getType() == Unit.MEK) || (randomEntity.getType() == Unit.QUAD)) {
                             pilots.put(randomEntity.getID(), SPilot.getMekWarrior(randomEntity.getID(), -1));
                         }
 
                         // make the unit salvageable
-                        randomEntity.setRemovalReason(megamek.common.IEntityRemovalConditions.REMOVE_SALVAGEABLE);
+                        randomEntity.setRemovalReason(megamek.common.interfaces.IEntityRemovalConditions.REMOVE_SALVAGEABLE);
                         randomEntity.setSalvage(true);// for vehs
                         livingUnits.remove(randomEntity.getID());
                         salvagableUnits.put(randomEntity.getID(), randomEntity);
@@ -4216,7 +4253,7 @@ public class ShortResolver {
      * Method which cleans up when a pilot dies. Determines whether or not peronal queues are in use, re-BV's the unit
      * and the armies in which it is resident, and returns a string detailing the outcome.
      */
-    private String handleDeadPilot(server.campaign.SPlayer owner, server.campaign.SUnit unit, OperationEntity entity,
+    private String handleDeadPilot(mekwars.server.campaign.SPlayer owner, mekwars.server.campaign.SUnit unit, OperationEntity entity,
           ShortOperation op) {
         // holder string
         String toReturn = "";
@@ -4266,7 +4303,7 @@ public class ShortResolver {
      * Method which handles living, dispossessed pilots. Called from the salvage method. Very simple. Broken out to
      * slice repetetive code.
      */
-    private void handleDispossesedPilot(server.campaign.SPlayer owner, server.campaign.SUnit unit) {
+    private void handleDispossesedPilot(mekwars.server.campaign.SPlayer owner, mekwars.server.campaign.SUnit unit) {
 
         try {
 
@@ -4275,16 +4312,16 @@ public class ShortResolver {
 
             // if PPQs are on, insert the pilot in the owner's queue
             if (isPilotChangeable && personalQueues) {
-                owner.getPersonalPilotQueue().addPilot(unit.getPilot(), unit.getWeightclass());
+                owner.getPersonalPilotQueue().addPilot(unit.getPilot(), unit.getWeightClass());
                 CampaignMain.campaignMain.toUser("PL|AP2PPQ|" +
                                                        unit.getType() +
                                                        "|" +
-                                                       unit.getWeightclass() +
+                                                       unit.getWeightClass() +
                                                        "|" +
                                                        ((SPilot) unit.getPilot()).toFileFormat("#", true),
                       owner.getName(),
                       false);
-                owner.getPersonalPilotQueue().checkQueueAndWarn(owner.getName(), unit.getType(), unit.getWeightclass());
+                owner.getPersonalPilotQueue().checkQueueAndWarn(owner.getName(), unit.getType(), unit.getWeightClass());
                 unit.setPilot(new SPilot("Vacant", 99, 99));
             } else {
                 owner.getHouseFightingFor().addDispossessedPilot(unit, false);
@@ -4302,8 +4339,8 @@ public class ShortResolver {
      * to send to the original owner 2 - String captorString; to send to capturing player 3 - String otherString; to
      * send to player who are neither original owners nor captors 4 - SPlayer captor; player who has captured a pilot
      */
-    private Object[] setupPilotStringForUnit(OperationEntity currEntity, server.campaign.SUnit currUnit,
-          server.campaign.SPlanet target) {
+    private Object[] setupPilotStringForUnit(OperationEntity currEntity, mekwars.server.campaign.SUnit currUnit,
+          mekwars.server.campaign.SPlanet target) {
 
         // get the pilot
         SPilot mw = pilots.get(currEntity.getID());
@@ -4328,7 +4365,7 @@ public class ShortResolver {
 
                 // pilot isn't dead. check to see if it was picked up.
                 // pickup only matters if it was by a living unit.
-                server.campaign.SPlayer pickupPlayer = null;
+                mekwars.server.campaign.SPlayer pickupPlayer = null;
                 OperationEntity pickupEntity = livingUnits.get(mw.getPickedUpID());
                 if (pickupEntity != null) {
                     pickupPlayer = CampaignMain.campaignMain.getPlayer(pickupEntity.getOwnerName());
@@ -4358,18 +4395,18 @@ public class ShortResolver {
                     if (CampaignMain.campaignMain.getRandomNumber(100) < captureChance) {
                         if (CampaignMain.campaignMain.getBooleanConfig("AllowPersonalPilotQueues")) {
                             pickupPlayer.getPersonalPilotQueue()
-                                  .addPilot(currUnit.getPilot(), currUnit.getWeightclass());
+                                  .addPilot(currUnit.getPilot(), currUnit.getWeightClass());
                             CampaignMain.campaignMain.toUser("PL|AP2PPQ|" +
                                                                    currUnit.getType() +
                                                                    "|" +
-                                                                   currUnit.getWeightclass() +
+                                                                   currUnit.getWeightClass() +
                                                                    "|" +
                                                                    ((SPilot) currUnit.getPilot()).toFileFormat("#",
                                                                          true), pickupPlayer.getName(), false);
                             pickupPlayer.getPersonalPilotQueue()
                                   .checkQueueAndWarn(pickupPlayer.getName(),
                                         currUnit.getType(),
-                                        currUnit.getWeightclass());
+                                        currUnit.getWeightClass());
                         } else {
                             pickupPlayer.getHouseFightingFor().addDispossessedPilot(currUnit, true);
                         }
@@ -4448,7 +4485,7 @@ public class ShortResolver {
                 // queues.
                 if (CampaignMain.campaignMain.getRandomNumber(100) < captureChance) {
                     if (CampaignMain.campaignMain.getBooleanConfig("AllowPersonalPilotQueues")) {
-                        pickupPlayer.getPersonalPilotQueue().addPilot(currUnit.getPilot(), currUnit.getWeightclass());
+                        pickupPlayer.getPersonalPilotQueue().addPilot(currUnit.getPilot(), currUnit.getWeightClass());
                         CampaignMain.campaignMain.toUser("PL|PPQ|" +
                                                                pickupPlayer.getPersonalPilotQueue()
                                                                      .toString(true),
@@ -4478,7 +4515,7 @@ public class ShortResolver {
              * unit simply doesn't have an ejectable pilot (proto, BA).
              */
 
-            // pilots of non-mech units cannot survive destruction
+            // pilots of non-mek units cannot survive destruction
             if (currEntity.getType() == Unit.PROTOMEK) {
                 toReturn[1] = currUnit.getPilot().getName() + " died when the unit was destroyed.";
                 toReturn[3] = "The pilot was killed.";
@@ -4563,7 +4600,7 @@ public class ShortResolver {
             // see if the location containing the cockpit was obliterated (HD or
             // CT)
             if ((currEntity.getHDint() <= 0) &&
-                      (currEntity.getCockpitType() != Mech.COCKPIT_TORSO_MOUNTED) &&
+                      (currEntity.getCockpitType() != Mek.COCKPIT_TORSO_MOUNTED) &&
                       (currEntity.getRemovalReason() != IEntityRemovalConditions.REMOVE_EJECTED)) {
                 toReturn[1] = currUnit.getPilot().getName() +
                                     " died when the " +
@@ -4573,7 +4610,7 @@ public class ShortResolver {
                 return toReturn;
             } else if (((currEntity.getCTint() <= 0) ||
                               (currEntity.getRemovalReason() == IEntityRemovalConditions.REMOVE_DEVASTATED)) &&
-                             (currEntity.getCockpitType() == Mech.COCKPIT_TORSO_MOUNTED)) {
+                             (currEntity.getCockpitType() == Mek.COCKPIT_TORSO_MOUNTED)) {
                 toReturn[1] = currUnit.getPilot().getName() +
                                     " died when the " +
                                     currUnit.getModelName() +
@@ -4625,7 +4662,7 @@ public class ShortResolver {
             }
 
             /*
-             * Unique to in-mech pilots (engine kills). Penalty for being in a
+             * Unique to in-mek pilots (engine kills). Penalty for being in a
              * stationary unit when the capture crews come around and sweep the
              * field.
              */
@@ -4641,7 +4678,7 @@ public class ShortResolver {
 
             // didn't survive. can set up the message to owner and select a
             // random pickup player
-            server.campaign.SPlayer pickupPlayer = selectRandomWinner();
+            mekwars.server.campaign.SPlayer pickupPlayer = selectRandomWinner();
             if (pickupPlayer == null) {
                 pickupPlayer = selectRandomLoser();
             }
@@ -4660,7 +4697,7 @@ public class ShortResolver {
             // captured. check to see if the pilot defects and joins the queues.
             if (CampaignMain.campaignMain.getRandomNumber(100) < captureChance) {
                 if (CampaignMain.campaignMain.getBooleanConfig("AllowPersonalPilotQueues")) {
-                    pickupPlayer.getPersonalPilotQueue().addPilot(currUnit.getPilot(), currUnit.getWeightclass());
+                    pickupPlayer.getPersonalPilotQueue().addPilot(currUnit.getPilot(), currUnit.getWeightClass());
                     CampaignMain.campaignMain.toUser("PL|PPQ|" +
                                                            pickupPlayer.getPersonalPilotQueue().toString(true),
                           pickupPlayer.getName(),
@@ -4691,7 +4728,7 @@ public class ShortResolver {
      * Method which returns the cost of salvaging a given unit. A unit costs less to salvage after a headkill, more to
      * salvage if torsos are destroyed, etc.
      */
-    private int getSalvageCost(server.campaign.SPlayer owner, server.campaign.SUnit u, OperationEntity oe, Operation o,
+    private int getSalvageCost(mekwars.server.campaign.SPlayer owner, mekwars.server.campaign.SUnit u, OperationEntity oe, Operation o,
           ShortOperation so) {
 
         float repairCost = 0;
@@ -4754,7 +4791,7 @@ public class ShortResolver {
      * either irreparable damage or an enemy) in a game. Flat/Percentage Caps and unit type adjustments allow admins to
      * give greater amounts (relatively) for smaller units, meks, and so on.
      */
-    private int determineLossCompensation(server.campaign.SPlayer p, server.campaign.SUnit u, boolean salvage) {
+    private int determineLossCompensation(mekwars.server.campaign.SPlayer p, mekwars.server.campaign.SUnit u, boolean salvage) {
 
         // start with the base compensation
         float compensation = CampaignMain.campaignMain.getFloatConfig("BaseUnitLossPayment");
@@ -4765,7 +4802,7 @@ public class ShortResolver {
         if (calcCosts) {
             newPrice = u.getEntity().getCost(false);
         } else {
-            newPrice = p.getHouseFightingFor().getPriceForUnit(u.getWeightclass(), u.getType());
+            newPrice = p.getHouseFightingFor().getPriceForUnit(u.getWeightClass(), u.getType());
         }
         // add a multiple of a similar new unit's cost from the player's faction
         compensation += newPrice * CampaignMain.campaignMain.getFloatConfig("NewCostMultiUnitLossPayment");
@@ -4827,7 +4864,7 @@ public class ShortResolver {
     /**
      * Method which selects a random player from the winner tree. Used to assign salvage and on-field pilot captures.
      */
-    private server.campaign.SPlayer selectRandomWinner() {
+    private mekwars.server.campaign.SPlayer selectRandomWinner() {
 
         try {
             if (shortOp.getWinners().size() <= 0) {
@@ -4865,7 +4902,7 @@ public class ShortResolver {
      * Method which selects a random player from the so.getLosers() tree. Used to assign salvage which is gained from
      * so.getWinners() (used rarely).
      */
-    private server.campaign.SPlayer selectRandomLoser() {
+    private mekwars.server.campaign.SPlayer selectRandomLoser() {
 
         try {
             if (shortOp.getLosers().size() <= 0) {
@@ -4898,7 +4935,7 @@ public class ShortResolver {
 
     }
 
-    private String newPilotDescription(server.campaign.SUnit u) {
+    private String newPilotDescription(mekwars.server.campaign.SUnit u) {
         String result = " ";
         try {
             result = u.getPilot().getName() + " ";
@@ -4925,13 +4962,13 @@ public class ShortResolver {
 
     }
 
-    private void contractFinishedInfo(server.campaign.SPlayer player) {
+    private void contractFinishedInfo(mekwars.server.campaign.SPlayer player) {
 
         if (!player.getMyHouse().isMercHouse()) {
             return;
         }
 
-        server.campaign.mercenaries.ContractInfo contract = (((server.campaign.mercenaries.MercHouse) player.getMyHouse()).getContractInfo(
+        mekwars.server.campaign.mercenaries.ContractInfo contract = (((mekwars.server.campaign.mercenaries.MercHouse) player.getMyHouse()).getContractInfo(
               player));
 
         if (contract == null) {
@@ -4956,7 +4993,7 @@ public class ShortResolver {
                                                    " completed his contract and received his final payment.",
                   contract.getOfferingPlayerName(),
                   true);
-            ((server.campaign.mercenaries.MercHouse) player.getMyHouse()).endContract(player);
+            ((mekwars.server.campaign.mercenaries.MercHouse) player.getMyHouse()).endContract(player);
         }
     }
 
@@ -4976,10 +5013,10 @@ public class ShortResolver {
     }
 
     private String calculatePilotEXP(Operation o, ShortOperation so, OperationEntity currEntity,
-          server.campaign.SPlayer owner, boolean allowLevelUp) {
+          mekwars.server.campaign.SPlayer owner, boolean allowLevelUp) {
         StringBuffer append = new StringBuffer("");
         String ownerName = owner.getName().toLowerCase();
-        server.campaign.SUnit currU = owner.getUnit(currEntity.getID());
+        mekwars.server.campaign.SUnit currU = owner.getUnit(currEntity.getID());
         int unitXP = o.getIntValue("BaseUnitXP");
         int totalUnitsAsjusment = o.getIntValue("UnitXPUnitsAdjustment");
         int totalBVAdjustment = o.getIntValue("UnitXPBVAdjustment");
@@ -5030,8 +5067,8 @@ public class ShortResolver {
                 }
 
                 // if the owner doesnt have it, its probably an autoassigned
-                // unit or mechwarrior.
-                server.campaign.SUnit killedUnit = currEntity.getOwner().getUnit(currEntity.getID());
+                // unit or mekwarrior.
+                mekwars.server.campaign.SUnit killedUnit = currEntity.getOwner().getUnit(currEntity.getID());
                 if (killedUnit == null) {
                     continue;
                 }
@@ -5118,15 +5155,15 @@ public class ShortResolver {
         if (so.preCapturedUnits.size() < 1) {
             return;
         }
-        server.campaign.SPlayer attacker = CampaignMain.campaignMain.getPlayer(so.getAttackers().firstKey());
-        server.campaign.SPlayer defender = CampaignMain.campaignMain.getPlayer(so.getDefenders().firstKey());
+        mekwars.server.campaign.SPlayer attacker = CampaignMain.campaignMain.getPlayer(so.getAttackers().firstKey());
+        mekwars.server.campaign.SPlayer defender = CampaignMain.campaignMain.getPlayer(so.getDefenders().firstKey());
 
         if (!attackerisWinner(so)) {
             StringBuilder results = new StringBuilder("You managed to recover the following ");
             StringBuilder unitList = new StringBuilder();
 
             int savedUnitCount = 0;
-            for (server.campaign.SUnit unit : so.preCapturedUnits) {
+            for (mekwars.server.campaign.SUnit unit : so.preCapturedUnits) {
                 if (attacker.getUnit(unit.getId()) != null) {
                     attacker.removeUnit(unit.getId(), false);
                     unitList.append(unit.getModelName());
@@ -5165,7 +5202,7 @@ public class ShortResolver {
                 }
             }
         } else {
-            for (server.campaign.SUnit unit : so.preCapturedUnits) {
+            for (mekwars.server.campaign.SUnit unit : so.preCapturedUnits) {
                 if (attacker.getUnit(unit.getId()) != null) {
                     SPilot pilot = new SPilot("Vacant", 99, 99);
                     unit.setPilot(pilot);
@@ -5222,7 +5259,7 @@ public class ShortResolver {
     private void checkAllPlayersForRestockMC() {
         if (CampaignMain.campaignMain.getBooleanConfig("Enable_MiniCampaign")
                   || CampaignMain.campaignMain.getBooleanConfig("LockUnits")) {
-            for (server.campaign.SPlayer player : allPlayers.values()) {
+            for (mekwars.server.campaign.SPlayer player : allPlayers.values()) {
                 //handles both MC or using Locked Units without MC.
                 player.checkHangarRestockMC();
             }
@@ -5246,7 +5283,7 @@ public class ShortResolver {
      */
     private void unlockAllPlayerUnits() {
         if (CampaignMain.campaignMain.getBooleanConfig("LockUnits_ForOneFightOnly")) {
-            for (server.campaign.SPlayer player : allPlayers.values()) {
+            for (mekwars.server.campaign.SPlayer player : allPlayers.values()) {
                 player.unlockAllUnitsMC();
             }
         }
@@ -5276,17 +5313,17 @@ public class ShortResolver {
         }
 
         for (String player : so.getAllPlayersAndArmies().keySet()) {
-            server.campaign.SPlayer currp = CampaignMain.campaignMain.getPlayer(player);
+            mekwars.server.campaign.SPlayer currp = CampaignMain.campaignMain.getPlayer(player);
             if (currp == null) {
                 continue;
             }
 
-            server.campaign.SArmy curra = currp.getArmy(so.getAllPlayersAndArmies().get(player));
+            mekwars.server.campaign.SArmy curra = currp.getArmy(so.getAllPlayersAndArmies().get(player));
 
             try {
                 java.util.Enumeration<Unit> units = curra.getUnits().elements();
                 while (units.hasMoreElements()) {
-                    server.campaign.SUnit unit = (server.campaign.SUnit) units.nextElement();
+                    mekwars.server.campaign.SUnit unit = (mekwars.server.campaign.SUnit) units.nextElement();
                     Entity en = unit.getEntity();
                     if (!en.isOmni()) {
                         continue;
@@ -5304,10 +5341,10 @@ public class ShortResolver {
                     String timeZone = currp.getMyHouse().getConfig("RewardsRepodFolder");
                     String repodFileName = "";
                     for (House house : CampaignMain.campaignMain.getData().getAllHouses()) {
-                        server.campaign.SHouse faction = (server.campaign.SHouse) house;
+                        mekwars.server.campaign.SHouse faction = (mekwars.server.campaign.SHouse) house;
 
-                        buildFile = server.campaign.BuildTable.getFileName(faction.getName(),
-                              Unit.getWeightClassDesc(unit.getWeightclass()),
+                        buildFile = mekwars.server.campaign.BuildTable.getFileName(faction.getName(),
+                              Unit.getWeightClassDesc(unit.getWeightClass()),
                               timeZone,
                               unit.getType());
                         // MWLogger.errLog("File: "+fileName);
@@ -5316,8 +5353,8 @@ public class ShortResolver {
                             tables.add(buildFile);
                         }
 
-                        buildFile = server.campaign.BuildTable.getFileName("Common",
-                              Unit.getWeightClassDesc(unit.getWeightclass()),
+                        buildFile = mekwars.server.campaign.BuildTable.getFileName("Common",
+                              Unit.getWeightClassDesc(unit.getWeightClass()),
                               timeZone,
                               unit.getType());
                         if (!tables.contains(buildFile)) {
@@ -5326,8 +5363,8 @@ public class ShortResolver {
 
                         timeZone = currp.getMyHouse().getConfig("NoFactoryRepodFolder");
                         // MWLogger.errLog("TimeZone: "+timeZone);
-                        buildFile = server.campaign.BuildTable.getFileName(faction.getName(),
-                              Unit.getWeightClassDesc(unit.getWeightclass()),
+                        buildFile = mekwars.server.campaign.BuildTable.getFileName(faction.getName(),
+                              Unit.getWeightClassDesc(unit.getWeightClass()),
                               timeZone,
                               unit.getType());
                         // MWLogger.errLog("File: "+fileName);
@@ -5343,35 +5380,15 @@ public class ShortResolver {
 
                         try {
 
-                            java.io.FileInputStream fis = new java.io.FileInputStream(buildTable);
-                            java.io.BufferedReader dis = new java.io.BufferedReader(new java.io.InputStreamReader(fis));
-
-                            while (dis.ready()) {
-
-                                String l = dis.readLine();
-                                java.util.StringTokenizer ST = new java.util.StringTokenizer(l);
-
-                                if (ST.hasMoreElements()) {
-
-                                    // although we don't use it here, we need to
-                                    // eat the weight
-                                    ST.nextElement();
-
-                                    String unitFile = "";
-                                    while (ST.hasMoreElements()) {
-                                        unitFile += (String) ST.nextElement();
-                                        if (ST.hasMoreElements()) {
-                                            unitFile += " ";
-                                        }
-                                    }
+                            for (String unitFile : BuildTable.readUnitFiles(new java.io.File(buildTable))) {
 
                                     // compare this File name to the chassis
                                     // type of our Omni
                                     if (unitFile.toLowerCase().startsWith(repodChassie.toLowerCase())) {
 
-                                        // now, check actual mech in this file,
+                                        // now, check actual mek in this file,
                                         // to see if it is Omni & same Chassis
-                                        server.campaign.SUnit cm = new server.campaign.SUnit(unit.getId(),
+                                        mekwars.server.campaign.SUnit cm = new mekwars.server.campaign.SUnit(unit.getId(),
                                               unit.getProducer(),
                                               unitFile);
 
@@ -5388,12 +5405,9 @@ public class ShortResolver {
                                             }
                                         }
                                     }
-                                }
 
-                            }// end dis.ready()
-                            dis.close();
-                            fis.close();
-                        } catch (java.io.FileNotFoundException ex) {
+                            }// end for each unit
+                        } catch (java.nio.file.NoSuchFileException ex) {
                             LOGGER.info("File " + buildTable + " was not Found");
                         } catch (java.io.IOException ex) {
                             LOGGER.info("File " + buildTable + " had an I/O error");
@@ -5405,7 +5419,7 @@ public class ShortResolver {
                         }
                     }
                     if (repodFileName.trim().length() > 0) {
-                        server.campaign.SUnit cm = new server.campaign.SUnit(unit.getId(),
+                        mekwars.server.campaign.SUnit cm = new mekwars.server.campaign.SUnit(unit.getId(),
                               unit.getProducer(),
                               repodFileName);
 
@@ -5415,12 +5429,12 @@ public class ShortResolver {
                         // remove the old unit *before* adding the new one,
                         // since they share a unit id.
                         if (cm.getType() == Unit.MEK) {
-                            ((Mech) cm.getEntity()).setAutoEject(((Mech) en).isAutoEject());
+                            ((Mek) cm.getEntity()).setAutoEject(((Mek) en).isAutoEject());
                         }
 
                         cm.getEntity().setExternalSearchlight(en.hasSearchlight());
                         cm.getEntity().setSearchlightState(en.isUsingSearchlight());
-                        cm.setWeightclass(unit.getWeightclass());
+                        cm.setWeightClass(unit.getWeightClass());
                         cm.setType(unit.getType());
 
                         currp.removeUnit(unit.getId(), false);

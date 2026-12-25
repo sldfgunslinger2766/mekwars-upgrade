@@ -147,8 +147,26 @@ public class SelectorPanel extends JPanel implements ActionListener {
      * @return the build table file name to display
      */
     public String getSelectionString() {
+        return getSelectionString(getSelectedFaction());
+    }
+
+    /**
+     * @return the selected faction, or "Common"
+     */
+    public String getSelectedFaction() {
+        return String.valueOf(factionCombo.getSelectedItem());
+    }
+
+    /**
+     * Works like {@link #getSelectionString()}, but for another faction.
+     *
+     * @param faction the faction, or "Common"
+     *
+     * @return the build table file name of that faction for the selected weight and type
+     */
+    public String getSelectionString(String faction) {
         StringBuilder sb = new StringBuilder();
-        sb.append(factionCombo.getSelectedItem());
+        sb.append(faction);
         sb.append("_");
         sb.append(weightCombo.getSelectedItem());
 

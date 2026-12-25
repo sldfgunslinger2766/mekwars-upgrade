@@ -1,0 +1,48 @@
+Clan Goliath Scorpion_Assault
+BattleMaster BLR-1Gb,74
+Stalker STK-3Fb,57
+Thug THG-11Eb,56
+Crockett CRK-5003-1,55
+Emperor EMP-6A,55
+Kraken (Bane),43
+Marauder IIC,41
+Warhammer IIC,40
+King Crab KGC-000b,39
+Atlas C 2,29
+Highlander IIC,29
+Imp C,29
+Phoenix Hawk IIC,29
+Pillager PLG-3Z,29
+Highlander HGN-732b,28
+Thug THG-11E,28
+Man O' War (Gargoyle) Prime,27
+Kodiak,26
+Gladiator (Executioner) Prime,24
+Atlas AS7-D,23
+Atlas C,22
+Atlas II AS7-D-H,19
+Man O' War (Gargoyle) A,18
+Warhammer IIC 2,16
+Gladiator-B (Executioner-B) Prime,15
+Gladiator (Executioner) A,14
+Highlander HGN-732,14
+Man O' War (Gargoyle) C,14
+Man O' War (Gargoyle) D,14
+Atlas II AS7-D-H2,10
+Marauder IIC 9,10
+Atlas C 3,9
+Gladiator (Executioner) B,9
+Man O' War (Gargoyle) B,9
+Marauder IIC 8,8
+Gladiator (Executioner) C,5
+Gladiator (Executioner) D,5
+Gladiator-B (Executioner-B) A,5
+Gladiator-B (Executioner-B) B,5
+Gladiator-B (Executioner-B) C,5
+BattleMaster BLR-1Gbc,4
+Supernova,2
+Blood Kite,1
+Phoenix Hawk IIC 2,1
+Shogun C,1
+Spartan C,1
+Victor C,1

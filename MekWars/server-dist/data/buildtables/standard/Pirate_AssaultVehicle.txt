@@ -1,0 +1,25 @@
+Pirate_AssaultVehicle
+Partisan Heavy Tank,150
+Demolisher Heavy Tank (Mk. II),139
+Rhino Fire Support Tank,132
+Behemoth Heavy Tank,74
+Devastator Heavy Tank,62
+Rhino Fire Support Tank (Flamer),60
+Rhino Fire Support Tank (MG),60
+Demolisher Heavy Tank (Mk. I),47
+Ontos Heavy Tank,43
+Schrek PPC Carrier,33
+Demolisher Heavy Tank (Defensive),31
+Rhino Fire Support Tank (SL),30
+Schrek AC Carrier,30
+Partisan Heavy Tank (AC2),29
+Partisan Heavy Tank (LRM),29
+Behemoth Heavy Tank (Flamer),16
+Brunel Dump Truck (AC),13
+Brunel Dump Truck (LRM),13
+SturmFeur Heavy Tank,3
+Behemoth Heavy Tank (Armor),2
+Ontos Heavy Tank (Fusion),1
+Ontos Heavy Tank (LRM),1
+Schrek PPC Carrier (Anti-Infantry),1
+Soarece Superheavy MBT,1

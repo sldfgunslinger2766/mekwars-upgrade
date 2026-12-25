@@ -35,7 +35,6 @@
 package mekwars.common.gui.panels;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Desktop;
 import java.awt.Dimension;
@@ -54,15 +53,16 @@ import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.border.LineBorder;
+import javax.swing.SwingUtilities;
 import javax.swing.plaf.basic.BasicButtonUI;
 
 import megamek.logging.MMLogger;
+import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.listeners.UserListPopupListener;
 import mekwars.common.gui.models.CUserListModel;
 import mekwars.common.threads.ActivationThread;
-import mekwars.common.util.StringUtils;
 
 /**
  * Backs the connected-users list shown in the lower half of {@link CMainPanel}'s side column (below
@@ -136,7 +136,7 @@ public class CUserListPanel extends JPanel implements ActionListener {
     /** Client session, used for config lookups and to send activity/status chat commands. */
     private final IClient client;
     /** The visible list widget rendering {@link #cUserListModel}'s entries. */
-    private final JList<CUserListModel> cUserListModelJList;
+    private final JList<CUser> cUserListModelJList;
     /** Backing model listing every connected player and providing the cell renderer/sort state. */
     private final CUserListModel cUserListModel;
     /** Whether the local player is currently logged in; toggles visibility of player-related UI elsewhere. */
@@ -160,8 +160,7 @@ public class CUserListPanel extends JPanel implements ActionListener {
         setMaximumSize(new Dimension(180, 2000));
 
         cUserListModel = new CUserListModel(this.client);
-        cUserListModelJList = new JList<>();
-        cUserListModelJList.add(cUserListModel.getRenderer());
+        cUserListModelJList = new JList<>(cUserListModel);
         cUserListModelJList.setAlignmentX(0.0F);
 
         UserListPopupListener userListPopup = new UserListPopupListener(this);
@@ -172,11 +171,11 @@ public class CUserListPanel extends JPanel implements ActionListener {
         userListSP.setPreferredSize(new Dimension(180, 380));
         userListSP.setMinimumSize(new Dimension(180, 100));
         userListSP.setMaximumSize(new Dimension(180, 2000));
-        userListSP.setBorder(new LineBorder(Color.black));
+        userListSP.setBorder(ClientTheme.createLineBorder());
         userListSP.setViewportView(cUserListModelJList);
         add(userListSP, BorderLayout.CENTER);
 
-        cUserListModelJList.setBackground(StringUtils.html2Color(this.client.getConfigParam("BACKGROUND_COLOR")));
+        ClientTheme.applyChatColors(cUserListModelJList, this.client);
         //set up the count label
         countLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         countLabel.setAlignmentY(Component.CENTER_ALIGNMENT);
@@ -287,6 +286,14 @@ public class CUserListPanel extends JPanel implements ActionListener {
     }
 
     /**
+     * Shows the user list in the current theme and in the chat colors from the configuration.
+     */
+    public void refreshTheme() {
+        ClientTheme.applyChatColors(cUserListModelJList, client);
+        resetActivityButton();
+    }
+
+    /**
      * Strips the activity button down to a plain, borderless, unfilled image button (no margin/insets), but only
      * if a custom activate icon image was actually found on disk; otherwise the button keeps the platform's
      * default look and just shows text (see {@link #setActivateButtonText(String)}).
@@ -391,7 +398,6 @@ public class CUserListPanel extends JPanel implements ActionListener {
 
 
         linksPanel.setLayout(new FlowLayout(FlowLayout.TRAILING));
-        linksPanel.setBackground(Color.LIGHT_GRAY);
         linksPanel.setPreferredSize(new Dimension(175, 34));
         linksPanel.setMinimumSize(new Dimension(175, 34));
         linksPanel.setMaximumSize(new Dimension(175, 34));
@@ -438,17 +444,23 @@ public class CUserListPanel extends JPanel implements ActionListener {
     }
 
     /** @return the {@link JList} widget rendering the user list. */
-    public JList<CUserListModel> getcUserListModelJList() {
+    public JList<CUser> getcUserListModelJList() {
         return cUserListModelJList;
     }
 
     /**
      * Reloads the underlying model (re-fetching/re-sorting the connected-player list) and updates the visible
-     * player-count label to match. Synchronized to avoid concurrent refreshes racing on {@link #cUserListModel}
-     * (this can be invoked both from network-message handling and from UI actions). Any exception during the
-     * model refresh is caught and logged rather than propagated, so the count label update still runs afterward.
+     * player-count label to match. This can be called from any thread: the visible list may only change on the
+     * Swing event thread, so a call from another thread (such as network-message handling) is queued there and
+     * returns at once. Any exception during the model refresh is caught and logged rather than propagated, so the
+     * count label update still runs afterward.
      */
     public synchronized void refresh() {
+        if (!SwingUtilities.isEventDispatchThread()) {
+            SwingUtilities.invokeLater(this::refresh);
+            return;
+        }
+
         try {
             getcUserListModel().refreshModel();
         } catch (Exception ex) {

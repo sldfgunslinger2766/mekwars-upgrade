@@ -155,19 +155,17 @@ public class CUserListModel extends AbstractListModel<CUser> {
     }
 
     /**
-     * Rebuilds the entire visible user set from {@code client.getUsers()} and fires the
-     * corresponding {@code ListDataEvent}s. A user is excluded when either:
+     * Rebuilds the entire visible user set from {@code client.getUsers()} and tells the listeners
+     * that the contents changed. Call this on the Swing event thread. A user is excluded when either:
      * <ul>
      *   <li>they are marked invisible and the viewing client's user level is lower than theirs, or</li>
      *   <li>their name starts with {@code "[Dedicated]"} and {@link #Dedicated} is {@code false}</li>
      * </ul>
-     * {@code fireIntervalRemoved} is called (with the pre-clear size) before {@link #clear()}, and
-     * {@code fireIntervalAdded} after repopulating, so listeners see a full remove-then-add cycle
-     * rather than incremental diffs.
+     * A single contents-changed event is fired after repopulating, covering both the old and the new
+     * rows, rather than incremental diffs.
      */
     public synchronized void refreshModel() {
-
-        fireIntervalRemoved(this, 0, Users.size());
+        int previousSize = Users.size();
         clear();
         int myLevel = client.getUserLevel();
 
@@ -190,7 +188,10 @@ public class CUserListModel extends AbstractListModel<CUser> {
             }
         }
 
-        fireIntervalAdded(this, 0, Users.size());
+        int lastChangedRow = Math.max(previousSize, Users.size()) - 1;
+        if (lastChangedRow >= 0) {
+            fireContentsChanged(this, 0, lastChangedRow);
+        }
     }
 
     public synchronized void clear() {

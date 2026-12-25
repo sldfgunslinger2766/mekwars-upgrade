@@ -64,7 +64,7 @@ public class NullAuthenticator implements IAuthenticator {
     public Auth authenticate(MWChatClient client, String password) throws Exception {
         // allow/store Guests ignored
         String newUserId = client.getUserId();
-        return new Auth(newUserId, AccessRole.GUEST);
+        return new Auth(newUserId, IAuthenticator.GUEST);
     }
 
     public String getUserId(String target) {

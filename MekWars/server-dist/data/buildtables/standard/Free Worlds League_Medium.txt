@@ -1,0 +1,39 @@
+Free Worlds League_Medium
+Hermes II HER-2S,118
+Shadow Hawk SHD-2H,97
+Wolverine WVR-6M,68
+Phoenix Hawk PXH-1,67
+Griffin GRF-1N,65
+Trebuchet TBT-5N,59
+Scorpion SCP-1N,45
+Wyvern WVE-6N,45
+Crab CRB-20,36
+Assassin ASN-21,34
+Centurion CN9-A,30
+Wolverine WVR-6R,28
+Blackjack BJ-1,25
+Chameleon TRC-4B,25
+Cicada CDA-2A,25
+Hunchback HBK-4G,25
+Trebuchet TBT-5S,20
+Dervish DV-6M,16
+Vulcan VL-2T,16
+Clint CLNT-2-3T,15
+Phoenix Hawk LAM PHX-HK2M,15
+Whitworth WTH-1,15
+Hermes II HER-2M 'Mercury',14
+Trebuchet TBT-5J,14
+Centurion CN9-AL,10
+Hunchback HBK-4J,10
+Hunchback HBK-4N,10
+Hunchback HBK-4P,10
+Phoenix Hawk LAM PHX-HK2,10
+Centurion CN9-AH,5
+Hunchback HBK-4H,5
+Hunchback HBK-4SP,5
+Vulcan VL-5T,5
+Griffin GRF-1S,3
+Vindicator VND-1R,3
+Enforcer ENF-4R,1
+Sentinel STN-3K,1
+Vindicator VND-1AA 'Avenging Angel',1

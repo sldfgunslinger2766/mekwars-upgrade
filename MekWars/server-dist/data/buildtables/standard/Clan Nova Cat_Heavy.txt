@@ -1,0 +1,55 @@
+Clan Nova Cat_Heavy
+Flashman FLS-8K,60
+Thunderbolt TDR-5Sb,60
+Archer ARC-2Rb,49
+Ostroc OSR-2Cb,44
+Bombardier BMB-12D,43
+Thresher,42
+Crusader CRD-2R,37
+Galahad (Glass Spider),37
+Rifleman IIC,37
+Warhammer WHM-6Rb,37
+Champion C,32
+Grizzly,31
+Lancelot LNC25-01,31
+Orion ON1-Kb,31
+Shootist ST-8A,31
+Exterminator EXT-4D,30
+Loki (Hellbringer) Prime,25
+Rifleman C,25
+Black Knight BL-6b-KNT,23
+Spirit Walker Prime,19
+Vulture (Mad Dog) Prime,19
+Excalibur EXC-B2,18
+Excalibur EXC-B2b,18
+Marauder C,18
+Vision Quest,17
+Lupus Prime,14
+Loki (Hellbringer) A,13
+Marauder MAD-2R,13
+Mad Cat (Timber Wolf) Prime,12
+Spirit Walker A,12
+Vulture (Mad Dog) B,12
+Vision Quest 2,11
+Archer C,8
+Black Knight BL-6-KNT,8
+Warhammer C,8
+Lupus A,7
+Loki (Hellbringer) B,6
+Lupus B,6
+Mad Cat (Timber Wolf) A,6
+Mad Cat (Timber Wolf) B,6
+Mad Cat (Timber Wolf) C,6
+Mad Cat (Timber Wolf) D,6
+Marauder MAD-1R,6
+Vulture (Mad Dog) A,6
+Vulture (Mad Dog) C,6
+Thunderbolt C,2
+Bowman,1
+Exterminator EXT-4Db,1
+Guillotine GLT-3N,1
+Guillotine IIC,1
+Masauwu,1
+Matador,1
+Thor (Summoner) A,1
+Thor (Summoner) Prime,1

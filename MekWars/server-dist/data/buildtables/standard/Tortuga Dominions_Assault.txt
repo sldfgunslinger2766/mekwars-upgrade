@@ -1,0 +1,29 @@
+Tortuga Dominions_Assault
+Banshee BNC-3E,158
+BattleMaster BLR-1G,112
+Stalker STK-3F,95
+Scavenger SC-V-M MilitiaMech,82
+Charger CGR-1A1,76
+Stalker STK-4N,71
+Zeus ZEU-6S,46
+Goliath GOL-1H,41
+Victor VTR-9B,40
+Cyclops CP-10-Z,30
+Longbow LGB-7Q,30
+Atlas AS7-RS,29
+Victor VTR-9A1,25
+Awesome AWS-8Q,23
+Longbow LGB-8C,22
+Stalker STK-3H,20
+Victor VTR-9A,16
+Awesome AWS-8R,14
+Atlas AS7-D,12
+BattleMaster BLR-1D,11
+Awesome AWS-8T,8
+Awesome AWS-8V,8
+Cyclops CP-10-Q,8
+Longbow LGB-0W,7
+Longbow LGB-0W2,7
+King Crab KGC-0000,4
+Crockett CRK-5003-0,3
+BattleMaster BLR-1G-DC,1

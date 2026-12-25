@@ -1,0 +1,10 @@
+Illyrian Palatinate_MediumAero
+Lightning LTN-G15,300
+Lucifer LCF-R15,211
+Stingray F-90,171
+Shilone SL-17,153
+Corsair CSR-V12,136
+Corsair CSR-V20,19
+Gotha GTHA-400,7
+Transit TR-10,2
+Corsair CSR-V12M 'Regulus',1

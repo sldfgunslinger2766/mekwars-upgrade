@@ -1,0 +1,18 @@
+Magistracy of Canopus_MediumVehicle
+Vedette Medium Tank,417
+Vedette Medium Tank (AC2),143
+Hetzer Wheeled Assault Gun,107
+Maxim Heavy Hover Transport,84
+Condor Heavy Hover Tank,51
+Goblin Medium Tank,48
+Hawk Hover Tank (LTV-4),29
+Falcon Hover Tank,19
+Hetzer Wheeled Assault Gun (Laser),19
+Hetzer Wheeled Assault Gun (LRM),19
+Hetzer Wheeled Assault Gun (SRM),19
+Maxim Heavy Hover Transport (SRM2),11
+Maxim Heavy Hover Transport (SRM4),11
+Hetzer Wheeled Assault Gun (AC10),10
+Hetzer Wheeled Assault Gun (Scout),10
+Vedette Medium Tank (Liao),3
+Predator Tank Destroyer (Original),1

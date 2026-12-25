@@ -1,0 +1,44 @@
+Draconis Combine_Medium
+Griffin GRF-1N,93
+Shadow Hawk SHD-2K,84
+Wolverine WVR-6K,75
+Phoenix Hawk PXH-1K,61
+Wolverine WVR-6R,56
+Wyvern WVE-6N,48
+Shadow Hawk SHD-2H,47
+Vulcan VL-2T,42
+Crab CRB-20,34
+Scorpion SCP-1N,33
+Phoenix Hawk PXH-1,32
+Trebuchet TBT-5N,30
+Hermes II HER-2S,29
+Hunchback HBK-4G,27
+Blackjack BJ-1,25
+Dervish DV-6M,25
+Assassin ASN-21,24
+Cicada CDA-2A,24
+Centurion CN9-A,19
+Centurion CN9-AL,18
+Whitworth WTH-1,18
+Chameleon TRC-4B,16
+Clint CLNT-2-3T,15
+Hunchback HBK-4H,15
+Phoenix Hawk LAM PHX-HK2,15
+Hermes II HER-4K 'Hermes III',14
+Centurion CN9-AH,12
+Trebuchet TBT-5S,12
+Hunchback HBK-4P,9
+Phoenix Hawk LAM PHX-HK2M,9
+Hunchback HBK-4SP,6
+Vulcan VL-5T,6
+Enforcer ENF-4R,3
+Griffin GRF-1S,3
+Hunchback HBK-4J,3
+Hunchback HBK-4N,3
+Trebuchet TBT-7K,3
+Whitworth WTH-1S,3
+Sentinel STN-3K,2
+Dervish DV-1S,1
+Phoenix Hawk PXH-1D,1
+Shadow Hawk SHD-2D,1
+Wolverine WVR-6D,1

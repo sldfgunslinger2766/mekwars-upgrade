@@ -1,0 +1,37 @@
+Clan Blood Spirit_LightAero
+Chaeronea 2,182
+Swift C,103
+Sulla Prime,89
+Issus,62
+Chaeronea,61
+Tomahawk THK-63,48
+Zero ZRO-114,41
+Sabre SB-27,34
+Avar Prime,28
+Bashkir A,28
+Bashkir Prime,28
+Vandal Prime,28
+Avar A,21
+Avar B,21
+Bashkir B,21
+Swift SWF-606,21
+Avar C,14
+Bashkir C,14
+Rogue RGU-133E,14
+Sabre SB-27b,14
+Sulla A,14
+Sulla B,14
+Sulla C,14
+Tomahawk THK-63b,14
+Trident TRN-3T,14
+Vandal A,14
+Rogue RGU-133Eb,7
+Rogue RGU-133F,7
+Rogue RGU-133L,7
+Trident TRN-3Tb,7
+Vandal B,7
+Vandal C,7
+Batu A,2
+Batu Prime,2
+Batu B,1
+Batu C,1

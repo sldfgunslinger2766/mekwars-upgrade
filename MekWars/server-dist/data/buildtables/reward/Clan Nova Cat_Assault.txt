@@ -1,0 +1,26 @@
+Clan Nova Cat_Assault
+Gladiator (Executioner) Prime,123
+Kingfisher Prime,96
+Man O' War (Gargoyle) A,82
+Gladiator-B (Executioner-B) Prime,80
+Gladiator (Executioner) A,61
+Man O' War (Gargoyle) B,61
+Man O' War (Gargoyle) C,61
+Man O' War (Gargoyle) D,61
+Kingfisher A,57
+Kingfisher D,57
+Gladiator (Executioner) B,41
+Man O' War (Gargoyle) Prime,41
+Gladiator-B (Executioner-B) A,40
+Gladiator (Executioner) C,22
+Gladiator (Executioner) D,21
+Gladiator-B (Executioner-B) B,20
+Gladiator-B (Executioner-B) C,20
+Kingfisher B,19
+Kingfisher C,19
+Marauder IIC,6
+Highlander IIC,4
+Phoenix Hawk IIC,2
+Emperor EMP-6A,1
+Marauder IIC 9,1
+Warhammer IIC,1

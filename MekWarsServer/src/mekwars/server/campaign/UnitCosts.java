@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * Original author - nmorris (urgru@users.sourceforge.net)
@@ -16,11 +49,11 @@
 
 package mekwars.server.campaign;
 
-import common.Unit;
-import megamek.common.Entity;
-import megamek.common.MechFileParser;
-import megamek.common.MechSummary;
-import megamek.common.MechSummaryCache;
+import mekwars.common.Unit;
+import megamek.common.loaders.MekSummary;
+import megamek.common.loaders.MekSummaryCache;
+import megamek.common.units.EntityWeightClass;
+import megamek.common.units.UnitType;
 import megamek.logging.MMLogger;
 
 /**
@@ -36,7 +69,7 @@ public class UnitCosts {
         for (int weight = Unit.LIGHT; weight <= Unit.ASSAULT; weight++) {
             java.util.Vector<Double> maxVector = new java.util.Vector<Double>(4, 1);
             java.util.Vector<Double> minVector = new java.util.Vector<Double>(4, 1);
-            for (int type = Unit.MEK; type < Unit.MAXBUILD; type++) {
+            for (int type = Unit.MEK; type < Unit.MAX_BUILD; type++) {
                 maxVector.add(0.0);
                 minVector.add(0.0);
             }
@@ -45,127 +78,56 @@ public class UnitCosts {
         }
     }
 
+    /**
+     * Finds the lowest and highest price of each unit type and weight class. Waits until all unit files are read.
+     * Units without a price, and types that MekWars does not have, such as buildings, are left out.
+     */
     public void loadUnitCosts() {
-
-        String entityName = "";
-
-        if (new java.io.File("./data/mechfiles").exists()) {
-            try {
-                MechSummary[] units = MechSummaryCache.getInstance().getAllMechs();
-                for (MechSummary unit : units) {
-                    Entity ent = new MechFileParser(unit.getSourceFile(), unit.getEntryName()).getEntity();
-                    double cost = unit.getCost();
-                    double maxCost = getMaxCostValue(Unit.getEntityWeight(ent), Unit.getEntityType(ent));
-                    double minCost = getMinCostValue(Unit.getEntityWeight(ent), Unit.getEntityType(ent));
-                    addMaxCost(Unit.getEntityWeight(ent), Unit.getEntityType(ent), Math.max(cost, maxCost));
-                    addMinCost(Unit.getEntityWeight(ent), Unit.getEntityType(ent), Math.min(cost, minCost));
-                }
-            } catch (Exception ex) {
-
-            }
-            return;
-        }
-        try {
-            java.io.FileInputStream in = new java.io.FileInputStream("./data/mechfiles/Meks.zip");
-            java.util.zip.ZipInputStream zipFile = new java.util.zip.ZipInputStream(in);
-
-            while (zipFile.available() == 1) {
-
-                java.util.zip.ZipEntry entry = zipFile.getNextEntry();
-                entityName = entry.getName();
-                if (entityName.startsWith("Error")) {
-                    continue;
-                }
-
-                SUnit unit = new SUnit("null", entityName, Unit.LIGHT);
-                double cost = unit.getEntity().getCost(true);
-
-                double maxCost = getMaxCostValue(unit.getWeightclass(), unit.getType());
-                if (cost > maxCost) {
-                    addMaxCost(unit.getWeightclass(), unit.getType(), cost);
-                    continue;
-                }
-
-                double minCost = getMinCostValue(unit.getWeightclass(), unit.getType());
-                if (minCost == 0 || cost < minCost) {
-                    addMinCost(unit.getWeightclass(), unit.getType(), cost);
-                }
+        int pricedUnits = 0;
+        for (MekSummary unit : MekSummaryCache.getInstance().getAllMeks()) {
+            int type = getType(unit);
+            double cost = unit.getCost();
+            if ((type < 0) || (cost <= 0)) {
+                continue;
             }
 
-            zipFile.close();
-            in.close();
-
-        } catch (java.io.FileNotFoundException fnf) {
-            LOGGER.error("Unable to load Meks.zip for UnitCosts.loadUnitCosts");
-        } catch (Exception ex) {
-            LOGGER.error("Error with Meks.zip file " + entityName);
-            LOGGER.error(ex, "");
+            int weight = getWeight(unit);
+            double minCost = getMinCostValue(weight, type);
+            addMaxCost(weight, type, Math.max(cost, getMaxCostValue(weight, type)));
+            // 0 means that no unit was found so far
+            addMinCost(weight, type, (minCost == 0) ? cost : Math.min(cost, minCost));
+            pricedUnits++;
         }
 
-        try {
-            java.io.FileInputStream in = new java.io.FileInputStream("./data/mechfiles/Vehicles.zip");
-            java.util.zip.ZipInputStream zipFile = new java.util.zip.ZipInputStream(in);
-
-            while (zipFile.available() == 1) {
-                java.util.zip.ZipEntry entry = zipFile.getNextEntry();
-                entityName = entry.getName();
-                SUnit unit = new SUnit("null", entityName, Unit.LIGHT);
-                double cost = unit.getEntity().getCost(true);
-
-                double maxCost = getMaxCostValue(unit.getWeightclass(), unit.getType());
-                if (cost > maxCost) {
-                    addMaxCost(unit.getWeightclass(), unit.getType(), cost);
-                    continue;
-                }
-
-                double minCost = getMinCostValue(unit.getWeightclass(), unit.getType());
-                if (minCost == 0 || cost < minCost) {
-                    addMinCost(unit.getWeightclass(), unit.getType(), cost);
-                }
-
-            }
-
-            zipFile.close();
-            in.close();
-
-        } catch (java.io.FileNotFoundException fnf) {
-            LOGGER.error("Unable to load Vehicles.zip for UnitCosts.loadUnitCosts");
-        } catch (Exception ex) {
-            LOGGER.error("Error with Vehicles.zip file " + entityName);
-            LOGGER.error(ex, "");
+        if (pricedUnits == 0) {
+            LOGGER.error("No unit prices found. Check the unit files in data/mekfiles.");
+        } else {
+            LOGGER.info("Calculated the price ranges from {} units.", pricedUnits);
         }
+    }
 
-        try {
-            java.io.FileInputStream in = new java.io.FileInputStream("./data/mechfiles/Infantry.zip");
-            java.util.zip.ZipInputStream zipFile = new java.util.zip.ZipInputStream(in);
+    /** @return the MekWars type of a unit, as in {@link Unit#getEntityType}, or -1 if MekWars has no such type */
+    private static int getType(MekSummary unit) {
+        return switch (UnitType.determineUnitTypeCode(unit.getUnitType())) {
+            case UnitType.MEK -> Unit.MEK;
+            case UnitType.TANK, UnitType.VTOL, UnitType.NAVAL, UnitType.GUN_EMPLACEMENT -> Unit.VEHICLE;
+            case UnitType.BATTLE_ARMOR -> Unit.BATTLEARMOR;
+            case UnitType.INFANTRY -> Unit.INFANTRY;
+            case UnitType.PROTOMEK -> Unit.PROTOMEK;
+            case UnitType.CONV_FIGHTER, UnitType.AEROSPACE_FIGHTER, UnitType.AERO, UnitType.SMALL_CRAFT,
+                 UnitType.DROPSHIP, UnitType.JUMPSHIP, UnitType.WARSHIP, UnitType.SPACE_STATION -> Unit.AERO;
+            default -> -1;
+        };
+    }
 
-            while (zipFile.available() == 1) {
-                java.util.zip.ZipEntry entry = zipFile.getNextEntry();
-                entityName = entry.getName();
-                SUnit unit = new SUnit("null", entityName, Unit.LIGHT);
-                double cost = unit.getEntity().getCost(true);
-
-                double maxCost = getMaxCostValue(unit.getWeightclass(), unit.getType());
-                if (cost > maxCost) {
-                    addMaxCost(unit.getWeightclass(), unit.getType(), cost);
-                    continue;
-                }
-                double minCost = getMinCostValue(unit.getWeightclass(), unit.getType());
-                if (minCost == 0 || cost < minCost) {
-                    addMinCost(unit.getWeightclass(), unit.getType(), cost);
-                }
-
-            }
-
-            zipFile.close();
-            in.close();
-
-        } catch (java.io.FileNotFoundException fnf) {
-            LOGGER.error("Unable to load Infantry.zip for UnitCosts.loadUnitCosts");
-        } catch (Exception ex) {
-            LOGGER.error("Error with Infantry.zip file " + entityName);
-            LOGGER.error(ex, "");
-        }
+    /** @return the MekWars weight class of a unit, as in {@link Unit#getEntityWeight} */
+    private static int getWeight(MekSummary unit) {
+        return switch (unit.getWeightClass()) {
+            case EntityWeightClass.WEIGHT_MEDIUM -> Unit.MEDIUM;
+            case EntityWeightClass.WEIGHT_HEAVY -> Unit.HEAVY;
+            case EntityWeightClass.WEIGHT_ASSAULT -> Unit.ASSAULT;
+            default -> Unit.LIGHT;
+        };
     }
 
     public Double getMaxCostValue(int weight, int type) {
@@ -213,7 +175,7 @@ public class UnitCosts {
     public String displayUnitCostsLists() {
         StringBuilder result = new StringBuilder("<b>Max Costs</b><br>");
         for (int weight = 0; weight <= Unit.ASSAULT; weight++) {
-            for (int type = 0; type < Unit.MAXBUILD; type++) {
+            for (int type = 0; type < Unit.MAX_BUILD; type++) {
                 result.append(Unit.getWeightClassDesc(weight) +
                                     " " +
                                     Unit.getTypeClassDesc(type) +

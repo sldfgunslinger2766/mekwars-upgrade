@@ -1,0 +1,22 @@
+Illyrian Palatinate_Light
+Wasp WSP-1A,171
+Locust LCT-1V,167
+Firestarter FS9-H,164
+Stinger STG-3R,129
+Javelin JVN-10N,72
+Commando COM-2D,54
+Jenner JR7-D,54
+Ostscout OTT-7J,54
+Spider SDR-5V,38
+Stinger STG-3G,37
+Javelin JVN-10F 'Fire Javelin',19
+Flea FLE-15,18
+Flea FLE-4,18
+Hermes HER-1A,1
+Hermes HER-1B,1
+Javelin JVN-10A,1
+Locust LCT-3V,1
+Mongoose MON-67,1
+Stinger LAM STG-A5,1
+UrbanMech UM-R60,1
+Wasp LAM WSP-105,1

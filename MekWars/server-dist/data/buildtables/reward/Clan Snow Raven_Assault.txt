@@ -1,0 +1,25 @@
+Clan Snow Raven_Assault
+Kingfisher Prime,151
+Gladiator (Executioner) Prime,123
+Man O' War (Gargoyle) A,83
+Kingfisher A,75
+Kingfisher D,75
+Gladiator (Executioner) A,62
+Man O' War (Gargoyle) B,62
+Man O' War (Gargoyle) C,62
+Man O' War (Gargoyle) D,62
+Gladiator (Executioner) B,41
+Man O' War (Gargoyle) Prime,41
+Gladiator (Executioner) C,40
+Kingfisher B,38
+Kingfisher C,38
+Gladiator (Executioner) D,21
+Gladiator-B (Executioner-B) Prime,9
+Marauder IIC,5
+Gladiator-B (Executioner-B) A,4
+Highlander IIC,3
+Gladiator-B (Executioner-B) B,2
+Gladiator-B (Executioner-B) C,2
+Phoenix Hawk IIC,2
+Marauder IIC 9,1
+Phoenix Hawk IIC 2,1

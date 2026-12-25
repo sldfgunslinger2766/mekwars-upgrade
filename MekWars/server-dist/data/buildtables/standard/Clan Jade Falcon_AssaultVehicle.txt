@@ -1,0 +1,7 @@
+Clan Jade Falcon_AssaultVehicle
+Mars Assault Vehicle,351
+Rhino Fire Support Tank (MG),194
+Puma Assault Tank PAT-005b,147
+Rhino Fire Support Tank (Royal),135
+Fury Command Tank (Royal),132
+Rhino Fire Support Tank,39

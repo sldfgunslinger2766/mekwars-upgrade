@@ -1,0 +1,42 @@
+Hanseatic League_LightVehicle
+Scorpion Light Tank,115
+Pegasus Scout Hover Tank,83
+Armored Personnel Carrier (Tracked),69
+Scorpion Light Tank (SRM),55
+Saracen Medium Hover Tank,54
+Scimitar Medium Hover Tank,54
+Armored Personnel Carrier (Wheeled),48
+Galleon Light Tank GAL-100,28
+Harasser Missile Platform,28
+Heavy Tracked APC,27
+Heavy Wheeled APC,27
+J. Edgar Light Hover Tank (ICE),27
+Packrat LRPV PKR-T5 (ICE),27
+Scorpion Light Tank (LRM),27
+Scorpion Light Tank (ML),27
+Armored Personnel Carrier (Hover),26
+Hunter Light Support Tank,26
+Armored Personnel Carrier (Tracked SRM),20
+Heavy Hover APC,20
+Packrat LRPV PKR-T5,20
+J. Edgar Light Hover Tank,14
+Armored Personnel Carrier (Wheeled MG),13
+Armored Personnel Carrier (Wheeled SRM),13
+Heavy Tracked APC (MG),13
+Heavy Tracked APC (SRM),13
+Heavy Wheeled APC (MG),13
+Heavy Wheeled APC (SRM),13
+Armored Personnel Carrier (Hover LRM),7
+Armored Personnel Carrier (Hover MG),7
+Armored Personnel Carrier (Hover SRM),7
+Armored Personnel Carrier (Tracked LRM),7
+Armored Personnel Carrier (Tracked MG),7
+Armored Personnel Carrier (Wheeled LRM),7
+Heavy Hover APC (LRM),7
+Heavy Hover APC (MG),7
+Heavy Hover APC (SRM),7
+Heavy Tracked APC (LRM),7
+Heavy Wheeled APC (LRM),7
+Hunter Light Support Tank (Ammo),6
+Hunter Light Support Tank (LRM10),6
+Hunter Light Support Tank (LRM15),6

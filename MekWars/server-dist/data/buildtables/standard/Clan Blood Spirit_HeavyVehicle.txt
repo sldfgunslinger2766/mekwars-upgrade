@@ -1,0 +1,10 @@
+Clan Blood Spirit_HeavyVehicle
+Oro Heavy Tank,317
+Demon Tank,187
+Demon Tank (Royal),128
+Ishtar Heavy Fire Support Tank,109
+Kokou Defense Tank,79
+SRM Carrier,79
+LRM Carrier,59
+Kokou Defense Tank (XL),40
+Athena Combat Vehicle,1

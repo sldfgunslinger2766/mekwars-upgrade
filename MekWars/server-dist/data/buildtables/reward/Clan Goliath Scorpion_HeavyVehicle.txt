@@ -1,0 +1,8 @@
+Clan Goliath Scorpion_HeavyVehicle
+Demon Tank,332
+Oro Heavy Tank,248
+Demon Tank (Royal),241
+Ishtar Heavy Fire Support Tank,89
+Kokou Defense Tank,60
+Kokou Defense Tank (XL),30
+Athena Combat Vehicle,1

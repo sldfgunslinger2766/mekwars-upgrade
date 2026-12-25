@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2007
  *
  *
@@ -19,19 +52,20 @@
  */
 package mekwars.server.campaign.commands.admin;
 
-import common.Equipment;
-import common.util.UnitUtils;
-import megamek.common.AmmoType;
-import megamek.common.Entity;
-import megamek.common.EquipmentType;
-import megamek.common.Mech;
-import megamek.common.MiscType;
+import mekwars.common.Equipment;
+import mekwars.common.util.UnitUtils;
+import megamek.common.equipment.AmmoType;
+import megamek.common.units.Entity;
+import megamek.common.equipment.EquipmentType;
+import megamek.common.units.Mek;
+import megamek.common.equipment.MiscType;
 import megamek.common.TechConstants;
+import megamek.common.equipment.ArmorType;
 import mekwars.server.campaign.CampaignMain;
 
-public class AutoFillBlackMarketSettingCommand implements server.campaign.commands.Command {
+public class AutoFillBlackMarketSettingCommand implements mekwars.server.campaign.commands.Command {
 
-    int accessLevel = server.MWChatServer.auth.IAuthenticator.ADMIN;
+    int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Min Cost Modifer#Max Cost Modifer#Min Production#Max Production#Unit Weight(optional)";
 
     public String getSyntax() {
@@ -86,12 +120,12 @@ public class AutoFillBlackMarketSettingCommand implements server.campaign.comman
             if (eq instanceof AmmoType) {
                 crits = ((AmmoType) eq).getRackSize();
             } else if (isArmor(eq)) {
-                crits = 16.0 * EquipmentType.getArmorPointMultiplier(EquipmentType.getArmorType(eq));
+                crits = 16.0 * ((ArmorType) eq).getArmorPointsMultiplier();
             } else if (isStructure(eq)) {
                 crits = 8;
             } else {
                 try {
-                    crits = eq.getCriticals(ent);
+                    crits = eq.getNumCriticalSlots(ent);
                 } catch (Exception ex) {
                     crits = 1;
                 }
@@ -101,7 +135,7 @@ public class AutoFillBlackMarketSettingCommand implements server.campaign.comman
             baseCost = eq.getCost(ent, false, -1);
 
             if (isArmor(eq)) {
-                baseCost = EquipmentType.getArmorCost(EquipmentType.getArmorType(eq));
+                baseCost = ((ArmorType) eq).getCost();
             } else if (isStructure(eq)) {
                 baseCost = EquipmentType.getStructureCost(EquipmentType.getStructureType(eq));
             } else if (eq instanceof MiscType) {
@@ -176,7 +210,7 @@ public class AutoFillBlackMarketSettingCommand implements server.campaign.comman
         CampaignMain.campaignMain.getBlackMarketEquipmentTable().put(bme.getEquipmentInternalName(), bme);
 
         bme = new Equipment();
-        bme.setEquipmentInternalName(Mech.systemNames[Mech.SYSTEM_LIFE_SUPPORT]);
+        bme.setEquipmentInternalName(Mek.systemNames[Mek.SYSTEM_LIFE_SUPPORT]);
         baseCost = 25000;
         minCost = baseCost * minCostMod;
         maxCost = baseCost * maxCostMod;
@@ -187,7 +221,7 @@ public class AutoFillBlackMarketSettingCommand implements server.campaign.comman
         CampaignMain.campaignMain.getBlackMarketEquipmentTable().put(bme.getEquipmentInternalName(), bme);
 
         bme = new Equipment();
-        bme.setEquipmentInternalName(Mech.systemNames[Mech.SYSTEM_SENSORS]);
+        bme.setEquipmentInternalName(Mek.systemNames[Mek.SYSTEM_SENSORS]);
         baseCost = 1000 * ent.getWeight();
         minCost = baseCost * minCostMod;
         maxCost = baseCost * maxCostMod;
@@ -198,7 +232,7 @@ public class AutoFillBlackMarketSettingCommand implements server.campaign.comman
         CampaignMain.campaignMain.getBlackMarketEquipmentTable().put(bme.getEquipmentInternalName(), bme);
 
         bme = new Equipment();
-        bme.setEquipmentInternalName(Mech.getCockpitTypeString(Mech.COCKPIT_TORSO_MOUNTED));
+        bme.setEquipmentInternalName(Mek.getCockpitTypeString(Mek.COCKPIT_TORSO_MOUNTED));
         baseCost = 750000;
         minCost = baseCost * minCostMod;
         maxCost = baseCost * maxCostMod;
@@ -209,7 +243,7 @@ public class AutoFillBlackMarketSettingCommand implements server.campaign.comman
         CampaignMain.campaignMain.getBlackMarketEquipmentTable().put(bme.getEquipmentInternalName(), bme);
 
         bme = new Equipment();
-        bme.setEquipmentInternalName(Mech.getCockpitTypeString(Mech.COCKPIT_COMMAND_CONSOLE));
+        bme.setEquipmentInternalName(Mek.getCockpitTypeString(Mek.COCKPIT_COMMAND_CONSOLE));
         baseCost = 700000;
         minCost = baseCost * minCostMod;
         maxCost = baseCost * maxCostMod;
@@ -220,7 +254,7 @@ public class AutoFillBlackMarketSettingCommand implements server.campaign.comman
         CampaignMain.campaignMain.getBlackMarketEquipmentTable().put(bme.getEquipmentInternalName(), bme);
 
         bme = new Equipment();
-        bme.setEquipmentInternalName(Mech.getCockpitTypeString(Mech.COCKPIT_DUAL));
+        bme.setEquipmentInternalName(Mek.getCockpitTypeString(Mek.COCKPIT_DUAL));
         baseCost = 700000;
         minCost = baseCost * minCostMod;
         maxCost = baseCost * maxCostMod;
@@ -231,7 +265,7 @@ public class AutoFillBlackMarketSettingCommand implements server.campaign.comman
         CampaignMain.campaignMain.getBlackMarketEquipmentTable().put(bme.getEquipmentInternalName(), bme);
 
         bme = new Equipment();
-        bme.setEquipmentInternalName(Mech.getCockpitTypeString(Mech.COCKPIT_STANDARD));
+        bme.setEquipmentInternalName(Mek.getCockpitTypeString(Mek.COCKPIT_STANDARD));
         baseCost = 200000;
         minCost = baseCost * minCostMod;
         maxCost = baseCost * maxCostMod;
@@ -242,7 +276,7 @@ public class AutoFillBlackMarketSettingCommand implements server.campaign.comman
         CampaignMain.campaignMain.getBlackMarketEquipmentTable().put(bme.getEquipmentInternalName(), bme);
 
         bme = new Equipment();
-        bme.setEquipmentInternalName(Mech.getCockpitTypeString(Mech.COCKPIT_SMALL));
+        bme.setEquipmentInternalName(Mek.getCockpitTypeString(Mek.COCKPIT_SMALL));
         baseCost = 175000;
         minCost = baseCost * minCostMod;
         maxCost = baseCost * maxCostMod;
@@ -253,7 +287,7 @@ public class AutoFillBlackMarketSettingCommand implements server.campaign.comman
         CampaignMain.campaignMain.getBlackMarketEquipmentTable().put(bme.getEquipmentInternalName(), bme);
 
         bme = new Equipment();
-        bme.setEquipmentInternalName(Mech.getCockpitTypeString(Mech.COCKPIT_SMALL));
+        bme.setEquipmentInternalName(Mek.getCockpitTypeString(Mek.COCKPIT_SMALL));
         baseCost = 175000;
         minCost = baseCost * minCostMod;
         maxCost = baseCost * maxCostMod;
@@ -275,7 +309,7 @@ public class AutoFillBlackMarketSettingCommand implements server.campaign.comman
         CampaignMain.campaignMain.getBlackMarketEquipmentTable().put(bme.getEquipmentInternalName(), bme);
 
         bme = new Equipment();
-        bme.setEquipmentInternalName(Mech.getGyroTypeString(Mech.GYRO_STANDARD));
+        bme.setEquipmentInternalName(Mek.getGyroTypeString(Mek.GYRO_STANDARD));
         baseCost = 300000 * (int) Math.ceil((ent.getOriginalWalkMP() * ent.getWeight()) / 100f);
         minCost = baseCost * minCostMod;
         maxCost = baseCost * maxCostMod;
@@ -286,7 +320,7 @@ public class AutoFillBlackMarketSettingCommand implements server.campaign.comman
         CampaignMain.campaignMain.getBlackMarketEquipmentTable().put(bme.getEquipmentInternalName(), bme);
 
         bme = new Equipment();
-        bme.setEquipmentInternalName(Mech.getGyroTypeString(Mech.GYRO_HEAVY_DUTY));
+        bme.setEquipmentInternalName(Mek.getGyroTypeString(Mek.GYRO_HEAVY_DUTY));
         baseCost = 500000 * (int) Math.ceil((ent.getOriginalWalkMP() * ent.getWeight()) / 100f) * 2;
         minCost = baseCost * minCostMod;
         maxCost = baseCost * maxCostMod;
@@ -297,7 +331,7 @@ public class AutoFillBlackMarketSettingCommand implements server.campaign.comman
         CampaignMain.campaignMain.getBlackMarketEquipmentTable().put(bme.getEquipmentInternalName(), bme);
 
         bme = new Equipment();
-        bme.setEquipmentInternalName(Mech.getGyroTypeString(Mech.GYRO_XL));
+        bme.setEquipmentInternalName(Mek.getGyroTypeString(Mek.GYRO_XL));
         baseCost = 750000 * (int) Math.ceil((ent.getOriginalWalkMP() * ent.getWeight()) / 100f) * 0.5;
         minCost = baseCost * minCostMod;
         maxCost = baseCost * maxCostMod;
@@ -308,7 +342,7 @@ public class AutoFillBlackMarketSettingCommand implements server.campaign.comman
         CampaignMain.campaignMain.getBlackMarketEquipmentTable().put(bme.getEquipmentInternalName(), bme);
 
         bme = new Equipment();
-        bme.setEquipmentInternalName(Mech.getGyroTypeString(Mech.GYRO_COMPACT));
+        bme.setEquipmentInternalName(Mek.getGyroTypeString(Mek.GYRO_COMPACT));
         baseCost = 400000 * (int) Math.ceil((ent.getOriginalWalkMP() * ent.getWeight()) / 100f) * 1.5;
         minCost = baseCost * minCostMod;
         maxCost = baseCost * maxCostMod;
@@ -418,12 +452,7 @@ public class AutoFillBlackMarketSettingCommand implements server.campaign.comman
     }
 
     private boolean isArmor(EquipmentType eq) {
-        for (String armor : EquipmentType.armorNames) {
-            if (eq.getName().equalsIgnoreCase(armor)) {
-                return true;
-            }
-        }
-        return false;
+        return eq instanceof ArmorType;
     }
 
     private boolean isStructure(EquipmentType eq) {

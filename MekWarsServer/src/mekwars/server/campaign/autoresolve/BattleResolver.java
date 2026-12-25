@@ -1,9 +1,43 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
 package mekwars.server.campaign.autoresolve;
 
 
 import java.io.IOException;
 
 import megamek.common.HitData;
+import megamek.common.Player;
 import megamek.common.ToHitData;
 import megamek.common.board.Coords;
 import megamek.common.equipment.Mounted;
@@ -16,6 +50,7 @@ import megamek.logging.MMLogger;
 import megamek.server.Server;
 import megamek.server.totalWarfare.TWGameManager;
 import mekwars.common.Unit;
+import mekwars.common.campaign.clientutils.GameReport;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SArmy;
@@ -80,15 +115,15 @@ public class BattleResolver {
             SPlayer winner = CampaignMain.campaignMain.getPlayer(shortOperation.getAttackers().firstKey());
             shortOperation.getWinners().put(winner.getName().toLowerCase(), winner);
             bf.addWinner(winner.getName());
-            server.campaign.SPlayer loser = CampaignMain.campaignMain.getPlayer(shortOperation.getDefenders()
+            mekwars.server.campaign.SPlayer loser = CampaignMain.campaignMain.getPlayer(shortOperation.getDefenders()
                                                                                       .firstKey());
             shortOperation.getLosers().put(loser.getName().toLowerCase(), loser);
         } else {
-            server.campaign.SPlayer winner = CampaignMain.campaignMain.getPlayer(shortOperation.getDefenders()
+            mekwars.server.campaign.SPlayer winner = CampaignMain.campaignMain.getPlayer(shortOperation.getDefenders()
                                                                                        .firstKey());
             shortOperation.getWinners().put(winner.getName().toLowerCase(), winner);
             bf.addWinner(winner.getName());
-            server.campaign.SPlayer loser = CampaignMain.campaignMain.getPlayer(shortOperation.getAttackers()
+            mekwars.server.campaign.SPlayer loser = CampaignMain.campaignMain.getPlayer(shortOperation.getAttackers()
                                                                                       .firstKey());
             shortOperation.getLosers().put(loser.getName().toLowerCase(), loser);
         }
@@ -120,7 +155,7 @@ public class BattleResolver {
     private java.util.List<mekwars.server.campaign.autoresolve.VirtualUnit> prepareAttackers(ShortOperation so) {
         java.util.ArrayList<mekwars.server.campaign.autoresolve.VirtualUnit> result = new java.util.ArrayList<mekwars.server.campaign.autoresolve.VirtualUnit>();
         for (String attacker : so.getAttackers().keySet()) {
-            server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(attacker);
+            mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(attacker);
             if (player != null) {
                 SArmy army = player.getArmy(so.getAttackers().get(attacker));
                 for (Unit unit : army.getUnits()) {
@@ -142,7 +177,7 @@ public class BattleResolver {
     private java.util.List<mekwars.server.campaign.autoresolve.VirtualUnit> prepareDefenders(ShortOperation so) {
         java.util.ArrayList<mekwars.server.campaign.autoresolve.VirtualUnit> result = new java.util.ArrayList<mekwars.server.campaign.autoresolve.VirtualUnit>();
         for (String defender : so.getDefenders().keySet()) {
-            server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(defender);
+            mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(defender);
             if (player != null) {
                 SArmy army = player.getArmy(so.getDefenders().get(defender));
                 for (Unit unit : army.getUnits()) {
@@ -171,12 +206,12 @@ public class BattleResolver {
             int distance = bf.getDistance(unit, target);
             if (ent.getArmorRemainingPercent() > 0.5 && distance > 0) {
                 bf.setDistance(unit, target, Math.max(0, distance - ent.getRunMP()));
-                unit.setMovement(MovementMode.RUNNING, Math.abs(distance - bf.getDistance(unit, target)));
+                unit.setMovement(VirtualUnit.MovementMode.RUNNING, Math.abs(distance - bf.getDistance(unit, target)));
             } else if (ent.getArmorRemainingPercent() <= 0.5) {
                 bf.setDistance(unit, target, distance + ent.getRunMP());
-                unit.setMovement(MovementMode.RUNNING, Math.abs(distance - bf.getDistance(unit, target)));
+                unit.setMovement(VirtualUnit.MovementMode.RUNNING, Math.abs(distance - bf.getDistance(unit, target)));
             } else {
-                unit.setMovement(MovementMode.STANDING, 0);
+                unit.setMovement(VirtualUnit.MovementMode.STANDING, 0);
             }
             bf.getBattleReport()
                   .addMovementEvent(unit,
@@ -246,7 +281,7 @@ public class BattleResolver {
     }
 
     private String buildReportString(Battlefield bf) {
-        return MWClient.prepareReport(bf, true, null).toString();
+        return GameReport.prepareReport(bf, true, null).toString();
     }
 
     private VirtualUnit findRandomEnemy(VirtualUnit unit, Battlefield bf) {
@@ -269,7 +304,8 @@ public class BattleResolver {
         g.setBoard(BoardUtilities.generateRandom(mapsettings));
         ent.setPosition(new Coords(0, 0));
 
-        g.addEntity(1, ent);
+        ent.setId(1);
+        g.addEntity(ent);
 
         server.setGame(g);
 

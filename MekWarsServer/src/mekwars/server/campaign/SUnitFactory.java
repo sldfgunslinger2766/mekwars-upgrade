@@ -82,8 +82,7 @@ public class SUnitFactory extends UnitFactory implements Serializable {
         result.append(getTicksUntilRefresh());
         result.append(getRefreshSpeed());
 
-        String buildTableFolder = getBuildTableFolder().replaceAll(String.format("%s%s", BuildTable.STANDARD, File.separatorChar),
-              "");
+        String buildTableFolder = getBuildTableFolder().replace(BuildTable.STANDARD + File.separatorChar, "");
 
         if (buildTableFolder.trim().isEmpty() || buildTableFolder.equals(BuildTable.STANDARD)) {
             result.append("0");

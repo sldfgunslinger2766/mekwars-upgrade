@@ -1,0 +1,39 @@
+Pirate_Assault
+Banshee BNC-3E,190
+BattleMaster BLR-1G,98
+Charger CGR-1A1,95
+Stalker STK-3F,84
+Scavenger SC-V-M MilitiaMech,70
+Stalker STK-4N,60
+Zeus ZEU-6S,51
+Goliath GOL-1H,48
+Cyclops CP-10-Z,29
+Atlas AS7-RS,28
+Victor VTR-9B,28
+Longbow LGB-7Q,24
+Longbow LGB-8C,23
+Awesome AWS-8Q,22
+Awesome AWS-8T,17
+Victor VTR-9A1,17
+Stalker STK-3H,16
+Atlas AS7-D,15
+Awesome AWS-8R,14
+Awesome AWS-8V,13
+Victor VTR-9A,11
+Cyclops CP-10-Q,6
+King Crab KGC-0000,6
+Longbow LGB-0W,6
+Longbow LGB-0W2,6
+Crockett CRK-5003-0,5
+BattleMaster BLR-1D,3
+Striker STC-2C,3
+Thug THG-10E,3
+Highlander HGN-733,2
+Atlas AS7-D-DC,1
+Banshee BNC-3M,1
+BattleMaster BLR-1G-DC,1
+Highlander HGN-733C,1
+Highlander HGN-733P,1
+Striker STC-2S,1
+Victor VTR-9S,1
+Zeus ZEU-6A,1

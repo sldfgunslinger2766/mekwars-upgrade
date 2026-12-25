@@ -1,0 +1,40 @@
+Clan Smoke Jaguar_LightAero
+Chaeronea 2,110
+Swift C,90
+Sulla Prime,78
+Issus,54
+Bashkir A,45
+Bashkir Prime,45
+Batu Prime,42
+Tomahawk THK-63,42
+Chaeronea,40
+Zero ZRO-114,36
+Bashkir B,34
+Batu A,30
+Sabre SB-27,30
+Avar Prime,24
+Batu B,24
+Vandal Prime,24
+Bashkir C,23
+Avar A,18
+Avar B,18
+Swift SWF-606,18
+Avar C,12
+Batu C,12
+Rogue RGU-133E,12
+Sabre SB-27b,12
+Sulla A,12
+Sulla B,12
+Sulla C,12
+Tomahawk THK-63b,12
+Trident TRN-3T,12
+Vandal A,12
+Ogotai Prime,11
+Rogue RGU-133Eb,6
+Rogue RGU-133F,6
+Rogue RGU-133L,6
+Trident TRN-3Tb,6
+Vandal B,6
+Vandal C,6
+Ogotai A,5
+Ogotai B,5

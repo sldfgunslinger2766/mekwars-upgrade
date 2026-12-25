@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -17,7 +50,7 @@
 package mekwars.server.campaign.commands;
 
 
-import common.Unit;
+import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
 public class SetUnmaintainedCommand implements Command {
@@ -39,8 +72,8 @@ public class SetUnmaintainedCommand implements Command {
             }
         }
 
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
-        int numtoset = 0;//ID# of the mech which is to get set as unmaintained
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
+        int numtoset = 0;//ID# of the mek which is to get set as unmaintained
 
         try {
             numtoset = Integer.parseInt(command.nextToken());
@@ -53,7 +86,7 @@ public class SetUnmaintainedCommand implements Command {
             return;
         }//end catch
 
-        server.campaign.SUnit unitToSet = p.getUnit(numtoset);
+        mekwars.server.campaign.SUnit unitToSet = p.getUnit(numtoset);
         if (unitToSet == null) {
             CampaignMain.campaignMain.toUser("AM:Invalid id number. Make sure you're using the right unit number.",
                   Username,
@@ -66,7 +99,7 @@ public class SetUnmaintainedCommand implements Command {
             return;
         }
 
-        if (unitToSet.getStatus() == Unit.STATUS_FORSALE) {
+        if (unitToSet.getStatus() == Unit.STATUS_FOR_SALE) {
             CampaignMain.campaignMain.toUser(
                   "AM:You may not change the maintenance status of a unit which is being sold.",
                   Username,
@@ -74,12 +107,12 @@ public class SetUnmaintainedCommand implements Command {
             return;
         }
 
-        if (p.getDutyStatus() == server.campaign.SPlayer.STATUS_ACTIVE) {
+        if (p.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
             CampaignMain.campaignMain.toUser("AM:You may not unmaintain a unit while active.", Username, true);
             return;
         }
 
-        if (p.getDutyStatus() == server.campaign.SPlayer.STATUS_FIGHTING) {
+        if (p.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_FIGHTING) {
             CampaignMain.campaignMain.toUser("AM:You may not unmaintain a unit while engaged!.", Username, true);
             return;
         }

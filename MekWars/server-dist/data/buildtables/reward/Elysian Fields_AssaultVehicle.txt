@@ -1,0 +1,14 @@
+Elysian Fields_AssaultVehicle
+Partisan Heavy Tank,173
+Demolisher Heavy Tank (Mk. II),154
+Rhino Fire Support Tank,154
+Devastator Heavy Tank,77
+Rhino Fire Support Tank (Flamer),77
+Rhino Fire Support Tank (MG),77
+Demolisher Heavy Tank (Mk. I),58
+Demolisher Heavy Tank (Defensive),38
+Partisan Heavy Tank (AC2),38
+Partisan Heavy Tank (LRM),38
+Rhino Fire Support Tank (SL),38
+Schrek AC Carrier,38
+Schrek PPC Carrier,38

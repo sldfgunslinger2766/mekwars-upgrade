@@ -1,0 +1,25 @@
+Rare_HeavyAero
+Riever F-100,199
+Slayer SL-15,167
+Chippewa CHP-W5,145
+Stuka STU-K5,137
+Rapier RPR-100,52
+Transgressor TR-13,51
+Ahab AHB-443,42
+Chippewa CHP-W10,27
+Riever F-100a,23
+Hammerhead HMR-HD,21
+Hammerhead HMR-HE,21
+Transgressor TR-14 'AC',21
+Vulcan VLC-5N,19
+Stuka STU-K15,17
+Eagle EGL-R10,9
+Eagle EGL-R4,8
+Rapier RPR-101,8
+Riever F-100b,7
+Slayer SL-15A,6
+Slayer SL-15B,6
+Eagle EGL-R9,4
+Slayer SL-15C,4
+Chippewa CHP-W7,3
+Stuka STU-K10,3

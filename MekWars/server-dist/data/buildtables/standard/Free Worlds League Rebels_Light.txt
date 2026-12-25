@@ -1,0 +1,22 @@
+Free Worlds League Rebels_Light
+Wasp WSP-1A,267
+Locust LCT-1V,147
+Stinger STG-3R,120
+Firestarter FS9-H,67
+Spider SDR-5V,53
+Hermes HER-1A,40
+Locust LCT-3V,40
+Stinger STG-3G,40
+Flea FLE-15,27
+Hermes HER-1B,27
+Javelin JVN-10N,27
+Ostscout OTT-7J,27
+Flea FLE-4,13
+Javelin JVN-10A,13
+Javelin JVN-10F 'Fire Javelin',13
+Jenner JR7-D,13
+Mongoose MON-67,13
+Stinger LAM STG-A5,13
+UrbanMech UM-R60,13
+Wasp LAM WSP-105,13
+Wasp LAM WSP-105M,13

@@ -47,6 +47,7 @@ import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 
 import megamek.logging.MMLogger;
+import mekwars.common.campaign.clientutils.ClientProperties;
 import mekwars.common.campaign.clientutils.IClientConfig;
 
 /**
@@ -155,6 +156,8 @@ public class GUIClientConfig implements IClientConfig, Serializable {
             return;
         }
 
+        replaceOldLookAndFeel();
+
         // not a ded, so fill the images treemap
         images = new TreeMap<>();
 
@@ -178,7 +181,7 @@ public class GUIClientConfig implements IClientConfig, Serializable {
      * configs in their default position and ensuring that no config value is even missing.
      */
     private Properties setDefaults() {
-        Properties defaults = new Properties();
+        Properties defaults = new ClientProperties();
         // general properties
         defaults.setProperty("NAME", "");
         defaults.setProperty("NAME_PASSWORD", "");
@@ -189,7 +192,7 @@ public class GUIClientConfig implements IClientConfig, Serializable {
         defaults.setProperty("AUTO_CONNECT", "NO");
         defaults.setProperty("TIMEOUT", "180");
         // GUI properties
-        defaults.setProperty("LOOK_AND_FEEL", "system"); // look and feel type
+        defaults.setProperty("LOOK_AND_FEEL", ClientTheme.DEFAULT_THEME); // class name of the FlatLaf theme
         defaults.setProperty("TIMESTAMP", "YES");
         // dedicated properties
         defaults.setProperty("DEDICATED", "NO");
@@ -242,7 +245,7 @@ public class GUIClientConfig implements IClientConfig, Serializable {
         defaults.setProperty("REPLY_TO_RECEIVER", "NO"); // PM tab replies to last
         // mail sender
         defaults.setProperty("CHAT_FONT_SIZE", "+0");
-        defaults.setProperty("CHAT_FONT_COLOR", "black");
+        defaults.setProperty("CHAT_FONT_COLOR", ClientTheme.THEME_COLOR);
         // sound properties
         defaults.setProperty("SOUND_ON_CALL", "./data/sounds/call.wav");
         defaults.setProperty("SOUND_ON_KEYWORD", "./data/sounds/call.wav");
@@ -429,8 +432,8 @@ public class GUIClientConfig implements IClientConfig, Serializable {
 
         // Window Locations
         defaults.setProperty("WINDOWSTATE", "0");
-        defaults.setProperty("WINDOWHEIGHT", "100");
-        defaults.setProperty("WINDOWWIDTH", "100");
+        defaults.setProperty("WINDOWHEIGHT", "768");
+        defaults.setProperty("WINDOWWIDTH", "1024");
         defaults.setProperty("WINDOWLEFT", "0");
         defaults.setProperty("WINDOWTOP", "0");
 
@@ -457,7 +460,7 @@ public class GUIClientConfig implements IClientConfig, Serializable {
         defaults.setProperty("SALVAGEENGINESTECH", "0");
 
         // client colors
-        defaults.setProperty("BACKGROUNDCOLOR", "#FFFFFF");
+        defaults.setProperty("BACKGROUNDCOLOR", ClientTheme.THEME_COLOR);
 
         defaults.setProperty("USERDEFINDMESSAGETAB", "0");
         defaults.setProperty("INVERTCHATCOLOR", "NO");
@@ -530,6 +533,25 @@ public class GUIClientConfig implements IClientConfig, Serializable {
     @Override
     public void setParam(String param, String value) {
         config.setProperty(param, value);
+    }
+
+    /**
+     * Replaces the look and feel of older versions, which no longer exist, with the default theme. These versions also
+     * stored their default chat colors, black on white. The colors of the theme replace them, but colors that the
+     * player has chosen stay.
+     */
+    private void replaceOldLookAndFeel() {
+        if (ClientTheme.isAvailable(getParam("LOOKANDFEEL"))) {
+            return;
+        }
+
+        setParam("LOOKANDFEEL", ClientTheme.DEFAULT_THEME);
+        boolean hasOldChatColors = getParam("CHATFONTCOLOR").equalsIgnoreCase("black") &&
+                                         getParam("BACKGROUNDCOLOR").equalsIgnoreCase("#FFFFFF");
+        if (hasOldChatColors) {
+            setParam("CHATFONTCOLOR", ClientTheme.THEME_COLOR);
+            setParam("BACKGROUNDCOLOR", ClientTheme.THEME_COLOR);
+        }
     }
 
     /**

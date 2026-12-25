@@ -1,4 +1,36 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -71,31 +103,29 @@ public class BinWriter {
 
     /** Writes an integer field as {@code debugName=v}, terminated with a newline. */
     public void println(int v, String debugName) {
-        out.println(String.format("%s=%s", debugName, v));
+        writeField(String.valueOf(v), debugName);
     }
 
-    /**
-     * Writes a double field as {@code debugName=v}. Unlike the other {@code println} overloads, this does not
-     * append a newline itself ({@link PrintWriter#print} is used rather than {@code println}).
-     */
+    /** Writes a double field as {@code debugName=v}, terminated with a newline. */
     public void println(double v, String debugName) {
-        out.print(String.format("%s=%s", debugName, v));
+        writeField(String.valueOf(v), debugName);
     }
 
     /**
-     * Writes a String field as {@code debugName=v}. Unlike {@link #println(int, String)}, this does not append a
-     * newline itself.
+     * Writes a String field as {@code debugName=v}, terminated with a newline. Every field must fit on one line, so
+     * line breaks within the value are replaced with spaces.
      */
     public void println(String v, String debugName) {
-        out.print(String.format("%s=%s", debugName, v));
+        writeField(String.valueOf(v).replaceAll("\\R", " "), debugName);
     }
 
-    /**
-     * Writes a boolean field as {@code debugName=v}. Unlike {@link #println(int, String)}, this does not append a
-     * newline itself.
-     */
+    /** Writes a boolean field as {@code debugName=v}, terminated with a newline. */
     public void println(boolean v, String debugName) {
-        out.print(String.format("%s=%s", debugName, v));
+        writeField(String.valueOf(v), debugName);
+    }
+
+    private void writeField(String value, String debugName) {
+        out.println(debugName + '=' + value);
     }
 
     /**

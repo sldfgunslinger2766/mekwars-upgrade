@@ -1,0 +1,53 @@
+Bandit Caste_Light
+Carbine CON-1 ConstructionMech (RL),72
+Locust IIC,54
+Night Hawk NTK-2Q,54
+Talon TLN-5W,54
+Mercury MCY-99,53
+Locust C,51
+Crosscut ED-X4K LoggerMech,48
+Dig King RCL-1 MiningMech MOD,48
+Powerman SC XI-M LoaderMech MOD,48
+Peregrine (Horned Owl),45
+Mongoose MON-66,33
+Stinger C,32
+Stinger C 2,31
+Stinger STG-3Gb,31
+Firefly C,29
+UrbanMech IIC,29
+Ostscout OTT-7Jb,28
+Hussar HSR-200-D,27
+Powerman SC XI-M-B LoaderMech MOD,24
+Vixen (Incubus),20
+Crosscut ED-X2M LoggerMech MOD,18
+Hussar HSR-200-Db,15
+Peregrine (Horned Owl) 2,14
+Hermes HER-1S,13
+Hermes HER-1Sb,13
+Locust LCT-1Vb,13
+Koshi (Mist Lynx) C,9
+Koshi (Mist Lynx) D,8
+Koshi (Mist Lynx) Prime,8
+Mongoose MON-66b,8
+Vixen (Incubus) 2,8
+Koshi (Mist Lynx) A,7
+Koshi (Mist Lynx) B,7
+Vixen (Incubus) 7,7
+Vixen (Incubus) 8,7
+Crosscut ED-X2 LoggerMech (RL),6
+Firefly FFL-3SLE,6
+Thorn THE-N,5
+Thorn THE-Nb,2
+Baboon (Howler),1
+Commando IIC,1
+Locust IIC 2,1
+Locust IIC 3,1
+Puma (Adder) A,1
+Puma (Adder) B,1
+Puma (Adder) C,1
+Puma (Adder) D,1
+Puma (Adder) Prime,1
+Uller (Kit Fox) A,1
+Uller (Kit Fox) B,1
+Uller (Kit Fox) D,1
+Uller (Kit Fox) Prime,1

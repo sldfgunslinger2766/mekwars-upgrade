@@ -38,6 +38,9 @@ dependencies {
     implementation 'jakarta.annotation:jakarta.annotation-api:3.0.0'
 }
 
+ext.runnableMainClass = 'mekwars.OperationsEditor.MainOperations'
+apply from: "${rootDir}/gradle/runnable-jar.gradle"
+
 checkstyle {
     toolVersion = '13.4.0'
     configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")

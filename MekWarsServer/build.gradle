@@ -37,8 +37,39 @@ dependencies {
     implementation 'org.apache.logging.log4j:log4j-core:2.25.5'
     implementation 'jakarta.annotation:jakarta.annotation-api:3.0.0'
     implementation 'org.jspecify:jspecify:1.0.1'
+    // the version that MekHQ uses
+    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.21.2'
+    implementation 'org.jsoup:jsoup:1.24.1'
     implementation 'org.quartz-scheduler:quartz:2.5.2'
 }
+
+apply from: "${rootDir}/gradle/suite-libraries.gradle"
+
+ext.unitTestData = ['names/**', 'universe/**', 'mapgen/**', 'stratconbiomedefinitions/**', 'terrainconditionsodds/**']
+apply from: "${rootDir}/gradle/unit-tests.gradle"
+
+dependencies {
+    testImplementation 'org.mockito:mockito-core:5.23.0'
+}
+
+def buildTables = file("${rootDir}/MekWars/server-dist/data/buildtables")
+def unitFiles = file("${rootDir}/../mm-data/data/mekfiles")
+test {
+    // run the tests again when these files change
+    inputs.dir(buildTables).withPropertyName('buildTables')
+    inputs.files(file("${rootDir}/MekWars/server-dist/data/terrain.xml"),
+          file("${rootDir}/MekWars/server-dist/data/advterr.xml"),
+          file("${rootDir}/MekWars/server-dist/data/factions.xml"),
+          file("${rootDir}/MekWars/server-dist/data/planets.xml")).withPropertyName('terrains')
+    inputs.dir(unitFiles).withPropertyName('unitFiles')
+    systemProperty 'mekwars.buildTables', buildTables
+    systemProperty 'mekwars.unitFiles', unitFiles
+}
+
+ext.runnableMainClass = 'mekwars.server.MWServ'
+apply from: "${rootDir}/gradle/runnable-jar.gradle"
+
+apply from: "${rootDir}/gradle/map-generator.gradle"
 
 checkstyle {
     toolVersion = '13.4.0'

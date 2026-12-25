@@ -1,0 +1,20 @@
+Pirate_MediumAero
+Lightning LTN-G15,264
+Hellcat HCT-213,173
+Shilone SL-17,129
+Lucifer LCF-R15,127
+Corsair CSR-V12,124
+Stingray F-90,107
+Lucifer LCF-R20,18
+Corsair CSR-V20,17
+Transit TR-10,15
+Gotha GTHA-400,6
+Lucifer II LCF-R16K,5
+Shilone SL-17AC,4
+Transit TR-11,4
+Hellcat HCT-213R,2
+Corsair CSR-V12M 'Regulus',1
+Hellcat HCT-213D,1
+Hellcat HCT-213S,1
+Samurai SL-25,1
+Stingray F-90S,1

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -16,10 +49,10 @@
 
 package mekwars.server.campaign.commands;
 
-import common.Planet;
+import mekwars.common.Planet;
 import megamek.common.TechConstants;
 import mekwars.server.campaign.CampaignMain;
-import server.campaign.util.PlanetNameComparator;
+import mekwars.server.campaign.util.PlanetNameComparator;
 
 public class HouseCommand implements Command {
 
@@ -46,7 +79,7 @@ public class HouseCommand implements Command {
         }
 
         String Name = (String) command.nextElement();
-        server.campaign.SHouse h = (server.campaign.SHouse) CampaignMain.campaignMain.getData()
+        mekwars.server.campaign.SHouse h = (mekwars.server.campaign.SHouse) CampaignMain.campaignMain.getData()
                                                                   .getHouseByName(Name);
         if (h == null || h.getId() < 0) {
             CampaignMain.campaignMain.toUser("AM:Could not find faction. Command fails.", Username, false);
@@ -64,13 +97,13 @@ public class HouseCommand implements Command {
 
         //sort out planets owned/fighting on, etc.
         //use this loop to generate a ranking as well.
-        java.util.Vector<server.campaign.SPlanet> ownedWorlds = new java.util.Vector<server.campaign.SPlanet>(1, 1);
-        java.util.Vector<server.campaign.SPlanet> contestedWorlds = new java.util.Vector<server.campaign.SPlanet>(1, 1);
+        java.util.Vector<mekwars.server.campaign.SPlanet> ownedWorlds = new java.util.Vector<mekwars.server.campaign.SPlanet>(1, 1);
+        java.util.Vector<mekwars.server.campaign.SPlanet> contestedWorlds = new java.util.Vector<mekwars.server.campaign.SPlanet>(1, 1);
         int totalOwnership = 0;
 
         java.util.Iterator<Planet> it = CampaignMain.campaignMain.getData().getAllPlanets().iterator();
         while (it.hasNext()) {
-            server.campaign.SPlanet p = (server.campaign.SPlanet) it.next();
+            mekwars.server.campaign.SPlanet p = (mekwars.server.campaign.SPlanet) it.next();
 
             //update total
             int ownership = p.getInfluence().getInfluence(h.getId());
@@ -119,13 +152,13 @@ public class HouseCommand implements Command {
         java.util.Collections.sort(ownedWorlds, new PlanetNameComparator());
         java.util.Collections.sort(contestedWorlds, new PlanetNameComparator());
 
-        java.util.Iterator<server.campaign.SPlanet> i = ownedWorlds.iterator();
+        java.util.Iterator<mekwars.server.campaign.SPlanet> i = ownedWorlds.iterator();
         s += "<b>Planets (Owned):</b>";
 
         if (!i.hasNext()) {s += " none<br>";} else {s += "<br>";}
 
         while (i.hasNext()) {
-            server.campaign.SPlanet currPlanet = (server.campaign.SPlanet) i.next();
+            mekwars.server.campaign.SPlanet currPlanet = (mekwars.server.campaign.SPlanet) i.next();
             s += currPlanet.getNameAsColoredLink();
             if (currPlanet.getFactoryCount() > 0) {s += "*";}
 
@@ -142,12 +175,12 @@ public class HouseCommand implements Command {
         if (!i.hasNext()) {s += " none<br>";} else {s += "<br>";}
 
         while (i.hasNext()) {
-            server.campaign.SPlanet currPlanet = (server.campaign.SPlanet) i.next();
+            mekwars.server.campaign.SPlanet currPlanet = (mekwars.server.campaign.SPlanet) i.next();
             s += currPlanet.getNameAsColoredLink();
             if (currPlanet.getFactoryCount() > 0) {s += "*";}
 
             //show % owned
-            server.campaign.SHouse owner = currPlanet.getOwner();
+            mekwars.server.campaign.SHouse owner = currPlanet.getOwner();
             if (owner != null) {
                 s += " (" +
                            currPlanet.getInfluence().getInfluence(h.getId()) +
@@ -165,12 +198,12 @@ public class HouseCommand implements Command {
         s += "<br><b>Current Games: </b>";
         String gameStrings = "";
 
-        java.util.Iterator<server.campaign.operations.ShortOperation> games = CampaignMain.campaignMain.getOpsManager()
+        java.util.Iterator<mekwars.server.campaign.operations.ShortOperation> games = CampaignMain.campaignMain.getOpsManager()
                                                                                     .getRunningOps()
                                                                                     .values()
                                                                                     .iterator();
         while (games.hasNext()) {
-            server.campaign.operations.ShortOperation so = (server.campaign.operations.ShortOperation) games.next();
+            mekwars.server.campaign.operations.ShortOperation so = (mekwars.server.campaign.operations.ShortOperation) games.next();
             if (so.hasPlayerWhoseHouseBeginsWith(h.getName())) {gameStrings += "<br>" + so.getInfo(false, false);}
         }//end while(more elements)
 

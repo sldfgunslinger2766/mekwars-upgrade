@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * This program is free software; you can redistribute it and/or modify it
@@ -13,10 +46,10 @@
  */
 package mekwars.server.campaign.commands;
 
-import common.Unit;
-import common.campaign.operations.Operation;
+import mekwars.common.Unit;
+import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
-import server.campaign.util.ExclusionList;
+import mekwars.server.campaign.util.ExclusionList;
 
 /**
  * AttackCommand is used to initiate ShortOperations. Checks the validity of the attacking force, checks to ensure that
@@ -42,8 +75,8 @@ public class AttackFromReserveCommand implements Command {
             }
         }
 
-        server.campaign.operations.newopmanager.I_OperationManager manager = CampaignMain.campaignMain.getOpsManager();
-        server.campaign.SPlayer ap = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.operations.newopmanager.I_OperationManager manager = CampaignMain.campaignMain.getOpsManager();
+        mekwars.server.campaign.SPlayer ap = CampaignMain.campaignMain.getPlayer(Username);
         if (ap == null) {
             CampaignMain.campaignMain.toUser(
                   "AM:Null player. Contact an administrator to report this, immediately!",
@@ -80,7 +113,7 @@ public class AttackFromReserveCommand implements Command {
         }
 
         // throw up if the player is not in reserve
-        if (ap.getDutyStatus() == server.campaign.SPlayer.STATUS_ACTIVE) {
+        if (ap.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
             CampaignMain.campaignMain.toUser(
                   "AM:You are currently active. You must deactivate in order to attack from reserve.)",
                   Username,
@@ -89,7 +122,7 @@ public class AttackFromReserveCommand implements Command {
         }
 
         // can't attack while in a game
-        if (ap.getDutyStatus() == server.campaign.SPlayer.STATUS_FIGHTING) {
+        if (ap.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_FIGHTING) {
             CampaignMain.campaignMain.toUser("AM:You are already fighting!", Username, true);
             return;
         }
@@ -152,11 +185,11 @@ public class AttackFromReserveCommand implements Command {
             return;
         }
 
-        server.campaign.SArmy aa = ap.getArmy(armyID);
+        mekwars.server.campaign.SArmy aa = ap.getArmy(armyID);
         boolean mulArmy = o.getBooleanValue("MULArmiesOnly");
         if (aa == null) {
             if (mulArmy) {
-                aa = new server.campaign.SArmy(-1, Username);
+                aa = new mekwars.server.campaign.SArmy(-1, Username);
             } else {
                 CampaignMain.campaignMain.toUser("AM:You do not have an army with ID #" + armyID + ".",
                       Username,
@@ -192,7 +225,7 @@ public class AttackFromReserveCommand implements Command {
 
         // get the planet being attacked
         String planetName = command.nextToken();
-        server.campaign.SPlanet target = CampaignMain.campaignMain.getPlanetFromPartialString(planetName,
+        mekwars.server.campaign.SPlanet target = CampaignMain.campaignMain.getPlanetFromPartialString(planetName,
               Username);
         if (target == null) {
             // getPlanetFromPartialString informs the user itself
@@ -221,7 +254,7 @@ public class AttackFromReserveCommand implements Command {
 
         // Find the defending player and make sure they can defend.
         String toFind = command.nextToken();
-        server.campaign.SPlayer dp = CampaignMain.campaignMain.getPlayer(toFind);
+        mekwars.server.campaign.SPlayer dp = CampaignMain.campaignMain.getPlayer(toFind);
 
         if (dp == null) {
             CampaignMain.campaignMain.toUser("AM:Could not find a player named " + toFind + ". Try again?",
@@ -262,8 +295,8 @@ public class AttackFromReserveCommand implements Command {
         }
 
         // build list of all armies target player has that may defend
-        java.util.ArrayList<server.campaign.SArmy> defendingArmies = new java.util.ArrayList<server.campaign.SArmy>();
-        for (server.campaign.SArmy currArmy : dp.getArmies()) {
+        java.util.ArrayList<mekwars.server.campaign.SArmy> defendingArmies = new java.util.ArrayList<mekwars.server.campaign.SArmy>();
+        for (mekwars.server.campaign.SArmy currArmy : dp.getArmies()) {
             java.util.ArrayList<Integer> defenderFails = manager.getShortValidator()
                                                                .validateShortDefender(dp, currArmy, o, target);
             if (defenderFails.size() == 0 && aa.matches(currArmy, o))// if army can defend, add
@@ -298,7 +331,7 @@ public class AttackFromReserveCommand implements Command {
                                                        " BV. You may accept with:  <br>");
 
         // give clickables to potential defender
-        for (server.campaign.SArmy currArmy : defendingArmies) {
+        for (mekwars.server.campaign.SArmy currArmy : defendingArmies) {
 
             int aID = currArmy.getID();
             int aBV = currArmy.getOperationsBV(null);

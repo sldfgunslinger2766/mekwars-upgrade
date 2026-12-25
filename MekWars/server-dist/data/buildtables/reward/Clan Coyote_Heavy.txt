@@ -1,0 +1,24 @@
+Clan Coyote_Heavy
+Spirit Walker Prime,131
+Loki (Hellbringer) Prime,121
+Lupus Prime,106
+Vulture (Mad Dog) Prime,72
+Thor (Summoner) Prime,68
+Loki (Hellbringer) A,60
+Lupus A,49
+Mad Cat (Timber Wolf) Prime,42
+Vulture (Mad Dog) B,40
+Thor (Summoner) C,39
+Thor (Summoner) D,39
+Mad Cat (Timber Wolf) C,31
+Loki (Hellbringer) B,30
+Lupus B,29
+Thor (Summoner) B,29
+Vulture (Mad Dog) A,21
+Vulture (Mad Dog) C,20
+Spirit Walker A,19
+Thor (Summoner) A,19
+Mad Cat (Timber Wolf) A,11
+Mad Cat (Timber Wolf) B,10
+Mad Cat (Timber Wolf) D,10
+Galahad (Glass Spider),2

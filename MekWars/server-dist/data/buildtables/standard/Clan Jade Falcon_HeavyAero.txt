@@ -1,0 +1,20 @@
+Clan Jade Falcon_HeavyAero
+Hydaspes,209
+Xerxes,106
+Kirghiz Prime,94
+Scytha Prime,83
+Rapier RPR-100b,73
+Hammerhead HMR-HD,52
+Ahab AHB-443,42
+Kirghiz A,42
+Kirghiz B,42
+Thunderbird TRB-D36,42
+Eagle EGL-R6,41
+Scytha A,37
+Scytha B,37
+Kirghiz C,32
+Scytha C,28
+Hammerhead HMR-HDb,20
+Ahab AHB-443b,11
+Thunderbird TRB-D36b,10
+Stuka STU-K5b2,1

@@ -44,6 +44,8 @@ package mekwars.common.threads;
 
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -82,7 +84,6 @@ public class ReaderThread extends Thread {
     /** Reused zlib inflater for decompressing {@link IClient#DEFLATED}-prefixed messages. */
     private final Inflater inflater = new Inflater();
     /** Scratch buffer used by {@link #readLine()} to accumulate bytes of the current line; reused across reads. */
-    private final byte[] rlBuffer = new byte[256 * 256];
     /** Flag checked each loop iteration in {@link #run()}; set to false by {@link #pleaseStop()} to end the thread gracefully. */
     private boolean keepGoing = true;
 
@@ -186,16 +187,20 @@ public class ReaderThread extends Thread {
      * @throws IOException if the underlying socket read fails or the stream is closed
      */
     private String readLine() throws IOException {
-        int n = 0;
+        ByteArrayOutputStream line = new ByteArrayOutputStream();
         int i;
 
         while ((i = _sis.read()) != NL) {
-            rlBuffer[n++] = (byte) i;
+            if (i < 0) {
+                throw new EOFException("The server closed the connection");
+            }
+            // The server may end lines with "\r\n"
+            if (i != '\r') {
+                line.write(i);
+            }
         }
 
-        byte[] a = new byte[n];
-        System.arraycopy(rlBuffer, 0, a, 0, n);
-        return new String(a, StandardCharsets.UTF_8);
+        return line.toString(StandardCharsets.UTF_8);
     }
 
     /**
@@ -245,18 +250,14 @@ public class ReaderThread extends Thread {
             fullSize = Integer.parseInt(args[2]);
         }
 
-        byte[] compressedBytes = new byte[size];
+        byte[] compressedBytes = _sis.readNBytes(size);
+        if (compressedBytes.length < size) {
+            throw new EOFException("The server closed the connection");
+        }
         byte[] rawBytes = new byte[fullSize];
 
         // use an Inflater instead of InflaterInputStream so we don't have to worry about the internal IIS buffers
         // screwing our stream position.
-        int totalRead = 0;
-
-        while (totalRead < size) {
-            totalRead += _sis.read(compressedBytes, totalRead, size - totalRead);
-            LOGGER.debug(String.format("< Read %s of %s", totalRead, size));
-        }
-
         inflater.reset();
         inflater.setInput(compressedBytes, 0, size);
         int textLength = inflater.inflate(rawBytes);

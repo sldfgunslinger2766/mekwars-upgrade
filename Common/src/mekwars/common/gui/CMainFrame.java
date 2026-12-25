@@ -48,8 +48,6 @@ import java.io.InputStreamReader;
 import java.io.Serial;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.net.URL;
-import java.net.URLClassLoader;
 import java.util.Objects;
 import java.util.StringTokenizer;
 import java.util.Vector;
@@ -76,6 +74,7 @@ import mekwars.common.gui.panels.CMainPanel;
 import mekwars.common.sounds.MenuPopupSound;
 import mekwars.common.sounds.MenuSound;
 import mekwars.common.threads.ClientThread;
+import mekwars.common.util.PluginJarLoader;
 import mekwars.common.util.StringUtils;
 
 //import client.gui.dialog.TableViewerDialog;
@@ -415,8 +414,8 @@ public class CMainFrame extends JFrame {
      * first time this player is detected as a mod or admin.
      * <p>
      * The Mod and Admin menus are loaded reflectively from an external
-     * {@code ./MekWarsAdmin.jar} (classes {@code admin.ModeratorMenu} and
-     * {@code admin.AdminMenu}), and the Operations menu is built inline if
+     * {@code ./MekWarsAdmin.jar} (classes {@code mekwars.admin.ModeratorMenu} and
+     * {@code mekwars.admin.AdminMenu}), and the Operations menu is built inline if
      * {@code ./MekWarsOpEditor.jar} is present on disk. This indirection lets
      * server operators distribute privileged tooling only to trusted clients
      * without bundling it into the base MekWars client. If neither jar is
@@ -476,30 +475,25 @@ public class CMainFrame extends JFrame {
             } else {
                 // assume mod
                 try {
-                    java.net.URLClassLoader loader = new java.net.URLClassLoader(new java.net.URL[] {
-                          loadJar.toURI().toURL()
-                    });
+                    ClassLoader loader = PluginJarLoader.getLoader(loadJar);
 
-                    Class<?> clazz = loader.loadClass("admin.ModeratorMenu");
+                    Class<?> clazz = loader.loadClass("mekwars.admin.ModeratorMenu");
                     Object object = clazz.getDeclaredConstructor().newInstance();
                     clazz.getDeclaredMethod("createMenu", new Class[] { IClient.class }).invoke(object, client);
                     jMenuBar1.remove(jMenuMod);
                     jMenuMod = (JMenu) object;
                     jMenuBar1.add(jMenuMod);
-                    loader.close();
                 } catch (Exception ex) {
                     LOGGER.error(ex, "ModeratorMenu creation FAILED!");
                 }
                 try {
-                    java.net.URLClassLoader loader = new java.net.URLClassLoader(new java.net.URL[] {
-                          loadJar.toURI().toURL() });
-                    Class<?> clazz = loader.loadClass("admin.AdminMenu");
+                    ClassLoader loader = PluginJarLoader.getLoader(loadJar);
+                    Class<?> clazz = loader.loadClass("mekwars.admin.AdminMenu");
                     Object object = clazz.getDeclaredConstructor().newInstance();
                     clazz.getDeclaredMethod("createMenu", new Class[] { IClient.class }).invoke(object, client);
                     jMenuBar1.remove(jMenuAdmin);
                     jMenuAdmin = (JMenu) object;
                     jMenuBar1.add(jMenuAdmin);
-                    loader.close();
                 } catch (Exception ex) {
                     LOGGER.error(ex, "AdminMenu creation FAILED!");
                 }
@@ -604,7 +598,7 @@ public class CMainFrame extends JFrame {
     /**
      * Builds the "Op Editor" menu item that launches the external Operations
      * Editor application (from {@code ./MekWarsOpEditor.jar}) via reflection,
-     * invoking {@code OperationsEditor.MainOperations.main(Object)} on a freshly
+     * invoking {@code mekwars.OperationsEditor.MainOperations.main(Object)} on a freshly
      * loaded class. Used only within the Operations menu construction in
      * {@link #enableMenu()} when that jar is present.
      *
@@ -614,12 +608,10 @@ public class CMainFrame extends JFrame {
         JMenuItem item = new JMenuItem("Op Editor");
         item.addActionListener(actionEvent -> {
             try {
-                URLClassLoader loader = new URLClassLoader(new URL[] {
-                      new File("./MekWarsOpEditor.jar").toURI().toURL() });
-                Class<?> clazz = loader.loadClass("OperationsEditor.MainOperations");
+                ClassLoader loader = PluginJarLoader.getLoader(new File("./MekWarsOpEditor.jar"));
+                Class<?> clazz = loader.loadClass("mekwars.OperationsEditor.MainOperations");
                 Object object = clazz.getDeclaredConstructor().newInstance();
                 clazz.getDeclaredMethod("main", new Class[] { Object.class }).invoke(object, client);
-                loader.close();
             } catch (Exception ex) {
                 LOGGER.error(ex, "Unable to create class loader {}", ex.getLocalizedMessage());
             }
@@ -2942,7 +2934,6 @@ How much do you wish to offer? (%s)
         CPlayer player = client.getPlayer();
         boolean trueCost = Boolean.parseBoolean(client.getServerConfigs("UseCalculatedCosts"));
         StringBuilder result = new StringBuilder();
-        result.append("<font color=\"black\">");
         result.append("MEKWARS ONLINE HELP<br>");
 
         result.append("<table><tr><th>Name</th><th>")
@@ -3223,7 +3214,6 @@ How much do you wish to offer? (%s)
         // info from those classes step one was adding pilot xp costs to the help menu, step two will be adding bv
         // costs, drawn via the skill
         String result = "";
-        result += "<font color=\"black\">";
         result += "<b><i>MekWars/MegaMek Pilot Skills</b></i><br>";
         result += "<table><tr><th>Name</th>" + "<th>Abbreviation</th>" + "<th>Description</th></tr>";
         if (useAdvanceRepairs) {
@@ -3395,13 +3385,27 @@ How much do you wish to offer? (%s)
     }
 
     /**
+     * Shows the main window in the current theme and in the chat colors from the configuration.
+     */
+    public void refreshTheme() {
+        colorHostMenu(jMenuCSHostStop.isEnabled());
+        getMainPanel().refreshTheme();
+    }
+
+    /** Shows the name of the Host menu in red while hosting. FlatLaf ignores the text color of menus in the menu bar. */
+    private void colorHostMenu(boolean isHosting) {
+        String red = ClientTheme.readableHtml("red", "MenuBar.background");
+        jMenuHost.setText(isHosting ? String.format("<html><font color=\"%s\">Host</font></html>", red) : "Host");
+    }
+
+    /**
      * Updates the Host menu's visual/enabled state to reflect that this client
      * is now hosting a game: turns the menu label red, disables the "start"
      * options, and swaps visibility so only "Stop Hosting" is shown. Does not
      * itself start the host process; called alongside {@link IClient#startHost}.
      */
     public void startHost() {
-        jMenuHost.setForeground(java.awt.Color.red);
+        colorHostMenu(true);
         jMenuCSHostAndJoin.setEnabled(false);
         jMenuCSHostDedicated.setEnabled(false);
         jMenuCSHostStop.setEnabled(true);
@@ -3419,7 +3423,7 @@ How much do you wish to offer? (%s)
      * are shown again instead of "Stop Hosting". Called alongside {@link IClient#stopHost}.
      */
     public void stopHost() {
-        jMenuHost.setForeground(java.awt.Color.black);
+        colorHostMenu(false);
         jMenuCSHostAndJoin.setEnabled(true);
         jMenuCSHostDedicated.setEnabled(true);
         jMenuCSHostStop.setEnabled(false);

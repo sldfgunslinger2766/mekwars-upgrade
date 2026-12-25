@@ -1,3 +1,35 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
 package mekwars.common.gui.listeners;
 
 import java.awt.event.ActionEvent;
@@ -5,8 +37,6 @@ import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
-import java.net.URL;
-import java.net.URLClassLoader;
 import java.util.StringTokenizer;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JMenu;
@@ -18,6 +48,7 @@ import megamek.logging.MMLogger;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.panels.CUserListPanel;
+import mekwars.common.util.PluginJarLoader;
 
 /**
  * Mouse and action listener attached to the online user/player list ({@link CUserListPanel}). Handles:
@@ -77,17 +108,8 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
      * mail/send/block section); whether the local player is logged in; server config flags (personal
      * pilot queues, direct sell, ELO/rating visibility, no-play list size); the target user's online
      * status; and whether the local player is a moderator (which attempts to dynamically load an
-     * optional {@code admin.StaffUserlistPopupMenu} class from an external {@code MekWarsAdmin.jar} via
+     * optional {@code mekwars.admin.StaffUserlistPopupMenu} class from an external {@code MekWarsAdmin.jar} via
      * reflection, so moderator-only tooling can ship separately from the base client).
-     *
-     * <p><b>Bug:</b> the {@code URLClassLoader loader} used to load {@code MekWarsAdmin.jar} is declared
-     * {@code null} and only assigned inside the {@code else} branch that runs when the jar file exists.
-     * The {@code finally} block unconditionally calls {@code loader.close()} with no null check, so on
-     * any server/install where {@code ./MekWarsAdmin.jar} is simply absent (the normal case for most
-     * deployments), a moderator right-clicking a user throws an uncaught {@link NullPointerException}
-     * from that {@code finally} block — which aborts the rest of this method, meaning the entire context
-     * menu (including the separator and everything added after this block: mail, send, block, sort,
-     * settings, etc.) fails to display for moderators whenever the admin jar isn't present.
      */
     private void maybeShowPopup(MouseEvent mouseEvent) {
         JMenuItem item;
@@ -113,16 +135,13 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
                  * a handful has access to.
                  */
                 if (cUserListPanel.getClient().isMod()) {
-                    // BUG: loader stays null when the jar is absent (see below), but the finally block
-                    // below unconditionally calls loader.close() with no null check -> NullPointerException.
-                    URLClassLoader loader = null;
                     try {
                         File loadJar = new File("./MekWarsAdmin.jar");
                         if (!loadJar.exists()) {
                             LOGGER.debug("StaffUserlistPopupMenu creation skipped. No MekWarsAdmin.jar present.");
                         } else {
-                            loader = new URLClassLoader(new URL[] { loadJar.toURI().toURL() });
-                            Class<?> loadedClass = loader.loadClass("admin.StaffUserlistPopupMenu");
+                            ClassLoader loader = PluginJarLoader.getLoader(loadJar);
+                            Class<?> loadedClass = loader.loadClass("mekwars.admin.StaffUserlistPopupMenu");
                             Object newInstance = loadedClass.getDeclaredConstructor().newInstance();
                             loadedClass.getDeclaredMethod("createMenu", new Class[] { IClient.class, CUser.class })
                                   .invoke(newInstance, cUserListPanel.getClient(), user);
@@ -130,15 +149,6 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
                         }
                     } catch (Exception ex) {
                         LOGGER.error(ex, "StaffUserlistPopupMenu creation FAILED!");
-                    } finally {
-                        // BUG: loader is null here whenever loadJar didn't exist above; this throws NPE
-                        // (uncaught by the surrounding catch, which only handles IOException), which
-                        // propagates out of maybeShowPopup and skips building the rest of the popup menu.
-                        try {
-                            loader.close();
-                        } catch (java.io.IOException e1) {
-                            LOGGER.error(e1, "URLClassLoader close FAILED!");
-                        }
                     }
 
                     popup.addSeparator();

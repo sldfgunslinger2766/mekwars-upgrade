@@ -1,10 +1,43 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
 package mekwars.server.campaign.operations.newopmanager;
 
-import common.campaign.operations.Operation;
+import mekwars.common.campaign.operations.Operation;
 
 public class NewOperationManager extends AbstractOperationManager implements I_OperationManager {
 
-    private server.campaign.operations.OperationManager tempOpManager = new server.campaign.operations.OperationManager();
+    private mekwars.server.campaign.operations.OperationManager tempOpManager = new mekwars.server.campaign.operations.OperationManager();
 
     private int nextShortID = 0;
     private int nextLongID = 0;
@@ -16,20 +49,20 @@ public class NewOperationManager extends AbstractOperationManager implements I_O
     }
 
     @Override
-    public void resolveShortAttack(Operation o, server.campaign.operations.ShortOperation so, String report) {
+    public void resolveShortAttack(Operation o, mekwars.server.campaign.operations.ShortOperation so, String report) {
         // TODO Auto-generated method stub
         tempOpManager.resolveShortAttack(o, so, report);
     }
 
     @Override
-    public void resolveShortAttack(Operation o, server.campaign.operations.ShortOperation so, String winnerName,
+    public void resolveShortAttack(Operation o, mekwars.server.campaign.operations.ShortOperation so, String winnerName,
           String loserName) {
         // TODO Auto-generated method stub
         tempOpManager.resolveShortAttack(o, so, winnerName, loserName);
     }
 
     @Override
-    public server.campaign.operations.ShortOperation getShortOpForPlayer(server.campaign.SPlayer p) {
+    public mekwars.server.campaign.operations.ShortOperation getShortOpForPlayer(mekwars.server.campaign.SPlayer p) {
         // TODO Auto-generated method stub
         return tempOpManager.getShortOpForPlayer(p);
     }
@@ -41,13 +74,13 @@ public class NewOperationManager extends AbstractOperationManager implements I_O
     }
 
     @Override
-    public void checkOperations(server.campaign.SArmy a, boolean display) {
+    public void checkOperations(mekwars.server.campaign.SArmy a, boolean display) {
         // TODO Auto-generated method stub
         tempOpManager.checkOperations(a, display);
     }
 
     @Override
-    public java.util.TreeMap<Integer, server.campaign.operations.ShortOperation> getRunningOps() {
+    public java.util.TreeMap<Integer, mekwars.server.campaign.operations.ShortOperation> getRunningOps() {
         // TODO Auto-generated method stub
         return tempOpManager.getRunningOps();
     }
@@ -65,41 +98,41 @@ public class NewOperationManager extends AbstractOperationManager implements I_O
     }
 
     @Override
-    public boolean playerHasActiveChickenThread(server.campaign.SPlayer p) {
+    public boolean playerHasActiveChickenThread(mekwars.server.campaign.SPlayer p) {
         // TODO Auto-generated method stub
         return tempOpManager.playerHasActiveChickenThread(p);
     }
 
     @Override
-    public void terminateOperation(server.campaign.operations.ShortOperation so, int termCode,
-          server.campaign.SPlayer terminator) {
+    public void terminateOperation(mekwars.server.campaign.operations.ShortOperation so, int termCode,
+          mekwars.server.campaign.SPlayer terminator) {
         // TODO Auto-generated method stub
         tempOpManager.terminateOperation(so, termCode, terminator);
     }
 
     @Override
-    public void terminateOperation(server.campaign.operations.ShortOperation so, int termCode,
-          server.campaign.SPlayer terminator, boolean ignoreStatus) {
+    public void terminateOperation(mekwars.server.campaign.operations.ShortOperation so, int termCode,
+          mekwars.server.campaign.SPlayer terminator, boolean ignoreStatus) {
         // TODO Auto-generated method stub
         tempOpManager.terminateOperation(so, termCode, terminator, ignoreStatus);
     }
 
     @Override
-    public void clearAllDisconnectionTracks(server.campaign.operations.ShortOperation so) {
+    public void clearAllDisconnectionTracks(mekwars.server.campaign.operations.ShortOperation so) {
         // TODO Auto-generated method stub
         tempOpManager.clearAllDisconnectionTracks(so);
     }
 
     @Override
-    public void removePlayerFromAllAttackerLists(server.campaign.SPlayer p,
-          server.campaign.operations.ShortOperation so, boolean verbose) {
+    public void removePlayerFromAllAttackerLists(mekwars.server.campaign.SPlayer p,
+          mekwars.server.campaign.operations.ShortOperation so, boolean verbose) {
         // TODO Auto-generated method stub
         tempOpManager.removePlayerFromAllAttackerLists(p, so, verbose);
     }
 
     @Override
-    public void removePlayerFromAllDefenderLists(server.campaign.SPlayer p,
-          server.campaign.operations.ShortOperation so, boolean verbose) {
+    public void removePlayerFromAllDefenderLists(mekwars.server.campaign.SPlayer p,
+          mekwars.server.campaign.operations.ShortOperation so, boolean verbose) {
         // TODO Auto-generated method stub
         tempOpManager.removePlayerFromAllDefenderLists(p, so, verbose);
     }
@@ -111,7 +144,7 @@ public class NewOperationManager extends AbstractOperationManager implements I_O
     }
 
     @Override
-    public java.util.TreeMap<String, server.campaign.operations.OpsScrapThread> getScrapThreads() {
+    public java.util.TreeMap<String, mekwars.server.campaign.operations.OpsScrapThread> getScrapThreads() {
         // TODO Auto-generated method stub
         return tempOpManager.getScrapThreads();
     }
@@ -123,7 +156,7 @@ public class NewOperationManager extends AbstractOperationManager implements I_O
     }
 
     @Override
-    public server.campaign.operations.ShortValidator getShortValidator() {
+    public mekwars.server.campaign.operations.ShortValidator getShortValidator() {
         // TODO Auto-generated method stub
         return tempOpManager.getShortValidator();
     }
@@ -165,7 +198,7 @@ public class NewOperationManager extends AbstractOperationManager implements I_O
     }
 
     @Override
-    public void addShortOperation(server.campaign.operations.ShortOperation so, server.campaign.SPlayer ap,
+    public void addShortOperation(mekwars.server.campaign.operations.ShortOperation so, mekwars.server.campaign.SPlayer ap,
           Operation o) {
         // TODO Auto-generated method stub
         tempOpManager.addShortOperation(so, ap, o);
@@ -173,45 +206,45 @@ public class NewOperationManager extends AbstractOperationManager implements I_O
 
     @Override
     public String validateShortDefense(
-          server.campaign.SPlayer dp, server.campaign.SArmy da, Operation o, server.campaign.SPlanet target) {
+          mekwars.server.campaign.SPlayer dp, mekwars.server.campaign.SArmy da, Operation o, mekwars.server.campaign.SPlanet target) {
         // TODO Auto-generated method stub
         return tempOpManager.validateShortDefense(dp, da, o, target);
     }
 
     @Override
     public String validateShortAttack(
-          server.campaign.SPlayer ap, server.campaign.SArmy aa, Operation o, server.campaign.SPlanet target, int longID,
+          mekwars.server.campaign.SPlayer ap, mekwars.server.campaign.SArmy aa, Operation o, mekwars.server.campaign.SPlanet target, int longID,
           boolean joiningAttack) {
         // TODO Auto-generated method stub
         return tempOpManager.validateShortAttack(ap, aa, o, target, longID, joiningAttack);
     }
 
     @Override
-    public int playerIsADefender(server.campaign.SPlayer p) {
+    public int playerIsADefender(mekwars.server.campaign.SPlayer p) {
         // TODO Auto-generated method stub
         return tempOpManager.playerIsADefender(p);
     }
 
     @Override
-    public int playerIsAnAttacker(server.campaign.SPlayer p) {
+    public int playerIsAnAttacker(mekwars.server.campaign.SPlayer p) {
         // TODO Auto-generated method stub
         return tempOpManager.playerIsAnAttacker(p);
     }
 
     @Override
-    public int getLongID(server.campaign.SHouse h, server.campaign.SPlanet p) {
+    public int getLongID(mekwars.server.campaign.SHouse h, mekwars.server.campaign.SPlanet p) {
         // TODO Auto-generated method stub
         return tempOpManager.getLongID(h, p);
     }
 
     @Override
-    public boolean hasSpecificLongOnPlanet(server.campaign.SHouse h, server.campaign.SPlanet p, Operation o) {
+    public boolean hasSpecificLongOnPlanet(mekwars.server.campaign.SHouse h, mekwars.server.campaign.SPlanet p, Operation o) {
         // TODO Auto-generated method stub
         return tempOpManager.hasSpecificLongOnPlanet(h, p, o);
     }
 
     @Override
-    public boolean hasLongOnPlanet(server.campaign.SHouse h, server.campaign.SPlanet p) {
+    public boolean hasLongOnPlanet(mekwars.server.campaign.SHouse h, mekwars.server.campaign.SPlanet p) {
         // TODO Auto-generated method stub
         return tempOpManager.hasLongOnPlanet(h, p);
     }

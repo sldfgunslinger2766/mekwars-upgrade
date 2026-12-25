@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -21,14 +54,21 @@
  */
 package mekwars.server.campaign.util;
 
+import java.io.File;
+import java.util.EnumMap;
+import java.util.Map;
+
 import megamek.logging.MMLogger;
+import mekwars.common.CampaignData;
 import mekwars.common.PlanetEnvironment;
+import mekwars.common.Terrain;
+import mekwars.common.TerrainFeature;
 import mekwars.server.campaign.CampaignMain;
 
 /**
  * @author Helge Richter
  */
-public class XMLTerrainDataParser implements XMLResponder {
+public class XMLTerrainDataParser implements XMLDataResponder {
     private static final MMLogger LOGGER = MMLogger.create(XMLTerrainDataParser.class);
     String lastElement = "";
     String name;
@@ -126,8 +166,10 @@ public class XMLTerrainDataParser implements XMLResponder {
     boolean map = false;
     String mapname = "";
     String Theme = "";
+    /** The settings for the newer terrain types of MegaMek that the current environment has. */
+    private final Map<TerrainFeature, Integer> features = new EnumMap<>(TerrainFeature.class);
+
     Terrain planetTerrain = new Terrain();
-    private String prefix;
     // Mountains
     private int MountPeaks = 0;
     private int MountWidthMin = 0;
@@ -139,8 +181,7 @@ public class XMLTerrainDataParser implements XMLResponder {
     public XMLTerrainDataParser(String filename) {
         this.filename = filename;
         try {
-            XMLParser xp = new XMLParser();
-            xp.parseXML(this);
+            XMLDataReader.read(new File(filename), this);
         } catch (Exception ex) {
             LOGGER.error(ex, "");
         }
@@ -156,63 +197,15 @@ public class XMLTerrainDataParser implements XMLResponder {
         return result;
     }
 
-    public void recordNotationDeclaration(String name, String pubID, String sysID) throws ParseException {
-        System.out.print(prefix + "!NOTATION: " + name);
-        if (pubID != null) {System.out.print("  pubID = " + pubID);}
-        if (sysID != null) {System.out.print("  sysID = " + sysID);}
-        LOGGER.info("");
-    }
-
-    public void recordEntityDeclaration(String name, String value, String pubID, String sysID, String notation)
-          throws ParseException {
-        System.out.print(prefix + "!ENTITY: " + name);
-        if (value != null) {System.out.print("  value = " + value);}
-        if (pubID != null) {System.out.print("  pubID = " + pubID);}
-        if (sysID != null) {System.out.print("  sysID = " + sysID);}
-        if (notation != null) {System.out.print("  notation = " + notation);}
-        LOGGER.info("");
-    }
-
-    public void recordElementDeclaration(String name, String content) throws ParseException {
-        System.out.print(prefix + "!ELEMENT: " + name);
-        LOGGER.info("  content = " + content);
-    }
-
-    public void recordAttlistDeclaration(String element, String attr, boolean notation, String type, String defmod,
-          String def) throws ParseException {
-        System.out.print(prefix + "!ATTLIST: " + element);
-        System.out.print("  attr = " + attr);
-        System.out.print("  type = " + ((notation) ? "NOTATIONS " : "") + type);
-        System.out.print("  def. modifier = " + defmod);
-        LOGGER.info((def == null) ? "" : "  def = " + notation);
-    }
-
-    /* DOC METHDODS */
-
-    public void recordDoctypeDeclaration(String name, String pubID, String sysID) throws ParseException {
-        System.out.print(prefix + "!DOCTYPE: " + name);
-        if (pubID != null) {System.out.print("  pubID = " + pubID);}
-        if (sysID != null) {System.out.print("  sysID = " + sysID);}
-        LOGGER.info("");
-        prefix = "";
-    }
-
-    public void recordDocStart() {
-    }
-
-    public void recordDocEnd() {
-        LOGGER.info("");
-        LOGGER.info("Parsing finished without error");
-    }
-
     @SuppressWarnings("rawtypes")
-    public void recordElementStart(String name, java.util.Hashtable attr) throws ParseException {
+    @Override
+    public void recordElementStart(String name) {
         // MWLogger.mainLog(prefix+"Element: "+name);
         lastElement = name;
     }
 
-    public void recordElementEnd(String tagName) throws ParseException {
-        LOGGER.info("ENVIRONMENT READ");
+    @Override
+    public void recordElementEnd(String tagName) {
         if (tagName.equals("ENVIRONMENT")) {
             PlanetEnvironment PE = new PlanetEnvironment();
 
@@ -274,6 +267,8 @@ public class XMLTerrainDataParser implements XMLResponder {
             PE.setFortifiedMinHexes(FortifiedMinHexes);
             PE.setFortifiedMaxHexes(FortifiedMaxHexes);
 
+            features.forEach(PE::setFeature);
+
             PE.setMinBuildings(0);
             PE.setMaxBuildings(0);
             PE.setMinCF(MinCF);
@@ -320,7 +315,10 @@ public class XMLTerrainDataParser implements XMLResponder {
         }
         if (tagName.equals("TERRAIN")) {
             planetTerrain.setName(name);
-            CampaignMain.campaignMain.getData().addTerrain(planetTerrain);
+            CampaignData data = CampaignMain.campaignMain.getData();
+            // Clients find the terrains of a planet by this number
+            planetTerrain.setId(data.getUnusedTerrainID());
+            data.addTerrain(planetTerrain);
             planetTerrain = new Terrain();
             name = "";
         }
@@ -330,6 +328,16 @@ public class XMLTerrainDataParser implements XMLResponder {
 
 
         environmentProb = 1;
+        features.clear();
+
+        // Static maps
+        map = false;
+        mapname = "";
+        xmap = 1;
+        ymap = 1;
+        xboard = 16;
+        yboard = 17;
+
         CraterProb = 0;
         CraterMinNum = 0;
         CraterMaxNum = 0;
@@ -438,10 +446,7 @@ public class XMLTerrainDataParser implements XMLResponder {
         Theme = "";
     }
 
-    public void recordPI(String name, String pValue) {
-        LOGGER.info(prefix + "*" + name + " PI: " + pValue);
-    }
-
+    @Override
     public void recordCharData(String charData) {
         // MWLogger.mainLog(prefix+charData);
         if (!charData.equalsIgnoreCase("")) {
@@ -449,7 +454,6 @@ public class XMLTerrainDataParser implements XMLResponder {
         } else {lastElement = "";}
         if (lastElement.equalsIgnoreCase("NAME")) {
             name = charData;
-            LOGGER.info(name);
         } else if (lastElement.equalsIgnoreCase("CRATERPROB")) {
             CraterProb = Integer.parseInt(charData);
         } else if (lastElement.equalsIgnoreCase("CRATERMINNUM")) {
@@ -617,37 +621,13 @@ public class XMLTerrainDataParser implements XMLResponder {
             yboard = Integer.parseInt(charData);
         } else if (lastElement.equalsIgnoreCase("ENVIRONMENTPROBABILITY")) {
             environmentProb = Integer.parseInt(charData);
-        }
-    }
-
-    /* INPUT METHODS */
-
-    public void recordComment(String comment) {
-        LOGGER.info(prefix + "*Comment: " + comment);
-    }
-
-    public java.io.InputStream getDocumentStream() throws ParseException {
-        try {
-            return new java.io.FileInputStream(filename);
-        } catch (java.io.FileNotFoundException e) {
-            throw new ParseException("could not find " + filename);
-        }
-    }
-
-    public java.io.InputStream resolveDTDEntity(String name, String pubID, String sysID) throws ParseException {
-        return resolveExternalEntity(name, pubID, sysID);
-    }
-
-    public java.io.InputStream resolveExternalEntity(String name, String pubID, String sysID) throws ParseException {
-        if (sysID != null) {
-            java.io.File f = new java.io.File((new java.io.File(filename)).getParent(), sysID);
-            try {
-                return new java.io.FileInputStream(f);
-            } catch (java.io.FileNotFoundException e) {
-                throw new ParseException("file not found (" + f + ")");
+        } else {
+            for (TerrainFeature feature : TerrainFeature.values()) {
+                if (lastElement.equalsIgnoreCase(feature.getXmlTag())) {
+                    features.put(feature, Integer.parseInt(charData));
+                }
             }
         }
-        // else
-        return null;
     }
+
 }

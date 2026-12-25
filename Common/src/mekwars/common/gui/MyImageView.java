@@ -1,4 +1,36 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -282,10 +314,11 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
     /**
      * Return a URL for the image source, or null if it could not be determined.
      * <p>
-     * Resolves the element's {@code SRC} attribute against the document's base URL ({@link HTMLDocument#getBase()})
-     * by naive string concatenation of the base URL and the parsed {@code SRC} {@link URI}.
+     * A complete address, such as the player logos that the server sends, is used as it is. Only a relative one is
+     * resolved against the document's base URL ({@link HTMLDocument#getBase()}), which chat windows do not have. This
+     * must not throw: an exception while a message is added leaves the text view unable to lay itself out again.
      *
-     * @return the resolved absolute source {@link URI}, or {@code null} if {@code SRC} is missing or malformed
+     * @return the source {@link URI}, or {@code null} if {@code SRC} is missing, malformed, or relative without a base
      */
     private @Nullable URI getSourceURL() {
         String src = (String) fElement.getAttributes().getAttribute(HTML.Attribute.SRC);
@@ -295,10 +328,13 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
         }
 
         try {
-            URL base = ((HTMLDocument) getDocument()).getBase();
             URI path = new URI(src);
+            if (path.isAbsolute()) {
+                return path;
+            }
 
-            return new URI(base.toString() + path);
+            URL base = ((HTMLDocument) getDocument()).getBase();
+            return (base == null) ? null : base.toURI().resolve(path);
         } catch (URISyntaxException e) {
             LOGGER.error(e, "Malformed or URI Exception: error: {}", e.getLocalizedMessage());
             return null;

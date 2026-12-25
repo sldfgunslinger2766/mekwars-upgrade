@@ -1,0 +1,19 @@
+Niops Association_HeavyVehicle
+Manticore Heavy Tank,197
+LRM Carrier,145
+SRM Carrier,145
+Demon Tank,104
+Burke Defense Tank,89
+Bulldog Medium Tank,47
+Magi Infantry Support Vehicle,45
+Laser Carrier,34
+Pike Support Vehicle,32
+Demon Tank (Royal),30
+Padilla Heavy Artillery Tank,30
+AC/2 Carrier,25
+Bulldog Medium Tank (AC2),24
+Bulldog Medium Tank (LRM),24
+Brutus Assault Tank,15
+Brutus Assault Tank (LRM),7
+Brutus Assault Tank (PPC),7
+Von Luckner Heavy Tank VNL-K65N,2

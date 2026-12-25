@@ -1,0 +1,12 @@
+Marian Hegemony_LightAero
+Cheetah F-10,241
+Sabre SB-27,216
+Sparrowhawk SPR-H5,213
+Thrush TR-7,123
+Seydlitz SYD-Z2,78
+Centurion CNT-1A,39
+Centurion CNT-1D,39
+Centurion CNT-2D,19
+Seydlitz SYD-21,19
+Cheetah F-12-S,9
+Cheetah F-11-R,3

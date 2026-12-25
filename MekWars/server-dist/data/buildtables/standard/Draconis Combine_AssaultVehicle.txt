@@ -1,0 +1,20 @@
+Draconis Combine_AssaultVehicle
+Behemoth Heavy Tank,231
+Demolisher Heavy Tank (Mk. II),133
+Partisan Heavy Tank,109
+Rhino Fire Support Tank,91
+Devastator Heavy Tank,71
+Demolisher Heavy Tank (Mk. I),48
+Rhino Fire Support Tank (Flamer),48
+Rhino Fire Support Tank (MG),48
+Schrek PPC Carrier,37
+Behemoth Heavy Tank (Armor),30
+Behemoth Heavy Tank (Flamer),30
+Demolisher Heavy Tank (Defensive),30
+Rhino Fire Support Tank (SL),24
+Schrek AC Carrier,24
+Partisan Heavy Tank (AC2),18
+Partisan Heavy Tank (LRM),18
+Schrek PPC Carrier (Anti-Infantry),6
+Ontos Heavy Tank,3
+SturmFeur Heavy Tank,2

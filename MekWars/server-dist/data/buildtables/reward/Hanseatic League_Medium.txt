@@ -1,0 +1,43 @@
+Hanseatic League_Medium
+Scorpion SCP-1N,56
+Shadow Hawk SHD-2H,56
+Blackjack BJ-1,55
+Phoenix Hawk PXH-1,55
+Sentinel STN-3K,55
+Gladiator GLD-4R,52
+Griffin GRF-1N,51
+Vulcan VL-2T,51
+Chameleon TRC-4B,42
+Talos TLS-1B,42
+Clint CLNT-2-3T,41
+Dervish DV-1S,37
+Phoenix PX-3R,34
+Wolverine WVR-3R,34
+Centurion CN9-A,27
+Assassin ASN-21,26
+Whitworth WTH-1,26
+Wyvern WVE-6N,26
+Dervish DV-6M,24
+Trebuchet TBT-5N,23
+Cicada CDA-2A,21
+Shadow Hawk SHD-3H,21
+Hunchback HBK-4H,17
+Phoenix PX-1R,16
+Gladiator GLD-3R,14
+Wolverine WVR-6R,13
+Centurion CN9-AL,11
+Wolverine WVR-1R,11
+Cicada CDA-2B,7
+Hunchback HBK-4G,7
+Hunchback HBK-4J,7
+Hunchback HBK-4N,7
+Phoenix PX-4R,7
+Vulcan VL-5T,7
+Hunchback HBK-4P,4
+Centurion CN9-AH,3
+Cicada CDA-3C,3
+Icarus II ICR-1S,3
+Trebuchet TBT-5S,3
+Hermes II HER-2S,2
+Shadow Hawk SHD-1R,2
+Buster BC XV-M HaulerMech MOD,1

@@ -1,0 +1,20 @@
+Clan Cloud Cobra_Assault
+Highlander IIC,144
+Gladiator (Executioner) Prime,121
+Man O' War (Gargoyle) A,116
+Gladiator-B (Executioner-B) Prime,79
+Man O' War (Gargoyle) B,78
+Man O' War (Gargoyle) C,78
+Man O' War (Gargoyle) D,78
+Gladiator (Executioner) A,60
+Man O' War (Gargoyle) Prime,58
+Gladiator (Executioner) B,41
+Gladiator (Executioner) C,39
+Gladiator-B (Executioner-B) A,39
+Gladiator (Executioner) D,20
+Gladiator-B (Executioner-B) B,19
+Gladiator-B (Executioner-B) C,19
+Marauder IIC,3
+Phoenix Hawk IIC,2
+Marauder IIC 9,1
+Phoenix Hawk IIC 2,1

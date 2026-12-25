@@ -1,0 +1,2 @@
+# The game year of factions.xml and planets.xml. The server adds all other settings with their defaults when it starts.
+CampaignYear=3025

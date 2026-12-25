@@ -1,0 +1,31 @@
+Capellan Confederation_Light
+Wasp WSP-1A,220
+Locust LCT-1V,135
+Stinger STG-3R,112
+Wasp WSP-1L,85
+Firestarter FS9-H,55
+Locust LCT-1E,46
+Stinger STG-3G,41
+Locust LCT-3V,34
+Spider SDR-5V,28
+Hermes HER-1A,27
+Javelin JVN-10N,23
+UrbanMech UM-R60,23
+Jenner JR7-D,20
+Ostscout OTT-7J,20
+Panther PNT-9R,20
+UrbanMech UM-R60L,16
+Mongoose MON-67,14
+Stinger LAM STG-A5,14
+Wasp LAM WSP-105,14
+Hermes HER-1B,13
+Raven RVN-1X,13
+Javelin JVN-10F 'Fire Javelin',11
+Javelin JVN-10A,4
+Valkyrie VLK-QA,3
+Locust LCT-1M,2
+Valkyrie VLK-QF,2
+Wasp WSP-1D,2
+Hornet HNT-151,1
+Hornet HNT-152,1
+Spider SDR-5D,1

@@ -1,0 +1,5 @@
+Clan Wolf_AssaultVehicle
+Mars Assault Vehicle,692
+Puma Assault Tank PAT-005b,143
+Rhino Fire Support Tank (Royal),84
+Fury Command Tank (Royal),81

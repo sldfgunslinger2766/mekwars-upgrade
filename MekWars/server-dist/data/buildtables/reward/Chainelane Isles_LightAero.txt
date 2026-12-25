@@ -1,0 +1,14 @@
+Chainelane Isles_LightAero
+Seydlitz SYD-Z2,335
+Sparrowhawk SPR-H5,190
+Cheetah F-10,140
+Thrush TR-7,129
+Seydlitz SYD-21,84
+Centurion CNT-1D,40
+Centurion CNT-1A,39
+Centurion CNT-2D,20
+Seydlitz SYD-Z3,11
+Sholagar SL-21,8
+Sholagar SL-21L,3
+Sabre SB-27,1
+Sparrowhawk SPR-H5K,1

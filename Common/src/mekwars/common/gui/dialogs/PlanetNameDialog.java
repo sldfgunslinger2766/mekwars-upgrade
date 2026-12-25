@@ -136,7 +136,9 @@ public class PlanetNameDialog extends JDialog implements ActionListener {
 
         if (opProps == null) { //no filtering needed
             for (Planet planet : planets) {
-                planetNames.add(planet.getName());
+                if (!planet.isConnector()) {
+                    planetNames.add(planet.getName());
+                }
             }
         } else {//we need to filter. ugh.
             // For each known planet, evaluate a chain of eligibility checks (any failed check
@@ -144,6 +146,9 @@ public class PlanetNameDialog extends JDialog implements ActionListener {
             // it is added to planetNames. Note opProps is re-read on every loop iteration even
             // though its values don't change per-planet -- harmless but wasteful.
             for (Planet planet : planets) {
+                if (planet.isConnector()) {
+                    continue;
+                }
                 //get the planet
                 //load relevant properties.
                 double range = MathUtility.parseDouble(opProps[0], 0.0);

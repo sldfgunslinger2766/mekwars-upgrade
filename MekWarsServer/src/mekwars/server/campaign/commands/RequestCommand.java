@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -16,10 +49,10 @@
 
 package mekwars.server.campaign.commands;
 
-import common.Unit;
+import mekwars.common.Unit;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
-import server.campaign.pilot.SPilot;
+import mekwars.server.campaign.pilot.SPilot;
 
 public class RequestCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(RequestCommand.class);
@@ -43,7 +76,7 @@ public class RequestCommand implements Command {
         }
 
         /*
-         * A command which builds a new mech for a player if: 1)he has enough
+         * A command which builds a new mek for a player if: 1)he has enough
          * money and influence, and the room in which to place a new unit 2)the
          * given factory is open to make that weight unit, and the PP to do so
          *
@@ -59,11 +92,11 @@ public class RequestCommand implements Command {
          */
 
         // get the player
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
 
         // set some defaults ...
-        server.campaign.SPlanet planet = null;
-        server.campaign.SUnitFactory factory = null;
+        mekwars.server.campaign.SPlanet planet = null;
+        mekwars.server.campaign.SUnitFactory factory = null;
         boolean needsMoreTechs = false;// used to make clickthrough
 
         String result = "";
@@ -75,7 +108,7 @@ public class RequestCommand implements Command {
         if (p.getMyHouse().isNewbieHouse()) {
 
             if (weightstring.equals("resetunits")) {
-                server.campaign.NewbieHouse nh = (server.campaign.NewbieHouse) p.getMyHouse();
+                mekwars.server.campaign.NewbieHouse nh = (mekwars.server.campaign.NewbieHouse) p.getMyHouse();
                 CampaignMain.campaignMain.toUser(nh.requestNewMech(p, false, null), Username, true);
                 return;
             }
@@ -100,8 +133,8 @@ public class RequestCommand implements Command {
 
         // if the player qualifies for welfare, give him a unit.
         if (p.mayAcquireWelfareUnits()) {
-            server.campaign.SHouse house = p.getMyHouse();
-            server.campaign.SUnit unit = buildWelfareMek(house.getName());
+            mekwars.server.campaign.SHouse house = p.getMyHouse();
+            mekwars.server.campaign.SUnit unit = buildWelfareMek(house.getName());
 
             SPilot pilot = house.getNewPilot(unit.getType());
             unit.setPilot(pilot);
@@ -167,7 +200,7 @@ public class RequestCommand implements Command {
         if (command.hasMoreElements()) {
 
             planetName = command.nextToken();
-            planet = (server.campaign.SPlanet) CampaignMain.campaignMain.getData().getPlanetByName(planetName);
+            planet = (mekwars.server.campaign.SPlanet) CampaignMain.campaignMain.getData().getPlanetByName(planetName);
             if (planet == null) {
                 CampaignMain.campaignMain.toUser("AM:Could not find planet: " + planetName + ".", Username, true);
                 return;
@@ -182,7 +215,7 @@ public class RequestCommand implements Command {
             }
 
             // make sure the planet makes units of the desired weightclass
-            if (planet.getFactoriesOfWeighclass(weightclass).size() == 0) {
+            if (planet.getFactoriesOfWeightClass(weightclass).size() == 0) {
                 CampaignMain.campaignMain.toUser(planetName +
                                                        " does not produce units of the weight class specified.",
                       Username,
@@ -203,7 +236,7 @@ public class RequestCommand implements Command {
             }
 
             // make sure the named factory exists
-            java.util.Vector<server.campaign.SUnitFactory> namedFactories = planet.getFactoriesByName(factoryName);
+            java.util.Vector<mekwars.server.campaign.SUnitFactory> namedFactories = planet.getFactoriesByName(factoryName);
             if (namedFactories.size() == 0) {
                 CampaignMain.campaignMain.toUser("AM:There is no " + factoryName + " on " + planetName + ".",
                       Username,
@@ -218,7 +251,7 @@ public class RequestCommand implements Command {
              * they're produce unique weightclasses. Any name duping in a
              * weightclass will cause odd behaviour.
              */
-            for (server.campaign.SUnitFactory currFac : namedFactories) {
+            for (mekwars.server.campaign.SUnitFactory currFac : namedFactories) {
 
                 if (currFac.getWeightclass() == weightclass) {
                     factory = currFac;
@@ -316,7 +349,7 @@ public class RequestCommand implements Command {
         int mechPP = factory.getPPCost(weightclass, type_id);
 
         // adjust by multipliers if this is a non-original owner.
-        server.campaign.SHouse playerHouse = p.getMyHouse();
+        mekwars.server.campaign.SHouse playerHouse = p.getMyHouse();
         if (!factory.getFounder().equalsIgnoreCase(playerHouse.getName())) {
             mechCbills = Math.round(mechCbills *
                                           CampaignMain.campaignMain.getFloatConfig("NonOriginalCBillMultiplier"));
@@ -357,7 +390,7 @@ public class RequestCommand implements Command {
 
             // check to make sure the player has enough support for the unit
             // requested
-            int spaceTaken = server.campaign.SUnit.getHangarSpaceRequired(type_id,
+            int spaceTaken = mekwars.server.campaign.SUnit.getHangarSpaceRequired(type_id,
                   weightclass,
                   0,
                   "null",
@@ -447,16 +480,16 @@ public class RequestCommand implements Command {
 
             SPilot pilot = playerHouse.getNewPilot(type_id);
 
-            java.util.Vector<server.campaign.SUnit> mechs = factory.getMechProduced(type_id, pilot);
+            java.util.Vector<mekwars.server.campaign.SUnit> mechs = factory.getMechProduced(type_id, pilot);
             StringBuffer results = new StringBuffer();
             if (playerHouse.getBooleanConfig("UseCalculatedCosts")) {
                 mechCbills = 0;
             }
-            for (server.campaign.SUnit mech : mechs) {
+            for (mekwars.server.campaign.SUnit mek : mechs) {
                 if (playerHouse.getBooleanConfig("UseCalculatedCosts")) {
-                    double unitCost = mech.getEntity().getCost(false);
+                    double unitCost = mek.getEntity().getCost(false);
                     if (unitCost < 1) {
-                        unitCost = playerHouse.getPriceForUnit(mech.getWeightclass(), mech.getType());
+                        unitCost = playerHouse.getPriceForUnit(mek.getWeightClass(), mek.getType());
                     }
                     double costMod = playerHouse.getDoubleConfig("CostModifier");
 
@@ -470,18 +503,18 @@ public class RequestCommand implements Command {
                 }
 
                 if (CampaignMain.campaignMain.getBooleanConfig("AllowPersonalPilotQueues") &&
-                          mech.isSinglePilotUnit()) {
-                    SPilot pilot1 = (SPilot) mech.getPilot();
+                          mek.isSinglePilotUnit()) {
+                    SPilot pilot1 = (SPilot) mek.getPilot();
                     SPilot pilot2 = new SPilot("Vacant", 99, 99);
-                    mech.setPilot(pilot2);
+                    mek.setPilot(pilot2);
 
                     if (!pilot1.getName().equalsIgnoreCase("Vacant")) {
-                        playerHouse.getPilotQueues().addPilot(mech.getType(), pilot1, true);
+                        playerHouse.getPilotQueues().addPilot(mek.getType(), pilot1, true);
                     }
                 }
 
-                p.addUnit(mech, true);// give the actual unit...
-                results.append(mech.getModelName());
+                p.addUnit(mek, true);// give the actual unit...
+                results.append(mek.getModelName());
                 results.append(", ");
             }
 
@@ -571,7 +604,7 @@ public class RequestCommand implements Command {
      * Private method which builds a welfare unit. Duplicated in RequestCommand. Kept private in these classes in order
      * to ensure that ONLY requests generate welfare units (had previously been a public call in CampaignMain).
      */
-    private server.campaign.SUnit buildWelfareMek(String producer) {
+    private mekwars.server.campaign.SUnit buildWelfareMek(String producer) {
         String Filename = "./data/buildtables/standard/" + producer + "_Welfare.txt";
 
         // Check for Faction Specific welfare tables first
@@ -579,8 +612,8 @@ public class RequestCommand implements Command {
             Filename = "./data/buildtables/standard/Welfare.txt";
         }
 
-        String unitFileName = server.campaign.BuildTable.getUnitFilename(Filename);
-        server.campaign.SUnit cm = new server.campaign.SUnit(producer, unitFileName, Unit.LIGHT);
+        String unitFileName = mekwars.server.campaign.BuildTable.getUnitFilename(Filename);
+        mekwars.server.campaign.SUnit cm = new mekwars.server.campaign.SUnit(producer, unitFileName, Unit.LIGHT);
 
         return cm;
     }

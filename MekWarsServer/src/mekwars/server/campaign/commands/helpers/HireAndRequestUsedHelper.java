@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * Original Author - Nathan Morris (urgru)
@@ -28,7 +61,7 @@ package mekwars.server.campaign.commands.helpers;
 
 import mekwars.server.campaign.CampaignMain;
 
-public class HireAndRequestUsedHelper implements server.campaign.commands.Command {
+public class HireAndRequestUsedHelper implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = 0;
     String syntax = "";
@@ -68,16 +101,16 @@ public class HireAndRequestUsedHelper implements server.campaign.commands.Comman
 
         if (useBays) {
             //purchase bays
-            server.campaign.commands.BuyBaysCommand buyCommand = new server.campaign.commands.BuyBaysCommand();
+            mekwars.server.campaign.commands.BuyBaysCommand buyCommand = new mekwars.server.campaign.commands.BuyBaysCommand();
             buyCommand.process(new java.util.StringTokenizer(numtohire), Username);
         } else {
             //hire the techs
-            server.campaign.commands.HireTechsCommand hireCommand = new server.campaign.commands.HireTechsCommand();
+            mekwars.server.campaign.commands.HireTechsCommand hireCommand = new mekwars.server.campaign.commands.HireTechsCommand();
             hireCommand.process(new java.util.StringTokenizer(numtohire), Username);
         }
 
         //fire the request
-        server.campaign.commands.RequestDonatedCommand requestCommand = new server.campaign.commands.RequestDonatedCommand();
+        mekwars.server.campaign.commands.RequestDonatedCommand requestCommand = new mekwars.server.campaign.commands.RequestDonatedCommand();
         requestCommand.process(requestTokenizer, Username);
 
     }//end process()

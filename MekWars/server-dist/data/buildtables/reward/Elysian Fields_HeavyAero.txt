@@ -1,0 +1,9 @@
+Elysian Fields_HeavyAero
+Thunderbird TRB-D36,337
+Eagle EGL-R6,168
+Slayer SL-15,168
+Riever F-100,119
+Chippewa CHP-W5,99
+Stuka STU-K5,79
+Chippewa CHP-W10,20
+Stuka STU-K15,10

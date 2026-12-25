@@ -1,0 +1,37 @@
+Clan Coyote_LightAero
+Swift C,114
+Chaeronea 2,100
+Sulla Prime,100
+Issus,69
+Tomahawk THK-63,53
+Zero ZRO-114,46
+Avar Prime,38
+Chaeronea,38
+Sabre SB-27,38
+Bashkir A,31
+Bashkir Prime,31
+Vandal Prime,31
+Avar A,23
+Avar B,23
+Avar C,23
+Bashkir B,23
+Swift SWF-606,23
+Bashkir C,15
+Rogue RGU-133E,15
+Sabre SB-27b,15
+Sulla A,15
+Sulla B,15
+Sulla C,15
+Tomahawk THK-63b,15
+Trident TRN-3T,15
+Vandal A,15
+Rogue RGU-133Eb,8
+Rogue RGU-133F,8
+Rogue RGU-133L,8
+Trident TRN-3Tb,8
+Vandal B,8
+Vandal C,8
+Batu Prime,5
+Batu A,3
+Batu B,3
+Batu C,2

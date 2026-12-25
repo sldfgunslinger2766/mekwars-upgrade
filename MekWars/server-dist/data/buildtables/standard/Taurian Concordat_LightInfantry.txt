@@ -1,0 +1,84 @@
+Taurian Concordat_LightInfantry
+Foot Platoon (Taurian) (Rifle),81
+Foot Platoon (Taurian) (SRM),58
+Motorized Platoon (Taurian) (Rifle),51
+Jump Platoon (Taurian) (Laser),43
+Foot Platoon (Taurian) (Flamer),41
+Foot Platoon (Taurian) (Laser),41
+Foot Platoon (Taurian) (MG),41
+Motorized Platoon (Taurian) (Laser),36
+Motorized Platoon (Taurian) (MG),36
+Motorized Platoon (Taurian) (SRM),36
+Jump Platoon (Taurian) (SRM),30
+Mechanized Tracked Platoon (Taurian) (Rifle),30
+Motorized Platoon (Taurian) (Flamer),26
+Jump Platoon (Taurian) (MG),21
+Jump Platoon (Taurian) (Rifle),21
+Mechanized Hover Platoon (Taurian) (Rifle),21
+Mechanized Tracked Platoon (Taurian) (Laser),21
+Mechanized Tracked Platoon (Taurian) (MG),21
+Mechanized Wheeled Platoon (Taurian) (Rifle),21
+Jump Platoon (Taurian) (Flamer),15
+Mechanized Tracked Platoon (Taurian) (SRM),15
+Mechanized Hover Platoon (Taurian) (Laser),11
+Mechanized Wheeled Platoon (Taurian) (Flamer),11
+Mechanized Wheeled Platoon (Taurian) (Laser),11
+Mechanized Wheeled Platoon (Taurian) (MG),11
+Mechanized Wheeled Platoon (Taurian) (SRM),11
+Motorized Platoon (Rifle),11
+Camel Platoon (Generic) (Rifle 2200+),9
+Horse Platoon (Generic) (Rifle 2200+),9
+Microlite Platoon (Generic) (Rifle 2200+),9
+Tariq Platoon (Generic) (Rifle 2200+),9
+Foot Platoon (Rifle Light),7
+Mechanized Tracked Platoon (Laser),7
+Mechanized Tracked Platoon (MG),7
+Motorized Platoon (Flamer),7
+Mechanized Hover Platoon (Taurian) (SRM),6
+Motorized Platoon (MG),6
+Field Gunners (AC10),5
+Field Gunners (AC2),5
+Field Gunners (AC5),5
+Foot Platoon (Flamer),5
+Foot Platoon (Light Scout),5
+Foot Platoon (Rifle),5
+Jump Platoon (Laser),5
+Jump Platoon (MG),5
+Mechanized Tracked Platoon (SRM),5
+Mechanized Wheeled Platoon (Laser),5
+Mechanized Wheeled Platoon (MG),5
+Foot Platoon (MG),4
+Horse Platoon (Generic) (Laser 2230+),4
+Jump Platoon (Flamer),4
+Jump Platoon (Rifle),4
+Mechanized Hover Platoon (Taurian) (MG),4
+Mechanized Tracked Platoon (Taurian) (Flamer),4
+Foot Platoon (Laser),3
+Foot Platoon (SRM),3
+Jump Platoon (SRM),3
+Mechanized Hover Platoon (Flamer),3
+Mechanized Hover Platoon (MG),3
+Mechanized Hover Platoon (Rifle),3
+Mechanized Tracked Platoon (Flamer),3
+Mechanized Tracked Platoon (Rifle),3
+Mechanized Wheeled Platoon (Flamer),3
+Mechanized Wheeled Platoon (Rifle),3
+Mechanized Wheeled Platoon (SRM),3
+Motorized Platoon (Laser),3
+Motorized Platoon (SRM),3
+Camel Platoon (Generic) (Laser 2230+),2
+Field Gunners (AC20),2
+Foot Platoon (Laser Marine),2
+Foot Platoon (Laser XCT),2
+Mechanized Hover Platoon (Demolition),2
+Mechanized Hover Platoon (Laser),2
+Mechanized Hover Platoon (SRM),2
+Mechanized Hover Platoon (Taurian) (Flamer),2
+Mechanized Tracked Platoon (Bridging),2
+Microlite Platoon (Generic) (Laser 2230+),2
+Tariq Platoon (Generic) (Laser 2230+),2
+Foot Platoon (CCAF) (Rifle 2367+),1
+Foot Stealth Platoon (Rifle Paratrooper),1
+Foot Stealth Squad (Sniper Paratrooper),1
+Jump Stealth Platoon (Laser),1
+Motorized Sub Platoon (Laser SCUBA),1

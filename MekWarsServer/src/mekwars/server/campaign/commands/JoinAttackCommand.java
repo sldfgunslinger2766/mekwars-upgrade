@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * This program is free software; you can redistribute it and/or modify it
@@ -38,8 +71,8 @@ public class JoinAttackCommand implements Command {
             }
         }
 
-        server.campaign.operations.newopmanager.I_OperationManager manager = CampaignMain.campaignMain.getOpsManager();
-        server.campaign.SPlayer jp = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.operations.newopmanager.I_OperationManager manager = CampaignMain.campaignMain.getOpsManager();
+        mekwars.server.campaign.SPlayer jp = CampaignMain.campaignMain.getPlayer(Username);
 
         if (jp == null) {
             CampaignMain.campaignMain.toUser(
@@ -50,7 +83,7 @@ public class JoinAttackCommand implements Command {
         }
 
         //throw up if the player is not active or fighting
-        if (jp.getDutyStatus() < server.campaign.SPlayer.STATUS_ACTIVE) {
+        if (jp.getDutyStatus() < mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
             CampaignMain.campaignMain.toUser(
                   "AM:You aren't on the front lines! (You are currently in Reserve. Activate in order to attack.)",
                   Username,
@@ -59,7 +92,7 @@ public class JoinAttackCommand implements Command {
         }
 
         //can't attack while in a game
-        if (jp.getDutyStatus() == server.campaign.SPlayer.STATUS_FIGHTING) {
+        if (jp.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_FIGHTING) {
             CampaignMain.campaignMain.toUser("AM:You are already fighting!", Username, true);
             return;
         }
@@ -94,7 +127,7 @@ public class JoinAttackCommand implements Command {
             return;
         }
 
-        server.campaign.SPlayer ap;
+        mekwars.server.campaign.SPlayer ap;
 
         try {
             ap = CampaignMain.campaignMain.getPlayer(command.nextToken());
@@ -104,7 +137,7 @@ public class JoinAttackCommand implements Command {
         }
 
 
-        server.campaign.operations.ShortOperation o = manager.getShortOpForPlayer(ap);
+        mekwars.server.campaign.operations.ShortOperation o = manager.getShortOpForPlayer(ap);
 
         if (o == null) {
             CampaignMain.campaignMain.toUser("AM:Short Operation not found for " + ap.getName() + ".", Username);
@@ -120,7 +153,7 @@ public class JoinAttackCommand implements Command {
             return;
         }
 
-        server.campaign.SArmy aa = ap.getArmy(armyID);
+        mekwars.server.campaign.SArmy aa = ap.getArmy(armyID);
         if (aa == null) {
             CampaignMain.campaignMain.toUser(
                   "AM:An error occured while creating your Army (The Army was null. This usually means " +

@@ -22,10 +22,14 @@ import java.awt.Image;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.io.File;
+import java.io.IOException;
 import java.io.Serial;
-import java.util.Arrays;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
@@ -43,7 +47,8 @@ import mekwars.common.util.UnitUtils;
  * Modal dialog that lets a player choose their client-wide unit camouflage pattern (stored in the client config
  * under {@code UNIT_CAMO}).
  * <p>
- * Presents a scrollable list of every image file (png/jpeg/jpg/gif) found in {@code ./data/images/camo}, plus a
+ * Presents a scrollable list of every image file (png/jpeg/jpg/gif) found in {@code ./data/images/camo} and its
+ * subfolders (named by their path below that folder, with {@code /} between the parts), plus a
  * "no camouflage" entry, alongside a live side-by-side preview: the "Old Camo" panel shows a representative unit
  * (a random unit from the player's hangar, or a freshly-generated placeholder if the hangar is empty) rendered
  * with the player's current camo, and the "New Camo" panel re-renders the same unit with whatever pattern is
@@ -144,28 +149,9 @@ public class CamoSelectionDialog extends JDialog implements ListSelectionListene
 
         // Get camo file names.
         camos = new TreeMap<>();
-        File camoDirectory = new File("./data/images/camo");
-        String[] camoNames = camoDirectory.list();
-
-        if (camoNames != null) {
-            // alpha-sort the camo names
-            Arrays.sort(camoNames);
-
-            for (String currCamoName : camoNames) {
-                // get the file extension
-                String ext = "";
-                int offset = currCamoName.lastIndexOf('.');
-
-                if (offset > 0 && offset < currCamoName.length() - 1) {
-                    ext = currCamoName.substring(offset + 1).toLowerCase();
-                }
-
-                // if its an image, add it to the lists.
-                if (ext.equals("png") || ext.equals("jpeg") || ext.equals("jpg") || ext.equals("gif")) {
-                    camos.put(currCamoName, "filler");
-                    listModel.addElement(currCamoName);
-                }
-            }// end for(all files in dir)
+        for (String camoName : findCamoNames(Path.of("data/images/camo"))) {
+            camos.put(camoName, "filler");
+            listModel.addElement(camoName);
         }
 
         // create the "old camo" icon.
@@ -219,7 +205,7 @@ public class CamoSelectionDialog extends JDialog implements ListSelectionListene
         // holds the JList
         JScrollPane scrollPane = new JScrollPane(camoList);
         scrollPane.setAlignmentX(LEFT_ALIGNMENT);
-        scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         scrollPane.setPreferredSize(new Dimension(280, 425));
 
         // update the "new camo" icon when an item is selected.
@@ -253,6 +239,25 @@ public class CamoSelectionDialog extends JDialog implements ListSelectionListene
         // center the dialog.
         setLocationRelativeTo(null);
 
+    }
+
+    /**
+     * Finds every camo image in a folder and its subfolders.
+     *
+     * @param camoFolder the folder to search
+     *
+     * @return the sorted paths of the images, relative to the folder and separated by {@code /}
+     */
+    private static List<String> findCamoNames(Path camoFolder) {
+        try (Stream<Path> paths = Files.walk(camoFolder)) {
+            return paths.map(path -> camoFolder.relativize(path).toString().replace('\\', '/'))
+                         .filter(name -> name.toLowerCase().matches(".*\\.(png|jpeg|jpg|gif)"))
+                         .sorted()
+                         .toList();
+        } catch (IOException | UncheckedIOException ex) {
+            LOGGER.warn(ex, "Unable to list the camo images in {}. Check that the folder exists.", camoFolder);
+            return List.of();
+        }
     }
 
     /**

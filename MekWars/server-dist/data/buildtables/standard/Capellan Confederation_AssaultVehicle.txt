@@ -1,0 +1,21 @@
+Capellan Confederation_AssaultVehicle
+Ontos Heavy Tank,136
+Demolisher Heavy Tank (Mk. II),130
+Behemoth Heavy Tank,121
+Partisan Heavy Tank,108
+Rhino Fire Support Tank,88
+Devastator Heavy Tank,71
+Demolisher Heavy Tank (Mk. I),47
+Rhino Fire Support Tank (Flamer),47
+Rhino Fire Support Tank (MG),47
+Schrek PPC Carrier,37
+Demolisher Heavy Tank (Defensive),30
+Rhino Fire Support Tank (SL),24
+Schrek AC Carrier,24
+Ontos Heavy Tank (LRM),23
+Partisan Heavy Tank (AC2),18
+Partisan Heavy Tank (LRM),18
+Behemoth Heavy Tank (Armor),12
+Behemoth Heavy Tank (Flamer),12
+Schrek PPC Carrier (Anti-Infantry),6
+SturmFeur Heavy Tank,1

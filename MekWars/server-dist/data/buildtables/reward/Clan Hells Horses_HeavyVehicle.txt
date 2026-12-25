@@ -1,0 +1,11 @@
+Clan Hells Horses_HeavyVehicle
+Athena Combat Vehicle,235
+Oro Heavy Tank,185
+Demon Tank (Royal),141
+Ishtar Heavy Fire Support Tank,125
+Demon Tank,115
+Burke Defense Tank,90
+Kokou Defense Tank,33
+Kokou Defense Tank (XL),30
+Magi Infantry Support Vehicle,27
+Burke Defense Tank (Royal),18

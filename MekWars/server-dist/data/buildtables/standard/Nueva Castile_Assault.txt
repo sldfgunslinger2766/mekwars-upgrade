@@ -1,0 +1,19 @@
+Nueva Castile_Assault
+Banshee BNC-3E,342
+Charger CGR-1A1,166
+Zeus ZEU-6S,88
+Stalker STK-3F,70
+Goliath GOL-1H,59
+Stalker STK-4N,50
+Longbow LGB-7Q,49
+Longbow LGB-8C,39
+Victor VTR-9B,30
+Awesome AWS-8V,20
+Victor VTR-9A1,20
+Awesome AWS-8T,19
+Victor VTR-9A,19
+Awesome AWS-8Q,10
+Awesome AWS-8R,10
+BattleMaster BLR-1G,4
+Scavenger SC-V-M MilitiaMech,3
+Atlas AS7-RS,2

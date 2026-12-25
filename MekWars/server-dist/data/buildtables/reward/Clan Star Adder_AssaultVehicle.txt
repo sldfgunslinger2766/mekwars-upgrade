@@ -1,0 +1,5 @@
+Clan Star Adder_AssaultVehicle
+Mars Assault Vehicle,771
+Puma Assault Tank PAT-005b,122
+Rhino Fire Support Tank (Royal),64
+Fury Command Tank (Royal),43

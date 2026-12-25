@@ -1,0 +1,20 @@
+Clan Goliath Scorpion_HeavyAero
+Hydaspes,215
+Kirghiz Prime,119
+Xerxes,105
+Stuka STU-K5b2,91
+Rapier RPR-100b,72
+Kirghiz A,59
+Kirghiz B,59
+Kirghiz C,59
+Hammerhead HMR-HD,52
+Ahab AHB-443,41
+Eagle EGL-R6,41
+Thunderbird TRB-D36,41
+Hammerhead HMR-HDb,20
+Ahab AHB-443b,11
+Thunderbird TRB-D36b,10
+Scytha Prime,2
+Scytha A,1
+Scytha B,1
+Scytha C,1

@@ -1,0 +1,21 @@
+ComStar_MediumVehicle
+Vedette Medium Tank,293
+Zephyr Hovertank,197
+Vedette Medium Tank (AC2),106
+Turhan Urban Combat Vehicle,101
+Maxim Heavy Hover Transport,81
+Condor Heavy Hover Tank,35
+Prowler Multi-Terrain Vehicle (Succession Wars),35
+Hetzer Wheeled Assault Gun,30
+Kanga Medium Hovertank,25
+Falcon Hover Tank,15
+Hawk Hover Tank (LTV-4),15
+Maxim Heavy Hover Transport (SRM2),10
+Maxim Heavy Hover Transport (SRM4),10
+Prowler Multi-Terrain Vehicle (Sealed),10
+Prowler Multi-Terrain Vehicle (Support),10
+Hetzer Wheeled Assault Gun (AC10),5
+Hetzer Wheeled Assault Gun (Laser),5
+Hetzer Wheeled Assault Gun (LRM),5
+Hetzer Wheeled Assault Gun (Scout),5
+Hetzer Wheeled Assault Gun (SRM),5

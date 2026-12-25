@@ -1,0 +1,64 @@
+Clan Smoke Jaguar_Assault
+BattleMaster BLR-1Gb,47
+Stalker STK-3Fb,47
+Kraken (Bane),45
+Thug THG-11Eb,45
+Highlander IIC,44
+Supernova,42
+Crockett CRK-5003-1,35
+Daishi (Dire Wolf) Prime,32
+Emperor EMP-6A,31
+Imp C,30
+Phoenix Hawk IIC,30
+Pillager PLG-3Z,30
+Warhammer IIC 2,30
+Victor C,28
+Gladiator (Executioner) Prime,25
+Atlas C,23
+Atlas C 2,21
+Highlander HGN-732b,21
+Marauder IIC,21
+Atlas II AS7-D-H,20
+Behemoth (Stone Rhino),18
+Masakari (Warhawk) Prime,18
+Thug THG-11E,16
+Gladiator-B (Executioner-B) Prime,15
+Behemoth (Stone Rhino) 4,14
+Behemoth (Stone Rhino) 5,14
+Daishi (Dire Wolf) A,14
+Gladiator (Executioner) A,14
+Kingfisher Prime,14
+Masakari (Warhawk) C,14
+Atlas AS7-D,11
+Man O' War (Gargoyle) C,11
+Man O' War (Gargoyle) Prime,11
+Atlas II AS7-D-H2,10
+Gladiator (Executioner) B,10
+Highlander HGN-732,10
+Warhammer IIC,10
+Behemoth (Stone Rhino) 6,9
+Daishi (Dire Wolf) B,9
+Kingfisher A,9
+Kingfisher D,9
+Masakari (Warhawk) B,9
+Marauder IIC 9,6
+Atlas C 3,5
+Gladiator (Executioner) C,5
+Gladiator (Executioner) D,5
+Gladiator-B (Executioner-B) A,5
+Gladiator-B (Executioner-B) B,5
+Gladiator-B (Executioner-B) C,5
+Kingfisher B,5
+Kingfisher C,5
+Man O' War (Gargoyle) A,5
+Man O' War (Gargoyle) B,5
+Man O' War (Gargoyle) D,5
+Masakari (Warhawk) A,5
+Masakari (Warhawk) I,5
+Marauder IIC 8,4
+Blood Kite,1
+Crockett CRK-5003-1b,1
+King Crab KGC-000b,1
+Kodiak,1
+Shogun C,1
+Spartan C,1

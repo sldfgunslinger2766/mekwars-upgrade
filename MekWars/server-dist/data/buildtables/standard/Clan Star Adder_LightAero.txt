@@ -1,0 +1,37 @@
+Clan Star Adder_LightAero
+Swift C,93
+Chaeronea 2,82
+Sulla Prime,77
+Issus,57
+Sulla A,53
+Tomahawk THK-63,44
+Sulla B,41
+Sulla C,41
+Batu Prime,38
+Zero ZRO-114,37
+Chaeronea,31
+Sabre SB-27,31
+Avar A,25
+Avar Prime,25
+Bashkir A,25
+Bashkir Prime,25
+Batu A,25
+Batu B,25
+Vandal Prime,25
+Avar B,19
+Bashkir B,19
+Batu C,19
+Swift SWF-606,19
+Bashkir C,13
+Vandal A,13
+Avar C,12
+Rogue RGU-133E,12
+Sabre SB-27b,12
+Tomahawk THK-63b,12
+Trident TRN-3T,12
+Rogue RGU-133Eb,6
+Rogue RGU-133F,6
+Rogue RGU-133L,6
+Trident TRN-3Tb,6
+Vandal B,6
+Vandal C,6

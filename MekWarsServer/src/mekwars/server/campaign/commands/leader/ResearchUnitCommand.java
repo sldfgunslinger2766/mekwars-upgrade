@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2007
  *
  * Original author - jtighe (torren@users.sourceforge.net)
@@ -15,14 +48,14 @@
 
 package mekwars.server.campaign.commands.leader;
 
-import common.util.StringUtils;
-import megamek.common.Entity;
+import mekwars.common.util.StringUtils;
+import megamek.common.units.Entity;
 import mekwars.server.campaign.CampaignMain;
 
-public class ResearchUnitCommand implements server.campaign.commands.Command {
+public class ResearchUnitCommand implements mekwars.server.campaign.commands.Command {
 
     // Starting out at mod level this can be lowered as needed
-    int accessLevel = server.MWChatServer.auth.IAuthenticator.MODERATOR;
+    int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "UnitFileName";
 
     public String getSyntax() {
@@ -43,12 +76,12 @@ public class ResearchUnitCommand implements server.campaign.commands.Command {
             }
         }
 
-        server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(Username);
-        server.campaign.SHouse house = player.getMyHouse();
+        mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SHouse house = player.getMyHouse();
         double cost = 0.0;
         double flu = 0.0;
         String unitFileName = command.nextToken();
-        Entity ent = server.campaign.SUnit.loadMech(unitFileName);
+        Entity ent = mekwars.server.campaign.SUnit.loadMech(unitFileName);
         String buildTableFile;
 
         if (house.isNewbieHouse()) {
@@ -73,14 +106,14 @@ public class ResearchUnitCommand implements server.campaign.commands.Command {
             return;
         }
 
-        buildTableFile = server.campaign.BuildTable.getFileName(house.getName(),
-              server.campaign.SUnit.getWeightClassDesc(
-                    server.campaign.SUnit.getEntityWeight(ent)),
-              server.campaign.BuildTable.STANDARD,
-              server.campaign.SUnit.getEntityType(ent));
+        buildTableFile = mekwars.server.campaign.BuildTable.getFileName(house.getName(),
+              mekwars.server.campaign.SUnit.getWeightClassDesc(
+                    mekwars.server.campaign.SUnit.getEntityWeight(ent)),
+              mekwars.server.campaign.BuildTable.STANDARD,
+              mekwars.server.campaign.SUnit.getEntityType(ent));
 
         java.io.File unitsFile = new java.io.File(buildTableFile);
-        java.util.concurrent.ConcurrentHashMap<String, Integer> unitList = server.campaign.BuildTable.loadBuildTable(
+        java.util.concurrent.ConcurrentHashMap<String, Integer> unitList = mekwars.server.campaign.BuildTable.loadBuildTable(
               unitsFile);
 
         if (unitList.containsKey(unitFileName) &&
@@ -96,11 +129,11 @@ public class ResearchUnitCommand implements server.campaign.commands.Command {
             cost *= CampaignMain.campaignMain.getDoubleConfig("ResearchTechLevelCostModifer") * unitTechLevel;
         }
         cost *= CampaignMain.campaignMain.getDoubleConfig("ResearchCostModifier" +
-                                                                server.campaign.SUnit.getTypeClassDesc(
-                                                                      server.campaign.SUnit.getEntityType(ent)));
+                                                                mekwars.server.campaign.SUnit.getTypeClassDesc(
+                                                                      mekwars.server.campaign.SUnit.getEntityType(ent)));
         cost *= CampaignMain.campaignMain.getDoubleConfig("ResearchCostModifier" +
-                                                                server.campaign.SUnit.getWeightClassDesc(
-                                                                      server.campaign.SUnit.getEntityWeight(ent)));
+                                                                mekwars.server.campaign.SUnit.getWeightClassDesc(
+                                                                      mekwars.server.campaign.SUnit.getEntityWeight(ent)));
 
         cost = Math.round(cost);
 
@@ -109,11 +142,11 @@ public class ResearchUnitCommand implements server.campaign.commands.Command {
             flu *= CampaignMain.campaignMain.getDoubleConfig("ResearchTechLevelFluModifer") * unitTechLevel;
         }
         flu *= CampaignMain.campaignMain.getDoubleConfig("ResearchFluModifier" +
-                                                               server.campaign.SUnit.getTypeClassDesc(
-                                                                     server.campaign.SUnit.getEntityType(ent)));
+                                                               mekwars.server.campaign.SUnit.getTypeClassDesc(
+                                                                     mekwars.server.campaign.SUnit.getEntityType(ent)));
         flu *= CampaignMain.campaignMain.getDoubleConfig("ResearchFluModifier" +
-                                                               server.campaign.SUnit.getWeightClassDesc(
-                                                                     server.campaign.SUnit.getEntityWeight(ent)));
+                                                               mekwars.server.campaign.SUnit.getWeightClassDesc(
+                                                                     mekwars.server.campaign.SUnit.getEntityWeight(ent)));
 
         flu = Math.round(flu);
 
@@ -149,10 +182,10 @@ public class ResearchUnitCommand implements server.campaign.commands.Command {
             unitList.put(unitFileName, unitList.get(unitFileName) + 1);
         } else {unitList.put(unitFileName, 1);}
 
-        server.campaign.BuildTable.saveBuildTableFile(new java.io.File(buildTableFile), unitList);
-        buildTableFile = buildTableFile.replaceAll(server.campaign.BuildTable.STANDARD,
-              server.campaign.BuildTable.REWARD);
-        server.campaign.BuildTable.saveBuildTableFile(new java.io.File(buildTableFile), unitList);
+        mekwars.server.campaign.BuildTable.saveBuildTableFile(new java.io.File(buildTableFile), unitList);
+        buildTableFile = buildTableFile.replaceAll(mekwars.server.campaign.BuildTable.STANDARD,
+              mekwars.server.campaign.BuildTable.REWARD);
+        mekwars.server.campaign.BuildTable.saveBuildTableFile(new java.io.File(buildTableFile), unitList);
 
         CampaignMain.campaignMain.toUser("AM:You research " +
                                                StringUtils.aOrAn(ent.getShortNameRaw(), true, true) +

@@ -1,0 +1,21 @@
+Oberon Confederation_AssaultVehicle
+Partisan Heavy Tank,175
+Demolisher Heavy Tank (Mk. II),141
+Rhino Fire Support Tank,137
+Rhino Fire Support Tank (Flamer),78
+Rhino Fire Support Tank (MG),78
+Demolisher Heavy Tank (Mk. I),60
+Devastator Heavy Tank,59
+Brunel Dump Truck (LRM),54
+Demolisher Heavy Tank (Defensive),40
+Rhino Fire Support Tank (SL),39
+Partisan Heavy Tank (AC2),38
+Partisan Heavy Tank (LRM),38
+Schrek PPC Carrier,22
+Schrek AC Carrier,20
+Behemoth Heavy Tank,10
+SturmFeur Heavy Tank,5
+Ontos Heavy Tank,4
+Behemoth Heavy Tank (Armor),1
+Behemoth Heavy Tank (Flamer),1
+Schrek PPC Carrier (Anti-Infantry),1

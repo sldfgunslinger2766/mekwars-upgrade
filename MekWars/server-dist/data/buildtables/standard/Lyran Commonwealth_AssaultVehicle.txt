@@ -1,0 +1,21 @@
+Lyran Commonwealth_AssaultVehicle
+Demolisher Heavy Tank (Mk. II),146
+Partisan Heavy Tank,120
+Rhino Fire Support Tank,99
+Behemoth Heavy Tank,96
+Devastator Heavy Tank,67
+SturmFeur Heavy Tank,57
+Ontos Heavy Tank,56
+Demolisher Heavy Tank (Mk. I),53
+Rhino Fire Support Tank (Flamer),53
+Rhino Fire Support Tank (MG),53
+Schrek PPC Carrier,40
+Demolisher Heavy Tank (Defensive),33
+Rhino Fire Support Tank (SL),26
+Partisan Heavy Tank (AC2),20
+Partisan Heavy Tank (LRM),20
+Schrek AC Carrier,20
+Behemoth Heavy Tank (Armor),14
+Behemoth Heavy Tank (Flamer),14
+Schrek PPC Carrier (Anti-Infantry),7
+SturmFeur Heavy Tank (SRM),6

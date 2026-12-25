@@ -52,7 +52,6 @@ import java.util.TreeMap;
 import java.util.Vector;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
-import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
@@ -71,7 +70,7 @@ import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.gui.AttackMenu;
-import mekwars.common.gui.MWUnitDisplay;
+import mekwars.common.gui.UnitDetails;
 import mekwars.common.gui.MekInfo;
 import mekwars.common.gui.dialogs.AdvancedRepairDialog;
 import mekwars.common.gui.dialogs.BulkRepairDialog;
@@ -100,7 +99,7 @@ import org.jspecify.annotations.NonNull;
  *   method on {@link CHQPanel}'s client/main frame, or sends a raw campaign chat command to the server via
  *   {@code chqPanel.getClient().sendChat(...)} using the {@code IClient.CAMPAIGN_PREFIX} protocol.</li>
  * </ol>
- * Double-clicking a unit cell (see {@link #mouseClicked}) instead opens a read-only {@link MWUnitDisplay}
+ * Double-clicking a unit cell (see {@link #mouseClicked}) instead opens a read-only {@link UnitDetails}
  * window showing the unit's full record sheet.
  * <p>
  * This class holds no persistent server-side state; all mutations are performed by sending chat/campaign
@@ -171,7 +170,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
     }
 
     /**
-     * Handles double-clicks on the Mek table: opens a read-only {@link MWUnitDisplay} record-sheet window
+     * Handles double-clicks on the Mek table: opens a read-only window with the values
      * for the unit under the cursor. Single clicks (and any click on an empty cell) do nothing but trigger a
      * repaint of the table. Note this method does not check {@link MouseEvent#isPopupTrigger()}; the
      * context-menu logic lives separately in {@link #maybeShowPopup}, invoked from {@link #mousePressed}/
@@ -187,17 +186,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
             CUnit mek = chqPanel.getMekTable().getMekAt(row, col);
 
             if (mek != null) {
-                JFrame infoWindow = new JFrame();
-                MWUnitDisplay unitDisplay = new MWUnitDisplay(null, chqPanel.getClient());
-                Entity theEntity = mek.getEntity();
-                theEntity.loadAllWeapons();
-                infoWindow.getContentPane().add(unitDisplay);
-                infoWindow.setSize(300, 400);
-                infoWindow.setResizable(false);
-                infoWindow.setTitle(mek.getModelName());
-                infoWindow.setLocationRelativeTo(null);
-                infoWindow.setVisible(true);
-                unitDisplay.displayEntity(theEntity);
+                UnitDetails.showWithPilot(chqPanel.getClient().getMainFrame(), mek.getEntity());
             }
         }
         chqPanel.getTableMeks().repaint();
@@ -1314,7 +1303,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     popup.addSeparator();
 
                     // Add Show Mek Option
-                    // "View Unit" opens the read-only MWUnitDisplay record sheet for this unit/entity.
+                    // "View Unit" opens the read-only UnitDetails window for this unit/entity.
                     menuItem = new JMenuItem("View Unit");
                     menuItem.setActionCommand(String.format("SM|%s|%s", row, col));
                     menuItem.addActionListener(this);
@@ -2693,17 +2682,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                 int col = MathUtility.parseInt(stringTokenizer.nextToken(), 0);
 
                 CUnit mek = chqPanel.getMekTable().getMekAt(row, col);
-                Entity theEntity = mek.getEntity();
-                JFrame infoWindow = new JFrame();
-                MWUnitDisplay unitDisplay = new MWUnitDisplay(null, chqPanel.getClient());
-                theEntity.loadAllWeapons();
-                infoWindow.getContentPane().add(unitDisplay);
-                infoWindow.setSize(300, 400);
-                infoWindow.setResizable(false);
-                infoWindow.setTitle(mek.getModelName());
-                infoWindow.setLocationRelativeTo(chqPanel.getClient().getMainFrame());
-                infoWindow.setVisible(true);
-                unitDisplay.displayEntity(theEntity);
+                UnitDetails.showWithPilot(chqPanel.getClient().getMainFrame(), mek.getEntity());
             }
             case "CMU" -> {
                 int row = MathUtility.parseInt(stringTokenizer.nextToken(), 0);

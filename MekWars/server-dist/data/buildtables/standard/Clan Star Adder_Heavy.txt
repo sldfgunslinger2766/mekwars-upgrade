@@ -1,0 +1,53 @@
+Clan Star Adder_Heavy
+Rifleman IIC,56
+Archer ARC-2Rb,41
+Champion C,41
+Galahad (Glass Spider),40
+Guillotine IIC,38
+Ostroc OSR-2Cb,37
+Bombardier BMB-12D,36
+Crusader CRD-2R,35
+Warhammer C,35
+Loki (Hellbringer) Prime,34
+Thunderbolt C,33
+Thunderbolt TDR-5Sb,31
+Flashman FLS-8K,30
+Thresher,30
+Black Knight BL-6-KNT,29
+Grizzly,29
+Lancelot LNC25-01,29
+Orion ON1-Kb,29
+Shootist ST-8A,29
+Exterminator EXT-4D,28
+Rifleman C,24
+Warhammer WHM-6Rb,24
+Marauder MAD-2R,23
+Masauwu,21
+Excalibur EXC-B2,18
+Spirit Walker Prime,18
+Vulture (Mad Dog) Prime,18
+Loki (Hellbringer) A,17
+Archer C,13
+Lupus Prime,13
+Excalibur EXC-B2b,12
+Mad Cat (Timber Wolf) Prime,12
+Vulture (Mad Dog) B,12
+Marauder MAD-1R,11
+Marauder C,7
+Loki (Hellbringer) B,6
+Lupus A,6
+Lupus B,6
+Mad Cat (Timber Wolf) A,6
+Mad Cat (Timber Wolf) B,6
+Mad Cat (Timber Wolf) C,6
+Mad Cat (Timber Wolf) D,6
+Spirit Walker A,6
+Vulture (Mad Dog) A,6
+Vulture (Mad Dog) C,6
+Black Knight BL-6b-KNT,1
+Exterminator EXT-4Db,1
+Matador,1
+Thor (Summoner) A,1
+Thor (Summoner) C,1
+Thor (Summoner) D,1
+Thor (Summoner) Prime,1

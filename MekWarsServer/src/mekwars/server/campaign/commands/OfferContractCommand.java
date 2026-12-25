@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -54,9 +87,9 @@ public class OfferContractCommand implements Command {
             return;
         }
 
-        int contractType = server.campaign.mercenaries.ContractInfo.getContractType(strContractType);
-        server.campaign.SPlayer offeringPlayer = CampaignMain.campaignMain.getPlayer(Username);
-        server.campaign.SPlayer receivingPlayer = CampaignMain.campaignMain.getPlayer(receivingPlayerName);
+        int contractType = mekwars.server.campaign.mercenaries.ContractInfo.getContractType(strContractType);
+        mekwars.server.campaign.SPlayer offeringPlayer = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SPlayer receivingPlayer = CampaignMain.campaignMain.getPlayer(receivingPlayerName);
         if (receivingPlayer == null) {
             CampaignMain.campaignMain.toUser("AM:There's no such player", Username, true);
             return;
@@ -66,12 +99,12 @@ public class OfferContractCommand implements Command {
             boolean noOtherOffers = true;
             int minContract = CampaignMain.campaignMain.getIntegerConfig("MinContractEXP");
 
-            if (contractType == server.campaign.mercenaries.ContractInfo.CONTRACT_DELAY
-                      || contractType == server.campaign.mercenaries.ContractInfo.CONTRACT_LAND
-                      || contractType == server.campaign.mercenaries.ContractInfo.CONTRACT_UNITS) {minContract /= 10;}
+            if (contractType == mekwars.server.campaign.mercenaries.ContractInfo.CONTRACT_DELAY
+                      || contractType == mekwars.server.campaign.mercenaries.ContractInfo.CONTRACT_LAND
+                      || contractType == mekwars.server.campaign.mercenaries.ContractInfo.CONTRACT_UNITS) {minContract /= 10;}
 
             for (int i = 0; i < CampaignMain.campaignMain.getUnresolvedContracts().size(); i++) {
-                server.campaign.mercenaries.ContractInfo info = CampaignMain.campaignMain.getUnresolvedContracts()
+                mekwars.server.campaign.mercenaries.ContractInfo info = CampaignMain.campaignMain.getUnresolvedContracts()
                                                                       .get(i);
                 if (info.getOfferingPlayer() == offeringPlayer) {
                     noOtherOffers = false;
@@ -115,7 +148,7 @@ public class OfferContractCommand implements Command {
                       Username,
                       true);
             }//end elseif -> player offline
-            else if (((server.campaign.mercenaries.MercHouse) (receivingPlayer.getMyHouse())).getContractInfo(
+            else if (((mekwars.server.campaign.mercenaries.MercHouse) (receivingPlayer.getMyHouse())).getContractInfo(
                   receivingPlayer) != null) {//if a contract already exists
                 CampaignMain.campaignMain.toUser("AM:You may not offer contracts to mercenaries with employers",
                       Username,
@@ -146,7 +179,7 @@ public class OfferContractCommand implements Command {
                                                        strContractType +
                                                        " of service.", Username, true);
                 //make a new contract
-                server.campaign.mercenaries.ContractInfo newContract = new server.campaign.mercenaries.ContractInfo(
+                mekwars.server.campaign.mercenaries.ContractInfo newContract = new mekwars.server.campaign.mercenaries.ContractInfo(
                       contractDuration,
                       contractPayment,
                       offeringPlayer.getMyHouse(),

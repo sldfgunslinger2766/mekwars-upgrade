@@ -1,0 +1,26 @@
+Clan Goliath Scorpion_Heavy
+Spirit Walker Prime,154
+Lupus A,113
+Black Knight BL-6b-KNT,97
+Fire Scorpion,97
+Loki (Hellbringer) Prime,84
+Vulture (Mad Dog) Prime,64
+Lupus Prime,57
+Spirit Walker A,46
+Loki (Hellbringer) A,42
+Mad Cat (Timber Wolf) Prime,41
+Lupus B,38
+Mad Cat (Timber Wolf) A,31
+Loki (Hellbringer) B,21
+Mad Cat (Timber Wolf) C,21
+Vulture (Mad Dog) B,21
+Vulture (Mad Dog) C,20
+Vulture (Mad Dog) A,11
+Mad Cat (Timber Wolf) B,10
+Mad Cat (Timber Wolf) D,10
+Thor (Summoner) Prime,8
+Thor (Summoner) C,4
+Thor (Summoner) D,4
+Thor (Summoner) A,2
+Thor (Summoner) B,2
+Galahad (Glass Spider),1

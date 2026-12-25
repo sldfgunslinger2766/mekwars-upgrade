@@ -1,25 +1,47 @@
-5 Foot Platoon (SRM).blk
-5 Foot Platoon (Rifle).blk
-5 Foot Platoon (Laser).blk
-5 Foot Platoon (MG).blk
-5 Foot Platoon (Flamer).blk
-5 Motorized Platoon (SRM).blk
-5 Motorized Platoon (Rifle).blk
-5 Motorized Platoon (Laser).blk
-5 Motorized Platoon (MG).blk
-5 Motorized Platoon (Flamer).blk
-5 Jump Platoon (SRM).blk
-5 Jump Platoon (Laser).blk
-5 Jump Platoon (MG).blk
-5 Jump Platoon (Flamer).blk
-5 Jump Platoon (Rifle).blk
-3 Anti-Mech Foot Platoon (SRM).blk
-3 Anti-Mech Foot Platoon (Laser).blk
-3 Anti-Mech Motorized Platoon (SRM).blk
-3 Anti-Mech Motorized Platoon (Laser).blk
-3 Anti-Mech Motorized Platoon (MG).blk
-3 Anti-Mech Motorized Platoon (Flamer).blk
-3 Anti-Mech Jump Platoon (SRM).blk
-3 Anti-Mech Jump Platoon (Laser).blk
-3 Anti-Mech Jump Platoon (MG).blk
-3 Anti-Mech Jump Platoon (Flamer).blk
+Common_LightInfantry
+Foot Platoon (Flamer),63
+Foot Platoon (Rifle),63
+Motorized Platoon (Flamer),63
+Motorized Platoon (Rifle),63
+Foot Platoon (MG),45
+Jump Platoon (Flamer),42
+Jump Platoon (Rifle),42
+Foot Platoon (Laser),31
+Motorized Platoon (Laser),31
+Motorized Platoon (MG),31
+Jump Platoon (MG),28
+Mechanized Tracked Platoon (Flamer),28
+Mechanized Tracked Platoon (Rifle),28
+Mechanized Wheeled Platoon (Flamer),28
+Mechanized Wheeled Platoon (Rifle),28
+Foot Platoon (Rifle Light),24
+Foot Platoon (SRM),24
+Jump Platoon (Laser),21
+Mechanized Tracked Platoon (MG),21
+Mechanized Wheeled Platoon (MG),21
+Motorized Platoon (SRM),21
+Foot Stealth Squad (Sniper Paratrooper),17
+Jump Stealth Platoon (Laser),17
+Foot Stealth Platoon (Rifle Paratrooper),14
+Jump Platoon (SRM),14
+Mechanized Hover Platoon (Flamer),14
+Mechanized Hover Platoon (Rifle),14
+Mechanized Tracked Platoon (Laser),14
+Mechanized Wheeled Platoon (Laser),14
+Motorized Sub Platoon (Laser SCUBA),14
+Field Gunners (AC10),10
+Field Gunners (AC5),10
+Foot Platoon (Laser Marine),10
+Foot Platoon (Rifle Mountain),10
+Mechanized Hover Platoon (MG),10
+Mechanized Tracked Platoon (SRM),10
+Mechanized Wheeled Platoon (SRM),10
+Field Gunners (AC2),7
+Foot Platoon (Laser Heavy XCT),7
+Foot Platoon (Laser XCT),7
+Foot Platoon (Light Scout),7
+Mechanized Hover Platoon (Laser),7
+Field Gunners (AC20),3
+Mechanized Hover Platoon (Demolition),3
+Mechanized Hover Platoon (SRM),3
+Mechanized Tracked Platoon (Bridging),3

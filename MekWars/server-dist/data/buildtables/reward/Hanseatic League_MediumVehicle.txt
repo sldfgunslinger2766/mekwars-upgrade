@@ -1,0 +1,6 @@
+Hanseatic League_MediumVehicle
+Vedette Medium Tank,419
+Hetzer Wheeled Assault Gun,280
+Vedette Medium Tank (AC2),150
+Maxim Heavy Hover Transport,105
+Goblin Medium Tank,48

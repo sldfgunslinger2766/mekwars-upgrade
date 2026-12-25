@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * This program is free software; you can redistribute it and/or modify it
@@ -14,8 +47,8 @@
 
 package mekwars.server.campaign.commands;
 
-import common.Unit;
-import common.campaign.operations.Operation;
+import mekwars.common.Unit;
+import mekwars.common.campaign.operations.Operation;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
@@ -44,7 +77,7 @@ public class AcceptAttackFromReserveCommand implements Command {
         }
 
         //Issuer of command will be defending player
-        server.campaign.SPlayer dp = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SPlayer dp = CampaignMain.campaignMain.getPlayer(Username);
         if (dp == null) {
             CampaignMain.campaignMain.toUser("AM:Null player in AcceptAttackFromReserve. Report this immediately!",
                   Username,
@@ -53,12 +86,12 @@ public class AcceptAttackFromReserveCommand implements Command {
         }
 
         //Get the attacker's name, the op id, army id, and so on
-        server.campaign.operations.newopmanager.I_OperationManager manager = CampaignMain.campaignMain.getOpsManager();
+        mekwars.server.campaign.operations.newopmanager.I_OperationManager manager = CampaignMain.campaignMain.getOpsManager();
         int armyID = -1;
         int attackingArmyID = -1;
-        server.campaign.SPlayer ap = null;
+        mekwars.server.campaign.SPlayer ap = null;
         String opName = "";
-        server.campaign.SPlanet target = null;
+        mekwars.server.campaign.SPlanet target = null;
 
         try {
             ap = CampaignMain.campaignMain.getPlayer(command.nextToken());
@@ -74,9 +107,17 @@ public class AcceptAttackFromReserveCommand implements Command {
             return;
         }
 
+        // The name comes from the player's command, so the check of the attack does not cover it
+        if ((target == null) || target.isConnector()) {
+            CampaignMain.campaignMain.toUser("AM:Defend failed. There is no world with this name to defend.",
+                  Username,
+                  true);
+            return;
+        }
+
         //Load the actual armies
-        server.campaign.SArmy aa = null;
-        server.campaign.SArmy da = null;
+        mekwars.server.campaign.SArmy aa = null;
+        mekwars.server.campaign.SArmy da = null;
 
         aa = ap.getArmy(attackingArmyID);
         if (aa == null) {
@@ -127,7 +168,7 @@ public class AcceptAttackFromReserveCommand implements Command {
         }
 
         //Don't let players defend multiple games
-        if (dp.getDutyStatus() == server.campaign.SPlayer.STATUS_FIGHTING) {
+        if (dp.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_FIGHTING) {
             CampaignMain.campaignMain.toUser("AM:You are already fighting!", Username, true);
             return;
         }
@@ -149,7 +190,7 @@ public class AcceptAttackFromReserveCommand implements Command {
          * an illegal army _after_ the request issues.
          */
         Operation o = manager.getOperation(opName);
-        java.util.ArrayList<server.campaign.SArmy> fullMatches = new java.util.ArrayList<server.campaign.SArmy>();
+        java.util.ArrayList<mekwars.server.campaign.SArmy> fullMatches = new java.util.ArrayList<mekwars.server.campaign.SArmy>();
         java.util.ArrayList<Integer> defensiveFailures = manager.getShortValidator()
                                                                .validateShortDefender(dp, da, o, target);
         if (defensiveFailures.size() == 0) {
@@ -184,7 +225,7 @@ public class AcceptAttackFromReserveCommand implements Command {
          * the status (running, waiting, etc) before attaching players to the game.
          */
         int opID = manager.getFreeShortID();
-        server.campaign.operations.ShortOperation so = new server.campaign.operations.ShortOperation(o.getName(),
+        mekwars.server.campaign.operations.ShortOperation so = new mekwars.server.campaign.operations.ShortOperation(o.getName(),
               target,
               ap,
               aa,

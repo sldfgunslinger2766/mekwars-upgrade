@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -16,10 +49,13 @@
 
 package mekwars.server.campaign.commands;
 
-import common.House;
+import mekwars.common.House;
+import mekwars.common.util.BuildTableFile;
+import mekwars.common.util.BuildTableLine;
+import mekwars.common.util.UnitFileNames;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
-import server.campaign.pilot.SPilot;
+import mekwars.server.campaign.pilot.SPilot;
 
 
 /**
@@ -50,9 +86,9 @@ public class FreeBuildCreateUnitCommand implements Command {
     private String buildTableForFreeBuild;
     private String houseTable;
     private java.util.List<String> houseList = new java.util.ArrayList<String>();
-    private server.campaign.SPlayer player;
-    private server.campaign.SHouse house;
-    private server.campaign.SUnit unit;
+    private mekwars.server.campaign.SPlayer player;
+    private mekwars.server.campaign.SHouse house;
+    private mekwars.server.campaign.SUnit unit;
 
     public void process(java.util.StringTokenizer command, String Username) {
 
@@ -163,7 +199,7 @@ public class FreeBuildCreateUnitCommand implements Command {
         return true;
     }
 
-    private server.campaign.SUnit readCommandReturnSUnit(java.util.StringTokenizer command) {
+    private mekwars.server.campaign.SUnit readCommandReturnSUnit(java.util.StringTokenizer command) {
 
         String filename;
         String FlavorText = "Built by " + player.getName();
@@ -176,12 +212,12 @@ public class FreeBuildCreateUnitCommand implements Command {
             return null;
         }
 
-        int weight = server.campaign.SUnit.LIGHT;
+        int weight = mekwars.server.campaign.SUnit.LIGHT;
 
         if (command.hasMoreElements()) {weight = Integer.parseInt(command.nextToken());}
 
         //Note that if you look at the create method of SUnit, it appears you dont really need to pass the weight...
-        server.campaign.SUnit tempUnit = server.campaign.SUnit.create(filename,
+        mekwars.server.campaign.SUnit tempUnit = mekwars.server.campaign.SUnit.create(filename,
               FlavorText,
               house.getBaseGunner(),
               house.getBasePilot(),
@@ -195,7 +231,7 @@ public class FreeBuildCreateUnitCommand implements Command {
     }
 
     private Boolean playerUnitLimitChecks() {
-        if (!player.hasRoomForUnit(unit.getType(), unit.getWeightclass())) {
+        if (!player.hasRoomForUnit(unit.getType(), unit.getWeightClass())) {
             CampaignMain.campaignMain.toUser(
                   "AM:You have reached the limit for this type of unit at this weight class.",
                   username,
@@ -203,7 +239,7 @@ public class FreeBuildCreateUnitCommand implements Command {
             return false;
         }
 
-        if (server.campaign.SUnit.getHangarSpaceRequired(unit, house) > player.getFreeBays()) {
+        if (mekwars.server.campaign.SUnit.getHangarSpaceRequired(unit, house) > player.getFreeBays()) {
             if (!house.getName().equalsIgnoreCase(newbieHouseName)) {
                 CampaignMain.campaignMain.toUser("AM:You do not have enough free bays to create this unit.",
                       username,
@@ -219,9 +255,9 @@ public class FreeBuildCreateUnitCommand implements Command {
         }
 
         if (!allowDupes) {
-            java.util.Vector<server.campaign.SUnit> playersUnits = player.getUnits();
+            java.util.Vector<mekwars.server.campaign.SUnit> playersUnits = player.getUnits();
 
-            for (server.campaign.SUnit aUnit : playersUnits) {
+            for (mekwars.server.campaign.SUnit aUnit : playersUnits) {
                 if (aUnit.getVerboseModelName().equalsIgnoreCase(unit.getVerboseModelName())) {
                     CampaignMain.campaignMain.toUser(
                           "AM:Freebuild duplicates are not allowed on this server! Please choose a different variant or unit.",
@@ -233,10 +269,10 @@ public class FreeBuildCreateUnitCommand implements Command {
         }
 
         if (useDupeLimits) {
-            java.util.Vector<server.campaign.SUnit> playersUnits = player.getUnits();
+            java.util.Vector<mekwars.server.campaign.SUnit> playersUnits = player.getUnits();
             int unitCount = 0;
 
-            for (server.campaign.SUnit aUnit : playersUnits) {
+            for (mekwars.server.campaign.SUnit aUnit : playersUnits) {
                 if (aUnit.getVerboseModelName().equalsIgnoreCase(unit.getVerboseModelName())) {
                     unitCount++;
                 }
@@ -416,17 +452,17 @@ public class FreeBuildCreateUnitCommand implements Command {
     /**
      * @Return a Boolean as true if the SUnit is found in available build tables
      */
-    private Boolean CheckIfLegal(String buildTableName, server.campaign.SUnit unitToCheck) throws java.io.IOException {
+    private Boolean CheckIfLegal(String buildTableName, mekwars.server.campaign.SUnit unitToCheck) throws java.io.IOException {
 
         Boolean result = false;
 
-        buildTableName += "_" + server.campaign.SUnit.getWeightClassDesc(unitToCheck.getWeightclass());
+        buildTableName += "_" + mekwars.server.campaign.SUnit.getWeightClassDesc(unitToCheck.getWeightClass());
 
         //debug
         //CampaignMain.cm.toUser("DEBUG: Unit Type is... " + SUnit.getTypeClassDesc(unitToCheck.getType()), p.getName(), true);
 
         if (unitToCheck.getType() != 0) {
-            buildTableName += server.campaign.SUnit.getTypeClassDesc(unitToCheck.getType());
+            buildTableName += mekwars.server.campaign.SUnit.getTypeClassDesc(unitToCheck.getType());
         }
 
         buildTableName += ".txt";
@@ -446,48 +482,11 @@ public class FreeBuildCreateUnitCommand implements Command {
             return false;
         }
 
-        //create list of allowedUnits
-        java.util.List<String> allowedUnits = java.nio.file.Files.lines(path)
-                                                    .collect(java.util.stream.Collectors.toList());
-
-        //debug
-        //CampaignMain.cm.toUser("DEBUG: allowedUnits.size()  = " + allowedUnits.size() , p.getName() ,true);
-
-        //debug list contents of houseList
-        //allowedUnits.forEach(x->{
-        //	CampaignMain.cm.toUser("DEBUG: allowedUnits = " + x , p.getName() ,true);
-        //});
-
-
-        //remove frequency numbers
-        for (int i = 0; i < allowedUnits.size(); i++) {
-            String temp = allowedUnits.get(i);
-
-            //Catch blank lines and continue
-            if (temp.equals("") || temp == null || temp.trim().isEmpty() || temp.equals("\n") || temp.equals("\r\n")) {
-                temp = "error.mtf";
-                allowedUnits.set(i, temp);
-                //CampaignMain.cm.toUser("DEBUG: Allowed Unit = " + temp , p.getName() ,true);
-                continue;
-            }
-
-            //Check for space, if we assume a BT with no errors this isn't needed, until it is...
-            if (temp.contains(" ")) {
-                int firstSpace = temp.indexOf(" ");
-                temp = temp.substring(firstSpace);
-            }
-
-            temp = temp.trim();
-            allowedUnits.set(i, temp);
-
-            //debug
-            //CampaignMain.cm.toUser("DEBUG: Allowed Unit = " + temp, p.getName() ,true);
+        java.util.List<BuildTableLine> lines = BuildTableFile.read(path).lines();
+        String unitFile = unitToCheck.getUnitFilename().trim();
+        for (BuildTableLine line : lines) {
+            result |= !line.isTable() && unitFile.equals(UnitFileNames.toFileName(line.name()));
         }
-
-        result = allowedUnits.contains(unitToCheck.getUnitFilename().trim());
-
-        //is stream any faster than contains?
-        //result = allowedUnits.stream().anyMatch(p->p.equalsIgnoreCase(unitToCheck.getUnitFilename().trim()));
 
         //debug
         //CampaignMain.cm.toUser("DEBUG: Pre Faction Search... Result = " + result , p.getName() ,true);
@@ -498,17 +497,15 @@ public class FreeBuildCreateUnitCommand implements Command {
             //^^debug
             //CampaignMain.cm.toUser("DEBUG: Check 1", player.getName(), true);
 
-            for (int i = 0; i < allowedUnits.size(); i++) //iterate and check if unit or built table
+            for (BuildTableLine line : lines) //iterate and check if unit or built table
             {
-                if (!allowedUnits.get(i).contains(".")) //if its another build table it wont have the . character
+                if (line.isTable())
                 {
                     //^^debug
-                    //CampaignMain.cm.toUser("DEBUG: Check 2 " + allowedUnits.get(i), player.getName() , true);
                     for (int z = 0; z < houseList.size(); z++) //found another BT, find out which house
                     {
                         //^^debug
-                        //CampaignMain.cm.toUser("DEBUG: Check 3 .." + allowedUnits.get(i).trim() + ".. ?= .." + houseList.get(z)+ "..", player.getName(), true);
-                        if (houseList.get(z).equalsIgnoreCase(allowedUnits.get(i))) {
+                        if (houseList.get(z).equalsIgnoreCase(line.name())) {
                             //^^debug
                             //CampaignMain.cm.toUser("DEBUG: Check 4 " + houseList.get(z), player.getName(), true);
 

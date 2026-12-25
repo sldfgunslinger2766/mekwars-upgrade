@@ -1,0 +1,51 @@
+Barony of Strang_Light
+Wasp WSP-1A,108
+Firestarter FS9-H,107
+Stinger STG-3R,92
+Locust LCT-1V,73
+Javelin JVN-10N,48
+Carbine CON-1 ConstructionMech (RL),38
+Panther PNT-9R,35
+UrbanMech UM-R60,34
+Harvester Ant KIC-3M AgroMech MOD,31
+Commando COM-2D,28
+Jenner JR7-D,28
+Ostscout OTT-7J,27
+Dig King RCL-1 MiningMech MOD,25
+Toro TR-A-6,25
+Trooper TP-1R,25
+Stinger STG-3G,23
+Locust LCT-3V,22
+Spider SDR-5V,22
+Locust LCT-1S,20
+Flea FLE-15,19
+Flea FLE-4,19
+Harvester Ant KIC-3M-B AgroMech MOD,19
+Powerman SC XI-M-B LoaderMech MOD,19
+Crosscut ED-X4K LoggerMech,13
+Powerman SC XI-M LoaderMech MOD,13
+Wasp WSP-1,13
+Javelin JVN-10F 'Fire Javelin',8
+Commando COM-1D,7
+Panther PNT-8Z,7
+UrbanMech UM-R60L,7
+Commando COM-1A,6
+Crosscut ED-X2 LoggerMech (RL),6
+Crosscut ED-X2M LoggerMech MOD,6
+Jenner JR7-A,6
+Mongoose MON-67,2
+Valkyrie VLK-QA,2
+Wasp WSP-1L,2
+Commando COM-1B,1
+Hermes HER-1A,1
+Hermes HER-1B,1
+Javelin JVN-10A,1
+Jenner JR7-F,1
+Locust LCT-1E,1
+Locust LCT-1M,1
+Stinger LAM STG-A5,1
+SuburbanMech UM-R90,1
+Valkyrie VLK-QF,1
+Wasp LAM WSP-105,1
+Wasp WSP-1D,1
+Wasp WSP-1K,1

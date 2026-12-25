@@ -1,0 +1,22 @@
+Federated Suns_AssaultVehicle
+Behemoth Heavy Tank,216
+Partisan Heavy Tank,125
+Demolisher Heavy Tank (Mk. II),89
+Rhino Fire Support Tank,79
+Ontos Heavy Tank,66
+Devastator Heavy Tank,63
+Schrek PPC Carrier,47
+Rhino Fire Support Tank (Flamer),40
+Rhino Fire Support Tank (MG),40
+SturmFeur Heavy Tank,37
+Demolisher Heavy Tank (Mk. I),32
+Demolisher Heavy Tank (Defensive),24
+Behemoth Heavy Tank (Armor),23
+Behemoth Heavy Tank (Flamer),23
+Partisan Heavy Tank (AC2),23
+Partisan Heavy Tank (LRM),23
+Rhino Fire Support Tank (SL),16
+Schrek AC Carrier,16
+Schrek PPC Carrier (Anti-Infantry),8
+SturmFeur Heavy Tank (SRM),7
+Ontos Heavy Tank (LRM),1

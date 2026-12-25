@@ -1,3 +1,36 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
 package mekwars.server.util;
 
 import java.util.Vector;
@@ -7,6 +40,7 @@ import megamek.common.CriticalSlot;
 import megamek.common.equipment.AmmoType;
 import megamek.common.equipment.Mounted;
 import megamek.common.units.Entity;
+import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
@@ -38,11 +72,7 @@ public class Repair {
     public Repair(SPlayer player, int unitID, boolean armor, int location, int slot, int techType, int retries,
           int techWorkMod, boolean salvage) {
 
-        SUnit playerUnit = player.getUnit(unitID);
-
-        if (playerUnit != null) {
-            unit = playerUnit.getEntity();
-        }
+        unit = player.getUnit(unitID).getEntity();
 
         this.location = location;
         this.slot = slot;
@@ -75,7 +105,7 @@ public class Repair {
             int templocation = location;
             if (slot != UnitUtils.LOC_INTERNAL_ARMOR) {
                 switch (location) {
-                    case UnitUtils.LOC_CENTER_TORSO:
+                    case UnitUtils.LOC_CENTER_TORSOR:
                         templocation = UnitUtils.LOC_CENTER_TORSO;
                         break;
                     case UnitUtils.LOC_LTR:
@@ -113,11 +143,11 @@ public class Repair {
         this.unitID = unitID;
         unit = player.getUnit(unitID).getEntity();
         Username = player.getName();
-        location = UnitUtils.LOC_CT;
+        location = UnitUtils.LOC_CENTER_TORSO;
         slot = UnitUtils.LOC_FRONT_ARMOR;
         armor = true;
-        unit.setArmor(0, UnitUtils.LOC_CT);
-        UnitUtils.setArmorRepair(unit, UnitUtils.LOC_FRONT_ARMOR, UnitUtils.LOC_CT);
+        unit.setArmor(0, UnitUtils.LOC_CENTER_TORSO);
+        UnitUtils.setArmorRepair(unit, UnitUtils.LOC_FRONT_ARMOR, UnitUtils.LOC_CENTER_TORSO);
         startTime = System.currentTimeMillis();
         endTime = startTime + (repairTime * 1000);
         this.salvage = salvage;
@@ -129,12 +159,12 @@ public class Repair {
         CriticalSlot cs = null;
         Pilot pilot = null;
 
-        server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(Username);
         if (player == null) {
             LOGGER.error("Could not find player " + Username + " removing repair job from queue.");
             return true;
         }
-        server.campaign.SUnit mek = player.getUnit(unitID);
+        mekwars.server.campaign.SUnit mek = player.getUnit(unitID);
 
         if (mek == null) {
             LOGGER.error("Could not find unit # " +
@@ -192,7 +222,7 @@ public class Repair {
 
             //Repairs will not finish on units that are on the front lines.
             if ((player.getAmountOfTimesUnitExistsInArmies(unitID) > 0)
-                      && (player.getDutyStatus() == server.campaign.SPlayer.STATUS_ACTIVE)) {
+                      && (player.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_ACTIVE)) {
                 player.setSave();
                 return false;
             }
@@ -206,7 +236,7 @@ public class Repair {
                         entity.setArmor(entity.getOArmor(x, true), x, true);
                     }
                     entity.setInternal(entity.getOInternal(x), x);
-                    for (int y = 0; y < entity.getNumberOfCriticals(x); y++) {
+                    for (int y = 0; y < entity.getNumberOfCriticalSlots(x); y++) {
                         cs = entity.getCritical(x, y);
 
                         if (cs == null) {
@@ -221,7 +251,7 @@ public class Repair {
                             if (UnitUtils.isEngineCrit(cs)) {
                                 UnitUtils.repairDamagedEngine(entity);
                             } else {
-                                if (entity instanceof Mech) {
+                                if (entity instanceof Mek) {
                                     //Fix both breached and damaged crits.
                                     UnitUtils.fixCriticalSlot(cs, true);
                                     UnitUtils.fixCriticalSlot(cs, false);
@@ -386,8 +416,8 @@ public class Repair {
                     if (slot != UnitUtils.LOC_INTERNAL_ARMOR) {
 
                         switch (location) {
-                            case UnitUtils.LOC_CTR:
-                                location = UnitUtils.LOC_CT;
+                            case UnitUtils.LOC_CENTER_TORSOR:
+                                location = UnitUtils.LOC_CENTER_TORSO;
                                 rear = true;
                                 break;
                             case UnitUtils.LOC_LTR:
@@ -653,9 +683,9 @@ public class Repair {
                                                       unit.getShortNameRaw() +
                                                       " was a complete failure and the engines are now completely destroyed.";
                                 UnitUtils.destroyAllEngineCrits(unit);
-                            } else if (unit instanceof Mech) {
+                            } else if (unit instanceof Mek) {
                                 repairMessage = "The salvage job for the " +
-                                                      ((Mech) unit).getSystemName(cs.getIndex()) +
+                                                      ((Mek) unit).getSystemName(cs.getIndex()) +
                                                       "(" +
                                                       unit.getLocationAbbr(location) +
                                                       ") of the " +
@@ -683,9 +713,9 @@ public class Repair {
                                                       unit.getShortNameRaw() +
                                                       " was a complete failure.";
                             } else {
-                                if (unit instanceof Mech) {
+                                if (unit instanceof Mek) {
                                     repairMessage = "The repair job for the " +
-                                                          ((Mech) unit).getSystemName(cs.getIndex()) +
+                                                          ((Mek) unit).getSystemName(cs.getIndex()) +
                                                           "(" +
                                                           unit.getLocationAbbr(location) +
                                                           ") of the " +
@@ -772,8 +802,8 @@ public class Repair {
                     //External armor
                     if (slot != UnitUtils.LOC_INTERNAL_ARMOR) {
                         switch (location) {
-                            case UnitUtils.LOC_CTR:
-                                location = UnitUtils.LOC_CT;
+                            case UnitUtils.LOC_CENTER_TORSOR:
+                                location = UnitUtils.LOC_CENTER_TORSO;
                                 rear = true;
                                 break;
                             case UnitUtils.LOC_LTR:
@@ -934,9 +964,9 @@ public class Repair {
                                                       unit.getShortNameRaw() +
                                                       " have been successfully salvaged.";
                             } else {
-                                if (unit instanceof Mech) {
+                                if (unit instanceof Mek) {
                                     repairMessage = "The " +
-                                                          ((Mech) unit).getSystemName(cs.getIndex()) +
+                                                          ((Mek) unit).getSystemName(cs.getIndex()) +
                                                           "(" +
                                                           unit.getLocationAbbr(location) +
                                                           ") of your " +
@@ -974,9 +1004,9 @@ public class Repair {
                                                       unit.getShortNameRaw() +
                                                       " are now fully functional.";
                             } else {
-                                if (unit instanceof Mech) {
+                                if (unit instanceof Mek) {
                                     repairMessage = "The " +
-                                                          ((Mech) unit).getSystemName(cs.getIndex()) +
+                                                          ((Mek) unit).getSystemName(cs.getIndex()) +
                                                           "(" +
                                                           unit.getLocationAbbr(location) +
                                                           ") of the " +
@@ -1028,7 +1058,7 @@ public class Repair {
             }
 
             if (!UnitUtils.hasArmorDamage(unit) && !UnitUtils.hasCriticalDamage(unit) && !UnitUtils.isRepairing(unit)) {
-                server.campaign.SUnit su = player.getUnit(unitID);
+                mekwars.server.campaign.SUnit su = player.getUnit(unitID);
                 CampaignMain.campaignMain.toUser("FSM|Your " +
                                                        unit.getShortNameRaw() +
                                                        " is now fully operational and combat ready again!<br>Total Cost was " +
@@ -1155,8 +1185,8 @@ public class Repair {
             //External armor
             if (slot != UnitUtils.LOC_INTERNAL_ARMOR) {
                 switch (location) {
-                    case UnitUtils.LOC_CTR:
-                        location = UnitUtils.LOC_CT;
+                    case UnitUtils.LOC_CENTER_TORSOR:
+                        location = UnitUtils.LOC_CENTER_TORSO;
                         break;
                     case UnitUtils.LOC_LTR:
                         location = UnitUtils.LOC_LT;

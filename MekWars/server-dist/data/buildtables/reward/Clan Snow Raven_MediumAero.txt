@@ -1,0 +1,24 @@
+Clan Snow Raven_MediumAero
+Tyre,140
+Corsair CSR-V12b,93
+Gotha GTHA-500b,93
+Visigoth Prime,93
+Visigoth A,65
+Visigoth B,65
+Jagatai Prime,55
+Tyre 2,47
+Visigoth C,47
+Jagatai A,46
+Jagatai B,46
+Turk Prime,36
+Turk A,27
+Ironsides IRN-SD1,20
+Jagatai C,19
+Lightning LTN-G15,19
+Turk B,18
+Turk C,18
+Goth Prime,17
+Ironsides IRN-SD1b,9
+Lightning LTN-G15b,9
+Goth A,8
+Goth B,8

@@ -1,0 +1,11 @@
+Federated Suns_MediumAero
+Corsair CSR-V12,554
+Lightning LTN-G15,213
+Lucifer LCF-R20,124
+Stingray F-90,51
+Lucifer LCF-R15,30
+Transit TR-10,16
+Shilone SL-17,4
+Transit TR-11,4
+Lucifer II LCF-R16K,2
+Shilone SL-17AC,1

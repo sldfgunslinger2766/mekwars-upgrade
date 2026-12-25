@@ -1,0 +1,55 @@
+Clan Diamond Shark_Assault
+Stalker STK-3Fb,72
+BattleMaster BLR-1Gb,68
+Crockett CRK-5003-1,48
+Highlander IIC,48
+Kraken (Bane),48
+Warhammer IIC 2,47
+Supernova,44
+Thug THG-11Eb,44
+Atlas C 2,43
+Emperor EMP-6A,35
+Imp C,34
+Marauder IIC,34
+Phoenix Hawk IIC,34
+Pillager PLG-3Z,34
+Highlander HGN-732b,25
+Atlas II AS7-D-H,24
+Gladiator (Executioner) Prime,24
+Man O' War (Gargoyle) Prime,24
+Thug THG-11E,24
+Warhammer IIC,19
+Gladiator-B (Executioner-B) Prime,16
+Atlas AS7-D,15
+Man O' War (Gargoyle) A,14
+Behemoth (Stone Rhino) 5,13
+Phoenix Hawk IIC 9,13
+Atlas C 3,10
+Atlas II AS7-D-H2,10
+Gladiator (Executioner) A,10
+Highlander HGN-732,10
+Man O' War (Gargoyle) B,10
+Man O' War (Gargoyle) C,10
+Man O' War (Gargoyle) D,10
+Marauder IIC 9,10
+Behemoth (Stone Rhino),9
+Behemoth (Stone Rhino) 4,9
+Gladiator (Executioner) B,9
+BattleMaster BLR-1Gbc,5
+Gladiator (Executioner) C,5
+Gladiator (Executioner) D,5
+Gladiator-B (Executioner-B) A,5
+Gladiator-B (Executioner-B) B,5
+Gladiator-B (Executioner-B) C,5
+Marauder IIC 8,4
+Shogun C,2
+Victor C,2
+Annihilator ANH-1X,1
+Atlas C,1
+Behemoth (Stone Rhino) 6,1
+Blood Kite,1
+Crockett CRK-5003-1b,1
+King Crab KGC-000b,1
+Kodiak,1
+Phoenix Hawk IIC 2,1
+Spartan C,1

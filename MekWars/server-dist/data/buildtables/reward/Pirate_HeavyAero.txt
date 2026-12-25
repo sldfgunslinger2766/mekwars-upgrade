@@ -1,0 +1,19 @@
+Pirate_HeavyAero
+Thunderbird TRB-D36,329
+Eagle EGL-R6,166
+Riever F-100,126
+Slayer SL-15,119
+Chippewa CHP-W5,96
+Stuka STU-K5,84
+Chippewa CHP-W10,26
+Transgressor TR-13,13
+Stuka STU-K15,11
+Riever F-100a,6
+Transgressor TR-14 'AC',5
+Eagle EGL-R10,3
+Eagle EGL-R4,3
+Riever F-100b,3
+Eagle EGL-R9,2
+Slayer SL-15A,2
+Slayer SL-15B,2
+Slayer SL-15C,2

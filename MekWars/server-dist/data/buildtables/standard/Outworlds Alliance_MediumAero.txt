@@ -1,0 +1,15 @@
+Outworlds Alliance_MediumAero
+Lightning LTN-G15,400
+Shilone SL-17,150
+Samurai SL-25,115
+Corsair CSR-V12,101
+Hellcat HCT-213,96
+Lucifer LCF-R15,69
+Stingray F-90,49
+Corsair CSR-V20,10
+Lucifer II LCF-R16K,3
+Shilone SL-17AC,3
+Lucifer LCF-R20,2
+Hellcat HCT-213D,1
+Hellcat HCT-213R,1
+Hellcat HCT-213S,1

@@ -1,0 +1,20 @@
+ComStar_AssaultVehicle
+Puma Assault Tank PAT-005,193
+Partisan Heavy Tank,145
+Alacorn Heavy Tank Mk VI,135
+Rhino Fire Support Tank,121
+Rhino Fire Support Tank (Flamer),63
+Rhino Fire Support Tank (MG),63
+Schrek PPC Carrier,63
+Devastator Heavy Tank,48
+Schrek AC Carrier,34
+Rhino Fire Support Tank (SL),29
+Partisan Heavy Tank (AC2),24
+Partisan Heavy Tank (LRM),24
+Behemoth Heavy Tank,19
+Demolisher Heavy Tank (Mk. II),14
+Behemoth Heavy Tank (Armor),5
+Behemoth Heavy Tank (Flamer),5
+Demolisher Heavy Tank (Defensive),5
+Demolisher Heavy Tank (Mk. I),5
+Schrek PPC Carrier (Anti-Infantry),5

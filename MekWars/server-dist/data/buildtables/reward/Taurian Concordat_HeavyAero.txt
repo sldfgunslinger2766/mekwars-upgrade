@@ -1,0 +1,15 @@
+Taurian Concordat_HeavyAero
+Thunderbird TRB-D36,290
+Eagle EGL-R6,139
+Slayer SL-15,136
+Riever F-100,98
+Vulcan VLC-5N,97
+Stuka STU-K5,77
+Chippewa CHP-W5,60
+Transgressor TR-13,52
+Transgressor TR-14 'AC',21
+Stuka STU-K15,13
+Chippewa CHP-W10,11
+Eagle EGL-R10,3
+Eagle EGL-R4,2
+Eagle EGL-R9,1

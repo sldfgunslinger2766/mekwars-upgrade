@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -16,7 +49,7 @@
 
 package mekwars.server.campaign.commands;
 
-import common.Unit;
+import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
 public class ExchangeUnitCommand implements Command {
@@ -39,7 +72,7 @@ public class ExchangeUnitCommand implements Command {
         }
 
         //get the player
-        server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
         if (p == null) {
             CampaignMain.campaignMain.toUser("AM:Null player. Report this immediately!", Username, true);
             return;
@@ -66,7 +99,7 @@ public class ExchangeUnitCommand implements Command {
             int changeid = -1;
             if (command.hasMoreElements()) {changeid = Integer.parseInt((String) command.nextElement());}
 
-            server.campaign.SArmy a = p.getArmy(armyid);
+            mekwars.server.campaign.SArmy a = p.getArmy(armyid);
             if (a == null) {
                 CampaignMain.campaignMain.toUser("AM:You do not have an  Army #" + armyid, Username, true);
                 return;
@@ -83,8 +116,8 @@ public class ExchangeUnitCommand implements Command {
                 return;
             }
 
-            server.campaign.SUnit oldMech = (server.campaign.SUnit) a.getUnit(mechid);
-            server.campaign.SUnit changeMech = p.getUnit(changeid);
+            mekwars.server.campaign.SUnit oldMech = (mekwars.server.campaign.SUnit) a.getUnit(mechid);
+            mekwars.server.campaign.SUnit changeMech = p.getUnit(changeid);
 
             if (changeMech != null && changeMech.getModelName().startsWith("Error")) {
                 CampaignMain.campaignMain.toUser("AM:Error units may not be added to armies.", Username, true);
@@ -98,7 +131,7 @@ public class ExchangeUnitCommand implements Command {
                 return;
             }
 
-            if (p.getDutyStatus() == server.campaign.SPlayer.STATUS_ACTIVE) {
+            if (p.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
                 CampaignMain.campaignMain.toUser("AM:You may not change your armies while on active duty.",
                       Username,
                       true);
@@ -128,7 +161,7 @@ public class ExchangeUnitCommand implements Command {
                     return;
                 }
 
-                if (changeMech.getStatus() == Unit.STATUS_FORSALE) {
+                if (changeMech.getStatus() == Unit.STATUS_FOR_SALE) {
                     CampaignMain.campaignMain.toUser(
                           "AM:This unit is being sold on the Market. It may not be added to an army.",
                           Username,
@@ -149,7 +182,7 @@ public class ExchangeUnitCommand implements Command {
                           false);
                     a.checkLegalRatio(Username);
                 } else {oldID = mechid;}
-                //Exchange the old and the new mech
+                //Exchange the old and the new mek
                 //changeMech.setID(oldID);
                 if (position > -1) {
                     a.addUnit(changeMech, position);

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * This program is free software; you can redistribute it and/or modify it
@@ -40,10 +73,10 @@ public class TerminateCommand implements Command {
 
         //get the Op ID and the Army ID
         int opID = -1;
-        server.campaign.operations.ShortOperation so = null;
+        mekwars.server.campaign.operations.ShortOperation so = null;
 
         //get the player
-        server.campaign.SPlayer tp = CampaignMain.campaignMain.getPlayer(Username);
+        mekwars.server.campaign.SPlayer tp = CampaignMain.campaignMain.getPlayer(Username);
         if (tp == null) {
             CampaignMain.campaignMain.toUser("AM:Null player. Report this immediately!", Username, true);
             return;
@@ -82,15 +115,15 @@ public class TerminateCommand implements Command {
         }
 
         //don't cancel finished or reporting games
-        if (so.getStatus() == server.campaign.operations.ShortOperation.STATUS_FINISHED ||
-                  so.getStatus() == server.campaign.operations.ShortOperation.STATUS_REPORTING) {
+        if (so.getStatus() == mekwars.server.campaign.operations.ShortOperation.STATUS_FINISHED ||
+                  so.getStatus() == mekwars.server.campaign.operations.ShortOperation.STATUS_REPORTING) {
             CampaignMain.campaignMain.toUser("AM:Terminate failed. You may not terminate a completed game.",
                   Username,
                   true);
             return;
         }
 
-        if (so.getStatus() == server.campaign.operations.ShortOperation.STATUS_WAITING) {
+        if (so.getStatus() == mekwars.server.campaign.operations.ShortOperation.STATUS_WAITING) {
             CampaignMain.campaignMain.toUser(
                   "AM:Terminate failed. You may not terminate a game that has yet to start!",
                   Username);
@@ -102,7 +135,7 @@ public class TerminateCommand implements Command {
         // Check if opponents are offline.  Otherwise, this game cannot be cancelled by a user who has been disconnected on
         for (String currPlayerName : so.getAllPlayerNames()) {
             if (CampaignMain.campaignMain.getPlayer(currPlayerName).getDutyStatus() ==
-                      server.campaign.SPlayer.STATUS_LOGGEDOUT) {
+                      mekwars.server.campaign.SPlayer.STATUS_LOGGED_OUT) {
                 if (!so.getCancelledPlayers().contains(currPlayerName.toLowerCase())) {
                     so.getCancelledPlayers().add(currPlayerName.toLowerCase());
                 }
@@ -117,7 +150,7 @@ public class TerminateCommand implements Command {
             }
             //terminate
             CampaignMain.campaignMain.getOpsManager()
-                  .terminateOperation(so, server.campaign.operations.OperationManager.TERM_TERMCOMMAND, tp);
+                  .terminateOperation(so, mekwars.server.campaign.operations.OperationManager.TERM_TERM_COMMAND, tp);
         } else {
             CampaignMain.campaignMain.toUser(
                   "AM:Informing all other participants of your wish to cancel the operation.",

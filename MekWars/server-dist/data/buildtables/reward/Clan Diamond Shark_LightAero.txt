@@ -1,0 +1,40 @@
+Clan Diamond Shark_LightAero
+Swift C,100
+Chaeronea 2,87
+Sulla Prime,87
+Issus,61
+Tomahawk THK-63,47
+Avar Prime,46
+Batu A,40
+Batu Prime,40
+Zero ZRO-114,40
+Chaeronea,33
+Sabre SB-27,33
+Bashkir A,27
+Bashkir Prime,27
+Vandal Prime,27
+Bashkir B,21
+Batu B,20
+Swift SWF-606,20
+Ogotai Prime,18
+Bashkir C,14
+Avar A,13
+Avar B,13
+Avar C,13
+Batu C,13
+Rogue RGU-133E,13
+Sabre SB-27b,13
+Sulla A,13
+Sulla B,13
+Sulla C,13
+Tomahawk THK-63b,13
+Trident TRN-3T,13
+Vandal A,13
+Rogue RGU-133Eb,7
+Rogue RGU-133F,7
+Rogue RGU-133L,7
+Trident TRN-3Tb,7
+Vandal B,7
+Vandal C,7
+Ogotai A,6
+Ogotai B,6

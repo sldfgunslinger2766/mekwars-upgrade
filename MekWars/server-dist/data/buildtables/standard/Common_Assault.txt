@@ -1,22 +1,25 @@
-5 Atlas AS7-D.mtf
-5 Awesome AWS-8Q.mtf
-2 Awesome AWS-8R.mtf
-2 Awesome AWS-8T.mtf
-2 Awesome AWS-8V.mtf
-1 Awesome AWS-8G.mtf
-4 Charger CGR-1A1.mtf
-3 Victor VTR-9B.mtf
-3 Victor VTR-9A.mtf
-3 Victor VTR-9A1.mtf
-5 Battlemaster BLR-1G.mtf
-2 Longbow LGB-7Q.mtf
-2 Longbow LGB-OW.mtf
-4 Cyclops CP-10-Z.mtf
-2 Cyclops CP-10-Q.mtf
-5 Banshee BNC-3E.mtf
-5 Zeus ZEU-6S.mtf
-1 Goliath GOL-1H.mtf
-3 Stalker STK-3F.mtf
-1 Stalker STK-3H.mtf
-1 Stalker STK-4N.mtf
-2 Striker STC-2C.mtf
+Common_Assault
+Stalker STK-3F,131
+Banshee BNC-3E,102
+Charger CGR-1A1,102
+Stalker STK-4N,92
+Victor VTR-9B,70
+BattleMaster BLR-1G,67
+Stalker STK-3H,64
+Atlas AS7-D,54
+King Crab KGC-0000,51
+Crockett CRK-5003-0,41
+Cyclops CP-10-Z,35
+Longbow LGB-7Q,35
+Awesome AWS-8Q,29
+Longbow LGB-8C,25
+Atlas AS7-RS,19
+Awesome AWS-8R,16
+Awesome AWS-8T,13
+Awesome AWS-8V,13
+Cyclops CP-10-Q,13
+Atlas AS7-D-DC,6
+BattleMaster BLR-1G-DC,6
+Longbow LGB-0W,6
+Longbow LGB-0W2,6
+Cyclops CP-10-HQ,3

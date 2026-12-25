@@ -1,0 +1,11 @@
+Outworlds Alliance_MediumAero
+Lightning LTN-G15,448
+Shilone SL-17,159
+Samurai SL-25,124
+Corsair CSR-V12,113
+Lucifer LCF-R15,79
+Stingray F-90,58
+Corsair CSR-V20,10
+Lucifer II LCF-R16K,3
+Lucifer LCF-R20,3
+Shilone SL-17AC,3

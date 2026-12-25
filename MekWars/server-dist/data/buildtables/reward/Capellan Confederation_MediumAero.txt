@@ -1,0 +1,10 @@
+Capellan Confederation_MediumAero
+Transit TR-10,419
+Lightning LTN-G15,276
+Stingray F-90,105
+Transit TR-11,105
+Corsair CSR-V12,88
+Gotha GTHA-400,3
+Lucifer LCF-R20,3
+Corsair CSR-V12M 'Regulus',1
+Lucifer LCF-R15,1

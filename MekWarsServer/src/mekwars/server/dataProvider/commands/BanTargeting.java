@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -16,33 +49,40 @@
 
 package mekwars.server.dataProvider.commands;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
 import java.util.Date;
 
-import common.CampaignData;
-import common.util.BinWriter;
-import server.dataProvider.ServerCommand;
+import mekwars.common.CampaignData;
+import mekwars.common.persistence.BinWriter;
+import mekwars.server.dataProvider.ServerCommand;
 
 /**
- * Retrieve all planet information (if the data cache is lost at client side)
+ * Sends the banned targeting systems. The first line is the time of the last change, see {@link BanTargetingTimeStamp};
+ * the second line lists the codes of the banned systems, each followed by "#". Sends nothing if there never was a ban.
  *
  * @author Imi (immanuel.scholz@gmx.de)
  */
-public class BanTargeting implements server.dataProvider.ServerCommand {
+public class BanTargeting implements ServerCommand {
+    /** The file in which CampaignMain saves the banned targeting systems. */
+    static final File BAN_FILE = new File("./campaign/bantarget.dat");
 
     /**
-     * @see ServerCommand#execute(Date, java.io.PrintWriter, common.CampaignData)
+     * @see ServerCommand#execute(Date, java.io.PrintWriter, mekwars.common.CampaignData)
      */
-    public void execute(java.util.Date timestamp, BinWriter out, CampaignData data) throws Exception {
+    @Override
+    public void execute(Date timestamp, BinWriter out, CampaignData data) throws Exception {
 
-        if (!new java.io.File("./campaign/bantargeting.dat").exists()) {
+        if (!BAN_FILE.exists()) {
             return;
         }
-        java.io.FileInputStream configFile = new java.io.FileInputStream("./campaign/bantargeting.dat");
-        java.io.BufferedReader config = new java.io.BufferedReader(new java.io.InputStreamReader(configFile));
 
-        while (config.ready()) {
-            out.println(config.readLine(), "BanTargeting");
+        out.println(Long.toString(BAN_FILE.lastModified()), "BanTargeting");
+        try (BufferedReader bans = new BufferedReader(new FileReader(BAN_FILE))) {
+            while (bans.ready()) {
+                out.println(bans.readLine(), "BanTargeting");
+            }
         }
-        config.close();
     }
 }

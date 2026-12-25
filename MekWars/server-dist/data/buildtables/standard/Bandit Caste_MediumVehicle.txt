@@ -1,0 +1,12 @@
+Bandit Caste_MediumVehicle
+Ares Medium Tank,275
+Zephyr Hovertank (Royal),275
+Hachiman Fire Support Tank,197
+Ku Wheeled Assault Tank,142
+Bandit (C) Hovercraft Prime,29
+Bandit (C) Hovercraft A,20
+Bandit (C) Hovercraft B,20
+Bandit (C) Hovercraft C,20
+Bandit (C) Hovercraft D,20
+Epona Pursuit Tank A,1
+Epona Pursuit Tank Prime,1

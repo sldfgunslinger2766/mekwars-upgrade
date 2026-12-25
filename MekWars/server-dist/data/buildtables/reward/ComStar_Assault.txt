@@ -1,0 +1,22 @@
+ComStar_Assault
+Thug THG-11E,180
+Emperor EMP-6A,129
+Atlas AS7-D,110
+Highlander HGN-732,92
+Spartan SPT-N2,92
+Crockett CRK-5003-1,63
+Awesome AWS-8Q,44
+King Crab KGC-000,44
+BattleMaster BLR-1G,40
+Stalker STK-3F,29
+Cyclops CP-10-Z,22
+Nightstar NSR-9J,22
+Pillager PLG-3Z,22
+Thunder Hawk TDK-7X,22
+Victor VTR-9B,22
+Atlas AS7-D-DC,18
+Longbow LGB-7Q,15
+Stalker STK-3H,15
+Longbow LGB-8C,11
+BattleMaster BLR-2C,4
+Cyclops CP-10-HQ,4

@@ -1,0 +1,36 @@
+Fiefdom of Randis_Assault
+Banshee BNC-3E,110
+BattleMaster BLR-1G,109
+Stalker STK-3F,79
+Stalker STK-4N,61
+Charger CGR-1A1,59
+Goliath GOL-1H,58
+Scavenger SC-V-M MilitiaMech,57
+Zeus ZEU-6S,43
+Longbow LGB-7Q,42
+Marauder II MAD-4A,41
+Atlas AS7-RS,34
+Annihilator ANH-1A,32
+Victor VTR-9B,28
+Awesome AWS-8Q,27
+Cyclops CP-10-Z,26
+Longbow LGB-8C,26
+Atlas AS7-D,20
+Stalker STK-3H,19
+Awesome AWS-8T,17
+Victor VTR-9A1,17
+Charger CGR-1A5,16
+Awesome AWS-8R,10
+Awesome AWS-8V,9
+Cyclops CP-10-Q,9
+Longbow LGB-0W,9
+Longbow LGB-0W2,9
+Victor VTR-9A,9
+Atlas AS7-A,8
+Charger CGR-SB 'Challenger',8
+Crockett CRK-5003-0,2
+King Crab KGC-0000,2
+BattleMaster BLR-1D,1
+Highlander HGN-733,1
+Striker STC-2C,1
+Thug THG-10E,1

@@ -1,0 +1,44 @@
+Mercenary_Medium
+Phoenix Hawk PXH-1,133
+Griffin GRF-1N,99
+Wolverine WVR-6R,99
+Shadow Hawk SHD-2H,73
+Hermes II HER-2S,51
+Trebuchet TBT-5N,50
+Centurion CN9-A,36
+Crab CRB-20,36
+Enforcer ENF-4R,36
+Scorpion SCP-1N,36
+Wyvern WVE-6N,36
+Shadow Hawk SHD-3H,27
+Cicada CDA-2A,22
+Hunchback HBK-4G,22
+Vulcan VL-2T,22
+Trebuchet TBT-5S,21
+Blackjack BJ-1,16
+Assassin ASN-21,15
+Chameleon TRC-4B,15
+Clint CLNT-2-3T,15
+Dervish DV-6M,15
+Vindicator VND-1R,15
+Whitworth WTH-1,15
+Gladiator GLD-4R,14
+Centurion CN9-AL,8
+Centurion CN9-AH,7
+Gladiator GLD-3R,7
+Hunchback HBK-4H,7
+Hunchback HBK-4J,7
+Hunchback HBK-4N,7
+Hunchback HBK-4P,7
+Phoenix Hawk LAM PHX-HK2,7
+Phoenix Hawk LAM PHX-HK2M,7
+Vulcan VL-5T,7
+Griffin GRF-1S,1
+Phoenix Hawk PXH-1D,1
+Phoenix Hawk PXH-1K,1
+Sentinel STN-3K,1
+Shadow Hawk SHD-2D,1
+Shadow Hawk SHD-2K,1
+Wolverine WVR-6D,1
+Wolverine WVR-6K,1
+Wolverine WVR-6M,1

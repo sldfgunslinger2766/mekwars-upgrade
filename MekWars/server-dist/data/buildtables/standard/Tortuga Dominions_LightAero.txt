@@ -1,0 +1,11 @@
+Tortuga Dominions_LightAero
+Seydlitz SYD-Z2,260
+Sparrowhawk SPR-H5,209
+Sabre SB-27,158
+Thrush TR-7,121
+Cheetah F-10,110
+Seydlitz SYD-21,57
+Centurion CNT-1D,42
+Centurion CNT-1A,21
+Centurion CNT-2D,20
+Seydlitz SYD-Z3,1

@@ -1,0 +1,47 @@
+Clan Ghost Bear_LightInfantry
+Clan Foot Point (Rifle Advanced),100
+Clan Foot Point (Laser Advanced),71
+Clan Mechanized Wheeled Point (Rifle Advanced),71
+Clan Foot Point (SRM Advanced),50
+Clan Engineer Point (Demolition),44
+Clan Engineer Point (Minesweeper),44
+Clan Mechanized Tracked Point (Rifle Advanced),41
+Clan Mechanized Wheeled Point (Laser Advanced),38
+Clan Mechanized Wheeled Point (SRM Advanced),38
+Clan Mechanized Hover Point (Rifle Advanced),37
+Clan Foot Point (MG Advanced),36
+Clan Mechanized Tracked Point (Laser Advanced),31
+Clan Jump Point (Laser Advanced),30
+Clan Jump Point (Rifle Advanced),30
+Clan Motorized Point (Rifle Advanced),30
+Clan Mechanized Wheeled Point (MG Advanced),27
+Clan Jump Point (SRM Advanced),21
+Clan Mechanized Tracked Point (SRM Advanced),21
+Clan Motorized Point (SRM Advanced),21
+Clan Mechanized Hover Point (Laser Advanced),19
+Clan Mechanized Hover Point (SRM Advanced),18
+Clan Jump Point (MG Advanced),17
+Clan Mechanized Hover Point (MG Advanced),14
+Clan Mechanized Tracked Point (ER Laser Advanced),14
+Clan Mechanized Tracked Point (MG Advanced),14
+Clan Motorized Point (Laser Advanced),14
+Clan Motorized Point (MG Advanced),14
+Clan Field Gun Point (Tracked CLBX10 Advanced),10
+Clan Motorized Point (Rifle Light),10
+Clan Field Gun Point (Tracked CUAC10 Advanced),7
+Clan Field Gun Point (Wheeled CLBX10 Advanced),7
+Clan Field Gun Point (Wheeled CUAC10 Advanced),7
+Clan Jump Point (ER Laser Advanced),5
+Clan Field Gun Point (Tracked CLBX2 Advanced),4
+Clan Field Gun Point (Tracked CLBX5 Advanced),4
+Clan Field Gun Point (Tracked CUAC2 Advanced),4
+Clan Field Gun Point (Tracked CUAC5 Advanced),4
+Clan Field Gun Point (Wheeled CLBX2 Advanced),4
+Clan Field Gun Point (Wheeled CLBX5 Advanced),4
+Clan Field Gun Point (Wheeled CUAC2 Advanced),4
+Clan Field Gun Point (Wheeled CUAC5 Advanced),4
+Clan Mechanized Hover Point (ER Laser Advanced),4
+Clan Field Gun Point (Tracked CLBX20 Advanced),3
+Clan Field Gun Point (Tracked CUAC20 Advanced),3
+Clan Field Gun Point (Wheeled CLBX20 Advanced),3
+Clan Field Gun Point (Wheeled CUAC20 Advanced),3

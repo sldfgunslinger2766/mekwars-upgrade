@@ -1,0 +1,19 @@
+Tortuga Dominions_MediumVehicle
+Vedette Medium Tank,454
+Vedette Medium Tank (AC2),161
+Maxim Heavy Hover Transport,90
+Hetzer Wheeled Assault Gun,63
+Goblin Medium Tank,55
+Condor Heavy Hover Tank,47
+Hawk Hover Tank (LTV-4),36
+Falcon Hover Tank,18
+Maxim Heavy Hover Transport (SRM2),10
+Maxim Heavy Hover Transport (SRM4),10
+Hetzer Wheeled Assault Gun (AC10),9
+Hetzer Wheeled Assault Gun (Laser),9
+Hetzer Wheeled Assault Gun (LRM),9
+Hetzer Wheeled Assault Gun (Scout),9
+Hetzer Wheeled Assault Gun (SRM),9
+Condor Heavy Hover Tank (Davion),4
+Goblin Medium Tank (MG),4
+Goblin Medium Tank (LRM),3

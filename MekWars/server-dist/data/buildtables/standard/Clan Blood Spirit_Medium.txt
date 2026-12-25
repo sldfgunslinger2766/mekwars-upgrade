@@ -1,0 +1,57 @@
+Clan Blood Spirit_Medium
+Griffin GRF-2N,77
+Crab CRB-27b,57
+Shadow Hawk IIC,50
+Wyvern WVE-5Nb,50
+Griffin IIC,49
+Shadow Hawk SHD-2Hb,47
+Kintaro KTO-19b,42
+Lynx LNX-9Q,34
+Phoenix Hawk PXH-1b 'Special',34
+Hoplite HOP-4Bb,33
+Kintaro KTO-19,30
+Sentinel STN-3L,28
+Sentinel STN-3Lb,26
+Great Wyrm,23
+Hunchback IIC,23
+Shadow Hawk C,23
+Wyvern IIC,23
+Clint IIC,22
+Hellhound (Conjurer),22
+Stooping Hawk B,22
+Black Hawk (Nova) Prime,19
+Naja,19
+Crab CRB-27,16
+Dragonfly (Viper) Prime,15
+Night Chanter Prime,15
+Stooping Hawk Prime,15
+Ryoken (Stormcrow) Prime,12
+Goshawk (Vapor Eagle),11
+Goshawk (Vapor Eagle) 5,11
+Goshawk (Vapor Eagle) 6,11
+Stooping Hawk A,11
+Black Hawk (Nova) B,8
+Black Hawk (Nova) D,8
+Coyotl B,8
+Coyotl Prime,8
+Dragonfly (Viper) A,8
+Fenris (Ice Ferret) Prime,8
+Night Chanter A,8
+Stooping Hawk C,7
+Black Hawk (Nova) A,4
+Black Hawk (Nova) C,4
+Coyotl A,4
+Dragonfly (Viper) B,4
+Dragonfly (Viper) C,4
+Dragonfly (Viper) D,4
+Fenris (Ice Ferret) A,4
+Fenris (Ice Ferret) B,4
+Fenris (Ice Ferret) C,4
+Fenris (Ice Ferret) D,4
+Goshawk (Vapor Eagle) 2,4
+Ryoken (Stormcrow) A,4
+Ryoken (Stormcrow) B,4
+Ryoken (Stormcrow) C,4
+Ryoken (Stormcrow) D,4
+Wyvern WVE-5N,4
+Hellhound (Conjurer) 7,1

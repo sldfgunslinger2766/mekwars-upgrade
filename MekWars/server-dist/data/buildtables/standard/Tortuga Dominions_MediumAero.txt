@@ -1,0 +1,12 @@
+Tortuga Dominions_MediumAero
+Lightning LTN-G15,271
+Hellcat HCT-213,185
+Corsair CSR-V12,161
+Lucifer LCF-R15,128
+Shilone SL-17,126
+Stingray F-90,95
+Corsair CSR-V20,18
+Lucifer LCF-R20,8
+Hellcat HCT-213D,3
+Hellcat HCT-213R,3
+Hellcat HCT-213S,2

@@ -40,6 +40,7 @@ import javax.swing.table.AbstractTableModel;
 import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
 import mekwars.common.Army;
+import mekwars.common.House;
 import mekwars.common.Unit;
 import mekwars.common.campaign.CArmy;
 import mekwars.common.campaign.CUnit;
@@ -258,11 +259,11 @@ public class MekTableModel extends AbstractTableModel {
         // else
         CArmy army = getArmyAt(row);
         StringBuilder result = new StringBuilder(cm.getModelName());
-        String skillSet = cm.getPilot()
-                                .getSkillString(false,
-                                      chqPanel.getClient().getData()
-                                            .getHouseByName(chqPanel.getClient().getPlayer().getHouse())
-                                            .getBasePilotSkill(cm.getType()));
+        // a new player's units arrive before their faction does
+        House house = chqPanel.getClient().getData().getHouseByName(chqPanel.getClient().getPlayer().getHouse());
+        String skillSet = (house == null) ?
+                                "" :
+                                cm.getPilot().getSkillString(false, house.getBasePilotSkill(cm.getType()));
         java.util.StringTokenizer skills = new java.util.StringTokenizer(skillSet, ",");
         while (skills.hasMoreElements()) {
             skills.nextElement();

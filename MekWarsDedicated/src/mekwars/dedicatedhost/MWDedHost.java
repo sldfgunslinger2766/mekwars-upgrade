@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -21,26 +54,33 @@ import java.awt.Dimension;
 import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.FilenameFilter;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
-import java.lang.reflect.Constructor;
+import java.lang.management.ManagementFactory;
 import java.net.InetAddress;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.regex.Pattern;
 
+import megamek.common.Player;
 import megamek.common.enums.GamePhase;
 import megamek.common.event.GameCFREvent;
-import megamek.common.event.PostGameResolution;
 import megamek.common.game.Game;
-import megamek.common.options.IOption;
+import megamek.common.options.IBasicOption;
 import megamek.common.preference.ClientPreferences;
 import megamek.common.preference.PreferenceManager;
 import megamek.common.units.Entity;
+import megamek.common.units.Mek;
+import megamek.common.units.MekWarrior;
 import megamek.logging.MMLogger;
 import megamek.server.Server;
+import megamek.server.totalWarfare.TWGameManager;
 import mekwars.common.AdvancedTerrain;
 import mekwars.common.CampaignData;
 import mekwars.common.Equipment;
@@ -59,7 +99,9 @@ import mekwars.common.campaign.clientutils.IClientUser;
 import mekwars.common.campaign.clientutils.SerializeEntity;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.commands.AcknowledgeSignOnPlayerCommand;
 import mekwars.common.commands.CommPCmd;
+import mekwars.common.commands.ClientCommandFactory;
 import mekwars.common.commands.Command;
 import mekwars.common.commands.IProtCommand;
 import mekwars.common.commands.PingPlayerCommand;
@@ -78,6 +120,22 @@ import mekwars.dedicatedhost.protocol.DataFetchClient;
 public final class MWDedHost extends GameHost implements IClient {
     public static final String CLIENT_VERSION = "0.8.0.0"; // change this with
     private static final MMLogger LOGGER = MMLogger.create(MWDedHost.class);
+
+    /** The lowest access level of a moderator. */
+    private static final int MODERATOR_LEVEL = 100;
+
+    /** The commands that send a log of this host to a player. */
+    private static final Set<String> HOST_LOG_COMMANDS = Set.of("displaymegameklog", "displaydederrorlog",
+          "displaydedlog");
+
+    /** The program that updates this host and then starts it again. */
+    private static final String UPDATER_FILE = "MekWarsAutoUpdate.jar";
+
+    /** The most lines of a log file to send to a player. */
+    private static final int MAX_LOG_LINES = 200;
+
+    /** The time at the start of each log entry. */
+    private static final Pattern LOG_ENTRY_START = Pattern.compile("^\\d\\d:\\d\\d:\\d\\d,\\d{3} ");
     // all client
     // changes @Torren
     /**
@@ -86,8 +144,8 @@ public final class MWDedHost extends GameHost implements IClient {
     public Properties serverConfigs = new Properties();
     DataFetchClient dataFetcher;
     TimeOutThread TO;
-    Collection<CUser> Users;
-    Vector<IOption> GameOptions = new Vector<IOption>(1, 1);
+    List<CUser> Users;
+    Vector<IBasicOption> GameOptions = new Vector<>(1, 1);
     boolean SignOff = false;
     String password = "";
     String myDedOwners = "";
@@ -215,7 +273,7 @@ public final class MWDedHost extends GameHost implements IClient {
         addProtCommand(new CommPCmd(this));
         addProtCommand(new PingPlayerCommand(this));
         addProtCommand(new PongPCmd(this));
-        addProtCommand(new AckSignonPCmd(this));
+        addProtCommand(new AcknowledgeSignOnPlayerCommand(this));
     }
 
     protected void addProtCommand(IProtCommand command) {
@@ -226,8 +284,6 @@ public final class MWDedHost extends GameHost implements IClient {
     public static void main(String[] args) {
 
         DedConfig config;
-
-        createLoggers();
 
         /*
          * put StdErr and StdOut into ./logs/megameklog.txt, because MegaMek
@@ -252,16 +308,6 @@ public final class MWDedHost extends GameHost implements IClient {
             config = new DedConfig(true);
 
             /*
-             * clear any cache'd unit files. these will be rebuilt later in the
-             * start process. clearing @ each start ensures that updates take
-             * hold properly.
-             */
-            File cache = new File("./data/mechfiles/units.cache");
-            if (cache.exists()) {
-                cache.delete();
-            }
-
-            /*
              * Config files have been loaded, and command line args have been
              * parsed. Construct the actual client.
              *
@@ -277,13 +323,6 @@ public final class MWDedHost extends GameHost implements IClient {
             LOGGER.error("Couldn't create client Object");
             System.exit(1);
         }
-    }
-
-    private static void createLoggers() {
-        PKLogManager logger = PKLogManager.getInstance();
-        logger.addLog("infolog");
-        logger.addLog("errlog");
-        logger.addLog("debuglog");
     }
 
     /*
@@ -312,20 +351,9 @@ public final class MWDedHost extends GameHost implements IClient {
             ST = new StringTokenizer(input, COMMAND_DELIMITER);
             task = ST.nextToken();
 
-            if (!commands.containsKey(task)) {
-                try {
-                    Class<?> cmdClass = Class.forName(getClass().getPackage().getName() + ".cmd." + task);
-                    Constructor<?> c = cmdClass.getConstructor(new Class[]
-                                                                     { MWDedHost.class });
-                    Command cmd = (Command) c.newInstance(new Object[]
-                                                                { this });
-                    commands.put(task, cmd);
-                } catch (Exception e) {
-                    LOGGER.error(e, "");
-                }
-            }
-            if (commands.containsKey(task)) {
-                commands.get(task).execute(input);
+            Command handler = commands.computeIfAbsent(task, token -> ClientCommandFactory.create(token, this));
+            if (handler != null) {
+                handler.execute(input);
             }
         } catch (Exception ex) {
             LOGGER.error(ex, "");
@@ -363,50 +391,79 @@ public final class MWDedHost extends GameHost implements IClient {
     public void resetGame() { // reset hosted game
         if (myServer != null) {
             myServer.resetGame();
-            ((Game) myServer.getGame()).purgeGameListeners();
+            // Remove this host first so that it is never registered twice
+            ((Game) myServer.getGame()).removeGameListener(this);
             ((Game) myServer.getGame()).addGameListener(this);
         }
     }
 
-    public boolean loadGame(String filename) {// load saved game
-        if ((myServer != null) && (filename != null) && !filename.equals("")) {
-            boolean loaded = myServer.loadGame(new File("./savegames/", filename));
-            ((Game) myServer.getGame()).addGameListener(this);
-            return loaded;
+    /**
+     * Loads a saved game from the {@code savegames} folder into the running host.
+     *
+     * @param filename the name of the file; {@code .gz} may be left out
+     *
+     * @return {@code true} if the game was loaded
+     */
+    public boolean loadGame(String filename) {
+        if ((filename == null) || filename.isEmpty()) {
+            LOGGER.info("No saved game to load.");
+            return false;
         }
 
-        // else (null server/filename)
-        if (myServer == null) {
-            LOGGER.info("MyServer == NULL!");
+        File savedGame = new File("./savegames/", filename);
+        File compressedSavedGame = new File("./savegames/", filename + ".gz");
+        if (!savedGame.exists() && compressedSavedGame.exists()) {
+            savedGame = compressedSavedGame;
         }
-        if (filename == null) {
-            LOGGER.info("Filename == NULL!");
-        } else if (filename.equals("")) {
-            LOGGER.info("Filename == \"\"!");
-        }
-
-        return false;
+        return loadSavedGame(savedGame);
     }
 
-    public boolean loadGameWithFullPath(String filename) {// load saved game
-        if ((myServer != null) && (filename != null) && !filename.equals("")) {
-            boolean loaded = myServer.loadGame(new File(filename));
-            ((Game) myServer.getGame()).addGameListener(this);
-            return loaded;
-
+    /**
+     * Loads a saved game into the running host.
+     *
+     * @param filename the path of the file
+     *
+     * @return {@code true} if the game was loaded
+     */
+    public boolean loadGameWithFullPath(String filename) {
+        if ((filename == null) || filename.isEmpty()) {
+            LOGGER.info("No saved game to load.");
+            return false;
         }
+        return loadSavedGame(new File(filename));
+    }
 
-        // else (null server/filename)
+    /**
+     * Replaces the hosted game with a saved one. Players who are already connected take over their place in the saved
+     * game; without this they would count as absent and be removed at the next reset.
+     *
+     * @param savedGame the file to load
+     *
+     * @return {@code true} if the game was loaded
+     */
+    private boolean loadSavedGame(File savedGame) {
         if (myServer == null) {
-            LOGGER.info("MyServer == NULL!");
-        }
-        if (filename == null) {
-            LOGGER.info("Filename == NULL!");
-        } else if (filename.equals("")) {
-            LOGGER.info("Filename == \"\"!");
+            LOGGER.info("Unable to load a saved game because no game is hosted.");
+            return false;
         }
 
-        return false;
+        Map<String, Integer> idsByName = new HashMap<>();
+        Map<Integer, String> namesById = new HashMap<>();
+        for (Player player : ((Game) myServer.getGame()).getPlayersList()) {
+            if (!player.isGhost()) {
+                idsByName.put(player.getName(), player.getId());
+                namesById.put(player.getId(), player.getName());
+            }
+        }
+
+        if (!myServer.loadGame(savedGame, false)) {
+            return false;
+        }
+
+        myServer.remapConnIds(idsByName, namesById);
+        myServer.forEachConnection(connection -> myServer.sendCurrentInfo(connection.getId()));
+        ((Game) myServer.getGame()).addGameListener(this);
+        return true;
     }
 
     public Dimension getBoardSize() {
@@ -437,6 +494,8 @@ public final class MWDedHost extends GameHost implements IClient {
 
         File saveFiles = new File("./savegames/");
         if (!saveFiles.exists()) {
+            // without this folder MegaMek does not save the first round
+            saveFiles.mkdirs();
             return;
         }
         File[] fileList = saveFiles.listFiles();
@@ -459,17 +518,24 @@ public final class MWDedHost extends GameHost implements IClient {
         }
     }
 
+    /**
+     * Finds the most recent automatic save. MegaMek saves every round as {@code Round-N-autosave...}, and the last
+     * state as {@code autosave...} when the players leave.
+     *
+     * @return the name of the file in the {@code savegames} folder
+     */
     public String getParanoidAutoSave() {
-
-        File tempFile = new File("./savegames/");
-        FilenameFilter filter = new AutoSaveFilter();
-        File[] fileList = tempFile.listFiles(filter);
+        File[] savedGames = new File("./savegames/").listFiles(
+              (folder, name) -> name.startsWith("autosave") || name.startsWith("Round-"));
         long time = 0;
         String saveFile = "autosave.sav";
-        for (File newFile : fileList) {
-            if (newFile.lastModified() > time) {
-                time = newFile.lastModified();
-                saveFile = newFile.getName();
+        if (savedGames == null) {
+            return saveFile;
+        }
+        for (File savedGame : savedGames) {
+            if (savedGame.lastModified() > time) {
+                time = savedGame.lastModified();
+                saveFile = savedGame.getName();
             }
         }
         return saveFile;
@@ -592,7 +658,7 @@ public final class MWDedHost extends GameHost implements IClient {
                              CLIENT_VERSION +
                              "\t" +
                              ST.nextToken());
-        Status = STATUS_LOGGEDOUT;
+        Status = STATUS_LOGGED_OUT;
     }
 
     public String getProtocolVersion() {
@@ -642,7 +708,7 @@ public final class MWDedHost extends GameHost implements IClient {
             gpassword = "";
         }
         try {
-            myServer = new Server(gpassword, myPort, new GameManager());
+            myServer = new Server(gpassword, myPort, new TWGameManager());
         } catch (Exception ex) {
             try {
                 if (myServer == null) {
@@ -694,11 +760,11 @@ public final class MWDedHost extends GameHost implements IClient {
      * Used only by the Server: ServerListCommand|NG = Games
      * (GS|<MMGame.toString()>|<MMGame.toString()|...) ServerListCommand|CG = close game ServerListCommand|JG
      * = add a player to game list ServerListCommand|LG = remove a player from game list ServerListCommand|SHS
-     * = Set Host Status (SHS|<GameID>|<Status>) UsersCommand = Users
-     * (UsersCommand|<MMClientInfo.toString()>|<MMClientInfo.toString()>|..) UserGoneCommand = User
-     * Gone (UserGoneCommand|<MMClientInfo.toString>|[Gone]) Gone is used when the client
+     * = Set Host Status (SHS|<GameID>|<Status>) US = Users
+     * (US|<MMClientInfo.toString()>|<MMClientInfo.toString()>|..) UG = User
+     * Gone (UG|<MMClientInfo.toString>|[Gone]) Gone is used when the client
      * didn't just change his name NU = New User
-     * (NU|<MMClientInfo.toString>|[NEW]) NEW is used the same way as GONE in UserGoneCommand
+     * (NU|<MMClientInfo.toString>|[NEW]) NEW is used the same way as GONE in UG
      * ER = Error (Not yet used) (ER|<ErrorLevel>|<description>) NN = New name
      * (My name Change was successful) CT = Campaign Task Offset (CT|Offset) CS
      * = Campaign Status (CS|Status) GO = Game Options
@@ -740,9 +806,9 @@ public final class MWDedHost extends GameHost implements IClient {
          * have a main frame, so no null check or buffer needed) and call
          * doParseDataHelper() directly.
          */
-        if (data.startsWith("UsersCommand|") ||
+        if (data.startsWith("US|") ||
                   data.startsWith("NU|") ||
-                  data.startsWith("UserGoneCommand|") ||
+                  data.startsWith("UG|") ||
                   data.startsWith("RGTS|") ||
                   data.startsWith("DSD|") ||
                   data.startsWith("USD|")) {
@@ -769,100 +835,38 @@ public final class MWDedHost extends GameHost implements IClient {
         } // server can't send commands to itself
         command = st.nextToken().trim();
 
+        if (HOST_LOG_COMMANDS.contains(command) && !isOwnerOrModerator(name)) {
+            sendChat(PROTOCOL_PREFIX + "mail " + name + ", Only the owners of this host and moderators can read its logs.");
+            LOGGER.info("Command error: {}: access denied for {}.", command, name);
+            return;
+        }
+
+        // otherwise anyone could take over a host that has no owners
+        if (command.startsWith("owner ") && !isOwnerOrModerator(name)) {
+            sendChat(PROTOCOL_PREFIX + "mail " + name + ", Only the owners of this host and moderators can add owners.");
+            LOGGER.info("Command error: {}: access denied for {}.", command, name);
+            return;
+        }
+
         /*
-         * Commands that can be executed by ANY user.
+         * Commands that can be executed by ANY user, except for the logs, which are checked above.
          */
         if (command.equals("checkrestartcount")) {// check the restart amount.
             checkForRestart();
             return;
         } else if (command.equals("displaymegameklog")) { // display
-            // megameklog.txt
             LOGGER.info("display megameklog command received from " + name);
-            try {
-                File logFile = new File("./logs/megameklog.txt");
-                FileInputStream fis = new FileInputStream(logFile);
-                BufferedReader dis = new BufferedReader(new InputStreamReader(fis));
-                sendChat(PROTOCOL_PREFIX + "c sendtomisc#" + name + "#MegaMek Log from " + myUsername);
-                int counter = 0;
-                while (dis.ready()) {
-                    sendChat(PROTOCOL_PREFIX + "c sendtomisc#" + name + "#" + dis.readLine());
-                    // problems with huge logs getting shoved down players
-                    // throats so a 100ms delay should allow
-                    // the message queue to breath.
-                    if ((counter++ % 100) == 0) {
-                        try {
-                            Thread.sleep(100);
-                        } catch (Exception ex) {
-                            // Do nothing
-                        }
-                    }
-                }
-                fis.close();
-                dis.close();
-
-            } catch (Exception ex) {
-                // do nothing?
-            }
+            sendLog(name, "MegaMek Log", readLog("megamek.log", false));
             sendChat(PROTOCOL_PREFIX + "c mm# " + name + " used the display megamek logs command on " + myUsername);
             return;
         } else if (command.equals("displaydederrorlog")) { // display
-            // error.0
             LOGGER.info("display ded error command received from " + name);
-            try {
-                File logFile = new File("./logs/errlog.0");
-                FileInputStream fis = new FileInputStream(logFile);
-                BufferedReader dis = new BufferedReader(new InputStreamReader(fis));
-                sendChat(PROTOCOL_PREFIX + "c sendtomisc#" + name + "#Error Log from " + myUsername);
-                int counter = 0;
-                while (dis.ready()) {
-                    sendChat(PROTOCOL_PREFIX + "c sendtomisc#" + name + "#" + dis.readLine());
-                    // problems with huge logs getting shoved down players
-                    // throats so a 100ms delay should allow
-                    // the message queue to breath.
-                    if ((counter++ % 100) == 0) {
-                        try {
-                            Thread.sleep(100);
-                        } catch (Exception ex) {
-                            // Do nothing
-                        }
-                    }
-                }
-                fis.close();
-                dis.close();
-
-            } catch (Exception ex) {
-                // do nothing?
-            }
+            sendLog(name, "Error Log", readLog("unified_log.log", true));
             sendChat(PROTOCOL_PREFIX + "c mm# " + name + " used the display ded error log command on " + myUsername);
             return;
         } else if (command.equals("displaydedlog")) { // display
-            // log.0
             LOGGER.info("display ded log command received from " + name);
-            try {
-                File logFile = new File("./logs/infolog.0");
-                FileInputStream fis = new FileInputStream(logFile);
-                BufferedReader dis = new BufferedReader(new InputStreamReader(fis));
-                sendChat(PROTOCOL_PREFIX + "c sendtomisc#" + name + "#Ded Log from " + myUsername);
-                int counter = 0;
-                while (dis.ready()) {
-                    sendChat(PROTOCOL_PREFIX + "c sendtomisc#" + name + "#" + dis.readLine());
-                    // problems with huge logs getting shoved down players
-                    // throats so a 100ms delay should allow
-                    // the message queue to breath.
-                    if ((counter++ % 100) == 0) {
-                        try {
-                            Thread.sleep(100);
-                        } catch (Exception ex) {
-                            // Do nothing
-                        }
-                    }
-                }
-                fis.close();
-                dis.close();
-
-            } catch (Exception ex) {
-                // do nothing?
-            }
+            sendLog(name, "Ded Log", readLog("unified_log.log", false));
             sendChat(PROTOCOL_PREFIX + "c mm# " + name + " used the display ded log command on " + myUsername);
             return;
         }
@@ -879,7 +883,7 @@ public final class MWDedHost extends GameHost implements IClient {
                 owner = "";
             }
 
-            if (myDedOwners.equals("") || name.equals(owner) || (getUser(name).getUserlevel() >= 100)) {
+            if (myDedOwners.equals("") || name.equals(owner) || (getUser(name).getUserLevel() >= 100)) {
                 // if no owners set, anyone can send commands
 
                 if (command.equals("restart")) { // Restart the dedicated
@@ -1118,6 +1122,11 @@ public final class MWDedHost extends GameHost implements IClient {
 
                     sendChat(PROTOCOL_PREFIX + "c mm# " + name + " used the update command on " + myUsername);
                     LOGGER.info("Update command received from " + name);
+                    if (!new File(UPDATER_FILE).exists()) {
+                        sendChat(PROTOCOL_PREFIX + "mail " + name + ", Unable to update: " + UPDATER_FILE +
+                                       " is missing.");
+                        return;
+                    }
                     stopHost();
                     updateDed();
                     return;
@@ -1338,7 +1347,70 @@ public final class MWDedHost extends GameHost implements IClient {
         LOGGER.info("Command error: " + command + ": access denied for " + name + ".");
     }
 
+    /**
+     * Reads the end of a log file.
+     *
+     * @param fileName   the name of the file in the {@code logs} folder
+     * @param errorsOnly {@code true} to read only errors, with the lines that belong to them
+     *
+     * @return the last lines, at most {@link #MAX_LOG_LINES}
+     */
+    private List<String> readLog(String fileName, boolean errorsOnly) {
+        Deque<String> lines = new ArrayDeque<>();
+        Path logFile = Path.of("logs", fileName);
+        // replaces characters that are not valid UTF-8 instead of failing
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(Files.newInputStream(logFile),
+              StandardCharsets.UTF_8))) {
+            boolean isWanted = !errorsOnly;
+            String line = reader.readLine();
+            while (line != null) {
+                if (errorsOnly && LOG_ENTRY_START.matcher(line).find()) {
+                    isWanted = line.contains(" ERROR ") || line.contains(" FATAL ");
+                }
+                if (isWanted && !line.isBlank()) {
+                    lines.add(line);
+                    if (lines.size() > MAX_LOG_LINES) {
+                        lines.removeFirst();
+                    }
+                }
+                line = reader.readLine();
+            }
+        } catch (IOException ex) {
+            LOGGER.error(ex, "Unable to read the log file {}", logFile);
+        }
+        return new ArrayList<>(lines);
+    }
+
+    /**
+     * Sends log lines to a player, who sees them in the misc channel.
+     *
+     * @param playerName the player who asked for the log
+     * @param title      the kind of log
+     * @param lines      the lines to send
+     */
+    private void sendLog(String playerName, String title, List<String> lines) {
+        String prefix = PROTOCOL_PREFIX + "c sendtomisc#" + playerName + "#";
+        sendChat(prefix + title + " from " + myUsername);
+        for (String line : lines) {
+            sendChat(prefix + line);
+        }
+    }
+
+    /**
+     * Checks for the rights that a player needs even when the host has no owners, unlike for the other management
+     * commands: reading the logs, which show the network addresses of players, and adding owners.
+     *
+     * @param playerName the player who sent the command
+     *
+     * @return {@code true} if the player is a listed owner of this host or a moderator
+     */
+    private boolean isOwnerOrModerator(String playerName) {
+        return Arrays.asList(myDedOwners.split("\\$")).contains(playerName)
+                     || (getUser(playerName).getUserLevel() >= MODERATOR_LEVEL);
+    }
+
     public void setLastPing(long lastping) {
+
         LastPing = lastping;
     }
 
@@ -1382,7 +1454,7 @@ public final class MWDedHost extends GameHost implements IClient {
      */
     @Override
     public String getServerConfigs(String rpShortName) {
-        return "";
+        return getserverConfigs(rpShortName);
     }
 
     /**
@@ -1393,7 +1465,7 @@ public final class MWDedHost extends GameHost implements IClient {
      */
     @Override
     public void setServerConfigs(String rpShortName, String rpValue) {
-
+        getServerConfigs().setProperty(rpShortName, rpValue);
     }
 
     /**
@@ -1479,7 +1551,7 @@ public final class MWDedHost extends GameHost implements IClient {
      */
     @Override
     public void putServerConfigs(String config, String text) {
-
+        setServerConfigs(config, text);
     }
 
     /**
@@ -1584,7 +1656,7 @@ public final class MWDedHost extends GameHost implements IClient {
         return Status;
     }
 
-    public synchronized Collection<CUser> getUsers() {
+    public synchronized List<CUser> getUsers() {
         return Users;
     }
 
@@ -1731,9 +1803,9 @@ public final class MWDedHost extends GameHost implements IClient {
     }
 
     /**
-     * Switches the GUI's look-and-feel.
+     * Applies the theme from the client configuration. A dedicated host has no windows, so this does nothing.
      *
-     * @param b implementation-defined flag selecting which look-and-feel to use (e.g. native vs. cross-platform)
+     * @param b {@code true} to also update windows that are already open
      */
     @Override
     public void setLookAndFeel(boolean b) {
@@ -1789,8 +1861,7 @@ public final class MWDedHost extends GameHost implements IClient {
     }
 
     public String getShortTime() {
-        mytime = new Date();
-        StringTokenizer s = new StringTokenizer(mytime.toString());
+        StringTokenizer s = new StringTokenizer(new Date().toString());
         s.nextElement();
         s.nextElement();
         s.nextElement();
@@ -1808,7 +1879,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
     }
 
-    public Vector<IOption> getGameOptions() {
+    public Vector<IBasicOption> getGameOptions() {
         return GameOptions;
     }
 
@@ -1924,7 +1995,7 @@ public final class MWDedHost extends GameHost implements IClient {
         if (Status == STATUS_DISCONNECTED) {
             return ("Not connected");
         }
-        if (Status == STATUS_LOGGEDOUT) {
+        if (Status == STATUS_LOGGED_OUT) {
             return ("Logged out");
         }
         return ("");
@@ -2224,7 +2295,15 @@ public final class MWDedHost extends GameHost implements IClient {
         return serverConfigs;
     }
 
+    /**
+     * Ends this program and starts the updater, which starts the host again. Without the updater nothing would start
+     * the host again, so in that case it keeps running.
+     */
     private void updateDed() {
+        if (!new File(UPDATER_FILE).exists()) {
+            LOGGER.error("Unable to update the dedicated host because {} is missing.", UPDATER_FILE);
+            return;
+        }
         try {
             if (myServer != null) {
                 myServer.die();
@@ -2232,7 +2311,7 @@ public final class MWDedHost extends GameHost implements IClient {
             goodbye();
             Runtime runtime = Runtime.getRuntime();
             String[] call =
-                  { "java", "-jar", "MekWarsAutoUpdate.jar", "DEDICATED", getConfigParam("DEDUPDATECOMMANDFILE") };
+                  { "java", "-jar", UPDATER_FILE, "DEDICATED", getConfigParam("DEDUPDATECOMMANDFILE") };
             runtime.exec(call);
         } catch (Exception ex) {
             LOGGER.error(ex, "");
@@ -2252,16 +2331,14 @@ public final class MWDedHost extends GameHost implements IClient {
     }
 
     protected void sendServerGameUpdate() {
-        // Report the mech stat
+        // Report the mek stat
 
         // Only send data for units currently on the board.
         // any units removed from play will have already sent thier final
         // update.
-        Iterator<Entity> en = ((Game) myServer.getGame()).getEntities();
-        while (en.hasNext()) {
-            Entity ent = en.next();
+        for (Entity ent : ((Game) myServer.getGame()).getEntitiesVector()) {
             if (ent.getOwner().getName().startsWith("War Bot")
-                      || (!(ent instanceof MechWarrior)
+                      || (!(ent instanceof MekWarrior)
                                 && !UnitUtils.hasArmorDamage(ent)
                                 && !UnitUtils.hasISDamage(ent)
                                 && !UnitUtils.hasCriticalDamage(ent)
@@ -2269,7 +2346,7 @@ public final class MWDedHost extends GameHost implements IClient {
                                                                         .hasEmptyAmmo(ent))) {
                 continue;
             }
-            if ((ent instanceof Mech) && (ent.getInternal(Mech.LOC_CT) <= 0)) {
+            if ((ent instanceof Mek) && (ent.getInternal(Mek.LOC_CENTER_TORSO) <= 0)) {
                 serverSend("IPU|"
                                  + SerializeEntity.serializeEntity(ent, true, true,
                       isUsingAdvanceRepairs()));
@@ -2297,7 +2374,9 @@ public final class MWDedHost extends GameHost implements IClient {
 
         StringBuilder result = prepareReport(new GameWrapper(((Game) myServer.getGame())),
               isUsingAdvanceRepairs(),
-              buildingTemplate);
+              null);
+        // the server ignores this unless the operation has buildings
+        result.append("BL*").append(getBuildingsLeft());
         serverSend("CR|" + result.toString());
 
 /*        StringBuilder result = new StringBuilder();
@@ -2350,7 +2429,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
         result.append(winnerName);
 
-        // Report the mech stat
+        // Report the mek stat
         Enumeration<Entity> en = ((Game)myServer.getGame()).getDevastatedEntities();
         while (en.hasMoreElements()) {
             Entity ent = en.nextElement();
@@ -2460,7 +2539,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
         result.append(winnerName);
 
-        // Report the mech stat
+        // Report the mek stat
         Enumeration<Entity> en = myGame.getDevastatedEntities();
         while (en.hasMoreElements()) {
             Entity ent = en.nextElement();
@@ -2537,23 +2616,47 @@ public final class MWDedHost extends GameHost implements IClient {
         lastResetCheck = System.currentTimeMillis();
     }
 
+    /**
+     * Starts a new copy of this program with the same Java options, then ends this one. If the new copy cannot be
+     * started, this one keeps running.
+     */
     private void restartDed() {
         try {
-            String memory = Config.getParam("DEDMEMORY");
-            Runtime runTime = Runtime.getRuntime();
-            String[] call =
-                  { "java", "-Xmx" + memory + "m", "-jar", "MekWarsDed.jar" };
-            runTime.exec(call);
-            System.exit(0);
-
-        } catch (Exception ex) {
-            LOGGER.error("Unable to find MekWarsDed.jar");
+            new ProcessBuilder(getRestartCommand())
+                  .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                  .redirectError(ProcessBuilder.Redirect.DISCARD)
+                  .start();
+        } catch (IOException ex) {
+            LOGGER.error(ex, "Unable to restart the dedicated host.");
+            return;
         }
+        System.exit(0);
     }
 
-    @Override
-    public void gameVictory(PostGameResolution e) {
+    /**
+     * @return the command line that starts this program again, with the memory limit from the {@code DEDMEMORY} setting
+     */
+    private List<String> getRestartCommand() {
+        List<String> command = new ArrayList<>();
+        command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
+        for (String option : ManagementFactory.getRuntimeMXBean().getInputArguments()) {
+            if (!option.startsWith("-Xmx")) {
+                command.add(option);
+            }
+        }
+        command.add("-Xmx" + Config.getParam("DEDMEMORY") + "m");
 
+        // when started with "java -jar", the class path is the jar file
+        String classPath = System.getProperty("java.class.path");
+        if (classPath.endsWith(".jar") && !classPath.contains(File.pathSeparator)) {
+            command.add("-jar");
+            command.add(classPath);
+        } else {
+            command.add("-cp");
+            command.add(classPath);
+            command.add(MWDedHost.class.getName());
+        }
+        return command;
     }
 
     /*

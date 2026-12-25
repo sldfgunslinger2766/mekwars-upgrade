@@ -1,0 +1,22 @@
+Nueva Castile_Heavy
+Ostwar OWR-2M,186
+Crusader CRD-3R,130
+Grasshopper GHR-5H,101
+Rifleman RFL-3N,100
+Archer ARC-1A,77
+Warhammer WHM-6R,73
+Ostroc OSR-2C,59
+Orion ON1-C,58
+Guillotine GLT-4L,50
+Quickdraw QKD-4G,40
+Reconquista,40
+Orion ON1-H,20
+Archer ARC-2R,13
+Orion ON1-K,12
+Ostroc OSR-3C,10
+Quickdraw QKD-4H,10
+Quickdraw QKD-5A,10
+Thunderbolt TDR-5S,5
+Bombardier BMB-10D,2
+Marauder MAD-3R,2
+Ostsol OTL-4D,2

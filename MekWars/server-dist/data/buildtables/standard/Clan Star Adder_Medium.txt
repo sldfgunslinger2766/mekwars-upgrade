@@ -1,0 +1,55 @@
+Clan Star Adder_Medium
+Griffin GRF-2N,88
+Shadow Hawk SHD-2Hb,63
+Sentinel STN-3L,60
+Shadow Hawk IIC,60
+Wyvern WVE-5Nb,44
+Crab CRB-27b,36
+Kintaro KTO-19b,35
+Black Hawk (Nova) Prime,34
+Crab CRB-27,27
+Great Wyrm,27
+Hunchback IIC,27
+Shadow Hawk C,27
+Wyvern IIC,27
+Lynx LNX-9Q,26
+Phoenix Hawk PXH-1b 'Special',26
+Ryoken (Stormcrow) Prime,26
+Shadow Hawk IIC 2,24
+Coyotl Prime,18
+Dragonfly (Viper) Prime,18
+Kintaro KTO-19,18
+Night Chanter Prime,18
+Black Hawk (Nova) D,17
+Fenris (Ice Ferret) Prime,17
+Goshawk (Vapor Eagle),17
+Goshawk (Vapor Eagle) 2,17
+Goshawk (Vapor Eagle) 6,17
+Ryoken (Stormcrow) D,17
+Black Hawk (Nova) A,9
+Black Hawk (Nova) B,9
+Black Hawk (Nova) C,9
+Coyotl A,9
+Coyotl B,9
+Dragonfly (Viper) A,9
+Dragonfly (Viper) B,9
+Dragonfly (Viper) C,9
+Dragonfly (Viper) D,9
+Fenris (Ice Ferret) A,9
+Fenris (Ice Ferret) B,9
+Fenris (Ice Ferret) C,9
+Fenris (Ice Ferret) D,9
+Goshawk (Vapor Eagle) 5,9
+Night Chanter A,9
+Ryoken (Stormcrow) A,9
+Ryoken (Stormcrow) B,9
+Ryoken (Stormcrow) C,9
+Griffin IIC,3
+Battle Cobra Prime,1
+Griffin IIC 2,1
+Hellhound (Conjurer),1
+Hellhound (Conjurer) 7,1
+Hoplite HOP-4Bb,1
+Lynx C,1
+Phoenix Hawk C,1
+Sentinel STN-3Lb,1

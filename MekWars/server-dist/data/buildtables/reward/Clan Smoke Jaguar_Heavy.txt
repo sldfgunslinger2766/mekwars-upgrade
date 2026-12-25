@@ -1,0 +1,25 @@
+Clan Smoke Jaguar_Heavy
+Vulture (Mad Dog) Prime,149
+Loki (Hellbringer) Prime,128
+Thor (Summoner) Prime,78
+Vulture (Mad Dog) B,75
+Loki (Hellbringer) A,68
+Spirit Walker Prime,67
+Vulture (Mad Dog) A,56
+Mad Cat (Timber Wolf) Prime,51
+Mad Cat (Timber Wolf) C,40
+Thor (Summoner) C,39
+Thor (Summoner) D,39
+Vulture (Mad Dog) C,37
+Spirit Walker A,36
+Loki (Hellbringer) B,30
+Thor (Summoner) B,29
+Mad Cat (Timber Wolf) A,20
+Thor (Summoner) A,19
+Mad Cat (Timber Wolf) B,10
+Mad Cat (Timber Wolf) D,10
+Lupus Prime,8
+Lupus A,4
+Lupus B,2
+Galahad (Glass Spider),1
+Thresher,1

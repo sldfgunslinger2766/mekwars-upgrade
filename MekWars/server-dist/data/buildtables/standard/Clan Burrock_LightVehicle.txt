@@ -1,0 +1,38 @@
+Clan Burrock_LightVehicle
+Zorya Light Tank,163
+Asshur Fast Reconnaissance Vehicle,142
+Mithras Light Tank,73
+Galleon Light Tank GAL-100,50
+Indra Infantry Transport,50
+Odin Scout Tank,50
+Lightning Attack Hovercraft (Royal),42
+Zorya Light Tank (Ammo),40
+Asshur Artillery Spotter,37
+Heavy Tracked APC,33
+Heavy Wheeled APC,33
+Svantovit Infantry Fighting Vehicle,30
+Shamash Reconnaissance Vehicle,28
+Lightning Attack Hovercraft,27
+Maultier Hover APC,27
+Heavy Hover APC,23
+Armored Personnel Carrier (Tracked),20
+Heavy Tracked APC (MG),17
+Heavy Wheeled APC (MG),17
+Armored Personnel Carrier (Wheeled),13
+Heavy Hover APC (MG),13
+Armored Personnel Carrier (Hover),10
+Armored Personnel Carrier (Hover SRM),7
+Armored Personnel Carrier (Tracked SRM),7
+Badger (C) Tracked Transport Prime,7
+Svantovit Infantry Fighting Vehicle (Original),7
+Armored Personnel Carrier (Hover LRM),3
+Armored Personnel Carrier (Hover MG),3
+Armored Personnel Carrier (Tracked LRM),3
+Armored Personnel Carrier (Tracked MG),3
+Armored Personnel Carrier (Wheeled LRM),3
+Armored Personnel Carrier (Wheeled MG),3
+Armored Personnel Carrier (Wheeled SRM),3
+Badger (C) Tracked Transport A,3
+Badger (C) Tracked Transport B,3
+Badger (C) Tracked Transport C,3
+Badger (C) Tracked Transport D,3

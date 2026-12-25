@@ -1,0 +1,11 @@
+Magistracy of Canopus_MediumAero
+Lightning LTN-G15,490
+Stingray F-90,110
+Transit TR-10,101
+Lucifer LCF-R15,86
+Shilone SL-17,86
+Corsair CSR-V12,78
+Transit TR-11,30
+Corsair CSR-V20,10
+Gotha GTHA-400,9
+Corsair CSR-V12M 'Regulus',2

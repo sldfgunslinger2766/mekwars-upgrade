@@ -1,1 +1,15 @@
-50 Common
+Rare_MediumVehicle
+Goblin Medium Tank,405
+Zephyr Hovertank,237
+Vedette Medium Tank (Liao),116
+Turhan Urban Combat Vehicle,81
+Kanga Medium Hovertank,30
+Predator Tank Destroyer (Original),24
+Condor Heavy Hover Tank (Davion),23
+Sabaku Kaze Heavy Scout Hover Tank,22
+Goblin Medium Tank (LRM),21
+Goblin Medium Tank (MG),18
+Condor Heavy Hover Tank (Flamer),11
+Condor Heavy Hover Tank (Liao),10
+Goblin Medium Tank (SRM),2
+Condor Heavy Hover Tank (Fission),1

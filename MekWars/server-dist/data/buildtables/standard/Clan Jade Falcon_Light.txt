@@ -1,0 +1,53 @@
+Clan Jade Falcon_Light
+Uller (Kit Fox) Prime,61
+Stinger STG-3Gb,54
+Firefly C,53
+Locust C,51
+Locust IIC 2,49
+Thorn THE-Nb,44
+Talon TLN-5W,42
+Night Hawk NTK-2Q,41
+Baboon (Howler),37
+Mercury MCY-99,35
+UrbanMech IIC,35
+Ostscout OTT-7Jb,34
+Uller (Kit Fox) B,31
+Thorn THE-N,29
+Peregrine (Horned Owl),27
+Mongoose MON-66b,26
+Locust IIC,24
+Hussar HSR-200-Db,21
+Vixen (Incubus),20
+Puma (Adder) Prime,19
+Uller (Kit Fox) A,18
+Uller (Kit Fox) D,18
+Hussar HSR-200-D,15
+Koshi (Mist Lynx) Prime,15
+Peregrine (Horned Owl) 2,14
+Vixen (Incubus) 2,14
+Dasher (Fire Moth) C,13
+Puma (Adder) A,13
+Puma (Adder) B,13
+Puma (Adder) C,13
+Puma (Adder) D,13
+Baboon (Howler) 4,12
+Mongoose MON-66,9
+Koshi (Mist Lynx) B,8
+Dasher (Fire Moth) A,7
+Dasher (Fire Moth) B,7
+Dasher (Fire Moth) D,7
+Dasher (Fire Moth) Prime,7
+Koshi (Mist Lynx) A,7
+Koshi (Mist Lynx) C,7
+Koshi (Mist Lynx) D,7
+Vixen (Incubus) 7,7
+Vixen (Incubus) 8,7
+Vixen (Incubus) 3,6
+Stinger C,2
+Commando IIC,1
+Devil,1
+Icestorm,1
+Locust IIC 3,1
+Locust LCT-1Vb,1
+Mandrill,1
+Stinger C 2,1

@@ -1,0 +1,33 @@
+Chainelane Isles_Heavy
+Warhammer WHM-6R,103
+Crusader CRD-3R,100
+Rifleman RFL-3N,97
+Thunderbolt TDR-5S,97
+Archer ARC-2R,90
+Grasshopper GHR-5H,68
+Orion ON1-K,66
+Lumberjack LM4/P,43
+Ostsol OTL-4D,39
+Guillotine GLT-4L,32
+Ostroc OSR-2C,32
+Quickdraw QKD-4G,30
+Flashman FLS-7K,26
+Marauder MAD-3R,26
+Bombardier BMB-10D,23
+Catapult CPLT-C1,23
+Ostwar OWR-2M,21
+Ostroc OSR-2L,16
+Archer ARC-2S,9
+Ostroc OSR-3C,8
+Quickdraw QKD-4H,8
+Quickdraw QKD-5A,8
+Archer ARC-1A,7
+Guillotine GLT-4P,7
+Thunderbolt TDR-5SS,6
+Champion CHP-2N,3
+Heavy Forester HFL-1M LoggerMech MOD,3
+Black Knight BL-7-KNT,2
+Archer ARC-2K,1
+Dragon DRG-1N,1
+Orion ON1-V,1
+Orion ON1-VA,1

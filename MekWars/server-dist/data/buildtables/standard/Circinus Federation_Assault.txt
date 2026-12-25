@@ -1,0 +1,44 @@
+Circinus Federation_Assault
+Thug THG-11E,156
+Emperor EMP-6A,110
+Highlander HGN-732,79
+Spartan SPT-N2,79
+Stalker STK-3F,49
+Banshee BNC-3E,43
+BattleMaster BLR-1G,42
+Crockett CRK-5003-1,39
+Zeus ZEU-6S,32
+Goliath GOL-1H,31
+Charger CGR-1A1,30
+Stalker STK-4N,25
+Atlas AS7-D,23
+Awesome AWS-8Q,22
+Atlas AS7-RS,20
+Nightstar NSR-9J,20
+Pillager PLG-3Z,20
+Thunder Hawk TDK-7X,20
+King Crab KGC-000,18
+Awesome AWS-8R,17
+Cyclops CP-10-Z,16
+Stalker STK-3H,13
+Longbow LGB-7Q,12
+King Crab KGC-0000,11
+Victor VTR-9B,10
+Longbow LGB-8C,8
+Crockett CRK-5003-0,7
+Victor VTR-9S,6
+Awesome AWS-8T,5
+Awesome AWS-8V,5
+Atlas AS7-D-DC,4
+BattleMaster BLR-2C,4
+Cyclops CP-10-Q,4
+Victor VTR-9A1,4
+Cyclops CP-10-HQ,2
+Longbow LGB-0W,2
+Longbow LGB-0W2,2
+Victor VTR-9A,2
+Banshee BNC-3M,1
+Striker STC-2C,1
+Striker STC-2S,1
+Thug THG-10E,1
+Zeus ZEU-6A,1
