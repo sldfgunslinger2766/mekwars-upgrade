@@ -1,0 +1,18 @@
+Clan Ghost Bear_HeavyAero
+Hydaspes,207
+Kirghiz Prime,165
+Xerxes,104
+Kirghiz A,87
+Kirghiz B,87
+Rapier RPR-100b,72
+Kirghiz C,58
+Hammerhead HMR-HD,52
+Ahab AHB-443,41
+Eagle EGL-R6,41
+Thunderbird TRB-D36,41
+Hammerhead HMR-HDb,20
+Ahab AHB-443b,11
+Thunderbird TRB-D36b,10
+Scytha A,1
+Scytha B,1
+Scytha Prime,1

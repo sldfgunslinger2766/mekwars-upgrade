@@ -1,0 +1,12 @@
+Mica Majority_LightAero
+Seydlitz SYD-Z2,240
+Sabre SB-27,160
+Sparrowhawk SPR-H5,160
+Cheetah F-10,100
+Thrush TR-7,100
+Sholagar SL-21,80
+Seydlitz SYD-21,60
+Centurion CNT-1D,40
+Centurion CNT-1A,20
+Centurion CNT-2D,20
+Sholagar SL-21L,20

@@ -1,0 +1,15 @@
+Free Worlds League_MediumAero
+Stingray F-90,516
+Gotha GTHA-400,228
+Transit TR-10,77
+Lightning LTN-G15,76
+Corsair CSR-V12,31
+Corsair CSR-V12M 'Regulus',29
+Transit TR-11,22
+Lucifer LCF-R20,13
+Lucifer LCF-R15,3
+Hellcat HCT-213,1
+Hellcat HCT-213D,1
+Hellcat HCT-213R,1
+Hellcat HCT-213S,1
+Stingray F-90S,1

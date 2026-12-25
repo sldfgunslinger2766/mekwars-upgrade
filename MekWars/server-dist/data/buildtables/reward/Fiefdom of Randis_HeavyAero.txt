@@ -1,0 +1,21 @@
+Fiefdom of Randis_HeavyAero
+Thunderbird TRB-D36,226
+Eagle EGL-R6,119
+Vulcan VLC-5N,112
+Stuka STU-K5,109
+Transgressor TR-13,89
+Slayer SL-15,88
+Chippewa CHP-W5,80
+Riever F-100,63
+Transgressor TR-14 'AC',30
+Riever F-100a,21
+Chippewa CHP-W10,19
+Slayer SL-15B,19
+Stuka STU-K15,10
+Chippewa CHP-W7,9
+Eagle EGL-R10,1
+Eagle EGL-R4,1
+Eagle EGL-R9,1
+Riever F-100b,1
+Slayer SL-15A,1
+Slayer SL-15C,1

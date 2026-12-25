@@ -94,6 +94,8 @@ class FactoryCreatorTest {
         systems = CanonSystemReader.loadSystems();
         factions = BuildTableGeneratorMain.readFactions(TEMPLATE.resolve("factions.xml"));
         map = Files.readString(TEMPLATE.resolve(MapGenerator.PLANETS)).replace("\r\n", "\n");
+        // the template has factories of this tool; without units they are removed
+        map = addFactories(map, YEAR, false, new FactoryReport());
     }
 
     private static UnitFile createUnit(int unitType, int weightClass, String manufacturers, String worlds) {

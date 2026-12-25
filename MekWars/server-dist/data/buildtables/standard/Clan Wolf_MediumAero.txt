@@ -1,0 +1,21 @@
+Clan Wolf_MediumAero
+Tyre,129
+Jagatai Prime,103
+Visigoth Prime,86
+Corsair CSR-V12b,85
+Gotha GTHA-500b,85
+Jagatai A,72
+Jagatai B,72
+Visigoth A,60
+Visigoth B,60
+Tyre 2,43
+Visigoth C,43
+Jagatai C,40
+Ironsides IRN-SD1,26
+Turk Prime,26
+Lightning LTN-G15,17
+Turk A,17
+Ironsides IRN-SD1b,9
+Lightning LTN-G15b,9
+Turk B,9
+Turk C,9

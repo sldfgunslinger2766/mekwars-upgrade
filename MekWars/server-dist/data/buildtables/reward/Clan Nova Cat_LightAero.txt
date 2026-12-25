@@ -1,0 +1,37 @@
+Clan Nova Cat_LightAero
+Swift C,102
+Chaeronea 2,90
+Sulla Prime,90
+Issus,63
+Batu Prime,60
+Tomahawk THK-63,48
+Zero ZRO-114,41
+Bashkir Prime,35
+Chaeronea,34
+Sabre SB-27,34
+Bashkir A,28
+Avar B,27
+Avar Prime,27
+Batu A,27
+Vandal Prime,27
+Avar A,20
+Batu B,20
+Swift SWF-606,20
+Avar C,14
+Bashkir B,14
+Bashkir C,14
+Rogue RGU-133E,14
+Sabre SB-27b,14
+Sulla A,14
+Sulla B,14
+Sulla C,14
+Tomahawk THK-63b,14
+Trident TRN-3T,14
+Vandal A,14
+Batu C,13
+Rogue RGU-133Eb,7
+Rogue RGU-133F,7
+Rogue RGU-133L,7
+Trident TRN-3Tb,7
+Vandal B,7
+Vandal C,7

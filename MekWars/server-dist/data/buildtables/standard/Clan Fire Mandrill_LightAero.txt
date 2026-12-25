@@ -1,0 +1,37 @@
+Clan Fire Mandrill_LightAero
+Swift C,98
+Chaeronea 2,86
+Sulla Prime,86
+Issus,59
+Batu Prime,58
+Tomahawk THK-63,46
+Batu A,45
+Zero ZRO-114,39
+Bashkir A,33
+Chaeronea,33
+Sabre SB-27,33
+Batu B,32
+Batu C,32
+Avar Prime,26
+Bashkir Prime,26
+Vandal Prime,26
+Avar A,20
+Avar B,20
+Swift SWF-606,20
+Avar C,13
+Bashkir B,13
+Bashkir C,13
+Rogue RGU-133E,13
+Sabre SB-27b,13
+Sulla A,13
+Sulla B,13
+Sulla C,13
+Tomahawk THK-63b,13
+Trident TRN-3T,13
+Vandal A,13
+Rogue RGU-133Eb,7
+Rogue RGU-133F,7
+Rogue RGU-133L,7
+Trident TRN-3Tb,7
+Vandal B,7
+Vandal C,7

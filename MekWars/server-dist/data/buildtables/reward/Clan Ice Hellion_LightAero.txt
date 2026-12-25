@@ -1,0 +1,37 @@
+Clan Ice Hellion_LightAero
+Chaeronea 2,120
+Swift C,98
+Sulla Prime,86
+Issus,59
+Tomahawk THK-63,46
+Chaeronea,44
+Zero ZRO-114,39
+Batu A,33
+Batu B,33
+Batu Prime,33
+Sabre SB-27,33
+Avar Prime,26
+Bashkir A,26
+Bashkir Prime,26
+Vandal Prime,26
+Avar A,20
+Avar B,20
+Bashkir B,20
+Batu C,20
+Swift SWF-606,20
+Avar C,13
+Bashkir C,13
+Rogue RGU-133E,13
+Sabre SB-27b,13
+Sulla A,13
+Sulla B,13
+Sulla C,13
+Tomahawk THK-63b,13
+Trident TRN-3T,13
+Vandal A,13
+Rogue RGU-133Eb,7
+Rogue RGU-133F,7
+Rogue RGU-133L,7
+Trident TRN-3Tb,7
+Vandal B,7
+Vandal C,7

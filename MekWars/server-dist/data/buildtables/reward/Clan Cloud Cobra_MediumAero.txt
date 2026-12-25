@@ -1,0 +1,24 @@
+Clan Cloud Cobra_MediumAero
+Tyre,138
+Corsair CSR-V12b,92
+Gotha GTHA-500b,92
+Visigoth Prime,92
+Visigoth A,64
+Visigoth B,64
+Jagatai Prime,55
+Tyre 2,46
+Visigoth C,46
+Jagatai A,45
+Jagatai B,45
+Turk Prime,36
+Ironsides IRN-SD1,27
+Turk A,26
+Goth Prime,25
+Jagatai C,18
+Lightning LTN-G15,18
+Turk B,18
+Turk C,17
+Ironsides IRN-SD1b,9
+Lightning LTN-G15b,9
+Goth A,8
+Goth B,8

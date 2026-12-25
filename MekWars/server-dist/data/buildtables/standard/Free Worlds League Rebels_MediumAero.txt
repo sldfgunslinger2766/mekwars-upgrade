@@ -1,0 +1,8 @@
+Free Worlds League Rebels_MediumAero
+Stingray F-90,540
+Gotha GTHA-400,240
+Lightning LTN-G15,70
+Transit TR-10,70
+Corsair CSR-V12,30
+Corsair CSR-V12M 'Regulus',30
+Transit TR-11,20

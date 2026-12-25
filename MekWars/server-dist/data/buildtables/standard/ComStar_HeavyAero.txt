@@ -1,0 +1,8 @@
+ComStar_HeavyAero
+Rapier RPR-100,263
+Ahab AHB-443,232
+Eagle EGL-R6,111
+Hammerhead HMR-HD,111
+Hammerhead HMR-HE,111
+Thunderbird TRB-D36,111
+Rapier RPR-101,61

@@ -1,0 +1,15 @@
+Outworlds Alliance_LightAero
+Seydlitz SYD-Z2,257
+Cheetah F-10,112
+Sabre SB-27,99
+Thrush TR-7,95
+Sholagar SL-21,82
+Seydlitz SYD-21,73
+Sparrowhawk SPR-H5,73
+Spad SPD-502,55
+Centurion CNT-1D,38
+Trident TRN-3U,37
+Sparrowhawk SPR-H5K,21
+Sholagar SL-21L,20
+Centurion CNT-1A,19
+Centurion CNT-2D,19

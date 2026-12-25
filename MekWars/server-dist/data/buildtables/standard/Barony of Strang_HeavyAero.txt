@@ -1,0 +1,19 @@
+Barony of Strang_HeavyAero
+Thunderbird TRB-D36,337
+Eagle EGL-R6,170
+Riever F-100,126
+Slayer SL-15,122
+Chippewa CHP-W5,97
+Stuka STU-K5,82
+Chippewa CHP-W10,27
+Stuka STU-K15,10
+Transgressor TR-13,9
+Riever F-100a,4
+Transgressor TR-14 'AC',4
+Eagle EGL-R10,2
+Eagle EGL-R4,2
+Riever F-100b,2
+Eagle EGL-R9,1
+Slayer SL-15A,1
+Slayer SL-15B,1
+Slayer SL-15C,1

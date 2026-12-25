@@ -1,0 +1,12 @@
+Elysian Fields_LightAero
+Seydlitz SYD-Z2,245
+Sabre SB-27,163
+Sparrowhawk SPR-H5,163
+Cheetah F-10,102
+Thrush TR-7,102
+Sholagar SL-21,82
+Seydlitz SYD-21,61
+Centurion CNT-1A,20
+Centurion CNT-1D,20
+Centurion CNT-2D,20
+Sholagar SL-21L,20

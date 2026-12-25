@@ -1,0 +1,13 @@
+Oberon Confederation_MediumAero
+Lightning LTN-G15,237
+Shilone SL-17,225
+Hellcat HCT-213,157
+Lucifer LCF-R15,121
+Corsair CSR-V12,103
+Stingray F-90,82
+Lucifer LCF-R20,52
+Corsair CSR-V20,10
+Stingray F-90S,5
+Hellcat HCT-213R,3
+Hellcat HCT-213S,3
+Hellcat HCT-213D,2

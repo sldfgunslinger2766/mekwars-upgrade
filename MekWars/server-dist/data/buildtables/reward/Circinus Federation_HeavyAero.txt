@@ -1,0 +1,20 @@
+Circinus Federation_HeavyAero
+Rapier RPR-100,222
+Ahab AHB-443,194
+Eagle EGL-R6,107
+Hammerhead HMR-HD,99
+Hammerhead HMR-HE,99
+Riever F-100,62
+Rapier RPR-101,56
+Slayer SL-15,39
+Thunderbird TRB-D36,38
+Chippewa CHP-W5,36
+Stuka STU-K5,25
+Chippewa CHP-W10,8
+Stuka STU-K15,4
+Riever F-100a,3
+Eagle EGL-R10,1
+Eagle EGL-R4,1
+Eagle EGL-R9,1
+Transgressor TR-13,1
+Transgressor TR-14 'AC',1

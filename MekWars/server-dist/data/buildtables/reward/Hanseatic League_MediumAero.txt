@@ -1,0 +1,4 @@
+Hanseatic League_MediumAero
+Lucifer LCF-R15,450
+Lightning LTN-G15,320
+Hellcat HCT-213,230

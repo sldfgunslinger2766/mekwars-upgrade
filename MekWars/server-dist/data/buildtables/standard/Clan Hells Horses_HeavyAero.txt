@@ -1,0 +1,16 @@
+Clan Hells Horses_HeavyAero
+Hydaspes,258
+Xerxes,131
+Kirghiz Prime,111
+Rapier RPR-100b,89
+Hammerhead HMR-HD,69
+Kirghiz A,51
+Kirghiz B,51
+Ahab AHB-443,50
+Eagle EGL-R6,50
+Thunderbird TRB-D36,50
+Kirghiz C,40
+Ahab AHB-443b,20
+Hammerhead HMR-HDb,20
+Thunderbird TRB-D36b,10
+Scytha Prime,1

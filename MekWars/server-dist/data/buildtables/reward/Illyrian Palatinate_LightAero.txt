@@ -1,0 +1,11 @@
+Illyrian Palatinate_LightAero
+Seydlitz SYD-Z2,285
+Cheetah F-10,208
+Sparrowhawk SPR-H5,190
+Thrush TR-7,138
+Seydlitz SYD-21,76
+Centurion CNT-1A,38
+Centurion CNT-1D,38
+Centurion CNT-2D,19
+Cheetah F-12-S,6
+Cheetah F-11-R,2

@@ -1,0 +1,37 @@
+Clan Hells Horses_LightAero
+Swift C,101
+Sulla Prime,90
+Chaeronea 2,88
+Issus,62
+Tomahawk THK-63,47
+Zero ZRO-114,41
+Batu A,34
+Batu Prime,34
+Chaeronea,34
+Sabre SB-27,34
+Avar Prime,27
+Bashkir A,27
+Bashkir B,27
+Bashkir Prime,27
+Batu B,27
+Batu C,27
+Vandal Prime,27
+Avar A,20
+Avar B,20
+Avar C,20
+Swift SWF-606,20
+Bashkir C,14
+Rogue RGU-133E,14
+Sabre SB-27b,14
+Sulla A,14
+Sulla B,14
+Sulla C,14
+Tomahawk THK-63b,14
+Trident TRN-3T,14
+Vandal A,14
+Rogue RGU-133Eb,7
+Rogue RGU-133F,7
+Rogue RGU-133L,7
+Trident TRN-3Tb,7
+Vandal B,7
+Vandal C,7

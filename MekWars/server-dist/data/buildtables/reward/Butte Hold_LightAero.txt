@@ -1,0 +1,9 @@
+Butte Hold_LightAero
+Seydlitz SYD-Z2,327
+Sparrowhawk SPR-H5,204
+Cheetah F-10,143
+Thrush TR-7,143
+Seydlitz SYD-21,82
+Centurion CNT-1A,41
+Centurion CNT-1D,41
+Centurion CNT-2D,20

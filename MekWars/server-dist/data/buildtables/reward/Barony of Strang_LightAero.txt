@@ -1,0 +1,16 @@
+Barony of Strang_LightAero
+Seydlitz SYD-Z2,304
+Sparrowhawk SPR-H5,202
+Thrush TR-7,150
+Cheetah F-10,146
+Seydlitz SYD-21,76
+Centurion CNT-1D,39
+Centurion CNT-1A,38
+Centurion CNT-2D,19
+Sholagar SL-21,11
+Cheetah F-12-S,4
+Seydlitz SYD-Z3,3
+Sholagar SL-21L,3
+Sparrowhawk SPR-H5K,3
+Cheetah F-11-R,2
+Sabre SB-27,1

@@ -1,0 +1,12 @@
+Capellan Confederation_LightAero
+Thrush TR-7,709
+Sabre SB-27,100
+Cheetah F-10,84
+Sparrowhawk SPR-H5,78
+Cheetah F-11-R,20
+Centurion CNT-1D,2
+Cheetah F-12-S,2
+Seydlitz SYD-Z2,2
+Centurion CNT-1A,1
+Centurion CNT-2D,1
+Seydlitz SYD-21,1

@@ -1,0 +1,20 @@
+Lyran Commonwealth_MediumAero
+Lucifer LCF-R20,489
+Lucifer LCF-R15,126
+Lightning LTN-G15,112
+Corsair CSR-V12,59
+Stingray F-90S,47
+Hellcat HCT-213,38
+Hellcat HCT-213R,28
+Hellcat HCT-213S,28
+Hellcat HCT-213D,19
+Stingray F-90,19
+Shilone SL-17,10
+Corsair CSR-V20,9
+Lucifer II LCF-R16K,5
+Shilone SL-17AC,4
+Gotha GTHA-400,3
+Transit TR-10,2
+Corsair CSR-V12M 'Regulus',1
+Samurai SL-25,1
+Transit TR-11,1

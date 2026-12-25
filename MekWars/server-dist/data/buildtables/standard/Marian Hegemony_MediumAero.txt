@@ -1,0 +1,12 @@
+Marian Hegemony_MediumAero
+Lightning LTN-G15,224
+Hellcat HCT-213,154
+Stingray F-90,134
+Transit TR-10,128
+Lucifer LCF-R15,106
+Shilone SL-17,106
+Corsair CSR-V12,98
+Transit TR-11,29
+Gotha GTHA-400,11
+Corsair CSR-V20,10
+Corsair CSR-V12M 'Regulus',2

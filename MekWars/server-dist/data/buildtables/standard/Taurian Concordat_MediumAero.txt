@@ -1,0 +1,14 @@
+Taurian Concordat_MediumAero
+Lightning LTN-G15,295
+Hellcat HCT-213,145
+Transit TR-10,118
+Corsair CSR-V12,108
+Lucifer LCF-R15,105
+Shilone SL-17,105
+Stingray F-90,79
+Transit TR-11,29
+Corsair CSR-V20,10
+Lucifer LCF-R20,3
+Hellcat HCT-213D,1
+Hellcat HCT-213R,1
+Hellcat HCT-213S,1

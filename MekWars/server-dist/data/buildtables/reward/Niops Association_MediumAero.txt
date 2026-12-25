@@ -1,0 +1,14 @@
+Niops Association_MediumAero
+Gotha GTHA-500,414
+Hellcat II HCT-214,146
+Ironsides IRN-SD1,146
+Stingray F-90,75
+Transit TR-10,44
+Lucifer LCF-R15,41
+Shilone SL-17,41
+Corsair CSR-V12,35
+Lightning LTN-G15,29
+Gotha GTHA-400,10
+Transit TR-11,9
+Corsair CSR-V20,8
+Corsair CSR-V12M 'Regulus',2

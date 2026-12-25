@@ -1,0 +1,10 @@
+Taurian Concordat_MediumAero
+Lightning LTN-G15,350
+Transit TR-10,135
+Corsair CSR-V12,130
+Lucifer LCF-R15,123
+Shilone SL-17,122
+Stingray F-90,88
+Transit TR-11,39
+Corsair CSR-V20,9
+Lucifer LCF-R20,4

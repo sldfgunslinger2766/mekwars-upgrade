@@ -1,0 +1,39 @@
+Clan Snow Raven_LightAero
+Issus,139
+Swift C,95
+Bashkir Prime,78
+Chaeronea 2,68
+Bashkir A,56
+Sulla Prime,54
+Sulla A,42
+Tomahawk THK-63,42
+Bashkir B,39
+Avar Prime,30
+Sabre SB-27,30
+Bashkir C,28
+Chaeronea,25
+Zero ZRO-114,25
+Avar A,24
+Vandal Prime,24
+Chaeronea 3,21
+Zero ZRO-116b,16
+Swift SWF-606,13
+Avar B,12
+Avar C,12
+Rogue RGU-133E,12
+Sabre SB-27b,12
+Tomahawk THK-63b,12
+Vandal A,12
+Vandal B,12
+Trident TRN-3Tb,11
+Trident TRN-3T,7
+Rogue RGU-133Eb,6
+Rogue RGU-133F,6
+Rogue RGU-133L,6
+Sulla B,6
+Sulla C,6
+Vandal C,6
+Batu Prime,5
+Batu A,3
+Batu B,3
+Batu C,1

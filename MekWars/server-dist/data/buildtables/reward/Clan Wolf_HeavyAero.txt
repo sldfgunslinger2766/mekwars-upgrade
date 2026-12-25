@@ -1,0 +1,19 @@
+Clan Wolf_HeavyAero
+Hydaspes,258
+Xerxes,131
+Kirghiz Prime,110
+Rapier RPR-100b,89
+Hammerhead HMR-HD,69
+Ahab AHB-443,50
+Kirghiz A,50
+Kirghiz B,50
+Thunderbird TRB-D36,50
+Eagle EGL-R6,49
+Kirghiz C,40
+Ahab AHB-443b,20
+Hammerhead HMR-HDb,20
+Thunderbird TRB-D36b,10
+Scytha Prime,2
+Scytha A,1
+Scytha B,1
+Scytha C,1

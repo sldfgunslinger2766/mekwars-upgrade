@@ -1,0 +1,14 @@
+Draconis Combine_LightAero
+Sholagar SL-21,476
+Sparrowhawk SPR-H5K,171
+Sholagar SL-21L,115
+Cheetah F-10,99
+Sabre SB-27,57
+Sparrowhawk SPR-H5,51
+Seydlitz SYD-Z2,15
+Seydlitz SYD-21,4
+Seydlitz SYD-Z3,4
+Thrush TR-7,4
+Centurion CNT-1D,2
+Centurion CNT-1A,1
+Centurion CNT-2D,1

@@ -1,0 +1,6 @@
+Clan Snow Raven_MediumBattleArmor
+Elemental Battle Armor [Flamer](Sqd5),313
+Elemental Battle Armor [MG](Sqd5),313
+Elemental Battle Armor [Laser](Sqd5),222
+Elemental Battle Armor (Space) [Flamer](Sqd5),76
+Elemental Battle Armor (Space) [MG](Sqd5),76

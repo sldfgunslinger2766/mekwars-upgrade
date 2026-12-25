@@ -1,0 +1,37 @@
+Bandit Caste_LightAero
+Swift C,118
+Chaeronea 2,105
+Sulla Prime,92
+Issus,72
+Tomahawk THK-63,61
+Zero ZRO-114,51
+Chaeronea,38
+Sabre SB-27,38
+Avar Prime,33
+Bashkir A,33
+Bashkir Prime,33
+Vandal Prime,33
+Avar A,24
+Avar B,24
+Bashkir B,24
+Swift SWF-606,24
+Trident TRN-3T,23
+Avar C,19
+Rogue RGU-133E,19
+Bashkir C,14
+Sabre SB-27b,14
+Vandal A,14
+Sulla A,10
+Sulla B,10
+Sulla C,10
+Tomahawk THK-63b,10
+Rogue RGU-133F,9
+Vandal B,9
+Vandal C,9
+Rogue RGU-133Eb,5
+Rogue RGU-133L,5
+Trident TRN-3Tb,5
+Batu Prime,4
+Batu A,3
+Batu B,2
+Batu C,1

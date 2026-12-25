@@ -1,0 +1,14 @@
+Capellan Confederation_MediumAero
+Transit TR-10,419
+Lightning LTN-G15,274
+Stingray F-90,105
+Transit TR-11,105
+Corsair CSR-V12,85
+Gotha GTHA-400,3
+Lucifer LCF-R20,3
+Hellcat HCT-213,2
+Corsair CSR-V12M 'Regulus',1
+Hellcat HCT-213D,1
+Hellcat HCT-213R,1
+Hellcat HCT-213S,1
+Lucifer LCF-R15,1

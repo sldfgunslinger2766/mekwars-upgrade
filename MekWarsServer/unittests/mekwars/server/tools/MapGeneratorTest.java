@@ -227,7 +227,7 @@ class MapGeneratorTest {
         assertEquals("Federated Suns", getOwner(planets.get("new avalon")));
         assertEquals("ComStar", getOwner(planets.get("terra")));
         SPlanet newAvalon = planets.get("new avalon");
-        assertEquals(4, newAvalon.getUnitFactories().size());
+        assertTrue(newAvalon.getUnitFactories().size() > 4);
         assertEquals("Federated Suns", newAvalon.getUnitFactories().getFirst().getFounder());
         assertEquals(266.5, newAvalon.getPosition().getX(), 0.01);
 

@@ -1,0 +1,20 @@
+Circinus Federation_MediumAero
+Gotha GTHA-500,390
+Ironsides IRN-SD1,138
+Hellcat II HCT-213B,107
+Lightning LTN-G15,74
+Stingray F-90,56
+Lucifer LCF-R15,50
+Hellcat HCT-213,47
+Shilone SL-17,38
+Corsair CSR-V12,33
+Hellcat II HCT-214,31
+Lucifer LCF-R20,15
+Corsair CSR-V20,8
+Gotha GTHA-400,7
+Transit TR-10,2
+Corsair CSR-V12M 'Regulus',1
+Hellcat HCT-213D,1
+Hellcat HCT-213R,1
+Hellcat HCT-213S,1
+Stingray F-90S,1

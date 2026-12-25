@@ -1,0 +1,15 @@
+Federated Suns_LightAero
+Sparrowhawk SPR-H5,592
+Thrush TR-7,122
+Sabre SB-27,101
+Centurion CNT-1D,57
+Seydlitz SYD-Z2,39
+Centurion CNT-1A,19
+Centurion CNT-2D,19
+Seydlitz SYD-21,19
+Seydlitz SYD-Z3,19
+Cheetah F-10,5
+Sholagar SL-21,5
+Sparrowhawk SPR-H5K,2
+Cheetah F-11-R,1
+Sholagar SL-21L,1

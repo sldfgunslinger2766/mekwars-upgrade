@@ -1,0 +1,8 @@
+Mica Majority_MediumAero
+Lightning LTN-G15,250
+Shilone SL-17,250
+Hellcat HCT-213,170
+Lucifer LCF-R15,120
+Corsair CSR-V12,110
+Stingray F-90,90
+Corsair CSR-V20,10

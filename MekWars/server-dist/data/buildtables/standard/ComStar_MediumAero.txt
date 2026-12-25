@@ -1,0 +1,7 @@
+ComStar_MediumAero
+Gotha GTHA-500,480
+Ironsides IRN-SD1,170
+Hellcat II HCT-213B,140
+Lightning LTN-G15,120
+Stingray F-90,60
+Hellcat II HCT-214,30

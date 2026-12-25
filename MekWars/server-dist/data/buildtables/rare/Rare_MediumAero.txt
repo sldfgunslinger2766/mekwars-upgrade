@@ -1,0 +1,23 @@
+Rare_MediumAero
+Lucifer LCF-R15,189
+Shilone SL-17,171
+Stingray F-90,169
+Corsair CSR-V12,157
+Gotha GTHA-500,66
+Transit TR-10,50
+Lucifer LCF-R20,42
+Gotha GTHA-400,25
+Ironsides IRN-SD1,23
+Lucifer II LCF-R16K,22
+Corsair CSR-V20,14
+Hellcat II HCT-213B,13
+Transit TR-11,13
+Hellcat HCT-213,12
+Hellcat II HCT-214,11
+Samurai SL-25,8
+Shilone SL-17AC,6
+Corsair CSR-V12M 'Regulus',3
+Stingray F-90S,3
+Hellcat HCT-213D,1
+Hellcat HCT-213R,1
+Hellcat HCT-213S,1

@@ -1,0 +1,9 @@
+Periphery_HeavyAero
+Thunderbird TRB-D36,353
+Eagle EGL-R6,176
+Riever F-100,127
+Slayer SL-15,127
+Chippewa CHP-W5,98
+Stuka STU-K5,78
+Chippewa CHP-W10,29
+Stuka STU-K15,10

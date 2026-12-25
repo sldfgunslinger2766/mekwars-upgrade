@@ -1,0 +1,15 @@
+Free Worlds League_LightAero
+Cheetah F-10,528
+Cheetah F-12-S,174
+Thrush TR-7,154
+Sabre SB-27,63
+Cheetah F-11-R,59
+Seydlitz SYD-Z2,11
+Seydlitz SYD-21,3
+Seydlitz SYD-Z3,3
+Sparrowhawk SPR-H5,3
+Centurion CNT-1A,1
+Centurion CNT-1D,1
+Centurion CNT-2D,1
+Sholagar SL-21,1
+Sholagar SL-21L,1

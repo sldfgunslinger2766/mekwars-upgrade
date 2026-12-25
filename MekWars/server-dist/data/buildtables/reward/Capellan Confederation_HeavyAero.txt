@@ -1,0 +1,14 @@
+Capellan Confederation_HeavyAero
+Transgressor TR-13,377
+Thunderbird TRB-D36,141
+Eagle EGL-R6,136
+Transgressor TR-14 'AC',132
+Riever F-100,99
+Chippewa CHP-W5,50
+Riever F-100a,39
+Stuka STU-K5,16
+Stuka STU-K15,3
+Eagle EGL-R10,2
+Eagle EGL-R4,2
+Chippewa CHP-W10,1
+Eagle EGL-R9,1

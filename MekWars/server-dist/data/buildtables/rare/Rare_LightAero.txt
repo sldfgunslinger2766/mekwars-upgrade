@@ -1,0 +1,27 @@
+Rare_LightAero
+Seydlitz SYD-Z2,221
+Sparrowhawk SPR-H5,187
+Cheetah F-10,159
+Thrush TR-7,135
+Seydlitz SYD-21,60
+Sholagar SL-21,40
+Centurion CNT-1D,29
+Centurion CNT-1A,24
+Tomahawk THK-63,22
+Swift SWF-606,16
+Cheetah F-12-S,15
+Centurion CNT-2D,14
+Spad SPD-502,11
+Sholagar SL-21L,10
+Cheetah F-11-R,8
+Trident TRN-3U,8
+Sparrowhawk SPR-H5K,7
+Trident TRN-3T,7
+Zero ZRO-114,7
+Seydlitz SYD-Z3,6
+Tomahawk THK-53,5
+Rogue RGU-133E,3
+Swift SWF-606R,3
+Rogue RGU-133F,1
+Rogue RGU-133L,1
+Spad SPD-503,1

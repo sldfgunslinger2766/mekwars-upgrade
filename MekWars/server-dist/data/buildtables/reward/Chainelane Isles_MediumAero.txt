@@ -1,0 +1,15 @@
+Chainelane Isles_MediumAero
+Lucifer LCF-R15,282
+Lightning LTN-G15,281
+Shilone SL-17,137
+Corsair CSR-V12,120
+Stingray F-90,99
+Lucifer LCF-R20,52
+Corsair CSR-V20,19
+Stingray F-90S,5
+Hellcat HCT-213,1
+Hellcat HCT-213D,1
+Hellcat HCT-213R,1
+Hellcat HCT-213S,1
+Lucifer II LCF-R16K,1
+Shilone SL-17AC,1

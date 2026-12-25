@@ -1,0 +1,12 @@
+Oberon Confederation_LightAero
+Seydlitz SYD-Z2,297
+Sparrowhawk SPR-H5,168
+Cheetah F-10,120
+Thrush TR-7,108
+Sholagar SL-21,94
+Seydlitz SYD-21,84
+Centurion CNT-1D,40
+Centurion CNT-1A,38
+Centurion CNT-2D,20
+Sholagar SL-21L,20
+Seydlitz SYD-Z3,12

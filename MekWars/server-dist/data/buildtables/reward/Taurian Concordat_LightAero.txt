@@ -1,0 +1,10 @@
+Taurian Concordat_LightAero
+Seydlitz SYD-Z2,343
+Cheetah F-10,210
+Thrush TR-7,164
+Sparrowhawk SPR-H5,106
+Seydlitz SYD-21,96
+Centurion CNT-1D,41
+Centurion CNT-1A,20
+Centurion CNT-2D,20
+Seydlitz SYD-Z3,1

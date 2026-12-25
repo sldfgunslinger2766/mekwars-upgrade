@@ -1,0 +1,16 @@
+Barony of Strang_MediumAero
+Lightning LTN-G15,312
+Lucifer LCF-R15,210
+Corsair CSR-V12,150
+Shilone SL-17,149
+Stingray F-90,122
+Corsair CSR-V20,18
+Lucifer LCF-R20,13
+Transit TR-10,10
+Gotha GTHA-400,4
+Lucifer II LCF-R16K,3
+Shilone SL-17AC,2
+Transit TR-11,2
+Corsair CSR-V12M 'Regulus',1
+Samurai SL-25,1
+Stingray F-90S,1
