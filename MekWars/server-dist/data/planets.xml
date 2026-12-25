@@ -7133,12 +7133,6 @@
 				<TYPE>Mek</TYPE>
 			</UNITFACTORY>
 			<UNITFACTORY>
-				<FACTORYNAME>Bergan Industries BA Annex (Medium BattleArmor)</FACTORYNAME>
-				<SIZE>Medium</SIZE>
-				<FOUNDER>Draconis Combine</FOUNDER>
-				<TYPE>BattleArmor</TYPE>
-			</UNITFACTORY>
-			<UNITFACTORY>
 				<FACTORYNAME>Joint Equipment Systems (Light Vehicle)</FACTORYNAME>
 				<SIZE>Light</SIZE>
 				<FOUNDER>Draconis Combine</FOUNDER>
@@ -11479,12 +11473,6 @@
 				<TYPE>Mek</TYPE>
 			</UNITFACTORY>
 			<UNITFACTORY>
-				<FACTORYNAME>Arc-Royal MechWorks (Light BattleArmor)</FACTORYNAME>
-				<SIZE>Light</SIZE>
-				<FOUNDER>Lyran Commonwealth</FOUNDER>
-				<TYPE>BattleArmor</TYPE>
-			</UNITFACTORY>
-			<UNITFACTORY>
 				<FACTORYNAME>WC Aerospace Annex (Light Aero)</FACTORYNAME>
 				<SIZE>Light</SIZE>
 				<FOUNDER>Lyran Commonwealth</FOUNDER>
@@ -11507,12 +11495,6 @@
 				<SIZE>Heavy</SIZE>
 				<FOUNDER>Lyran Commonwealth</FOUNDER>
 				<TYPE>Mek</TYPE>
-			</UNITFACTORY>
-			<UNITFACTORY>
-				<FACTORYNAME>WC Site 2 (Medium BattleArmor)</FACTORYNAME>
-				<SIZE>Medium</SIZE>
-				<FOUNDER>Lyran Commonwealth</FOUNDER>
-				<TYPE>BattleArmor</TYPE>
 			</UNITFACTORY>
 			<UNITFACTORY>
 				<FACTORYNAME>WC Site 3 (Light Mek)</FACTORYNAME>
@@ -51679,12 +51661,6 @@
 				</INF>
 			</INFLUENCE>
 			<UNITFACTORY>
-				<FACTORYNAME>Industrial Complex Alpha (Medium BattleArmor)</FACTORYNAME>
-				<SIZE>Medium</SIZE>
-				<FOUNDER>Outworlds Alliance</FOUNDER>
-				<TYPE>BattleArmor</TYPE>
-			</UNITFACTORY>
-			<UNITFACTORY>
 				<FACTORYNAME>Snow Raven Industrial Complex Alpha (Medium Mek)</FACTORYNAME>
 				<SIZE>Medium</SIZE>
 				<FOUNDER>Outworlds Alliance</FOUNDER>
@@ -75334,12 +75310,6 @@
 				<SIZE>Heavy</SIZE>
 				<FOUNDER>Free Worlds League</FOUNDER>
 				<TYPE>Aero</TYPE>
-			</UNITFACTORY>
-			<UNITFACTORY>
-				<FACTORYNAME>Free Worlds Defence Industries (Light BattleArmor)</FACTORYNAME>
-				<SIZE>Light</SIZE>
-				<FOUNDER>Free Worlds League</FOUNDER>
-				<TYPE>BattleArmor</TYPE>
 			</UNITFACTORY>
 			<UNITFACTORY>
 				<FACTORYNAME>Gibson Federated BattleMechs (A Division of Free Worlds Defense Industries) (Light Mek)</FACTORYNAME>
@@ -112282,12 +112252,6 @@
 				<FOUNDER>Draconis Combine</FOUNDER>
 				<TYPE>Mek</TYPE>
 			</UNITFACTORY>
-			<UNITFACTORY>
-				<FACTORYNAME>Clan Diamond Shark IndustriPlex-C (Medium BattleArmor)</FACTORYNAME>
-				<SIZE>Medium</SIZE>
-				<FOUNDER>Draconis Combine</FOUNDER>
-				<TYPE>BattleArmor</TYPE>
-			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Itabaiana Badlands Climate</ADVTERRAIN>
@@ -122732,12 +122696,6 @@
 				<SIZE>Heavy</SIZE>
 				<FOUNDER>Draconis Combine</FOUNDER>
 				<TYPE>Vehicle</TYPE>
-			</UNITFACTORY>
-			<UNITFACTORY>
-				<FACTORYNAME>Swedenborg Heavy Industries (Medium BattleArmor)</FACTORYNAME>
-				<SIZE>Medium</SIZE>
-				<FOUNDER>Draconis Combine</FOUNDER>
-				<TYPE>BattleArmor</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -175107,12 +175065,6 @@
 				</INF>
 			</INFLUENCE>
 			<UNITFACTORY>
-				<FACTORYNAME>Clan Hell's Horses (Heavy BattleArmor)</FACTORYNAME>
-				<SIZE>Heavy</SIZE>
-				<FOUNDER>Clan Hells Horses</FOUNDER>
-				<TYPE>BattleArmor</TYPE>
-			</UNITFACTORY>
-			<UNITFACTORY>
 				<FACTORYNAME>Industriplex Theta (Medium BattleArmor)</FACTORYNAME>
 				<SIZE>Medium</SIZE>
 				<FOUNDER>Clan Hells Horses</FOUNDER>
@@ -175542,12 +175494,6 @@
 					<AMOUNT>100</AMOUNT>
 				</INF>
 			</INFLUENCE>
-			<UNITFACTORY>
-				<FACTORYNAME>Niops Project Workshop III (Light BattleArmor)</FACTORYNAME>
-				<SIZE>Light</SIZE>
-				<FOUNDER>Periphery</FOUNDER>
-				<TYPE>BattleArmor</TYPE>
-			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Niops (Niops V VI VII) Badlands Climate</ADVTERRAIN>
@@ -214157,12 +214103,6 @@
 				<TYPE>Mek</TYPE>
 			</UNITFACTORY>
 			<UNITFACTORY>
-				<FACTORYNAME>WC Aux Site 2 (Medium BattleArmor)</FACTORYNAME>
-				<SIZE>Medium</SIZE>
-				<FOUNDER>Periphery</FOUNDER>
-				<TYPE>BattleArmor</TYPE>
-			</UNITFACTORY>
-			<UNITFACTORY>
 				<FACTORYNAME>Wolf Clan Site 1 (Assault Mek)</FACTORYNAME>
 				<SIZE>Assault</SIZE>
 				<FOUNDER>Periphery</FOUNDER>
@@ -215030,12 +214970,6 @@
 				<SIZE>Light</SIZE>
 				<FOUNDER>Lyran Commonwealth</FOUNDER>
 				<TYPE>Vehicle</TYPE>
-			</UNITFACTORY>
-			<UNITFACTORY>
-				<FACTORYNAME>Olivetti Weaponry (Medium BattleArmor)</FACTORYNAME>
-				<SIZE>Medium</SIZE>
-				<FOUNDER>Lyran Commonwealth</FOUNDER>
-				<TYPE>BattleArmor</TYPE>
 			</UNITFACTORY>
 			<UNITFACTORY>
 				<FACTORYNAME>Olivetti Weaponry (Formerly Earthwerks Inc.) (Heavy Mek)</FACTORYNAME>
@@ -220334,12 +220268,6 @@
 				<SIZE>Medium</SIZE>
 				<FOUNDER>Lyran Commonwealth</FOUNDER>
 				<TYPE>Vehicle</TYPE>
-			</UNITFACTORY>
-			<UNITFACTORY>
-				<FACTORYNAME>WC Site OZ-2 (Medium BattleArmor)</FACTORYNAME>
-				<SIZE>Medium</SIZE>
-				<FOUNDER>Lyran Commonwealth</FOUNDER>
-				<TYPE>BattleArmor</TYPE>
 			</UNITFACTORY>
 			<UNITFACTORY>
 				<FACTORYNAME>WC Site OZ-3 (Medium Vehicle)</FACTORYNAME>
@@ -231098,12 +231026,6 @@
 				</INF>
 			</INFLUENCE>
 			<UNITFACTORY>
-				<FACTORYNAME>Comguard Tukayyid Battle Armor Production Facility (Light BattleArmor)</FACTORYNAME>
-				<SIZE>Light</SIZE>
-				<FOUNDER>Draconis Combine</FOUNDER>
-				<TYPE>BattleArmor</TYPE>
-			</UNITFACTORY>
-			<UNITFACTORY>
 				<FACTORYNAME>Manufacturing Plant SFF-TU1 (Medium Mek)</FACTORYNAME>
 				<SIZE>Medium</SIZE>
 				<FOUNDER>Draconis Combine</FOUNDER>
@@ -231556,12 +231478,6 @@
 				<SIZE>Heavy</SIZE>
 				<FOUNDER>Lyran Commonwealth</FOUNDER>
 				<TYPE>Vehicle</TYPE>
-			</UNITFACTORY>
-			<UNITFACTORY>
-				<FACTORYNAME>Trellshire Heavy Industries (Medium BattleArmor)</FACTORYNAME>
-				<SIZE>Medium</SIZE>
-				<FOUNDER>Lyran Commonwealth</FOUNDER>
-				<TYPE>BattleArmor</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -239480,12 +239396,6 @@
 				<SIZE>Medium</SIZE>
 				<FOUNDER>Draconis Combine</FOUNDER>
 				<TYPE>Vehicle</TYPE>
-			</UNITFACTORY>
-			<UNITFACTORY>
-				<FACTORYNAME>W-7 Facilities (Medium BattleArmor)</FACTORYNAME>
-				<SIZE>Medium</SIZE>
-				<FOUNDER>Draconis Combine</FOUNDER>
-				<TYPE>BattleArmor</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>

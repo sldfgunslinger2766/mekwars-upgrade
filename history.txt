@@ -105,11 +105,10 @@ New MM 0.49
   * DropShips and other large spacecraft get heavy Aero factories,    *
   * but the generated Aero tables only have fighters.                 *
   *********************************************************************
-+ The server template has factories made with this tool: 1,251 on 324 worlds, for
++ The server template has factories made with this tool: 1,236 on 323 worlds, for
   the units that exist in 3025, and build tables for Aero and BattleArmor units.
-  Known problem: 15 BattleArmor factories of Inner Sphere and Periphery factions
-  and of Clan Hells Horses have no build table, because MegaMek has no such units
-  for these factions in 3025. They give a broken unit.
+  15 BattleArmor factories were left out, because MegaMek has no such units for
+  their factions in 3025.
 + "gradlew distributions" makes .tar.gz archives of the client, the dedicated host
   and the server in build/distributions. The folders that are ready to run are in
   build/install now. Move the folders of an older build there from
