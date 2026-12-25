@@ -50,6 +50,7 @@ final class MapReport {
     private final Map<String, Integer> worldsByFaction = new TreeMap<>();
     private final Map<String, Integer> worldsByBiome = new TreeMap<>();
     private final Map<String, Integer> mergedOwners = new TreeMap<>();
+    private final Map<String, Integer> otherOwners = new TreeMap<>();
     private final Map<String, Integer> factories = new TreeMap<>();
     private final Set<String> lostFactories = new TreeSet<>();
     private final Set<String> renamedWorlds = new LinkedHashSet<>();
@@ -82,6 +83,14 @@ final class MapReport {
 
     void addMergedOwner(String owner) {
         mergedOwners.merge(owner, 1, Integer::sum);
+    }
+
+    /**
+     * @param owner      the codes of the owners in MegaMek, of which at least one does not exist in the campaign
+     * @param otherOwner the codes of the earlier or later owners, which now have the world
+     */
+    void addOtherOwner(String owner, String otherOwner) {
+        otherOwners.merge("%s \u2192 %s".formatted(owner, otherOwner), 1, Integer::sum);
     }
 
     /**
@@ -154,6 +163,7 @@ final class MapReport {
         text.append(FactionGeneratorMessages.get("map.year", String.valueOf(year))).append('\n');
         appendCounts(text, "map.factions", worldsByFaction);
         appendList(text, "map.landless", landlessFactions);
+        appendCounts(text, "map.otherOwner", otherOwners);
         appendCounts(text, "map.merged", mergedOwners);
         appendList(text, "map.leftOut", leftOutWorlds);
         appendList(text, "map.hidden", hiddenWorlds);

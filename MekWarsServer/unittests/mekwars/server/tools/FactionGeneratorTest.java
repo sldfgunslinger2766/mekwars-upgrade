@@ -203,11 +203,14 @@ class FactionGeneratorTest {
         options = FactionGeneratorMain.parse("--year", "3025", "--playable-only", "--planets", "--keep-hidden-worlds");
         assertNotNull(options.map());
         assertTrue(options.map().keepHidden());
-        assertEquals(FactionSelection.ALL, FactionGeneratorMain.parse("--year", "3025").selection());
+        assertEquals(FactionSelection.MASTER_UNIT_LIST, FactionGeneratorMain.parse("--year", "3025").selection());
+        options = FactionGeneratorMain.parse("--year", "3025", "--planets", "--keep-hidden-worlds");
+        assertNotNull(options.map());
+        assertTrue(options.map().keepHidden());
         assertThrows(IllegalArgumentException.class,
               () -> FactionGeneratorMain.parse("--year", "3025", "--playable-only", "--no-minor"));
         assertThrows(IllegalArgumentException.class,
-              () -> FactionGeneratorMain.parse("--year", "3025", "--planets", "--keep-hidden-worlds"));
+              () -> FactionGeneratorMain.parse("--year", "3025", "--all-factions", "--planets", "--keep-hidden-worlds"));
         assertThrows(IllegalArgumentException.class,
               () -> FactionGeneratorMain.parse("--year", "3025", "--playable-only", "--keep-hidden-worlds"));
     }
@@ -218,7 +221,7 @@ class FactionGeneratorTest {
               "<FACTION>Davion</FACTION><FACTION>Solaris Training Company</FACTION>");
         Path output = directory.resolve("factions.xml");
         String report = FactionGeneratorMain.generate(
-              FactionGeneratorMain.parse("--year", "3025", "--output", output.toString()));
+              FactionGeneratorMain.parse("--year", "3025", "--all-factions", "--output", output.toString()));
         assertTrue(Files.exists(output));
         assertTrue(report.contains("Federated Suns"), report);
         assertTrue(report.contains("Davion"), report);

@@ -77,11 +77,7 @@ class FactionGeneratorFrame extends JFrame {
 
     private final JSpinner yearSpinner =
           new JSpinner(new SpinnerNumberModel(DEFAULT_YEAR, FIRST_YEAR, LAST_YEAR, 1));
-    /** In the order of {@link FactionSelection}. */
-    private final JComboBox<String> selectionBox = new JComboBox<>(new String[] {
-          FactionGeneratorMessages.get("window.factions.all"),
-          FactionGeneratorMessages.get("window.factions.noMinor"),
-          FactionGeneratorMessages.get("window.factions.playable") });
+    private final JComboBox<String> selectionBox = createSelectionBox();
     private final JCheckBox mapCheckBox = new JCheckBox(FactionGeneratorMessages.get("window.map"), true);
     private final JCheckBox hiddenCheckBox = new JCheckBox(FactionGeneratorMessages.get("window.hidden"), false);
     private final JTextField dataField = new JTextField(FactionGeneratorMain.DEFAULT_DATA.toString(), 40);
@@ -95,7 +91,6 @@ class FactionGeneratorFrame extends JFrame {
 
         // a year without a thousands separator
         yearSpinner.setEditor(new JSpinner.NumberEditor(yearSpinner, "0"));
-        selectionBox.setToolTipText(FactionGeneratorMessages.get("window.factions.tooltip"));
         hiddenCheckBox.setToolTipText(FactionGeneratorMessages.get("window.hidden.tooltip"));
         selectionBox.addActionListener(event -> updateHiddenCheckBox());
         mapCheckBox.addActionListener(event -> updateHiddenCheckBox());
@@ -164,13 +159,31 @@ class FactionGeneratorFrame extends JFrame {
         return button;
     }
 
-    private FactionSelection getSelection() {
-        return FactionSelection.values()[selectionBox.getSelectedIndex()];
+    /**
+     * @return a list to choose the factions from
+     *
+     * @see #getSelection(JComboBox)
+     */
+    static JComboBox<String> createSelectionBox() {
+        JComboBox<String> box = new JComboBox<>(new String[] {
+              FactionGeneratorMessages.get("window.factions.mul"),
+              FactionGeneratorMessages.get("window.factions.all") });
+        box.setToolTipText(FactionGeneratorMessages.get("window.factions.tooltip"));
+        return box;
     }
 
-    /** Worlds without an owner exist only if the map is limited to playable factions. */
+    /**
+     * @param box a list from {@link #createSelectionBox()}
+     *
+     * @return the choice of the user
+     */
+    static FactionSelection getSelection(JComboBox<String> box) {
+        return (box.getSelectedIndex() == 1) ? FactionSelection.ALL : FactionSelection.MASTER_UNIT_LIST;
+    }
+
+    /** Worlds without an owner exist only if the map is limited to the worlds of its factions. */
     private void updateHiddenCheckBox() {
-        hiddenCheckBox.setEnabled(mapCheckBox.isSelected() && (getSelection() == FactionSelection.PLAYABLE));
+        hiddenCheckBox.setEnabled(mapCheckBox.isSelected() && getSelection(selectionBox).hasOnlyOwnWorlds());
     }
 
     private void generate() {
@@ -180,7 +193,7 @@ class FactionGeneratorFrame extends JFrame {
               : null;
         FactionGeneratorMain.Options options;
         try {
-            options = new FactionGeneratorMain.Options((Integer) yearSpinner.getValue(), getSelection(),
+            options = new FactionGeneratorMain.Options((Integer) yearSpinner.getValue(), getSelection(selectionBox),
                   Path.of(dataField.getText().trim()), Path.of(outputField.getText().trim()), true, map);
         } catch (InvalidPathException exception) {
             showError(FactionGeneratorMessages.get("error.path", exception.getInput()));

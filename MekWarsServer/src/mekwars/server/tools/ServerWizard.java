@@ -452,7 +452,7 @@ final class ServerWizard {
             if (options.planets() != null) {
                 Planets planets = options.planets();
                 map = new FactionGeneratorMain.MapSettings(planets.maxDistance(), planets.minWorlds(), serverData,
-                      planets.keepHidden() && (options.factions() == FactionSelection.PLAYABLE));
+                      planets.keepHidden() && options.factions().hasOnlyOwnWorlds());
                 addMapResults();
             }
             addReport(FactionGeneratorMain.generate(new FactionGeneratorMain.Options(year, options.factions(),

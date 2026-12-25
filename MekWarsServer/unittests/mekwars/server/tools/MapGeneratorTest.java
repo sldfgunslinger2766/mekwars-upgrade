@@ -138,6 +138,23 @@ class MapGeneratorTest {
               new MapGenerator.MapOptions(year, MAX_DISTANCE, minWorlds, otherWorlds), template, TRAINING_FACTION);
     }
 
+    @Test
+    void givesWorldsOfAbsentFactionsToOtherOwners() throws IOException {
+        // MegaMek has the Federated Commonwealth in 3050, but the Master Unit List only from 3055
+        MulFactionSelector.Selection selection = FactionGenerator.selectFromMul(FactionGeneratorMain.DEFAULT_DATA, 3050,
+              MulFactionList.readSupplied());
+        MapGenerator.GeneratedMap map = MapGenerator.generate(systems, selection.factions(),
+              new MapGenerator.MapOptions(3050, MAX_DISTANCE, 1, MapGenerator.OtherWorlds.LEAVE_OUT,
+                    selection.absentKeys()), TEMPLATE, TRAINING_FACTION);
+        Map<String, SPlanet> planets = readWithServer(map);
+        assertEquals("Federated Suns", getOwner(planets.get("new avalon")));
+        assertEquals("Lyran Commonwealth", getOwner(planets.get("tharkad")));
+        // its previous owner, the Tikonov Free Republic, is not in the list
+        assertTrue(planets.containsKey("tikonov"));
+        assertFalse(map.planets().contains("Federated Commonwealth"));
+        assertFalse(map.planets().contains(">Periphery<"));
+    }
+
     /** Writes the files and reads them with the parsers of the server. */
     private Map<String, SPlanet> readWithServer(MapGenerator.GeneratedMap map) throws IOException {
         Path factions = Files.writeString(directory.resolve("factions.xml"), FactionGenerator.toXml(map.factions()));

@@ -34,13 +34,26 @@
 package mekwars.server.tools;
 
 /**
- * Which factions of MegaMek a campaign gets.
+ * Which factions a campaign gets.
  */
 public enum FactionSelection {
-    /** All factions of the year. */
+    /**
+     * Those that the Master Unit List has for the year. Worlds without such an owner are not on the map. This is the
+     * default.
+     */
+    MASTER_UNIT_LIST,
+    /** All factions of MegaMek in the year. */
     ALL,
     /** All but minor powers and small states. */
     NO_MINOR,
     /** Only those that MegaMek marks as playable. Worlds without such an owner are not on the map. */
-    PLAYABLE
+    PLAYABLE;
+
+    /**
+     *  {@code true} if the map only has the worlds of these factions, {@code false} if other worlds belong to a
+     *       collective faction
+     */
+    public boolean hasOnlyOwnWorlds() {
+        return (this == MASTER_UNIT_LIST) || (this == PLAYABLE);
+    }
 }

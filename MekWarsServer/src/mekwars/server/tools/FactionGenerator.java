@@ -94,7 +94,7 @@ public final class FactionGenerator {
      *
      * @return the factions, sorted by name
      *
-     * @throws IOException if the folder has no readable faction files
+     * @throws IOException if the folder has no readable faction files, or the Master Unit List cannot be read
      */
     public static List<GeneratedFaction> generate(Path factionDirectory, int year, FactionSelection selection)
           throws IOException {
@@ -102,7 +102,35 @@ public final class FactionGenerator {
         if (factions.isEmpty()) {
             throw new IOException(FactionGeneratorMessages.get("error.noData", factionDirectory.toAbsolutePath()));
         }
+        if (selection == FactionSelection.MASTER_UNIT_LIST) {
+            return selectFromMul(factionDirectory, year, MulFactionList.load()).factions();
+        }
         return select(factions, year, selection);
+    }
+
+    /**
+     * Selects the factions of the Master Unit List for a campaign.
+     *
+     * @param factionDirectory the folder with MegaMek's faction files, usually {@code data/universe/factions}. The folder
+     *                         {@code commands} next to it has the mercenary commands.
+     * @param year             the game year
+     * @param list             the Master Unit List
+     *
+     * @return the factions and what to tell the operator about them
+     *
+     * @throws IOException if the folder has no readable faction files
+     */
+    static MulFactionSelector.Selection selectFromMul(Path factionDirectory, int year, MulFactionList list)
+          throws IOException {
+        List<Faction2> factions = new ArrayList<>(new Factions2(factionDirectory.toString()).getFactions());
+        if (factions.isEmpty()) {
+            throw new IOException(FactionGeneratorMessages.get("error.noData", factionDirectory.toAbsolutePath()));
+        }
+        Path commandDirectory = factionDirectory.resolveSibling("commands");
+        if (Files.isDirectory(commandDirectory)) {
+            factions.addAll(new Factions2(commandDirectory.toString()).getFactions());
+        }
+        return new MulFactionSelector(list, factions, year).select();
     }
 
     /**
@@ -128,7 +156,7 @@ public final class FactionGenerator {
      *
      * @param factions  the factions to choose from
      * @param year      the game year
-     * @param selection which of the factions to use
+     * @param selection which of the factions to use; not {@link FactionSelection#MASTER_UNIT_LIST}
      *
      * @return the factions, sorted by name
      */
@@ -168,6 +196,7 @@ public final class FactionGenerator {
     private static boolean isSelected(Faction2 faction, FactionSelection selection) {
         return switch (selection) {
             case ALL -> true;
+            case MASTER_UNIT_LIST -> throw new IllegalArgumentException(selection.name());
             case NO_MINOR -> !isMinor(faction);
             case PLAYABLE -> faction.is(FactionTag.PLAYABLE);
         };

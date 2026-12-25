@@ -1,0 +1,75 @@
+# The factions of the Master Unit List, https://masterunitlist.battletech.com/factions, as of December 2026.
+# The faction generator reads the current list from that page, and uses the years and names here if it cannot.
+# The keys are always from here: page of the faction;key in MegaMek;first year;last year;abbreviation;name
+# NAW, JFFZ and S7 have no counterpart in MegaMek.
+capellan-confederation;CC;2367;present;CC;Capellan Confederation
+comstar;CS;2788;3141;CS;ComStar
+draconis-combine;DC;2319;present;DC;Draconis Combine
+free-worlds-league-duchy-of-andurien;DA;3068;present;FW(DA);Duchy of Andurien (FWL)
+free-worlds-league-duchy-of-tamarind-abbey;DTA;3071;3139;FW(TAD);Duchy of Tamarind-Abbey (FWL)
+federated-commonwealth;FC;3055;3067;FC;Federated Commonwealth
+federated-suns;FS;2317;present;FS;Federated Suns
+free-rasalhague-republic;FRR;3034;3103;FR;Free Rasalhague Republic
+free-worlds-league;FWL;2271;present;FW;Free Worlds League
+lyran-alliance;LA;3057;3084;LA;Lyran Alliance
+lyran-commonwealth;LA;2341;present;LC;Lyran Commonwealth
+free-worlds-league-marik-stewart-commonwealth;MSC;3082;3138;FW(MS);Marik-Stewart Commonwealth (FWL)
+free-worlds-league-non-aligned-worlds;NAW;3079;3150;FW(NAW);Non-Aligned Worlds (FWL)
+free-worlds-league-oriente-protectorate;OP;3068;3139;FW(OP);Oriente Protectorate (FWL)
+free-worlds-league-regulan-fiefs;RF;3068;3148;FW(RF);Regulan Fiefs (FWL)
+republic-of-the-sphere;ROS;3081;3151;RS;Republic of the Sphere
+free-worlds-league-rim-commonality;RCM;2681;3139;FWL(RC);Rim Commonality (FWL)
+st-ives-compact;SIC;3029;3063;SIC;St. Ives Compact
+tamar-pact;TamP;3151;present;TP;Tamar Pact
+terran-hegemony;TH;2315;2767;TH;Terran Hegemony
+vesper-marches;VSM;3151;present;VM;Vesper Marches
+word-of-blake;WOB;3052;3081;WB;Word of Blake
+alyina-mercantile-league;AML;3151;present;AML;Alyina Mercantile League
+clan-blood-spirit;CBS;2807;3084;CBS;Clan Blood Spirit
+clan-burrock;CB;2807;3074;CBR;Clan Burrock
+clan-cloud-cobra;CCC;2807;present;CCC;Clan Cloud Cobra
+clan-coyote;CCO;2807;present;CCY;Clan Coyote
+clan-diamond-shark;CDS;2895;3100;CDS;Clan Diamond Shark
+clan-fire-mandrill;CFM;2807;3073;CFM;Clan Fire Mandrill
+clan-ghost-bear;CGB;2807;3080;CGB;Clan Ghost Bear
+clan-goliath-scorpion;CGS;2807;3078;CGS;Clan Goliath Scorpion
+clan-hell-s-horses;CHH;2807;present;CHH;Clan Hell's Horses
+clan-ice-hellion;CIH;2807;3074;CIH;Clan Ice Hellion
+clan-jade-falcon;CJF;2807;present;CJF;Clan Jade Falcon
+clan-mongoose;CMG;2807;2868;CMN;Clan Mongoose
+clan-nova-cat;CNC;2807;3143;CNC;Clan Nova Cat
+clan-protectorate;CP;3138;present;CP;Clan Protectorate
+clan-sea-fox;CDS;2807;present;CSF;Clan Sea Fox
+clan-smoke-jaguar;CSJ;2807;present;CSJ;Clan Smoke Jaguar
+clan-snow-raven;CSR;2807;3083;CSR;Clan Snow Raven
+clan-star-adder;CSA;2807;present;CSA;Clan Star Adder
+clan-steel-viper;CSV;2807;3075;CSV;Clan Steel Viper
+clan-stone-lion;CSL;3075;present;CSL;Clan Stone Lion
+clan-widowmaker;CWI;2807;2834;CWM;Clan Widowmaker
+clan-wolf;CW;2807;3151;CWF;Clan Wolf
+clan-wolf-in-exile;CWIE;3057;3151;CWX;Clan Wolf (in Exile)
+clan-wolverine;CWOV;2807;2823;CWV;Clan Wolverine
+ilclan-wolf;CW;3151;present;iCW;ilClan Wolf
+jade-falcon-remnant;JFFZ;3152;present;JFFZ;Jade Falcon Remnant
+rasalhague-dominion;RD;3103;present;RD;Rasalhague Dominion
+raven-alliance;RA;3083;present;RA;Raven Alliance
+society;SOC;2901;3085;Soc;Society
+star-league-in-exile;SLIE;2781;2822;SLDFE;Star League in Exile
+wolf-empire;CWE;3142;present;SLWE;Wolf Empire
+calderon-protectorate;CDP;3066;present;CP;Calderon Protectorate
+circinus-federation;CIR;2785;3081;CF;Circinus Federation
+filtvelt-coalition;FVC;3072;present;FV;Filtvelt Coalition
+fronc-reaches;FR;3066;present;FR;Fronc Reaches
+magistracy-of-canopus;MOC;2530;present;MC;Magistracy of Canopus
+marian-hegemony;MH;2920;present;MH;Marian Hegemony
+outworlds-alliance;OA;2413;3083;OA;Outworlds Alliance
+pirates;PIR;2005;present;PX;Pirates
+rim-worlds-republic;RWR;2250;2779;RWR;Rim Worlds Republic
+scorpion-empire;CGS;3080;present;EI;Scorpion Empire
+taurian-concordat;TC;2335;present;TC;Taurian Concordat
+kell-hounds;MERC.KH;3010;present;KH;Kell Hounds
+mercenary;MERC;2005;present;ME;Mercenary
+wolf-s-dragoons;MERC.WD;3004;present;WD;Wolf's Dragoons
+solaris-7;S7;2901;present;S7;Solaris 7
+star-league-first;SL;2571;2780;SL1;Star League (First)
+star-league-second;SL;3058;3067;SL2;Star League (Second)

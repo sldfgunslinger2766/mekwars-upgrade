@@ -39,6 +39,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -79,16 +80,34 @@ final class CanonSystemReader {
     private static final double MINIMUM_GRAVITY = 0.1;
     private static final double MAXIMUM_GRAVITY = 10.0;
 
+    /** How far from the game year to look for another owner. */
+    private static final int MOST_YEARS_AWAY = 200;
+
     private final LocalDate date;
     private final MapReport report;
+    private final Set<String> absentOwners;
+    private final Set<String> campaignOwners;
 
     /**
      * @param year   the game year; the map shows its first day
      * @param report receives the systems that need a look
      */
     CanonSystemReader(int year, MapReport report) {
+        this(year, report, Set.of(), Set.of());
+    }
+
+    /**
+     * @param year           the game year; the map shows its first day
+     * @param report         receives the systems that need a look
+     * @param absentOwners   the codes of factions that the campaign does not have in this year although MegaMek gives them
+     *                       worlds; {@link #readBySystem} gives these worlds to an earlier or later owner
+     * @param campaignOwners the codes of the factions that the campaign has; not used without absent owners
+     */
+    CanonSystemReader(int year, MapReport report, Set<String> absentOwners, Set<String> campaignOwners) {
         date = LocalDate.of(year, 1, 1);
         this.report = report;
+        this.absentOwners = Set.copyOf(absentOwners);
+        this.campaignOwners = Set.copyOf(campaignOwners);
     }
 
     /**
@@ -143,7 +162,7 @@ final class CanonSystemReader {
         Map<String, MapWorld> worlds = new LinkedHashMap<>();
         Set<String> usedNames = new HashSet<>(Set.of(TRAINING_WORLD.toLowerCase(Locale.ROOT)));
         for (PlanetarySystem system : sorted) {
-            List<String> owners = system.isConnector() ? List.of() : readOwners(system);
+            List<String> owners = system.isConnector() ? List.of() : readPresentOwners(system);
             if (owners.equals(List.of(ABANDONED))) {
                 report.countAbandonedWorld();
                 continue;
@@ -162,8 +181,49 @@ final class CanonSystemReader {
      *       {@link #UNKNOWN} alone if there is no known owner
      */
     List<String> readOwners(PlanetarySystem system) {
+        return readOwners(system, date);
+    }
+
+    /**
+     * Finds the owners. If one of them does not exist in the campaign, the world goes to those who had it before. If the
+     * campaign does not have these either, it goes to the next later owner that the campaign has. If there is none, the
+     * world keeps the owners it has.
+     */
+    private List<String> readPresentOwners(PlanetarySystem system) {
+        List<String> owners = readOwners(system);
+        if (Collections.disjoint(owners, absentOwners)) {
+            return owners;
+        }
+        List<String> otherOwners = findEarlierOwners(system);
+        for (int years = 1; (years <= MOST_YEARS_AWAY) && !isInCampaign(otherOwners); years++) {
+            otherOwners = readOwners(system, date.plusYears(years));
+        }
+        if (!isInCampaign(otherOwners)) {
+            return owners;
+        }
+        report.addOtherOwner(String.join(", ", owners), String.join(", ", otherOwners));
+        return otherOwners;
+    }
+
+    /** @return the last owners before the game year that can have the world; empty if there are none */
+    private List<String> findEarlierOwners(PlanetarySystem system) {
+        for (int years = 1; years <= MOST_YEARS_AWAY; years++) {
+            List<String> owners = readOwners(system, date.minusYears(years));
+            boolean isInhabited = !owners.equals(List.of(ABANDONED)) && !owners.equals(List.of(UNKNOWN));
+            if (isInhabited && Collections.disjoint(owners, absentOwners)) {
+                return owners;
+            }
+        }
+        return List.of();
+    }
+
+    private boolean isInCampaign(List<String> owners) {
+        return !Collections.disjoint(owners, campaignOwners);
+    }
+
+    private static List<String> readOwners(PlanetarySystem system, LocalDate when) {
         Set<String> owners = new TreeSet<>();
-        for (Faction faction : system.getFactionSet(date)) {
+        for (Faction faction : system.getFactionSet(when)) {
             owners.add(faction.getShortName());
         }
         owners.removeAll(NO_OWNER);

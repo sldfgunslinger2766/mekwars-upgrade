@@ -127,10 +127,7 @@ class ServerWizardFrame extends JFrame {
     private final JRadioButton blankButton = new JRadioButton(FactionGeneratorMessages.get("wizard.start.blank"));
 
     private final JCheckBox factionsCheckBox = createStepCheckBox("wizard.step.factions");
-    private final JComboBox<String> selectionComboBox = new JComboBox<>(new String[] {
-          FactionGeneratorMessages.get("window.factions.all"),
-          FactionGeneratorMessages.get("window.factions.noMinor"),
-          FactionGeneratorMessages.get("window.factions.playable") });
+    private final JComboBox<String> selectionComboBox = FactionGeneratorFrame.createSelectionBox();
     private final JCheckBox tablesCheckBox = createStepCheckBox("wizard.step.tables");
     private final Map<Integer, JCheckBox> typeCheckBoxes = new LinkedHashMap<>();
     private final JCheckBox vtolCheckBox = new JCheckBox(FactionGeneratorMessages.get("unitTables.window.vtols"));
@@ -256,7 +253,6 @@ class ServerWizardFrame extends JFrame {
         for (int type : ServerWizard.ALL_TYPES) {
             typeCheckBoxes.put(type, new JCheckBox(Unit.getTypeClassDesc(type), true));
         }
-        selectionComboBox.setToolTipText(FactionGeneratorMessages.get("window.factions.tooltip"));
         hiddenCheckBox.setToolTipText(FactionGeneratorMessages.get("window.hidden.tooltip"));
         minWorldsSpinner.setToolTipText(FactionGeneratorMessages.get("wizard.planets.minWorlds.tooltip"));
 
@@ -351,7 +347,7 @@ class ServerWizardFrame extends JFrame {
         // the factions of the server are not changed for the map
         minWorldsLabel.setEnabled(hasPlanets && hasFactions);
         minWorldsSpinner.setEnabled(hasPlanets && hasFactions);
-        hiddenCheckBox.setEnabled(hasPlanets && (!hasFactions || (getSelection() == FactionSelection.PLAYABLE)));
+        hiddenCheckBox.setEnabled(hasPlanets && (!hasFactions || getSelection().hasOnlyOwnWorlds()));
         introducedCheckBox.setEnabled(factoriesCheckBox.isSelected());
         removeCheckBox.setEnabled(factoriesCheckBox.isSelected());
         List.of(unitFolderField, unitFolderButton, convertCheckBox)
@@ -359,11 +355,7 @@ class ServerWizardFrame extends JFrame {
     }
 
     private FactionSelection getSelection() {
-        return switch (selectionComboBox.getSelectedIndex()) {
-            case 1 -> FactionSelection.NO_MINOR;
-            case 2 -> FactionSelection.PLAYABLE;
-            default -> FactionSelection.ALL;
-        };
+        return FactionGeneratorFrame.getSelection(selectionComboBox);
     }
 
     private void showPage(Page newPage) {

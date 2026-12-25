@@ -97,8 +97,9 @@ public final class FactionGeneratorMain {
      * @param maxDistance the greatest distance from Terra in light years
      * @param minWorlds   factions with fewer worlds are merged; 1 to keep all of them
      * @param template    the folder with the previous versions of the files; {@code null} for the output folder
-     * @param keepHidden  with {@link FactionSelection#PLAYABLE}: {@code true} to keep the worlds without a playable owner
-     *                    as systems that players do not see, {@code false} to leave them out
+     * @param keepHidden  if the map {@link FactionSelection#hasOnlyOwnWorlds() only has the worlds of its factions}:
+     *                    {@code true} to keep the other worlds as systems that players do not see, {@code false} to
+     *                    leave them out
      */
     record MapSettings(int maxDistance, int minWorlds, @Nullable Path template, boolean keepHidden) {}
 
@@ -160,8 +161,7 @@ public final class FactionGeneratorMain {
      */
     static Options parse(String... arguments) {
         Integer year = null;
-        boolean leaveOutMinor = false;
-        boolean playableOnly = false;
+        FactionSelection selection = null;
         boolean keepHidden = false;
         Path data = DEFAULT_DATA;
         Path output = DEFAULT_OUTPUT;
@@ -174,8 +174,9 @@ public final class FactionGeneratorMain {
             String argument = arguments[index];
             String next = (index + 1 < arguments.length) ? arguments[index + 1] : null;
             switch (argument) {
-                case "--no-minor" -> leaveOutMinor = true;
-                case "--playable-only" -> playableOnly = true;
+                case "--all-factions" -> selection = select(selection, FactionSelection.ALL);
+                case "--no-minor" -> selection = select(selection, FactionSelection.NO_MINOR);
+                case "--playable-only" -> selection = select(selection, FactionSelection.PLAYABLE);
                 case "--keep-hidden-worlds" -> keepHidden = true;
                 case "--overwrite" -> overwrite = true;
                 case "--planets" -> hasMap = true;
@@ -210,20 +211,21 @@ public final class FactionGeneratorMain {
         if (year == null) {
             throw new IllegalArgumentException(FactionGeneratorMessages.get("error.noYear"));
         }
-        if (leaveOutMinor && playableOnly) {
-            throw new IllegalArgumentException(FactionGeneratorMessages.get("error.selection"));
+        if (selection == null) {
+            selection = FactionSelection.MASTER_UNIT_LIST;
         }
-        if (keepHidden && !(playableOnly && hasMap)) {
+        if (keepHidden && !(selection.hasOnlyOwnWorlds() && hasMap)) {
             throw new IllegalArgumentException(FactionGeneratorMessages.get("error.keepHidden"));
-        }
-        FactionSelection selection = FactionSelection.ALL;
-        if (playableOnly) {
-            selection = FactionSelection.PLAYABLE;
-        } else if (leaveOutMinor) {
-            selection = FactionSelection.NO_MINOR;
         }
         MapSettings map = hasMap ? new MapSettings(maxDistance, minWorlds, template, keepHidden) : null;
         return new Options(year, selection, data, output, overwrite, map);
+    }
+
+    private static FactionSelection select(@Nullable FactionSelection previous, FactionSelection selection) {
+        if ((previous != null) && (previous != selection)) {
+            throw new IllegalArgumentException(FactionGeneratorMessages.get("error.selection"));
+        }
+        return selection;
     }
 
     private static String requireValue(String argument, @Nullable String value) {
@@ -259,20 +261,40 @@ public final class FactionGeneratorMain {
      * @throws IOException if there are no factions for the year, or a file cannot be read or written
      */
     static String generate(Options options) throws IOException {
+        MulFactionSelector.Selection selection;
+        if (options.selection() == FactionSelection.MASTER_UNIT_LIST) {
+            selection = FactionGenerator.selectFromMul(options.data(), options.year(), MulFactionList.load());
+        } else {
+            selection = new MulFactionSelector.Selection(
+                  FactionGenerator.generate(options.data(), options.year(), options.selection()), Set.of(), List.of());
+        }
+        return generate(options, selection);
+    }
+
+    /**
+     * Generates the file for some factions and describes the result.
+     *
+     * @param options   what to generate
+     * @param selection the factions, and what to tell the operator about them
+     *
+     * @return a report for the user: the factions, the files and what else has to be changed
+     *
+     * @throws IOException if there are no factions, or a file cannot be read or written
+     */
+    static String generate(Options options, MulFactionSelector.Selection selection) throws IOException {
         String year = String.valueOf(options.year());
-        List<GeneratedFaction> factions =
-              FactionGenerator.generate(options.data(), options.year(), options.selection());
+        List<GeneratedFaction> factions = selection.factions();
         if (factions.isEmpty()) {
             throw new IOException(FactionGeneratorMessages.get("error.noFactions", year));
         }
 
         String trainingFaction = readTrainingFactionName(options.output().resolveSibling("campaignconfig.txt"));
         if (options.map() != null) {
-            return generateMap(options, options.map(), factions, trainingFaction);
+            return generateMap(options, options.map(), selection, trainingFaction);
         }
 
         Path backup = FactionGenerator.write(factions, options.output());
-        StringBuilder report = describeFactions(factions, options);
+        StringBuilder report = describeFactions(factions, options, selection.notes());
         appendBackups(report, Stream.ofNullable(backup).toList());
         Path planetFile = options.output().resolveSibling(MapGenerator.PLANETS);
         Set<String> missingOwners = FactionGenerator.findMissingPlanetOwners(factions, planetFile, trainingFaction);
@@ -284,16 +306,17 @@ public final class FactionGeneratorMain {
         return report.toString();
     }
 
-    private static String generateMap(Options options, MapSettings settings, List<GeneratedFaction> factions,
-          String trainingFaction) throws IOException {
+    private static String generateMap(Options options, MapSettings settings,
+          MulFactionSelector.Selection selection, String trainingFaction) throws IOException {
         Path folder = options.output().toAbsolutePath().getParent();
         Path template = (settings.template() == null) ? folder : settings.template();
         MapGenerator.OtherWorlds otherWorlds = MapGenerator.OtherWorlds.MERGE;
-        if (options.selection() == FactionSelection.PLAYABLE) {
+        if (options.selection().hasOnlyOwnWorlds()) {
             otherWorlds = settings.keepHidden() ? MapGenerator.OtherWorlds.HIDE : MapGenerator.OtherWorlds.LEAVE_OUT;
         }
-        MapGenerator.GeneratedMap map = MapGenerator.generate(CanonSystemReader.loadSystems(), factions,
-              new MapGenerator.MapOptions(options.year(), settings.maxDistance(), settings.minWorlds(), otherWorlds),
+        MapGenerator.GeneratedMap map = MapGenerator.generate(CanonSystemReader.loadSystems(),
+              selection.factions(), new MapGenerator.MapOptions(options.year(), settings.maxDistance(),
+                    settings.minWorlds(), otherWorlds, selection.absentKeys()),
               template, trainingFaction);
 
         // everything is generated at this point, so an error in the data leaves the old files alone
@@ -309,7 +332,7 @@ public final class FactionGeneratorMain {
         Path reportFile = folder.resolve(MapGenerator.REPORT);
         Files.writeString(reportFile, map.report().write(options.year()));
 
-        StringBuilder report = describeFactions(map.factions(), options);
+        StringBuilder report = describeFactions(map.factions(), options, selection.notes());
         appendLine(report, "report.map", map.report().getWorldCount(), folder);
         appendBackups(report, backups);
         appendLine(report, "report.details", reportFile);
@@ -319,13 +342,17 @@ public final class FactionGeneratorMain {
         return report.toString();
     }
 
-    private static StringBuilder describeFactions(List<GeneratedFaction> factions, Options options) {
+    private static StringBuilder describeFactions(List<GeneratedFaction> factions, Options options,
+          List<String> notes) {
         StringBuilder report = new StringBuilder();
         for (GeneratedFaction faction : factions) {
             report.append("%-6s %s%n".formatted(faction.key(), faction.name()));
         }
         appendLine(report, "report.written", factions.size(), String.valueOf(options.year()),
               options.output().toAbsolutePath());
+        for (String note : notes) {
+            report.append(System.lineSeparator()).append(note).append(System.lineSeparator());
+        }
         return report;
     }
 

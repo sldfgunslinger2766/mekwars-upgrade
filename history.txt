@@ -22,6 +22,14 @@ New MM 0.49
   * the same. The files that the wizard replaces are in the folder    *
   * wizard-backup. Imports only read the folder of the old server.    *
   *********************************************************************
++ The faction generator and the server creation wizard use the factions of the Master
+  Unit List now, https://masterunitlist.battletech.com/factions, instead of the
+  marks for playable and minor factions in the data of MegaMek. The years on that
+  page decide which of its 71 factions exist in the game year. Without internet,
+  the list that comes with MekWars is used. The map only has the worlds of these
+  factions; the other worlds can be kept as hidden systems. All factions of
+  MegaMek are still available: "All factions of MegaMek" in the windows, or
+  --all-factions. The options --no-minor and --playable-only work as before.
 + Added a faction and map generator to the server. For a game year it makes
   data/factions.xml from the factions of MegaMek, with or without minor
   factions, and on request planets.xml, terrain.xml and advterr.xml with the

@@ -86,8 +86,14 @@ final class MapGenerator {
      * @param maxDistance the greatest distance from Terra in light years
      * @param minWorlds   factions with fewer worlds are left out, except Clans; 1 to keep all of them
      * @param otherWorlds what happens to the worlds of factions that are left out
+     * @param absentKeys  the codes of factions that do not exist in this campaign although MegaMek gives them worlds in
+     *                    the year; these worlds belong to an earlier or later owner
      */
-    record MapOptions(int year, int maxDistance, int minWorlds, OtherWorlds otherWorlds) {}
+    record MapOptions(int year, int maxDistance, int minWorlds, OtherWorlds otherWorlds, Set<String> absentKeys) {
+        MapOptions(int year, int maxDistance, int minWorlds, OtherWorlds otherWorlds) {
+            this(year, maxDistance, minWorlds, otherWorlds, Set.of());
+        }
+    }
 
     /**
      * The generated files.
@@ -120,7 +126,8 @@ final class MapGenerator {
     static GeneratedMap generate(Collection<PlanetarySystem> systems, List<GeneratedFaction> factions,
           MapOptions options, Path template, String trainingFaction) throws IOException {
         MapReport report = new MapReport();
-        List<MapWorld> canonWorlds = new CanonSystemReader(options.year(), report)
+        List<MapWorld> canonWorlds = new CanonSystemReader(options.year(), report, options.absentKeys(),
+              factions.stream().map(GeneratedFaction::key).collect(Collectors.toSet()))
               .read(systems, options.maxDistance());
         List<GeneratedFaction> mapFactions = selectFactions(factions, canonWorlds, options);
         List<MapWorld> removedWorlds = new ArrayList<>();
