@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -40,7 +73,7 @@ import mekwars.common.gui.panels.CHSPanel;
  * Shared {@link HyperlinkListener} attached to HTML-rendering panes throughout the MekWars client (chat
  * tabs, the hangar/shop panel's info pane, etc.). Beyond showing tooltips for hovered links, its main
  * job is interpreting a set of MekWars-specific pseudo-protocol commands embedded as {@code href}
- * values (e.g. {@code MEKWARS...}, {@code MEK_MAIL...}, {@code JUMP_TO_PLANET...}) so that clicking
+ * values (e.g. {@code MEKWARS...}, {@code MEKMAIL...}, {@code JUMPTOPLANET...}) so that clicking
  * specially-crafted links in generated HTML can trigger client actions (sending chat commands, opening
  * dialogs, jumping the star map, etc.) rather than navigating like an ordinary hyperlink. Links that
  * don't match any recognized pseudo-command fall back to being opened in the system's default browser.
@@ -107,29 +140,18 @@ public class MMNetHyperLinkListener implements HyperlinkListener {
      * </ul>
      *
      * <p><b>Recognized {@code ACTIVATED} prefixes</b> (in match order): {@code MEKWARS} sends the
-     * remainder of the description directly as a chat/command string; {@code MEK_MAIL} builds and sends
-     * a {@code /mail <recipient>, <message>} command; {@code MEK_INFO} opens a unit info window with a
-     * BV/gunnery/piloting/(optional) battle-damage breakdown; {@code MW_USER_P} opens the reward-points
-     * dialog; {@code MW_REG} opens the registration menu action; {@code JUMP_TO_PLANET} re-centers and
+     * remainder of the description directly as a chat/command string; {@code MEKMAIL} builds and sends
+     * a {@code /mail <recipient>, <message>} command; {@code MEKINFO} opens a unit info window with a
+     * BV/gunnery/piloting/(optional) battle-damage breakdown; {@code MWUSERP} opens the reward-points
+     * dialog; {@code MWREG} opens the registration menu action; {@code JUMPTOPLANET} re-centers and
      * selects a named planet on the star map (and optionally switches to the map tab); {@code
-     * MW_DEFECT_DIALOG} shows a yes/cancel confirmation dialog and, if confirmed, sends the embedded
-     * command; {@code MW_SOL_DEFECT} triggers the commander-defect menu action; {@code
-     * REMOVE_QUEUED_WORK_ORDER}/{@code REMOVE_SALVAGE_QUEUED_WORK_ORDER} remove a queued repair/salvage
+     * MWDEFECTDLG} shows a yes/cancel confirmation dialog and, if confirmed, sends the embedded
+     * command; {@code MWSOLDEFECT} triggers the commander-defect menu action; {@code
+     * REMOVEQUEUEDWORKORDER}/{@code REMOVESALVAGEQUEUEDWORKORDER} remove a queued repair/salvage
      * work order for a given tech and position.
      *
-     * <p><b>Bug:</b> several of the branches below strip their pseudo-command prefix with a hard-coded
-     * {@code substring(N)} where {@code N} does not actually match the prefix's length, leaving a
-     * leftover fragment of the prefix glued onto the real payload. Concretely: {@code "MEK_MAIL"} (8
-     * chars) uses {@code substring(7)}, leaving a leading {@code "L"}; {@code "MEK_INFO"} (8 chars) also
-     * uses {@code substring(7)}, leaving a leading {@code "O"}; {@code "JUMP_TO_PLANET"} (14 chars) uses
-     * {@code substring(12)}, leaving a leading {@code "ET"}; and {@code "MW_DEFECT_DIALOG"} (16 chars)
-     * uses {@code substring(11)}, leaving a leading {@code "IALOG"}. In each case the corrupted leading
-     * characters end up prepended to the first token parsed out afterwards (mail recipient, info-window
-     * filename, planet name, or defect command), which is likely to break that feature in practice. Only
-     * the plain {@code "MEKWARS"} branch (7-char prefix, {@code substring(7)}) strips correctly; the two
-     * {@code REMOVE_*_WORK_ORDER} branches sidestep the issue entirely by discarding the whole first
-     * {@code "|"}-delimited token instead of using a raw {@code substring} offset. This is documented as
-     * observed behavior only — it is not fixed here.
+     * <p>These names are part of the protocol: the server and other classes write them into the links. They must
+     * stay as they are when code is renamed.
      */
     public void hyperlinkUpdate(HyperlinkEvent event) {
         if (event.getEventType() == HyperlinkEvent.EventType.ENTERED) {
@@ -167,17 +189,15 @@ public class MMNetHyperLinkListener implements HyperlinkListener {
                     String command = event.getDescription();
                     command = command.substring(7);
                     client.sendChat(command);
-                } else if (event.getDescription().startsWith("MEK_MAIL")) {
+                } else if (event.getDescription().startsWith("MEKMAIL")) {
                     String command = event.getDescription();
-                    // BUG: "MEK_MAIL" is 8 characters but only 7 are stripped here, leaving a leading "L".
                     command = command.substring(7);
                     StringTokenizer commandStr = new StringTokenizer(command, "*");
                     command = String.format("%s, %s", commandStr.nextToken(), commandStr.nextToken());
                     LOGGER.debug(String.format("Command %s", command));
                     client.sendChat(String.format("/mail %s", command));
-                } else if (event.getDescription().startsWith("MEK_INFO")) {
+                } else if (event.getDescription().startsWith("MEKINFO")) {
                     String command = event.getDescription();
-                    // BUG: "MEK_INFO" is 8 characters but only 7 are stripped here, leaving a leading "O".
                     command = command.substring(7);
                     StringTokenizer stringTokenizer = new StringTokenizer(command, "#");
                     String filename = stringTokenizer.nextToken().replace("%22", "\"");
@@ -195,13 +215,12 @@ public class MMNetHyperLinkListener implements HyperlinkListener {
                           .getMainPanel()
                           .getHSPanel()
                           .showInfoWindow(filename, BV, gunnery, piloting, battleDamage);
-                } else if (event.getDescription().startsWith("MW_USER_P")) {
+                } else if (event.getDescription().startsWith("MWUSERP")) {
                     client.rewardPointsDialog();
-                } else if (event.getDescription().startsWith("MW_REG")) {
+                } else if (event.getDescription().startsWith("MWREG")) {
                     client.getMainFrame().jMenuFileRegister_actionPerformed();
-                } else if (event.getDescription().startsWith("JUMP_TO_PLANET")) {
+                } else if (event.getDescription().startsWith("JUMPTOPLANET")) {
                     String command = event.getDescription();
-                    // BUG: "JUMP_TO_PLANET" is 14 characters but only 12 are stripped here, leaving a leading "ET".
                     command = command.substring(12);
                     StringTokenizer stringTokenizer = new StringTokenizer(command, "#");
                     String planetName = stringTokenizer.nextToken();
@@ -212,7 +231,7 @@ public class MMNetHyperLinkListener implements HyperlinkListener {
                     //get the planet
                     Planet currPlanet = client.getData().getPlanetByName(planetName);
 
-                    // Selecting/activating/jumping only happens if the (possibly corrupted, see above) name
+                    // Selecting/activating/jumping only happens if the name
                     // resolves to a known planet; if it doesn't, the click silently does nothing.
                     if (currPlanet != null) {
                         map.setSelectedPlanet(currPlanet);
@@ -229,9 +248,8 @@ public class MMNetHyperLinkListener implements HyperlinkListener {
                             client.getMainFrame().getMainPanel().selectMapTab();
                         }
                     }
-                } else if (event.getDescription().startsWith("MW_DEFECT_DIALOG")) {
+                } else if (event.getDescription().startsWith("MWDEFECTDLG")) {
                     String command = event.getDescription();
-                    // BUG: "MW_DEFECT_DIALOG" is 16 characters but only 11 are stripped here, leaving a leading "IALOG".
                     command = command.substring(11);//strip command code
 
                     //open a warning dialog
@@ -250,11 +268,9 @@ public class MMNetHyperLinkListener implements HyperlinkListener {
                         client.sendChat(command);
                     }
 
-                } else if (event.getDescription().startsWith("MW_SOL_DEFECT")) {
+                } else if (event.getDescription().startsWith("MWSOLDEFECT")) {
                     client.getMainFrame().jMenuCommanderDefect_actionPerformed();
-                } else if (event.getDescription().startsWith("REMOVE_QUEUED_WORK_ORDER")) {
-                    // Unlike the substring-based branches above, this correctly discards the whole
-                    // leading "|"-delimited command-code token rather than guessing a character offset.
+                } else if (event.getDescription().startsWith("REMOVEQUEUEDWORKORDER")) {
                     String command = event.getDescription();
                     StringTokenizer stringTokenizer = new StringTokenizer(command, "|");
                     stringTokenizer.nextToken();//strip command code
@@ -262,7 +278,7 @@ public class MMNetHyperLinkListener implements HyperlinkListener {
                     String position = stringTokenizer.nextToken();
 
                     client.getRMT().removeWorkOrder(tech, position);
-                } else if (event.getDescription().startsWith("REMOVE_SALVAGE_QUEUED_WORK_ORDER")) {
+                } else if (event.getDescription().startsWith("REMOVESALVAGEQUEUEDWORKORDER")) {
                     String command = event.getDescription();
                     StringTokenizer stringTokenizer = new StringTokenizer(command, "|");
                     stringTokenizer.nextToken();//strip command code

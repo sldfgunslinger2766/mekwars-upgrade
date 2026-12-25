@@ -84,6 +84,9 @@ New MM 0.49
 + Fixed: factions of a new campaign did not use their own pilot name files until
   the server was started again, and names with umlauts in older files were
   broken.
++ Fixed: links in the chat and in the panels did nothing, for example "register",
+  "Use RP", the names of planets and units, and the links to defect or to remove
+  a work order.
 + Fixed: the window with the values of a unit (double-click on a unit, View Unit)
   was empty outside a running game. It is MegaMek's readout now, with the
   summary, the technical readout, the Alpha Strike card, the availability by
