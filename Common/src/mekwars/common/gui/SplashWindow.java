@@ -94,6 +94,8 @@ public class SplashWindow {
     public final int STATUS_DATA_ERROR = 5;
     /** Status code: the connection attempt to the server failed. */
     public final int STATUS_CONNECT_FAILED = 6;
+    /** Status code: client is reading the unit files, which takes minutes the first time. */
+    public final int STATUS_LOADING_UNITS = 7;
     /** Label showing the current status text (despite the name, it doubles as the status message label). */
     private final JLabel versionLabel;
     /** Progress bar shown at the bottom of the splash window. */
@@ -104,6 +106,8 @@ public class SplashWindow {
     private boolean continueAnimating;
     /** The current status code, one of the {@code STATUS_*} constants. */
     private int currentStatus;
+    /** How many unit files were read so far, for {@link #STATUS_LOADING_UNITS}. */
+    private volatile int loadedUnitFiles;
 
     /**
      * Builds and displays the splash window: loads and scales the splash image (preferring a JPG over a GIF if
@@ -149,7 +153,8 @@ public class SplashWindow {
         imageLabel.setIconTextGap(6);
 
         //create a version label
-        versionLabel = new JLabel("<HTML><CENTER><b>Initializing</b></CENTER></HTML>",
+        // the second line keeps room for the statuses that have two lines, because the window is not packed again
+        versionLabel = new JLabel("<HTML><CENTER><b>Initializing<br>&nbsp;</b></CENTER></HTML>",
               SwingConstants.CENTER);
 
         //place the labels in a panel
@@ -231,6 +236,20 @@ public class SplashWindow {
      */
     public void setStatus(int i) {
         currentStatus = i;
+    }
+
+    /**
+     * @return how many unit files were read so far, not counting those that MegaMek already knows
+     */
+    public int getLoadedUnitFiles() {
+        return loadedUnitFiles;
+    }
+
+    /**
+     * @param count how many unit files were read so far; shown while the status is {@link #STATUS_LOADING_UNITS}
+     */
+    public void setLoadedUnitFiles(int count) {
+        loadedUnitFiles = count;
     }
 
 

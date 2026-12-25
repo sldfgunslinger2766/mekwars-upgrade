@@ -67,11 +67,13 @@ import java.util.Vector;
 import javax.swing.JOptionPane;
 
 import megamek.client.ui.dialogs.buttonDialogs.GameOptionsDialog;
+import megamek.common.Configuration;
 import megamek.common.CriticalSlot;
 import megamek.common.equipment.AmmoType;
 import megamek.common.equipment.EquipmentType;
 import megamek.common.event.GameEvent;
 import megamek.common.game.Game;
+import megamek.common.loaders.MekSummaryCache;
 import megamek.common.options.GameOptions;
 import megamek.common.options.IBasicOption;
 import megamek.common.preference.ClientPreferences;
@@ -122,6 +124,11 @@ import mekwars.common.util.UnitUtils;
 
 public final class MWClient extends GameHost implements IClient {
     private static final MMLogger LOGGER = MMLogger.create(MWClient.class);
+
+    /** How often to look if MegaMek has read all unit files. */
+    private static final int UNIT_POLL_MILLISECONDS = 100;
+    /** After this time without a splash screen, the player gets one that shows the progress. */
+    private static final int SPLASH_DELAY_MILLISECONDS = 5_000;
 
     /** The lowest access level of a moderator. */
     private static final int MODERATOR_LEVEL = 100;
@@ -235,6 +242,12 @@ public final class MWClient extends GameHost implements IClient {
             createProtCommands();
             createGUICommands();
 
+            // Reading all unit files takes minutes the first time. Start now, in MegaMek's own thread, while the
+            // player signs on. waitForUnits() waits for the end.
+            if (Configuration.unitsDir().isDirectory()) {
+                MekSummaryCache.getInstance();
+            }
+
             // indicate that the splash is trying to get data
             if (splash != null) {
                 splash.setStatus(splash.STATUS_FETCHING_DATA);
@@ -273,6 +286,8 @@ public final class MWClient extends GameHost implements IClient {
                     splash.setStatus(splash.STATUS_FETCHING_DATA);
                 }
             }
+
+            waitForUnits();
 
             // Start the data fetcher, get ops/map/etc
             dataFetcher = new DataFetchClient(Integer.parseInt(Config.getParam("DATAPORT")),
@@ -584,6 +599,45 @@ public final class MWClient extends GameHost implements IClient {
     private void createGUICommands() {
         addGUICommand(new PingGCmd(this));
         addGUICommand(new MailGCmd(this));
+    }
+
+    /**
+     * Waits until MegaMek has read all unit files, and shows the progress. The client connects after this, because it
+     * handles the messages of the server one after another: the first unit would hold up all of them until the files are
+     * read.
+     */
+    private void waitForUnits() {
+        if (!Configuration.unitsDir().isDirectory()) {
+            LOGGER.warn("There are no unit files in {}. Install the data of MegaMek.", Configuration.unitsDir());
+            return;
+        }
+        MekSummaryCache units = MekSummaryCache.getInstance();
+        long start = System.currentTimeMillis();
+        if (splash != null) {
+            splash.setStatus(splash.STATUS_LOADING_UNITS);
+        }
+        while (!units.isInitialized()) {
+            boolean isSlow = (System.currentTimeMillis() - start) > SPLASH_DELAY_MILLISECONDS;
+            if ((splash == null) && isSlow) {
+                // the player has switched the splash screen off, but must see why nothing happens
+                splash = new SplashWindow();
+                splash.setStatus(splash.STATUS_LOADING_UNITS);
+                Connector.setSplashWindow(splash);
+            }
+            if (splash != null) {
+                splash.setLoadedUnitFiles(units.getFileCount() + units.getZipCount());
+            }
+            try {
+                Thread.sleep(UNIT_POLL_MILLISECONDS);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+        LOGGER.info("Read {} units", units.getAllMeks().length);
+        if (splash != null) {
+            splash.setStatus(splash.STATUS_FETCHING_DATA);
+        }
     }
 
     /**

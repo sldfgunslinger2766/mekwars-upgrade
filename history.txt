@@ -22,6 +22,9 @@ New MM 0.49
   * the same. The files that the wizard replaces are in the folder    *
   * wizard-backup. Imports only read the folder of the old server.    *
   *********************************************************************
++ The client reads all unit files before it connects to the server, and shows the
+  progress. Before, a new player got no answers from the server and saw no units
+  until this was done, which takes a few minutes after an installation or update.
 + The faction generator and the server creation wizard use the factions of the Master
   Unit List now, https://masterunitlist.battletech.com/factions, instead of the
   marks for playable and minor factions in the data of MegaMek. The years on that
