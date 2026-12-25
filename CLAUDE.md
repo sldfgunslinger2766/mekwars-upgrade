@@ -35,7 +35,7 @@ Gradle 9.9 wrapper, Java 21 toolchain. On Windows use `.\gradlew.bat` in PowerSh
   - The install tasks use `doNotTrackState`. Without it, Gradle deletes a folder in `build` that it has no record of, including the campaign in it.
   - The install and run tasks refuse to work while `build/distributions` still holds a program folder of an older build, so that nobody loses sight of a campaign. Move it to `build/install`.
   - The memory and JVM options of the run tasks are also in the start scripts of the templates; change both.
-  - `.run` holds shared IntelliJ run configurations for the install and run tasks. When a task is renamed, change them too.
+  - `.run` holds shared IntelliJ run configurations for the install, run and distribution tasks. When a task is renamed, change them too.
   - `gradle/runnable-jar.gradle` gives the jars their `Main-Class`, `Class-Path` and `Add-Opens`. `gradle/distributions.gradle` builds the folders and the archives.
 - `distributions` (or `clientDistribution`, `dedicatedDistribution`, `serverDistribution`) makes `build/distributions/MekWars-{Client,Dedicated,Server}-<version>.tar.gz`, together about 900 MB. They have the same contents as a new install, but come from the sources, never from `build/install`: a campaign, passwords or logs must not get into them. Add files to `contents` in `gradle/distributions.gradle`, which both use. The version is `mekwarsVersion` in `gradle.properties`; `checkVersion` compares it with the source code.
 - `MekWars/build.xml` (Ant) and `MekWars/*Manifest.txt` are the pre-Gradle packaging and refer to old paths and package names.
