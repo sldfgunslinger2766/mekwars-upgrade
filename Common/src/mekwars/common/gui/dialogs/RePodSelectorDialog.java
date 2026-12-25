@@ -457,7 +457,7 @@ public class RePodSelectorDialog extends JFrame
             previewMek(entity);
         } catch (EntityLoadingException ex) {
             LOGGER.error(ex,
-                  String.format("Unable to load mech: %s: %s: %s", mekSummary.getSourceFile(), mekSummary.getEntryName(), ex.getMessage()));
+                  String.format("Unable to load Mek: %s: %s: %s", mekSummary.getSourceFile(), mekSummary.getEntryName(), ex.getMessage()));
             clearMechPreview();
         }
     }

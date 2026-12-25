@@ -172,7 +172,7 @@ public class CUnit extends Unit {
     }// end getPriceForCUnit()
 
     /**
-     * A method that returns the influence cost of a specified campaign mech.
+     * A method that returns the influence cost of a specified campaign Mek.
      * <p>
      * Mirrors {@link #getPriceForUnit(IClient, int, int, House)}'s config lookup pattern but for Influence Point
      * cost instead of currency, adjusted by the producing house's Influence price modifier. Never returns a
@@ -182,7 +182,7 @@ public class CUnit extends Unit {
      * @param weightClass unit weight class
      * @param type_id     unit type (see {@link Unit} type constants)
      * @param producer    the {@link House} whose Influence price modifier is applied
-     * @return int - # if IP it takes to buy a mech of the given units weight class
+     * @return int - # if IP it takes to buy a Mek of the given units weight class
      */
     public static int getInfluenceForUnit(IClient client, int weightClass, int type_id, House producer) {
         int result;

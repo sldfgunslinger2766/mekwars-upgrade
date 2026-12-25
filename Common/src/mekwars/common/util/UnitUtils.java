@@ -895,7 +895,7 @@ public class UnitUtils {
      * reaches 0.</li>
      * <li>A breached (but not being-salvaged) critical slot is a flat, easy target number of 2.</li>
      * <li>Equipment repairs are easier the fewer critical slots the item occupies were damaged, with special
-     * cases for Heat Sinks (easier) and Jump Jets (harder); Omni-mech pods repaired with compatible tech get an
+     * cases for Heat Sinks (easier) and Jump Jets (harder); OmniMek pods repaired with compatible tech get an
      * extra bonus.</li>
      * <li>Engine, sensor, gyro, life-support, and actuator repairs each have their own bespoke modifier curves
      * based on how many matching critical slots are damaged.</li>

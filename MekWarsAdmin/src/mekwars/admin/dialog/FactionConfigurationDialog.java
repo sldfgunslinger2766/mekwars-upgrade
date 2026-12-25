@@ -197,7 +197,7 @@ public final class FactionConfigurationDialog implements ActionListener {
         //
         //		baseTextField = new JTextField(5); //@salient
         //		influenceSpring3.add(new JLabel("Repod Cost:", SwingConstants.TRAILING));
-        //		baseTextField.setToolTipText("<html>Set to 0 to disable.<br>How much flu needed to repod omni mech<br>Random repods costs 1/2 this value</html>");
+        //		baseTextField.setToolTipText("<html>Set to 0 to disable.<br>How much flu needed to repod OmniMek<br>Random repods costs 1/2 this value</html>");
         //		baseTextField.setName("FluToRepod");
         //		influenceSpring3.add(baseTextField);
         //
@@ -2178,8 +2178,8 @@ public final class FactionConfigurationDialog implements ActionListener {
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Trapped In Mech Survival:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>Unique to in-mech pilots (engine kills). Penalty"
+        pilotOptionsSpring1.add(new JLabel("Trapped In Mek Survival:", SwingConstants.TRAILING));
+        baseTextField.setToolTipText("<html>Unique to in-Mek pilots (engine kills). Penalty"
                                            + "<br>for being in a stationary unit when the capture"
                                            + "<br>crews come around and sweep the field.</html>");
         baseTextField.setName("TrappedInMechSurvivalMod");

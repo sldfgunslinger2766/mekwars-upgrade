@@ -112,7 +112,7 @@ public class CBMPanel extends JPanel {
     private final CPlayer Player;
     /** Table model backing the market listings; sourced from the server's current black-market state. */
     public BlackMarketModel BlackMarketInfo;
-    /** Unit preview icon (camo/mech silhouette) shown for the selected listing, when {@code BM_PREVIEW_IMAGE} is enabled and units aren't hidden. */
+    /** Unit preview icon (camo/Mek silhouette) shown for the selected listing, when {@code BM_PREVIEW_IMAGE} is enabled and units aren't hidden. */
     private JPanel pnlMekIcon;
     /** Cached result of the faction buy-restriction check from {@link #checkFactionAccess()}; re-applied to {@link #btnBid} on each new selection so bidding stays correctly disabled after a faction change (e.g. defection). */
     private boolean factionBidsAllowed = true;

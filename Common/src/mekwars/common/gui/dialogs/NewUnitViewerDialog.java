@@ -1,3 +1,36 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
 package mekwars.common.gui.dialogs;
 
 import java.awt.Dimension;
@@ -46,7 +79,7 @@ import mekwars.common.util.UnitUtils;
  * used in several different contexts depending on {@link #viewerType}:
  * <ul>
  *     <li>{@link #UNIT_VIEWER} &mdash; plain browse/inspect mode (e.g. from a "view unit" menu action).</li>
- *     <li>{@link #OMNI_VARIANT_SELECTOR} &mdash; pick a unit to attach an OmniMech variant price/BV/fluff
+ *     <li>{@link #OMNI_VARIANT_SELECTOR} &mdash; pick a unit to attach an OmniMek variant price/BV/fluff
  *     modifier to; on selection prompts for money/component/fluff modifiers and sends an
  *     {@code AddOmniVariantMod} campaign command.</li>
  *     <li>{@link #UNIT_SELECTOR} &mdash; pick a unit to actually create as a new in-game unit; on selection
@@ -64,7 +97,7 @@ import mekwars.common.util.UnitUtils;
 public class NewUnitViewerDialog extends JDialog implements Runnable, KeyListener, ActionListener {
     /** Plain unit browser/inspector mode; selecting a unit has no side effect beyond closing the dialog. */
     public static final int UNIT_VIEWER = 0;
-    /** Mode for picking a unit to attach an OmniMech variant price/BV/fluff modifier to. */
+    /** Mode for picking a unit to attach an OmniMek variant price/BV/fluff modifier to. */
     public static final int OMNI_VARIANT_SELECTOR = 1;
     /** Mode for picking a unit to create as a brand-new in-game unit (prompts for fluff/skills). */
     public static final int UNIT_SELECTOR = 2;
@@ -562,7 +595,7 @@ public class NewUnitViewerDialog extends JDialog implements Runnable, KeyListene
             return new MekFileParser(mekSummary.getSourceFile(), mekSummary.getEntryName()).getEntity();
         } catch (EntityLoadingException ex) {
             LOGGER.error(ex,
-                  String.format("Unable to load mech: %s: %s: %s", mekSummary.getSourceFile(), mekSummary.getEntryName(), ex.getMessage()));
+                  String.format("Unable to load Mek: %s: %s: %s", mekSummary.getSourceFile(), mekSummary.getEntryName(), ex.getMessage()));
             return null;
         }
     }

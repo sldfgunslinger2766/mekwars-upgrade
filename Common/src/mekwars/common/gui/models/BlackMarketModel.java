@@ -91,7 +91,13 @@ import org.jspecify.annotations.NonNull;
 public class BlackMarketModel extends AbstractTableModel {
 
     /** Column index: unit chassis/model name (or hidden-unit placeholder text). */
-    public final static int MECH = 0;
+    public final static int MEK = 0;
+    // CHECKSTYLE IGNORE ForbiddenWords FOR 6 LINES
+    /**
+     * @deprecated use {@link #MEK} instead
+     */
+    @Deprecated(since = "0.8.0.0", forRemoval = true)
+    public final static int MECH = MEK;
     /** Column index: the unit's stock battle value. */
     public final static int BV = 1;
     /** Column index: minimum acceptable bid. */
@@ -217,7 +223,7 @@ public class BlackMarketModel extends AbstractTableModel {
      * Returns the display value for a given cell, or {@code ""} for out-of-range rows. Behavior per
      * column:
      * <ul>
-     *   <li>{@link #MECH} — hidden-unit placeholder text or the real model name, depending on
+     *   <li>{@link #MEK} — hidden-unit placeholder text or the real model name, depending on
      *       {@code hiddenUnits}</li>
      *   <li>{@link #BV} — a single space when hidden, otherwise the battle value is recalculated
      *       from the embedded entity on every call (not cached)</li>
@@ -239,7 +245,7 @@ public class BlackMarketModel extends AbstractTableModel {
 
         CBMUnit mm = this.sortedMeks.get(row);
         switch (col) {
-            case MECH:
+            case MEK:
                 if (hiddenUnits) {
                     return mm.getHiddenUnitDescription();
                 } else {
