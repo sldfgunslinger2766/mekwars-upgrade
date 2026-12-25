@@ -42,7 +42,7 @@ public class PilotsPanel extends JPanel {
         /*
          * Pilots options panel
          */
-        JPanel pilotCBoxGrid = new JPanel(new GridLayout(4, 4));
+        JPanel pilotCBoxGrid = new JPanel(new GridLayout(0, 5));
         JPanel pilotOptionsSpring1 = new JPanel(new SpringLayout());
         JPanel pilotOptionsSpring2 = new JPanel(new SpringLayout());
 
@@ -271,8 +271,15 @@ public class PilotsPanel extends JPanel {
         baseCheckBox.setName("RandomRetirementOfElites");
         pilotCBoxGrid.add(baseCheckBox);
 
+        baseCheckBox = new JCheckBox("MegaMek Pilot Names");
+        baseCheckBox.setToolTipText("<html>New pilots get names from MegaMek that fit their faction, with a callsign.<br>"
+                                          + "Disable to use the files in data/pilotnames on the server.</html>");
+        baseCheckBox.setName("UseMegaMekPilotNames");
+        pilotCBoxGrid.add(baseCheckBox);
+
         baseCheckBox = new JCheckBox("Common Names Only");
-        baseCheckBox.setToolTipText("Pilot names are only pulled from the Pilotnames.txt");
+        baseCheckBox.setToolTipText("<html>Pilot names are only pulled from the Pilotnames.txt, not from the files of the "
+                                          + "factions.<br>Has no effect with MegaMek Pilot Names.</html>");
         baseCheckBox.setName("UseCommonPilotNameFileOnly");
         pilotCBoxGrid.add(baseCheckBox);
 

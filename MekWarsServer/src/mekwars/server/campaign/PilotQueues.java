@@ -59,7 +59,6 @@ import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.pilot.SPilotSkills;
 import mekwars.server.campaign.pilot.skills.SPilotSkill;
 import mekwars.server.campaign.pilot.skills.TraitSkill;
-import megamek.logging.MMLogger;
 
 /**
  * The pilots that wait in a faction's barracks, in one queue for each unit type.
@@ -72,7 +71,6 @@ import megamek.logging.MMLogger;
  */
 
 public class PilotQueues {
-    private static final MMLogger LOGGER = MMLogger.create(PilotQueues.class);
     private static final int MINIMUM_QUEUE_SIZE = 10;
 
     private java.util.Vector<java.util.LinkedList<SPilot>> queues = new java.util.Vector<java.util.LinkedList<SPilot>>(
@@ -82,6 +80,7 @@ public class PilotQueues {
     private java.util.Vector<Integer> basePiloting = new java.util.Vector<Integer>(Unit.MAX_BUILD, 1);
     private java.util.Vector<String> basePilotSkills = new java.util.Vector<String>(Unit.MAX_BUILD, 1);
     private String factionString = "";//string for faction specific name list
+    private String factionCode = "";
     private int factionID;
 
     public PilotQueues(java.util.Vector<Integer> baseGunnery, java.util.Vector<Integer> basePiloting,
@@ -349,37 +348,11 @@ public class PilotQueues {
     }
 
     /**
-     * @return a pilot name
-     *       <p>
-     *       NOTE: this is modelled on getRandomPilotName() from SUnit, but DOES NOT replace it. SUnit's naming defaults
-     *       to the common list and is used for newbie faction units and for units generated with CreateMechCommand.
+     * @return a name for a new pilot of this faction
      */
     public String getRandomPilotName() {
-
-        String result = "Noelle";//something we hope never returns
-        if (CampaignMain.campaignMain.getBooleanConfig("UseCommonPilotNameFileOnly")) {
-            return SPilot.getRandomPilotName(CampaignMain.campaignMain.getRandom());
-        }
-
-        java.io.File configFile = new java.io.File("./data/pilotnames/" + factionString + "Pilotnames.txt");
-        try (java.io.BufferedReader dis = new java.io.BufferedReader(new java.io.FileReader(configFile))) {
-            int names = Integer.parseInt(dis.readLine());
-            int pilotid = CampaignMain.campaignMain.getRandomNumber(names);
-            while (dis.ready()) {
-                String line = dis.readLine();
-                if (pilotid <= 0) {return line;}
-                //else
-                pilotid--;
-            }
-        } catch (Exception e) {
-            LOGGER.error("A problem occured while retreiving a name from the " +
-                                  factionString +
-                                  " Pilotnames File! Tried using Pilotnames.txt instead.");
-            result = SPilot.getRandomPilotName(CampaignMain.campaignMain.getRandom());
-        }
-
-        return result;
-    }//end getRandomPilotName
+        return SPilot.getRandomFactionPilotName(CampaignMain.campaignMain.getRandom(), factionCode, factionString);
+    }
 
     /**
      * @param type the unit type of the pilots
@@ -407,6 +380,15 @@ public class PilotQueues {
      */
     public void setFactionString(String s) {
         factionString = s;
+    }
+
+    /**
+     * Sets where new pilots come from.
+     *
+     * @param factionCode MegaMek's code of the faction, which is its abbreviation
+     */
+    public void setFactionCode(String factionCode) {
+        this.factionCode = factionCode;
     }
 
     /*

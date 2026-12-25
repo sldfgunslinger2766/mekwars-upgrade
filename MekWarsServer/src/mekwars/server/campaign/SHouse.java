@@ -663,6 +663,22 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return pilotQueues;
     }
 
+    /** {@inheritDoc} New pilots can get names from the file of the faction with this name. */
+    @Override
+    public void setName(String name) {
+        super.setName(name);
+        getPilotQueues().setFactionString(name);
+    }
+
+    /**
+     * {@inheritDoc} New pilots get names that fit the faction with this abbreviation.
+     */
+    @Override
+    public void setAbbreviation(String abbreviation) {
+        super.setAbbreviation(abbreviation);
+        getPilotQueues().setFactionCode(abbreviation);
+    }
+
     public java.util.Hashtable<String, ComponentToCritsConverter> getComponentConverter() {
         return componentConverter;
     }

@@ -25,8 +25,7 @@ New MM 0.49
   canon worlds, including the homeworlds of the Clans and the Deep Periphery, but
   no abandoned worlds. Its old factions
   (Davion, Steiner and so on) and planets are gone. Running campaigns do not
-  change. The pilot names still have the old faction names, so the new factions use
-  the general list of names.
+  change.
 + Each continent of a generated planet has its own climate in advterr.xml, for
   example "Tikonov Jungle Climate". Before, all continents had the weather of
   the largest one. Blowing sand happens only on dry land.
@@ -69,6 +68,22 @@ New MM 0.49
 + The build tables of the server template are generated for 3025. The factions of
   the template have their own units now. The tables of the old factions (Davion,
   Kurita, Liao, Marik, Steiner and Solaris) are gone.
++ New pilots get names from MegaMek that fit their faction, with a callsign as
+  the nickname, for example Hiroshi "Viper" Tanaka. Clan pilots have no surname.
+  Pilots that exist keep their names. The server setting UseMegaMekPilotNames
+  (MegaMek Pilot Names on the Pilots tab) is on by default.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * To use your own files in data/pilotnames, set                     *
+  * UseMegaMekPilotNames to false. Set UseCommonPilotNameFileOnly to  *
+  * false as well to use the files of the factions, which are named   *
+  * like "Draconis CombinePilotnames.txt".                            *
+  *********************************************************************
++ The pilot name files of the server template have the names of its factions.
++ Fixed: factions of a new campaign did not use their own pilot name files until
+  the server was started again, and names with umlauts in older files were
+  broken.
 + The build table viewer shows units without the extension of their file.
 + Fixed: entries for other tables in Welfare.txt, such as "50 Common", gave a
   broken unit. They mean the tables for light Meks now.

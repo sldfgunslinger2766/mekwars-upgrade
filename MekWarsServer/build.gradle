@@ -45,7 +45,7 @@ dependencies {
 
 apply from: "${rootDir}/gradle/suite-libraries.gradle"
 
-ext.unitTestData = ['universe/**', 'mapgen/**', 'stratconbiomedefinitions/**', 'terrainconditionsodds/**']
+ext.unitTestData = ['names/**', 'universe/**', 'mapgen/**', 'stratconbiomedefinitions/**', 'terrainconditionsodds/**']
 apply from: "${rootDir}/gradle/unit-tests.gradle"
 
 dependencies {

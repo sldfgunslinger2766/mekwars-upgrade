@@ -3279,7 +3279,8 @@ public class ShortOperation implements Comparable<Object> {
 
             if (unit.hasVacantPilot()) {
                 mekwars.server.campaign.SHouse attackingHouse = initiator.getHouseFightingFor();
-                SPilot pilot = new SPilot(SPilot.getRandomPilotName(CampaignMain.campaignMain.getRandom()),
+                SPilot pilot = new SPilot(SPilot.getRandomPilotName(CampaignMain.campaignMain.getRandom(),
+                            attackingHouse.getAbbreviation()),
                       attackingHouse.getBaseGunner(Unit.MEK),
                       attackingHouse.getBasePilot(Unit.MEK));
                 unit.setPilot(pilot);

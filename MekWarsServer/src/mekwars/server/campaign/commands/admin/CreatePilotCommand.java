@@ -113,7 +113,8 @@ public class CreatePilotCommand implements mekwars.server.campaign.commands.Comm
         }
 
         SPilot pilot = null;
-        pilot = new SPilot(SPilot.getRandomPilotName(CampaignMain.campaignMain.getRandom()),
+        pilot = new SPilot(SPilot.getRandomPilotName(CampaignMain.campaignMain.getRandom(),
+                    target.getMyHouse().getAbbreviation()),
               Integer.parseInt(gunnery),
               Integer.parseInt(piloting));
 

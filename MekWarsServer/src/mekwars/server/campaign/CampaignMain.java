@@ -93,6 +93,7 @@ import mekwars.server.campaign.operations.OperationManager;
 import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.campaign.operations.newopmanager.I_OperationManager;
 import mekwars.server.campaign.operations.newopmanager.NewOperationManager;
+import mekwars.server.campaign.pilot.PilotNames;
 import mekwars.server.campaign.pilot.SPilotSkills;
 import mekwars.server.campaign.util.*;
 import mekwars.server.campaign.util.scheduler.MWScheduler;
@@ -236,6 +237,7 @@ public final class CampaignMain implements Serializable {
         // Reading all unit files takes about a minute after an update. Start now, in MegaMek's own thread, so that the
         // first player who needs a unit does not have to wait.
         MekSummaryCache.getInstance();
+        PilotNames.load();
 
         // Load & Init Data
         data = new CampaignData();

@@ -753,6 +753,7 @@ public class DefaultServerOptions {
         defaults.setProperty("TotalSkillForFreeRetirement", "5");
         defaults.setProperty("CostPerLevelToRetireEarly", "25");
         defaults.setProperty("UseCommonPilotNameFileOnly", "true");
+        defaults.setProperty("UseMegaMekPilotNames", "true");
         defaults.setProperty("RandomRetirementOfElites", "false");
         defaults.setProperty("RetiredPilotTakesMechChance", "0");
 

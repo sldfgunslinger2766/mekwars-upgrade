@@ -2343,7 +2343,7 @@ public final class FactionConfigurationDialog implements ActionListener {
         pilotCBoxGrid.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox("Common Names Only");
-        baseCheckBox.setToolTipText("Pilot names are only pulled from the Pilotnames.txt");
+        baseCheckBox.setToolTipText("Pilot names are only pulled from the Pilotnames.txt. Has no effect with MegaMek Pilot Names.");
         baseCheckBox.setName("UseCommonPilotNameFileOnly");
         pilotCBoxGrid.add(baseCheckBox);
 
