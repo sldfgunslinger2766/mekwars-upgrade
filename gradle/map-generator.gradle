@@ -4,7 +4,9 @@
 //
 // The files go to build/generated-map/<year>. Copy them to the data folder of a new server, or to MekWars/server-dist.
 // The map has all systems of MegaMek except abandoned worlds. Players do not see the connector systems.
-// Other options: -PnoMinor, -PmaxDistance=<light years>, -PminWorlds=<number>.
+// Other options: -PnoMinor, -PmaxDistance=<light years>, -PminWorlds=<number>, or
+// -PplayableOnly for only the playable factions and their worlds, and with it -PkeepHiddenWorlds to keep the other
+// worlds as empty systems that players do not see.
 // In the folder of a server, generatefactions.bat or generatefactions.sh does the same.
 
 def mapDataDirectory = layout.buildDirectory.dir('map-data')
@@ -38,8 +40,11 @@ tasks.register('generateMap', JavaExec) {
     if (year != null) {
         args '--year', year, '--output', file("${rootDir}/build/generated-map/${year}/factions.xml")
     }
-    if (project.hasProperty('noMinor')) {
-        args '--no-minor'
+    ['noMinor': '--no-minor', 'playableOnly': '--playable-only',
+     'keepHiddenWorlds': '--keep-hidden-worlds'].each { property, option ->
+        if (project.hasProperty(property)) {
+            args option
+        }
     }
     ['maxDistance': '--max-distance', 'minWorlds': '--min-worlds'].each { property, option ->
         if (project.hasProperty(property)) {

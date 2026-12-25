@@ -84,6 +84,10 @@ New MM 0.49
 + Fixed: factions of a new campaign did not use their own pilot name files until
   the server was started again, and names with umlauts in older files were
   broken.
++ The faction and map generator can make a map with only the playable factions of
+  MegaMek and their worlds: --playable-only, or the list in its window. For 3025
+  these are 33 factions and 2,137 worlds. --keep-hidden-worlds keeps the other
+  worlds as empty systems that players do not see. Connector systems stay.
 + "gradlew distributions" makes .tar.gz archives of the client, the dedicated host
   and the server in build/distributions. The folders that are ready to run are in
   build/install now. Move the folders of an older build there from

@@ -73,23 +73,23 @@ class FactionGeneratorTest {
         megaMekFactions = new Factions2(FactionGeneratorMain.DEFAULT_DATA.toString()).getFactions();
     }
 
-    private static Map<String, GeneratedFaction> select(int year, boolean includeMinor) {
-        return FactionGenerator.select(megaMekFactions, year, includeMinor).stream()
+    private static Map<String, GeneratedFaction> select(int year, FactionSelection selection) {
+        return FactionGenerator.select(megaMekFactions, year, selection).stream()
               .collect(Collectors.toMap(GeneratedFaction::key, Function.identity()));
     }
 
     @Test
     void selectsTheFactionsOfTheYear() {
-        Map<String, GeneratedFaction> successionWars = select(3025, true);
+        Map<String, GeneratedFaction> successionWars = select(3025, FactionSelection.ALL);
         assertTrue(successionWars.keySet().containsAll(Set.of("CC", "CS", "DC", "FS", "FWL", "LA", "TC", "MERC")));
         assertFalse(successionWars.containsKey("FRR"));
         assertFalse(successionWars.containsKey("SL"));
-        assertTrue(select(3040, true).containsKey("FRR"));
+        assertTrue(select(3040, FactionSelection.ALL).containsKey("FRR"));
     }
 
     @Test
     void leavesOutMinorFactions() {
-        Map<String, GeneratedFaction> factions = select(3040, false);
+        Map<String, GeneratedFaction> factions = select(3040, FactionSelection.NO_MINOR);
         assertTrue(factions.keySet().containsAll(Set.of("CC", "FC", "MOC")));
         assertFalse(factions.containsKey("FRR"));
         assertFalse(factions.containsKey("SIC"));
@@ -97,8 +97,18 @@ class FactionGeneratorTest {
     }
 
     @Test
+    void selectsOnlyPlayableFactions() {
+        Map<String, GeneratedFaction> factions = select(3025, FactionSelection.PLAYABLE);
+        assertTrue(factions.keySet().containsAll(Set.of("CC", "CS", "FS", "TC", "CSJ", "MERC", "PIR")));
+        for (String key : List.of("AXP", "OC", "CB", "Periphery", "FRR")) {
+            assertFalse(factions.containsKey(key), key);
+        }
+        assertTrue(select(3040, FactionSelection.PLAYABLE).containsKey("FRR"));
+    }
+
+    @Test
     void leavesOutPlaceholders() {
-        Map<String, GeneratedFaction> factions = select(3060, true);
+        Map<String, GeneratedFaction> factions = select(3060, FactionSelection.ALL);
         for (String key : List.of("ABN", "UND", "NONE", "IS", "CLAN", "Periphery", "IND", "DIS", "REB")) {
             assertFalse(factions.containsKey(key), key);
         }
@@ -106,10 +116,10 @@ class FactionGeneratorTest {
 
     @Test
     void usesNameAndColorOfTheYear() {
-        assertEquals(new GeneratedFaction("FS", "Federated Suns", "#ffdd00", false), select(3025, true).get("FS"));
-        assertEquals("ComStar", select(3025, true).get("CS").name());
-        assertEquals("Lyran Alliance", select(3060, true).get("LA").name());
-        assertTrue(select(3025, true).get("MERC").mercenary());
+        assertEquals(new GeneratedFaction("FS", "Federated Suns", "#ffdd00", false), select(3025, FactionSelection.ALL).get("FS"));
+        assertEquals("ComStar", select(3025, FactionSelection.ALL).get("CS").name());
+        assertEquals("Lyran Alliance", select(3060, FactionSelection.ALL).get("LA").name());
+        assertTrue(select(3025, FactionSelection.ALL).get("MERC").mercenary());
     }
 
     @Test
@@ -119,7 +129,7 @@ class FactionGeneratorTest {
         assertEquals("Outpost 27", FactionGenerator.toSafeName("\"Outpost #27\""));
         for (int year = 2100; year <= 3160; year++) {
             Set<String> names = new HashSet<>();
-            for (GeneratedFaction faction : FactionGenerator.select(megaMekFactions, year, true)) {
+            for (GeneratedFaction faction : FactionGenerator.select(megaMekFactions, year, FactionSelection.ALL)) {
                 assertFalse(faction.name().isBlank(), faction.key());
                 assertTrue(names.add(faction.name().toLowerCase()), year + " " + faction.name());
             }
@@ -129,7 +139,7 @@ class FactionGeneratorTest {
     @Test
     void serverReadsTheFile() throws IOException {
         Path output = directory.resolve("factions.xml");
-        List<GeneratedFaction> factions = FactionGenerator.select(megaMekFactions, 3025, true);
+        List<GeneratedFaction> factions = FactionGenerator.select(megaMekFactions, 3025, FactionSelection.ALL);
         assertNull(FactionGenerator.write(factions, output));
 
         List<SHouse> houses = new XMLFactionDataParser(output.toString()).getFactions();
@@ -152,7 +162,7 @@ class FactionGeneratorTest {
         assertEquals(1, FactionGeneratorMain.run(arguments));
         assertEquals("old", Files.readString(output));
 
-        List<GeneratedFaction> factions = FactionGenerator.select(megaMekFactions, 3025, false);
+        List<GeneratedFaction> factions = FactionGenerator.select(megaMekFactions, 3025, FactionSelection.NO_MINOR);
         Path firstBackup = FactionGenerator.write(factions, output);
         assertNotNull(firstBackup);
         assertEquals("old", Files.readString(firstBackup));
@@ -166,7 +176,7 @@ class FactionGeneratorTest {
     void findsPlanetsWithoutOwner() throws IOException {
         Path planets = Files.writeString(directory.resolve("planets.xml"),
               "<FACTION>Davion</FACTION><FACTION>Federated Suns</FACTION><FACTION>Training</FACTION>");
-        List<GeneratedFaction> factions = FactionGenerator.select(megaMekFactions, 3025, true);
+        List<GeneratedFaction> factions = FactionGenerator.select(megaMekFactions, 3025, FactionSelection.ALL);
         assertEquals(Set.of("Davion"), FactionGenerator.findMissingPlanetOwners(factions, planets, "Training"));
     }
 
@@ -174,13 +184,32 @@ class FactionGeneratorTest {
     void readsTheCommandLine() {
         FactionGeneratorMain.Options options = FactionGeneratorMain.parse("--year", "3052", "--no-minor");
         assertEquals(3052, options.year());
-        assertFalse(options.includeMinor());
+        assertEquals(FactionSelection.NO_MINOR, options.selection());
         assertFalse(options.overwrite());
         assertEquals(FactionGeneratorMain.DEFAULT_OUTPUT, options.output());
         assertThrows(IllegalArgumentException.class, () -> FactionGeneratorMain.parse("--no-minor"));
         assertThrows(IllegalArgumentException.class, () -> FactionGeneratorMain.parse("--year", "soon"));
         assertThrows(IllegalArgumentException.class, () -> FactionGeneratorMain.parse("--year"));
         assertThrows(IllegalArgumentException.class, () -> FactionGeneratorMain.parse("--years", "3025"));
+    }
+
+    @Test
+    void readsTheChoiceOfFactions() {
+        FactionGeneratorMain.Options options =
+              FactionGeneratorMain.parse("--year", "3025", "--playable-only", "--planets");
+        assertEquals(FactionSelection.PLAYABLE, options.selection());
+        assertNotNull(options.map());
+        assertFalse(options.map().keepHidden());
+        options = FactionGeneratorMain.parse("--year", "3025", "--playable-only", "--planets", "--keep-hidden-worlds");
+        assertNotNull(options.map());
+        assertTrue(options.map().keepHidden());
+        assertEquals(FactionSelection.ALL, FactionGeneratorMain.parse("--year", "3025").selection());
+        assertThrows(IllegalArgumentException.class,
+              () -> FactionGeneratorMain.parse("--year", "3025", "--playable-only", "--no-minor"));
+        assertThrows(IllegalArgumentException.class,
+              () -> FactionGeneratorMain.parse("--year", "3025", "--planets", "--keep-hidden-worlds"));
+        assertThrows(IllegalArgumentException.class,
+              () -> FactionGeneratorMain.parse("--year", "3025", "--playable-only", "--keep-hidden-worlds"));
     }
 
     @Test
@@ -206,6 +235,6 @@ class FactionGeneratorTest {
 
     @Test
     void reportsMissingData() {
-        assertThrows(IOException.class, () -> FactionGenerator.generate(directory, 3025, true));
+        assertThrows(IOException.class, () -> FactionGenerator.generate(directory, 3025, FactionSelection.ALL));
     }
 }

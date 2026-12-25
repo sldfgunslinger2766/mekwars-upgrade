@@ -33,6 +33,7 @@
 
 package mekwars.server.tools;
 
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -57,6 +58,17 @@ import megamek.common.planetaryConditions.AtmosphericTaint;
  */
 record MapWorld(String name, double x, double y, List<String> owners, long population, int temperature,
       double gravity, int water, Atmosphere pressure, AtmosphericTaint taint, boolean isConnector) {
+
+    /**
+     * @param newOwners the new owners
+     * @param isHidden  {@code true} to make it a system that players do not see, like a connector system
+     *
+     * @return the same world with other owners
+     */
+    MapWorld withOwners(Collection<String> newOwners, boolean isHidden) {
+        return new MapWorld(name, x, y, List.copyOf(newOwners), population, temperature, gravity, water, pressure, taint,
+              isHidden);
+    }
 
     /**
      * @return {@code true} if there is too little air for weather, plants or open water

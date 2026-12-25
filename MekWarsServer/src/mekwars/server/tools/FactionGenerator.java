@@ -90,34 +90,52 @@ public final class FactionGenerator {
      *
      * @param factionDirectory the folder with MegaMek's faction files, usually {@code data/universe/factions}
      * @param year             the game year
-     * @param includeMinor     {@code false} to leave out minor factions
+     * @param selection        which of the factions to use
      *
      * @return the factions, sorted by name
      *
      * @throws IOException if the folder has no readable faction files
      */
-    public static List<GeneratedFaction> generate(Path factionDirectory, int year, boolean includeMinor)
+    public static List<GeneratedFaction> generate(Path factionDirectory, int year, FactionSelection selection)
           throws IOException {
         Collection<Faction2> factions = new Factions2(factionDirectory.toString()).getFactions();
         if (factions.isEmpty()) {
             throw new IOException(FactionGeneratorMessages.get("error.noData", factionDirectory.toAbsolutePath()));
         }
-        return select(factions, year, includeMinor);
+        return select(factions, year, selection);
+    }
+
+    /**
+     * Reads the faction files in a folder and selects those for a campaign.
+     *
+     * @param factionDirectory the folder with MegaMek's faction files, usually {@code data/universe/factions}
+     * @param year             the game year
+     * @param includeMinor     {@code false} to leave out minor factions
+     *
+     * @return the factions, sorted by name
+     *
+     * @throws IOException if the folder has no readable faction files
+     * @deprecated use {@link #generate(Path, int, FactionSelection)}
+     */
+    @Deprecated(since = "0.8.0.0", forRemoval = true)
+    public static List<GeneratedFaction> generate(Path factionDirectory, int year, boolean includeMinor)
+          throws IOException {
+        return generate(factionDirectory, year, includeMinor ? FactionSelection.ALL : FactionSelection.NO_MINOR);
     }
 
     /**
      * Selects the factions for a campaign.
      *
-     * @param factions     the factions to choose from
-     * @param year         the game year
-     * @param includeMinor {@code false} to leave out minor factions
+     * @param factions  the factions to choose from
+     * @param year      the game year
+     * @param selection which of the factions to use
      *
      * @return the factions, sorted by name
      */
-    static List<GeneratedFaction> select(Collection<Faction2> factions, int year, boolean includeMinor) {
+    static List<GeneratedFaction> select(Collection<Faction2> factions, int year, FactionSelection selection) {
         List<Faction2> selected = factions.stream()
               .filter(faction -> isPlayableFaction(faction) && faction.isActiveInYear(year))
-              .filter(faction -> includeMinor || !isMinor(faction))
+              .filter(faction -> isSelected(faction, selection))
               .sorted(Comparator.comparing(Faction2::getKey))
               .toList();
 
@@ -145,6 +163,14 @@ public final class FactionGenerator {
     static GeneratedFaction convert(Faction2 faction, String name) {
         String color = "#%06x".formatted(faction.getColor().getRGB() & 0xFFFFFF);
         return new GeneratedFaction(faction.getKey(), name, color, faction.is(FactionTag.MERC));
+    }
+
+    private static boolean isSelected(Faction2 faction, FactionSelection selection) {
+        return switch (selection) {
+            case ALL -> true;
+            case NO_MINOR -> !isMinor(faction);
+            case PLAYABLE -> faction.is(FactionTag.PLAYABLE);
+        };
     }
 
     /**

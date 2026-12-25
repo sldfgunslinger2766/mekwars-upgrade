@@ -81,6 +81,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.xml.sax.ErrorHandler;
 import org.xml.sax.InputSource;
@@ -126,10 +127,15 @@ class MapGeneratorTest {
 
     private static MapGenerator.GeneratedMap generate(int year, boolean includeMinor, int minWorlds, Path template)
           throws IOException {
+        return generate(year, includeMinor ? FactionSelection.ALL : FactionSelection.NO_MINOR, minWorlds,
+              MapGenerator.OtherWorlds.MERGE, template);
+    }
+
+    private static MapGenerator.GeneratedMap generate(int year, FactionSelection selection, int minWorlds,
+          MapGenerator.OtherWorlds otherWorlds, Path template) throws IOException {
         return MapGenerator.generate(systems,
-              FactionGenerator.generate(FactionGeneratorMain.DEFAULT_DATA, year, includeMinor),
-              new MapGenerator.MapOptions(year, MAX_DISTANCE, minWorlds), template,
-              TRAINING_FACTION);
+              FactionGenerator.generate(FactionGeneratorMain.DEFAULT_DATA, year, selection),
+              new MapGenerator.MapOptions(year, MAX_DISTANCE, minWorlds, otherWorlds), template, TRAINING_FACTION);
     }
 
     /** Writes the files and reads them with the parsers of the server. */
@@ -243,6 +249,76 @@ class MapGeneratorTest {
         assertFalse(hasFaction(merged, "Rim Collection"));
         assertTrue(hasFaction(merged, "Clan Nova Cat"));
         assertTrue(hasFaction(merged, "Mercenary"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = { 3025, 3052, 3151 })
+    void onlyPlayableFactionsOwnWorlds(int year) throws IOException {
+        MapGenerator.GeneratedMap all = generate(year, true, 1, TEMPLATE);
+        MapGenerator.GeneratedMap playable =
+              generate(year, FactionSelection.PLAYABLE, 1, MapGenerator.OtherWorlds.LEAVE_OUT, TEMPLATE);
+        assertFalse(hasFaction(playable, "Periphery"));
+        assertTrue(playable.report().getWorldCount() < all.report().getWorldCount());
+        assertEquals(all.report().getConnectorCount(), playable.report().getConnectorCount());
+
+        Set<String> allowed = new HashSet<>(Set.of(TRAINING_FACTION));
+        playable.factions().forEach(faction -> allowed.add(faction.name()));
+        Map<String, SPlanet> planets = readWithServer(playable);
+        assertEquals(playable.report().getWorldCount() + playable.report().getConnectorCount() + 1, planets.size());
+        for (SPlanet planet : planets.values()) {
+            if (planet.isConnector()) {
+                continue;
+            }
+            assertTrue(allowed.contains(planet.getOriginalOwner()), planet.getName());
+            int influence = 0;
+            for (House house : planet.getInfluence().getHouses()) {
+                assertTrue(allowed.contains(house.getName()), planet.getName());
+                influence += planet.getInfluence().getInfluence(house.getId());
+            }
+            assertEquals(100, influence, planet.getName());
+        }
+    }
+
+    @Test
+    void worldsWithoutPlayableOwnerAreLeftOutOrHidden() throws IOException {
+        MapGenerator.GeneratedMap leftOut =
+              generate(3025, FactionSelection.PLAYABLE, 1, MapGenerator.OtherWorlds.LEAVE_OUT, TEMPLATE);
+        Map<String, SPlanet> planets = readWithServer(leftOut);
+        assertFalse(planets.containsKey("lothario"));
+        assertEquals("Nueva Castile", getOwner(planets.get("aragon")));
+        assertEquals(1, planets.get("aragon").getInfluence().getHouses().size());
+        assertTrue(leftOut.report().write(3025).contains("Lothario: LL"));
+
+        MapGenerator.GeneratedMap hidden =
+              generate(3025, FactionSelection.PLAYABLE, 1, MapGenerator.OtherWorlds.HIDE, TEMPLATE);
+        SPlanet lothario = readWithServer(hidden).get("lothario");
+        assertTrue(lothario.isConnector());
+        assertFalse(lothario.isConquerable());
+        assertEquals("None", getOwner(lothario));
+        assertEquals(leftOut.report().getWorldCount(), hidden.report().getWorldCount());
+        assertEquals(generate(3025, true, 1, TEMPLATE).report().getWorldCount() - hidden.report().getWorldCount(),
+              hidden.report().getConnectorCount() - leftOut.report().getConnectorCount());
+    }
+
+    /** A factory must not move to the neighbor of a world that is not on the map. */
+    @ParameterizedTest
+    @EnumSource(value = MapGenerator.OtherWorlds.class, names = { "LEAVE_OUT", "HIDE" })
+    void factoriesOfRemovedWorldsAreLost(MapGenerator.OtherWorlds otherWorlds) throws IOException {
+        Files.copy(TEMPLATE.resolve(MapGenerator.TERRAINS), directory.resolve(MapGenerator.TERRAINS));
+        Files.copy(TEMPLATE.resolve(MapGenerator.CLIMATES), directory.resolve(MapGenerator.CLIMATES));
+        SPlanet lothario = readWithServer(generate(3025, true, 1, TEMPLATE)).get("lothario");
+        String planet = "<PLANET><NAME>%s</NAME><XCOOD>%s</XCOOD><YCOOD>%s</YCOOD><UNITFACTORY><FACTORYNAME>Test"
+              + "</FACTORYNAME><SIZE>Light</SIZE><FOUNDER>Marik</FOUNDER></UNITFACTORY></PLANET>";
+        double x = lothario.getPosition().getX() * 1.009;
+        double y = lothario.getPosition().getY() * 1.009;
+        Files.writeString(directory.resolve(MapGenerator.PLANETS),
+              planet.formatted("Lothario", x, y) + planet.formatted("Old Lothario", x, y));
+
+        MapGenerator.GeneratedMap map = generate(3025, FactionSelection.PLAYABLE, 1, otherWorlds, directory);
+        assertFalse(map.planets().contains("<UNITFACTORY>"));
+        String report = map.report().write(3025);
+        String lost = report.substring(report.indexOf("Factories that were left out"));
+        assertTrue(lost.contains("- Lothario\n") && lost.contains("- Old Lothario\n"), lost);
     }
 
     private static boolean hasFaction(MapGenerator.GeneratedMap map, String name) {

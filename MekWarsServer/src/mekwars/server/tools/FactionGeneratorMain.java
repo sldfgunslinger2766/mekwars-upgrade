@@ -70,13 +70,13 @@ public final class FactionGeneratorMain {
      * What to generate, as given on the command line.
      *
      * @param year         the game year
-     * @param includeMinor {@code false} to leave out minor factions
+     * @param selection    which factions to use
      * @param data         the folder with MegaMek's faction files
      * @param output       the file to write
      * @param overwrite    {@code true} to replace files that are already there
      * @param map          what the map contains, or {@code null} to generate only the factions
      */
-    record Options(int year, boolean includeMinor, Path data, Path output, boolean overwrite,
+    record Options(int year, FactionSelection selection, Path data, Path output, boolean overwrite,
           @Nullable MapSettings map) {
 
         /** @return the files that will be written, except for the report */
@@ -97,8 +97,10 @@ public final class FactionGeneratorMain {
      * @param maxDistance the greatest distance from Terra in light years
      * @param minWorlds   factions with fewer worlds are merged; 1 to keep all of them
      * @param template    the folder with the previous versions of the files; {@code null} for the output folder
+     * @param keepHidden  with {@link FactionSelection#PLAYABLE}: {@code true} to keep the worlds without a playable owner
+     *                    as systems that players do not see, {@code false} to leave them out
      */
-    record MapSettings(int maxDistance, int minWorlds, @Nullable Path template) {}
+    record MapSettings(int maxDistance, int minWorlds, @Nullable Path template, boolean keepHidden) {}
 
     private FactionGeneratorMain() {}
 
@@ -158,7 +160,9 @@ public final class FactionGeneratorMain {
      */
     static Options parse(String... arguments) {
         Integer year = null;
-        boolean includeMinor = true;
+        boolean leaveOutMinor = false;
+        boolean playableOnly = false;
+        boolean keepHidden = false;
         Path data = DEFAULT_DATA;
         Path output = DEFAULT_OUTPUT;
         boolean overwrite = false;
@@ -170,7 +174,9 @@ public final class FactionGeneratorMain {
             String argument = arguments[index];
             String next = (index + 1 < arguments.length) ? arguments[index + 1] : null;
             switch (argument) {
-                case "--no-minor" -> includeMinor = false;
+                case "--no-minor" -> leaveOutMinor = true;
+                case "--playable-only" -> playableOnly = true;
+                case "--keep-hidden-worlds" -> keepHidden = true;
                 case "--overwrite" -> overwrite = true;
                 case "--planets" -> hasMap = true;
                 case "--year" -> {
@@ -204,8 +210,20 @@ public final class FactionGeneratorMain {
         if (year == null) {
             throw new IllegalArgumentException(FactionGeneratorMessages.get("error.noYear"));
         }
-        MapSettings map = hasMap ? new MapSettings(maxDistance, minWorlds, template) : null;
-        return new Options(year, includeMinor, data, output, overwrite, map);
+        if (leaveOutMinor && playableOnly) {
+            throw new IllegalArgumentException(FactionGeneratorMessages.get("error.selection"));
+        }
+        if (keepHidden && !(playableOnly && hasMap)) {
+            throw new IllegalArgumentException(FactionGeneratorMessages.get("error.keepHidden"));
+        }
+        FactionSelection selection = FactionSelection.ALL;
+        if (playableOnly) {
+            selection = FactionSelection.PLAYABLE;
+        } else if (leaveOutMinor) {
+            selection = FactionSelection.NO_MINOR;
+        }
+        MapSettings map = hasMap ? new MapSettings(maxDistance, minWorlds, template, keepHidden) : null;
+        return new Options(year, selection, data, output, overwrite, map);
     }
 
     private static String requireValue(String argument, @Nullable String value) {
@@ -243,7 +261,7 @@ public final class FactionGeneratorMain {
     static String generate(Options options) throws IOException {
         String year = String.valueOf(options.year());
         List<GeneratedFaction> factions =
-              FactionGenerator.generate(options.data(), options.year(), options.includeMinor());
+              FactionGenerator.generate(options.data(), options.year(), options.selection());
         if (factions.isEmpty()) {
             throw new IOException(FactionGeneratorMessages.get("error.noFactions", year));
         }
@@ -270,8 +288,13 @@ public final class FactionGeneratorMain {
           String trainingFaction) throws IOException {
         Path folder = options.output().toAbsolutePath().getParent();
         Path template = (settings.template() == null) ? folder : settings.template();
+        MapGenerator.OtherWorlds otherWorlds = MapGenerator.OtherWorlds.MERGE;
+        if (options.selection() == FactionSelection.PLAYABLE) {
+            otherWorlds = settings.keepHidden() ? MapGenerator.OtherWorlds.HIDE : MapGenerator.OtherWorlds.LEAVE_OUT;
+        }
         MapGenerator.GeneratedMap map = MapGenerator.generate(CanonSystemReader.loadSystems(), factions,
-              new MapGenerator.MapOptions(options.year(), settings.maxDistance(), settings.minWorlds()), template, trainingFaction);
+              new MapGenerator.MapOptions(options.year(), settings.maxDistance(), settings.minWorlds(), otherWorlds),
+              template, trainingFaction);
 
         // everything is generated at this point, so an error in the data leaves the old files alone
         List<Path> backups = new ArrayList<>();

@@ -69,15 +69,25 @@ final class MapGenerator {
     static final String COLLECTIVE_FACTION = "Periphery";
     private static final String COLLECTIVE_ABBREVIATION = "PER";
 
+    /** What happens to worlds whose owners are not among the factions of the campaign. */
+    enum OtherWorlds {
+        /** They belong to the collective faction. */
+        MERGE,
+        /** They are not on the map. */
+        LEAVE_OUT,
+        /** They are on the map like connector systems: nobody owns them, and players do not see them. */
+        HIDE
+    }
+
     /**
      * What the map contains.
      *
      * @param year        the game year
      * @param maxDistance the greatest distance from Terra in light years
-     * @param minWorlds   factions with fewer worlds are merged into the collective faction, except Clans; 1 to
-     *                    keep all of them
+     * @param minWorlds   factions with fewer worlds are left out, except Clans; 1 to keep all of them
+     * @param otherWorlds what happens to the worlds of factions that are left out
      */
-    record MapOptions(int year, int maxDistance, int minWorlds) {}
+    record MapOptions(int year, int maxDistance, int minWorlds, OtherWorlds otherWorlds) {}
 
     /**
      * The generated files.
@@ -112,8 +122,9 @@ final class MapGenerator {
         MapReport report = new MapReport();
         List<MapWorld> canonWorlds = new CanonSystemReader(options.year(), report)
               .read(systems, options.maxDistance());
-        List<GeneratedFaction> mapFactions = selectFactions(factions, canonWorlds, options.minWorlds());
-        List<MapWorld> worlds = assignWorlds(canonWorlds, mapFactions, report);
+        List<GeneratedFaction> mapFactions = selectFactions(factions, canonWorlds, options);
+        List<MapWorld> removedWorlds = new ArrayList<>();
+        List<MapWorld> worlds = assignWorlds(canonWorlds, mapFactions, options.otherWorlds(), removedWorlds, report);
 
         BiomeTerrainWriter terrainWriter = new BiomeTerrainWriter(report);
         ClimateWriter climateWriter = new ClimateWriter();
@@ -139,7 +150,7 @@ final class MapGenerator {
               .toList());
 
         String planets = new PlanetWriter(factionNames, report)
-              .write(worlds, biomes, PlanetWriter.readPlanets(read(template.resolve(PLANETS))), trainingFaction);
+              .write(worlds, removedWorlds, biomes, PlanetWriter.readPlanets(read(template.resolve(PLANETS))), trainingFaction);
         String attribution = "<!-- From the map settings of MegaMek, (C) The MegaMek Team, CC BY-NC-SA 4.0\n"
               + "  https://creativecommons.org/licenses/by-nc-sa/4.0/ -->\n";
         String terrains = XmlText.replaceGenerated(read(template.resolve(TERRAINS)), "</MEGAMEKNETTERRAINDATA>",
@@ -172,7 +183,7 @@ final class MapGenerator {
 
     /** Leaves out factions that are too small, and adds the collective faction if some worlds need it. */
     private static List<GeneratedFaction> selectFactions(List<GeneratedFaction> factions, List<MapWorld> worlds,
-          int minWorlds) {
+          MapOptions options) {
         Map<String, Integer> worldCounts = new TreeMap<>();
         worlds.forEach(world -> world.owners().forEach(owner -> worldCounts.merge(owner, 1, Integer::sum)));
 
@@ -180,13 +191,13 @@ final class MapGenerator {
         for (GeneratedFaction faction : factions) {
             int count = worldCounts.getOrDefault(faction.key(), 0);
             // Factions without any world, such as mercenaries, are not meant to have some
-            boolean isTooSmall = (count > 0) && (count < minWorlds);
+            boolean isTooSmall = (count > 0) && (count < options.minWorlds());
             if (!isTooSmall || isClan(faction.key())) {
                 result.add(faction);
             }
         }
         Set<String> keys = result.stream().map(GeneratedFaction::key).collect(Collectors.toSet());
-        if (!keys.containsAll(worldCounts.keySet())) {
+        if ((options.otherWorlds() == OtherWorlds.MERGE) && !keys.containsAll(worldCounts.keySet())) {
             Faction2 collective = Factions2.getInstance().getFaction(COLLECTIVE_FACTION).orElseThrow();
             result.add(FactionGenerator.convert(collective, collective.getName()));
         }
@@ -197,8 +208,13 @@ final class MapGenerator {
         return Factions2.getInstance().getFaction(key).map(Faction2::isClan).orElse(false);
     }
 
+    /**
+     * Gives the worlds to the factions of the campaign.
+     *
+     * @param removedWorlds receives the worlds that nobody can own any more, with their former owners
+     */
     private static List<MapWorld> assignWorlds(List<MapWorld> worlds, List<GeneratedFaction> factions,
-          MapReport report) {
+          OtherWorlds otherWorlds, List<MapWorld> removedWorlds, MapReport report) {
         Set<String> keys = factions.stream().map(GeneratedFaction::key).collect(Collectors.toSet());
         List<MapWorld> result = new ArrayList<>();
         for (MapWorld world : worlds) {
@@ -206,14 +222,21 @@ final class MapGenerator {
             for (String owner : world.owners()) {
                 if (keys.contains(owner)) {
                     owners.add(owner);
-                } else {
+                } else if (otherWorlds == OtherWorlds.MERGE) {
                     owners.add(COLLECTIVE_FACTION);
                     report.addMergedOwner(owner);
                 }
             }
-            result.add(new MapWorld(world.name(), world.x(), world.y(), List.copyOf(owners), world.population(),
-                  world.temperature(), world.gravity(), world.water(), world.pressure(), world.taint(),
-                  world.isConnector()));
+            if (world.isConnector() || !owners.isEmpty()) {
+                result.add(world.withOwners(owners, world.isConnector()));
+                continue;
+            }
+            removedWorlds.add(world);
+            boolean isHidden = otherWorlds == OtherWorlds.HIDE;
+            report.addRemovedWorld(world.name(), world.owners(), isHidden);
+            if (isHidden) {
+                result.add(world.withOwners(owners, true));
+            }
         }
         return result;
     }

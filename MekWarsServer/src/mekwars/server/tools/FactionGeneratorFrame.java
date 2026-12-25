@@ -48,6 +48,7 @@ import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
@@ -65,7 +66,7 @@ import javax.swing.WindowConstants;
 import megamek.logging.MMLogger;
 
 /**
- * The window of the faction generator. It asks for the year, the minor factions, the map and the files, and shows the result.
+ * The window of the faction generator. It asks for the year, the kind of factions, the map and the files, and shows the result.
  */
 class FactionGeneratorFrame extends JFrame {
     private static final MMLogger LOGGER = MMLogger.create(FactionGeneratorFrame.class);
@@ -76,8 +77,13 @@ class FactionGeneratorFrame extends JFrame {
 
     private final JSpinner yearSpinner =
           new JSpinner(new SpinnerNumberModel(DEFAULT_YEAR, FIRST_YEAR, LAST_YEAR, 1));
-    private final JCheckBox minorCheckBox = new JCheckBox(FactionGeneratorMessages.get("window.minor"), true);
+    /** In the order of {@link FactionSelection}. */
+    private final JComboBox<String> selectionBox = new JComboBox<>(new String[] {
+          FactionGeneratorMessages.get("window.factions.all"),
+          FactionGeneratorMessages.get("window.factions.noMinor"),
+          FactionGeneratorMessages.get("window.factions.playable") });
     private final JCheckBox mapCheckBox = new JCheckBox(FactionGeneratorMessages.get("window.map"), true);
+    private final JCheckBox hiddenCheckBox = new JCheckBox(FactionGeneratorMessages.get("window.hidden"), false);
     private final JTextField dataField = new JTextField(FactionGeneratorMain.DEFAULT_DATA.toString(), 40);
     private final JTextField outputField = new JTextField(FactionGeneratorMain.DEFAULT_OUTPUT.toString(), 40);
     private final JButton generateButton = new JButton(FactionGeneratorMessages.get("window.generate"));
@@ -89,7 +95,11 @@ class FactionGeneratorFrame extends JFrame {
 
         // a year without a thousands separator
         yearSpinner.setEditor(new JSpinner.NumberEditor(yearSpinner, "0"));
-        minorCheckBox.setToolTipText(FactionGeneratorMessages.get("window.minor.tooltip"));
+        selectionBox.setToolTipText(FactionGeneratorMessages.get("window.factions.tooltip"));
+        hiddenCheckBox.setToolTipText(FactionGeneratorMessages.get("window.hidden.tooltip"));
+        selectionBox.addActionListener(event -> updateHiddenCheckBox());
+        mapCheckBox.addActionListener(event -> updateHiddenCheckBox());
+        updateHiddenCheckBox();
         mapCheckBox.setToolTipText(FactionGeneratorMessages.get("window.map.tooltip"));
         generateButton.addActionListener(event -> generate());
         reportArea.setEditable(false);
@@ -99,11 +109,12 @@ class FactionGeneratorFrame extends JFrame {
 
         JPanel form = new JPanel(new GridBagLayout());
         addRow(form, 0, "window.year", yearSpinner, null);
-        addRow(form, 1, null, minorCheckBox, null);
+        addRow(form, 1, "window.factions", selectionBox, null);
         addRow(form, 2, null, mapCheckBox, null);
-        addRow(form, 3, "window.data", dataField, createBrowseButton(dataField, JFileChooser.DIRECTORIES_ONLY));
-        addRow(form, 4, "window.output", outputField, createBrowseButton(outputField, JFileChooser.FILES_ONLY));
-        addRow(form, 5, null, generateButton, null);
+        addRow(form, 3, null, hiddenCheckBox, null);
+        addRow(form, 4, "window.data", dataField, createBrowseButton(dataField, JFileChooser.DIRECTORIES_ONLY));
+        addRow(form, 5, "window.output", outputField, createBrowseButton(outputField, JFileChooser.FILES_ONLY));
+        addRow(form, 6, null, generateButton, null);
 
         JPanel content = new JPanel(new BorderLayout(8, 8));
         content.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
@@ -153,13 +164,23 @@ class FactionGeneratorFrame extends JFrame {
         return button;
     }
 
+    private FactionSelection getSelection() {
+        return FactionSelection.values()[selectionBox.getSelectedIndex()];
+    }
+
+    /** Worlds without an owner exist only if the map is limited to playable factions. */
+    private void updateHiddenCheckBox() {
+        hiddenCheckBox.setEnabled(mapCheckBox.isSelected() && (getSelection() == FactionSelection.PLAYABLE));
+    }
+
     private void generate() {
         FactionGeneratorMain.MapSettings map = mapCheckBox.isSelected()
-              ? new FactionGeneratorMain.MapSettings(FactionGeneratorMain.DEFAULT_MAX_DISTANCE, 1, null)
+              ? new FactionGeneratorMain.MapSettings(FactionGeneratorMain.DEFAULT_MAX_DISTANCE, 1, null,
+                    hiddenCheckBox.isEnabled() && hiddenCheckBox.isSelected())
               : null;
         FactionGeneratorMain.Options options;
         try {
-            options = new FactionGeneratorMain.Options((Integer) yearSpinner.getValue(), minorCheckBox.isSelected(),
+            options = new FactionGeneratorMain.Options((Integer) yearSpinner.getValue(), getSelection(),
                   Path.of(dataField.getText().trim()), Path.of(outputField.getText().trim()), true, map);
         } catch (InvalidPathException exception) {
             showError(FactionGeneratorMessages.get("error.path", exception.getInput()));

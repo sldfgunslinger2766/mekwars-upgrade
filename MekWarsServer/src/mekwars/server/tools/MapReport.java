@@ -56,6 +56,8 @@ final class MapReport {
     private final Set<String> missingValues = new LinkedHashSet<>();
     private final Set<String> movedWorlds = new TreeSet<>();
     private final Set<String> lostWorlds = new TreeSet<>();
+    private final Set<String> leftOutWorlds = new TreeSet<>();
+    private final Set<String> hiddenWorlds = new TreeSet<>();
     private Collection<String> unusedMaps = List.of();
     private Collection<String> landlessFactions = List.of();
     private int worldCount;
@@ -80,6 +82,15 @@ final class MapReport {
 
     void addMergedOwner(String owner) {
         mergedOwners.merge(owner, 1, Integer::sum);
+    }
+
+    /**
+     * @param world    a world that no faction of the campaign can own
+     * @param owners   the codes of its owners in MegaMek
+     * @param isHidden {@code true} if it stays on the map as a system that players do not see
+     */
+    void addRemovedWorld(String world, Collection<String> owners, boolean isHidden) {
+        (isHidden ? hiddenWorlds : leftOutWorlds).add("%s: %s".formatted(world, String.join(", ", owners)));
     }
 
     void addFactory(String world) {
@@ -117,14 +128,14 @@ final class MapReport {
     }
 
     /**
-     * @return the number of worlds on the map, without the training world and the hidden connector systems
+     * @return the number of worlds on the map, without the training world and the hidden systems
      */
     int getWorldCount() {
         return worldCount;
     }
 
     /**
-     * @return the number of connector systems, which players do not see
+     * @return the number of systems that players do not see: connector systems and hidden worlds
      */
     int getConnectorCount() {
         return connectorCount;
@@ -138,12 +149,14 @@ final class MapReport {
     String write(int year) {
         StringBuilder text = new StringBuilder();
         text.append("# ").append(FactionGeneratorMessages.get("map.title", String.valueOf(year))).append("\n\n");
-        text.append(FactionGeneratorMessages.get("map.summary", worldCount, connectorCount, abandonedCount))
+        text.append(FactionGeneratorMessages.get("map.summary", worldCount, connectorCount - hiddenWorlds.size(), abandonedCount))
               .append("\n\n");
         text.append(FactionGeneratorMessages.get("map.year", String.valueOf(year))).append('\n');
         appendCounts(text, "map.factions", worldsByFaction);
         appendList(text, "map.landless", landlessFactions);
         appendCounts(text, "map.merged", mergedOwners);
+        appendList(text, "map.leftOut", leftOutWorlds);
+        appendList(text, "map.hidden", hiddenWorlds);
         appendCounts(text, "map.biomes", worldsByBiome);
         appendCounts(text, "map.factories", factories);
         appendList(text, "map.lostFactories", lostFactories);

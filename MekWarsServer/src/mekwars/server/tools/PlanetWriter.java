@@ -34,10 +34,12 @@
 package mekwars.server.tools;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -119,15 +121,16 @@ final class PlanetWriter {
      * Writes the file.
      *
      * @param worlds          the worlds of the map; their owners must be in the faction names
+     * @param removedWorlds   worlds that have no owner on this map; their factories are lost
      * @param biomes          the biomes of each world with their share in percent
      * @param oldPlanets      the planets of the previous file
      * @param trainingFaction the name of the faction for new players
      *
      * @return the text of {@code planets.xml}
      */
-    String write(List<MapWorld> worlds, Map<MapWorld, Map<String, Integer>> biomes, List<OldPlanet> oldPlanets,
-          String trainingFaction) {
-        Map<String, List<String>> factories = findFactories(worlds, oldPlanets);
+    String write(List<MapWorld> worlds, List<MapWorld> removedWorlds, Map<MapWorld, Map<String, Integer>> biomes,
+          List<OldPlanet> oldPlanets, String trainingFaction) {
+        Map<String, List<String>> factories = findFactories(worlds, removedWorlds, oldPlanets);
         StringBuilder text = new StringBuilder("""
               <?xml version="1.0" encoding="UTF-8"?>
               <!DOCTYPE DOCUMENT SYSTEM "planets.dtd">
@@ -219,9 +222,14 @@ final class PlanetWriter {
     }
 
     /** Finds the new world of each old factory, and lists the old worlds that the map does not have. */
-    private Map<String, List<String>> findFactories(List<MapWorld> worlds, List<OldPlanet> oldPlanets) {
+    private Map<String, List<String>> findFactories(List<MapWorld> worlds, List<MapWorld> removedWorlds,
+          List<OldPlanet> oldPlanets) {
+        // removed worlds take part, so that their factories do not move to a neighbor
+        List<MapWorld> allWorlds = new ArrayList<>(worlds);
+        allWorlds.addAll(removedWorlds);
+        Set<MapWorld> withoutOwner = new HashSet<>(removedWorlds);
         Map<String, MapWorld> worldsByName = new LinkedHashMap<>();
-        worlds.forEach(world -> worldsByName.put(world.name().toLowerCase(Locale.ROOT), world));
+        allWorlds.forEach(world -> worldsByName.put(world.name().toLowerCase(Locale.ROOT), world));
         Map<String, List<String>> result = new LinkedHashMap<>();
         for (OldPlanet planet : oldPlanets) {
             if (planet.name().equalsIgnoreCase(CanonSystemReader.TRAINING_WORLD)) {
@@ -230,12 +238,14 @@ final class PlanetWriter {
             MapWorld world = worldsByName.get(planet.name().toLowerCase(Locale.ROOT));
             boolean isSameName = world != null;
             if (!isSameName) {
-                world = findNearest(worlds, planet.x() / TEMPLATE_SCALE, planet.y() / TEMPLATE_SCALE);
-                report.addOldWorld(planet.name(), (world == null) ? null : world.name());
+                world = findNearest(allWorlds, planet.x() / TEMPLATE_SCALE, planet.y() / TEMPLATE_SCALE);
+                report.addOldWorld(planet.name(),
+                      ((world == null) || withoutOwner.contains(world)) ? null : world.name());
             }
+            boolean canHaveFactories = (world != null) && !world.isConnector() && !withoutOwner.contains(world);
             Matcher factory = FACTORY.matcher(planet.text());
             while (factory.find()) {
-                if (world == null) {
+                if (!canHaveFactories) {
                     report.addLostFactory(planet.name());
                 } else {
                     result.computeIfAbsent(world.name(), key -> new ArrayList<>())
