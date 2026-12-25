@@ -111,6 +111,9 @@ New MM 0.49
   the units that exist in 3025, and build tables for Aero and BattleArmor units.
   15 BattleArmor factories were left out, because MegaMek has no such units for
   their factions in 3025.
++ The server reads all unit files before it accepts connections. Before, a player
+  who enrolled right after the first start got no answer for minutes. The first
+  start of a new server takes a few minutes longer now, later ones only seconds.
 + "gradlew distributions" makes .tar.gz archives of the client, the dedicated host
   and the server in build/distributions. The folders that are ready to run are in
   build/install now. Move the folders of an older build there from

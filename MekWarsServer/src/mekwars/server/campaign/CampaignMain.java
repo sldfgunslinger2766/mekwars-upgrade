@@ -64,6 +64,7 @@ import megamek.common.loaders.MekSummaryCache;
 import megamek.common.options.IOption;
 import megamek.common.units.Entity;
 import megamek.common.units.Mek;
+import megamek.common.universe.Factions2;
 import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
 import mekwars.common.Equipment;
@@ -234,8 +235,8 @@ public final class CampaignMain implements Serializable {
 
         SPilotSkills.initializePilotSkills();
 
-        // Reading all unit files takes about a minute after an update. Start now, in MegaMek's own thread, so that the
-        // first player who needs a unit does not have to wait.
+        // Reading all unit files takes about a minute after an update. Start now, in MegaMek's own thread, while the
+        // campaign is read. waitForUnits() waits for the end.
         MekSummaryCache.getInstance();
         PilotNames.load();
 
@@ -346,6 +347,8 @@ public final class CampaignMain implements Serializable {
         //@Salient for quirks
         QuirkHandler.getInstance();
 
+        waitForUnits();
+
         // create & start a data provider
         int dataPort = MathUtility.parseInt(this.serv.getConfigParam("DATA_PORT"), 4867);
         Server dataProviderServer = new Server(data, dataPort, this.serv.getConfigParam("SERVER_IP"));
@@ -365,6 +368,17 @@ public final class CampaignMain implements Serializable {
 
         // finally, announce restart in news feed.
         this.addToNewsFeed("MekWars Server Started!", "Server News", "");
+    }
+
+    /**
+     * Waits until MegaMek has read all units and factions. The server opens its ports after this, because a player who
+     * needs a unit before, for example to enroll, would get no answer for minutes.
+     */
+    private static void waitForUnits() {
+        LOGGER.info("Reading the unit files. Players can connect when this is done. It takes a few minutes the first time.");
+        int unitCount = MekSummaryCache.getInstance().getAllMeks().length;
+        Factions2.getInstance();
+        LOGGER.info("Read {} units", unitCount);
     }
 
     public void loadSupportUnitDefinitions() {
