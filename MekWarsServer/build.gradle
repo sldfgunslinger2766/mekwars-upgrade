@@ -59,6 +59,7 @@ test {
     inputs.dir(buildTables).withPropertyName('buildTables')
     inputs.files(file("${rootDir}/MekWars/server-dist/data/terrain.xml"),
           file("${rootDir}/MekWars/server-dist/data/advterr.xml"),
+          file("${rootDir}/MekWars/server-dist/data/factions.xml"),
           file("${rootDir}/MekWars/server-dist/data/planets.xml")).withPropertyName('terrains')
     inputs.dir(unitFiles).withPropertyName('unitFiles')
     systemProperty 'mekwars.buildTables', buildTables

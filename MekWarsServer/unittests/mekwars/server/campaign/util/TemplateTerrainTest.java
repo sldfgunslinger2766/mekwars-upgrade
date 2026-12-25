@@ -45,6 +45,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -147,11 +148,32 @@ class TemplateTerrainTest {
     }
 
     @Test
-    void terrainsOfAllPlanetsExist() throws IOException {
+    void namesInPlanetsExist() throws IOException {
         String planets = Files.readString(DATA.toPath().resolve("planets.xml"));
-        Matcher terrains = Pattern.compile("<TERRAIN>([^<]+)</TERRAIN>").matcher(planets);
-        while (terrains.find()) {
-            assertNotNull(data.getTerrainByName(terrains.group(1).trim()), terrains.group(1));
+        for (String terrain : findAll(planets, "TERRAIN")) {
+            assertNotNull(data.getTerrainByName(terrain), terrain);
         }
+        for (String climate : findAll(planets, "ADVTERRAIN")) {
+            assertNotNull(data.getAdvancedTerrainByName(climate), climate);
+        }
+
+        Set<String> factions = findAll(Files.readString(DATA.toPath().resolve("factions.xml")), "NAME");
+        // the server adds this faction itself
+        factions.add("Solaris Training Company");
+        for (String element : List.of("FACTION", "FOUNDER", "ORIGINALOWNER")) {
+            Set<String> missing = findAll(planets, element);
+            missing.removeAll(factions);
+            assertEquals(Set.of(), missing, element);
+        }
+    }
+
+    private static Set<String> findAll(String text, String element) {
+        Set<String> values = new HashSet<>();
+        Matcher matcher = Pattern.compile("<" + element + ">([^<]+)</" + element + ">").matcher(text);
+        while (matcher.find()) {
+            values.add(matcher.group(1).trim());
+        }
+        assertFalse(values.isEmpty(), element);
+        return values;
     }
 }

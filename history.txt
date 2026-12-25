@@ -20,6 +20,11 @@ New MM 0.49
   * The build tables are not changed: factions without their own use  *
   * the Common tables.                                                *
   *********************************************************************
++ The server template has the canon factions and planets of the year 3025, made
+  with this generator, and the setting CampaignYear is 3025. Its old factions
+  (Davion, Steiner and so on) and planets are gone. Running campaigns do not
+  change. The build tables and pilot names still have the old faction names, so
+  the new factions use the Common tables and the general list of names.
 + Fixed: a terrain with several environments always used the first one. Now the
   environment is chosen by its probability.
 + Fixed: an entry of advterr.xml took over values that it did not set from the
