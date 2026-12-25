@@ -723,7 +723,7 @@ public final class CampaignMain implements Serializable {
             }
 
             // store all matches
-            if (sPlanet.getName().startsWith(planetName)) {
+            if (sPlanet.getName().startsWith(planetName) && !sPlanet.isConnector()) {
                 theMatch = sPlanet;
                 numMatches++;
             }

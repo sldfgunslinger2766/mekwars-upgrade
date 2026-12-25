@@ -1314,6 +1314,12 @@ public class ShortValidator {
     public void checkAttackerRange(java.util.ArrayList<Integer> failureReasons, mekwars.server.campaign.SPlayer ap, Operation o,
           mekwars.server.campaign.SPlanet target) {
 
+        // Nobody lives in a connector system, and players do not see it
+        if (target.isConnector()) {
+            failureReasons.add(SFAIL_ATTACK_OUTOFRANGE);
+            return;
+        }
+
         // Always allow attacks on newbie worlds
         if (target.getOwner() != null && target.getOwner() instanceof mekwars.server.campaign.NewbieHouse) {return;}
 

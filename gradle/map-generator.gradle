@@ -3,7 +3,8 @@
 //   gradlew generateMap -Pyear=3025
 //
 // The files go to build/generated-map/<year>. Copy them to the data folder of a new server, or to MekWars/server-dist.
-// Other options: -PnoMinor, -PincludeAbandoned, -PmaxDistance=<light years>, -PminWorlds=<number>.
+// The map has all systems of MegaMek except abandoned worlds. Players do not see the connector systems.
+// Other options: -PnoMinor, -PmaxDistance=<light years>, -PminWorlds=<number>.
 // In the folder of a server, generatefactions.bat or generatefactions.sh does the same.
 
 def mapDataDirectory = layout.buildDirectory.dir('map-data')
@@ -37,10 +38,8 @@ tasks.register('generateMap', JavaExec) {
     if (year != null) {
         args '--year', year, '--output', file("${rootDir}/build/generated-map/${year}/factions.xml")
     }
-    ['noMinor': '--no-minor', 'includeAbandoned': '--include-abandoned'].each { property, option ->
-        if (project.hasProperty(property)) {
-            args option
-        }
+    if (project.hasProperty('noMinor')) {
+        args '--no-minor'
     }
     ['maxDistance': '--max-distance', 'minWorlds': '--min-worlds'].each { property, option ->
         if (project.hasProperty(property)) {

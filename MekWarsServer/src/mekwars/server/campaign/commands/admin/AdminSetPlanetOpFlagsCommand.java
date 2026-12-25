@@ -50,6 +50,7 @@
 package mekwars.server.campaign.commands.admin;
 
 
+import mekwars.common.Planet;
 import mekwars.server.campaign.CampaignMain;
 
 public class AdminSetPlanetOpFlagsCommand implements mekwars.server.campaign.commands.Command {
@@ -101,6 +102,9 @@ public class AdminSetPlanetOpFlagsCommand implements mekwars.server.campaign.com
             return;
         }
 
+        if (planet.isConnector()) {
+            map.put(Planet.CONNECTOR_FLAG, Planet.CONNECTOR_FLAG_NAME);
+        }
         planet.setPlanetFlags(map);
         CampaignMain.campaignMain.toUser("Op flags set for " + planet.getName(), Username, true);
         //server.MWLogger.modLog(Username + " set the op flags for "+planet.getName());

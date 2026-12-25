@@ -21,13 +21,22 @@ New MM 0.49
   * the Common tables.                                                *
   *********************************************************************
 + The server template has the canon factions and planets of the year 3025, made
-  with this generator, and the setting CampaignYear is 3025. Its old factions
+  with this generator, and the setting CampaignYear is 3025. It has 2,406
+  canon worlds, including the homeworlds of the Clans and the Deep Periphery, but
+  no abandoned worlds. Its old factions
   (Davion, Steiner and so on) and planets are gone. Running campaigns do not
   change. The build tables and pilot names still have the old faction names, so
   the new factions use the Common tables and the general list of names.
 + Each continent of a generated planet has its own climate in advterr.xml, for
   example "Tikonov Jungle Climate". Before, all continents had the weather of
   the largest one. Blowing sand happens only on dry land.
++ Generated maps have the connector systems of MegaMek: 1,238 stars without people
+  between distant regions. They belong to nobody. Players do not see them on the
+  map or in lists of planets, and cannot attack them. Admins find them in the
+  planet editor. The planet flag CONNECTOR marks them.
++ Fixed: the planet flags in planets.xml (OPKEY, OPNAME) were ignored.
++ The client map can zoom out far enough to show Terra and the homeworlds of the
+  Clans together.
 + The startup log of the server has no errors any more for normal messages and
   for optional files that do not exist (pFlags.dat, long operations). Reading
   the map no longer writes every value to the log, which makes a start with a

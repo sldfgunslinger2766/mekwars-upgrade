@@ -112,7 +112,9 @@ public class AdminRandomlySetPlanetProductionCommand implements mekwars.server.c
             // cast to planet
             mekwars.server.campaign.SPlanet p = (mekwars.server.campaign.SPlanet) currP;
 
-            if (p.getCompProduction() > 0 && max > 0) {continue;}
+            if (p.isConnector() || ((p.getCompProduction() > 0) && (max > 0))) {
+                continue;
+            }
 
             int production = CampaignMain.campaignMain.getRandomNumber(max);
 

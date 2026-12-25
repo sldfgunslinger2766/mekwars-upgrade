@@ -263,7 +263,8 @@ public class XMLPlanetDataParser implements XMLDataResponder {
             } else {
                 p.setOriginalOwner(OriginalOwner);
             }
-            p.setPlanetFlags(OpFlags);
+            // a copy, because the map is cleared for the next planet
+            p.setPlanetFlags(new java.util.TreeMap<>(OpFlags));
             p.setHomeWorld(isHomeWorld);
 
             planets.add(p);

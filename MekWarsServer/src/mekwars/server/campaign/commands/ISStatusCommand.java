@@ -116,6 +116,9 @@ public class ISStatusCommand implements Command {
         java.util.Iterator<Planet> e = CampaignMain.campaignMain.getData().getAllPlanets().iterator();
         while (e.hasNext()) {
             mekwars.server.campaign.SPlanet p = (mekwars.server.campaign.SPlanet) e.next();
+            if (p.isConnector()) {
+                continue;
+            }
             boolean show = false;
             if (h != null) {
                 if (onlyOwner) {

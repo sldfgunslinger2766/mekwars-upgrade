@@ -41,6 +41,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import mekwars.common.Planet;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -61,6 +62,9 @@ final class PlanetWriter {
     private static final Pattern X = Pattern.compile("<XCOOD>([^<]*)</XCOOD>");
     private static final Pattern Y = Pattern.compile("<YCOOD>([^<]*)</YCOOD>");
     private static final Pattern NAME = Pattern.compile("<NAME>([^<]*)</NAME>");
+
+    /** The faction that the server creates for worlds without an owner. */
+    private static final String NO_FACTION = "None";
 
     /** The template is a little larger than the canon map, and its positions are rounded. */
     private static final double TEMPLATE_SCALE = 1.009;
@@ -143,7 +147,7 @@ final class PlanetWriter {
     private void appendWorld(StringBuilder text, MapWorld world, Map<String, Integer> biomes, List<String> factories) {
         text.append("\t\t<PLANET>\n");
         XmlText.append(text, 3, "NAME", world.name());
-        XmlText.append(text, 3, "COMPPRODUCTION", 100);
+        XmlText.append(text, 3, "COMPPRODUCTION", world.isConnector() ? 0 : 100);
         XmlText.append(text, 3, "XCOOD", String.format(Locale.ROOT, "%.2f", world.x()));
         XmlText.append(text, 3, "YCOOD", String.format(Locale.ROOT, "%.2f", world.y()));
         text.append("\t\t\t<INFLUENCE>\n");
@@ -162,12 +166,23 @@ final class PlanetWriter {
             XmlText.append(text, 4, "SIZE", share);
             text.append("\t\t\t</CONTINENT>\n");
         });
-        XmlText.append(text, 3, "ORIGINALOWNER", factionNames.get(world.owners().getFirst()));
+        XmlText.append(text, 3, "ORIGINALOWNER",
+              world.isConnector() ? NO_FACTION : factionNames.get(world.owners().getFirst()));
+        if (world.isConnector()) {
+            XmlText.append(text, 3, "CONQUERABLE", false);
+            text.append("\t\t\t<PLANETOPFLAGS>\n");
+            XmlText.append(text, 4, "OPKEY", Planet.CONNECTOR_FLAG);
+            XmlText.append(text, 4, "OPNAME", Planet.CONNECTOR_FLAG_NAME);
+            text.append("\t\t\t</PLANETOPFLAGS>\n");
+        }
         text.append("\t\t</PLANET>\n");
     }
 
     /** Owners of a disputed world get equal parts. */
     private Map<String, Integer> getInfluence(MapWorld world) {
+        if (world.isConnector()) {
+            return Map.of(NO_FACTION, 100);
+        }
         Map<String, Integer> weights = new LinkedHashMap<>();
         world.owners().forEach(owner -> weights.put(factionNames.get(owner), 1));
         return MapWorld.toPercent(weights);
@@ -236,6 +251,9 @@ final class PlanetWriter {
         MapWorld nearest = null;
         double shortestDistance = MATCHING_DISTANCE;
         for (MapWorld world : worlds) {
+            if (world.isConnector()) {
+                continue;
+            }
             double distance = Math.hypot(world.x() - x, world.y() - y);
             if (distance < shortestDistance) {
                 nearest = world;

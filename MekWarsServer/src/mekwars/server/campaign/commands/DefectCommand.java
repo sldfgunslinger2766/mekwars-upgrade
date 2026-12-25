@@ -789,7 +789,9 @@ public class DefectCommand implements Command {
         for (Planet newPlanet : CampaignMain.campaignMain.getData().getAllPlanets()) {
             int totalCP = newPlanet.getConquestPoints();
 
-            if (newPlanet.getInfluence().getInfluence(-1) == totalCP) {planetList.add(newPlanet);}
+            if (!newPlanet.isConnector() && (newPlanet.getInfluence().getInfluence(-1) == totalCP)) {
+                planetList.add(newPlanet);
+            }
         }
 
         if (planetList.size() < 1) {

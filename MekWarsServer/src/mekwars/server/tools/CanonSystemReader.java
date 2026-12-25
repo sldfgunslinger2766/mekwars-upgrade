@@ -66,6 +66,8 @@ final class CanonSystemReader {
     private static final String ABANDONED = "ABN";
     /** Owners that mean that nobody knows or uses the system. */
     private static final Set<String> NO_OWNER = Set.of("UND", "NONE");
+    /** Stands for the owner of a system without one. */
+    private static final String UNKNOWN = "UND";
     private static final int DEFAULT_TEMPERATURE = 15;
     private static final int DEFAULT_WATER = 50;
     /** The limits of MegaMek. */
@@ -103,30 +105,29 @@ final class CanonSystemReader {
     }
 
     /**
-     * Selects the systems for a map. The system of the training world is left out, because the map gets that world from
-     * the template.
+     * Selects the systems for a map. Worlds that people have left are not on the map. The system of the training
+     * world is left out too, because the map gets that world from the template.
      *
-     * @param systems          the systems to choose from
-     * @param maxDistance      the greatest distance from Terra in light years
-     * @param includeAbandoned {@code true} to include worlds that people have left
+     * @param systems     the systems to choose from
+     * @param maxDistance the greatest distance from Terra in light years
      *
-     * @return the worlds, sorted by name
+     * @return the worlds and the connector systems, sorted by name
      */
-    List<MapWorld> read(Collection<PlanetarySystem> systems, int maxDistance, boolean includeAbandoned) {
+    List<MapWorld> read(Collection<PlanetarySystem> systems, int maxDistance) {
         List<PlanetarySystem> sorted = systems.stream()
-              .filter(system -> !system.isConnector() && (system.getPrimaryPlanet() != null))
+              .filter(system -> system.getPrimaryPlanet() != null)
               .filter(system -> system.getDistanceTo(0, 0) <= maxDistance)
               .filter(system -> !TRAINING_SYSTEM_ID.equals(system.getId()))
-              .sorted(Comparator.comparing(PlanetarySystem::getId))
+              // connector systems come last, so that they do not take the name of a world
+              .sorted(Comparator.comparing(PlanetarySystem::isConnector).thenComparing(PlanetarySystem::getId))
               .toList();
 
         List<MapWorld> worlds = new ArrayList<>();
         Set<String> usedNames = new HashSet<>(Set.of(TRAINING_WORLD.toLowerCase(Locale.ROOT)));
         for (PlanetarySystem system : sorted) {
-            List<String> owners = readOwners(system);
-            boolean isAbandoned = owners.equals(List.of(ABANDONED));
-            if (owners.isEmpty() || (isAbandoned && !includeAbandoned)) {
-                report.countSkippedWorld(isAbandoned);
+            List<String> owners = system.isConnector() ? List.of() : readOwners(system);
+            if (owners.equals(List.of(ABANDONED))) {
+                report.countAbandonedWorld();
                 continue;
             }
             worlds.add(readWorld(system, makeUnique(system.getName(date), usedNames), owners));
@@ -141,7 +142,7 @@ final class CanonSystemReader {
             owners.add(faction.getShortName());
         }
         owners.removeAll(NO_OWNER);
-        return List.copyOf(owners);
+        return owners.isEmpty() ? List.of(UNKNOWN) : List.copyOf(owners);
     }
 
     /** The server finds planets by name, and saves each in a file with that name. */
@@ -182,7 +183,7 @@ final class CanonSystemReader {
         return new MapWorld(name, system.getX(), system.getY(), owners, system.getPopulation(date),
               Math.clamp(temperature, -EXTREME_TEMPERATURE, EXTREME_TEMPERATURE),
               Math.clamp(gravity, MINIMUM_GRAVITY, MAXIMUM_GRAVITY), Math.clamp(water, 0, 100), pressure,
-              planet.getAtmosphere(date));
+              planet.getAtmosphere(date), system.isConnector());
     }
 
     private static <T> @Nullable T getValue(@Nullable SourceableValue<T> sourced) {

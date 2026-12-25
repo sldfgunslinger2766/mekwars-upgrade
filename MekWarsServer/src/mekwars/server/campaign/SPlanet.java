@@ -187,7 +187,9 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
         while (carrotStringTokenizer.hasMoreTokens()) {
             String key = TokenReader.readString(carrotStringTokenizer);
 
-            if (CampaignMain.campaignMain.getData().getPlanetOpFlags().containsKey(key)) {
+            if (CONNECTOR_FLAG.equals(key)) {
+                map.put(key, CONNECTOR_FLAG_NAME);
+            } else if (CampaignMain.campaignMain.getData().getPlanetOpFlags().containsKey(key)) {
                 map.put(key, CampaignMain.campaignMain.getData().getPlanetOpFlags().get(key));
             }
         }

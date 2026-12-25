@@ -53,9 +53,10 @@ import megamek.common.planetaryConditions.AtmosphericTaint;
  * @param water       the part of the surface that is water, in percent
  * @param pressure    the density of the air
  * @param taint       what is wrong with the air
+ * @param isConnector {@code true} for a system without people that only links distant regions; it has no owners
  */
 record MapWorld(String name, double x, double y, List<String> owners, long population, int temperature,
-      double gravity, int water, Atmosphere pressure, AtmosphericTaint taint) {
+      double gravity, int water, Atmosphere pressure, AtmosphericTaint taint, boolean isConnector) {
 
     /**
      * @return {@code true} if there is too little air for weather, plants or open water

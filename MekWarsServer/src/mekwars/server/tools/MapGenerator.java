@@ -72,13 +72,12 @@ final class MapGenerator {
     /**
      * What the map contains.
      *
-     * @param year             the game year
-     * @param includeAbandoned {@code true} to include worlds that people have left
-     * @param maxDistance      the greatest distance from Terra in light years
-     * @param minWorlds        factions with fewer worlds are merged into the collective faction, except Clans; 1 to
-     *                         keep all of them
+     * @param year        the game year
+     * @param maxDistance the greatest distance from Terra in light years
+     * @param minWorlds   factions with fewer worlds are merged into the collective faction, except Clans; 1 to
+     *                    keep all of them
      */
-    record MapOptions(int year, boolean includeAbandoned, int maxDistance, int minWorlds) {}
+    record MapOptions(int year, int maxDistance, int minWorlds) {}
 
     /**
      * The generated files.
@@ -112,7 +111,7 @@ final class MapGenerator {
           MapOptions options, Path template, String trainingFaction) throws IOException {
         MapReport report = new MapReport();
         List<MapWorld> canonWorlds = new CanonSystemReader(options.year(), report)
-              .read(systems, options.maxDistance(), options.includeAbandoned());
+              .read(systems, options.maxDistance());
         List<GeneratedFaction> mapFactions = selectFactions(factions, canonWorlds, options.minWorlds());
         List<MapWorld> worlds = assignWorlds(canonWorlds, mapFactions, report);
 
@@ -127,6 +126,10 @@ final class MapGenerator {
             biomes.put(world, worldBiomes);
             worldBiomes.keySet().forEach(biome -> climateWriter.append(climates, world, biome));
             owners.addAll(world.owners());
+            if (world.isConnector()) {
+                report.countConnector();
+                continue;
+            }
             report.addWorld(world.owners().stream().map(factionNames::get).toList(),
                   worldBiomes.keySet().stream().map(BiomeTerrainWriter::getTerrainName).toList());
         }
@@ -209,7 +212,8 @@ final class MapGenerator {
                 }
             }
             result.add(new MapWorld(world.name(), world.x(), world.y(), List.copyOf(owners), world.population(),
-                  world.temperature(), world.gravity(), world.water(), world.pressure(), world.taint()));
+                  world.temperature(), world.gravity(), world.water(), world.pressure(), world.taint(),
+                  world.isConnector()));
         }
         return result;
     }

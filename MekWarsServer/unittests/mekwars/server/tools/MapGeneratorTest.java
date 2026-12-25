@@ -46,6 +46,7 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -53,6 +54,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.regex.Pattern;
 import javax.xml.parsers.DocumentBuilder;
@@ -68,6 +70,7 @@ import mekwars.common.UnitFactory;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlanet;
+import mekwars.server.campaign.operations.ShortValidator;
 import mekwars.server.campaign.util.XMLAdvancedTerrainDataParser;
 import mekwars.server.campaign.util.XMLFactionDataParser;
 import mekwars.server.campaign.util.XMLPlanetDataParser;
@@ -121,11 +124,11 @@ class MapGeneratorTest {
         CampaignMain.campaignMain = previousCampaign;
     }
 
-    private static MapGenerator.GeneratedMap generate(int year, boolean includeMinor, boolean includeAbandoned,
-          int minWorlds, Path template) throws IOException {
+    private static MapGenerator.GeneratedMap generate(int year, boolean includeMinor, int minWorlds, Path template)
+          throws IOException {
         return MapGenerator.generate(systems,
               FactionGenerator.generate(FactionGeneratorMain.DEFAULT_DATA, year, includeMinor),
-              new MapGenerator.MapOptions(year, includeAbandoned, MAX_DISTANCE, minWorlds), template,
+              new MapGenerator.MapOptions(year, MAX_DISTANCE, minWorlds), template,
               TRAINING_FACTION);
     }
 
@@ -138,6 +141,7 @@ class MapGeneratorTest {
 
         new XMLFactionDataParser(factions.toString()).getFactions().forEach(data::addHouse);
         data.addHouse(new SHouse(data.getUnusedHouseID(), TRAINING_FACTION, "#33CCCC", 4, 5, "SOL"));
+        data.addHouse(new SHouse(-1, "None", "#FFFFFF", 4, 5, "None"));
         new XMLTerrainDataParser(terrains.toString());
         new XMLAdvancedTerrainDataParser(climates.toString());
 
@@ -156,11 +160,11 @@ class MapGeneratorTest {
     @ParameterizedTest
     @ValueSource(ints = { 3025, 3052, 3151 })
     void serverReadsTheMap(int year) throws Exception {
-        MapGenerator.GeneratedMap map = generate(year, true, false, 1, TEMPLATE);
+        MapGenerator.GeneratedMap map = generate(year, true, 1, TEMPLATE);
         Map<String, SPlanet> planets = readWithServer(map);
 
         assertTrue(planets.size() > 2_000, "worlds: " + planets.size());
-        assertEquals(map.report().getWorldCount() + 1, planets.size());
+        assertEquals(map.report().getWorldCount() + map.report().getConnectorCount() + 1, planets.size());
         for (SPlanet planet : planets.values()) {
             String name = planet.getName();
             assertTrue(name.matches("[A-Za-z0-9 .()&'-]+"), name);
@@ -213,7 +217,7 @@ class MapGeneratorTest {
 
     @Test
     void ownersFollowTheYear() throws IOException {
-        Map<String, SPlanet> planets = readWithServer(generate(3025, true, false, 1, TEMPLATE));
+        Map<String, SPlanet> planets = readWithServer(generate(3025, true, 1, TEMPLATE));
         assertEquals("Federated Suns", getOwner(planets.get("new avalon")));
         assertEquals("ComStar", getOwner(planets.get("terra")));
         SPlanet newAvalon = planets.get("new avalon");
@@ -223,19 +227,19 @@ class MapGeneratorTest {
 
         data = new CampaignData();
         when(CampaignMain.campaignMain.getData()).thenReturn(data);
-        Map<String, SPlanet> laterPlanets = readWithServer(generate(3052, true, false, 1, TEMPLATE));
+        Map<String, SPlanet> laterPlanets = readWithServer(generate(3052, true, 1, TEMPLATE));
         assertEquals("Federated Commonwealth Alliance", getOwner(laterPlanets.get("new avalon")));
     }
 
     @Test
     void worldsOfMissingFactionsGoToThePeriphery() throws IOException {
-        MapGenerator.GeneratedMap major = generate(3025, false, false, 1, TEMPLATE);
+        MapGenerator.GeneratedMap major = generate(3025, false, 1, TEMPLATE);
         assertFalse(hasFaction(major, "Lothian League"));
         assertTrue(hasFaction(major, "Periphery"));
         Map<String, SPlanet> planets = readWithServer(major);
         assertEquals("Periphery", getOwner(planets.get("lothario")));
 
-        MapGenerator.GeneratedMap merged = generate(3052, true, false, 10, TEMPLATE);
+        MapGenerator.GeneratedMap merged = generate(3052, true, 10, TEMPLATE);
         assertFalse(hasFaction(merged, "Rim Collection"));
         assertTrue(hasFaction(merged, "Clan Nova Cat"));
         assertTrue(hasFaction(merged, "Mercenary"));
@@ -248,7 +252,7 @@ class MapGeneratorTest {
     /** The jungle of a world must not have the sand storms of its badlands. */
     @Test
     void continentsHaveTheirOwnWeather() throws IOException {
-        SPlanet tikonov = readWithServer(generate(3025, true, false, 1, TEMPLATE)).get("tikonov");
+        SPlanet tikonov = readWithServer(generate(3025, true, 1, TEMPLATE)).get("tikonov");
         Map<String, AdvancedTerrain> climates = new HashMap<>();
         for (Continent continent : tikonov.getEnvironments().toArray()) {
             climates.put(continent.getEnvironment().getName(), continent.getAdvancedTerrain());
@@ -267,31 +271,81 @@ class MapGeneratorTest {
 
     @Test
     void namesOfClimatesAreUnique() throws IOException {
-        readWithServer(generate(3151, true, false, 1, TEMPLATE));
+        readWithServer(generate(3151, true, 1, TEMPLATE));
         Set<String> names = new HashSet<>();
         for (AdvancedTerrain climate : data.getAllAdvancedTerrains()) {
             assertTrue(names.add(climate.getName().toLowerCase()), climate.getName());
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = { 3025, 3151 })
+    void abandonedWorldsAreNotOnTheMap(int year) throws IOException {
+        LocalDate date = LocalDate.of(year, 1, 1);
+        long abandonedCount = systems.stream().filter(system -> isAbandoned(system, date)).count();
+        long canonCount = systems.stream().filter(system -> !system.isConnector()).count();
+        assertTrue(abandonedCount > 100, "abandoned: " + abandonedCount);
+        // without the training world, which comes from the template
+        assertEquals(canonCount - abandonedCount - 1, generate(year, true, 1, TEMPLATE).report().getWorldCount());
+    }
+
+    private static boolean isAbandoned(PlanetarySystem system, LocalDate date) {
+        Set<String> owners = new HashSet<>();
+        system.getFactionSet(date).forEach(faction -> owners.add(faction.getShortName()));
+        return !system.isConnector() && owners.equals(Set.of("ABN"));
+    }
+
     @Test
-    void abandonedWorldsAreOptional() throws IOException {
-        int without = generate(3025, true, false, 1, TEMPLATE).report().getWorldCount();
-        int with = generate(3025, true, true, 1, TEMPLATE).report().getWorldCount();
-        assertTrue(with > without + 500, without + " " + with);
+    void connectorSystemsAreMarkedAndBelongToNobody() throws IOException {
+        Collection<SPlanet> planets = readWithServer(generate(3025, true, 1, TEMPLATE)).values();
+        List<SPlanet> connectors = planets.stream().filter(SPlanet::isConnector).toList();
+        assertEquals(systems.stream().filter(PlanetarySystem::isConnector).count(), connectors.size());
+        for (SPlanet connector : connectors) {
+            assertEquals("None", getOwner(connector), connector.getName());
+            assertEquals("None", connector.getOriginalOwner(), connector.getName());
+            assertFalse(connector.isConquerable(), connector.getName());
+            assertEquals(0, connector.getFactoryCount(), connector.getName());
+        }
+    }
+
+    /** The server saves planets as text. The flag must survive this, or players would see the system after a restart. */
+    @Test
+    void connectorFlagIsSaved() throws IOException {
+        SPlanet connector = readWithServer(generate(3025, true, 1, TEMPLATE)).get("dpr 0101");
+        SPlanet loaded = new SPlanet();
+        loaded.fromString(connector.toString(), new Random(1), data);
+        assertEquals(connector.getName(), loaded.getName());
+        assertTrue(loaded.isConnector());
+        assertEquals("None", getOwner(loaded));
+    }
+
+    @Test
+    void playersCannotAttackConnectorSystems() {
+        SPlanet connector = mock(SPlanet.class);
+        when(connector.isConnector()).thenReturn(true);
+        ArrayList<Integer> failures = new ArrayList<>();
+        new ShortValidator(null).checkAttackerRange(failures, null, null, connector);
+        assertEquals(List.of(ShortValidator.SFAIL_ATTACK_OUTOFRANGE), failures);
+    }
+
+    @Test
+    void clansHaveTheirHomeworlds() throws IOException {
+        Map<String, SPlanet> planets = readWithServer(generate(3025, true, 1, TEMPLATE));
+        assertTrue(planets.get("strana mechty").getPosition().getY() > 1_700);
+        assertEquals("Clan Smoke Jaguar", getOwner(planets.get("huntress")));
     }
 
     @Test
     void secondRunReplacesTheFirst() throws IOException {
-        MapGenerator.GeneratedMap first = generate(3025, true, false, 1, TEMPLATE);
+        MapGenerator.GeneratedMap first = generate(3025, true, 1, TEMPLATE);
         readWithServer(first);
-        MapGenerator.GeneratedMap second = generate(3025, true, false, 1, directory);
+        MapGenerator.GeneratedMap second = generate(3025, true, 1, directory);
         assertEquals(first.planets(), second.planets());
         assertEquals(first.terrains(), second.terrains());
         assertEquals(first.climates(), second.climates());
         assertEquals(first.factions(), second.factions());
 
-        readWithServer(generate(3052, true, false, 1, directory));
+        readWithServer(generate(3052, true, 1, directory));
         Set<String> names = new HashSet<>();
         data.getAllTerrains().stream().map(terrain -> terrain.getName()).distinct().forEach(names::add);
         assertTrue(names.contains("Tropical Jungle"));
@@ -303,7 +357,7 @@ class MapGeneratorTest {
     void factoriesOfTheOldTemplateMoveToTheCanonWorlds() throws IOException {
         Files.copy(TEMPLATE.resolve(MapGenerator.TERRAINS), directory.resolve(MapGenerator.TERRAINS));
         Files.copy(TEMPLATE.resolve(MapGenerator.CLIMATES), directory.resolve(MapGenerator.CLIMATES));
-        SPlanet atreus = readWithServer(generate(3025, true, false, 1, TEMPLATE)).get("atreus (fwl)");
+        SPlanet atreus = readWithServer(generate(3025, true, 1, TEMPLATE)).get("atreus (fwl)");
         String planet = "<PLANET><NAME>%s</NAME><XCOOD>%s</XCOOD><YCOOD>%s</YCOOD><UNITFACTORY><FACTORYNAME>Test"
               + "</FACTORYNAME><SIZE>Light</SIZE><FOUNDER>%s</FOUNDER></UNITFACTORY></PLANET>";
         Files.writeString(directory.resolve(MapGenerator.PLANETS),
@@ -311,7 +365,7 @@ class MapGeneratorTest {
                     + planet.formatted("Atreus", atreus.getPosition().getX() * 1.009,
                           atreus.getPosition().getY() * 1.009, "Marik"));
 
-        String planets = generate(3025, true, false, 1, directory).planets();
+        String planets = generate(3025, true, 1, directory).planets();
         assertEquals(List.of("Federated Suns"), findFounders(planets, "New Avalon"));
         assertEquals(List.of("Free Worlds League"), findFounders(planets, "Atreus (FWL)"));
     }
@@ -363,10 +417,9 @@ class MapGeneratorTest {
     @Test
     void readsTheOptionsOfTheMap() {
         FactionGeneratorMain.Options options = FactionGeneratorMain.parse("--year", "3052", "--planets",
-              "--max-distance", "500", "--include-abandoned");
+              "--max-distance", "500");
         assertNotNull(options.map());
         assertEquals(500, options.map().maxDistance());
-        assertTrue(options.map().includeAbandoned());
         assertEquals(4, options.files().size());
     }
 }

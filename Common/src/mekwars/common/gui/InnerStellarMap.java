@@ -223,6 +223,9 @@ public class InnerStellarMap extends JComponent
             try (FileReader reader = new FileReader(String.format("%s/mapconf.xml", client.getCacheDir()))) {
                 conf = (InnerStellarMapConfig) xml.fromXML(reader);
             }
+            // files of older versions have a smaller range, which does not reach the homeworlds of the Clans
+            conf.setReverseScaleMax(Math.max(conf.getReverseScaleMax(),
+                  new InnerStellarMapConfig().getReverseScaleMax()));
 
             if (conf.getDisplay().length != displayStr.length) {
                 conf = new InnerStellarMapConfig();
@@ -316,7 +319,7 @@ public class InnerStellarMap extends JComponent
         if (storedPlanetName != null && !storedPlanetName.trim().isEmpty()) {
             // planet setting exists. lets see if the planet does ...
             Planet currPlan = client.getData().getPlanetByName(storedPlanetName);
-            if (currPlan != null) {
+            if ((currPlan != null) && !currPlan.isConnector()) {
                 this.activate(currPlan, false);
             }
         }
@@ -795,7 +798,7 @@ public class InnerStellarMap extends JComponent
      */
     private boolean planetIsVisible(Planet planet) {
 
-        if (null == planet) {
+        if ((null == planet) || planet.isConnector()) {
             return false;
         }
 

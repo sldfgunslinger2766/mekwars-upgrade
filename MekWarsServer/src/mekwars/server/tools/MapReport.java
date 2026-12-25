@@ -60,14 +60,14 @@ final class MapReport {
     private Collection<String> landlessFactions = List.of();
     private int worldCount;
     private int abandonedCount;
-    private int unknownCount;
+    private int connectorCount;
 
-    void countSkippedWorld(boolean isAbandoned) {
-        if (isAbandoned) {
-            abandonedCount++;
-        } else {
-            unknownCount++;
-        }
+    void countAbandonedWorld() {
+        abandonedCount++;
+    }
+
+    void countConnector() {
+        connectorCount++;
     }
 
     void addRenamedWorld(String canonName, String name) {
@@ -117,10 +117,17 @@ final class MapReport {
     }
 
     /**
-     * @return the number of worlds on the map, without the training world
+     * @return the number of worlds on the map, without the training world and the hidden connector systems
      */
     int getWorldCount() {
         return worldCount;
+    }
+
+    /**
+     * @return the number of connector systems, which players do not see
+     */
+    int getConnectorCount() {
+        return connectorCount;
     }
 
     /**
@@ -131,7 +138,7 @@ final class MapReport {
     String write(int year) {
         StringBuilder text = new StringBuilder();
         text.append("# ").append(FactionGeneratorMessages.get("map.title", String.valueOf(year))).append("\n\n");
-        text.append(FactionGeneratorMessages.get("map.summary", worldCount, abandonedCount, unknownCount))
+        text.append(FactionGeneratorMessages.get("map.summary", worldCount, connectorCount, abandonedCount))
               .append("\n\n");
         text.append(FactionGeneratorMessages.get("map.year", String.valueOf(year))).append('\n');
         appendCounts(text, "map.factions", worldsByFaction);

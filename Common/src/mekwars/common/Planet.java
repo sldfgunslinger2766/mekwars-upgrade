@@ -82,6 +82,11 @@ import mekwars.common.util.Position;
  */
 
 public class Planet implements Comparable<Object>, MutableSerializable {
+    /** The planet flag of a connector system, see {@link #isConnector()}. It is saved and sent: do not change it. */
+    public static final String CONNECTOR_FLAG = "CONNECTOR";
+    /** The value of {@link #CONNECTOR_FLAG}. */
+    public static final String CONNECTOR_FLAG_NAME = "Connector System";
+
 
     // VARIABLES
     /**
@@ -581,6 +586,16 @@ public class Planet implements Comparable<Object>, MutableSerializable {
      */
     public void setPlanetFlags(TreeMap<String, String> flags) {
         planetFlags = flags;
+    }
+
+    /**
+     * Tells whether this is a connector system: a star without people that only links distant regions of the map.
+     * Players do not see these systems on the map or in lists of planets, and cannot attack them.
+     *
+     * @return {@code true} if this is a connector system
+     */
+    public boolean isConnector() {
+        return planetFlags.containsKey(CONNECTOR_FLAG);
     }
 
     /**

@@ -159,8 +159,9 @@ class TemplateTerrainTest {
         }
 
         Set<String> factions = findAll(Files.readString(DATA.toPath().resolve("factions.xml")), "NAME");
-        // the server adds this faction itself
+        // the server adds these factions itself
         factions.add("Solaris Training Company");
+        factions.add("None");
         for (String element : List.of("FACTION", "FOUNDER", "ORIGINALOWNER")) {
             Set<String> missing = findAll(planets, element);
             missing.removeAll(factions);

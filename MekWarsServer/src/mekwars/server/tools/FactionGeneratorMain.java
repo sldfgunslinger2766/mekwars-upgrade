@@ -61,8 +61,8 @@ public final class FactionGeneratorMain {
     static final Path DEFAULT_DATA = Path.of(MMConstants.FACTIONS_DIR);
     /** The file that the server reads when it starts a new campaign. */
     static final Path DEFAULT_OUTPUT = Path.of("data", "factions.xml");
-    /** The greatest distance of a world from Terra in light years. The homeworlds of the Clans are farther away. */
-    static final int DEFAULT_MAX_DISTANCE = 800;
+    /** The greatest distance of a world from Terra in light years: no limit, so that the Clans have their homeworlds. */
+    static final int DEFAULT_MAX_DISTANCE = Integer.MAX_VALUE;
     /** The default of the setting NewbieHouseName, as in DefaultServerOptions. */
     private static final String DEFAULT_TRAINING_FACTION = "Solaris Training Company";
 
@@ -94,12 +94,11 @@ public final class FactionGeneratorMain {
     /**
      * How to make {@code planets.xml}, {@code terrain.xml} and {@code advterr.xml}, which go to the folder of the output.
      *
-     * @param includeAbandoned {@code true} to include worlds that people have left
-     * @param maxDistance      the greatest distance from Terra in light years
-     * @param minWorlds        factions with fewer worlds are merged; 1 to keep all of them
-     * @param template         the folder with the previous versions of the files; {@code null} for the output folder
+     * @param maxDistance the greatest distance from Terra in light years
+     * @param minWorlds   factions with fewer worlds are merged; 1 to keep all of them
+     * @param template    the folder with the previous versions of the files; {@code null} for the output folder
      */
-    record MapSettings(boolean includeAbandoned, int maxDistance, int minWorlds, @Nullable Path template) {}
+    record MapSettings(int maxDistance, int minWorlds, @Nullable Path template) {}
 
     private FactionGeneratorMain() {}
 
@@ -164,7 +163,6 @@ public final class FactionGeneratorMain {
         Path output = DEFAULT_OUTPUT;
         boolean overwrite = false;
         boolean hasMap = false;
-        boolean includeAbandoned = false;
         int maxDistance = DEFAULT_MAX_DISTANCE;
         int minWorlds = 1;
         Path template = null;
@@ -175,7 +173,6 @@ public final class FactionGeneratorMain {
                 case "--no-minor" -> includeMinor = false;
                 case "--overwrite" -> overwrite = true;
                 case "--planets" -> hasMap = true;
-                case "--include-abandoned" -> includeAbandoned = true;
                 case "--year" -> {
                     year = parseNumber(requireValue(argument, next));
                     index++;
@@ -207,7 +204,7 @@ public final class FactionGeneratorMain {
         if (year == null) {
             throw new IllegalArgumentException(FactionGeneratorMessages.get("error.noYear"));
         }
-        MapSettings map = hasMap ? new MapSettings(includeAbandoned, maxDistance, minWorlds, template) : null;
+        MapSettings map = hasMap ? new MapSettings(maxDistance, minWorlds, template) : null;
         return new Options(year, includeMinor, data, output, overwrite, map);
     }
 
@@ -274,8 +271,7 @@ public final class FactionGeneratorMain {
         Path folder = options.output().toAbsolutePath().getParent();
         Path template = (settings.template() == null) ? folder : settings.template();
         MapGenerator.GeneratedMap map = MapGenerator.generate(CanonSystemReader.loadSystems(), factions,
-              new MapGenerator.MapOptions(options.year(), settings.includeAbandoned(), settings.maxDistance(),
-                    settings.minWorlds()), template, trainingFaction);
+              new MapGenerator.MapOptions(options.year(), settings.maxDistance(), settings.minWorlds()), template, trainingFaction);
 
         // everything is generated at this point, so an error in the data leaves the old files alone
         List<Path> backups = new ArrayList<>();
