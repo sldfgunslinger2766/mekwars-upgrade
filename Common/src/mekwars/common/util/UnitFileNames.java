@@ -83,7 +83,7 @@ public final class UnitFileNames {
             return name;
         }
         MekSummary summary = find(name);
-        return (summary == null) ? name : getFileName(summary);
+        return (summary == null) ? name : toFileName(summary);
     }
 
     /**
@@ -112,7 +112,12 @@ public final class UnitFileNames {
         return Configuration.unitsDir().exists() ? MekSummaryCache.getInstance().getMek(name) : null;
     }
 
-    private static String getFileName(MekSummary summary) {
+    /**
+     * @param summary a unit of MegaMek
+     *
+     * @return the file of the unit without its folder
+     */
+    public static String toFileName(MekSummary summary) {
         // the entry is the path of a unit in an archive
         String path = (summary.getEntryName() == null) ? summary.getSourceFile().getName() : summary.getEntryName();
         return new File(path.replace('\\', '/')).getName();

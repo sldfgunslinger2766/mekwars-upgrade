@@ -48,6 +48,24 @@ New MM 0.49
   * are kept in data/buildtables-old. Clients need this version too,  *
   * because older ones cannot read the new syntax.                    *
   *********************************************************************
++ Added a generator for build tables. It asks the force generator of MegaMek what
+  each faction of data/factions.xml has in a game year, with the chances of the
+  units, including salvage. Start generatebuildtables.bat or
+  generatebuildtables.sh in the folder of the server; --help lists the options
+  for scripts. It makes standard and reward tables for each faction, and the
+  Common and Rare tables. Factions that MegaMek has no units for in that year
+  use the Common tables.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * The old tables are always copied to data/buildtables-old. Tables  *
+  * with the names of the new ones are replaced, others stay unless   *
+  * you ask to remove them. Welfare.txt stays as it is.               *
+  * The weights in a table add up to about 1000, so many units have a *
+  * weight of 10 or more. Players cannot research those units further *
+  * while MaxUnitResearchPoints is 10. Raise it, or generate the      *
+  * tables with a smaller --total.                                    *
+  *********************************************************************
 + The build table viewer shows units without the extension of their file.
 + Fixed: entries for other tables in Welfare.txt, such as "50 Common", gave a
   broken unit. They mean the tables for light Meks now.
