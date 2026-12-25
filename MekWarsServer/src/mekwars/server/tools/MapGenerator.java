@@ -197,7 +197,8 @@ final class MapGenerator {
             }
         }
         Set<String> keys = result.stream().map(GeneratedFaction::key).collect(Collectors.toSet());
-        if ((options.otherWorlds() == OtherWorlds.MERGE) && !keys.containsAll(worldCounts.keySet())) {
+        boolean isCollectiveNeeded = !keys.contains(COLLECTIVE_FACTION) && !keys.containsAll(worldCounts.keySet());
+        if ((options.otherWorlds() == OtherWorlds.MERGE) && isCollectiveNeeded) {
             Faction2 collective = Factions2.getInstance().getFaction(COLLECTIVE_FACTION).orElseThrow();
             result.add(FactionGenerator.convert(collective, collective.getName()));
         }

@@ -159,6 +159,8 @@ public class XMLAdvancedTerrainDataParser implements XMLDataResponder {
 
     @Override
     public void recordElementEnd(String tagName) {
+        // stray text between two elements belongs to none of them
+        lastElement = "";
         if (tagName.equals("ADVANCEDTERRAIN")) {
             planetTerrain = new AdvancedTerrain();
             planetTerrain.setAtmosphere(Atmosphere.getAtmosphere(atmo));

@@ -78,6 +78,7 @@ import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.DefaultServerOptions;
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.tools.ServerWizardLauncher;
 import mekwars.server.util.IpCountry;
 import mekwars.server.util.TrackerThread;
 
@@ -421,7 +422,16 @@ public class MWServ {
         return campaign;
     }
 
+    /**
+     * Starts the server in the current folder. Before its first start, the server creation wizard opens.
+     *
+     * @param argv the command line; {@code --no-wizard} skips the wizard
+     */
     public static void main(String[] argv) {
+        if (!ServerWizardLauncher.prepare(argv)) {
+            LOGGER.info("The server creation wizard was cancelled or closed. The server does not start.");
+            stop();
+        }
         new MWServ(argv);
     }
 

@@ -78,8 +78,8 @@ public final class BuildTableGeneratorMain {
     /** The types that the factories of the server template make, and infantry. */
     static final List<Integer> DEFAULT_TYPES = List.of(Unit.MEK, Unit.VEHICLE, Unit.INFANTRY);
     static final Path SERVER_SETTINGS = Path.of("data", "campaignconfig.txt");
-    private static final List<String> TABLE_FOLDERS = List.of("standard", "reward", "rare");
-    private static final String WELFARE = "Welfare";
+    static final List<String> TABLE_FOLDERS = List.of("standard", "reward", "rare");
+    static final String WELFARE = "Welfare";
     /** Characters that cannot be in a file name, or that separate values in messages. */
     private static final String UNSAFE_NAME = ".*[\\\\/:*?\"<>|#,@].*";
 

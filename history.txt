@@ -4,6 +4,24 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Added the Server Creation Wizard. It opens when a server without a campaign
+  starts, and asks for the name, the ports and the game year. Then it generates
+  factions, build tables, planets and factories, or loads the data of an old
+  server and converts its build tables, or makes a blank slate: only the
+  training faction and its planet. An old server can be its folder, or a
+  backup of it as ZIP archives or folders: data and campaign, or data,
+  factions, planets and players. All its .dat, .txt and .xml files are kept.
+  Custom units in .mtf and .blk files, also in ZIP archives, can be imported
+  and converted to the current format.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * startserver.bat and startserver.sh have changed. Servers with a   *
+  * campaign start as before. A new server without a screen starts    *
+  * with the files in its data folder; the option --no-wizard does    *
+  * the same. The files that the wizard replaces are in the folder    *
+  * wizard-backup. Imports only read the folder of the old server.    *
+  *********************************************************************
 + Added a faction and map generator to the server. For a game year it makes
   data/factions.xml from the factions of MegaMek, with or without minor
   factions, and on request planets.xml, terrain.xml and advterr.xml with the

@@ -131,7 +131,12 @@ def contents = [
             addMegaMekData(spec, installed) {
                 include serverData
             }
-            addTemplate(spec, installed, serverTemplate) {}
+            addTemplate(spec, installed, serverTemplate) {
+                // the wizard removed those that do not belong to the campaign, so do not bring them back
+                if ((installed != null) && new File(installed, 'campaign/created-by-wizard.txt').exists()) {
+                    exclude 'data/buildtables/**', 'data/operations/**'
+                }
+            }
         }
 ]
 
@@ -225,7 +230,7 @@ def programs = [
         Dedicated: [folder: 'dedicated', jar: 'MekWarsDed.jar', title: 'dedicated host', memory: '1024m',
                     options: ['-Djava.awt.headless=true']],
         Server   : [folder: 'server', jar: 'MekWarsServer.jar', title: 'campaign server', memory: '2048m',
-                    options: ['-Djava.awt.headless=true']]
+                    options: []]
 ]
 
 programs.each { name, program ->

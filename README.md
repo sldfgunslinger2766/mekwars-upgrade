@@ -110,6 +110,16 @@ start the program in its folder:
 | Dedicated host | `startDedicatedHost.bat` | `./startDedicatedHost.sh` |
 | Server | `startserver.bat` | `./startserver.sh` |
 
+Before its first start, the server opens the Server Creation Wizard. It asks for the name, the ports and the game year, and
+then generates a campaign, loads the data of an old server, or starts with only the training faction. Without a screen, or
+with the option `--no-wizard`, the server starts with the supplied campaign of 3025. To use the wizard again, stop the server
+and delete its folder `campaign`: this deletes the campaign and its players.
+
+The old server can be a server folder, or a backup of it. For a backup, select the folder that holds its parts, as ZIP archives
+or unpacked: `data` and `campaign`, or `data`, `factions`, `planets` and `players` with or without the time in their names, as
+a server makes them in `campaign/backup`. The old files are only read. The wizard can also import custom units (`.mtf` and
+`.blk`, also in ZIP archives); players and dedicated hosts need the same files. See `data/server-wizard-report.txt` afterwards.
+
 The server uses the ports 2347 (chat) and 4867 (data), set in `data/serverconfig.txt`. Set the address of the server for
 a dedicated host in `data/mwconfig.txt`.
 

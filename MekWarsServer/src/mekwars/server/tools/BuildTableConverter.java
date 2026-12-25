@@ -40,6 +40,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -55,6 +56,8 @@ import mekwars.common.util.UnitFileNames;
 final class BuildTableConverter {
     private final Path tables;
     private final Path backup;
+    private final Set<String> newUnits;
+    private final Map<String, String> otherNames;
     private final List<String> messages = new ArrayList<>();
     private int converted;
     private int alreadyConverted;
@@ -75,8 +78,20 @@ final class BuildTableConverter {
      * @param backup the folder for the old files
      */
     BuildTableConverter(Path tables, Path backup) {
+        this(tables, backup, Set.of(), Map.of());
+    }
+
+    /**
+     * @param tables   the folder with the folders {@code standard}, {@code rare} and so on
+     * @param backup   the folder for the old files
+     * @param newUnits the files of units that MegaMek will have, but has not read yet; they stay as they are in the tables
+     * @param otherNames the files of old units, each with the file that has the unit now
+     */
+    BuildTableConverter(Path tables, Path backup, Set<String> newUnits, Map<String, String> otherNames) {
         this.tables = tables;
         this.backup = backup;
+        this.newUnits = newUnits;
+        this.otherNames = otherNames;
     }
 
     /**
@@ -134,16 +149,22 @@ final class BuildTableConverter {
         String title = BuildTableFile.getTitle(file);
         String suffix = BuildTableFile.getClassSuffix(title);
         List<BuildTableLine> lines = new ArrayList<>();
-        for (BuildTableLine line : table.lines()) {
+        List<BuildTableLine> oldLines = table.lines().stream().map(this::rename).toList();
+        for (BuildTableLine line : oldLines) {
             lines.add(convert(line, file, suffix, shownName));
         }
         List<String> newLines = BuildTableFile.toRat(title, lines);
         BuildTableFile newTable = BuildTableFile.parse(title, newLines);
-        if (!newTable.isRat() || !newTable.problems().isEmpty() || !getChances(newTable).equals(getChances(table))) {
+        if (!newTable.isRat() || !newTable.problems().isEmpty() || !getChances(newTable.lines()).equals(getChances(oldLines))) {
             messages.add(FactionGeneratorMessages.get("buildTables.different", shownName));
             return List.of();
         }
         return newLines;
+    }
+
+    private BuildTableLine rename(BuildTableLine line) {
+        String name = line.isTable() ? null : otherNames.get(line.name());
+        return (name == null) ? line : new BuildTableLine(line.weight(), name, false);
     }
 
     private BuildTableLine convert(BuildTableLine line, Path file, String suffix, String shownName) {
@@ -156,16 +177,16 @@ final class BuildTableConverter {
             return new BuildTableLine(line.weight(), name, true);
         }
         String unitName = UnitFileNames.toUnitName(line.name());
-        if (UnitFileNames.isFileName(unitName)) {
+        if (UnitFileNames.isFileName(unitName) && !newUnits.contains(unitName)) {
             messages.add(FactionGeneratorMessages.get("buildTables.noUnit", shownName, line.name()));
         }
         return new BuildTableLine(line.weight(), unitName, false);
     }
 
     /** @return the entries with their weights, in which units are files, so that they do not depend on the syntax */
-    private static Set<BuildTableLine> getChances(BuildTableFile table) {
+    private static Set<BuildTableLine> getChances(List<BuildTableLine> lines) {
         Set<BuildTableLine> chances = new HashSet<>();
-        for (BuildTableLine line : table.lines()) {
+        for (BuildTableLine line : lines) {
             String name = line.isTable() ? line.name() : UnitFileNames.toFileName(line.name());
             chances.add(new BuildTableLine(line.weight(), name.isEmpty() ? "Common" : name, line.isTable()));
         }

@@ -62,6 +62,7 @@ import mekwars.server.campaign.CampaignMain;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Tests that the server reads the terrains and planetary conditions of the server template.
@@ -177,5 +178,20 @@ class TemplateTerrainTest {
         }
         assertFalse(values.isEmpty(), element);
         return values;
+    }
+
+    @Test
+    void strayTextInAnOldFileDoesNotStopTheReader(@TempDir Path folder) throws IOException {
+        Path file = Files.writeString(folder.resolve("advterr.xml"), """
+              <DOCUMENT>
+              <ADVANCEDTERRAIN><NAME>Old One</NAME><heavyFogChance>7</heavyFogChance>
+              e>
+              </ADVANCEDTERRAIN>
+              <ADVANCEDTERRAIN><NAME>Old Two</NAME></ADVANCEDTERRAIN>
+              </DOCUMENT>
+              """);
+        new XMLAdvancedTerrainDataParser(file.toString());
+        List<String> names = data.getAllAdvancedTerrains().stream().map(AdvancedTerrain::getName).toList();
+        assertTrue(names.containsAll(List.of("Old One", "Old Two")));
     }
 }
