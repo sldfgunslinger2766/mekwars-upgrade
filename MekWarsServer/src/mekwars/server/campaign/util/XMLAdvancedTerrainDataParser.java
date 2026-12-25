@@ -76,7 +76,7 @@ public class XMLAdvancedTerrainDataParser implements XMLDataResponder {
     int highWindsChance = 0;
     int downPourChance = 0;
     int duskChance = 0;
-    int atmo = 0;
+    int atmo = Atmosphere.STANDARD.ordinal();
     int emiChance = 0;
     boolean emi = false;
     private int windStrength;
@@ -203,8 +203,7 @@ public class XMLAdvancedTerrainDataParser implements XMLDataResponder {
             planetTerrain.setWindStrength(Wind.getWind(windStrength));
             features.forEach(planetTerrain::setFeature);
             planetTerrain.setAtmosphericTaint(atmosphericTaint);
-            features.clear();
-            atmosphericTaint = AtmosphericTaint.BREATHABLE;
+            resetConditions();
 
             planetTerrain.setName(name);
             planetTerrain.setDisplayName(name);
@@ -214,6 +213,59 @@ public class XMLAdvancedTerrainDataParser implements XMLDataResponder {
         }
         if (tagName.equals("ADVTERRAIN")) {
         }
+    }
+
+    /** Goes back to normal conditions, so that an entry does not get values of the one before it. */
+    private void resetConditions() {
+        lowtemp = 25;
+        hitemp = 25;
+        temp = 0;
+        gravity = 1.0;
+        vacuum = false;
+        atmo = Atmosphere.STANDARD.ordinal();
+        effectTerrain = false;
+
+        lightConditions = 0;
+        duskChance = 0;
+        nightchance = 0;
+        nightmod = 0;
+        moonlessNightChance = 0;
+        pitchBlackChance = 0;
+
+        lightRainfallChance = 0;
+        moderateRainFallChance = 0;
+        heavyRainfallChance = 0;
+        downPourChance = 0;
+        lightSnowfallChance = 0;
+        moderateSnowFallChance = 0;
+        heavySnowfallChance = 0;
+        blizzardChance = 0;
+        sleetChance = 0;
+        iceStormChance = 0;
+        lightHailChance = 0;
+        heavyHailChance = 0;
+
+        windStrength = 0;
+        maxWindStrength = 0;
+        windDir = 0;
+        shiftingWindStrength = false;
+        shiftingWindDirection = false;
+        lightWindChance = 0;
+        moderateWindsChance = 0;
+        highWindsChance = 0;
+        strongWindsChance = 0;
+        stormWindsChance = 0;
+        tornadoF13WindChance = 0;
+        tornadoF4WindChance = 0;
+
+        fogChance = 0;
+        lightFogChance = 0;
+        heavyFogChance = 0;
+        emi = false;
+        emiChance = 0;
+
+        features.clear();
+        atmosphericTaint = AtmosphericTaint.BREATHABLE;
     }
 
     @Override

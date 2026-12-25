@@ -103,6 +103,8 @@ Paths are relative to the server's working directory; `MekWars/server-dist` is t
 - `data/serverconfig.txt`: network-level settings, read via `MWServ.getConfigParam` (returns `"-1"` if missing).
 - `data/campaignconfig.txt`: gameplay settings, read via `CampaignMain.getConfig` and typed variants. Every key must have a default in `DefaultServerOptions`: at startup, keys without one are deleted from the operator's file (except `*RewardPointMultiplier`). Admin-editable settings also need a control in `MekWarsAdmin`'s `serverConfigDialogs`.
 - `data/factions.xml` and `data/planets.xml` only seed a new campaign; live state is saved under `campaign/` and takes precedence afterwards. Terrain XML is read on every start.
+- `generatefactions.bat`/`.sh` in the server folder (`mekwars.server.tools.FactionGeneratorMain`) makes a `data/factions.xml` from MegaMek's factions for a game year. Without arguments it opens a window; `--help` lists the arguments. With `--planets` it also writes `planets.xml`, `terrain.xml`, `advterr.xml` and `map-report.md`, from MekHQ's planetary systems (`MapGenerator`). It does not adapt the build tables, which name the factions of the template.
+- `gradlew generateMap -Pyear=3025` writes the same files to `build/generated-map/<year>` for review, starting from the template (options in `gradle/map-generator.gradle`). A rerun replaces the generated terrains and climates, which stand between marker comments; do not edit those by hand.
 
 `history.txt` is the changelog, including notes to server operators.
 

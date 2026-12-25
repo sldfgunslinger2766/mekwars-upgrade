@@ -48,7 +48,7 @@ def topLevelJars = ['MegaMek.jar', 'MekWarsClient.jar', 'MekWarsAdmin.jar', 'Mek
 // What MegaMek, MegaMekLab and MekHQ read without a window. The fonts are for record sheets.
 def serverData = ['mekfiles/**', 'universe/**', 'names/**', 'rat/**', 'forcegenerator/**', 'scenario*/**',
                   'stratcon*/**', 'storyarcs/**', 'sourcebooks/**', 'campaignPresets/**', 'randomEvents/**',
-                  'oracles/**', 'images/recordsheets/**', 'fonts/**']
+                  'oracles/**', 'mapgen/**', 'terrainconditionsodds/**', 'images/recordsheets/**', 'fonts/**']
 
 /** Adds the program jars and their libraries to a distribution. */
 def addPrograms = { Copy task, List<String> programs ->

@@ -235,7 +235,8 @@ public class ShortOperation implements Comparable<Object> {
 
         // fetch an environment to play in
         playContinent = targetWorld.getEnvironments().getRandomEnvironment(CampaignMain.campaignMain.getRandom());
-        playEnvironment = playContinent.getEnvironment().getEnvironments().firstElement();
+        playEnvironment = playContinent.getEnvironment()
+                                .getRandomEnvironment(CampaignMain.campaignMain.getRandom());
 
 
         // initiator is always an attacker, so add

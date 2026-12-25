@@ -4,6 +4,27 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Added a faction and map generator to the server. For a game year it makes
+  data/factions.xml from the factions of MegaMek, with or without minor
+  factions, and on request planets.xml, terrain.xml and advterr.xml with the
+  worlds these factions own in that year. Start generatefactions.bat or
+  generatefactions.sh in the folder of the server.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * factions.xml and planets.xml are only read when a new campaign    *
+  * starts. The new factions have other names than those of the       *
+  * server template, so generate the planets as well, or change       *
+  * planets.xml. Set CampaignYear to the year of the map. Read        *
+  * map-report.md, which the generator writes next to the files.      *
+  * The build tables are not changed: factions without their own use  *
+  * the Common tables.                                                *
+  *********************************************************************
++ Fixed: a terrain with several environments always used the first one. Now the
+  environment is chosen by its probability.
++ Fixed: an entry of advterr.xml took over values that it did not set from the
+  entry before it. Now it gets the defaults, and the default atmosphere is
+  standard instead of vacuum.
 + Added the newer terrain types of MegaMek to terrain.xml: jungle (JUNGLE), low
   woods (FOLIAGE), snow (SNOW), tundra (TUNDRA), and ultra woods, rough and
   rubble (FORESTULTRAPROB, ROUGHULTRAPROB, RUBBLEULTRAPROB). The names are those

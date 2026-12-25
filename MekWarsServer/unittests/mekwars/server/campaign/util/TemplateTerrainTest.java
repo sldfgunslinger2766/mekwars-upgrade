@@ -43,11 +43,13 @@ import static org.mockito.Mockito.when;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import megamek.common.planetaryConditions.Atmosphere;
 import megamek.common.planetaryConditions.AtmosphericTaint;
 import mekwars.common.AdvancedTerrain;
 import mekwars.common.CampaignData;
@@ -126,6 +128,22 @@ class TemplateTerrainTest {
               data.getAdvancedTerrainByName("Thunderstorms").getFeature(ConditionFeature.LIGHTNING_STORM_CHANCE));
         AdvancedTerrain toxicAir = data.getAdvancedTerrainByName("Toxic Air");
         assertEquals(AtmosphericTaint.TOXIC_POISON, toxicAir.getAtmosphericTaint());
+    }
+
+    @Test
+    void conditionsDoNotApplyToTheNextEntry() throws IOException {
+        Path file = Files.createTempFile("advterr", ".xml");
+        Files.writeString(file, "<DOCUMENT><ADVANCEDTERRAIN><NAME>Storm</NAME><gravity>2.0</gravity>"
+              + "<atmosphere>1</atmosphere><downPourChance>500</downPourChance><hitemp>90</hitemp></ADVANCEDTERRAIN>"
+              + "<ADVANCEDTERRAIN><NAME>Calm</NAME></ADVANCEDTERRAIN></DOCUMENT>");
+        new XMLAdvancedTerrainDataParser(file.toString());
+        Files.delete(file);
+        assertEquals(500, data.getAdvancedTerrainByName("Storm").getDownPourChance());
+        AdvancedTerrain calm = data.getAdvancedTerrainByName("Calm");
+        assertEquals(0, calm.getDownPourChance());
+        assertEquals(1.0, calm.getGravity());
+        assertEquals(25, calm.getHighTemp());
+        assertEquals(Atmosphere.STANDARD, calm.getAtmosphere());
     }
 
     @Test

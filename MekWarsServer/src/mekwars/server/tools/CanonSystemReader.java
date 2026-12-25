@@ -1,0 +1,191 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+package mekwars.server.tools;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
+
+import megamek.common.planetaryConditions.Atmosphere;
+import mekhq.campaign.universe.Faction;
+import mekhq.campaign.universe.Factions;
+import mekhq.campaign.universe.Planet;
+import mekhq.campaign.universe.PlanetarySystem;
+import mekhq.campaign.universe.SourceableValue;
+import mekhq.campaign.universe.Systems;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Reads the star systems of MegaMek for one year. Each system becomes one world, with the climate of its main planet.
+ */
+final class CanonSystemReader {
+    /** The world of the training faction. The server needs a planet with exactly this name. */
+    static final String TRAINING_WORLD = "Solaris VII";
+    private static final String TRAINING_SYSTEM_ID = "Solaris";
+
+    private static final String ABANDONED = "ABN";
+    /** Owners that mean that nobody knows or uses the system. */
+    private static final Set<String> NO_OWNER = Set.of("UND", "NONE");
+    private static final int DEFAULT_TEMPERATURE = 15;
+    private static final int DEFAULT_WATER = 50;
+    /** The limits of MegaMek. */
+    private static final int EXTREME_TEMPERATURE = 185;
+    private static final double MINIMUM_GRAVITY = 0.1;
+    private static final double MAXIMUM_GRAVITY = 10.0;
+
+    private final LocalDate date;
+    private final MapReport report;
+
+    /**
+     * @param year   the game year; the map shows its first day
+     * @param report receives the systems that need a look
+     */
+    CanonSystemReader(int year, MapReport report) {
+        date = LocalDate.of(year, 1, 1);
+        this.report = report;
+    }
+
+    /**
+     * Loads MegaMek's systems from {@code data/universe} in the current folder.
+     *
+     * @return the systems
+     *
+     * @throws IOException if there are none
+     */
+    static Collection<PlanetarySystem> loadSystems() throws IOException {
+        Path folder = Path.of("data", "universe", "planetary_systems");
+        if (!Files.isDirectory(folder)) {
+            throw new IOException(FactionGeneratorMessages.get("error.noMapData", folder.toAbsolutePath()));
+        }
+        Factions.setInstance(Factions.loadDefault(false));
+        Systems.setInstance(Systems.loadDefault());
+        return Systems.getInstance().getSystems().values();
+    }
+
+    /**
+     * Selects the systems for a map. The system of the training world is left out, because the map gets that world from
+     * the template.
+     *
+     * @param systems          the systems to choose from
+     * @param maxDistance      the greatest distance from Terra in light years
+     * @param includeAbandoned {@code true} to include worlds that people have left
+     *
+     * @return the worlds, sorted by name
+     */
+    List<MapWorld> read(Collection<PlanetarySystem> systems, int maxDistance, boolean includeAbandoned) {
+        List<PlanetarySystem> sorted = systems.stream()
+              .filter(system -> !system.isConnector() && (system.getPrimaryPlanet() != null))
+              .filter(system -> system.getDistanceTo(0, 0) <= maxDistance)
+              .filter(system -> !TRAINING_SYSTEM_ID.equals(system.getId()))
+              .sorted(Comparator.comparing(PlanetarySystem::getId))
+              .toList();
+
+        List<MapWorld> worlds = new ArrayList<>();
+        Set<String> usedNames = new HashSet<>(Set.of(TRAINING_WORLD.toLowerCase(Locale.ROOT)));
+        for (PlanetarySystem system : sorted) {
+            List<String> owners = readOwners(system);
+            boolean isAbandoned = owners.equals(List.of(ABANDONED));
+            if (owners.isEmpty() || (isAbandoned && !includeAbandoned)) {
+                report.countSkippedWorld(isAbandoned);
+                continue;
+            }
+            worlds.add(readWorld(system, makeUnique(system.getName(date), usedNames), owners));
+        }
+        worlds.sort(Comparator.comparing(MapWorld::name));
+        return worlds;
+    }
+
+    private List<String> readOwners(PlanetarySystem system) {
+        Set<String> owners = new TreeSet<>();
+        for (Faction faction : system.getFactionSet(date)) {
+            owners.add(faction.getShortName());
+        }
+        owners.removeAll(NO_OWNER);
+        return List.copyOf(owners);
+    }
+
+    /** The server finds planets by name, and saves each in a file with that name. */
+    private String makeUnique(String canonName, Set<String> usedNames) {
+        String safeName = FactionGenerator.toSafePlanetName(canonName);
+        String name = safeName;
+        for (int number = 2; !usedNames.add(name.toLowerCase(Locale.ROOT)); number++) {
+            name = "%s %d".formatted(safeName, number);
+        }
+        if (!name.equals(canonName)) {
+            report.addRenamedWorld(canonName, name);
+        }
+        return name;
+    }
+
+    private MapWorld readWorld(PlanetarySystem system, String name, List<String> owners) {
+        Planet planet = system.getPrimaryPlanet();
+        Integer temperature = getValue(planet.getSourcedTemperature(date));
+        if (temperature == null) {
+            report.addMissingValue(name, "temperature", DEFAULT_TEMPERATURE);
+            temperature = DEFAULT_TEMPERATURE;
+        }
+        Double gravity = planet.getGravity();
+        if (gravity == null) {
+            report.addMissingValue(name, "gravity", 1);
+            gravity = 1.0;
+        }
+        Integer water = getValue(planet.getSourcedPercentWater(date));
+        if (water == null) {
+            report.addMissingValue(name, "water", DEFAULT_WATER);
+            water = DEFAULT_WATER;
+        }
+        Atmosphere pressure = getValue(planet.getSourcedPressure(date));
+        if (pressure == null) {
+            report.addMissingValue(name, "pressure", Atmosphere.STANDARD);
+            pressure = Atmosphere.STANDARD;
+        }
+        return new MapWorld(name, system.getX(), system.getY(), owners, system.getPopulation(date),
+              Math.clamp(temperature, -EXTREME_TEMPERATURE, EXTREME_TEMPERATURE),
+              Math.clamp(gravity, MINIMUM_GRAVITY, MAXIMUM_GRAVITY), Math.clamp(water, 0, 100), pressure,
+              planet.getAtmosphere(date));
+    }
+
+    private static <T> @Nullable T getValue(@Nullable SourceableValue<T> sourced) {
+        return (sourced == null) ? null : sourced.getValue();
+    }
+}

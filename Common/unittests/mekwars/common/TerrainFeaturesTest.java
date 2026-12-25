@@ -40,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.PrintWriter;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.util.Random;
 
 import megamek.common.planetaryConditions.AtmosphericTaint;
 import megamek.common.planetaryConditions.BlowingSand;
@@ -160,5 +161,24 @@ class TerrainFeaturesTest {
         server.writeTerrainFeatures(writer);
         writer.flush();
         return new BinReader(new StringReader(text.toString()));
+    }
+
+    /** An environment without a probability is never used, and the others by their weight. */
+    @Test
+    void picksEnvironmentsByProbability() {
+        Terrain terrain = new Terrain();
+        for (int probability : new int[] { 0, 1, 3 }) {
+            PlanetEnvironment environment = new PlanetEnvironment();
+            environment.setEnvironmentalProb(probability);
+            terrain.getEnvironments().add(environment);
+        }
+        Random random = new Random(1);
+        int[] counts = new int[4];
+        for (int game = 0; game < 4_000; game++) {
+            counts[terrain.getRandomEnvironment(random).getEnvironmentalProb()]++;
+        }
+        assertEquals(0, counts[0]);
+        assertEquals(1_000, counts[1], 150);
+        assertEquals(3_000, counts[3], 150);
     }
 }
