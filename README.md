@@ -1,0 +1,122 @@
+# MekWars
+
+MekWars is a persistent online campaign for [MegaMek](https://github.com/MegaMek/megamek). A central server keeps track
+of factions, planets, players and units. Players manage their forces in the client and start MegaMek games from it. The
+results of these games change the campaign.
+
+This version is being upgraded to Java 21 and the current releases of MegaMek, MegaMekLab and MekHQ. `history.txt` lists
+the changes, with notes for server operators.
+
+## What you need
+
+- A Java 21 JDK, for example [Eclipse Temurin](https://adoptium.net/temurin/releases/?version=21)
+- Git
+- About 10 GB of free disk space
+- The source code of MegaMek, MegaMekLab and MekHQ, and the data in mm-data, in folders next to this one:
+
+```
+some-folder/
+  megamek/
+  megameklab/
+  mekhq/
+  mekwars/      this repository
+  mm-data/
+```
+
+## Get the code
+
+Run these commands in an empty folder. The folder names must be as shown above.
+
+```
+git clone --depth 1 https://github.com/MegaMek/megamek.git
+git clone --depth 1 https://github.com/MegaMek/megameklab.git
+git clone --depth 1 https://github.com/MegaMek/mekhq.git
+git clone --depth 1 https://github.com/MegaMek/mm-data.git
+git clone -b operation-start-up https://github.com/sldfgunslinger2766/mekwars-upgrade.git mekwars
+```
+
+The run configurations and the build described here are on the branch `operation-start-up`.
+
+### If the newest MegaMek does not work
+
+MekWars builds MegaMek from source, so a change there can break the build. These versions of 2026-12-24 work:
+
+| Folder | Commit |
+|---|---|
+| `megamek` | `603d8b30990cc742c228856d0b47343071073efd` |
+| `megameklab` | `1ca636218b9e4a72b5dfce58bc797bd66137421e` |
+| `mekhq` | `5f7cd9713b0e74c1091ce460c86a953f3c9dfcd8` |
+| `mm-data` | `09e533ba8696a7ab031ae510250f4f455b52d620` |
+
+To use one of them, run this in its folder, with the commit from the table:
+
+```
+git fetch --depth 1 origin <commit>
+git checkout FETCH_HEAD
+```
+
+## Run it
+
+Run the commands in the `mekwars` folder. On Windows use `.\gradlew.bat`, on Linux and macOS `./gradlew`.
+
+1. Start the server, and wait until its log says `Accepting socket connections on port 2347`:
+
+   ```
+   .\gradlew.bat runServer
+   ```
+
+2. Start the client in a second terminal:
+
+   ```
+   .\gradlew.bat runClient
+   ```
+
+3. Log in with any user name, no password, and the IP address `127.0.0.1`. To protect the name with a password, choose
+   File > Register Nickname. Do not use a password that you use elsewhere: it is sent as plain text, and the server
+   writes it to its log.
+
+The first build compiles MegaMek, MegaMekLab and MekHQ and copies about 100,000 files, so it can take a long time. The
+server and the client also read all unit files when they start for the first time.
+
+| Command | What it does |
+|---|---|
+| `installAll`, `installClient`, `installDedicated`, `installServer` | Compiles and installs, or updates, the programs in `build/install` |
+| `runClient`, `runDedicated`, `runServer` | Installs the program and starts it |
+| `runClientNoBuild`, `runDedicatedNoBuild`, `runServerNoBuild` | Starts the program as it was last installed |
+| `distributions`, `clientDistribution`, `dedicatedDistribution`, `serverDistribution` | Makes `.tar.gz` archives to give to others, in `build/distributions` |
+
+Good to know:
+
+- Edit the settings of your server and client in `build/install`. Installing again keeps them, and the campaign.
+- **`gradlew clean` deletes `build/install` with your campaign.** For a real campaign, install in another place with
+  `-PmekwarsInstallDir=<folder>`, or copy the server folder.
+- Stop the programs before you install them again.
+- `data/factions.xml` and `data/planets.xml` are only read when a new campaign starts. After that, the server uses the
+  folder `campaign`.
+
+### In IntelliJ IDEA
+
+Open the `mekwars` folder as a Gradle project. The run configurations in `.run` appear by themselves, in the groups
+Install, Run and Package.
+
+## Use an archive
+
+An archive needs Java 21, but not the source code. Unpack it with `tar xzf <archive>`, which also works on Windows, and
+start the program in its folder:
+
+| Program | Windows | Linux and macOS |
+|---|---|---|
+| Client | `startClient.bat` | `./startClient.sh` |
+| Dedicated host | `startDedicatedHost.bat` | `./startDedicatedHost.sh` |
+| Server | `startserver.bat` | `./startserver.sh` |
+
+The server uses the ports 2347 (chat) and 4867 (data), set in `data/serverconfig.txt`. Set the address of the server for
+a dedicated host in `data/mwconfig.txt`.
+
+## License
+
+The source code is under the GNU General Public License, version 3 or later; see `LICENSE`. MekWars is derived from
+MegaMekNET. `contributors.txt` lists the people who worked on it.
+
+MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks of The Topps Company, Inc. All Rights Reserved.
+MekWars is not endorsed by or affiliated with Microsoft.
