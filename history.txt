@@ -84,6 +84,14 @@ New MM 0.49
 + Fixed: factions of a new campaign did not use their own pilot name files until
   the server was started again, and names with umlauts in older files were
   broken.
++ Fixed: the window with the values of a unit (double-click on a unit, View Unit)
+  was empty outside a running game. It is MegaMek's readout now, with the
+  summary, the technical readout, the Alpha Strike card, the availability by
+  faction and the pilot in the title.
++ The build table viewer shows the Common table for factions without their own,
+  because their factories use it. Before, it said that the table is not used.
+  It ignores files of tables that the server does not have any more, and the
+  client does not hang if the server does not answer.
 + The build table viewer shows units without the extension of their file.
 + Fixed: entries for other tables in Welfare.txt, such as "50 Common", gave a
   broken unit. They mean the tables for light Meks now.

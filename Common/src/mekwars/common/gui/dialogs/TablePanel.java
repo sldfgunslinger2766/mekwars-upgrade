@@ -17,27 +17,20 @@
 package mekwars.common.gui.dialogs;
 
 import java.awt.BorderLayout;
-import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
 import java.io.Serial;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.TreeSet;
-import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JTable;
 
-import jakarta.annotation.Nonnull;
-import megamek.client.ui.dialogs.unitDisplay.UnitDisplayPanel;
-import megamek.common.units.Entity;
-import mekwars.common.House;
-import mekwars.common.Unit;
+import mekwars.common.I18N.I18NMessages;
 import mekwars.common.campaign.clientutils.protocol.IClient;
-import mekwars.common.gui.MWUnitDisplay;
+import mekwars.common.gui.UnitDetails;
 import mekwars.common.gui.dialogs.buildtableviewer.BuildTable;
 import mekwars.common.gui.dialogs.buildtableviewer.BuildTableEntry;
 import mekwars.common.gui.dialogs.buildtableviewer.BuildTableViewer;
@@ -45,7 +38,7 @@ import mekwars.common.gui.dialogs.buildtableviewer.SelectorPanel;
 import mekwars.common.util.UnitUtils;
 
 /**
- * A JPanel containing a JTable representing a BuildTable.
+ * A JPanel containing a table representing a BuildTable.
  * <p>
  * This panel is the display half of the "build table viewer" tool: it works together with a
  * {@link SelectorPanel} (which lets the user pick a faction/weight/type combination) and a
@@ -53,10 +46,10 @@ import mekwars.common.util.UnitUtils;
  * for a given faction/weight/unit-type build table, and lets the user drill into an individual
  * unit's stats by double-clicking a row.
  * <p>
- * Build tables are pre-loaded eagerly for every known faction (plus a synthetic "Common" faction)
- * across every weight class and unit type in {@link #prepTables()}, and cached in {@link #tables}
- * keyed by file name so that switching selections in the {@link SelectorPanel} is just a map
- * lookup rather than a re-parse of the table file.
+ * As on the server, the Common table is shown for a faction that has no table of its own. A table is read when it is
+ * first shown, and kept in {@link #tables}.
+ * <p>
+ * Tables that do not belong to a faction, for example Contest_Light.txt, cannot be selected.
  *
  * @author Spork
  *
@@ -64,6 +57,9 @@ import mekwars.common.util.UnitUtils;
 public class TablePanel extends JPanel implements ActionListener {
     @Serial
     private static final long serialVersionUID = 1348587767892438630L;
+    private static final I18NMessages MESSAGES = new I18NMessages(TablePanel.class);
+    /** The name of the tables for factions without their own. */
+    private static final String COMMON = "Common";
     /** Combo boxes for choosing faction/weight class/unit type; this panel listens to it. */
     private final SelectorPanel selector;
     /** The parent viewer, refreshed after the displayed table changes. */
@@ -78,7 +74,7 @@ public class TablePanel extends JPanel implements ActionListener {
     private JPanel displayPanel = new JPanel();
 
     /**
-     * Build a TablePanel containing a JTable representing a BuildTable
+     * Build a TablePanel containing a table representing a BuildTable
      *
      * @param buildTableViewer the BuildTableViewer itself
      * @param selectorPanel    the SelectorPanel containing the faction/type/weight JCombos
@@ -90,71 +86,8 @@ public class TablePanel extends JPanel implements ActionListener {
         client = iClient;
         selector.addActionListener(this);
 
-        prepTables();
         add(displayPanel);
         selector.setDefaultSelectedFaction(client.getPlayer().getHouse());
-    }
-
-    /**
-     * Loads a single build table for the given faction, weight class, and unit type. The file
-     * name is derived as {@code <factionName>_<WeightClassDesc>[<TypeClassDesc>].txt}, e.g.
-     * "FactionName_Light.txt" for Meks (Mek is the implicit/default type so its type descriptor
-     * is omitted) or "FactionName_LightVehicle.txt" for a non-Mek type.
-     *
-     * @param factionName name of the faction the table belongs to (or "Common")
-     * @param unitWeight  one of the {@code Unit} weight class constants (e.g. LIGHT..ASSAULT)
-     * @param unitType    one of the {@code Unit} type constants (e.g. MEK); appended to the file
-     *                    name only when not MEK
-     * @return the loaded {@link BuildTable} (never null; loading failures are handled internally
-     *         by {@link BuildTable#loadTable()})
-     */
-    private static @Nonnull BuildTable getBuildTable(String factionName, int unitWeight, int unitType) {
-        BuildTable buildTable = new BuildTable();
-
-        //Build the file name
-        StringBuilder stringBuilder = new StringBuilder();
-        stringBuilder.append(factionName);
-        stringBuilder.append("_");
-        stringBuilder.append(Unit.getWeightClassDesc(unitWeight));
-
-        if (unitType != Unit.MEK) {
-            stringBuilder.append(Unit.getTypeClassDesc(unitType));
-        }
-
-        stringBuilder.append(".txt");
-
-        buildTable.setName(stringBuilder.toString());
-        buildTable.loadTable();
-
-        return buildTable;
-    }
-
-    /**
-     * Get the tables ready.  This currently does not handle anything that does not contain a faction name.  For
-     * instance, on MMNet, we have a table called Contest_Light.txt.  That's a valid table, but the viewer will not
-     * currently display it.  On the to-do list
-     */
-    private void prepTables() {
-        //TODO: Make the viewer deal with non-faction tables
-        TreeSet<String> factionNamesOrdered = new TreeSet<>();
-
-        for (House house : client.getData().getAllHouses()) {
-            if (house.getId() > -1) {
-                factionNamesOrdered.add(house.getName());
-            }
-        }
-
-        LinkedHashSet<String> factionNames = new LinkedHashSet<>(factionNamesOrdered);
-        factionNames.add("Common");
-
-        for (String factionName : factionNames) {
-            for (int unitWeight = Unit.LIGHT; unitWeight <= Unit.ASSAULT; unitWeight++) {
-                for (int unitType = Unit.MEK; unitType <= Unit.MAX_BUILD; unitType++) {
-                    BuildTable bt = getBuildTable(factionName, unitWeight, unitType);
-                    tables.put(bt.getName(), bt);
-                }
-            }
-        }
     }
 
     /**
@@ -162,38 +95,28 @@ public class TablePanel extends JPanel implements ActionListener {
      * <p>
      * Looks up the currently selected faction/weight/type combination's cached
      * {@link BuildTable}, swaps out {@link #displayPanel} for a fresh panel containing that
-     * table, and wires up a double-click listener on the table (if it's a {@link JTable}) so the
-     * user can drill into a specific row via {@link #actOnEntry(BuildTableEntry)}. Non-JTable components
-     * (e.g. an error/placeholder component) are added directly without scroll pane or listener.
+     * table, or that of the Common table if the faction has none.
      * Finally asks the parent {@link BuildTableViewer} to refresh.
      */
     @Override
     public void actionPerformed(ActionEvent actionEvent) {
-        String tableToDisplay = selector.getSelectionString();
-        BuildTable buildTable = tables.get(tableToDisplay);
+        String faction = selector.getSelectedFaction();
+        BuildTable ownTable = getBuildTable(faction);
+        // the server uses the Common table then
+        BuildTable buildTable = ownTable.isUsed() ? ownTable : getBuildTable(COMMON);
 
         remove(displayPanel);
 
-        displayPanel = new JPanel();
-        Component table = buildTable.getTable();
-        if (table instanceof JTable) {
-            table.addMouseListener(new MouseAdapter() {
-                public void mouseClicked(MouseEvent mouseEvent) {
-                    if (mouseEvent.getClickCount() == 2) {
-                        JTable target = (JTable) mouseEvent.getSource();
-                        int row = target.getSelectedRow();
-                        if (row >= 0) {
-                            actOnEntry(buildTable.getEntryAt(row));
-                        }
-                    }
-                }
-            });
-
-            JScrollPane pane = new JScrollPane(table);
+        displayPanel = new JPanel(new BorderLayout(0, 5));
+        if (buildTable.isUsed()) {
+            if (buildTable != ownTable) {
+                displayPanel.add(new JLabel(MESSAGES.getString("usesCommon", faction)), BorderLayout.NORTH);
+            }
+            JScrollPane pane = new JScrollPane(buildTable.getTable());
             pane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-            displayPanel.add(pane);
+            displayPanel.add(pane, BorderLayout.CENTER);
         } else {
-            displayPanel.add(buildTable.getTable(), BorderLayout.CENTER);
+            displayPanel.add(new JLabel(MESSAGES.getString("unused")), BorderLayout.CENTER);
         }
 
         add(displayPanel);
@@ -204,38 +127,47 @@ public class TablePanel extends JPanel implements ActionListener {
     /**
      * The user double-clicked an entry. Either display the selected table or the selected unit.
      * <p>
-     * A table is selected in the {@link SelectorPanel}. A unit opens a {@link JFrame} with a
-     * {@link MWUnitDisplay} showing its stat sheet. A unit that does not exist shows the placeholder of
+     * A table is selected in the {@link SelectorPanel}. A unit opens a
+     * window with its values. A unit that does not exist shows the placeholder of
      * {@link UnitUtils#createEntity(String)}.
-     * <p>
-     * Quirk: a brand new {@code JFrame} is created every time a unit row is double-clicked and
-     * is never tracked or disposed by this class, so repeated double-clicks accumulate detached
-     * windows.
      *
      * @param tableEntry the entry
      */
     private void actOnEntry(BuildTableEntry tableEntry) {
-        Entity entity;
-
         if (tableEntry.getType() == BuildTableEntry.ENTRY_TYPE_TABLE) {
             // Table
             selector.setSelectedFaction(tableEntry.getEntry());
         } else {
             // Unit
-            // Show a unit dialog
             // the file name also finds units whose name in the game is different
-            entity = UnitUtils.createEntity(tableEntry.getEntry().trim());
+            UnitDetails.show(client.getMainFrame(), UnitUtils.createEntity(tableEntry.getEntry().trim()));
+        }
+    }
 
-            JFrame infoWindow = new JFrame();
-            UnitDisplayPanel unitDisplay = new MWUnitDisplay(null, client);
-            entity.loadAllWeapons();
-            infoWindow.getContentPane().add(unitDisplay);
-            infoWindow.setSize(300, 400);
-            infoWindow.setResizable(false);
-            infoWindow.setTitle(entity.getModel());
-            infoWindow.setLocationRelativeTo(null);
-            infoWindow.setVisible(true);
-            unitDisplay.displayEntity(entity);
+    /** @return the table of a faction for the selected weight class and type */
+    private BuildTable getBuildTable(String faction) {
+        return tables.computeIfAbsent(selector.getSelectionString(faction), fileName -> {
+            BuildTable buildTable = new BuildTable(fileName);
+            buildTable.loadTable();
+            buildTable.getTable().addMouseListener(new EntryOpener(buildTable));
+            return buildTable;
+        });
+    }
+
+    /** Opens the entry of a table that is double-clicked. */
+    private class EntryOpener extends MouseAdapter {
+        private final BuildTable buildTable;
+
+        private EntryOpener(BuildTable buildTable) {
+            this.buildTable = buildTable;
+        }
+
+        @Override
+        public void mouseClicked(MouseEvent mouseEvent) {
+            int row = buildTable.getTable().getSelectedRow();
+            if ((mouseEvent.getClickCount() == 2) && (row >= 0)) {
+                actOnEntry(buildTable.getEntryAt(row));
+            }
         }
     }
 }

@@ -44,7 +44,6 @@ import java.io.Serial;
 import java.util.StringTokenizer;
 
 import javax.swing.JButton;
-import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -59,7 +58,7 @@ import mekwars.common.campaign.CBMUnit;
 import mekwars.common.campaign.CCampaign;
 import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.clientutils.protocol.IClient;
-import mekwars.common.gui.MWUnitDisplay;
+import mekwars.common.gui.UnitDetails;
 import mekwars.common.gui.MekInfo;
 import mekwars.common.gui.TableSorter;
 import mekwars.common.gui.dialogs.SellUnitDialog;
@@ -299,10 +298,8 @@ public class CBMPanel extends JPanel {
     }
 
     /**
-     * Called from the "Show Unit" button (and from the table's double-click handler). Opens a standalone,
-     * fixed-size, non-resizable {@link JFrame} containing a {@link MWUnitDisplay} showing the full details
-     * (weapons, armor, etc.) of the unit at the currently selected row. Loads the entity's weapons first since the
-     * embedded unit data may not have them pre-loaded. Does nothing if {@link #hideBMUnits} is set (server-hidden
+     * Called from the "Show Unit" button (and from the table's double-click handler). Opens a window with the
+     * details of the unit at the currently selected row, see {@link UnitDetails}. Does nothing if {@link #hideBMUnits} is set (server-hidden
      * market) or if the selected row has no resolvable unit.
      *
      * @param evt the triggering action event (its source is unused; the selection is re-read from {@link #tblMarket})
@@ -318,20 +315,7 @@ public class CBMPanel extends JPanel {
             return;
         }
 
-        Entity theEntity = cbmUnit.getEmbeddedUnit().getEntity();
-        theEntity.loadAllWeapons();
-
-        JFrame infoWindow = new JFrame();
-        MWUnitDisplay unitDisplay = new MWUnitDisplay(null, client);
-
-        infoWindow.getContentPane().add(unitDisplay);
-        infoWindow.setSize(300, 400);
-        infoWindow.setResizable(false);
-
-        infoWindow.setTitle(cbmUnit.getModelName());
-        infoWindow.setLocationRelativeTo(client.getMainFrame());//center it
-        infoWindow.setVisible(true);
-        unitDisplay.displayEntity(theEntity);
+        UnitDetails.showWithPilot(client.getMainFrame(), cbmUnit.getEmbeddedUnit().getEntity());
     }
 
     /**

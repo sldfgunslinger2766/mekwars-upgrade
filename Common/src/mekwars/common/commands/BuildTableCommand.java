@@ -39,10 +39,12 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.util.List;
 import java.util.StringTokenizer;
 
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.dialogs.buildtableviewer.BuildTable;
 import mekwars.common.gui.panels.CCommPanel;
 
 /**
@@ -110,7 +112,11 @@ public class BuildTableCommand extends Command {
                 LOGGER.info(dName);
                 // Token 2 is the names of the lists
                 if (folderTokenizer.hasMoreTokens()) {
-                    StringTokenizer listTokenizer = new StringTokenizer(folderTokenizer.nextToken(), "*");
+                    String fileList = folderTokenizer.nextToken();
+                    if (dName.equals("standard")) {
+                        BuildTable.setServerTables(List.of(fileList.split("\\*")));
+                    }
+                    StringTokenizer listTokenizer = new StringTokenizer(fileList, "*");
                     while (listTokenizer.hasMoreTokens()) {
                         String fileName = listTokenizer.nextToken();
                         long time = 0;
@@ -145,7 +151,11 @@ public class BuildTableCommand extends Command {
                 LOGGER.info(dName);
                 // Token 2 is the names of the lists
                 if (folderTokenizer.hasMoreTokens()) {
-                    StringTokenizer listTokenizer = new StringTokenizer(folderTokenizer.nextToken(), "*");
+                    String fileList = folderTokenizer.nextToken();
+                    if (dName.equals("standard")) {
+                        BuildTable.setServerTables(List.of(fileList.split("\\*")));
+                    }
+                    StringTokenizer listTokenizer = new StringTokenizer(fileList, "*");
                     while (listTokenizer.hasMoreTokens()) {
                         String fileName = listTokenizer.nextToken();
                         long time = 0;

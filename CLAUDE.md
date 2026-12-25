@@ -75,6 +75,8 @@ The client uses FlatLaf themes, set up in `common.gui.ClientTheme`. Do not use f
 - Both read their data relative to the working directory.
 - MekHQ and MegaMek keep some options in the Java user preferences (the registry on Windows), which the tests do not isolate. Do not change `MekHQ.getMHQOptions()` in a test.
 
+To show the values of a unit, use `UnitDetails` (MegaMek's `EntityReadoutDialog`). MegaMek's `UnitDisplayPanel` stays empty outside a running game.
+
 ### Shared vs. server domain types
 
 Base types are in `mekwars.common` (`House`, `Planet`, `Unit`, `Army`, `Player`). Server subclasses are prefixed `S` (`SHouse`, `SPlanet`, `SUnit`, `SArmy`, `SPlayer`) in `mekwars.server.campaign`; client counterparts are prefixed `C` (`CPlayer`, `CUnit`, ...) in `mekwars.common.campaign`. "House" and "faction" mean the same thing.

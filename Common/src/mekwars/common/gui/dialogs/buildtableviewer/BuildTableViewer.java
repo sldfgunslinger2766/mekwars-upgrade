@@ -18,9 +18,13 @@ package mekwars.common.gui.dialogs.buildtableviewer;
 
 import java.io.Serial;
 import javax.swing.JDialog;
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 
+import mekwars.common.I18N.I18NMessages;
 import mekwars.common.VerticalLayout;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.commands.BuildTableCommand;
 import mekwars.common.gui.dialogs.TablePanel;
 
 /**
@@ -30,6 +34,8 @@ import mekwars.common.gui.dialogs.TablePanel;
  *
  */
 public class BuildTableViewer extends JDialog implements Runnable {
+    private static final I18NMessages MESSAGES = new I18NMessages(BuildTableViewer.class);
+    private static final long ANSWER_TIMEOUT_MILLISECONDS = 30_000;
 
     @Serial
     private static final long serialVersionUID = 4541668930226551934L;
@@ -52,37 +58,49 @@ public class BuildTableViewer extends JDialog implements Runnable {
     }
 
     /**
-     * Creates the viewer in a new Thread. Sends a request to the server for the build table listing — using the
-     * admin variant of the command if the user's level meets the "AdminRequestBuildTable" access requirement,
-     * otherwise the regular "RequestBuildTable" command if the user at least meets that lower requirement (if
-     * neither threshold is met, no request is sent at all, and the loop below will spin until some other code
-     * clears the waiting flag). Then marks the client as waiting and busy-waits, polling {@link IClient#isWaiting()}
-     * every 100ms on this thread, until the server's response (elsewhere in the codebase) clears the flag via
-     * {@link IClient#setWaiting(boolean)}. Once unblocked, builds the dialog's contents via
-     * {@link #initComponents()}.
+     * Asks the server for the build tables and opens the window when they have arrived. Waits in the background, and
+     * shows a message if the server does not answer. Does nothing if the player may not see the tables.
      */
     @Override
     public void run() {
+        String command;
         if (client.getUserLevel() >= client.getData().getAccessLevel("AdminRequestBuildTable")) {
-            client.sendChat(String.format("%sc AdminRequestBuildTable#list#true", IClient.CAMPAIGN_PREFIX));
+            command = "AdminRequestBuildTable";
         } else if (client.getUserLevel() >= client.getData().getAccessLevel("RequestBuildTable")) {
-            client.sendChat(String.format("%sc RequestBuildTable#list#true", IClient.CAMPAIGN_PREFIX));
+            command = "RequestBuildTable";
+        } else {
+            return;
         }
         client.setWaiting(true);
-        while (client.isWaiting()) {
+        client.sendChat(String.format("%sc %s#list#true", IClient.CAMPAIGN_PREFIX, command));
+        new Thread(this::waitForTables, "Build Table Viewer").start();
+    }
+
+    /** Waits until {@link BuildTableCommand} reports that all tables are there. */
+    private void waitForTables() {
+        long end = System.currentTimeMillis() + ANSWER_TIMEOUT_MILLISECONDS;
+        while (client.isWaiting() && (System.currentTimeMillis() < end)) {
             try {
                 Thread.sleep(100);
-            } catch (Exception ex) {
-
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                return;
             }
         }
-        initComponents();
+        if (client.isWaiting()) {
+            client.setWaiting(false);
+            SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(mainframe, MESSAGES.getString("noAnswer"),
+                  MESSAGES.getString("title"), JOptionPane.WARNING_MESSAGE));
+        } else {
+            SwingUtilities.invokeLater(this::initComponents);
+        }
     }
 
     /**
      * Build the display
      */
     public void initComponents() {
+        setTitle(MESSAGES.getString("title"));
         SelectorPanel selectorPanel = new SelectorPanel(client);
         TablePanel tablePanel = new TablePanel(this, selectorPanel, client);
         add(selectorPanel);

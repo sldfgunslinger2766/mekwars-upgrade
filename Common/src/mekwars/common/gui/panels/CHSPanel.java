@@ -63,7 +63,7 @@ import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.HSMek;
-import mekwars.common.gui.MWUnitDisplay;
+import mekwars.common.gui.UnitDetails;
 import mekwars.common.gui.MyHTMLEditorKit;
 import mekwars.common.gui.listeners.BuyPopupListener;
 import mekwars.common.gui.listeners.MMNetHyperLinkListener;
@@ -1499,8 +1499,8 @@ public class CHSPanel extends JPanel {
     }
 
     /**
-     * Opens a standalone preview window (a plain {@link javax.swing.JFrame}, not a modal dialog) showing a unit's
-     * loadout/stats via {@link MWUnitDisplay}, used when the user clicks one of the {@code MEKINFO...} hyperlinks
+     * Opens a window showing a unit's
+     * loadout/stats via {@link UnitDetails}, used when the user clicks one of the {@code MEKINFO...} hyperlinks
      * embedded in the status HTML built by {@link #updateDisplay()}. Builds a throwaway single-person {@link Crew}
      * with the given gunnery/piloting skills (the same gunnery value is used for all three weapon-skill slots) purely
      * to drive the stat display, and applies the supplied battle-damage string if non-trivial. The {@code bv}
@@ -1520,9 +1520,6 @@ public class CHSPanel extends JPanel {
         embeddedUnit.createEntity();
         unitEntity = embeddedUnit.getEntity();
 
-        javax.swing.JFrame InfoWindow = new javax.swing.JFrame();
-        MWUnitDisplay unitDetailInfo = new MWUnitDisplay(null, client);
-        unitEntity.loadAllWeapons();
         unitEntity.setCrew(new Crew(CrewType.SINGLE,
               "",
               1,
@@ -1536,13 +1533,7 @@ public class CHSPanel extends JPanel {
             UnitUtils.applyBattleDamage(unitEntity, battleDamage, false);
         }
 
-        InfoWindow.getContentPane().add(unitDetailInfo);
-        InfoWindow.setSize(300, 400);
-        InfoWindow.setResizable(false);
-        InfoWindow.setTitle(unitEntity.getModel());
-        InfoWindow.setLocationRelativeTo(client.getMainFrame());
-        InfoWindow.setVisible(true);
-        unitDetailInfo.displayEntity(unitEntity);
+        UnitDetails.showWithPilot(client.getMainFrame(), unitEntity);
     }
 
 }

@@ -67,7 +67,6 @@ import java.util.Vector;
 import javax.swing.*;
 
 import jakarta.annotation.Nullable;
-import megamek.client.ui.dialogs.unitDisplay.UnitDisplayPanel;
 import megamek.common.loaders.MULParser;
 import megamek.common.units.Entity;
 import megamek.logging.MMLogger;
@@ -75,7 +74,7 @@ import mekwars.common.House;
 import mekwars.common.Unit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.ClientTheme;
-import mekwars.common.gui.MWUnitDisplay;
+import mekwars.common.gui.UnitDetails;
 import mekwars.common.gui.TableSorter;
 import mekwars.common.util.BuildTableFile;
 import mekwars.common.util.BuildTableLine;
@@ -258,21 +257,7 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
                         return;
                     }
 
-                    Entity theEntity = u.getEntity();
-                    theEntity.loadAllWeapons();
-
-                    JFrame infoWindow = new JFrame();
-                    UnitDisplayPanel unitDetailInfo = new MWUnitDisplay(null, client);
-
-                    infoWindow.getContentPane().add(unitDetailInfo);
-                    infoWindow.setSize(300, 400);
-                    infoWindow.setResizable(false);
-
-                    infoWindow.setTitle(u.getModelName());
-                    infoWindow.setLocationRelativeTo(SolFreeBuildDialog.this.client.getMainFrame());// center
-                    // it
-                    infoWindow.setVisible(true);
-                    unitDetailInfo.displayEntity(theEntity);
+                    UnitDetails.show(SolFreeBuildDialog.this, u.getEntity());
                 }
             }
         });// end addMouseListener();

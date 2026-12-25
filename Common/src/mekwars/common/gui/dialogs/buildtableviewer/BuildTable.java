@@ -19,12 +19,14 @@ package mekwars.common.gui.dialogs.buildtableviewer;
 import java.awt.Component;
 import java.io.Serial;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
-import javax.swing.JLabel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.table.TableCellRenderer;
@@ -41,8 +43,8 @@ import mekwars.common.util.BuildTableLine;
 public class BuildTable {
     /** Scroll pane wrapper that the rendered {@link #table} is added into (see {@link #buildPanel()}). */
     private final JScrollPane pane = new JScrollPane();
-    /** Placeholder shown by {@link #getTable()} in place of the real table when this build table isn't in use. */
-    private final JLabel unusedLabel = new JLabel("This table is not used on this server");
+    /** The standard tables that the server has, or {@code null} if it has not said so. The client keeps old files. */
+    private static volatile Set<String> serverTables = null;
     /** Relative weighting of this table's contents when combined with other tables (not yet used — see {@link #setWeight}). */
     private double weight = 0.0;
     /** The table's contents, keyed by entry text (unit/table name); see {@link BuildTableEntry}. */
@@ -70,6 +72,18 @@ public class BuildTable {
      */
     public BuildTable(String name) {
         this.name = name;
+    }
+
+    /**
+     * Sets which standard tables the server has. Other files are left over from earlier and not shown.
+     *
+     * @param fileNames the file names
+     */
+    public static void setServerTables(Collection<String> fileNames) {
+        // the server can run on Windows, where the case of file names does not matter
+        Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        names.addAll(fileNames);
+        serverTables = names;
     }
 
     /**
@@ -109,16 +123,19 @@ public class BuildTable {
     }
 
     /**
+     * @return {@code true} if the server has this table
+     */
+    public boolean isUsed() {
+        return isUsed;
+    }
+
+    /**
      * Get the actual table.
      *
-     * @return a JTable if there is such a table.  Otherwise a JLabel indicating that the table does not exist
+     * @return the table; empty if {@link #isUsed()} is {@code false}
      */
-    public java.awt.Component getTable() {
-        if (isUsed) {
-            return table;
-        } else {
-            return unusedLabel;
-        }
+    public JTable getTable() {
+        return table;
     }
 
     /**
@@ -160,6 +177,11 @@ public class BuildTable {
             return;
         }
         if (!name.endsWith(".txt")) {
+            return;
+        }
+
+        Set<String> knownTables = serverTables;
+        if ((knownTables != null) && !knownTables.contains(name)) {
             return;
         }
 

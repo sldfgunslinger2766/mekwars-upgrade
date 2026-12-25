@@ -46,7 +46,10 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
  * dialogs/panels is attached to a {@link megamek.common.game.Game} and has an owning {@link Player} before being
  * handed off to the underlying MegaMek display code, which otherwise expects entities to already be part of a
  * running game.
+ *
+ * @deprecated It stays empty outside a running game. Use {@link UnitDetails} instead.
  */
+@Deprecated(since = "0.8.0", forRemoval = true)
 public class MWUnitDisplay extends UnitDisplayPanel {
     /** The MekWars client this display is associated with; used to obtain the current game/player context. */
     IClient client;
