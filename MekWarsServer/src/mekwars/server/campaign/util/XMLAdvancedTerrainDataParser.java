@@ -37,8 +37,11 @@
 package mekwars.server.campaign.util;
 
 import java.io.File;
+import java.util.EnumMap;
+import java.util.Map;
 
 import megamek.common.planetaryConditions.Atmosphere;
+import megamek.common.planetaryConditions.AtmosphericTaint;
 import megamek.common.planetaryConditions.EMI;
 import megamek.common.planetaryConditions.Fog;
 import megamek.common.planetaryConditions.Light;
@@ -46,6 +49,7 @@ import megamek.common.planetaryConditions.Wind;
 import megamek.common.planetaryConditions.WindDirection;
 import megamek.logging.MMLogger;
 import mekwars.common.AdvancedTerrain;
+import mekwars.common.ConditionFeature;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -65,7 +69,6 @@ public class XMLAdvancedTerrainDataParser implements XMLDataResponder {
     int nightchance = 0;
     int nightmod = 0;
     int blizzardChance = 0;
-    int blowingSandChance = 0;
     int heavySnowfallChance = 0;
     int lightRainfallChance = 0;
     int heavyRainfallChance = 0;
@@ -101,6 +104,10 @@ public class XMLAdvancedTerrainDataParser implements XMLDataResponder {
     private int heavyHailChance;
     private int heavyFogChance;
     private int fogChance;
+
+    /** The chances for the newer conditions of MegaMek that the current entry has. */
+    private final Map<ConditionFeature, Integer> features = new EnumMap<>(ConditionFeature.class);
+    private AtmosphericTaint atmosphericTaint = AtmosphericTaint.BREATHABLE;
 
     private AdvancedTerrain planetTerrain;
 
@@ -194,6 +201,11 @@ public class XMLAdvancedTerrainDataParser implements XMLDataResponder {
             planetTerrain.setTornadoF4WindsChance(tornadoF4WindChance);
             planetTerrain.setWindDirection(WindDirection.getWindDirection(windDir));
             planetTerrain.setWindStrength(Wind.getWind(windStrength));
+            features.forEach(planetTerrain::setFeature);
+            planetTerrain.setAtmosphericTaint(atmosphericTaint);
+            features.clear();
+            atmosphericTaint = AtmosphericTaint.BREATHABLE;
+
             planetTerrain.setName(name);
             planetTerrain.setDisplayName(name);
             LOGGER.info("ADVTERRAIN: adding " + planetTerrain.getName());
@@ -229,8 +241,6 @@ public class XMLAdvancedTerrainDataParser implements XMLDataResponder {
             nightmod = Integer.parseInt(charData);
         } else if (lastElement.equalsIgnoreCase("blizzardchance")) {
             blizzardChance = Integer.parseInt(charData);
-        } else if (lastElement.equalsIgnoreCase("blowingsandchance")) {
-            blowingSandChance = Integer.parseInt(charData);
         } else if (lastElement.equalsIgnoreCase("heavysnowfallchance")) {
             heavySnowfallChance = Integer.parseInt(charData);
         } else if (lastElement.equalsIgnoreCase("lightRainfallChance")) {
@@ -301,6 +311,14 @@ public class XMLAdvancedTerrainDataParser implements XMLDataResponder {
             heavyFogChance = Integer.parseInt(charData);
         } else if (lastElement.equalsIgnoreCase("fogChance")) {
             fogChance = Integer.parseInt(charData);
+        } else if (lastElement.equalsIgnoreCase("atmosphericTaint")) {
+            atmosphericTaint = AtmosphericTaint.fromString(charData);
+        } else {
+            for (ConditionFeature feature : ConditionFeature.values()) {
+                if (lastElement.equalsIgnoreCase(feature.getXmlTag())) {
+                    features.put(feature, Integer.parseInt(charData));
+                }
+            }
         }
     }
 

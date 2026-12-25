@@ -55,10 +55,14 @@
 package mekwars.server.campaign.util;
 
 import java.io.File;
+import java.util.EnumMap;
+import java.util.Map;
 
 import megamek.logging.MMLogger;
+import mekwars.common.CampaignData;
 import mekwars.common.PlanetEnvironment;
 import mekwars.common.Terrain;
+import mekwars.common.TerrainFeature;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -162,6 +166,9 @@ public class XMLTerrainDataParser implements XMLDataResponder {
     boolean map = false;
     String mapname = "";
     String Theme = "";
+    /** The settings for the newer terrain types of MegaMek that the current environment has. */
+    private final Map<TerrainFeature, Integer> features = new EnumMap<>(TerrainFeature.class);
+
     Terrain planetTerrain = new Terrain();
     // Mountains
     private int MountPeaks = 0;
@@ -261,6 +268,8 @@ public class XMLTerrainDataParser implements XMLDataResponder {
             PE.setFortifiedMinHexes(FortifiedMinHexes);
             PE.setFortifiedMaxHexes(FortifiedMaxHexes);
 
+            features.forEach(PE::setFeature);
+
             PE.setMinBuildings(0);
             PE.setMaxBuildings(0);
             PE.setMinCF(MinCF);
@@ -307,7 +316,10 @@ public class XMLTerrainDataParser implements XMLDataResponder {
         }
         if (tagName.equals("TERRAIN")) {
             planetTerrain.setName(name);
-            CampaignMain.campaignMain.getData().addTerrain(planetTerrain);
+            CampaignData data = CampaignMain.campaignMain.getData();
+            // Clients find the terrains of a planet by this number
+            planetTerrain.setId(data.getUnusedTerrainID());
+            data.addTerrain(planetTerrain);
             planetTerrain = new Terrain();
             name = "";
         }
@@ -317,6 +329,16 @@ public class XMLTerrainDataParser implements XMLDataResponder {
 
 
         environmentProb = 1;
+        features.clear();
+
+        // Static maps
+        map = false;
+        mapname = "";
+        xmap = 1;
+        ymap = 1;
+        xboard = 16;
+        yboard = 17;
+
         CraterProb = 0;
         CraterMinNum = 0;
         CraterMaxNum = 0;
@@ -601,6 +623,12 @@ public class XMLTerrainDataParser implements XMLDataResponder {
             yboard = Integer.parseInt(charData);
         } else if (lastElement.equalsIgnoreCase("ENVIRONMENTPROBABILITY")) {
             environmentProb = Integer.parseInt(charData);
+        } else {
+            for (TerrainFeature feature : TerrainFeature.values()) {
+                if (lastElement.equalsIgnoreCase(feature.getXmlTag())) {
+                    features.put(feature, Integer.parseInt(charData));
+                }
+            }
         }
     }
 

@@ -56,6 +56,7 @@ import java.util.TreeSet;
 import java.util.Vector;
 
 import megamek.common.planetaryConditions.Atmosphere;
+import megamek.common.planetaryConditions.BlowingSand;
 import megamek.common.planetaryConditions.EMI;
 import megamek.common.planetaryConditions.Fog;
 import megamek.common.planetaryConditions.Light;
@@ -65,6 +66,7 @@ import megamek.common.planetaryConditions.Wind;
 import megamek.common.units.BipedMek;
 import megamek.logging.MMLogger;
 import mekwars.common.AdvancedTerrain;
+import mekwars.common.ConditionFeature;
 import mekwars.common.Continent;
 import mekwars.common.PlanetEnvironment;
 import mekwars.common.Unit;
@@ -1247,6 +1249,14 @@ public class ShortOperation implements Comparable<Object> {
                     tempToSet -= Math.abs(aTerrain.getNightTempMod());
                     intelTimeFrame = Light.PITCH_BLACK;
                     aTerrain.setLightConditions(Light.PITCH_BLACK);
+                } else if (happens(ConditionFeature.GLARE_CHANCE)) {
+                    tempToSet -= Math.abs(aTerrain.getNightTempMod());
+                    intelTimeFrame = Light.GLARE;
+                    aTerrain.setLightConditions(Light.GLARE);
+                } else if (happens(ConditionFeature.SOLAR_FLARE_CHANCE)) {
+                    tempToSet -= Math.abs(aTerrain.getNightTempMod());
+                    intelTimeFrame = Light.SOLAR_FLARE;
+                    aTerrain.setLightConditions(Light.SOLAR_FLARE);
                 }
                 // else normal daylight conditions
                 else {
@@ -1284,6 +1294,18 @@ public class ShortOperation implements Comparable<Object> {
                 } else if ((CampaignMain.campaignMain.getRandomNumber(1000) + 1) <=
                                  aTerrain.getHeavyHailChance()) {
                     aTerrain.setWeatherConditions(Weather.HEAVY_HAIL);
+                } else if (happens(ConditionFeature.GUSTING_RAIN_CHANCE)) {
+                    aTerrain.setWeatherConditions(Weather.GUSTING_RAIN);
+                } else if (happens(ConditionFeature.SNOW_FLURRIES_CHANCE)) {
+                    aTerrain.setWeatherConditions(Weather.SNOW_FLURRIES);
+                } else if (happens(ConditionFeature.LIGHTNING_STORM_CHANCE)) {
+                    aTerrain.setWeatherConditions(Weather.LIGHTNING_STORM);
+                }
+
+                // Sand needs air to blow in
+                if (!aTerrain.getAtmosphere().isLighterThan(Atmosphere.THIN)
+                      && happens(ConditionFeature.BLOWING_SAND_CHANCE)) {
+                    aTerrain.setBlowingSand(BlowingSand.BLOWING_SAND);
                 }
 
                 if ((CampaignMain.campaignMain.getRandomNumber(1000) + 1) <= aTerrain.getLightWindsChance()) {
@@ -1367,6 +1389,7 @@ public class ShortOperation implements Comparable<Object> {
             planetaryConditions.setLight(aTerrain.getLightConditions());
             planetaryConditions.setWind(aTerrain.getWindStrength());
             planetaryConditions.setWeather(aTerrain.getWeatherConditions());
+            planetaryConditions.setBlowingSand(aTerrain.getBlowingSand());
 
             intelWeather = aTerrain.getWeatherConditions();
             intelWind = aTerrain.getWindStrength();
@@ -2831,8 +2854,23 @@ public class ShortOperation implements Comparable<Object> {
             result += intelWind;
         }
 
+        if ((aTerrain != null) && aTerrain.getBlowingSand().isBlowingSand()) {
+            result += "<br>" + aTerrain.getBlowingSand();
+        }
+
+        if ((aTerrain != null) && aTerrain.getAtmosphericTaint().isTaintedOrToxic()) {
+            result += "<br>" + aTerrain.getAtmosphericTaint();
+        }
+
         return result;
 
+    }
+
+    /**
+     * Rolls for one of the newer planetary conditions with the chance from the terrain of this game.
+     */
+    private boolean happens(ConditionFeature feature) {
+        return CampaignMain.campaignMain.getRandomNumber(1000) < aTerrain.getFeature(feature);
     }
 
     public String getAutoReport() {

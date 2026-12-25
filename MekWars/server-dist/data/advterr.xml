@@ -122,6 +122,16 @@
     <tornadoF4WindChance>0</tornadoF4WindChance>
     <!-- most things except meks die here -->
 
+    <!-- newer conditions of MegaMek; the first two are kinds of night, the next three are weather -->
+    <glareChance>0</glareChance>
+    <solarFlareChance>0</solarFlareChance>
+    <gustingRainChance>0</gustingRainChance>
+    <snowFlurriesChance>0</snowFlurriesChance>
+    <lightningStormChance>0</lightningStormChance>
+    <atmosphericTaint>
+      BREATHABLE<!-- or TAINTED_CAUSTIC, TAINTED_POISON, TAINTED_FLAME, TOXIC_CAUSTIC, TOXIC_POISON, TOXIC_FLAME -->
+    </atmosphericTaint>
+
     <emiChance>0</emiChance>
     <emi>
       false<!--this will overide the emi chance-->
@@ -1273,5 +1283,316 @@
 
     <emiChance>99</emiChance>
     <!-- 74.35 perfect weather -->
+  </ADVANCEDTERRAIN>
+
+  <ADVANCEDTERRAIN>
+    <NAME>Thunderstorms</NAME>
+
+    <effectTerrain>true</effectTerrain>
+
+    <lowtemp>25</lowtemp>
+    <hitemp>25</hitemp>
+    <gravity>1.0</gravity>
+    <vacuum>false</vacuum>
+    <nightchance>0</nightchance>
+    <duskChance>0</duskChance>
+    <nightmod>
+      0<!--this is the temperature drop at night, half this at dusk -->
+    </nightmod>
+    <pitchBlackChance>0</pitchBlackChance>
+    <moonlessNightChance>0</moonlessNightChance>
+
+    <sleetchance>0</sleetchance>
+    <ligthSnowfallChance>0</ligthSnowfallChance>
+    <moderateSnowFallChance>0</moderateSnowFallChance>
+    <heavysnowfallchance>0</heavysnowfallchance>
+    <blizzardchance>0</blizzardchance>
+    <iceStormChance>0</iceStormChance>
+
+    <blowingsandchance>0</blowingsandchance>
+
+    <lightRainfallChance>0</lightRainfallChance>
+    <moderateRainFallChance>200</moderateRainFallChance>
+    <heavyRainfallChance>0</heavyRainfallChance>
+    <downPourChance>0</downPourChance>
+    <lightHailChance>0</lightHailChance>
+    <HeavyHailChance>0</HeavyHailChance>
+
+    <lightWindChance>0</lightWindChance>
+    <moderateWindsChance>0</moderateWindsChance>
+    <highWindsChance>0</highWindsChance>
+    <strongWindsChance>0</strongWindsChance>
+    <stormWindsChance>0</stormWindsChance>
+    <tornadoF13WindChance>0</tornadoF13WindChance>
+    <tornadoF4WindChance>0</tornadoF4WindChance>
+
+    <gustingRainChance>150</gustingRainChance>
+    <lightningStormChance>250</lightningStormChance>
+    <emiChance>0</emiChance>
+    <fogChance>0</fogChance>
+    <lightFogChance>0</lightFogChance>
+    <heavyFogChance>0</heavyFogChance>
+    <atmosphere>
+      3<!-- 3 is standard, this is the integer representation of the atmosphere -->
+    </atmosphere>
+
+  </ADVANCEDTERRAIN>
+
+  <ADVANCEDTERRAIN>
+    <NAME>Snow Flurries</NAME>
+
+    <effectTerrain>true</effectTerrain>
+
+    <lowtemp>-40</lowtemp>
+    <hitemp>-10</hitemp>
+    <gravity>1.0</gravity>
+    <vacuum>false</vacuum>
+    <nightchance>0</nightchance>
+    <duskChance>0</duskChance>
+    <nightmod>
+      0<!--this is the temperature drop at night, half this at dusk -->
+    </nightmod>
+    <pitchBlackChance>0</pitchBlackChance>
+    <moonlessNightChance>0</moonlessNightChance>
+
+    <sleetchance>0</sleetchance>
+    <ligthSnowfallChance>0</ligthSnowfallChance>
+    <moderateSnowFallChance>200</moderateSnowFallChance>
+    <heavysnowfallchance>0</heavysnowfallchance>
+    <blizzardchance>0</blizzardchance>
+    <iceStormChance>0</iceStormChance>
+
+    <blowingsandchance>0</blowingsandchance>
+
+    <lightRainfallChance>0</lightRainfallChance>
+    <moderateRainFallChance>0</moderateRainFallChance>
+    <heavyRainfallChance>0</heavyRainfallChance>
+    <downPourChance>0</downPourChance>
+    <lightHailChance>0</lightHailChance>
+    <HeavyHailChance>0</HeavyHailChance>
+
+    <lightWindChance>0</lightWindChance>
+    <moderateWindsChance>0</moderateWindsChance>
+    <highWindsChance>0</highWindsChance>
+    <strongWindsChance>0</strongWindsChance>
+    <stormWindsChance>0</stormWindsChance>
+    <tornadoF13WindChance>0</tornadoF13WindChance>
+    <tornadoF4WindChance>0</tornadoF4WindChance>
+
+    <snowFlurriesChance>250</snowFlurriesChance>
+    <emiChance>0</emiChance>
+    <fogChance>0</fogChance>
+    <lightFogChance>0</lightFogChance>
+    <heavyFogChance>0</heavyFogChance>
+    <atmosphere>
+      3<!-- 3 is standard, this is the integer representation of the atmosphere -->
+    </atmosphere>
+
+  </ADVANCEDTERRAIN>
+
+  <ADVANCEDTERRAIN>
+    <NAME>Sandstorms</NAME>
+
+    <effectTerrain>true</effectTerrain>
+
+    <lowtemp>25</lowtemp>
+    <hitemp>50</hitemp>
+    <gravity>1.0</gravity>
+    <vacuum>false</vacuum>
+    <nightchance>0</nightchance>
+    <duskChance>0</duskChance>
+    <nightmod>
+      0<!--this is the temperature drop at night, half this at dusk -->
+    </nightmod>
+    <pitchBlackChance>0</pitchBlackChance>
+    <moonlessNightChance>0</moonlessNightChance>
+
+    <sleetchance>0</sleetchance>
+    <ligthSnowfallChance>0</ligthSnowfallChance>
+    <moderateSnowFallChance>0</moderateSnowFallChance>
+    <heavysnowfallchance>0</heavysnowfallchance>
+    <blizzardchance>0</blizzardchance>
+    <iceStormChance>0</iceStormChance>
+
+    <blowingsandchance>400</blowingsandchance>
+
+    <lightRainfallChance>0</lightRainfallChance>
+    <moderateRainFallChance>0</moderateRainFallChance>
+    <heavyRainfallChance>0</heavyRainfallChance>
+    <downPourChance>0</downPourChance>
+    <lightHailChance>0</lightHailChance>
+    <HeavyHailChance>0</HeavyHailChance>
+
+    <lightWindChance>0</lightWindChance>
+    <moderateWindsChance>0</moderateWindsChance>
+    <highWindsChance>0</highWindsChance>
+    <strongWindsChance>0</strongWindsChance>
+    <stormWindsChance>0</stormWindsChance>
+    <tornadoF13WindChance>0</tornadoF13WindChance>
+    <tornadoF4WindChance>0</tornadoF4WindChance>
+
+    <emiChance>0</emiChance>
+    <fogChance>0</fogChance>
+    <lightFogChance>0</lightFogChance>
+    <heavyFogChance>0</heavyFogChance>
+    <atmosphere>
+      3<!-- 3 is standard, this is the integer representation of the atmosphere -->
+    </atmosphere>
+
+  </ADVANCEDTERRAIN>
+
+  <ADVANCEDTERRAIN>
+    <NAME>Flare Star</NAME>
+
+    <effectTerrain>true</effectTerrain>
+
+    <lowtemp>25</lowtemp>
+    <hitemp>25</hitemp>
+    <gravity>1.0</gravity>
+    <vacuum>false</vacuum>
+    <nightchance>0</nightchance>
+    <duskChance>0</duskChance>
+    <nightmod>10</nightmod>
+    <pitchBlackChance>0</pitchBlackChance>
+    <moonlessNightChance>0</moonlessNightChance>
+
+    <sleetchance>0</sleetchance>
+    <ligthSnowfallChance>0</ligthSnowfallChance>
+    <moderateSnowFallChance>0</moderateSnowFallChance>
+    <heavysnowfallchance>0</heavysnowfallchance>
+    <blizzardchance>0</blizzardchance>
+    <iceStormChance>0</iceStormChance>
+
+    <blowingsandchance>0</blowingsandchance>
+
+    <lightRainfallChance>0</lightRainfallChance>
+    <moderateRainFallChance>0</moderateRainFallChance>
+    <heavyRainfallChance>0</heavyRainfallChance>
+    <downPourChance>0</downPourChance>
+    <lightHailChance>0</lightHailChance>
+    <HeavyHailChance>0</HeavyHailChance>
+
+    <lightWindChance>0</lightWindChance>
+    <moderateWindsChance>0</moderateWindsChance>
+    <highWindsChance>0</highWindsChance>
+    <strongWindsChance>0</strongWindsChance>
+    <stormWindsChance>0</stormWindsChance>
+    <tornadoF13WindChance>0</tornadoF13WindChance>
+    <tornadoF4WindChance>0</tornadoF4WindChance>
+
+    <glareChance>150</glareChance>
+    <solarFlareChance>150</solarFlareChance>
+    <emiChance>0</emiChance>
+    <fogChance>0</fogChance>
+    <lightFogChance>0</lightFogChance>
+    <heavyFogChance>0</heavyFogChance>
+    <atmosphere>
+      3<!-- 3 is standard, this is the integer representation of the atmosphere -->
+    </atmosphere>
+
+  </ADVANCEDTERRAIN>
+
+  <ADVANCEDTERRAIN>
+    <NAME>Tainted Air</NAME>
+
+    <effectTerrain>true</effectTerrain>
+
+    <lowtemp>25</lowtemp>
+    <hitemp>25</hitemp>
+    <gravity>1.0</gravity>
+    <vacuum>false</vacuum>
+    <nightchance>0</nightchance>
+    <duskChance>0</duskChance>
+    <nightmod>
+      0<!--this is the temperature drop at night, half this at dusk -->
+    </nightmod>
+    <pitchBlackChance>0</pitchBlackChance>
+    <moonlessNightChance>0</moonlessNightChance>
+
+    <sleetchance>0</sleetchance>
+    <ligthSnowfallChance>0</ligthSnowfallChance>
+    <moderateSnowFallChance>0</moderateSnowFallChance>
+    <heavysnowfallchance>0</heavysnowfallchance>
+    <blizzardchance>0</blizzardchance>
+    <iceStormChance>0</iceStormChance>
+
+    <blowingsandchance>0</blowingsandchance>
+
+    <lightRainfallChance>0</lightRainfallChance>
+    <moderateRainFallChance>0</moderateRainFallChance>
+    <heavyRainfallChance>0</heavyRainfallChance>
+    <downPourChance>0</downPourChance>
+    <lightHailChance>0</lightHailChance>
+    <HeavyHailChance>0</HeavyHailChance>
+
+    <lightWindChance>0</lightWindChance>
+    <moderateWindsChance>0</moderateWindsChance>
+    <highWindsChance>0</highWindsChance>
+    <strongWindsChance>0</strongWindsChance>
+    <stormWindsChance>0</stormWindsChance>
+    <tornadoF13WindChance>0</tornadoF13WindChance>
+    <tornadoF4WindChance>0</tornadoF4WindChance>
+
+    <atmosphericTaint>TAINTED_CAUSTIC</atmosphericTaint>
+    <emiChance>0</emiChance>
+    <fogChance>0</fogChance>
+    <lightFogChance>0</lightFogChance>
+    <heavyFogChance>0</heavyFogChance>
+    <atmosphere>
+      3<!-- 3 is standard, this is the integer representation of the atmosphere -->
+    </atmosphere>
+
+  </ADVANCEDTERRAIN>
+
+  <ADVANCEDTERRAIN>
+    <NAME>Toxic Air</NAME>
+
+    <effectTerrain>true</effectTerrain>
+
+    <lowtemp>25</lowtemp>
+    <hitemp>25</hitemp>
+    <gravity>1.0</gravity>
+    <vacuum>false</vacuum>
+    <nightchance>0</nightchance>
+    <duskChance>0</duskChance>
+    <nightmod>
+      0<!--this is the temperature drop at night, half this at dusk -->
+    </nightmod>
+    <pitchBlackChance>0</pitchBlackChance>
+    <moonlessNightChance>0</moonlessNightChance>
+
+    <sleetchance>0</sleetchance>
+    <ligthSnowfallChance>0</ligthSnowfallChance>
+    <moderateSnowFallChance>0</moderateSnowFallChance>
+    <heavysnowfallchance>0</heavysnowfallchance>
+    <blizzardchance>0</blizzardchance>
+    <iceStormChance>0</iceStormChance>
+
+    <blowingsandchance>0</blowingsandchance>
+
+    <lightRainfallChance>0</lightRainfallChance>
+    <moderateRainFallChance>0</moderateRainFallChance>
+    <heavyRainfallChance>0</heavyRainfallChance>
+    <downPourChance>0</downPourChance>
+    <lightHailChance>0</lightHailChance>
+    <HeavyHailChance>0</HeavyHailChance>
+
+    <lightWindChance>0</lightWindChance>
+    <moderateWindsChance>0</moderateWindsChance>
+    <highWindsChance>0</highWindsChance>
+    <strongWindsChance>0</strongWindsChance>
+    <stormWindsChance>0</stormWindsChance>
+    <tornadoF13WindChance>0</tornadoF13WindChance>
+    <tornadoF4WindChance>0</tornadoF4WindChance>
+
+    <atmosphericTaint>TOXIC_POISON</atmosphericTaint>
+    <emiChance>0</emiChance>
+    <fogChance>0</fogChance>
+    <lightFogChance>0</lightFogChance>
+    <heavyFogChance>0</heavyFogChance>
+    <atmosphere>
+      3<!-- 3 is standard, this is the integer representation of the atmosphere -->
+    </atmosphere>
+
   </ADVANCEDTERRAIN>
 </DOCUMENT>

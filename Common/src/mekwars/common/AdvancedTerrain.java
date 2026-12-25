@@ -35,9 +35,13 @@
 package mekwars.common;
 
 import java.io.IOException;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.StringTokenizer;
 
 import megamek.common.planetaryConditions.Atmosphere;
+import megamek.common.planetaryConditions.AtmosphericTaint;
+import megamek.common.planetaryConditions.BlowingSand;
 import megamek.common.planetaryConditions.EMI;
 import megamek.common.planetaryConditions.Fog;
 import megamek.common.planetaryConditions.Light;
@@ -144,6 +148,15 @@ final public class AdvancedTerrain {
     /** Percent chance (x10 scale) of electromagnetic interference (EMI). */
     private int emiChance = 0;
 
+    /** The chances for the newer planetary conditions of MegaMek; a chance that is not in the map is 0. */
+    private final Map<ConditionFeature, Integer> features = new EnumMap<>(ConditionFeature.class);
+
+    /** The kind of tainted or toxic air. It belongs to the place and is not chosen by chance. */
+    private AtmosphericTaint atmosphericTaint = AtmosphericTaint.BREATHABLE;
+
+    /** Whether sand is blowing in the current game. */
+    private BlowingSand blowingSand = BlowingSand.BLOWING_SAND_NONE;
+
     // MegaMek Planetary Conditions
     // set up the specific conditions
     /** The actual MegaMek lighting condition rolled/selected for a battle using this profile. */
@@ -227,6 +240,9 @@ final public class AdvancedTerrain {
         setEMI(TokenReader.readBoolean(command) ? EMI.EMI : EMI.EMI_NONE);
         setTerrainAffected(TokenReader.readBoolean(command));
         setMaxWindStrength(Wind.getWind(TokenReader.readInt(command)));
+        // An older server does not send these
+        setBlowingSand(TokenReader.readBoolean(command) ? BlowingSand.BLOWING_SAND : BlowingSand.BLOWING_SAND_NONE);
+        setAtmosphericTaint(taintFromNumber(TokenReader.readInt(command)));
 
     }
 
@@ -637,6 +653,9 @@ final public class AdvancedTerrain {
     public AdvancedTerrain clone() {
         AdvancedTerrain clone = new AdvancedTerrain();
         clone.setAtmosphere(atmosphere);
+        clone.setAtmosphericTaint(atmosphericTaint);
+        clone.setBlowingSand(blowingSand);
+        clone.features.putAll(features);
         clone.setDisplayName(displayName);
         clone.setDownPourChance(downPourChance);
         clone.setDuskChance(duskChance);
@@ -854,7 +873,11 @@ final public class AdvancedTerrain {
                      "$" +
                      terrainAffected +
                      "$" +
-                     maxWindStrength.ordinal();
+                     maxWindStrength.ordinal() +
+                     "$" +
+                     blowingSand.isBlowingSand() +
+                     "$" +
+                     atmosphericTaint.ordinal();
     }
 
     /** @return whether the selected weather/lighting actually affects terrain ({@link #terrainAffected}). */
@@ -1234,6 +1257,7 @@ final public class AdvancedTerrain {
             results.append("% ");
         }
 
+        appendFeatures(results);
         results.append("<br>");
 
         return results.toString();
@@ -1286,4 +1310,102 @@ final public class AdvancedTerrain {
         return results.toString();
     }
 
+    /**
+     * Adds the newer conditions that this terrain can have to the forecast.
+     */
+    private void appendFeatures(StringBuilder results) {
+        for (ConditionFeature feature : ConditionFeature.values()) {
+            int chance = getFeature(feature);
+            if (chance > 0) {
+                Object condition = switch (feature) {
+                    case GLARE_CHANCE -> Light.GLARE;
+                    case SOLAR_FLARE_CHANCE -> Light.SOLAR_FLARE;
+                    case GUSTING_RAIN_CHANCE -> Weather.GUSTING_RAIN;
+                    case SNOW_FLURRIES_CHANCE -> Weather.SNOW_FLURRIES;
+                    case LIGHTNING_STORM_CHANCE -> Weather.LIGHTNING_STORM;
+                    case BLOWING_SAND_CHANCE -> BlowingSand.BLOWING_SAND;
+                };
+                results.append("<br>").append(chance / 10.0f).append("% ").append(condition);
+            }
+        }
+        if (atmosphericTaint.isTaintedOrToxic()) {
+            results.append("<br>").append(atmosphericTaint);
+        }
+    }
+
+    /**
+     * @param feature the chance to look up
+     *
+     * @return the chance in tenths of a percent, or 0 if it was never set
+     */
+    public int getFeature(ConditionFeature feature) {
+        return features.getOrDefault(feature, 0);
+    }
+
+    /**
+     * @param feature the chance to change
+     * @param chance  the new chance in tenths of a percent
+     */
+    public void setFeature(ConditionFeature feature, int chance) {
+        features.put(feature, chance);
+    }
+
+    /**
+     * @return whether sand is blowing in the current game
+     */
+    public BlowingSand getBlowingSand() {
+        return blowingSand;
+    }
+
+    /**
+     * @param blowingSand whether sand is blowing in the current game
+     */
+    public void setBlowingSand(BlowingSand blowingSand) {
+        this.blowingSand = blowingSand;
+    }
+
+    /**
+     * @return the kind of tainted or toxic air, or {@link AtmosphericTaint#BREATHABLE}
+     */
+    public AtmosphericTaint getAtmosphericTaint() {
+        return atmosphericTaint;
+    }
+
+    /**
+     * @param atmosphericTaint the kind of tainted or toxic air, or {@link AtmosphericTaint#BREATHABLE}
+     */
+    public void setAtmosphericTaint(AtmosphericTaint atmosphericTaint) {
+        this.atmosphericTaint = atmosphericTaint;
+    }
+
+    /**
+     * Writes the kind of air and the values of all {@link ConditionFeature}s, each followed by {@code $}.
+     *
+     * @return the text, which {@link #readFeatures(StringTokenizer)} can read
+     */
+    String featuresToString() {
+        StringBuilder result = new StringBuilder();
+        result.append(atmosphericTaint.ordinal()).append('$');
+        for (ConditionFeature feature : ConditionFeature.values()) {
+            result.append(getFeature(feature)).append('$');
+        }
+        return result.toString();
+    }
+
+    /**
+     * Reads the values that {@link #featuresToString()} wrote. Chances that an older version did not write become 0.
+     *
+     * @param tokenizer the source, positioned at the first value
+     */
+    void readFeatures(StringTokenizer tokenizer) {
+        setAtmosphericTaint(taintFromNumber(TokenReader.readInt(tokenizer)));
+        for (ConditionFeature feature : ConditionFeature.values()) {
+            setFeature(feature, tokenizer.hasMoreTokens() ? Integer.parseInt(tokenizer.nextToken()) : 0);
+        }
+    }
+
+    private static AtmosphericTaint taintFromNumber(int number) {
+        boolean isKnown = (number >= 0) && (number < AtmosphericTaint.values().length);
+        return isKnown ? AtmosphericTaint.getAtmosphericTaint(number) : AtmosphericTaint.BREATHABLE;
+    }
 }

@@ -133,6 +133,13 @@ final public class Terrain {
     }
 
     /**
+     * @param id the number that identifies this terrain in the data that clients receive
+     */
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    /**
      * @return Returns the name.
      */
     public String getName() {

@@ -43,6 +43,7 @@ import java.util.EnumSet;
 import java.util.Hashtable;
 import java.util.Map;
 import java.util.Properties;
+import java.util.StringTokenizer;
 import java.util.TreeMap;
 import java.util.Vector;
 
@@ -546,6 +547,76 @@ public class CampaignData implements TerrainProvider {
         for (AdvancedTerrain advancedTerrain : advTerrains) {
             advancedTerrain.binOut(out);
         }
+    }
+
+    /**
+     * Writes the {@link TerrainFeature}s and {@link ConditionFeature}s of all terrains. They are separate from {@link #binTerrainsOut(BinWriter)} so
+     * that older clients can still read that data.
+     *
+     * @param out the writer for the answer to the client
+     */
+    public void writeTerrainFeatures(BinWriter out) {
+        out.println(terrains.size(), "terrains.size");
+        for (Terrain terrain : terrains) {
+            out.println(terrain.getId(), "id");
+            out.println(terrain.getName(), "name");
+            out.println(terrain.getEnvironments().size(), "environmentsize");
+            for (PlanetEnvironment environment : terrain.getEnvironments()) {
+                out.println(environment.featuresToString(), "features");
+            }
+        }
+
+        out.println(advTerrains.size(), "advTerrains.size");
+        for (AdvancedTerrain terrain : advTerrains) {
+            out.println(terrain.getName(), "name");
+            out.println(terrain.featuresToString(), "features");
+        }
+    }
+
+    /**
+     * Reads what {@link #writeTerrainFeatures(BinWriter)} wrote and stores it in the terrains of this campaign. The
+     * data is always read to its end, because the connection is used again.
+     *
+     * @param in the reader for the answer of the server
+     *
+     * @return {@code false} if the server has other terrains than this campaign, so that all data must be fetched again
+     */
+    public boolean readTerrainFeatures(BinReader in) {
+        int size = in.readInt("terrains.size");
+        boolean isSame = size == terrains.size();
+        for (int i = 0; i < size; i++) {
+            int id = in.readInt("id");
+            String name = in.read("name");
+            int environmentCount = in.readInt("environmentsize");
+
+            Terrain terrain = (i < terrains.size()) ? terrains.get(i) : new Terrain();
+            boolean isSameTerrain = (terrain.getId() == id)
+                  && terrain.getName().equals(name)
+                  && (terrain.getEnvironments().size() == environmentCount);
+            isSame = isSame && isSameTerrain;
+
+            for (int j = 0; j < environmentCount; j++) {
+                String features = in.read("features");
+                if (isSameTerrain) {
+                    terrain.getEnvironments().get(j).readFeatures(new StringTokenizer(features, "$"));
+                }
+            }
+        }
+
+        size = in.readInt("advTerrains.size");
+        isSame = isSame && (size == advTerrains.size());
+        for (int i = 0; i < size; i++) {
+            String name = in.read("name");
+            String features = in.read("features");
+
+            AdvancedTerrain terrain = (i < advTerrains.size()) ? advTerrains.get(i) : new AdvancedTerrain();
+            boolean isSameTerrain = terrain.getName().equals(name);
+            isSame = isSame && isSameTerrain;
+            if (isSameTerrain) {
+                terrain.readFeatures(new StringTokenizer(features, "$"));
+            }
+        }
+        return isSame;
     }
 
     /**

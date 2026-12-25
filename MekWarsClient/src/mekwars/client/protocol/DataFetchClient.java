@@ -569,11 +569,31 @@ public class DataFetchClient {
         CampaignData data = new CampaignData(in);
         // in.close();
         getAccessLevels(data);
+        updateTerrainFeatures(data);
         this.data = data;
 
         store();
 
         return data;
+    }
+
+    /**
+     * Fetches the settings for jungle, snow and other newer terrain types, which are not part of the other data. A
+     * server without them closes the connection; the campaign then keeps its values.
+     *
+     * @param campaignData the campaign to update
+     *
+     * @return {@code false} if the server has other terrains than the campaign, so that all data must be fetched again
+     */
+    public boolean updateTerrainFeatures(CampaignData campaignData) {
+        try {
+            return campaignData.readTerrainFeatures(openConnection("TerrainFeatures"));
+        } catch (java.io.IOException | RuntimeException ex) {
+            LOGGER.warn("The server did not send the newer terrain settings. Pictures of terrains may lack jungle: {}",
+                  ex.getMessage());
+            closeDataConnection();
+            return true;
+        }
     }
 
     /**

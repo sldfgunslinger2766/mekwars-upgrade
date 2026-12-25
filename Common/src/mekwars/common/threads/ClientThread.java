@@ -75,6 +75,7 @@ import megamek.logging.MMLogger;
 import mekwars.common.AdvancedTerrain;
 import mekwars.common.I18N.I18NMessages;
 import mekwars.common.PlanetEnvironment;
+import mekwars.common.TerrainFeature;
 import mekwars.common.Unit;
 import mekwars.common.campaign.Buildings;
 import mekwars.common.campaign.CArmy;
@@ -353,84 +354,7 @@ public class ClientThread extends Thread implements CloseClientListener {
                                   ""));
                         }
                     } else if (planetEnvironment.getStaticMapName().toLowerCase().endsWith("generated")) {
-                        PlanetEnvironment currentEnvironment = client.getCurrentEnvironment();
-                        /* Set the map-gen values */
-                        mySettings.setElevationParams(currentEnvironment.getHillyness(),
-                              currentEnvironment.getHillElevationRange(),
-                              currentEnvironment.getHillInvertProb());
-                        mySettings.setWaterParams(currentEnvironment.getWaterMinSpots(),
-                              currentEnvironment.getWaterMaxSpots(),
-                              currentEnvironment.getWaterMinHexes(),
-                              currentEnvironment.getWaterMaxHexes(),
-                              currentEnvironment.getWaterDeepProb());
-                        mySettings.setForestParams(currentEnvironment.getForestMinSpots(),
-                              currentEnvironment.getForestMaxSpots(),
-                              currentEnvironment.getForestMinHexes(),
-                              currentEnvironment.getForestMaxHexes(),
-                              currentEnvironment.getForestHeavyProb(),
-                              0);
-                        mySettings.setRoughParams(currentEnvironment.getRoughMinSpots(),
-                              currentEnvironment.getRoughMaxSpots(),
-                              currentEnvironment.getRoughMinHexes(),
-                              currentEnvironment.getRoughMaxHexes()
-                              , 0);
-                        mySettings.setSwampParams(currentEnvironment.getSwampMinSpots(),
-                              currentEnvironment.getSwampMaxSpots(),
-                              currentEnvironment.getSwampMinHexes(),
-                              currentEnvironment.getSwampMaxHexes());
-                        mySettings.setPavementParams(currentEnvironment.getPavementMinSpots(),
-                              currentEnvironment.getPavementMaxSpots(),
-                              currentEnvironment.getPavementMinHexes(),
-                              currentEnvironment.getPavementMaxHexes());
-                        mySettings.setIceParams(currentEnvironment.getIceMinSpots(),
-                              currentEnvironment.getIceMaxSpots(),
-                              currentEnvironment.getIceMinHexes(),
-                              currentEnvironment.getIceMaxHexes());
-                        mySettings.setRubbleParams(currentEnvironment.getRubbleMinSpots(),
-                              currentEnvironment.getRubbleMaxSpots(),
-                              currentEnvironment.getRubbleMinHexes(),
-                              currentEnvironment.getRubbleMaxHexes(),
-                              0);
-                        mySettings.setFortifiedParams(currentEnvironment.getFortifiedMinSpots(),
-                              currentEnvironment.getFortifiedMaxSpots(),
-                              currentEnvironment.getFortifiedMinHexes(),
-                              currentEnvironment.getFortifiedMaxHexes());
-                        mySettings.setSpecialFX(currentEnvironment.getFxMod(),
-                              currentEnvironment.getProbForestFire(),
-                              currentEnvironment.getProbFreeze(),
-                              currentEnvironment.getProbFlood(),
-                              currentEnvironment.getProbDrought());
-                        mySettings.setRiverParam(currentEnvironment.getRiverProb());
-                        mySettings.setCliffParam(currentEnvironment.getCliffProb());
-                        mySettings.setRoadParam(currentEnvironment.getRoadProb());
-                        mySettings.setCraterParam(currentEnvironment.getCraterProb(),
-                              currentEnvironment.getCraterMinNum(),
-                              currentEnvironment.getCraterMaxNum(),
-                              currentEnvironment.getCraterMinRadius(),
-                              currentEnvironment.getCraterMaxRadius());
-                        mySettings.setAlgorithmToUse(currentEnvironment.getAlgorithm());
-                        mySettings.setInvertNegativeTerrain(currentEnvironment.getInvertNegativeTerrain());
-                        mySettings.setMountainParams(currentEnvironment.getMountPeaks(),
-                              currentEnvironment.getMountWidthMin(),
-                              currentEnvironment.getMountWidthMax(),
-                              currentEnvironment.getMountHeightMin(),
-                              currentEnvironment.getMountHeightMax(),
-                              currentEnvironment.getMountStyle());
-                        mySettings.setSandParams(currentEnvironment.getSandMinSpots(),
-                              currentEnvironment.getSandMaxSpots(),
-                              currentEnvironment.getSandMinHexes(),
-                              currentEnvironment.getSandMaxHexes());
-                        mySettings.setPlantedFieldParams(currentEnvironment.getPlantedFieldMinSpots(),
-                              currentEnvironment.getPlantedFieldMaxSpots(),
-                              currentEnvironment.getPlantedFieldMinHexes(),
-                              currentEnvironment.getPlantedFieldMaxHexes());
-
-
-                        if (currentEnvironment.getTheme().length() > 1) {
-                            mySettings.setTheme(currentEnvironment.getTheme());
-                        } else {
-                            mySettings.setTheme("");
-                        }
+                        applyEnvironment(mySettings, planetEnvironment);
 
                         int maxBoards = planetEnvironment.getXBoardSize() * planetEnvironment.getYBoardSize();
                         for (int i = 0; i < maxBoards; i++) {
@@ -461,37 +385,23 @@ public class ClientThread extends Thread implements CloseClientListener {
                             ArrayList<BuildingTemplate> buildingList = generateRandomBuildings(mySettings,
                                   client.getBuildingTemplate());
                             mySettings.setBoardBuildings(buildingList);
-                        } else if (!currentEnvironment.getCityType().equalsIgnoreCase("NONE")) {
+                        } else if (!planetEnvironment.getCityType().equalsIgnoreCase("NONE")) {
                             mySettings.setRoadParam(0);
-                            mySettings.setCityParams(currentEnvironment.getRoads(),
-                                  currentEnvironment.getCityType(),
-                                  currentEnvironment.getMinCF(),
-                                  currentEnvironment.getMaxCF(),
-                                  currentEnvironment.getMinFloors(),
-                                  currentEnvironment.getMaxFloors(),
-                                  currentEnvironment.getCityDensity(),
-                                  currentEnvironment.getTownSize());
+                            mySettings.setCityParams(planetEnvironment.getRoads(),
+                                  planetEnvironment.getCityType(),
+                                  planetEnvironment.getMinCF(),
+                                  planetEnvironment.getMaxCF(),
+                                  planetEnvironment.getMinFloors(),
+                                  planetEnvironment.getMaxFloors(),
+                                  planetEnvironment.getCityDensity(),
+                                  planetEnvironment.getTownSize());
                         }
                     } else {
                         boardVector.add(planetEnvironment.getStaticMapName());
                         mySettings.setBoardsSelectedVector(boardVector);
                     }
 
-                    PlanetaryConditions planetCondition = new PlanetaryConditions();
-
-                    planetCondition.setGravity((float) aTerrain.getGravity());
-                    planetCondition.setTemperature(aTerrain.getTemperature());
-                    planetCondition.setAtmosphere(aTerrain.getAtmosphere());
-                    planetCondition.setEMI(aTerrain.hasEMI());
-                    planetCondition.setFog(aTerrain.getFog());
-                    planetCondition.setLight(aTerrain.getLightConditions());
-                    planetCondition.setShiftingWindDirection(aTerrain.hasShiftingWindDirection());
-                    planetCondition.setShiftingWindStrength(aTerrain.hasShiftingWindStrength());
-                    planetCondition.setTerrainAffected(aTerrain.isTerrainAffected());
-                    planetCondition.setWeather(aTerrain.getWeatherConditions());
-                    planetCondition.setWindDirection(aTerrain.getWindDirection());
-                    planetCondition.setWindMin(aTerrain.getWindStrength());
-                    planetCondition.setWindMax(aTerrain.getMaxWindStrength());
+                    PlanetaryConditions planetCondition = createPlanetaryConditions(aTerrain);
 
                     // Check for a night game and set nightGame Variable. This is needed to be done since it was
                     // possible that a slow connection would keep the mmClient from getting an update from the
@@ -504,76 +414,7 @@ public class ClientThread extends Thread implements CloseClientListener {
                     mmClient.sendMapSettings(mySettings);
                 } else {
                     PlanetEnvironment env = client.getCurrentEnvironment();
-                    /* Set the map-gen values */
-                    mySettings.setElevationParams(env.getHillyness(),
-                          env.getHillElevationRange(),
-                          env.getHillInvertProb());
-                    mySettings.setWaterParams(env.getWaterMinSpots(),
-                          env.getWaterMaxSpots(),
-                          env.getWaterMinHexes(),
-                          env.getWaterMaxHexes(),
-                          env.getWaterDeepProb());
-                    mySettings.setForestParams(env.getForestMinSpots(),
-                          env.getForestMaxSpots(),
-                          env.getForestMinHexes(),
-                          env.getForestMaxHexes(),
-                          env.getForestHeavyProb(),
-                          0);
-                    mySettings.setRoughParams(env.getRoughMinSpots(),
-                          env.getRoughMaxSpots(),
-                          env.getRoughMinHexes(),
-                          env.getRoughMaxHexes(),
-                          0);
-                    mySettings.setSwampParams(env.getSwampMinSpots(),
-                          env.getSwampMaxSpots(),
-                          env.getSwampMinHexes(),
-                          env.getSwampMaxHexes());
-                    mySettings.setPavementParams(env.getPavementMinSpots(),
-                          env.getPavementMaxSpots(),
-                          env.getPavementMinHexes(),
-                          env.getPavementMaxHexes());
-                    mySettings.setIceParams(env.getIceMinSpots(),
-                          env.getIceMaxSpots(),
-                          env.getIceMinHexes(),
-                          env.getIceMaxHexes());
-                    mySettings.setRubbleParams(env.getRubbleMinSpots(),
-                          env.getRubbleMaxSpots(),
-                          env.getRubbleMinHexes(),
-                          env.getRubbleMaxHexes(),
-                          0);
-                    mySettings.setFortifiedParams(env.getFortifiedMinSpots(),
-                          env.getFortifiedMaxSpots(),
-                          env.getFortifiedMinHexes(),
-                          env.getFortifiedMaxHexes());
-                    mySettings.setSpecialFX(env.getFxMod(),
-                          env.getProbForestFire(),
-                          env.getProbFreeze(),
-                          env.getProbFlood(),
-                          env.getProbDrought());
-                    mySettings.setRiverParam(env.getRiverProb());
-                    mySettings.setCliffParam(env.getCliffProb());
-                    mySettings.setRoadParam(env.getRoadProb());
-                    mySettings.setCraterParam(env.getCraterProb(),
-                          env.getCraterMinNum(),
-                          env.getCraterMaxNum(),
-                          env.getCraterMinRadius(),
-                          env.getCraterMaxRadius());
-                    mySettings.setAlgorithmToUse(env.getAlgorithm());
-                    mySettings.setInvertNegativeTerrain(env.getInvertNegativeTerrain());
-                    mySettings.setMountainParams(env.getMountPeaks(),
-                          env.getMountWidthMin(),
-                          env.getMountWidthMax(),
-                          env.getMountHeightMin(),
-                          env.getMountHeightMax(),
-                          env.getMountStyle());
-                    mySettings.setSandParams(0, 0, 0, 0);
-                    mySettings.setPlantedFieldParams(0, 0, 0, 0);
-
-                    if (env.getTheme().length() > 1) {
-                        mySettings.setTheme(env.getTheme());
-                    } else {
-                        mySettings.setTheme("");
-                    }
+                    applyEnvironment(mySettings, env);
 
                     /* select the map */
                     java.util.ArrayList<String> boardvec = new java.util.ArrayList<String>();
@@ -602,21 +443,7 @@ public class ClientThread extends Thread implements CloseClientListener {
                     mmClient.sendMapSettings(mySettings);
 
                     if (aTerrain != null) {
-                        PlanetaryConditions planetCondition = new PlanetaryConditions();
-
-                        planetCondition.setGravity((float) aTerrain.getGravity());
-                        planetCondition.setTemperature(aTerrain.getTemperature());
-                        planetCondition.setAtmosphere(aTerrain.getAtmosphere());
-                        planetCondition.setEMI(aTerrain.hasEMI());
-                        planetCondition.setFog(aTerrain.getFog());
-                        planetCondition.setLight(aTerrain.getLightConditions());
-                        planetCondition.setShiftingWindDirection(aTerrain.hasShiftingWindDirection());
-                        planetCondition.setShiftingWindStrength(aTerrain.hasShiftingWindStrength());
-                        planetCondition.setTerrainAffected(aTerrain.isTerrainAffected());
-                        planetCondition.setWeather(aTerrain.getWeatherConditions());
-                        planetCondition.setWindDirection(aTerrain.getWindDirection());
-                        planetCondition.setWindMin(aTerrain.getWindStrength());
-                        planetCondition.setWindMax(aTerrain.getMaxWindStrength());
+                        PlanetaryConditions planetCondition = createPlanetaryConditions(aTerrain);
 
                         // Check for a night game and set nightGame Variable. This is needed to be done since it was
                         // possible that a slow connection would keep the mmClient from getting an update from the
@@ -880,6 +707,135 @@ public class ClientThread extends Thread implements CloseClientListener {
         }
 
         return boards;
+    }
+
+    /**
+     * Copies all values for the random map generator from the terrain of a planet to MegaMek's settings. The city is not
+     * included, because an operation with buildings replaces it.
+     *
+     * @param mapSettings the settings to change
+     * @param environment the terrain to play on
+     */
+    static void applyEnvironment(MapSettings mapSettings, PlanetEnvironment environment) {
+        mapSettings.setElevationParams(environment.getHillyness(),
+              environment.getHillElevationRange(),
+              environment.getHillInvertProb());
+        mapSettings.setWaterParams(environment.getWaterMinSpots(),
+              environment.getWaterMaxSpots(),
+              environment.getWaterMinHexes(),
+              environment.getWaterMaxHexes(),
+              environment.getWaterDeepProb());
+        mapSettings.setForestParams(environment.getForestMinSpots(),
+              environment.getForestMaxSpots(),
+              environment.getForestMinHexes(),
+              environment.getForestMaxHexes(),
+              environment.getForestHeavyProb(),
+              environment.getFeature(TerrainFeature.FOREST_ULTRA_PROB));
+        mapSettings.setRoughParams(environment.getRoughMinSpots(),
+              environment.getRoughMaxSpots(),
+              environment.getRoughMinHexes(),
+              environment.getRoughMaxHexes(),
+              environment.getFeature(TerrainFeature.ROUGH_ULTRA_PROB));
+        mapSettings.setSwampParams(environment.getSwampMinSpots(),
+              environment.getSwampMaxSpots(),
+              environment.getSwampMinHexes(),
+              environment.getSwampMaxHexes());
+        mapSettings.setPavementParams(environment.getPavementMinSpots(),
+              environment.getPavementMaxSpots(),
+              environment.getPavementMinHexes(),
+              environment.getPavementMaxHexes());
+        mapSettings.setIceParams(environment.getIceMinSpots(),
+              environment.getIceMaxSpots(),
+              environment.getIceMinHexes(),
+              environment.getIceMaxHexes());
+        mapSettings.setRubbleParams(environment.getRubbleMinSpots(),
+              environment.getRubbleMaxSpots(),
+              environment.getRubbleMinHexes(),
+              environment.getRubbleMaxHexes(),
+              environment.getFeature(TerrainFeature.RUBBLE_ULTRA_PROB));
+        mapSettings.setFortifiedParams(environment.getFortifiedMinSpots(),
+              environment.getFortifiedMaxSpots(),
+              environment.getFortifiedMinHexes(),
+              environment.getFortifiedMaxHexes());
+        mapSettings.setSpecialFX(environment.getFxMod(),
+              environment.getProbForestFire(),
+              environment.getProbFreeze(),
+              environment.getProbFlood(),
+              environment.getProbDrought());
+        mapSettings.setRiverParam(environment.getRiverProb());
+        mapSettings.setCliffParam(environment.getCliffProb());
+        mapSettings.setRoadParam(environment.getRoadProb());
+        mapSettings.setCraterParam(environment.getCraterProb(),
+              environment.getCraterMinNum(),
+              environment.getCraterMaxNum(),
+              environment.getCraterMinRadius(),
+              environment.getCraterMaxRadius());
+        mapSettings.setAlgorithmToUse(environment.getAlgorithm());
+        mapSettings.setInvertNegativeTerrain(environment.getInvertNegativeTerrain());
+        mapSettings.setMountainParams(environment.getMountPeaks(),
+              environment.getMountWidthMin(),
+              environment.getMountWidthMax(),
+              environment.getMountHeightMin(),
+              environment.getMountHeightMax(),
+              environment.getMountStyle());
+        mapSettings.setSandParams(environment.getSandMinSpots(),
+              environment.getSandMaxSpots(),
+              environment.getSandMinHexes(),
+              environment.getSandMaxHexes());
+        mapSettings.setPlantedFieldParams(environment.getPlantedFieldMinSpots(),
+              environment.getPlantedFieldMaxSpots(),
+              environment.getPlantedFieldMinHexes(),
+              environment.getPlantedFieldMaxHexes());
+        mapSettings.setJungleParams(environment.getFeature(TerrainFeature.JUNGLE_MIN_SPOTS),
+              environment.getFeature(TerrainFeature.JUNGLE_MAX_SPOTS),
+              environment.getFeature(TerrainFeature.JUNGLE_MIN_HEXES),
+              environment.getFeature(TerrainFeature.JUNGLE_MAX_HEXES),
+              environment.getFeature(TerrainFeature.JUNGLE_HEAVY_PROB),
+              environment.getFeature(TerrainFeature.JUNGLE_ULTRA_PROB));
+        mapSettings.setFoliageParams(environment.getFeature(TerrainFeature.FOLIAGE_MIN_SPOTS),
+              environment.getFeature(TerrainFeature.FOLIAGE_MAX_SPOTS),
+              environment.getFeature(TerrainFeature.FOLIAGE_MIN_HEXES),
+              environment.getFeature(TerrainFeature.FOLIAGE_MAX_HEXES),
+              environment.getFeature(TerrainFeature.FOLIAGE_HEAVY_PROB));
+        mapSettings.setSnowParams(environment.getFeature(TerrainFeature.SNOW_MIN_SPOTS),
+              environment.getFeature(TerrainFeature.SNOW_MAX_SPOTS),
+              environment.getFeature(TerrainFeature.SNOW_MIN_HEXES),
+              environment.getFeature(TerrainFeature.SNOW_MAX_HEXES));
+        mapSettings.setTundraParams(environment.getFeature(TerrainFeature.TUNDRA_MIN_SPOTS),
+              environment.getFeature(TerrainFeature.TUNDRA_MAX_SPOTS),
+              environment.getFeature(TerrainFeature.TUNDRA_MIN_HEXES),
+              environment.getFeature(TerrainFeature.TUNDRA_MAX_HEXES));
+
+        if (environment.getTheme().length() > 1) {
+            mapSettings.setTheme(environment.getTheme());
+        } else {
+            mapSettings.setTheme("");
+        }
+    }
+
+    /**
+     * @param terrain the conditions that the server chose for this game
+     *
+     * @return the same conditions for MegaMek
+     */
+    static PlanetaryConditions createPlanetaryConditions(AdvancedTerrain terrain) {
+        PlanetaryConditions conditions = new PlanetaryConditions();
+        conditions.setGravity((float) terrain.getGravity());
+        conditions.setTemperature(terrain.getTemperature());
+        conditions.setAtmosphere(terrain.getAtmosphere());
+        conditions.setEMI(terrain.hasEMI());
+        conditions.setFog(terrain.getFog());
+        conditions.setLight(terrain.getLightConditions());
+        conditions.setShiftingWindDirection(terrain.hasShiftingWindDirection());
+        conditions.setShiftingWindStrength(terrain.hasShiftingWindStrength());
+        conditions.setTerrainAffected(terrain.isTerrainAffected());
+        conditions.setWeather(terrain.getWeatherConditions());
+        conditions.setWindDirection(terrain.getWindDirection());
+        conditions.setWindMin(terrain.getWindStrength());
+        conditions.setWindMax(terrain.getMaxWindStrength());
+        conditions.setBlowingSand(terrain.getBlowingSand());
+        conditions.setAtmosphericTaint(terrain.getAtmosphericTaint());
+        return conditions;
     }
 
     /**

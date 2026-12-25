@@ -36,6 +36,8 @@ package mekwars.common;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.StringTokenizer;
 
 import mekwars.common.persistence.BinReader;
@@ -271,6 +273,9 @@ final public class PlanetEnvironment {
     /** Height of the overall game board in individual boards, or -1 if unused. */
     private int yBoardSize = -1;
 
+    /** The settings for the newer terrain types of MegaMek; a setting that is not in the map is 0. */
+    private final Map<TerrainFeature, Integer> features = new EnumMap<>(TerrainFeature.class);
+
     /**
      * For Serialisation.
      */
@@ -384,6 +389,8 @@ final public class PlanetEnvironment {
         if (stringTokenizer.hasMoreElements()) {PlantedFieldMaxSpots = Integer.parseInt(stringTokenizer.nextToken());}
         if (stringTokenizer.hasMoreElements()) {PlantedFieldMinHexes = Integer.parseInt(stringTokenizer.nextToken());}
         if (stringTokenizer.hasMoreElements()) {PlantedFieldMaxHexes = Integer.parseInt(stringTokenizer.nextToken());}
+
+        readFeatures(stringTokenizer);
     }
 
     /**
@@ -491,6 +498,8 @@ final public class PlanetEnvironment {
         if (ST.hasMoreElements()) {PlantedFieldMaxSpots = Integer.parseInt(ST.nextToken());}
         if (ST.hasMoreElements()) {PlantedFieldMinHexes = Integer.parseInt(ST.nextToken());}
         if (ST.hasMoreElements()) {PlantedFieldMaxHexes = Integer.parseInt(ST.nextToken());}
+
+        readFeatures(ST);
     }
 
 
@@ -511,7 +520,7 @@ final public class PlanetEnvironment {
 
         int water = (((WaterMaxSpots + WaterMinSpots) / 2) * (WaterMinHexes + WaterMaxSpots) / 2) + RiverProb / 10;
         int rough = (((RoughMaxSpots + RoughMinSpots) / 2) * (RoughMinHexes + RoughMaxSpots) / 2);
-        int forest = (((ForestMaxSpots + ForestMinSpots) / 2) * (ForestMinHexes + ForestMaxSpots) / 2);
+        int forest = getVegetationAmount();
         /* generate the hilliness/crater description */
         result += "The landscape is ";
 
@@ -604,7 +613,7 @@ final public class PlanetEnvironment {
         String result = "";
         int water = (((WaterMaxSpots + WaterMinSpots) / 2) * (WaterMinHexes + WaterMaxSpots) / 2) + RiverProb / 10;
         int rough = (((RoughMaxSpots + RoughMinSpots) / 2) * (RoughMinHexes + RoughMaxSpots) / 2);
-        int forest = (((ForestMaxSpots + ForestMinSpots) / 2) * (ForestMinHexes + ForestMaxSpots) / 2);
+        int forest = getVegetationAmount();
         /* generate the hilliness/crater description */
 
         if (Hilliness < 200) {
@@ -685,7 +694,7 @@ final public class PlanetEnvironment {
 
         int water = (((WaterMaxSpots + WaterMinSpots) / 2) * (WaterMinHexes + WaterMaxSpots) / 2) + RiverProb / 10;
         int rough = (((RoughMaxSpots + RoughMinSpots) / 2) * (RoughMinHexes + RoughMaxSpots) / 2);
-        int forest = (((ForestMaxSpots + ForestMinSpots) / 2) * (ForestMinHexes + ForestMaxSpots) / 2);
+        int forest = getVegetationAmount();
 
         /* generate the hilliness/crater description */
         String path = "file:///" + new File("").getAbsolutePath();
@@ -747,11 +756,10 @@ final public class PlanetEnvironment {
     /**
      * Serializes this environment to its {@code "PE$..."} delimited string form consumed by
      * {@link #PlanetEnvironment(String)} and {@link #PlanetEnvironment(StringTokenizer)}. Fields are appended in the
-     * exact legacy order those constructors expect; if {@code city} is non-blank, it is spliced in immediately after
-     * {@link #Roads} (matching where a {@code CityType} name would otherwise be optionally read) before the
-     * remaining fields continue.
+     * exact legacy order those constructors expect, followed by the values of all {@link TerrainFeature}s.
      *
-     * @param city optional city/settlement name to embed in the string; ignored (omitted) if {@code null} or blank
+     * @param city the city settings of an operation, in the order from {@link #MinBuildings} to {@link #Roads} and
+     *             separated by {@code $}; they replace those of this environment unless {@code null} or blank
      * @return the delimited string representation of this environment
      */
     public String toString(String city) {
@@ -812,18 +820,19 @@ final public class PlanetEnvironment {
         result += FortifiedMinHexes + "$";
         result += FortifiedMaxHexes + "$";
 
-        result += MinBuildings + "$";
-        result += MaxBuildings + "$";
-        result += MinCF + "$";
-        result += MaxCF + "$";
-        result += MinFloors + "$";
-        result += MaxFloors + "$";
-        result += CityDensity + "$";
-        result += CityType + "$";
-        result += Roads + "$";
-
-        if (city != null && !city.trim().isEmpty()) {
-            result += city + "$";
+        boolean hasOwnCity = (city == null) || city.isBlank();
+        if (hasOwnCity) {
+            result += MinBuildings + "$";
+            result += MaxBuildings + "$";
+            result += MinCF + "$";
+            result += MaxCF + "$";
+            result += MinFloors + "$";
+            result += MaxFloors + "$";
+            result += CityDensity + "$";
+            result += CityType + "$";
+            result += Roads + "$";
+        } else {
+            result += city.endsWith("$") ? city : (city + "$");
         }
 
         result += CliffProb + "$";
@@ -838,7 +847,8 @@ final public class PlanetEnvironment {
         result += EnvironmentProb + "$";
         result += staticMap;
         result += "$";
-        result += staticMapName;
+        // The reader skips empty fields and would then read all later values from the wrong place
+        result += staticMapName.isEmpty() ? " " : staticMapName;
         result += "$";
         result += xSize;
         result += "$";
@@ -860,7 +870,68 @@ final public class PlanetEnvironment {
         result += PlantedFieldMinHexes + "$";
         result += PlantedFieldMaxHexes + "$";
 
-        return result;
+        return result + featuresToString();
+    }
+
+    /**
+     * @param feature the setting to look up
+     *
+     * @return the value of this setting, or 0 if it was never set
+     */
+    public int getFeature(TerrainFeature feature) {
+        return features.getOrDefault(feature, 0);
+    }
+
+    /**
+     * @param feature the setting to change
+     * @param value   the new value
+     */
+    public void setFeature(TerrainFeature feature, int value) {
+        features.put(feature, value);
+    }
+
+    /**
+     * Writes the values of all {@link TerrainFeature}s in their order, each followed by {@code $}.
+     *
+     * @return the text, which {@link #readFeatures(StringTokenizer)} can read
+     */
+    String featuresToString() {
+        StringBuilder result = new StringBuilder();
+        for (TerrainFeature feature : TerrainFeature.values()) {
+            result.append(getFeature(feature)).append('$');
+        }
+        return result.toString();
+    }
+
+    /**
+     * Reads the values that {@link #featuresToString()} wrote. Settings that an older version did not write become 0.
+     *
+     * @param tokenizer the source, positioned at the first value
+     */
+    void readFeatures(StringTokenizer tokenizer) {
+        for (TerrainFeature feature : TerrainFeature.values()) {
+            setFeature(feature, tokenizer.hasMoreTokens() ? Integer.parseInt(tokenizer.nextToken()) : 0);
+        }
+    }
+
+    /**
+     * @return a rough score for the amount of woods, jungle and foliage, used for descriptions and pictures
+     */
+    private int getVegetationAmount() {
+        int woods = (((ForestMaxSpots + ForestMinSpots) / 2) * (ForestMinHexes + ForestMaxSpots) / 2);
+        int jungle = getAmount(TerrainFeature.JUNGLE_MIN_SPOTS,
+              TerrainFeature.JUNGLE_MAX_SPOTS,
+              TerrainFeature.JUNGLE_MIN_HEXES);
+        int foliage = getAmount(TerrainFeature.FOLIAGE_MIN_SPOTS,
+              TerrainFeature.FOLIAGE_MAX_SPOTS,
+              TerrainFeature.FOLIAGE_MIN_HEXES);
+        return woods + jungle + foliage;
+    }
+
+    /** Uses the same formula as the score for woods, so that the same numbers give the same picture. */
+    private int getAmount(TerrainFeature minSpots, TerrainFeature maxSpots, TerrainFeature minHexes) {
+        int averageSpots = (getFeature(minSpots) + getFeature(maxSpots)) / 2;
+        return averageSpots * (getFeature(minHexes) + getFeature(maxSpots)) / 2;
     }
 
     //Getter and Setter
@@ -1536,6 +1607,9 @@ final public class PlanetEnvironment {
     /**
      * Writes this environment's full generation ruleset (all terrain/building/mountain/special-effect/static-map
      * fields) as a binary stream. Must stay in sync field-for-field with {@link #binIn(BinReader, CampaignData)}.
+     * <p>
+     * The {@link TerrainFeature}s are not included, because older clients cannot read additional fields. Clients get
+     * them through {@link CampaignData#writeTerrainFeatures(BinWriter)}.
      */
     public void binOut(BinWriter out) throws IOException {
         out.println(id, "id");

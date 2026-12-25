@@ -1989,6 +1989,9 @@ public final class MWClient extends GameHost implements IClient {
                           || (data.getAllHouses().size() == 0)) {
                     throw new Exception("data still empty");
                 }
+                if (!dataFetcher.updateTerrainFeatures(data)) {
+                    throw new Exception("the terrains of the server have changed");
+                }
                 refreshData();
                 dataFetcher.store();
                 LOGGER.info("cache data loaded");
