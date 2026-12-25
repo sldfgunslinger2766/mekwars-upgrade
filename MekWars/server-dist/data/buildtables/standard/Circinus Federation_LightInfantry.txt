@@ -1,0 +1,191 @@
+Circinus Federation_LightInfantry
+Foot Squad (Generic) (Rifle 2200+),59
+Mechanized Wheeled Platoon (ComStar) (Laser),35
+Foot Platoon (ComStar) (Laser),33
+Jump Platoon (ComStar) (Laser),26
+Mechanized Tracked Platoon (ComStar) (Laser),26
+Motorized Platoon (ComStar) (Laser),26
+Foot Platoon (ComStar) (Rifle),23
+Motorized Squad (Generic) (Rifle 2200+),21
+Mechanized Wheeled Platoon (ComStar) (Rifle),18
+Foot Platoon (Generic) (Rifle 2200+),16
+Foot Platoon (Rifle),14
+Mechanized Hover Platoon (ComStar) (Laser),14
+Motorized Platoon (Rifle),14
+Jump Platoon (ComStar) (Rifle),13
+Mechanized Tracked Platoon (ComStar) (Rifle),13
+Mechanized Wheeled Platoon (ComStar) (MG),13
+Mechanized Wheeled Platoon (ComStar) (SRM),13
+Motorized Platoon (ComStar) (Rifle),13
+Motorized Platoon (Generic) (Rifle 2200+),13
+Foot Platoon (ComStar) (SRM),12
+Foot Stealth Squad (Sniper Paratrooper),12
+Jump Stealth Platoon (Laser),12
+Mechanized Wheeled Platoon (Generic) (Rifle 2200+),12
+Foot Platoon (Flamer),11
+Motorized Platoon (Flamer),10
+Field Gun Platoon (ComStar) (Wheeled AC5),9
+Jump Platoon (ComStar) (SRM),9
+Jump Platoon (Rifle),9
+Mechanized Tracked Platoon (ComStar) (SRM),9
+Motorized Platoon (ComStar) (SRM),9
+Motorized Platoon (MG),9
+Foot Platoon (ComStar) (Flamer),8
+Foot Platoon (ComStar) (MG),8
+Foot Platoon (MG),8
+Foot Stealth Platoon (Rifle Paratrooper),8
+Mechanized Hover Platoon (Generic) (Laser 2230+),8
+Mechanized Hover Platoon (Generic) (Rifle 2200+),8
+Motorized Sub Platoon (Laser SCUBA),8
+Field Artillery Platoon (ComStar) (Wheeled Thumper),7
+Horse Platoon (Generic) (Rifle 2200+),7
+Jump Platoon (ComStar) (MG),7
+Jump Platoon (Flamer),7
+Jump Platoon (MG),7
+Mechanized Tracked Platoon (ComStar) (MG),7
+Motorized Platoon (ComStar) (MG),7
+Camel Platoon (Generic) (Rifle 2200+),6
+Camel Squad (Generic) (Rifle Light 2200+),6
+Field Gun Platoon (ComStar) (Tracked AC5),6
+Field Gun Platoon (ComStar) (Wheeled AC10),6
+Foot Platoon (Generic) (Laser 2230+),6
+Horse Squad (Generic) (Rifle Light 2200+),6
+Jump Platoon (Generic) (Rifle 2200+),6
+Mechanized Tracked Platoon (Rifle),6
+Mechanized Wheeled Platoon (ComStar) (Flamer),6
+Mechanized Wheeled Platoon (Generic) (Laser 2230+),6
+Mechanized Wheeled Platoon (Rifle),6
+Microlite Platoon (Generic) (Rifle 2200+),6
+Field Artillery Platoon (ComStar) (Tracked Thumper),5
+Field Artillery Platoon (ComStar) (Wheeled Sniper),5
+Field Gun Platoon (ComStar) (Tracked AC10),5
+Field Gun Platoon (ComStar) (Tracked AC2),5
+Foot Platoon (Laser),5
+Foot Platoon (Rifle Light),5
+Jump Platoon (ComStar) (Flamer),5
+Mechanized Hover Platoon (ComStar) (Rifle),5
+Mechanized Hover Platoon (ComStar) (SRM),5
+Mechanized Tracked Platoon (ComStar) (Flamer),5
+Mechanized Tracked Platoon (Flamer),5
+Mechanized Tracked Platoon (Generic) (Rifle 2200+),5
+Mechanized Wheeled Platoon (Flamer),5
+Mechanized Wheeled Platoon (Generic) (MG 2200+),5
+Mechanized Wheeled Platoon (MG),5
+Motorized Platoon (ComStar) (Flamer),5
+Motorized Platoon (Laser),5
+Field Artillery Platoon (Generic) (Wheeled Thumper 2200+),4
+Foot Platoon (Generic) (MG 2200+),4
+Foot Platoon (Generic) (Rifle Heavy 2315+),4
+Foot Platoon (Generic) (SRM 2400+),4
+Foot Platoon (Light Scout),4
+Foot Platoon (SRM),4
+Horse Platoon (Generic) (Laser 2230+),4
+Jump Platoon (Laser),4
+Mechanized Hover Platoon (ComStar) (MG),4
+Mechanized Tracked Platoon (Generic) (Laser 2230+),4
+Mechanized Tracked Platoon (MG),4
+Motorized Platoon (Generic) (MG 2200+),4
+Motorized Platoon (SRM),4
+Field Artillery Platoon (ComStar) (Tracked Sniper),3
+Field Gun Platoon (ComStar) (Wheeled AC2),3
+Field Gun Platoon (Generic) (Motorized AC2 2305+),3
+Field Gun Platoon (Generic) (Wheeled AC5 2255+),3
+Field Gunners (AC10),3
+Field Gunners (AC5),3
+Foot Platoon (Generic) (Flamer 2200+),3
+Foot Platoon (Generic) (Laser Heavy 2410+),3
+Foot Platoon (Generic) (MG Heavy 2315+),3
+Foot Platoon (Generic) (SRM Heavy 2400+),3
+Foot Platoon (Laser Marine),3
+Foot Platoon (Rifle Mountain),3
+Jump Platoon (Generic) (Laser 2230+),3
+Mechanized Hover Platoon (Flamer),3
+Mechanized Hover Platoon (Generic) (SRM 2400+),3
+Mechanized Hover Platoon (Rifle),3
+Mechanized Wheeled Platoon (Generic) (Rifle Heavy 2315+),3
+Mechanized Wheeled Platoon (Generic) (SRM 2400+),3
+Motorized Platoon (Generic) (Laser 2230+),3
+Motorized Platoon (Generic) (SRM 2400+),3
+Camel Platoon (Generic) (Laser 2230+),2
+Camel Squad (Generic) (Rifle 2200+),2
+Field Artillery Platoon (Generic) (Motorized Thumper 2200+),2
+Field Artillery Platoon (Generic) (Wheeled Sniper 2200+),2
+Field Gun Platoon (ComStar) (Tracked AC20),2
+Field Gun Platoon (ComStar) (Tracked UAC5),2
+Field Gun Platoon (ComStar) (Wheeled AC20),2
+Field Gun Platoon (ComStar) (Wheeled UAC5),2
+Field Gun Platoon (Generic) (Motorized AC5 2255+),2
+Field Gun Platoon (Generic) (Tracked AC5 2255+),2
+Field Gun Platoon (Generic) (Wheeled AC10 2465+),2
+Field Gunners (AC2),2
+Foot Platoon (Generic) (Flamer Heavy 2315+),2
+Foot Platoon (Generic) (Laser Marine 2330+),2
+Foot Platoon (Generic) (Laser XCT 2230+),2
+Foot Platoon (Generic) (Sappers 2200+),2
+Foot Platoon (Generic) (Sappers 2315+),2
+Foot Platoon (Generic) (Sniper Detachment 2200+),2
+Foot Platoon (Generic) (SpecOps Fireteam 2200+),2
+Foot Platoon (Generic) (SpecOps Fireteam 2456+),2
+Foot Platoon (Laser Heavy XCT),2
+Foot Platoon (Laser XCT),2
+Horse Squad (Generic) (Rifle 2200+),2
+Jump Platoon (SRM),2
+Mechanized Hover Platoon (ComStar) (Flamer),2
+Mechanized Hover Platoon (Generic) (MG 2200+),2
+Mechanized Hover Platoon (MG),2
+Mechanized Tracked Platoon (Generic) (Laser Heavy 2410+),2
+Mechanized Tracked Platoon (Generic) (MG 2200+),2
+Mechanized Tracked Platoon (Generic) (MG Heavy 2315+),2
+Mechanized Tracked Platoon (Generic) (Rifle Heavy 2315+),2
+Mechanized Tracked Platoon (Generic) (SRM 2400+),2
+Mechanized Tracked Platoon (Generic) (SRM Heavy 2400+),2
+Mechanized Tracked Platoon (Laser),2
+Mechanized Tracked Platoon (SRM),2
+Mechanized Wheeled Platoon (Generic) (Combat Engineers 2200+),2
+Mechanized Wheeled Platoon (Generic) (Flamer 2200+),2
+Mechanized Wheeled Platoon (Generic) (Laser Heavy 2410+),2
+Mechanized Wheeled Platoon (Generic) (Laser XCT 2230+),2
+Mechanized Wheeled Platoon (Generic) (Laser XCT 2410+),2
+Mechanized Wheeled Platoon (Generic) (MG Heavy 2315+),2
+Mechanized Wheeled Platoon (Generic) (SRM Heavy 2400+),2
+Mechanized Wheeled Platoon (Laser),2
+Mechanized Wheeled Platoon (SRM),2
+Microlite Platoon (Generic) (Laser 2230+),2
+Motorized Platoon (Generic) (Flamer 2200+),2
+Motorized Platoon (Generic) (Laser Anti-Mek 2456+),2
+Motorized Platoon (Generic) (Rifle Anti-Mek 2456+),2
+Field Artillery Platoon (ComStar) (Tracked Arrow IV),1
+Field Artillery Platoon (ComStar) (Wheeled Arrow IV),1
+Field Artillery Platoon (Generic) (Motorized Sniper 2200+),1
+Field Artillery Platoon (Generic) (Tracked Sniper 2200+),1
+Field Artillery Platoon (Generic) (Tracked Thumper 2200+),1
+Field Gun Platoon (ComStar) (Tracked LBX10),1
+Field Gun Platoon (ComStar) (Wheeled LBX10),1
+Field Gun Platoon (Generic) (Motorized AC10 2465+),1
+Field Gun Platoon (Generic) (Motorized AC20 2502+),1
+Field Gun Platoon (Generic) (Tracked AC10 2465+),1
+Field Gun Platoon (Generic) (Tracked AC2 2305+),1
+Field Gun Platoon (Generic) (Tracked AC20 2502+),1
+Field Gun Platoon (Generic) (Wheeled AC2 2305+),1
+Field Gun Platoon (Generic) (Wheeled AC20 2502+),1
+Field Gunners (AC20),1
+Jump Platoon (Generic) (Flamer 2200+),1
+Jump Platoon (Generic) (Laser Anti-Mek 2456+),1
+Jump Platoon (Generic) (Laser Heavy 2410+),1
+Jump Platoon (Generic) (MG 2200+),1
+Jump Platoon (Generic) (MG Heavy 2315+),1
+Jump Platoon (Generic) (Rifle Anti-Mek 2456+),1
+Jump Platoon (Generic) (Rifle Heavy 2200+),1
+Jump Platoon (Generic) (SRM 2400+),1
+Jump Platoon (Generic) (SRM Heavy 2400+),1
+Mechanized Hover Platoon (Demolition),1
+Mechanized Hover Platoon (Laser),1
+Mechanized Hover Platoon (SRM),1
+Mechanized Tracked Platoon (Bridging),1
+Mechanized Tracked Platoon (Generic) (Combat Engineers 2200+),1
+Mechanized Tracked Platoon (Generic) (Flamer 2200+),1
+Mechanized Tracked Platoon (Generic) (Sappers 2200+),1
+Mechanized Tracked Platoon (Generic) (Sappers 2315+),1
+Motorized Platoon (Generic) (Combat Engineers 2200+),1
+Motorized Platoon (Generic) (Laser XCT 2230+),1
+Motorized Platoon (Generic) (Sappers 2200+),1

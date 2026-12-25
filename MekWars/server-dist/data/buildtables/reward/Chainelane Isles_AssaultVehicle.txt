@@ -1,0 +1,20 @@
+Chainelane Isles_AssaultVehicle
+Partisan Heavy Tank,168
+Demolisher Heavy Tank (Mk. II),154
+Rhino Fire Support Tank,149
+Rhino Fire Support Tank (Flamer),75
+Rhino Fire Support Tank (MG),75
+Devastator Heavy Tank,74
+Demolisher Heavy Tank (Mk. I),57
+Schrek PPC Carrier,39
+Demolisher Heavy Tank (Defensive),38
+Partisan Heavy Tank (AC2),37
+Partisan Heavy Tank (LRM),37
+Rhino Fire Support Tank (SL),37
+Schrek AC Carrier,37
+Behemoth Heavy Tank,11
+Ontos Heavy Tank,4
+SturmFeur Heavy Tank,4
+Behemoth Heavy Tank (Armor),2
+Behemoth Heavy Tank (Flamer),2
+Schrek PPC Carrier (Anti-Infantry),1

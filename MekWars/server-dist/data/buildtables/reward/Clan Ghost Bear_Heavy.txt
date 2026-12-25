@@ -1,0 +1,24 @@
+Clan Ghost Bear_Heavy
+Vulture (Mad Dog) Prime,153
+Loki (Hellbringer) Prime,113
+Thor (Summoner) Prime,88
+Vulture (Mad Dog) B,77
+Vulture (Mad Dog) A,57
+Loki (Hellbringer) A,52
+Mad Cat (Timber Wolf) Prime,52
+Thor (Summoner) C,48
+Thor (Summoner) D,48
+Lupus Prime,43
+Mad Cat (Timber Wolf) C,41
+Vulture (Mad Dog) C,38
+Lupus A,31
+Loki (Hellbringer) B,30
+Thor (Summoner) B,30
+Lupus B,29
+Mad Cat (Timber Wolf) A,20
+Thor (Summoner) A,20
+Mad Cat (Timber Wolf) B,11
+Mad Cat (Timber Wolf) D,11
+Spirit Walker Prime,4
+Spirit Walker A,1
+Thresher,1

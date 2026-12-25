@@ -1,0 +1,38 @@
+Clan Burrock_Medium
+Black Hawk (Nova) Prime,96
+Stooping Hawk Prime,80
+Ryoken (Stormcrow) Prime,74
+Stooping Hawk A,63
+Dragonfly (Viper) Prime,61
+Shadow Hawk IIC,60
+Fenris (Ice Ferret) Prime,51
+Black Hawk (Nova) A,48
+Stooping Hawk B,45
+Stooping Hawk C,45
+Fenris (Ice Ferret) B,40
+Black Hawk (Nova) B,38
+Black Hawk (Nova) D,38
+Ryoken (Stormcrow) B,31
+Dragonfly (Viper) A,30
+Black Hawk (Nova) C,28
+Fenris (Ice Ferret) C,21
+Fenris (Ice Ferret) D,21
+Ryoken (Stormcrow) A,21
+Dragonfly (Viper) B,20
+Dragonfly (Viper) D,20
+Shadow Hawk IIC 2,18
+Ryoken (Stormcrow) C,11
+Fenris (Ice Ferret) A,10
+Ryoken (Stormcrow) D,10
+Battle Cobra Prime,2
+Coyotl Prime,2
+Goshawk (Vapor Eagle),2
+Goshawk (Vapor Eagle) 2,2
+Griffin IIC,2
+Battle Cobra A,1
+Battle Cobra B,1
+Coyotl A,1
+Coyotl B,1
+Goshawk (Vapor Eagle) 5,1
+Griffin GRF-2N,1
+Griffin IIC 2,1

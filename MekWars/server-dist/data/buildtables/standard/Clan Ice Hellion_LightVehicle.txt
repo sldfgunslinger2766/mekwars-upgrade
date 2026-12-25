@@ -1,0 +1,38 @@
+Clan Ice Hellion_LightVehicle
+Zorya Light Tank,159
+Asshur Fast Reconnaissance Vehicle,139
+Lightning Attack Hovercraft (Royal),58
+Mithras Light Tank,51
+Galleon Light Tank GAL-100,48
+Indra Infantry Transport,48
+Odin Scout Tank,48
+Shamash Reconnaissance Vehicle,47
+Zorya Light Tank (Ammo),39
+Lightning Attack Hovercraft,38
+Asshur Artillery Spotter,36
+Heavy Tracked APC,32
+Heavy Wheeled APC,32
+Svantovit Infantry Fighting Vehicle,29
+Maultier Hover APC,26
+Heavy Hover APC,23
+Armored Personnel Carrier (Tracked),19
+Heavy Tracked APC (MG),16
+Heavy Wheeled APC (MG),16
+Armored Personnel Carrier (Wheeled),13
+Heavy Hover APC (MG),13
+Armored Personnel Carrier (Hover),10
+Armored Personnel Carrier (Hover SRM),6
+Armored Personnel Carrier (Tracked SRM),6
+Badger (C) Tracked Transport Prime,6
+Svantovit Infantry Fighting Vehicle (Original),6
+Armored Personnel Carrier (Hover LRM),3
+Armored Personnel Carrier (Hover MG),3
+Armored Personnel Carrier (Tracked LRM),3
+Armored Personnel Carrier (Tracked MG),3
+Armored Personnel Carrier (Wheeled LRM),3
+Armored Personnel Carrier (Wheeled MG),3
+Armored Personnel Carrier (Wheeled SRM),3
+Badger (C) Tracked Transport A,3
+Badger (C) Tracked Transport B,3
+Badger (C) Tracked Transport C,3
+Badger (C) Tracked Transport D,3

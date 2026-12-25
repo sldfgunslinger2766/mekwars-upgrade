@@ -1,0 +1,8 @@
+Nueva Castile_HeavyVehicle
+LRM Carrier,361
+SRM Carrier,361
+Bulldog Medium Tank,89
+AC/2 Carrier,88
+Bulldog Medium Tank (AC2),49
+Bulldog Medium Tank (LRM),49
+Pike Support Vehicle,3

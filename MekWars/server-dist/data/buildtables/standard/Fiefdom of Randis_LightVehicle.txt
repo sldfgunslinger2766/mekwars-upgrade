@@ -1,0 +1,60 @@
+Fiefdom of Randis_LightVehicle
+Scorpion Light Tank,101
+Pegasus Scout Hover Tank,81
+Saladin Assault Hover Tank,58
+Saracen Medium Hover Tank,53
+Scorpion Light Tank (SRM),51
+Scimitar Medium Hover Tank,47
+Armored Personnel Carrier (Tracked),45
+Armored Personnel Carrier (Wheeled),34
+Galleon Light Tank GAL-100,30
+Scorpion Light Tank (LRM),28
+Scorpion Light Tank (ML),28
+Heavy Tracked APC,24
+Heavy Wheeled APC,24
+Harasser Missile Platform,23
+Hunter Light Support Tank,23
+Heavy Hover APC,18
+Saladin Assault Hover Tank (Armor),17
+Skulker Wheeled Scout Tank,17
+Armored Personnel Carrier (Hover),12
+Armored Personnel Carrier (Tracked SRM),12
+Heavy Tracked APC (MG),12
+Heavy Wheeled APC (MG),12
+J. Edgar Light Hover Tank,12
+Packrat LRPV PKR-T5,12
+Striker Light Tank,12
+Heavy Tracked APC (SRM),11
+Heavy Wheeled APC (SRM),11
+Hover Scout,11
+J. Edgar Light Hover Tank (ICE),11
+Pegasus Scout Hover Tank (Sensors),11
+Armored Personnel Carrier (Hover LRM),6
+Armored Personnel Carrier (Hover MG),6
+Armored Personnel Carrier (Hover SRM),6
+Armored Personnel Carrier (Tracked LRM),6
+Armored Personnel Carrier (Tracked MG),6
+Armored Personnel Carrier (Wheeled LRM),6
+Armored Personnel Carrier (Wheeled MG),6
+Armored Personnel Carrier (Wheeled SRM),6
+Galleon Light Tank GAL-200,6
+Harasser Missile Platform (Flamer),6
+Heavy Hover APC (MG),6
+Hunter Light Support Tank (Ammo),6
+Hunter Light Support Tank (LRM10),6
+Hunter Light Support Tank (LRM15),6
+J. Edgar Light Hover Tank (Flamer),6
+J. Edgar Light Hover Tank (MG),6
+Packrat LRPV PKR-T5 (ICE),6
+Pegasus Scout Hover Tank (Missile),6
+Pegasus Scout Hover Tank (Unarmed),6
+Scimitar Medium Hover Tank (Missile),6
+Skulker Wheeled Scout Tank (MG),6
+Skulker Wheeled Scout Tank (SRM),6
+Striker Light Tank (SRM),6
+Heavy Hover APC (LRM),5
+Heavy Hover APC (SRM),5
+Heavy Tracked APC (LRM),5
+Heavy Wheeled APC (LRM),5
+Striker Light Tank (LRM),5
+Harasser Laser Platform,1

@@ -1,0 +1,10 @@
+Clan Fire Mandrill_HeavyVehicle
+Oro Heavy Tank,318
+Demon Tank,186
+Demon Tank (Royal),128
+Ishtar Heavy Fire Support Tank,110
+Kokou Defense Tank,80
+SRM Carrier,79
+LRM Carrier,59
+Kokou Defense Tank (XL),40
+Athena Combat Vehicle,1

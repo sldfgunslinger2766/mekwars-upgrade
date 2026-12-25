@@ -1,0 +1,24 @@
+Clan Coyote_Assault
+Gladiator (Executioner) Prime,122
+Highlander IIC,109
+Man O' War (Gargoyle) A,81
+Gladiator (Executioner) A,61
+Gladiator-B (Executioner-B) Prime,61
+Man O' War (Gargoyle) B,60
+Man O' War (Gargoyle) C,60
+Man O' War (Gargoyle) D,60
+Kingfisher Prime,57
+Gladiator (Executioner) B,41
+Man O' War (Gargoyle) Prime,40
+Gladiator-B (Executioner-B) A,39
+Kingfisher A,39
+Kingfisher D,39
+Gladiator (Executioner) C,21
+Gladiator (Executioner) D,20
+Gladiator-B (Executioner-B) C,20
+Kingfisher B,20
+Kingfisher C,20
+Gladiator-B (Executioner-B) B,19
+Marauder IIC,5
+Phoenix Hawk IIC,2
+Marauder IIC 9,1

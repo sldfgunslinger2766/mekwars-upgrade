@@ -1,0 +1,26 @@
+Outworlds Alliance_Light
+Firestarter FS9-H,126
+Javelin JVN-10N,115
+Wasp WSP-1A,108
+Stinger STG-3R,105
+Locust LCT-1V,104
+Panther PNT-9R,93
+Jenner JR7-D,92
+Commando COM-2D,45
+Ostscout OTT-7J,34
+Stinger STG-3G,25
+Locust LCT-1M,24
+Mongoose MON-67,24
+Spider SDR-5V,24
+Hornet HNT-151,23
+Javelin JVN-10F 'Fire Javelin',13
+Wasp WSP-1D,13
+Hornet HNT-152,12
+Wasp WSP-1K,12
+Valkyrie VLK-QA,3
+Javelin JVN-10A,1
+Jenner JR7-F,1
+Locust LCT-3V,1
+Stinger LAM STG-A5,1
+Valkyrie VLK-QF,1
+Wasp LAM WSP-105,1

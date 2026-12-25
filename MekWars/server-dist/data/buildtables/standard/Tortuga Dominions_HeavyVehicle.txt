@@ -1,0 +1,16 @@
+Tortuga Dominions_HeavyVehicle
+Manticore Heavy Tank,278
+LRM Carrier,197
+SRM Carrier,197
+Bulldog Medium Tank,69
+AC/2 Carrier,55
+Pike Support Vehicle,55
+Laser Carrier,39
+Bulldog Medium Tank (AC2),35
+Bulldog Medium Tank (LRM),35
+Brutus Assault Tank,18
+Brutus Assault Tank (LRM),9
+Brutus Assault Tank (PPC),9
+Von Luckner Heavy Tank VNL-K65N,4
+Brutus Assault Tank (PPC 2),1
+Von Luckner Heavy Tank VNL-K100,1

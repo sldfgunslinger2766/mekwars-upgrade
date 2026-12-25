@@ -1,0 +1,30 @@
+Clan Burrock_Heavy
+Loki (Hellbringer) Prime,138
+Vulture (Mad Dog) Prime,98
+Galahad (Glass Spider),91
+Loki (Hellbringer) A,69
+Spirit Walker Prime,60
+Lupus Prime,53
+Mad Cat (Timber Wolf) Prime,51
+Vulture (Mad Dog) B,49
+Crossbow Prime,47
+Lupus A,40
+Loki (Hellbringer) B,39
+Vulture (Mad Dog) A,39
+Mad Cat (Timber Wolf) C,32
+Lupus B,29
+Vulture (Mad Dog) C,29
+Crossbow B,28
+Spirit Walker A,28
+Mad Cat (Timber Wolf) A,20
+Crossbow A,19
+Mad Cat (Timber Wolf) B,11
+Mad Cat (Timber Wolf) D,11
+Thor (Summoner) Prime,6
+Thor (Summoner) C,3
+Thor (Summoner) D,3
+Thor (Summoner) B,2
+Black Knight BL-6b-KNT,1
+Fire Scorpion,1
+Thor (Summoner) A,1
+Thresher,1

@@ -1,0 +1,21 @@
+Fiefdom of Randis_AssaultVehicle
+Partisan Heavy Tank,145
+Demolisher Heavy Tank (Mk. II),125
+Rhino Fire Support Tank,122
+Behemoth Heavy Tank,82
+Devastator Heavy Tank,78
+Brunel Dump Truck (LRM),64
+Rhino Fire Support Tank (Flamer),61
+Rhino Fire Support Tank (MG),61
+Demolisher Heavy Tank (Mk. I),45
+Schrek PPC Carrier,34
+Schrek AC Carrier,33
+Demolisher Heavy Tank (Defensive),29
+Partisan Heavy Tank (AC2),28
+Partisan Heavy Tank (LRM),28
+Rhino Fire Support Tank (SL),28
+Behemoth Heavy Tank (Armor),12
+Behemoth Heavy Tank (Flamer),12
+Ontos Heavy Tank,6
+Schrek PPC Carrier (Anti-Infantry),6
+SturmFeur Heavy Tank,1

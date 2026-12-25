@@ -1,0 +1,39 @@
+Lyran Commonwealth_Medium
+Griffin GRF-1S,115
+Shadow Hawk SHD-2H,94
+Phoenix Hawk PXH-1,93
+Wolverine WVR-6R,93
+Griffin GRF-1N,62
+Vulcan VL-2T,59
+Crab CRB-20,51
+Trebuchet TBT-5N,35
+Centurion CN9-A,34
+Enforcer ENF-4R,33
+Assassin ASN-21,26
+Cicada CDA-2A,26
+Dervish DV-6M,26
+Hunchback HBK-4G,26
+Hatchetman HCT-3F,25
+Blackjack BJ-1,17
+Clint CLNT-2-3T,17
+Trebuchet TBT-5S,17
+Whitworth WTH-1,17
+Griffin GRF-1RG,16
+Centurion CN9-AH,9
+Centurion CN9-AL,9
+Hunchback HBK-4H,9
+Hunchback HBK-4J,9
+Hunchback HBK-4N,9
+Hunchback HBK-4P,9
+Phoenix Hawk LAM PHX-HK2,9
+Phoenix Hawk LAM PHX-HK2M,9
+Sentinel STN-3K,8
+Sentinel STN-3KA,8
+Sentinel STN-3KB,8
+Vulcan VL-5T,8
+Hermes II HER-2S,4
+Shadow Hawk SHD-2K,3
+Wolverine WVR-6K,3
+Phoenix Hawk PXH-1K,2
+Vindicator VND-1R,1
+Wolverine WVR-6M,1

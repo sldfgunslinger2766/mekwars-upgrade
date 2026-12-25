@@ -1,0 +1,47 @@
+Clan Smoke Jaguar_LightInfantry
+Clan Foot Point (Rifle Advanced),128
+Clan Jump Point (Laser Advanced),81
+Clan Jump Point (Rifle Advanced),81
+Clan Foot Point (Laser Advanced),49
+Clan Foot Point (SRM Advanced),47
+Clan Engineer Point (Demolition),45
+Clan Engineer Point (Minesweeper),45
+Clan Mechanized Wheeled Point (Rifle Advanced),45
+Clan Jump Point (SRM Advanced),43
+Clan Jump Point (MG Advanced),41
+Clan Mechanized Hover Point (Rifle Advanced),36
+Clan Motorized Point (Rifle Advanced),35
+Clan Foot Point (MG Advanced),33
+Clan Mechanized Tracked Point (Rifle Advanced),27
+Clan Mechanized Hover Point (Laser Advanced),25
+Clan Mechanized Tracked Point (Laser Advanced),20
+Clan Mechanized Hover Point (SRM Advanced),18
+Clan Mechanized Wheeled Point (MG Advanced),16
+Clan Motorized Point (MG Advanced),16
+Clan Jump Point (ER Laser Advanced),15
+Clan Mechanized Hover Point (MG Advanced),13
+Clan Motorized Point (SRM Advanced),13
+Clan Mechanized Wheeled Point (Laser Advanced),12
+Clan Mechanized Wheeled Point (SRM Advanced),12
+Clan Motorized Point (Rifle Light),12
+Clan Motorized Point (Laser Advanced),10
+Clan Mechanized Tracked Point (MG Advanced),9
+Clan Mechanized Tracked Point (SRM Advanced),9
+Clan Motorized Point (Flamer Advanced),8
+Clan Field Gun Point (Wheeled CLBX10 Advanced),6
+Clan Field Gun Point (Wheeled CUAC5 Advanced),6
+Clan Field Gun Point (Tracked CLBX10 Advanced),5
+Clan Field Gun Point (Tracked CUAC5 Advanced),5
+Clan Mechanized Wheeled Point (Flamer Advanced),5
+Clan Field Gun Point (Tracked CLBX5 Advanced),4
+Clan Field Gun Point (Tracked CUAC10 Advanced),4
+Clan Field Gun Point (Wheeled CLBX5 Advanced),4
+Clan Field Gun Point (Wheeled CUAC10 Advanced),4
+Clan Field Gun Point (Motorized AC2 Basic),2
+Clan Field Gun Point (Motorized AC5 Basic),2
+Clan Field Gun Point (Tracked CLBX2 Advanced),2
+Clan Field Gun Point (Tracked CUAC2 Advanced),2
+Clan Field Gun Point (Wheeled CLBX2 Advanced),2
+Clan Field Gun Point (Wheeled CUAC2 Advanced),2
+Clan Mechanized Hover Point (ER Laser Advanced),1
+Clan Mechanized Tracked Point (ER Laser Advanced),1

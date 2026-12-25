@@ -1,0 +1,42 @@
+Fiefdom of Randis_Medium
+Shadow Hawk SHD-2H,113
+Phoenix Hawk PXH-1,112
+Griffin GRF-1N,86
+Hermes II HER-2S,84
+Wolverine WVR-6R,73
+Trebuchet TBT-5N,47
+Centurion CN9-A,44
+Enforcer ENF-4R,44
+Buster BC XV-M HaulerMech MOD,42
+Vulcan VL-2T,38
+Crab CRB-20,32
+Cicada CDA-2A,26
+Hunchback HBK-4G,26
+Dervish DV-6M,23
+Assassin ASN-21,22
+Clint CLNT-2-3T,22
+Blackjack BJ-1,19
+Phoenix Hawk LAM PHX-HK2,16
+Centurion CN9-AL,13
+Hunchback HBK-4P,13
+Trebuchet TBT-5S,13
+Hunchback HBK-4N,10
+Phoenix Hawk PXH-1D,10
+Shadow Hawk SHD-3H,9
+Centurion CN9-AH,7
+Hunchback HBK-4H,7
+Phoenix Hawk LAM PHX-HK2M,7
+Wolverine WVR-6D,7
+Wolverine WVR-6K,7
+Hunchback HBK-4J,6
+Vulcan VL-5T,6
+Blackjack BJ-1X,3
+Cicada CDA-3C,3
+Vindicator VND-1R,2
+Griffin GRF-1S,1
+Phoenix Hawk PXH-1K,1
+Shadow Hawk SHD-2D,1
+Shadow Hawk SHD-2K,1
+Whitworth WTH-1,1
+Wolverine WVR-6M,1
+Wyvern WVE-6N,1

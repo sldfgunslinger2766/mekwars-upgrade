@@ -1,0 +1,47 @@
+Free Worlds League Rebels_LightInfantry
+Foot Platoon (Rifle),71
+Motorized Platoon (Rifle),66
+Foot Platoon (Laser),46
+Foot Platoon (MG),41
+Mechanized Tracked Platoon (Rifle),41
+Foot Platoon (Flamer),36
+Mechanized Wheeled Platoon (Rifle),36
+Foot Platoon (SRM),31
+Jump Platoon (Rifle),31
+Mechanized Tracked Platoon (Laser),31
+Motorized Platoon (SRM),31
+Field Gunners (AC5),26
+Foot Platoon (Rifle Light),26
+Jump Platoon (Laser),26
+Motorized Platoon (Flamer),26
+Motorized Platoon (Laser),26
+Motorized Platoon (MG),26
+Foot Platoon (Light Scout),20
+Mechanized Tracked Platoon (Flamer),20
+Mechanized Tracked Platoon (MG),20
+Mechanized Tracked Platoon (SRM),20
+Mechanized Wheeled Platoon (Laser),20
+Mechanized Wheeled Platoon (MG),20
+Mechanized Wheeled Platoon (SRM),20
+Foot Stealth Platoon (Rifle Paratrooper),15
+Foot Stealth Squad (Sniper Paratrooper),15
+Jump Platoon (MG),15
+Jump Platoon (SRM),15
+Jump Stealth Platoon (Laser),15
+Mechanized Hover Platoon (Laser),15
+Mechanized Hover Platoon (Rifle),15
+Mechanized Wheeled Platoon (Flamer),15
+Motorized Sub Platoon (Laser SCUBA),15
+Field Gunners (AC10),10
+Field Gunners (AC2),10
+Foot Platoon (Laser Heavy XCT),10
+Foot Platoon (Laser Marine),10
+Foot Platoon (Laser XCT),10
+Foot Platoon (Rifle Mountain),10
+Jump Platoon (Flamer),10
+Mechanized Hover Platoon (SRM),10
+Field Gunners (AC20),5
+Mechanized Hover Platoon (Demolition),5
+Mechanized Hover Platoon (Flamer),5
+Mechanized Hover Platoon (MG),5
+Mechanized Tracked Platoon (Bridging),5

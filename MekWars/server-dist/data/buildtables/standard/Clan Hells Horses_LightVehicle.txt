@@ -1,0 +1,38 @@
+Clan Hells Horses_LightVehicle
+Zorya Light Tank,117
+Asshur Fast Reconnaissance Vehicle,115
+Indra Infantry Transport,73
+Mithras Light Tank,57
+Heavy Tracked APC,49
+Galleon Light Tank GAL-100,41
+Odin Scout Tank,41
+Zorya Light Tank (Ammo),40
+Maultier Hover APC,39
+Lightning Attack Hovercraft (Royal),36
+Heavy Wheeled APC,35
+Heavy Hover APC,34
+Armored Personnel Carrier (Tracked),29
+Asshur Artillery Spotter,27
+Heavy Tracked APC (MG),24
+Svantovit Infantry Fighting Vehicle (Original),23
+Lightning Attack Hovercraft,22
+Shamash Reconnaissance Vehicle,22
+Armored Personnel Carrier (Wheeled),20
+Heavy Hover APC (MG),20
+Heavy Wheeled APC (MG),20
+Svantovit Infantry Fighting Vehicle,16
+Armored Personnel Carrier (Hover),15
+Armored Personnel Carrier (Hover SRM),10
+Armored Personnel Carrier (Tracked SRM),10
+Badger (C) Tracked Transport Prime,10
+Armored Personnel Carrier (Hover LRM),5
+Armored Personnel Carrier (Hover MG),5
+Armored Personnel Carrier (Tracked LRM),5
+Armored Personnel Carrier (Tracked MG),5
+Armored Personnel Carrier (Wheeled LRM),5
+Armored Personnel Carrier (Wheeled MG),5
+Armored Personnel Carrier (Wheeled SRM),5
+Badger (C) Tracked Transport A,5
+Badger (C) Tracked Transport B,5
+Badger (C) Tracked Transport C,5
+Badger (C) Tracked Transport D,5

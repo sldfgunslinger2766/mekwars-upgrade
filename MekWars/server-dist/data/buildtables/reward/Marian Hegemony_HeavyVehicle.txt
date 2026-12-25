@@ -1,0 +1,14 @@
+Marian Hegemony_HeavyVehicle
+Manticore Heavy Tank,274
+LRM Carrier,199
+SRM Carrier,199
+Bulldog Medium Tank,68
+AC/2 Carrier,50
+Pike Support Vehicle,50
+Laser Carrier,42
+Bulldog Medium Tank (AC2),39
+Bulldog Medium Tank (LRM),39
+Brutus Assault Tank,19
+Brutus Assault Tank (LRM),9
+Brutus Assault Tank (PPC),9
+Von Luckner Heavy Tank VNL-K65N,3

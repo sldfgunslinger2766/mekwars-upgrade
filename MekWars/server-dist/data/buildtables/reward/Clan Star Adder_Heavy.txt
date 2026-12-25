@@ -1,0 +1,26 @@
+Clan Star Adder_Heavy
+Loki (Hellbringer) Prime,213
+Vulture (Mad Dog) Prime,127
+Loki (Hellbringer) A,107
+Lupus Prime,72
+Mad Cat (Timber Wolf) Prime,70
+Vulture (Mad Dog) B,59
+Lupus A,50
+Mad Cat (Timber Wolf) C,50
+Loki (Hellbringer) B,49
+Lupus B,39
+Vulture (Mad Dog) A,39
+Mad Cat (Timber Wolf) A,29
+Vulture (Mad Dog) C,29
+Mad Cat (Timber Wolf) B,20
+Mad Cat (Timber Wolf) D,20
+Spirit Walker Prime,7
+Thor (Summoner) Prime,7
+Thor (Summoner) C,3
+Thor (Summoner) D,3
+Thor (Summoner) A,2
+Thor (Summoner) B,2
+Black Knight BL-6b-KNT,1
+Fire Scorpion,1
+Galahad (Glass Spider),1
+Spirit Walker A,1

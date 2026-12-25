@@ -1,0 +1,53 @@
+Bandit Caste_Assault
+BattleMaster BLR-1Gb,106
+Crockett CRK-5003-1,104
+Warhammer IIC,90
+Thug THG-11Eb,71
+Thug THG-11E,69
+Marauder IIC,59
+Atlas AS7-D,57
+Spartan SPT-NF,56
+Highlander HGN-732,46
+Atlas C,45
+Stalker STK-3Fb,40
+Spartan SPT-N2,33
+Atlas C 2,26
+King Crab KGC-000b,24
+Crockett CRK-5003-1b,23
+BattleMaster BLR-1Gc,22
+King Crab KGC-000,22
+Stalker STK-3F,22
+Highlander HGN-732b,14
+Marauder IIC 9,12
+Emperor EMP-6A,4
+Highlander IIC,4
+Kraken (Bane),4
+Imp C,3
+Phoenix Hawk IIC,3
+Pillager PLG-3Z,3
+Warhammer IIC 2,3
+Atlas II AS7-D-H,2
+Gladiator (Executioner) Prime,2
+Gladiator-B (Executioner-B) Prime,2
+Man O' War (Gargoyle) Prime,2
+Supernova,2
+Victor C,2
+Annihilator ANH-1X,1
+Atlas C 3,1
+Atlas II AS7-D-H2,1
+Behemoth (Stone Rhino) 4,1
+Blood Kite,1
+Gladiator (Executioner) A,1
+Gladiator (Executioner) B,1
+Gladiator (Executioner) C,1
+Gladiator (Executioner) D,1
+Gladiator-B (Executioner-B) A,1
+Gladiator-B (Executioner-B) B,1
+Gladiator-B (Executioner-B) C,1
+Kodiak,1
+Man O' War (Gargoyle) A,1
+Man O' War (Gargoyle) B,1
+Man O' War (Gargoyle) C,1
+Man O' War (Gargoyle) D,1
+Shogun C,1
+Spartan C,1

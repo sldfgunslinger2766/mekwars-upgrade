@@ -1,0 +1,29 @@
+Elysian Fields_Light
+Firestarter FS9-H,114
+Locust LCT-1V,91
+Stinger STG-3R,91
+Wasp WSP-1A,91
+Jenner JR7-D,68
+UrbanMech UM-R60,57
+Commando COM-2D,45
+Javelin JVN-10N,45
+Carbine CON-1 ConstructionMech (RL),34
+Dig King RCL-1 MiningMech MOD,34
+Ostscout OTT-7J,34
+Panther PNT-8Z,34
+Panther PNT-9R,34
+Locust LCT-1S,23
+Powerman SC XI-M LoaderMech MOD,23
+Powerman SC XI-M-B LoaderMech MOD,23
+Spider SDR-5V,23
+Stinger STG-3G,23
+Commando COM-1A,11
+Commando COM-1D,11
+Crosscut ED-X2 LoggerMech (RL),11
+Crosscut ED-X2M LoggerMech MOD,11
+Crosscut ED-X4K LoggerMech,11
+Javelin JVN-10F 'Fire Javelin',11
+Jenner JR7-A,11
+Panther PNT-9ALAG,11
+Wasp WSP-1,11
+Wasp WSP-1K,11

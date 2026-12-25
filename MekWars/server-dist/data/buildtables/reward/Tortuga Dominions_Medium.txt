@@ -1,0 +1,38 @@
+Tortuga Dominions_Medium
+Phoenix Hawk PXH-1,88
+Shadow Hawk SHD-2H,75
+Griffin GRF-1N,72
+Hermes II HER-2S,63
+Enforcer ENF-4R,60
+Wolverine WVR-6R,59
+Buster BC XV-M HaulerMech MOD,47
+Sentinel STN-3K,47
+Dervish DV-6M,41
+Vulcan VL-2T,39
+Centurion CN9-A,37
+Wyvern WVE-6N,31
+Crab CRB-20,28
+Assassin ASN-21,26
+Trebuchet TBT-5N,26
+Whitworth WTH-1,26
+Clint CLNT-2-3T,25
+Trebuchet TBT-5S,24
+Shadow Hawk SHD-3H,23
+Cicada CDA-2A,18
+Hunchback HBK-4G,17
+Cicada CDA-2B,16
+Phoenix Hawk PXH-1D,14
+Wolverine WVR-6D,13
+Centurion CN9-AL,10
+Vulcan VL-5T,10
+Centurion CN9-AH,9
+Hunchback HBK-4H,9
+Hunchback HBK-4N,9
+Hunchback HBK-4P,9
+Shadow Hawk SHD-2D,9
+Cicada CDA-3C,8
+Hunchback HBK-4J,8
+Blackjack BJ-1,2
+Kintaro KTO-18,2
+Phoenix Hawk LAM PHX-HK2,1
+Phoenix Hawk LAM PHX-HK2M,1

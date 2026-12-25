@@ -1,0 +1,19 @@
+Mercenary_MediumVehicle
+Vedette Medium Tank,481
+Vedette Medium Tank (AC2),171
+Maxim Heavy Hover Transport,93
+Hetzer Wheeled Assault Gun,69
+Condor Heavy Hover Tank,61
+Goblin Medium Tank,31
+Falcon Hover Tank,19
+Hetzer Wheeled Assault Gun (AC10),10
+Hetzer Wheeled Assault Gun (Laser),10
+Hetzer Wheeled Assault Gun (LRM),10
+Hetzer Wheeled Assault Gun (Scout),10
+Hetzer Wheeled Assault Gun (SRM),10
+Maxim Heavy Hover Transport (SRM2),10
+Maxim Heavy Hover Transport (SRM4),10
+Vedette Medium Tank (Liao),3
+Goblin Medium Tank (LRM),1
+Predator Tank Destroyer (Original),1
+Sabaku Kaze Heavy Scout Hover Tank,1

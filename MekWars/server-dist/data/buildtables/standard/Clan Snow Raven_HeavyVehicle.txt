@@ -1,0 +1,10 @@
+Clan Snow Raven_HeavyVehicle
+Oro Heavy Tank,388
+Demon Tank,169
+Demon Tank (Royal),119
+Ishtar Heavy Fire Support Tank,100
+Kokou Defense Tank,71
+SRM Carrier,70
+LRM Carrier,50
+Kokou Defense Tank (XL),31
+Athena Combat Vehicle,1

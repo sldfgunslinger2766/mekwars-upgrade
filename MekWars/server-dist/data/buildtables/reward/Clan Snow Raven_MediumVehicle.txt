@@ -1,0 +1,10 @@
+Clan Snow Raven_MediumVehicle
+Zephyr Hovertank (Royal),600
+Ares Medium Tank,132
+Ku Wheeled Assault Tank,125
+Hachiman Fire Support Tank,92
+Bandit (C) Hovercraft A,10
+Bandit (C) Hovercraft B,10
+Bandit (C) Hovercraft C,10
+Bandit (C) Hovercraft D,10
+Bandit (C) Hovercraft Prime,10

@@ -1,0 +1,24 @@
+Clan Wolf_Assault
+Man O' War (Gargoyle) Prime,173
+Gladiator (Executioner) Prime,104
+Daishi (Dire Wolf) Prime,91
+Man O' War (Gargoyle) A,78
+Gladiator-B (Executioner-B) Prime,76
+Gladiator (Executioner) A,61
+Man O' War (Gargoyle) B,58
+Man O' War (Gargoyle) C,58
+Man O' War (Gargoyle) D,58
+Gladiator (Executioner) B,41
+Gladiator-B (Executioner-B) A,38
+Daishi (Dire Wolf) A,37
+Daishi (Dire Wolf) B,36
+Gladiator (Executioner) C,22
+Gladiator (Executioner) D,21
+Gladiator-B (Executioner-B) B,19
+Gladiator-B (Executioner-B) C,19
+Marauder IIC,4
+Highlander IIC,2
+Annihilator C,1
+Annihilator C 2,1
+Marauder IIC 9,1
+Phoenix Hawk IIC,1

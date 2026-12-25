@@ -1,0 +1,11 @@
+Clan Nova Cat_LightVehicle
+Lightning Attack Hovercraft (Royal),442
+Lightning Attack Hovercraft,286
+Maultier Hover APC,261
+Asshur Fast Reconnaissance Vehicle,2
+Zorya Light Tank,2
+Indra Infantry Transport,1
+Mithras Light Tank,1
+Odin Scout Tank,1
+Shamash Reconnaissance Vehicle,1
+Zorya Light Tank (Ammo),1

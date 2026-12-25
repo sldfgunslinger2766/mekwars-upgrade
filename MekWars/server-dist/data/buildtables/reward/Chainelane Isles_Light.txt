@@ -1,0 +1,25 @@
+Chainelane Isles_Light
+Wasp WSP-1A,171
+Firestarter FS9-H,158
+Stinger STG-3R,128
+Locust LCT-1V,122
+Commando COM-2D,78
+Javelin JVN-10N,70
+Jenner JR7-D,52
+Ostscout OTT-7J,52
+Locust LCT-1S,39
+Stinger STG-3G,37
+Spider SDR-5V,35
+Commando COM-1D,18
+Javelin JVN-10F 'Fire Javelin',18
+Commando COM-1B,4
+Locust LCT-3V,3
+Panther PNT-9R,3
+Javelin JVN-10A,2
+Mongoose MON-67,2
+Stinger LAM STG-A5,2
+Wasp LAM WSP-105,2
+Commando COM-1C,1
+Firestarter FS9-M 'Mirage',1
+Valkyrie VLK-QF,1
+Wasp WSP-1K,1

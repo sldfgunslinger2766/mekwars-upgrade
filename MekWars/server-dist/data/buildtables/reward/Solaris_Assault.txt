@@ -1,9 +1,0 @@
-Solaris_Assault
-@Common_Assault,50
-@Rare_Assault,1
-@Liao_Assault,2
-@Kurita_Assault,2
-BattleMaster BLR-1D,5
-Victor VTR-9D,5
-Victor VTR-9B,5
-Atlas AS7-D,5

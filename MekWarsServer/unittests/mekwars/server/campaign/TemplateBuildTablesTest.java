@@ -41,7 +41,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -59,7 +62,7 @@ class TemplateBuildTablesTest {
     private static final Path BUILD_TABLES = Path.of(System.getProperty("mekwars.buildTables"));
     private static final Path UNIT_FILES = Path.of(System.getProperty("mekwars.unitFiles"));
 
-    private static final Pattern MEK_NAME = Pattern.compile("(?im)^(chassis|model):[ \\t]*(.*?)[ \\t]*$");
+    private static final Pattern MEK_NAME = Pattern.compile("(?im)^(chassis|clanname|model):[ \\t]*(.*?)[ \\t]*$");
     private static final Pattern OTHER_NAME = Pattern.compile("(?i)<(Name|Model)>\\s*(.*?)\\s*</");
 
     @Test
@@ -92,13 +95,18 @@ class TemplateBuildTablesTest {
         assertEquals(List.of(), mistakes);
     }
 
-    /** @return the chassis and the model, which MegaMek uses as the name of the unit */
+    /** @return the chassis, the other name of a Clan unit in parentheses and the model, as in MegaMek */
     private static String readUnitName(Path file) {
         try {
             String text = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
             Pattern pattern = file.toString().endsWith(".mtf") ? MEK_NAME : OTHER_NAME;
-            return pattern.matcher(text).results().limit(2).map(match -> match.group(2))
-                         .collect(Collectors.joining(" ")).strip();
+            Map<String, String> parts = new HashMap<>();
+            pattern.matcher(text).results()
+                  .forEach(match -> parts.putIfAbsent(match.group(1).toLowerCase(Locale.ROOT), match.group(2)));
+            String chassis = parts.getOrDefault("chassis", parts.getOrDefault("name", ""));
+            String clanName = parts.getOrDefault("clanname", "");
+            String fullChassis = clanName.isEmpty() ? chassis : "%s (%s)".formatted(chassis, clanName);
+            return (fullChassis + " " + parts.getOrDefault("model", "")).strip();
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         }

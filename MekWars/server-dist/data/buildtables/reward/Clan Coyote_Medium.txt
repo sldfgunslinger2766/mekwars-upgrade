@@ -1,0 +1,33 @@
+Clan Coyote_Medium
+Ryoken (Stormcrow) Prime,157
+Coyotl Prime,126
+Dragonfly (Viper) Prime,71
+Fenris (Ice Ferret) Prime,71
+Ryoken (Stormcrow) B,59
+Black Hawk (Nova) Prime,51
+Coyotl B,45
+Black Hawk (Nova) A,40
+Dragonfly (Viper) A,40
+Ryoken (Stormcrow) A,39
+Fenris (Ice Ferret) B,31
+Black Hawk (Nova) B,30
+Black Hawk (Nova) D,30
+Ryoken (Stormcrow) C,29
+Coyotl A,27
+Dragonfly (Viper) B,21
+Dragonfly (Viper) D,21
+Fenris (Ice Ferret) C,21
+Fenris (Ice Ferret) D,21
+Black Hawk (Nova) C,20
+Ryoken (Stormcrow) D,20
+Fenris (Ice Ferret) A,10
+Shadow Hawk IIC,6
+Battle Cobra A,2
+Battle Cobra Prime,2
+Goshawk (Vapor Eagle),2
+Goshawk (Vapor Eagle) 2,2
+Griffin IIC,2
+Battle Cobra B,1
+Goshawk (Vapor Eagle) 5,1
+Griffin IIC 2,1
+Shadow Hawk IIC 2,1

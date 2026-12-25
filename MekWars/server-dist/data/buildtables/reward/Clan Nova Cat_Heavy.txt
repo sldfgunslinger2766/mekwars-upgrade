@@ -1,0 +1,27 @@
+Clan Nova Cat_Heavy
+Loki (Hellbringer) Prime,120
+Spirit Walker Prime,112
+Vulture (Mad Dog) Prime,98
+Lupus Prime,80
+Mad Cat (Timber Wolf) Prime,77
+Spirit Walker A,64
+Loki (Hellbringer) A,60
+Lupus A,58
+Mad Cat (Timber Wolf) C,58
+Vulture (Mad Dog) B,49
+Lupus B,47
+Vulture (Mad Dog) A,39
+Loki (Hellbringer) B,30
+Mad Cat (Timber Wolf) A,29
+Vulture (Mad Dog) C,20
+Mad Cat (Timber Wolf) B,19
+Mad Cat (Timber Wolf) D,19
+Thor (Summoner) Prime,6
+Galahad (Glass Spider),3
+Thor (Summoner) C,3
+Thor (Summoner) D,3
+Thor (Summoner) B,2
+Black Knight BL-6b-KNT,1
+Fire Scorpion,1
+Thor (Summoner) A,1
+Thresher,1

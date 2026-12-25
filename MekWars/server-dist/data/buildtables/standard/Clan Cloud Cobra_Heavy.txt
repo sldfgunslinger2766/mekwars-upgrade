@@ -1,0 +1,51 @@
+Clan Cloud Cobra_Heavy
+Archer ARC-2Rb,55
+Ostroc OSR-2Cb,55
+Bombardier BMB-12D,44
+Crusader CRD-2R,39
+Flashman FLS-8K,39
+Shootist ST-8A,38
+Black Knight BL-6-KNT,37
+Loki (Hellbringer) Prime,33
+Thunderbolt TDR-5Sb,30
+Champion C,29
+Galahad (Glass Spider),29
+Rifleman IIC,29
+Thresher,29
+Archer C,28
+Exterminator EXT-4D,28
+Grizzly,28
+Lancelot LNC25-01,28
+Orion ON1-Kb,28
+Rifleman C,28
+Warhammer C,28
+Warhammer WHM-6Rb,28
+Guillotine IIC,27
+Thunderbolt C,27
+Excalibur EXC-B2,22
+Marauder MAD-2R,22
+Vulture (Mad Dog) Prime,22
+Loki (Hellbringer) A,17
+Spirit Walker Prime,17
+Lupus Prime,12
+Lupus A,11
+Mad Cat (Timber Wolf) Prime,11
+Marauder MAD-1R,11
+Vulture (Mad Dog) A,11
+Vulture (Mad Dog) B,11
+Marauder C,7
+Excalibur EXC-B2b,6
+Loki (Hellbringer) B,6
+Lupus B,6
+Mad Cat (Timber Wolf) A,6
+Mad Cat (Timber Wolf) B,6
+Mad Cat (Timber Wolf) C,6
+Mad Cat (Timber Wolf) D,6
+Spirit Walker A,6
+Vulture (Mad Dog) C,6
+Black Knight BL-6b-KNT,1
+Guillotine GLT-3N,1
+Masauwu,1
+Matador,1
+Thor (Summoner) A,1
+Thor (Summoner) Prime,1

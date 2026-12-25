@@ -1,0 +1,50 @@
+Clan Star Adder_Light
+Stinger STG-3Gb,91
+Talon TLN-5W,56
+Firefly C,55
+Night Hawk NTK-2Q,47
+Thorn THE-N,47
+UrbanMech IIC,47
+Mercury MCY-99,38
+Ostscout OTT-7Jb,38
+Locust LCT-1Vb,35
+Locust IIC,31
+Koshi (Mist Lynx) Prime,29
+Mongoose MON-66,28
+Peregrine (Horned Owl),28
+Puma (Adder) Prime,27
+Uller (Kit Fox) Prime,27
+Vixen (Incubus) 2,27
+Locust IIC 3,26
+Hussar HSR-200-Db,20
+Hussar HSR-200-D,19
+Koshi (Mist Lynx) B,19
+Mongoose MON-66b,19
+Peregrine (Horned Owl) 2,19
+Puma (Adder) B,18
+Puma (Adder) D,18
+Stinger C 2,18
+Uller (Kit Fox) B,18
+Dasher (Fire Moth) C,10
+Vixen (Incubus),10
+Dasher (Fire Moth) A,9
+Dasher (Fire Moth) B,9
+Dasher (Fire Moth) D,9
+Dasher (Fire Moth) Prime,9
+Koshi (Mist Lynx) A,9
+Koshi (Mist Lynx) C,9
+Koshi (Mist Lynx) D,9
+Puma (Adder) A,9
+Puma (Adder) C,9
+Uller (Kit Fox) A,9
+Uller (Kit Fox) D,9
+Vixen (Incubus) 7,9
+Vixen (Incubus) 8,9
+Locust C,4
+Thorn THE-Nb,2
+Baboon (Howler),1
+Commando IIC,1
+Locust IIC 2,1
+Mandrill,1
+Sling SL-1G,1
+Stinger C,1

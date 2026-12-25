@@ -1,0 +1,31 @@
+Clan Hells Horses_Medium
+Black Hawk (Nova) Prime,143
+Shadow Hawk IIC,121
+Ryoken (Stormcrow) Prime,84
+Dragonfly (Viper) Prime,79
+Fenris (Ice Ferret) Prime,78
+Black Hawk (Nova) D,76
+Black Hawk (Nova) B,48
+Dragonfly (Viper) A,39
+Fenris (Ice Ferret) B,39
+Black Hawk (Nova) A,38
+Black Hawk (Nova) C,38
+Ryoken (Stormcrow) B,31
+Dragonfly (Viper) B,29
+Dragonfly (Viper) D,29
+Fenris (Ice Ferret) C,29
+Fenris (Ice Ferret) D,29
+Ryoken (Stormcrow) A,21
+Ryoken (Stormcrow) C,11
+Ryoken (Stormcrow) D,11
+Fenris (Ice Ferret) A,10
+Griffin IIC,4
+Battle Cobra Prime,2
+Goshawk (Vapor Eagle),2
+Goshawk (Vapor Eagle) 2,2
+Battle Cobra A,1
+Battle Cobra B,1
+Coyotl Prime,1
+Goshawk (Vapor Eagle) 5,1
+Griffin IIC 2,1
+Lynx C,1

@@ -1,0 +1,27 @@
+Clan Jade Falcon_Assault
+Gladiator (Executioner) Prime,172
+Man O' War (Gargoyle) A,97
+Gladiator (Executioner) A,77
+Man O' War (Gargoyle) B,77
+Man O' War (Gargoyle) C,77
+Man O' War (Gargoyle) D,77
+Masakari (Warhawk) Prime,71
+Man O' War (Gargoyle) Prime,58
+Gladiator (Executioner) B,57
+Masakari (Warhawk) C,54
+Gladiator (Executioner) C,38
+Gladiator (Executioner) D,38
+Masakari (Warhawk) B,36
+Masakari (Warhawk) A,18
+Masakari (Warhawk) I,18
+Gladiator-B (Executioner-B) Prime,9
+Marauder IIC,5
+Gladiator-B (Executioner-B) A,4
+Phoenix Hawk IIC,4
+Highlander IIC,3
+Gladiator-B (Executioner-B) B,2
+Gladiator-B (Executioner-B) C,2
+Emperor EMP-6A,1
+Marauder IIC 9,1
+Phoenix Hawk IIC 2,1
+Warhammer IIC,1

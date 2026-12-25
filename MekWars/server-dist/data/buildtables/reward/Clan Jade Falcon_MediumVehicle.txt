@@ -1,0 +1,11 @@
+Clan Jade Falcon_MediumVehicle
+Zephyr Hovertank (Royal),765
+Hachiman Fire Support Tank,72
+Ares Medium Tank,59
+Ku Wheeled Assault Tank,54
+Bandit (C) Hovercraft A,10
+Bandit (C) Hovercraft B,10
+Bandit (C) Hovercraft C,10
+Bandit (C) Hovercraft D,10
+Bandit (C) Hovercraft Prime,10
+Epona Pursuit Tank Prime,1

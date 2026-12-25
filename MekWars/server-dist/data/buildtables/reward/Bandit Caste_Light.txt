@@ -1,0 +1,41 @@
+Bandit Caste_Light
+Powerman SC XI-M LoaderMech MOD,104
+Locust IIC,88
+Night Hawk NTK-2Q,78
+Talon TLN-5W,76
+Peregrine (Horned Owl),65
+Crosscut ED-X4K LoggerMech,64
+Hussar HSR-200-Db,49
+Stinger C,45
+Stinger C 2,45
+Mercury MCY-99,35
+Ostscout OTT-7Jb,35
+Vixen (Incubus),33
+Stinger STG-3Gb,30
+Crosscut ED-X2M LoggerMech MOD,25
+Firefly C,25
+Mongoose MON-66,25
+Mongoose MON-66b,25
+Koshi (Mist Lynx) C,20
+Peregrine (Horned Owl) 2,19
+Koshi (Mist Lynx) D,17
+Vixen (Incubus) 2,12
+Crosscut ED-X2 LoggerMech (RL),10
+Koshi (Mist Lynx) Prime,10
+Koshi (Mist Lynx) A,9
+Koshi (Mist Lynx) B,9
+Vixen (Incubus) 8,6
+Firefly FFL-3SLE,5
+Puma (Adder) Prime,5
+Vixen (Incubus) 7,5
+Uller (Kit Fox) Prime,4
+Locust IIC 2,3
+Puma (Adder) B,3
+Puma (Adder) D,3
+Uller (Kit Fox) A,3
+Uller (Kit Fox) B,3
+Locust IIC 3,2
+Puma (Adder) A,2
+Puma (Adder) C,2
+Uller (Kit Fox) D,2
+Mandrill,1

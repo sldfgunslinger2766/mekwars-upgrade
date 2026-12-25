@@ -1,0 +1,5 @@
+Clan Nova Cat_AssaultVehicle
+Mars Assault Vehicle,683
+Puma Assault Tank PAT-005b,176
+Rhino Fire Support Tank (Royal),81
+Fury Command Tank (Royal),60

@@ -1,10 +1,20 @@
 Periphery_Heavy
-@Common_Heavy,50
-@Rare_Heavy,1
-@Steiner_Heavy,2
-@Marik_Heavy,2
-@Liao_Heavy,2
-@Kurita_Heavy,2
-@Davion_Heavy,2
-Merlin MLN-1A,5
-Merlin MLN-1B,5
+Archer ARC-2R,117
+Crusader CRD-3R,117
+Rifleman RFL-3N,117
+Warhammer WHM-6R,117
+Grasshopper GHR-5H,81
+Orion ON1-K,81
+Thunderbolt TDR-5S,81
+Ostsol OTL-4D,45
+Guillotine GLT-4L,36
+Ostroc OSR-2C,36
+Quickdraw QKD-4G,36
+Bombardier BMB-10D,27
+Catapult CPLT-C1,27
+Marauder MAD-3R,27
+Ostroc OSR-2L,18
+Guillotine GLT-4P,9
+Ostroc OSR-3C,9
+Quickdraw QKD-4H,9
+Quickdraw QKD-5A,9

@@ -1,0 +1,35 @@
+Clan Ice Hellion_Medium
+Fenris (Ice Ferret) Prime,164
+Dragonfly (Viper) Prime,120
+Ryoken (Stormcrow) Prime,108
+Fenris (Ice Ferret) B,82
+Goshawk (Vapor Eagle),72
+Dragonfly (Viper) A,56
+Fenris (Ice Ferret) C,55
+Fenris (Ice Ferret) D,55
+Dragonfly (Viper) B,46
+Dragonfly (Viper) D,46
+Ryoken (Stormcrow) B,39
+Ryoken (Stormcrow) A,29
+Goshawk (Vapor Eagle) 5,27
+Ryoken (Stormcrow) C,20
+Fenris (Ice Ferret) A,18
+Goshawk (Vapor Eagle) 2,12
+Ryoken (Stormcrow) D,10
+Black Hawk (Nova) Prime,6
+Shadow Hawk IIC,6
+Black Hawk (Nova) A,4
+Battle Cobra Prime,3
+Black Hawk (Nova) B,3
+Black Hawk (Nova) D,3
+Battle Cobra A,2
+Battle Cobra B,2
+Black Hawk (Nova) C,2
+Coyotl Prime,2
+Griffin IIC,2
+Coyotl B,1
+Crab CRB-27b,1
+Griffin GRF-2N,1
+Griffin IIC 2,1
+Lynx C,1
+Lynx LNX-9Q,1

@@ -1,0 +1,8 @@
+Free Worlds League Rebels_MediumVehicle
+Vedette Medium Tank,535
+Vedette Medium Tank (AC2),188
+Maxim Heavy Hover Transport,149
+Condor Heavy Hover Tank,59
+Falcon Hover Tank,30
+Maxim Heavy Hover Transport (SRM2),20
+Maxim Heavy Hover Transport (SRM4),20

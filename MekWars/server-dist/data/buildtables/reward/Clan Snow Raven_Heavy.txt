@@ -1,0 +1,30 @@
+Clan Snow Raven_Heavy
+Loki (Hellbringer) Prime,138
+Vulture (Mad Dog) Prime,98
+Thor (Summoner) Prime,86
+Loki (Hellbringer) A,69
+Woodsman Prime,64
+Mad Cat (Timber Wolf) Prime,51
+Vulture (Mad Dog) B,49
+Lupus Prime,45
+Loki (Hellbringer) B,39
+Thor (Summoner) C,39
+Vulture (Mad Dog) A,39
+Lupus A,32
+Mad Cat (Timber Wolf) C,32
+Lupus B,30
+Thor (Summoner) B,29
+Thor (Summoner) D,29
+Vulture (Mad Dog) C,29
+Mad Cat (Timber Wolf) A,20
+Thor (Summoner) A,19
+Woodsman A,18
+Mad Cat (Timber Wolf) B,11
+Mad Cat (Timber Wolf) D,11
+Woodsman B,9
+Spirit Walker Prime,8
+Crossbow Prime,2
+Galahad (Glass Spider),2
+Spirit Walker A,2
+Crossbow A,1
+Crossbow B,1

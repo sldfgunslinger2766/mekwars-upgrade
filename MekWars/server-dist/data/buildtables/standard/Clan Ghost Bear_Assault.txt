@@ -1,0 +1,60 @@
+Clan Ghost Bear_Assault
+Stalker STK-3Fb,60
+Supernova,55
+BattleMaster BLR-1Gb,42
+Kraken (Bane),40
+Thug THG-11Eb,40
+Atlas C 2,38
+King Crab KGC-000b,36
+Kodiak,36
+Imp C,33
+Warhammer IIC 2,33
+Emperor EMP-6A,28
+Highlander IIC,27
+Marauder IIC,27
+Phoenix Hawk IIC,27
+Pillager PLG-3Z,27
+Victor C,25
+Crockett CRK-5003-1b,24
+Crockett CRK-5003-1,22
+Atlas II AS7-D-H,20
+Gladiator-B (Executioner-B) Prime,20
+Highlander HGN-732b,20
+Gladiator (Executioner) D,19
+Gladiator (Executioner) Prime,19
+Annihilator C,18
+Kingfisher Prime,18
+Man O' War (Gargoyle) Prime,14
+Thug THG-11E,14
+Atlas AS7-D,13
+Atlas C 3,13
+Atlas II AS7-D-H2,13
+Gladiator-B (Executioner-B) A,13
+Annihilator C 2,12
+Kingfisher A,12
+Kingfisher D,12
+Marauder IIC 9,8
+Gladiator (Executioner) A,7
+Gladiator (Executioner) B,7
+Gladiator (Executioner) C,7
+Gladiator-B (Executioner-B) B,7
+Gladiator-B (Executioner-B) C,7
+Highlander HGN-732,7
+Man O' War (Gargoyle) A,7
+Man O' War (Gargoyle) B,7
+Man O' War (Gargoyle) C,7
+Man O' War (Gargoyle) D,7
+Warhammer IIC,7
+Annihilator ANH-1G,6
+Annihilator ANH-1X,6
+BattleMaster BLR-1Gbc,6
+Imp IMP-1B,6
+Kingfisher B,6
+Kingfisher C,6
+Marauder IIC 8,6
+Atlas C,1
+Behemoth (Stone Rhino),1
+Behemoth (Stone Rhino) 4,1
+Shogun C,1
+Spartan C,1
+Thunder Stallion,1

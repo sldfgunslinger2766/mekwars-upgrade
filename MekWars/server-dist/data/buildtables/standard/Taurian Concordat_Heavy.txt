@@ -1,0 +1,37 @@
+Taurian Concordat_Heavy
+Archer ARC-2R,115
+Crusader CRD-3R,87
+Rifleman RFL-3N,87
+Warhammer WHM-6R,73
+JagerMech JM6-S,63
+Thunderbolt TDR-5S,62
+Grasshopper GHR-5H,60
+Lumberjack LM4/P,59
+Orion ON1-K,53
+Marauder MAD-3R,40
+Quickdraw QKD-4G,40
+Ostsol OTL-4D,34
+Ostroc OSR-2C,28
+Guillotine GLT-4L,27
+Catapult CPLT-C1,22
+Bombardier BMB-10D,20
+Warhammer WHM-6D,15
+Ostroc OSR-2L,14
+Hammerhands HMH-3D,13
+Koschei KSC-3I,13
+Quickdraw QKD-5A,13
+Archer ARC-1A,7
+Guillotine GLT-4P,7
+Hammerhands HMH-4D,7
+Koschei KSC-3L,7
+Orion ON1-V,7
+Ostroc OSR-3C,7
+Quickdraw QKD-4H,7
+Crusader CRD-3D,4
+Black Knight BL-7-KNT,1
+Champion CHP-2N,1
+Crusader CRD-3L,1
+Grommet D90 MilitiaMech,1
+JagerMech JM6-A,1
+Marauder MAD-3D,1
+Ostroc OSR-9C,1

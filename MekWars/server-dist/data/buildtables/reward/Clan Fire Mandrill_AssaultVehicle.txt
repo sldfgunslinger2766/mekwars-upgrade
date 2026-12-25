@@ -1,0 +1,5 @@
+Clan Fire Mandrill_AssaultVehicle
+Mars Assault Vehicle,667
+Puma Assault Tank PAT-005b,174
+Rhino Fire Support Tank (Royal),99
+Fury Command Tank (Royal),61

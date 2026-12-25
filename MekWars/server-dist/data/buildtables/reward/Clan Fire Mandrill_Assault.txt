@@ -1,0 +1,22 @@
+Clan Fire Mandrill_Assault
+Highlander IIC,124
+Gladiator (Executioner) Prime,121
+Phoenix Hawk IIC,109
+Man O' War (Gargoyle) A,81
+Gladiator-B (Executioner-B) Prime,78
+Gladiator (Executioner) A,60
+Man O' War (Gargoyle) B,60
+Man O' War (Gargoyle) C,60
+Man O' War (Gargoyle) D,60
+Gladiator (Executioner) B,41
+Man O' War (Gargoyle) Prime,40
+Gladiator-B (Executioner-B) A,39
+Phoenix Hawk IIC 2,36
+Gladiator (Executioner) C,22
+Gladiator (Executioner) D,20
+Gladiator-B (Executioner-B) B,19
+Gladiator-B (Executioner-B) C,19
+Marauder IIC,6
+Emperor EMP-6A,1
+Marauder IIC 9,1
+Warhammer IIC,1

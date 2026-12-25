@@ -1,0 +1,62 @@
+Clan Steel Viper_Medium
+Griffin GRF-2N,78
+Shadow Hawk SHD-2Hb,78
+Sentinel STN-3L,53
+Shadow Hawk IIC,53
+Crab CRB-27b,47
+Battle Cobra Prime,44
+Wyvern WVE-5Nb,37
+Kintaro KTO-19b,36
+Crab CRB-27,30
+Great Wyrm,30
+Hunchback IIC,30
+Lynx LNX-9Q,30
+Wyvern IIC,30
+Fenris (Ice Ferret) Prime,23
+Naja,22
+Phoenix Hawk PXH-1b 'Special',19
+Dragonfly (Viper) Prime,18
+Kintaro KTO-19,18
+Ryoken (Stormcrow) Prime,18
+Goshawk (Vapor Eagle),17
+Shadow Cat Prime,17
+Battle Cobra A,16
+Shadow Hawk C,14
+Coyotl Prime,13
+Night Chanter Prime,13
+Fenris (Ice Ferret) B,12
+Goshawk (Vapor Eagle) 2,12
+Goshawk (Vapor Eagle) 5,12
+Goshawk (Vapor Eagle) 6,12
+Phoenix Hawk C,12
+Battle Cobra B,11
+Shadow Cat A,11
+Black Hawk (Nova) A,7
+Black Hawk (Nova) Prime,7
+Black Hawk (Nova) B,6
+Black Hawk (Nova) C,6
+Black Hawk (Nova) D,6
+Coyotl A,6
+Coyotl B,6
+Dragonfly (Viper) A,6
+Dragonfly (Viper) B,6
+Dragonfly (Viper) C,6
+Dragonfly (Viper) D,6
+Fenris (Ice Ferret) A,6
+Fenris (Ice Ferret) C,6
+Fenris (Ice Ferret) D,6
+Night Chanter A,6
+Ryoken (Stormcrow) A,6
+Ryoken (Stormcrow) B,6
+Ryoken (Stormcrow) C,6
+Ryoken (Stormcrow) D,6
+Shadow Cat B,6
+Griffin IIC,3
+Hellhound (Conjurer) 7,2
+Corvis,1
+Griffin IIC 2,1
+Hellhound (Conjurer),1
+Hoplite HOP-4Bb,1
+Lynx C,1
+Sentinel STN-3Lb,1
+Shadow Hawk IIC 2,1

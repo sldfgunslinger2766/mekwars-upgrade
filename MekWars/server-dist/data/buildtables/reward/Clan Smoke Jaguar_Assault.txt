@@ -1,0 +1,33 @@
+Clan Smoke Jaguar_Assault
+Daishi (Dire Wolf) Prime,130
+Gladiator (Executioner) Prime,122
+Masakari (Warhawk) Prime,74
+Gladiator (Executioner) A,61
+Kingfisher Prime,57
+Daishi (Dire Wolf) A,56
+Masakari (Warhawk) C,56
+Man O' War (Gargoyle) C,49
+Gladiator (Executioner) B,41
+Daishi (Dire Wolf) B,37
+Masakari (Warhawk) B,37
+Man O' War (Gargoyle) A,24
+Man O' War (Gargoyle) B,24
+Man O' War (Gargoyle) D,24
+Man O' War (Gargoyle) Prime,22
+Gladiator (Executioner) C,21
+Gladiator (Executioner) D,20
+Kingfisher A,19
+Kingfisher B,19
+Kingfisher C,19
+Kingfisher D,19
+Masakari (Warhawk) A,19
+Masakari (Warhawk) I,19
+Gladiator-B (Executioner-B) Prime,8
+Highlander IIC,5
+Marauder IIC,5
+Gladiator-B (Executioner-B) A,4
+Gladiator-B (Executioner-B) B,2
+Gladiator-B (Executioner-B) C,2
+Phoenix Hawk IIC,2
+Marauder IIC 9,1
+Phoenix Hawk IIC 2,1

@@ -1,0 +1,20 @@
+Tortuga Dominions_AssaultVehicle
+Partisan Heavy Tank,149
+Demolisher Heavy Tank (Mk. II),132
+Rhino Fire Support Tank,129
+Behemoth Heavy Tank,86
+Devastator Heavy Tank,66
+Rhino Fire Support Tank (Flamer),65
+Rhino Fire Support Tank (MG),65
+Demolisher Heavy Tank (Mk. I),49
+Ontos Heavy Tank,36
+Schrek PPC Carrier,36
+Demolisher Heavy Tank (Defensive),33
+Partisan Heavy Tank (AC2),32
+Partisan Heavy Tank (LRM),32
+Rhino Fire Support Tank (SL),32
+Schrek AC Carrier,32
+Behemoth Heavy Tank (Flamer),18
+SturmFeur Heavy Tank,4
+Behemoth Heavy Tank (Armor),3
+Schrek PPC Carrier (Anti-Infantry),1

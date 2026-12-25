@@ -1,0 +1,44 @@
+Morgraines Valkyrate_Medium
+Phoenix Hawk PXH-1,86
+Griffin GRF-1N,61
+Hermes II HER-2S,61
+Scorpion SCP-1N,61
+Shadow Hawk SHD-2H,56
+Wolverine WVR-6R,51
+Enforcer ENF-4R,40
+Quasit QUA-51T MilitiaMech,40
+Sentinel STN-3K,40
+Vulcan VL-2T,35
+Buster BC XV-M HaulerMech MOD,30
+Chameleon TRC-4B,30
+Wyvern WVE-6N,30
+Blackjack BJ-1,25
+Dervish DV-6M,25
+Assassin ASN-21,20
+Centurion CN9-A,20
+Cicada CDA-2B,20
+Clint CLNT-2-3T,20
+Crab CRB-20,20
+Shadow Hawk SHD-3H,20
+Talos TLS-1B,20
+Trebuchet TBT-5N,20
+Trebuchet TBT-5S,20
+Whitworth WTH-1,20
+Gladiator GLD-4R,15
+Hunchback HBK-4G,15
+Buster BC XV-M-B HaulerMech MOD,10
+Cicada CDA-2A,10
+Hunchback HBK-4H,10
+Blackjack BJ-1X,5
+Centurion CN9-AH,5
+Centurion CN9-AL,5
+Cicada CDA-3C,5
+Dervish DV-1S,5
+Gladiator GLD-3R,5
+Hunchback HBK-4J,5
+Hunchback HBK-4N,5
+Hunchback HBK-4P,5
+Shadow Hawk SHD-1R,5
+Vulcan VL-5T,5
+Wolverine WVR-1R,5
+Wolverine WVR-3R,5

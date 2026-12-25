@@ -1,0 +1,6 @@
+Clan Blood Spirit_LightVehicle
+Lightning Attack Hovercraft (Royal),450
+Lightning Attack Hovercraft,293
+Maultier Hover APC,254
+Asshur Fast Reconnaissance Vehicle,1
+Zorya Light Tank,1

@@ -1,0 +1,9 @@
+Clan Burrock_HeavyVehicle
+Demon Tank,329
+Oro Heavy Tank,248
+Demon Tank (Royal),240
+Ishtar Heavy Fire Support Tank,90
+Kokou Defense Tank,60
+Kokou Defense Tank (XL),30
+Athena Combat Vehicle,2
+Burke Defense Tank,1

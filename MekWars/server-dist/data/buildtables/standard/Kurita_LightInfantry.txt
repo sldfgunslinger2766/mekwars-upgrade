@@ -1,3 +1,0 @@
-Kurita_LightInfantry
-@Common_LightInfantry,50
-@Rare_LightInfantry,1

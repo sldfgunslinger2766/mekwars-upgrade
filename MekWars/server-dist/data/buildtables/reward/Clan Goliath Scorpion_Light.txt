@@ -1,0 +1,31 @@
+Clan Goliath Scorpion_Light
+Peregrine (Horned Owl),123
+Locust IIC,95
+Koshi (Mist Lynx) C,94
+Night Hawk NTK-2Q,87
+Koshi (Mist Lynx) Prime,57
+Peregrine (Horned Owl) 2,55
+Vixen (Incubus),55
+Koshi (Mist Lynx) B,39
+Koshi (Mist Lynx) D,39
+Dasher (Fire Moth) B,38
+Dasher (Fire Moth) D,38
+Puma (Adder) B,37
+Puma (Adder) D,37
+Puma (Adder) Prime,37
+Dasher (Fire Moth) Prime,36
+Dasher (Fire Moth) C,19
+Puma (Adder) A,19
+Puma (Adder) C,19
+Vixen (Incubus) 2,19
+Vixen (Incubus) 8,18
+Vixen (Incubus) 3,17
+Locust IIC 2,5
+Mandrill,3
+Uller (Kit Fox) Prime,3
+Locust IIC 3,2
+Talon TLN-5W,2
+Uller (Kit Fox) A,2
+Uller (Kit Fox) B,2
+Baboon (Howler),1
+Uller (Kit Fox) D,1

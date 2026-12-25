@@ -1,0 +1,39 @@
+Nueva Castile_LightInfantry
+Foot Platoon (Generic) (Rifle 2200+),220
+Motorized Platoon (Generic) (Rifle 2200+),128
+Foot Platoon (Generic) (MG 2200+),79
+Foot Platoon (Generic) (Laser 2230+),53
+Mechanized Hover Platoon (Generic) (Rifle 2200+),53
+Foot Platoon (Generic) (Recoilless 2200+),40
+Jump Platoon (Generic) (Laser 2230+),35
+Mechanized Wheeled Platoon (Generic) (MG 2200+),31
+Motorized Platoon (Generic) (MG 2200+),31
+Foot Platoon (Generic) (Mortar 2200+),26
+Foot Platoon (Generic) (SRM 2400+),26
+Mechanized Tracked Platoon (Generic) (MG 2200+),22
+Mechanized Wheeled Platoon (Generic) (Recoilless 2200+),22
+Motorized Platoon (Generic) (Recoilless 2200+),22
+Field Gun Platoon (Generic) (Motorized AC2 2305+),18
+Jump Platoon (Generic) (Rifle 2200+),18
+Mechanized Hover Platoon (Generic) (Laser 2230+),18
+Motorized Platoon (Generic) (SRM 2400+),18
+Mechanized Tracked Platoon (Generic) (Recoilless 2200+),13
+Mechanized Wheeled Platoon (Generic) (Mortar 2200+),13
+Motorized Platoon (Generic) (Laser 2230+),13
+Motorized Platoon (Generic) (Mortar 2200+),13
+Field Gun Platoon (Generic) (Motorized AC5 2255+),9
+Field Gun Platoon (Generic) (Wheeled AC2 2305+),9
+Mechanized Hover Platoon (Generic) (MG 2200+),9
+Mechanized Tracked Platoon (Generic) (SRM 2400+),9
+Field Gun Platoon (Generic) (Motorized AC10 2465+),4
+Field Gun Platoon (Generic) (Tracked AC10 2465+),4
+Field Gun Platoon (Generic) (Tracked AC2 2305+),4
+Field Gun Platoon (Generic) (Tracked AC5 2255+),4
+Field Gun Platoon (Generic) (Wheeled AC10 2465+),4
+Field Gun Platoon (Generic) (Wheeled AC5 2255+),4
+Jump Platoon (Generic) (MG 2200+),4
+Mechanized Tracked Platoon (Generic) (Laser 2230+),4
+Mechanized Tracked Platoon (Generic) (Mortar 2200+),4
+Mechanized Wheeled Platoon (Generic) (Laser 2230+),4
+Mechanized Wheeled Platoon (Generic) (Rifle 2200+),4
+Mechanized Wheeled Platoon (Generic) (SRM 2400+),4

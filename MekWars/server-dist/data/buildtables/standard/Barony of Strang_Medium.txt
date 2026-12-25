@@ -1,0 +1,55 @@
+Barony of Strang_Medium
+Phoenix Hawk PXH-1,83
+Griffin GRF-1N,61
+Hermes II HER-2S,60
+Scorpion SCP-1N,58
+Shadow Hawk SHD-2H,58
+Wolverine WVR-6R,51
+Enforcer ENF-4R,39
+Sentinel STN-3K,37
+Quasit QUA-51T MilitiaMech,36
+Vulcan VL-2T,34
+Wyvern WVE-6N,31
+Chameleon TRC-4B,29
+Buster BC XV-M HaulerMech MOD,27
+Blackjack BJ-1,26
+Dervish DV-6M,25
+Crab CRB-20,22
+Trebuchet TBT-5N,22
+Centurion CN9-A,21
+Assassin ASN-21,20
+Clint CLNT-2-3T,20
+Whitworth WTH-1,20
+Trebuchet TBT-5S,19
+Cicada CDA-2B,18
+Shadow Hawk SHD-3H,18
+Talos TLS-1B,18
+Hunchback HBK-4G,16
+Gladiator GLD-4R,14
+Cicada CDA-2A,11
+Hunchback HBK-4H,10
+Buster BC XV-M-B HaulerMech MOD,9
+Centurion CN9-AL,6
+Hunchback HBK-4P,6
+Blackjack BJ-1X,5
+Centurion CN9-AH,5
+Cicada CDA-3C,5
+Dervish DV-1S,5
+Gladiator GLD-3R,5
+Hunchback HBK-4J,5
+Hunchback HBK-4N,5
+Shadow Hawk SHD-1R,5
+Vulcan VL-5T,5
+Wolverine WVR-1R,5
+Wolverine WVR-3R,5
+Vindicator VND-1R,3
+Griffin GRF-1S,2
+Shadow Hawk SHD-2D,2
+Shadow Hawk SHD-2K,2
+Wolverine WVR-6K,2
+Phoenix Hawk LAM PHX-HK2,1
+Phoenix Hawk LAM PHX-HK2M,1
+Phoenix Hawk PXH-1D,1
+Phoenix Hawk PXH-1K,1
+Wolverine WVR-6D,1
+Wolverine WVR-6M,1

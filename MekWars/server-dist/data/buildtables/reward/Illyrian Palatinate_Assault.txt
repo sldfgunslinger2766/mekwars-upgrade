@@ -1,0 +1,26 @@
+Illyrian Palatinate_Assault
+BattleMaster BLR-1G,148
+Stalker STK-3F,113
+Banshee BNC-3E,101
+Stalker STK-4N,76
+Goliath GOL-1H,73
+Zeus ZEU-6S,73
+Awesome AWS-8Q,60
+Atlas AS7-RS,55
+Longbow LGB-7Q,38
+Victor VTR-9B,38
+Cyclops CP-10-Z,37
+Longbow LGB-8C,28
+Awesome AWS-8V,21
+Atlas AS7-D,20
+Awesome AWS-8T,20
+Stalker STK-3H,20
+Victor VTR-9A1,18
+Awesome AWS-8R,10
+Longbow LGB-0W,10
+Longbow LGB-0W2,10
+Cyclops CP-10-Q,9
+Victor VTR-9A,9
+Victor VTR-9S,9
+King Crab KGC-0000,1
+Thug THG-10E,1

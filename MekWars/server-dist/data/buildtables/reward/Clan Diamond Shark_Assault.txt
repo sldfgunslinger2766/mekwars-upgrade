@@ -1,0 +1,21 @@
+Clan Diamond Shark_Assault
+Gladiator (Executioner) Prime,143
+Man O' War (Gargoyle) A,101
+Marauder IIC,94
+Man O' War (Gargoyle) B,80
+Man O' War (Gargoyle) C,80
+Man O' War (Gargoyle) D,80
+Gladiator-B (Executioner-B) Prime,79
+Gladiator (Executioner) A,62
+Man O' War (Gargoyle) Prime,59
+Gladiator (Executioner) B,42
+Gladiator (Executioner) C,40
+Gladiator-B (Executioner-B) A,39
+Gladiator (Executioner) D,21
+Gladiator-B (Executioner-B) B,19
+Gladiator-B (Executioner-B) C,19
+Marauder IIC 9,19
+Marauder IIC 8,18
+Highlander IIC,2
+Phoenix Hawk IIC,2
+Phoenix Hawk IIC 2,1

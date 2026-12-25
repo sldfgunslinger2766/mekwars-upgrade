@@ -1,0 +1,38 @@
+Clan Blood Spirit_LightVehicle
+Zorya Light Tank,192
+Shamash Reconnaissance Vehicle,88
+Mithras Light Tank,67
+Asshur Artillery Spotter,65
+Zorya Light Tank (Ammo),65
+Indra Infantry Transport,46
+Galleon Light Tank GAL-100,45
+Odin Scout Tank,45
+Asshur Fast Reconnaissance Vehicle,39
+Lightning Attack Hovercraft (Royal),39
+Svantovit Infantry Fighting Vehicle,36
+Heavy Tracked APC,30
+Heavy Wheeled APC,30
+Lightning Attack Hovercraft,25
+Maultier Hover APC,24
+Heavy Hover APC,21
+Armored Personnel Carrier (Tracked),18
+Heavy Tracked APC (MG),15
+Heavy Wheeled APC (MG),15
+Armored Personnel Carrier (Wheeled),12
+Heavy Hover APC (MG),12
+Armored Personnel Carrier (Hover),9
+Svantovit Infantry Fighting Vehicle (Original),9
+Armored Personnel Carrier (Hover SRM),6
+Armored Personnel Carrier (Tracked SRM),6
+Badger (C) Tracked Transport Prime,6
+Armored Personnel Carrier (Hover LRM),3
+Armored Personnel Carrier (Hover MG),3
+Armored Personnel Carrier (Tracked LRM),3
+Armored Personnel Carrier (Tracked MG),3
+Armored Personnel Carrier (Wheeled LRM),3
+Armored Personnel Carrier (Wheeled MG),3
+Armored Personnel Carrier (Wheeled SRM),3
+Badger (C) Tracked Transport A,3
+Badger (C) Tracked Transport B,3
+Badger (C) Tracked Transport C,3
+Badger (C) Tracked Transport D,3

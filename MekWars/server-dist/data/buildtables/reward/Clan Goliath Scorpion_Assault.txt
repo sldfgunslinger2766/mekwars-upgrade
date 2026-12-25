@@ -1,0 +1,23 @@
+Clan Goliath Scorpion_Assault
+Marauder IIC,129
+Gladiator (Executioner) Prime,98
+Emperor EMP-6A,97
+Man O' War (Gargoyle) A,94
+Phoenix Hawk IIC,73
+Man O' War (Gargoyle) C,63
+Man O' War (Gargoyle) D,63
+Warhammer IIC,55
+Gladiator-B (Executioner-B) Prime,50
+Gladiator (Executioner) A,49
+Man O' War (Gargoyle) B,47
+Gladiator (Executioner) B,33
+Man O' War (Gargoyle) Prime,32
+Gladiator (Executioner) C,31
+Gladiator-B (Executioner-B) A,18
+Gladiator (Executioner) D,16
+Gladiator-B (Executioner-B) B,15
+Gladiator-B (Executioner-B) C,15
+Warhammer IIC 2,14
+Highlander IIC,3
+Marauder IIC 9,1
+Phoenix Hawk IIC 2,1

@@ -1,2 +1,15 @@
 Rare_HeavyVehicle
-@Common_HeavyVehicle,50
+Brutus Assault Tank,196
+Demon Tank,185
+Burke Defense Tank,164
+Brutus Assault Tank (LRM),95
+Brutus Assault Tank (PPC),95
+Magi Infantry Support Vehicle,81
+Padilla Heavy Artillery Tank,59
+Demon Tank (Royal),49
+Tokugawa Heavy Tank TKG-150,29
+Brutus Assault Tank (PPC 2),24
+Von Luckner Heavy Tank VNL-K100,7
+Von Luckner Heavy Tank VNL-K70,6
+Pike Support Vehicle (AC5),5
+Pike Support Vehicle (Missile),5

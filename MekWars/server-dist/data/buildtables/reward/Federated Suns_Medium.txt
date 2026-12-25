@@ -1,0 +1,41 @@
+Federated Suns_Medium
+Enforcer ENF-4R,123
+Griffin GRF-1N,91
+Dervish DV-6M,89
+Shadow Hawk SHD-2D,82
+Phoenix Hawk PXH-1D,64
+Centurion CN9-A,54
+Wolverine WVR-6D,50
+Shadow Hawk SHD-2H,46
+Crab CRB-20,45
+Wolverine WVR-6R,39
+Phoenix Hawk PXH-1,27
+Cicada CDA-2A,22
+Trebuchet TBT-5N,22
+Assassin ASN-21,21
+Centurion CN9-AL,21
+Kintaro KTO-18,20
+Clint CLNT-2-3T,18
+Vulcan VL-5T,18
+Whitworth WTH-1,18
+Centurion CN9-AH,15
+Blackjack BJ-1,13
+Hunchback HBK-4G,13
+Hunchback HBK-4H,12
+Hunchback HBK-4N,9
+Hunchback HBK-4P,9
+Phoenix Hawk LAM PHX-HK2,9
+Trebuchet TBT-5S,9
+Vindicator VND-1R,7
+Phoenix Hawk LAM PHX-HK2M,6
+Hermes II HER-2S,4
+Vulcan VL-2T,4
+Blackjack BJ-1DB,3
+Blackjack BJ-1DC,3
+Clint CLNT-1-2R,3
+Clint CLNT-2-4T,3
+Hunchback HBK-4J,3
+Phoenix Hawk PXH-1K,1
+Shadow Hawk SHD-2K,1
+Wolverine WVR-6K,1
+Wyvern WVE-6N,1

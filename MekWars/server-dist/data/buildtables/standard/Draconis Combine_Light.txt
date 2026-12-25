@@ -1,0 +1,33 @@
+Draconis Combine_Light
+Wasp WSP-1A,152
+Panther PNT-9R,139
+Locust LCT-1V,98
+Jenner JR7-D,91
+Stinger STG-3R,69
+Firestarter FS9-H,51
+Wasp WSP-1K,48
+Javelin JVN-10N,34
+Stinger STG-3G,34
+Jenner JR7-F,32
+Locust LCT-3V,28
+Spider SDR-5V,27
+Mongoose MON-67,22
+UrbanMech UM-R60,18
+Javelin JVN-10F 'Fire Javelin',17
+Ostscout OTT-7J,17
+Wasp LAM WSP-105,17
+Panther PNT-9ALAG,16
+Spider SDR-5K,16
+Hermes HER-1A,11
+Hermes HER-1B,11
+Panther PNT-8Z,11
+Stinger LAM STG-A10,11
+Stinger LAM STG-A5,11
+Javelin JVN-10A,6
+Commando COM-2D,4
+Locust LCT-1S,2
+Commando COM-1B,1
+Locust LCT-1M,1
+Valkyrie VLK-QA,1
+Valkyrie VLK-QF,1
+Wasp WSP-1D,1

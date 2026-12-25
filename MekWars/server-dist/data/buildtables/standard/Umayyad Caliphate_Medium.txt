@@ -1,0 +1,45 @@
+Umayyad Caliphate_Medium
+Buster BC XV-M HaulerMech MOD,77
+Dervish DV-1S,67
+Scorpion SCP-1N,63
+Gladiator GLD-4R,49
+Chameleon TRC-4B,44
+Talos TLS-1B,44
+Icarus II ICR-1S,42
+Phoenix PX-1R,38
+Blackjack BJ-1,35
+Phoenix Hawk PXH-1,35
+Sentinel STN-3K,35
+Clint CLNT-2-3T,34
+Griffin GRF-1N,34
+Hermes II HER-2S,33
+Rifleman RFL-2N,30
+Vulcan VL-2T,30
+Shadow Hawk SHD-1R,29
+Swordsman SWD-2,28
+Dervish DV-6M,24
+Phoenix PX-3R,20
+Wolverine WVR-1R,20
+Wolverine WVR-3R,20
+Shadow Hawk SHD-3H,19
+Cicada CDA-2A,15
+Rifleman RFL-1N,15
+Buster BC XV-M-B HaulerMech MOD,14
+Centurion CN9-AL,14
+Shadow Hawk SHD-2H,11
+Gladiator GLD-1R,10
+Gladiator GLD-3R,10
+Hunchback HBK-4H,10
+Centurion CN9-A,6
+Cicada CDA-2B,5
+Hunchback HBK-4G,5
+Hunchback HBK-4J,5
+Hunchback HBK-4N,5
+Hunchback HBK-4P,5
+Phoenix PX-4R,5
+Vulcan VL-5T,5
+Wolverine WVR-6R,5
+Assassin ASN-21,1
+Trebuchet TBT-5N,1
+Whitworth WTH-1,1
+Wyvern WVE-6N,1

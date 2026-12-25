@@ -1,0 +1,56 @@
+Clan Ice Hellion_Light
+Mercury MCY-99,63
+Stinger C,52
+Talon TLN-5W,49
+Locust IIC 2,45
+Hussar HSR-200-Db,39
+Firefly C,34
+Night Hawk NTK-2Q,34
+UrbanMech IIC,34
+Ostscout OTT-7Jb,33
+Baboon (Howler),30
+Commando IIC,30
+Devil,29
+Drift Shag,29
+Icestorm,29
+Thorn THE-N,26
+Koshi (Mist Lynx) Prime,25
+Hussar HSR-200-D,24
+Peregrine (Horned Owl),24
+Locust LCT-1Vb,23
+Snow Fox,22
+Locust IIC,20
+Koshi (Mist Lynx) C,17
+Mongoose MON-66,17
+Mongoose MON-66b,17
+Thorn THE-Nb,17
+Vixen (Incubus),17
+Koshi (Mist Lynx) D,16
+Dasher (Fire Moth) B,15
+Dasher (Fire Moth) C,15
+Dasher (Fire Moth) Prime,15
+Talon TLN-5W-EC,15
+Stinger STG-3Gb,14
+Peregrine (Horned Owl) 2,10
+Puma (Adder) B,9
+Puma (Adder) D,9
+Vixen (Incubus) 2,9
+Dasher (Fire Moth) A,8
+Dasher (Fire Moth) D,8
+Koshi (Mist Lynx) A,8
+Koshi (Mist Lynx) B,8
+Puma (Adder) A,8
+Puma (Adder) C,8
+Puma (Adder) Prime,8
+Vixen (Incubus) 7,8
+Vixen (Incubus) 8,8
+Snow Fox 2,7
+Locust C,4
+Locust IIC 3,1
+Mandrill,1
+Sling SL-1G,1
+Stinger C 2,1
+Uller (Kit Fox) A,1
+Uller (Kit Fox) B,1
+Uller (Kit Fox) D,1
+Uller (Kit Fox) Prime,1

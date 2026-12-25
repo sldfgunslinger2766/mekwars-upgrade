@@ -1,0 +1,26 @@
+Morgraines Valkyrate_Assault
+Banshee BNC-3E,221
+BattleMaster BLR-1G,114
+Scavenger SC-V-M MilitiaMech,86
+Stalker STK-3F,86
+Charger CGR-1A1,79
+Stalker STK-4N,64
+Zeus ZEU-6S,57
+Goliath GOL-1H,43
+Atlas AS7-RS,29
+Cyclops CP-10-Z,29
+Longbow LGB-7Q,29
+Awesome AWS-8Q,21
+Longbow LGB-8C,21
+Awesome AWS-8R,14
+Stalker STK-3H,14
+Victor VTR-9A1,14
+Victor VTR-9B,14
+Victor VTR-9S,14
+Atlas AS7-D,7
+Awesome AWS-8T,7
+Awesome AWS-8V,7
+Cyclops CP-10-Q,7
+Longbow LGB-0W,7
+Longbow LGB-0W2,7
+Victor VTR-9A,7

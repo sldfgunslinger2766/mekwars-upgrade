@@ -1,0 +1,36 @@
+Clan Cloud Cobra_Medium
+Ryoken (Stormcrow) Prime,132
+Dragonfly (Viper) Prime,62
+Fenris (Ice Ferret) Prime,62
+Shadow Hawk IIC,61
+Black Hawk (Nova) Prime,51
+Ryoken (Stormcrow) B,50
+Shadow Cat Prime,49
+Battle Cobra Prime,48
+Fenris (Ice Ferret) B,41
+Black Hawk (Nova) A,32
+Dragonfly (Viper) A,31
+Fenris (Ice Ferret) C,31
+Fenris (Ice Ferret) D,31
+Ryoken (Stormcrow) A,31
+Shadow Cat A,30
+Battle Cobra A,29
+Black Hawk (Nova) B,21
+Black Hawk (Nova) C,21
+Black Hawk (Nova) D,21
+Dragonfly (Viper) B,21
+Dragonfly (Viper) D,21
+Ryoken (Stormcrow) C,21
+Ryoken (Stormcrow) D,20
+Shadow Cat B,20
+Battle Cobra B,19
+Shadow Hawk IIC 2,19
+Fenris (Ice Ferret) A,10
+Coyotl Prime,2
+Goshawk (Vapor Eagle),2
+Goshawk (Vapor Eagle) 2,2
+Griffin IIC,2
+Coyotl A,1
+Coyotl B,1
+Goshawk (Vapor Eagle) 5,1
+Griffin IIC 2,1

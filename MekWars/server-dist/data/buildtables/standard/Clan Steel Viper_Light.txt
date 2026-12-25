@@ -1,0 +1,49 @@
+Clan Steel Viper_Light
+Locust IIC,101
+Stinger STG-3Gb,54
+Mercury MCY-99,53
+Talon TLN-5W,53
+Thorn THE-N,53
+Locust C,51
+Stinger C,50
+Koshi (Mist Lynx) Prime,42
+Firefly C,34
+Night Hawk NTK-2Q,34
+UrbanMech IIC,34
+Ostscout OTT-7Jb,33
+Koshi (Mist Lynx) B,31
+Mongoose MON-66,31
+Peregrine (Horned Owl),31
+Vixen (Incubus),31
+Hussar HSR-200-D,22
+Hussar HSR-200-Db,22
+Mongoose MON-66b,21
+Vixen (Incubus) 2,21
+Dasher (Fire Moth) Prime,20
+Peregrine (Horned Owl) 2,12
+Koshi (Mist Lynx) A,11
+Koshi (Mist Lynx) C,11
+Koshi (Mist Lynx) D,11
+Puma (Adder) A,11
+Puma (Adder) B,11
+Puma (Adder) C,11
+Puma (Adder) D,11
+Puma (Adder) Prime,11
+Vixen (Incubus) 7,11
+Vixen (Incubus) 8,11
+Dasher (Fire Moth) A,10
+Dasher (Fire Moth) B,10
+Dasher (Fire Moth) C,10
+Dasher (Fire Moth) D,10
+Locust IIC 2,2
+Locust LCT-1Vb,2
+Thorn THE-Nb,2
+Baboon (Howler),1
+Commando IIC,1
+Icestorm,1
+Locust IIC 3,1
+Stinger C 2,1
+Uller (Kit Fox) A,1
+Uller (Kit Fox) B,1
+Uller (Kit Fox) D,1
+Uller (Kit Fox) Prime,1

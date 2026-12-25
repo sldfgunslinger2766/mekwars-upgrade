@@ -1,0 +1,62 @@
+Free Worlds League_LightInfantry
+Foot Platoon (Rifle),69
+Motorized Platoon (Rifle),65
+Foot Platoon (Laser),44
+Foot Platoon (MG),40
+Mechanized Tracked Platoon (Rifle),39
+Foot Platoon (Flamer),36
+Mechanized Wheeled Platoon (Rifle),35
+Foot Platoon (SRM),30
+Jump Platoon (Rifle),30
+Motorized Platoon (SRM),30
+Mechanized Tracked Platoon (Laser),29
+Motorized Platoon (Flamer),26
+Field Gunners (AC5),25
+Foot Platoon (Rifle Light),25
+Jump Platoon (Laser),25
+Motorized Platoon (Laser),25
+Motorized Platoon (MG),25
+Foot Platoon (Light Scout),20
+Mechanized Tracked Platoon (Flamer),20
+Mechanized Tracked Platoon (MG),20
+Mechanized Tracked Platoon (SRM),20
+Mechanized Wheeled Platoon (Laser),20
+Mechanized Wheeled Platoon (MG),20
+Mechanized Wheeled Platoon (SRM),20
+Foot Stealth Platoon (Rifle Paratrooper),15
+Foot Stealth Squad (Sniper Paratrooper),15
+Jump Platoon (MG),15
+Jump Platoon (SRM),15
+Jump Stealth Platoon (Laser),15
+Mechanized Hover Platoon (Laser),15
+Mechanized Hover Platoon (Rifle),15
+Mechanized Wheeled Platoon (Flamer),15
+Motorized Sub Platoon (Laser SCUBA),15
+Jump Platoon (Flamer),11
+Field Gunners (AC10),10
+Field Gunners (AC2),10
+Foot Platoon (Laser Heavy XCT),10
+Foot Platoon (Laser Marine),10
+Foot Platoon (Laser XCT),10
+Foot Platoon (Rifle Mountain),10
+Mechanized Hover Platoon (SRM),10
+Field Gunners (AC20),5
+Mechanized Hover Platoon (Demolition),5
+Mechanized Hover Platoon (Flamer),5
+Mechanized Hover Platoon (MG),5
+Mechanized Tracked Platoon (Bridging),5
+Foot Platoon (CCAF) (Rifle 2367+),2
+Foot Platoon (CCAF) (Flamer 2367+),1
+Foot Platoon (CCAF) (Laser 2367+),1
+Foot Platoon (CCAF) (MG 2367+),1
+Foot Platoon (CCAF) (SRM 2400+),1
+Jump Platoon (CCAF) (Laser 2500+),1
+Jump Platoon (CCAF) (Rifle 2500+),1
+Mechanized Hover Platoon (CCAF) (Rifle 2367+),1
+Mechanized Tracked Platoon (CCAF) (Laser 2367+),1
+Mechanized Tracked Platoon (CCAF) (Rifle 2367+),1
+Mechanized Tracked Platoon (CCAF) (SRM 2400+),1
+Mechanized Wheeled Platoon (CCAF) (Laser 2367+),1
+Mechanized Wheeled Platoon (CCAF) (Rifle 2367+),1
+Motorized Platoon (CCAF) (Rifle 2367+),1
+Motorized Platoon (CCAF) (Rifle 2500+),1

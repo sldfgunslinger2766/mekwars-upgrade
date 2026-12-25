@@ -1,0 +1,38 @@
+ComStar_Heavy
+Flashman FLS-8K,97
+Marauder MAD-1R,81
+Black Knight BL-6-KNT,70
+Archer ARC-2R,48
+Crusader CRD-3R,48
+Excalibur EXC-B2,48
+Lancelot LNC25-01,48
+Thunderbolt TDR-5S,48
+Cestus CTS-6Y,32
+Exterminator EXT-4D,32
+Guillotine GLT-3N,32
+Shootist ST-8A,32
+Warhammer WHM-6R,32
+Black Knight BL-6b-KNT,27
+Bombardier BMB-12D,27
+Grasshopper GHR-5H,27
+Ostroc OSR-2C,27
+Rifleman RFL-3N,27
+Marauder MAD-3R,22
+Catapult CPLT-C1,16
+Champion CHP-1N,16
+Guillotine GLT-4L,16
+JagerMech JM6-S,16
+Orion ON1-K,16
+Bombardier BMB-10D,11
+Lancelot LNC25-03,11
+Lancelot LNC25-05,11
+Orion ON1-V,11
+Ostroc OSR-2L,11
+Ostroc OSR-3C,11
+Ostsol OTL-4D,11
+Quickdraw QKD-4G,11
+Champion CHP-1N2,5
+Champion CHP-2N,5
+Orion ON1-VA,5
+Quickdraw QKD-4H,5
+Quickdraw QKD-5A,5

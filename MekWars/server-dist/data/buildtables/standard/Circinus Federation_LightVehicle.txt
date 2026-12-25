@@ -1,0 +1,67 @@
+Circinus Federation_LightVehicle
+Scorpion Light Tank,88
+Pegasus Scout Hover Tank,69
+Saladin Assault Hover Tank,48
+Saracen Medium Hover Tank,46
+Scorpion Light Tank (SRM),44
+Armored Personnel Carrier (Tracked),41
+Harasser Missile Platform,41
+Scimitar Medium Hover Tank,41
+Galleon Light Tank GAL-100,37
+Chevalier Light Tank,32
+Lightning Attack Hovercraft,28
+Armored Personnel Carrier (Wheeled),26
+Scorpion Light Tank (LRM),22
+Scorpion Light Tank (ML),22
+Heavy Tracked APC,20
+Heavy Wheeled APC,20
+Heavy Hover APC,16
+Hunter Light Support Tank,16
+Skulker Wheeled Scout Tank,15
+Striker Light Tank,15
+Gabriel Reconnaissance Hovercraft,14
+Heavy Tracked APC (MG),12
+Heavy Wheeled APC (MG),12
+Packrat LRPV PKR-T5,12
+Armored Personnel Carrier (Hover),11
+Armored Personnel Carrier (Tracked SRM),11
+Beagle Hover Scout,11
+Heavy Tracked APC (SRM),11
+Heavy Wheeled APC (SRM),11
+Rotunda Scout Vehicle RND-J-1-11,11
+Saladin Assault Hover Tank (Armor),11
+Heavy Hover APC (MG),8
+J. Edgar Light Hover Tank,8
+Pegasus Scout Hover Tank (Sensors),8
+Armored Personnel Carrier (Wheeled MG),7
+Armored Personnel Carrier (Wheeled SRM),7
+Chevalier Light Tank (BAP),7
+Galleon Light Tank GAL-200,7
+Heavy Hover APC (SRM),7
+Heavy Tracked APC (LRM),7
+Heavy Wheeled APC (LRM),7
+Hover Scout,7
+J. Edgar Light Hover Tank (ICE),7
+Packrat LRPV PKR-T5 (ICE),7
+Pegasus Scout Hover Tank (Missile),7
+Pegasus Scout Hover Tank (Unarmed),7
+Striker Light Tank (SRM),7
+Armored Personnel Carrier (Hover LRM),4
+Armored Personnel Carrier (Hover MG),4
+Armored Personnel Carrier (Hover SRM),4
+Armored Personnel Carrier (Tracked LRM),4
+Armored Personnel Carrier (Tracked MG),4
+Armored Personnel Carrier (Wheeled LRM),4
+Harasser Missile Platform (Flamer),4
+Heavy Hover APC (LRM),4
+Hunter Light Support Tank (Ammo),4
+Hunter Light Support Tank (LRM10),4
+Hunter Light Support Tank (LRM15),4
+J. Edgar Light Hover Tank (Flamer),4
+J. Edgar Light Hover Tank (MG),4
+Scimitar Medium Hover Tank (Missile),4
+Skulker Wheeled Scout Tank (MG),4
+Skulker Wheeled Scout Tank (SRM),4
+Striker Light Tank (LRM),4
+Harasser Laser Platform,1
+Harasser Missile Platform (LRM),1

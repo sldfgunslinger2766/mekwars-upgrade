@@ -1,0 +1,15 @@
+Illyrian Palatinate_MediumVehicle
+Vedette Medium Tank,457
+Vedette Medium Tank (AC2),163
+Maxim Heavy Hover Transport,93
+Hetzer Wheeled Assault Gun,69
+Condor Heavy Hover Tank,51
+Goblin Medium Tank,49
+Hawk Hover Tank (LTV-4),39
+Falcon Hover Tank,19
+Hetzer Wheeled Assault Gun (AC10),10
+Hetzer Wheeled Assault Gun (Laser),10
+Hetzer Wheeled Assault Gun (LRM),10
+Hetzer Wheeled Assault Gun (SRM),10
+Maxim Heavy Hover Transport (SRM2),10
+Maxim Heavy Hover Transport (SRM4),10

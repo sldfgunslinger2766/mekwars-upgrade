@@ -1,0 +1,25 @@
+Clan Wolf_Light
+Koshi (Mist Lynx) Prime,151
+Locust IIC,115
+Koshi (Mist Lynx) B,95
+Night Hawk NTK-2Q,90
+Peregrine (Horned Owl),74
+Puma (Adder) Prime,74
+Talon TLN-5W,71
+Koshi (Mist Lynx) C,56
+Koshi (Mist Lynx) D,56
+Peregrine (Horned Owl) 2,40
+Puma (Adder) B,38
+Puma (Adder) D,38
+Puma (Adder) A,37
+Puma (Adder) C,37
+Locust IIC 2,6
+Uller (Kit Fox) Prime,5
+Locust IIC 3,3
+Uller (Kit Fox) A,3
+Uller (Kit Fox) B,3
+Vixen (Incubus),3
+Uller (Kit Fox) D,2
+Mandrill,1
+Vixen (Incubus) 2,1
+Vixen (Incubus) 8,1

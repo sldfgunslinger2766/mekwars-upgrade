@@ -1,0 +1,20 @@
+Hanseatic League_Assault
+Banshee BNC-3E,262
+Charger CGR-1A1,131
+BattleMaster BLR-1G,85
+Stalker STK-3F,79
+Zeus ZEU-6S,61
+Scavenger SC-V-M MilitiaMech,56
+Goliath GOL-1H,50
+Stalker STK-4N,50
+Longbow LGB-7Q,40
+Atlas AS7-RS,38
+Longbow LGB-8C,30
+Victor VTR-9B,30
+Awesome AWS-8V,20
+Victor VTR-9A1,20
+Awesome AWS-8Q,10
+Awesome AWS-8R,10
+Awesome AWS-8T,10
+Victor VTR-9A,10
+Atlas AS7-D,9

@@ -1,0 +1,32 @@
+Illyrian Palatinate_Light
+Locust LCT-1V,128
+Firestarter FS9-H,125
+Wasp WSP-1A,119
+Stinger STG-3R,101
+UrbanMech UM-R60,62
+Javelin JVN-10N,50
+Commando COM-2D,37
+Jenner JR7-D,37
+Ostscout OTT-7J,37
+Panther PNT-8Z,37
+Spider SDR-5V,26
+Stinger STG-3G,26
+Carbine CON-1 ConstructionMech (RL),25
+Dig King RCL-1 MiningMech MOD,25
+Powerman SC XI-M LoaderMech MOD,25
+Powerman SC XI-M-B LoaderMech MOD,25
+Trooper TP-1R,25
+Flea FLE-15,13
+Flea FLE-4,13
+Javelin JVN-10F 'Fire Javelin',13
+Crosscut ED-X2 LoggerMech (RL),12
+Crosscut ED-X2M LoggerMech MOD,12
+Crosscut ED-X4K LoggerMech,12
+Wasp WSP-1,12
+Hermes HER-1A,1
+Hermes HER-1B,1
+Javelin JVN-10A,1
+Locust LCT-3V,1
+Mongoose MON-67,1
+Stinger LAM STG-A5,1
+Wasp LAM WSP-105,1

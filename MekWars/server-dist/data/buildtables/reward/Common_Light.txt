@@ -1,14 +1,14 @@
 Common_Light
-Firestarter FS9-H,5
-Javelin JVN-10N,5
-Locust LCT-1V,5
-Locust LCT-1S,5
-Spider SDR-5V,2
-Stinger STG-3R,5
-Wasp WSP-1A,5
-UrbanMech UM-R60,5
-Javelin JVN-10F 'Fire Javelin',1
-Locust LCT-1E,3
-Ostscout OTT-7J,2
-Stinger STG-3G,2
-Locust LCT-3V,2
+Wasp WSP-1A,280
+Stinger STG-3R,200
+Locust LCT-1V,180
+Stinger STG-3G,80
+Firestarter FS9-H,60
+Javelin JVN-10N,40
+Locust LCT-3V,40
+Javelin JVN-10F 'Fire Javelin',20
+Jenner JR7-D,20
+Ostscout OTT-7J,20
+Spider SDR-5V,20
+Stinger LAM STG-A5,20
+Wasp LAM WSP-105,20

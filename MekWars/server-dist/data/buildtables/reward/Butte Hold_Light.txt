@@ -1,0 +1,22 @@
+Butte Hold_Light
+Firestarter FS9-H,127
+Wasp WSP-1A,127
+Stinger STG-3R,113
+Locust LCT-1V,85
+Javelin JVN-10N,56
+Carbine CON-1 ConstructionMech (RL),42
+Commando COM-2D,42
+Harvester Ant KIC-3M AgroMech MOD,42
+Jenner JR7-D,42
+Ostscout OTT-7J,42
+Panther PNT-9R,42
+Crosscut ED-X4K LoggerMech,28
+Dig King RCL-1 MiningMech MOD,28
+Harvester Ant KIC-3M-B AgroMech MOD,28
+Locust LCT-1S,28
+Locust LCT-3V,28
+Spider SDR-5V,28
+Stinger STG-3G,28
+Commando COM-1D,14
+Javelin JVN-10F 'Fire Javelin',14
+Jenner JR7-A,14

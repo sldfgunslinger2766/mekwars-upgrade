@@ -1,0 +1,42 @@
+Marian Hegemony_Medium
+Trebuchet TBT-5N,67
+Hermes II HER-2S,65
+Griffin GRF-1N,62
+Phoenix Hawk PXH-1,62
+Scorpion SCP-1N,61
+Quasit QUA-51T MilitiaMech,59
+Shadow Hawk SHD-2H,54
+Wolverine WVR-6R,45
+Wyvern WVE-6N,41
+Blackjack BJ-1,40
+Icarus II ICR-1S,39
+Vulcan VL-2T,35
+Chameleon TRC-4B,31
+Clint CLNT-2-3T,30
+Buster BC XV-M HaulerMech MOD,29
+Cicada CDA-2A,26
+Shadow Hawk SHD-3H,24
+Assassin ASN-21,21
+Centurion CN9-A,21
+Crab CRB-20,21
+Hunchback HBK-4G,21
+Hunchback HBK-4H,20
+Trebuchet TBT-5S,16
+Buster BC XV-M-B HaulerMech MOD,15
+Dervish DV-6M,15
+Wolverine WVR-6M,13
+Hunchback HBK-4P,11
+Hunchback HBK-4N,10
+Hunchback HBK-4J,6
+Centurion CN9-AH,5
+Centurion CN9-AL,5
+Cicada CDA-3C,5
+Dervish DV-1S,5
+Shadow Hawk SHD-1R,5
+Vulcan VL-5T,5
+Wolverine WVR-3R,5
+Hermes II HER-2M 'Mercury',1
+Phoenix Hawk LAM PHX-HK2,1
+Phoenix Hawk LAM PHX-HK2M,1
+Trebuchet TBT-5J,1
+Whitworth WTH-1,1

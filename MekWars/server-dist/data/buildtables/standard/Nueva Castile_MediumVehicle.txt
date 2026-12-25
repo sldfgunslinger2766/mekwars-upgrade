@@ -1,0 +1,6 @@
+Nueva Castile_MediumVehicle
+Vedette Medium Tank,401
+Hetzer Wheeled Assault Gun,271
+Maxim Heavy Hover Transport,186
+Vedette Medium Tank (AC2),141
+Goblin Medium Tank,3

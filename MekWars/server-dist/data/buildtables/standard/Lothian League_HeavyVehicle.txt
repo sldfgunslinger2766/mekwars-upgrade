@@ -1,0 +1,16 @@
+Lothian League_HeavyVehicle
+Manticore Heavy Tank,286
+LRM Carrier,201
+SRM Carrier,201
+Bulldog Medium Tank,72
+AC/2 Carrier,50
+Pike Support Vehicle,50
+Bulldog Medium Tank (AC2),36
+Bulldog Medium Tank (LRM),36
+Laser Carrier,36
+Brutus Assault Tank,14
+Brutus Assault Tank (LRM),7
+Brutus Assault Tank (PPC),7
+Burke Defense Tank,1
+Demon Tank,1
+Magi Infantry Support Vehicle,1

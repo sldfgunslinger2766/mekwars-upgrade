@@ -1,0 +1,38 @@
+Outworlds Alliance_Light
+Firestarter FS9-H,99
+Javelin JVN-10N,91
+Locust LCT-1V,83
+Stinger STG-3R,83
+Wasp WSP-1A,77
+Jenner JR7-D,73
+Gulon GLN-1B SecurityMech,53
+Panther PNT-9R,47
+UrbanMech UM-R60,37
+Commando COM-2D,35
+Ostscout OTT-7J,27
+Panther PNT-8Z,27
+Carbine CON-1 ConstructionMech (RL),26
+Dig King RCL-1 MiningMech MOD,26
+Stinger STG-3G,20
+Locust LCT-1M,19
+Mongoose MON-67,19
+Spider SDR-5V,19
+Hornet HNT-151,18
+Powerman SC XI-M LoaderMech MOD,18
+Powerman SC XI-M-B LoaderMech MOD,18
+Wasp WSP-1D,11
+Javelin JVN-10F 'Fire Javelin',10
+Wasp WSP-1K,10
+Crosscut ED-X2 LoggerMech (RL),9
+Crosscut ED-X2M LoggerMech MOD,9
+Crosscut ED-X4K LoggerMech,9
+Hornet HNT-152,9
+Wasp WSP-1,9
+Valkyrie VLK-QA,3
+Javelin JVN-10A,1
+Jenner JR7-F,1
+Locust LCT-3V,1
+Stinger LAM STG-A5,1
+SuburbanMech UM-R90,1
+Valkyrie VLK-QF,1
+Wasp LAM WSP-105,1

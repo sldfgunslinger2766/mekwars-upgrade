@@ -1,0 +1,58 @@
+Clan Hells Horses_Assault
+Stalker STK-3Fb,82
+BattleMaster BLR-1Gb,46
+Emperor EMP-6A,44
+Thug THG-11Eb,41
+Man O' War (Gargoyle) Prime,39
+Marauder IIC,35
+Atlas C 2,32
+Highlander IIC,32
+Kraken (Bane),32
+Thunder Stallion,32
+Imp C,31
+Phoenix Hawk IIC,31
+Pillager PLG-3Z,31
+Warhammer IIC 2,31
+Behemoth (Stone Rhino) 4,29
+Gladiator (Executioner) Prime,27
+Crockett CRK-5003-1b,25
+Atlas II AS7-D-H,22
+Highlander HGN-732b,22
+Thug THG-11E,22
+Spartan C,21
+Crockett CRK-5003-1,20
+Atlas AS7-D,18
+Naga II Prime,16
+Gladiator-B (Executioner-B) Prime,14
+Warhammer IIC,14
+Atlas C 3,13
+Gladiator (Executioner) A,13
+Man O' War (Gargoyle) A,13
+Naga A,12
+Thunder Stallion 2 'Fire Stallion',12
+Atlas II AS7-D-H2,9
+Gladiator (Executioner) B,9
+Gladiator (Executioner) C,9
+Highlander HGN-732,9
+Man O' War (Gargoyle) B,9
+Man O' War (Gargoyle) C,9
+Man O' War (Gargoyle) D,9
+Marauder IIC 9,9
+Naga B,8
+Naga D,8
+Naga II A,8
+Naga II C,8
+Gladiator (Executioner) D,5
+Gladiator-B (Executioner-B) A,5
+Gladiator-B (Executioner-B) B,5
+Gladiator-B (Executioner-B) C,5
+BattleMaster BLR-1Gbc,4
+Marauder IIC 8,4
+Naga II B,4
+Supernova,3
+King Crab KGC-000b,2
+Victor C,2
+Atlas C,1
+Blood Kite,1
+Kodiak,1
+Shogun C,1

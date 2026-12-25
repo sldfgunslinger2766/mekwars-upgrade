@@ -1,0 +1,18 @@
+Free Worlds League Rebels_MediumVehicle
+Vedette Medium Tank,426
+Vedette Medium Tank (AC2),154
+Maxim Heavy Hover Transport,118
+Condor Heavy Hover Tank,51
+Prowler Multi-Terrain Vehicle (Succession Wars),51
+Hetzer Wheeled Assault Gun,44
+Hawk Hover Tank (LTV-4),37
+Falcon Hover Tank,22
+Maxim Heavy Hover Transport (SRM2),15
+Maxim Heavy Hover Transport (SRM4),15
+Prowler Multi-Terrain Vehicle (Sealed),15
+Prowler Multi-Terrain Vehicle (Support),15
+Hetzer Wheeled Assault Gun (AC10),7
+Hetzer Wheeled Assault Gun (Laser),7
+Hetzer Wheeled Assault Gun (LRM),7
+Hetzer Wheeled Assault Gun (Scout),7
+Hetzer Wheeled Assault Gun (SRM),7

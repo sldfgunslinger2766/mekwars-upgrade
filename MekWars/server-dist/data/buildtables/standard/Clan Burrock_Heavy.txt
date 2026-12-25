@@ -1,0 +1,58 @@
+Clan Burrock_Heavy
+Warhammer WHM-6Rb,52
+Thunderbolt C,41
+Ostroc OSR-2Cb,39
+Crusader CRD-2R,38
+Rifleman IIC,38
+Archer ARC-2Rb,34
+Bombardier BMB-12D,34
+Flashman FLS-8K,34
+Galahad (Glass Spider),33
+Shootist ST-8A,33
+Loki (Hellbringer) Prime,32
+Champion C,28
+Orion ON1-Kb,28
+Rifleman C,28
+Thresher,28
+Black Knight BL-6-KNT,27
+Exterminator EXT-4D,27
+Grizzly,27
+Guillotine GLT-3N,26
+Thunderbolt TDR-5Sb,24
+Vulture (Mad Dog) Prime,22
+Marauder MAD-2R,21
+Lancelot C,20
+Vision Quest,20
+Lancelot LNC25-01,18
+Spirit Walker Prime,17
+Excalibur EXC-B2b,16
+Loki (Hellbringer) A,16
+Crossbow Prime,15
+Lancelot C 2,15
+Warhammer C,13
+Archer C,12
+Excalibur EXC-B2,12
+Lupus Prime,12
+Lupus A,11
+Mad Cat (Timber Wolf) Prime,11
+Vulture (Mad Dog) A,11
+Vulture (Mad Dog) B,11
+Loki (Hellbringer) B,6
+Lupus B,6
+Mad Cat (Timber Wolf) A,6
+Mad Cat (Timber Wolf) B,6
+Mad Cat (Timber Wolf) C,6
+Mad Cat (Timber Wolf) D,6
+Marauder C,6
+Marauder MAD-1R,6
+Vulture (Mad Dog) C,6
+Crossbow A,5
+Crossbow B,5
+Spirit Walker A,5
+Black Knight BL-6b-KNT,1
+Bowman,1
+Exterminator EXT-4Db,1
+Guillotine IIC,1
+Matador,1
+Thor (Summoner) A,1
+Thor (Summoner) Prime,1

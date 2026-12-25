@@ -1,0 +1,34 @@
+Free Worlds League Rebels_Medium
+Hermes II HER-2S,122
+Shadow Hawk SHD-2H,96
+Wolverine WVR-6M,71
+Griffin GRF-1N,66
+Phoenix Hawk PXH-1,66
+Trebuchet TBT-5N,61
+Scorpion SCP-1N,46
+Wyvern WVE-6N,46
+Assassin ASN-21,36
+Crab CRB-20,36
+Centurion CN9-A,30
+Blackjack BJ-1,25
+Chameleon TRC-4B,25
+Cicada CDA-2A,25
+Hunchback HBK-4G,25
+Wolverine WVR-6R,25
+Trebuchet TBT-5S,20
+Clint CLNT-2-3T,15
+Dervish DV-6M,15
+Hermes II HER-2M 'Mercury',15
+Phoenix Hawk LAM PHX-HK2M,15
+Trebuchet TBT-5J,15
+Vulcan VL-2T,15
+Whitworth WTH-1,15
+Centurion CN9-AL,10
+Hunchback HBK-4J,10
+Hunchback HBK-4N,10
+Hunchback HBK-4P,10
+Phoenix Hawk LAM PHX-HK2,10
+Centurion CN9-AH,5
+Hunchback HBK-4H,5
+Hunchback HBK-4SP,5
+Vulcan VL-5T,5

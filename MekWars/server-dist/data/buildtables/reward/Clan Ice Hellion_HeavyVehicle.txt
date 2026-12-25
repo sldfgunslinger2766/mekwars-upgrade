@@ -1,0 +1,8 @@
+Clan Ice Hellion_HeavyVehicle
+Demon Tank,331
+Oro Heavy Tank,265
+Demon Tank (Royal),241
+Ishtar Heavy Fire Support Tank,71
+Kokou Defense Tank,60
+Kokou Defense Tank (XL),30
+Athena Combat Vehicle,1

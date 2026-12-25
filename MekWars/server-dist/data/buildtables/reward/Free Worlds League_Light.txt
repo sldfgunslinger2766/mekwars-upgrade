@@ -1,0 +1,26 @@
+Free Worlds League_Light
+Wasp WSP-1A,274
+Locust LCT-1V,150
+Stinger STG-3R,125
+Firestarter FS9-H,69
+Spider SDR-5V,54
+Locust LCT-3V,41
+Stinger STG-3G,41
+Hermes HER-1A,40
+Javelin JVN-10N,28
+Hermes HER-1B,27
+Ostscout OTT-7J,27
+Javelin JVN-10A,14
+Javelin JVN-10F 'Fire Javelin',14
+Jenner JR7-D,14
+Mongoose MON-67,14
+Stinger LAM STG-A5,14
+UrbanMech UM-R60,14
+Wasp LAM WSP-105,14
+Wasp LAM WSP-105M,13
+Commando COM-2D,3
+Locust LCT-1S,2
+Wasp WSP-1L,2
+Commando COM-1B,1
+Locust LCT-1E,1
+Panther PNT-9R,1

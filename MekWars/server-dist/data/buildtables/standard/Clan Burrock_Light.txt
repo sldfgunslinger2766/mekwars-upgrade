@@ -1,0 +1,46 @@
+Clan Burrock_Light
+Stinger STG-3Gb,108
+Locust IIC,79
+Firefly C,69
+Night Hawk NTK-2Q,69
+Talon TLN-5W,52
+Mercury MCY-99,42
+UrbanMech IIC,42
+Ostscout OTT-7Jb,41
+Koshi (Mist Lynx) Prime,40
+Hermes HER-1Sb,37
+Stinger C 2,37
+Thorn THE-N,33
+Koshi (Mist Lynx) B,30
+Mongoose MON-66,30
+Mongoose MON-66b,30
+Peregrine (Horned Owl),30
+Thorn THE-Nb,30
+Vixen (Incubus) 2,29
+Hussar HSR-200-Db,21
+Hussar HSR-200-D,12
+Peregrine (Horned Owl) 2,11
+Vixen (Incubus),11
+Koshi (Mist Lynx) A,10
+Koshi (Mist Lynx) C,10
+Koshi (Mist Lynx) D,10
+Puma (Adder) A,10
+Puma (Adder) B,10
+Puma (Adder) C,10
+Puma (Adder) D,10
+Puma (Adder) Prime,10
+Vixen (Incubus) 7,10
+Vixen (Incubus) 8,10
+Locust C,2
+Locust LCT-1Vb,2
+Stinger C,2
+Baboon (Howler),1
+Commando IIC,1
+Devil,1
+Hermes HER-1S,1
+Locust IIC 2,1
+Locust IIC 3,1
+Uller (Kit Fox) A,1
+Uller (Kit Fox) B,1
+Uller (Kit Fox) D,1
+Uller (Kit Fox) Prime,1

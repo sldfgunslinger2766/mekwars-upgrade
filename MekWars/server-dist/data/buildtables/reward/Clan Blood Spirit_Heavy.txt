@@ -1,0 +1,38 @@
+Clan Blood Spirit_Heavy
+Galahad (Glass Spider),75
+Archer C,55
+Guillotine IIC,55
+Warhammer C,55
+Loki (Hellbringer) Prime,52
+Orion ON1-Kb,46
+Thresher,46
+Thor (Summoner) Prime,41
+Vulture (Mad Dog) Prime,41
+Spirit Walker Prime,40
+Ostroc OSR-2Cb,37
+Shootist ST-8A,37
+Loki (Hellbringer) A,31
+Lupus Prime,31
+Crossbow Prime,30
+Excalibur EXC-B2b,28
+Mad Cat (Timber Wolf) Prime,21
+Vulture (Mad Dog) B,21
+Lupus A,20
+Thor (Summoner) B,20
+Thor (Summoner) C,20
+Vulture (Mad Dog) A,20
+Excalibur EXC-B2,18
+Thunderbolt C,18
+Thunderbolt TDR-5Sb,18
+Loki (Hellbringer) B,11
+Mad Cat (Timber Wolf) C,11
+Crossbow A,10
+Crossbow B,10
+Lupus B,10
+Mad Cat (Timber Wolf) A,10
+Mad Cat (Timber Wolf) B,10
+Mad Cat (Timber Wolf) D,10
+Spirit Walker A,10
+Thor (Summoner) A,10
+Thor (Summoner) D,10
+Vulture (Mad Dog) C,10

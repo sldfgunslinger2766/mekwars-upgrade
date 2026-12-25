@@ -1,0 +1,38 @@
+Oberon Confederation_Light
+Firestarter FS9-H,110
+Wasp WSP-1A,102
+Stinger STG-3R,93
+Locust LCT-1V,87
+Jenner JR7-D,63
+UrbanMech UM-R60,54
+Commando COM-2D,53
+Javelin JVN-10N,44
+Ostscout OTT-7J,32
+Panther PNT-9R,32
+Carbine CON-1 ConstructionMech (RL),31
+Dig King RCL-1 MiningMech MOD,31
+Panther PNT-8Z,31
+Locust LCT-1S,27
+Stinger STG-3G,24
+Spider SDR-5V,22
+Powerman SC XI-M LoaderMech MOD,20
+Powerman SC XI-M-B LoaderMech MOD,20
+Commando COM-1D,12
+Javelin JVN-10F 'Fire Javelin',12
+Commando COM-1A,10
+Crosscut ED-X2 LoggerMech (RL),10
+Crosscut ED-X2M LoggerMech MOD,10
+Crosscut ED-X4K LoggerMech,10
+Jenner JR7-A,10
+Panther PNT-9ALAG,10
+Wasp WSP-1,10
+Wasp WSP-1K,10
+Commando COM-1B,5
+Locust LCT-3V,3
+Commando COM-1C,2
+Firestarter FS9-M 'Mirage',2
+Javelin JVN-10A,2
+Mongoose MON-67,2
+Stinger LAM STG-A5,2
+Valkyrie VLK-QF,2
+Wasp LAM WSP-105,2

@@ -1,0 +1,47 @@
+Clan Smoke Jaguar_Light
+Stinger STG-3Gb,90
+Locust IIC 3,76
+Firefly C,63
+Locust C,61
+Talon TLN-5W,48
+Night Hawk NTK-2Q,47
+Thorn THE-N,47
+UrbanMech IIC,47
+Peregrine (Horned Owl) 2,44
+Sling SL-1G,42
+Mercury MCY-99,38
+Ostscout OTT-7Jb,38
+Koshi (Mist Lynx) Prime,37
+Hussar HSR-200-Db,28
+Koshi (Mist Lynx) B,28
+Mongoose MON-66,28
+Mongoose MON-66b,27
+Vixen (Incubus) 2,27
+Locust IIC,23
+Hussar HSR-200-D,19
+Peregrine (Horned Owl),19
+Koshi (Mist Lynx) C,10
+Koshi (Mist Lynx) D,10
+Puma (Adder) B,10
+Puma (Adder) D,10
+Puma (Adder) Prime,10
+Vixen (Incubus),10
+Koshi (Mist Lynx) A,9
+Puma (Adder) A,9
+Puma (Adder) C,9
+Vixen (Incubus) 7,9
+Vixen (Incubus) 8,9
+Stinger C,2
+Thorn THE-Nb,2
+Baboon (Howler),1
+Commando IIC,1
+Hermes HER-1S,1
+Icestorm,1
+Locust IIC 2,1
+Locust LCT-1Vb,1
+Mandrill,1
+Stinger C 2,1
+Uller (Kit Fox) A,1
+Uller (Kit Fox) B,1
+Uller (Kit Fox) D,1
+Uller (Kit Fox) Prime,1

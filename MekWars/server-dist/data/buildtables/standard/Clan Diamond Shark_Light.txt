@@ -1,0 +1,49 @@
+Clan Diamond Shark_Light
+Stinger STG-3Gb,69
+Firefly C,55
+Locust IIC,55
+Talon TLN-5W,55
+UrbanMech IIC,43
+Mercury MCY-99,42
+Night Hawk NTK-2Q,42
+Thorn THE-N,42
+Ostscout OTT-7Jb,41
+Koshi (Mist Lynx) Prime,40
+Peregrine (Horned Owl) 2,39
+Thorn THE-Nb,39
+Locust LCT-1Vb,38
+Hussar HSR-200-Db,28
+Hussar HSR-200-D,27
+Koshi (Mist Lynx) B,27
+Mongoose MON-66,27
+Vixen (Incubus),27
+Uller (Kit Fox) Prime,26
+Mongoose MON-66b,15
+Peregrine (Horned Owl),15
+Puma (Adder) B,14
+Puma (Adder) D,14
+Puma (Adder) Prime,14
+Vixen (Incubus) 2,14
+Koshi (Mist Lynx) A,13
+Koshi (Mist Lynx) C,13
+Koshi (Mist Lynx) D,13
+Puma (Adder) A,13
+Puma (Adder) C,13
+Uller (Kit Fox) A,13
+Uller (Kit Fox) B,13
+Uller (Kit Fox) D,13
+Vixen (Incubus) 7,13
+Vixen (Incubus) 8,13
+Locust C,3
+Baboon (Howler),2
+Locust IIC 2,2
+Stinger C,2
+Stinger C 2,2
+Commando IIC,1
+Devil,1
+Drift Shag,1
+Hermes HER-1Sb,1
+Icestorm,1
+Locust IIC 3,1
+Sling SL-1G,1
+Snow Fox,1

@@ -1,0 +1,5 @@
+Clan Goliath Scorpion_AssaultVehicle
+Mars Assault Vehicle,663
+Puma Assault Tank PAT-005b,175
+Rhino Fire Support Tank (Royal),100
+Fury Command Tank (Royal),62

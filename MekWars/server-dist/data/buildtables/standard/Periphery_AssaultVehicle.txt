@@ -1,3 +1,15 @@
 Periphery_AssaultVehicle
-@Common_AssaultVehicle,50
-@Rare_AssaultVehicle,1
+Partisan Heavy Tank,180
+Demolisher Heavy Tank (Mk. II),140
+Rhino Fire Support Tank,140
+Rhino Fire Support Tank (Flamer),80
+Rhino Fire Support Tank (MG),80
+Brunel Dump Truck (LRM),60
+Demolisher Heavy Tank (Mk. I),60
+Devastator Heavy Tank,60
+Demolisher Heavy Tank (Defensive),40
+Partisan Heavy Tank (AC2),40
+Partisan Heavy Tank (LRM),40
+Rhino Fire Support Tank (SL),40
+Schrek AC Carrier,20
+Schrek PPC Carrier,20

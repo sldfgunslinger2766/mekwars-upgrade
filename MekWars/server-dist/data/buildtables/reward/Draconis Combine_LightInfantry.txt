@@ -1,0 +1,80 @@
+Draconis Combine_LightInfantry
+Foot Platoon (DCMS) (Rifle 2620+),117
+Foot Platoon (DCMS) (Laser 2620+),58
+Foot Platoon (DCMS) (MG 2620+),58
+Jump Platoon (DCMS) (Laser 2620+),54
+Foot Platoon (DCMS) (SRM 2620+),44
+Mechanized Wheeled Platoon (DCMS) (Laser 2620+),44
+Mechanized Wheeled Platoon (DCMS) (Rifle 2620+),44
+Mechanized Hover Platoon (DCMS) (Laser 2620+),29
+Motorized Platoon (DCMS) (Rifle 2620+),29
+Jump Platoon (DCMS) (Rifle 2620+),24
+Jump Platoon (DCMS) (SRM 2620+),24
+Mechanized Tracked Platoon (DCMS) (Rifle 2620+),24
+Field Artillery Platoon (DCMS) (Tracked Thumper 2620+),19
+Field Gun Platoon (DCMS) (Tracked AC5 2620+),19
+Jump Platoon (DCMS) (MG 2620+),19
+Mechanized Tracked Platoon (DCMS) (Laser 2620+),19
+Field Artillery Platoon (DCMS) (Tracked Sniper 2620+),15
+Field Artillery Platoon (DCMS) (Wheeled Thumper 2620+),15
+Field Gun Platoon (DCMS) (Wheeled AC2 2620+),15
+Field Gun Platoon (DCMS) (Wheeled AC5 2620+),15
+Foot Platoon (DCMS) (Laser Marine 2460+),15
+Foot Platoon (DCMS) (Laser XCT 2460+),15
+Foot Platoon (DCMS) (Sappers 2315+),15
+Foot Platoon (DCMS) (Sniper Detachment 2500+),15
+Foot Platoon (DCMS) (SpecOps Fireteam 2500+),15
+Mechanized Wheeled Platoon (DCMS) (MG 2620+),15
+Mechanized Wheeled Platoon (DCMS) (SRM 2620+),15
+Motorized Platoon (DCMS) (Laser 2620+),15
+Field Artillery Platoon (DCMS) (Wheeled Sniper 2620+),10
+Field Gun Platoon (DCMS) (Motorized AC5 2620+),10
+Field Gun Platoon (DCMS) (Tracked AC10 2620+),10
+Field Gun Platoon (DCMS) (Tracked AC2 2620+),10
+Mechanized Hover Platoon (DCMS) (MG 2620+),10
+Mechanized Hover Platoon (DCMS) (Rifle 2620+),10
+Mechanized Hover Platoon (DCMS) (SRM 2620+),10
+Mechanized Tracked Platoon (DCMS) (MG 2620+),10
+Mechanized Tracked Platoon (DCMS) (SRM 2620+),10
+Field Artillery Platoon (DCMS) (Motorized Sniper 2620+),5
+Field Artillery Platoon (DCMS) (Motorized Thumper 2620+),5
+Field Gun Platoon (DCMS) (Motorized AC10 2620+),5
+Field Gun Platoon (DCMS) (Motorized AC2 2620+),5
+Field Gun Platoon (DCMS) (Wheeled AC10 2620+),5
+Mechanized Tracked Platoon (DCMS) (Sappers 2315+),5
+Mechanized Wheeled Platoon (DCMS) (Combat Engineers 2620+),5
+Mechanized Wheeled Platoon (DCMS) (Laser XCT 2460+),5
+Motorized Platoon (DCMS) (Combat Engineers 2620+),5
+Motorized Platoon (DCMS) (MG 2620+),5
+Motorized Platoon (DCMS) (Sappers 2315+),5
+Motorized Platoon (DCMS) (SRM 2620+),5
+Foot Platoon (Flamer),3
+Foot Platoon (Rifle),3
+Motorized Platoon (Flamer),3
+Motorized Platoon (Rifle),3
+Foot Platoon (MG),2
+Jump Platoon (Flamer),2
+Jump Platoon (Rifle),2
+Foot Platoon (Laser),1
+Foot Platoon (Rifle Light),1
+Foot Platoon (SRM),1
+Foot Stealth Platoon (Rifle Paratrooper),1
+Foot Stealth Squad (Sniper Paratrooper),1
+Jump Platoon (Laser),1
+Jump Platoon (MG),1
+Jump Platoon (SRM),1
+Jump Stealth Platoon (Laser),1
+Mechanized Hover Platoon (Flamer),1
+Mechanized Hover Platoon (Rifle),1
+Mechanized Tracked Platoon (Flamer),1
+Mechanized Tracked Platoon (Laser),1
+Mechanized Tracked Platoon (MG),1
+Mechanized Tracked Platoon (Rifle),1
+Mechanized Wheeled Platoon (Flamer),1
+Mechanized Wheeled Platoon (Laser),1
+Mechanized Wheeled Platoon (MG),1
+Mechanized Wheeled Platoon (Rifle),1
+Motorized Platoon (Laser),1
+Motorized Platoon (MG),1
+Motorized Platoon (SRM),1
+Motorized Sub Platoon (Laser SCUBA),1

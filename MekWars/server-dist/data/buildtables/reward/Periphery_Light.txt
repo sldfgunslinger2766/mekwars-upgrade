@@ -1,8 +1,12 @@
 Periphery_Light
-@Common_Light,50
-@Rare_Light,1
-@Steiner_Light,2
-@Marik_Light,2
-@Liao_Light,2
-@Kurita_Light,2
-@Davion_Light,2
+Firestarter FS9-H,173
+Locust LCT-1V,173
+Wasp WSP-1A,173
+Stinger STG-3R,135
+Javelin JVN-10N,77
+Commando COM-2D,58
+Jenner JR7-D,58
+Ostscout OTT-7J,58
+Spider SDR-5V,38
+Stinger STG-3G,38
+Javelin JVN-10F 'Fire Javelin',19

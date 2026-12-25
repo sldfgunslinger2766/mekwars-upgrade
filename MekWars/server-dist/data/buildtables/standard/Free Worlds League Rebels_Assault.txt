@@ -1,0 +1,31 @@
+Free Worlds League Rebels_Assault
+Awesome AWS-8Q,104
+Stalker STK-3F,87
+Goliath GOL-1H,77
+Awesome AWS-8R,74
+Stalker STK-4N,62
+Awesome AWS-8V,53
+Charger CGR-1A1,47
+BattleMaster BLR-1G,45
+Stalker STK-3H,43
+Banshee BNC-3E,40
+Awesome AWS-8T,36
+Atlas AS7-D,34
+King Crab KGC-0000,34
+Thug THG-10E,34
+Victor VTR-9B,34
+Crockett CRK-5003-0,28
+Longbow LGB-7Q,28
+Cyclops CP-10-Z,23
+Banshee BNC-3M,19
+Goliath GOL-1M,19
+Longbow LGB-8C,19
+Atlas AS7-RS,13
+Longbow LGB-0W,11
+Longbow LGB-0W2,11
+Cyclops CP-10-Q,9
+Banshee BNC-3Q,6
+BattleMaster BLR-1G-DC,4
+Atlas AS7-A,2
+Atlas AS7-D-DC,2
+Cyclops CP-10-HQ,2

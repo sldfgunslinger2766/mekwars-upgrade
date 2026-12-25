@@ -1,8 +1,27 @@
 Periphery_Medium
-@Common_Medium,50
-@Rare_Medium,1
-@Steiner_Medium,2
-@Marik_Medium,2
-@Liao_Medium,2
-@Kurita_Medium,2
-@Davion_Medium,2
+Griffin GRF-1N,88
+Phoenix Hawk PXH-1,88
+Scorpion SCP-1N,88
+Wolverine WVR-6R,88
+Shadow Hawk SHD-2H,80
+Buster BC XV-M HaulerMech MOD,58
+Wyvern WVE-6N,58
+Trebuchet TBT-5N,51
+Vulcan VL-2T,51
+Clint CLNT-2-3T,44
+Shadow Hawk SHD-3H,44
+Cicada CDA-2A,36
+Assassin ASN-21,29
+Centurion CN9-A,29
+Crab CRB-20,29
+Dervish DV-6M,29
+Hunchback HBK-4G,22
+Hunchback HBK-4H,22
+Trebuchet TBT-5S,15
+Centurion CN9-AH,7
+Centurion CN9-AL,7
+Cicada CDA-3C,7
+Hunchback HBK-4J,7
+Hunchback HBK-4N,7
+Hunchback HBK-4P,7
+Vulcan VL-5T,7

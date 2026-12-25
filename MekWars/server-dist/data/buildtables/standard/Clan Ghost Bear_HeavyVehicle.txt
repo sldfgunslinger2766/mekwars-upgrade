@@ -1,0 +1,11 @@
+Clan Ghost Bear_HeavyVehicle
+Oro Heavy Tank,283
+Demon Tank,159
+Demon Tank (Royal),120
+Athena Combat Vehicle,112
+Ishtar Heavy Fire Support Tank,101
+SRM Carrier,70
+Kokou Defense Tank,53
+LRM Carrier,50
+Kokou Defense Tank (XL),49
+Burke Defense Tank,1

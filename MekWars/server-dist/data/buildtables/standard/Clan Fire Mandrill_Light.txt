@@ -1,0 +1,52 @@
+Clan Fire Mandrill_Light
+Locust C,72
+Locust IIC,65
+Mandrill,52
+Stinger STG-3Gb,50
+Firefly C,48
+Thorn THE-N,48
+Stinger C 2,44
+Talon TLN-5W,40
+Mercury MCY-99,39
+Night Hawk NTK-2Q,39
+UrbanMech IIC,39
+Ostscout OTT-7Jb,38
+Koshi (Mist Lynx) Prime,37
+Hussar HSR-200-D,28
+Peregrine (Horned Owl) 2,28
+Baboon (Howler),27
+Hussar HSR-200-Db,20
+Mongoose MON-66,20
+Peregrine (Horned Owl),20
+Koshi (Mist Lynx) B,19
+Mongoose MON-66b,19
+Vixen (Incubus),19
+Dasher (Fire Moth) C,18
+Koshi (Mist Lynx) A,10
+Koshi (Mist Lynx) C,10
+Koshi (Mist Lynx) D,10
+Puma (Adder) A,10
+Puma (Adder) B,10
+Puma (Adder) C,10
+Puma (Adder) D,10
+Puma (Adder) Prime,10
+Vixen (Incubus) 2,10
+Vixen (Incubus) 7,10
+Vixen (Incubus) 8,10
+Baboon (Howler) 4,9
+Dasher (Fire Moth) A,9
+Dasher (Fire Moth) B,9
+Dasher (Fire Moth) D,9
+Dasher (Fire Moth) Prime,9
+Locust LCT-1Vb,2
+Commando IIC,1
+Devil,1
+Locust IIC 2,1
+Locust IIC 3,1
+Sling SL-1G,1
+Stinger C,1
+Thorn THE-Nb,1
+Uller (Kit Fox) A,1
+Uller (Kit Fox) B,1
+Uller (Kit Fox) D,1
+Uller (Kit Fox) Prime,1

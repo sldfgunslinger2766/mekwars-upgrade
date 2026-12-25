@@ -1,0 +1,15 @@
+Clan Hells Horses_MediumVehicle
+Hachiman Fire Support Tank,228
+Ares Medium Tank,171
+Ku Wheeled Assault Tank,163
+Zephyr Hovertank (Royal),163
+Epona Pursuit Tank Prime,55
+Epona Pursuit Tank A,37
+Bandit (C) Hovercraft Prime,30
+Epona Pursuit Tank B,27
+Epona Pursuit Tank C,27
+Bandit (C) Hovercraft A,20
+Bandit (C) Hovercraft B,20
+Bandit (C) Hovercraft C,20
+Bandit (C) Hovercraft D,20
+Zephyr Hovertank (Original),18

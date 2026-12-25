@@ -1,0 +1,33 @@
+Clan Smoke Jaguar_Medium
+Ryoken (Stormcrow) Prime,179
+Ryoken (Stormcrow) B,123
+Shadow Cat Prime,110
+Shadow Cat A,82
+Fenris (Ice Ferret) Prime,71
+Ryoken (Stormcrow) A,66
+Shadow Cat B,55
+Black Hawk (Nova) Prime,50
+Ryoken (Stormcrow) C,47
+Fenris (Ice Ferret) B,31
+Black Hawk (Nova) A,30
+Fenris (Ice Ferret) C,21
+Fenris (Ice Ferret) D,21
+Black Hawk (Nova) B,20
+Black Hawk (Nova) C,20
+Black Hawk (Nova) D,20
+Fenris (Ice Ferret) A,10
+Dragonfly (Viper) Prime,8
+Shadow Hawk IIC,5
+Dragonfly (Viper) A,4
+Coyotl Prime,3
+Dragonfly (Viper) B,3
+Dragonfly (Viper) D,3
+Goshawk (Vapor Eagle),3
+Goshawk (Vapor Eagle) 2,3
+Battle Cobra Prime,2
+Battle Cobra A,1
+Battle Cobra B,1
+Coyotl A,1
+Coyotl B,1
+Goshawk (Vapor Eagle) 5,1
+Griffin IIC,1

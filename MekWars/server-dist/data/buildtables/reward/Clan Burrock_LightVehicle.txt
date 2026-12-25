@@ -1,0 +1,12 @@
+Clan Burrock_LightVehicle
+Lightning Attack Hovercraft (Royal),441
+Lightning Attack Hovercraft,285
+Maultier Hover APC,261
+Asshur Fast Reconnaissance Vehicle,3
+Zorya Light Tank,3
+Asshur Artillery Spotter,1
+Indra Infantry Transport,1
+Mithras Light Tank,1
+Odin Scout Tank,1
+Shamash Reconnaissance Vehicle,1
+Zorya Light Tank (Ammo),1

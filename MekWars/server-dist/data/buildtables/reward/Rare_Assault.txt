@@ -1,13 +1,31 @@
 Rare_Assault
-Annihilator ANH-1A,1
-Crockett CRK-5003-0,4
-Goliath GOL-1H,1
-Mackie MSK-6S,1
-Highlander HGN-733,4
-King Crab KGC-0000,4
-Imp IMP-2E,3
-Marauder II MAD-4A,3
-Shogun SHG-2E,4
-Thug THG-10E,4
-Charger CGR-SB 'Challenger',1
-Goliath GOL-1M,3
+Zeus ZEU-6S,283
+Goliath GOL-1H,186
+Thug THG-11E,78
+Victor VTR-9A1,60
+Emperor EMP-6A,47
+Highlander HGN-732,36
+Victor VTR-9A,34
+Thug THG-10E,29
+Crockett CRK-5003-1,27
+Spartan SPT-N2,27
+BattleMaster BLR-1D,25
+King Crab KGC-000,20
+Highlander HGN-733,16
+Marauder II MAD-4A,13
+Annihilator ANH-1A,12
+Striker STC-2C,12
+Victor VTR-9S,12
+Nightstar NSR-9J,11
+Pillager PLG-3Z,11
+Thunder Hawk TDK-7X,11
+Zeus ZEU-6A,9
+BattleMaster BLR-1S,8
+Mauler MAL-1PT5,8
+Charger CGR-1A5,7
+Highlander HGN-733C,5
+Banshee BNC-3S-X,4
+Highlander HGN-733P,4
+Banshee BNC-3S,3
+Zeus ZEU-6T,3
+BattleMaster BLR-2C,1

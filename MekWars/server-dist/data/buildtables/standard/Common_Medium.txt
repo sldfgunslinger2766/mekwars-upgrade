@@ -1,21 +1,28 @@
 Common_Medium
-Assassin ASN-21,5
-Blackjack BJ-1,7
-Centurion CN9-A,7
-Cicada CDA-2A,7
-Dervish DV-6M,7
-Griffin GRF-1N,3
-Hunchback HBK-4G,5
-Hunchback HBK-4H,3
-Hunchback HBK-4J,3
-Hunchback HBK-4N,3
-Phoenix Hawk PXH-1,7
-Shadow Hawk SHD-2H,7
-Trebuchet TBT-5N,7
-Vulcan VL-2T,5
-Whitworth WTH-1,7
-Wolverine WVR-6R,5
-Centurion CN9-AH,3
-Hunchback HBK-4P,1
-Hunchback HBK-4SP,1
-Vindicator VND-1R,1
+Shadow Hawk SHD-2H,167
+Griffin GRF-1N,120
+Wolverine WVR-6R,120
+Phoenix Hawk PXH-1,87
+Trebuchet TBT-5N,47
+Centurion CN9-A,40
+Crab CRB-20,40
+Scorpion SCP-1N,40
+Wyvern WVE-6N,40
+Blackjack BJ-1,27
+Chameleon TRC-4B,27
+Cicada CDA-2A,27
+Dervish DV-6M,27
+Vulcan VL-2T,27
+Clint CLNT-2-3T,20
+Hunchback HBK-4G,20
+Hunchback HBK-4H,20
+Whitworth WTH-1,20
+Centurion CN9-AL,13
+Hunchback HBK-4P,13
+Phoenix Hawk LAM PHX-HK2,13
+Trebuchet TBT-5S,13
+Centurion CN9-AH,7
+Hunchback HBK-4J,7
+Hunchback HBK-4N,7
+Phoenix Hawk LAM PHX-HK2M,7
+Vulcan VL-5T,7

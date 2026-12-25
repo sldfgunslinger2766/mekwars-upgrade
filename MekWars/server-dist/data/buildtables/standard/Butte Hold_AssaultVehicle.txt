@@ -1,0 +1,19 @@
+Butte Hold_AssaultVehicle
+Partisan Heavy Tank,148
+Demolisher Heavy Tank (Mk. II),131
+Rhino Fire Support Tank,131
+Behemoth Heavy Tank,66
+Devastator Heavy Tank,66
+Rhino Fire Support Tank (Flamer),66
+Rhino Fire Support Tank (MG),66
+Demolisher Heavy Tank (Mk. I),49
+Demolisher Heavy Tank (Defensive),33
+Ontos Heavy Tank,33
+Partisan Heavy Tank (AC2),33
+Partisan Heavy Tank (LRM),33
+Rhino Fire Support Tank (SL),33
+Schrek AC Carrier,33
+Schrek PPC Carrier,33
+Behemoth Heavy Tank (Flamer),16
+Brunel Dump Truck (AC),16
+Brunel Dump Truck (LRM),16

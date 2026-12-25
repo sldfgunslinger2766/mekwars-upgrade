@@ -1,0 +1,30 @@
+Lothian League_Medium
+Trebuchet TBT-5N,81
+Hermes II HER-2S,76
+Griffin GRF-1N,75
+Phoenix Hawk PXH-1,75
+Scorpion SCP-1N,74
+Shadow Hawk SHD-2H,69
+Wolverine WVR-6R,57
+Buster BC XV-M HaulerMech MOD,50
+Wyvern WVE-6N,50
+Vulcan VL-2T,44
+Clint CLNT-2-3T,37
+Shadow Hawk SHD-3H,37
+Cicada CDA-2A,31
+Assassin ASN-21,25
+Centurion CN9-A,25
+Crab CRB-20,25
+Dervish DV-6M,25
+Hunchback HBK-4G,25
+Hunchback HBK-4H,25
+Trebuchet TBT-5S,19
+Hunchback HBK-4N,13
+Hunchback HBK-4P,13
+Wolverine WVR-6M,13
+Centurion CN9-AH,6
+Centurion CN9-AL,6
+Cicada CDA-3C,6
+Hunchback HBK-4J,6
+Vulcan VL-5T,6
+Kintaro KTO-19,2

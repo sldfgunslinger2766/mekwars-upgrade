@@ -1,0 +1,24 @@
+Draconis Combine_MediumVehicle
+Vedette Medium Tank,399
+Vedette Medium Tank (AC2),143
+Maxim Heavy Hover Transport,109
+Condor Heavy Hover Tank,51
+Sabaku Kaze Heavy Scout Hover Tank,46
+Prowler Multi-Terrain Vehicle (Succession Wars),44
+Hetzer Wheeled Assault Gun,40
+Hawk Hover Tank (LTV-4),35
+Goblin Medium Tank,19
+Falcon Hover Tank,17
+Maxim Heavy Hover Transport (SRM2),13
+Maxim Heavy Hover Transport (SRM4),13
+Prowler Multi-Terrain Vehicle (Sealed),13
+Prowler Multi-Terrain Vehicle (Support),13
+Hetzer Wheeled Assault Gun (Laser),9
+Hetzer Wheeled Assault Gun (LRM),9
+Hetzer Wheeled Assault Gun (SRM),9
+Goblin Medium Tank (LRM),5
+Goblin Medium Tank (SRM),4
+Hetzer Wheeled Assault Gun (AC10),4
+Hetzer Wheeled Assault Gun (Scout),4
+Condor Heavy Hover Tank (Davion),1
+Vedette Medium Tank (Liao),1

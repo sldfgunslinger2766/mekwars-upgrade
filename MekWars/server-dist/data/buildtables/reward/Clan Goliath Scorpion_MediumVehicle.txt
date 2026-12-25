@@ -1,0 +1,14 @@
+Clan Goliath Scorpion_MediumVehicle
+Zephyr Hovertank (Royal),591
+Ares Medium Tank,119
+Ku Wheeled Assault Tank,115
+Hachiman Fire Support Tank,80
+Epona Pursuit Tank Prime,18
+Bandit (C) Hovercraft A,10
+Bandit (C) Hovercraft B,10
+Bandit (C) Hovercraft C,10
+Bandit (C) Hovercraft D,10
+Bandit (C) Hovercraft Prime,10
+Epona Pursuit Tank A,9
+Epona Pursuit Tank B,9
+Epona Pursuit Tank C,9

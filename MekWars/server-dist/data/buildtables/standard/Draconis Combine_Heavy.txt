@@ -1,0 +1,39 @@
+Draconis Combine_Heavy
+Dragon DRG-1N,118
+Archer ARC-2K,81
+Rifleman RFL-3N,48
+Thunderbolt TDR-5S,48
+Guillotine GLT-4L,47
+Marauder MAD-3R,47
+Crusader CRD-3K,45
+Dragon DRG-1C,45
+Grand Dragon DRG-1G,45
+Warhammer WHM-6K,45
+Archer ARC-2R,40
+Crusader CRD-3R,40
+Warhammer WHM-6R,40
+Grasshopper GHR-5H,29
+Ostroc OSR-2C,29
+Ostsol OTL-4D,29
+Champion CHP-2N,20
+Black Knight BL-7-KNT,19
+Bombardier BMB-10D,19
+Orion ON1-K,19
+Quickdraw QKD-4G,19
+Catapult CPLT-K2,18
+Lancelot LNC25-02,18
+Catapult CPLT-C1,10
+Orion ON1-V,10
+Orion ON1-VA,10
+Ostroc OSR-2L,10
+Ostroc OSR-3C,10
+Quickdraw QKD-4H,10
+Quickdraw QKD-5A,10
+Ostroc OSR-9C,9
+Archer ARC-2S,3
+Flashman FLS-7K,2
+JagerMech JM6-S,2
+Thunderbolt TDR-5SS,2
+Crusader CRD-3D,1
+Heavy Forester HFL-1M LoggerMech MOD,1
+Warhammer WHM-6D,1

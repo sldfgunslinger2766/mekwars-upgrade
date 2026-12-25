@@ -1,0 +1,22 @@
+Pirate_MediumVehicle
+Vedette Medium Tank,448
+Vedette Medium Tank (AC2),161
+Maxim Heavy Hover Transport,96
+Hetzer Wheeled Assault Gun,64
+Condor Heavy Hover Tank,54
+Goblin Medium Tank,48
+Hawk Hover Tank (LTV-4),34
+Falcon Hover Tank,17
+Maxim Heavy Hover Transport (SRM2),11
+Maxim Heavy Hover Transport (SRM4),11
+Hetzer Wheeled Assault Gun (AC10),9
+Hetzer Wheeled Assault Gun (Laser),9
+Hetzer Wheeled Assault Gun (LRM),9
+Hetzer Wheeled Assault Gun (SRM),9
+Vedette Medium Tank (Liao),9
+Predator Tank Destroyer (Original),2
+Sabaku Kaze Heavy Scout Hover Tank,2
+Condor Heavy Hover Tank (Davion),1
+Condor Heavy Hover Tank (Liao),1
+Goblin Medium Tank (LRM),1
+Goblin Medium Tank (MG),1

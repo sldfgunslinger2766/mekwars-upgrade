@@ -1,0 +1,14 @@
+Outworlds Alliance_HeavyVehicle
+Manticore Heavy Tank,282
+LRM Carrier,196
+SRM Carrier,196
+Bulldog Medium Tank,70
+Pike Support Vehicle,70
+AC/2 Carrier,50
+Laser Carrier,37
+Bulldog Medium Tank (AC2),35
+Bulldog Medium Tank (LRM),35
+Brutus Assault Tank,14
+Brutus Assault Tank (LRM),7
+Brutus Assault Tank (PPC),7
+Von Luckner Heavy Tank VNL-K65N,2

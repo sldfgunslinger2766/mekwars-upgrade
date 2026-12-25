@@ -1,0 +1,39 @@
+Umayyad Caliphate_LightVehicle
+Scorpion Light Tank,111
+Pegasus Scout Hover Tank,110
+Armored Personnel Carrier (Tracked),90
+Armored Personnel Carrier (Wheeled),60
+Scorpion Light Tank (SRM),60
+Saracen Medium Hover Tank,41
+Scimitar Medium Hover Tank,41
+Galleon Light Tank GAL-100,40
+Harasser Missile Platform,40
+J. Edgar Light Hover Tank (ICE),30
+Scorpion Light Tank (LRM),30
+Scorpion Light Tank (ML),30
+Heavy Tracked APC,21
+Heavy Wheeled APC,21
+Heavy Hover APC,20
+J. Edgar Light Hover Tank,20
+Packrat LRPV PKR-T5,20
+Packrat LRPV PKR-T5 (ICE),20
+Armored Personnel Carrier (Hover),11
+Armored Personnel Carrier (Tracked SRM),11
+Armored Personnel Carrier (Hover LRM),10
+Armored Personnel Carrier (Hover MG),10
+Armored Personnel Carrier (Hover SRM),10
+Armored Personnel Carrier (Tracked LRM),10
+Armored Personnel Carrier (Tracked MG),10
+Armored Personnel Carrier (Wheeled LRM),10
+Armored Personnel Carrier (Wheeled MG),10
+Armored Personnel Carrier (Wheeled SRM),10
+Heavy Hover APC (LRM),10
+Heavy Hover APC (MG),10
+Heavy Hover APC (SRM),10
+Heavy Tracked APC (LRM),10
+Heavy Tracked APC (MG),10
+Heavy Tracked APC (SRM),10
+Heavy Wheeled APC (LRM),10
+Heavy Wheeled APC (MG),10
+Heavy Wheeled APC (SRM),10
+Hunter Light Support Tank,1

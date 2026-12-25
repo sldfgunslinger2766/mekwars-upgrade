@@ -1,7 +1,0 @@
-Liao_Light
-@Common_Light,50
-@Rare_Light,1
-@Davion_Light,2
-@Marik_Light,2
-UrbanMech UM-R60L,4
-Wasp WSP-1L,3

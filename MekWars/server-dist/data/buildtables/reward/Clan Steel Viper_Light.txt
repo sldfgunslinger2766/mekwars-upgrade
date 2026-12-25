@@ -1,0 +1,31 @@
+Clan Steel Viper_Light
+Koshi (Mist Lynx) Prime,121
+Locust IIC,120
+Koshi (Mist Lynx) B,81
+Dasher (Fire Moth) Prime,78
+Peregrine (Horned Owl),77
+Vixen (Incubus),75
+Dasher (Fire Moth) B,58
+Dasher (Fire Moth) D,58
+Vixen (Incubus) 2,56
+Puma (Adder) Prime,41
+Koshi (Mist Lynx) C,40
+Koshi (Mist Lynx) D,40
+Puma (Adder) B,22
+Puma (Adder) D,22
+Puma (Adder) A,21
+Puma (Adder) C,21
+Dasher (Fire Moth) C,19
+Vixen (Incubus) 8,19
+Uller (Kit Fox) Prime,5
+Locust IIC 2,4
+Night Hawk NTK-2Q,3
+Peregrine (Horned Owl) 2,3
+Talon TLN-5W,3
+Uller (Kit Fox) A,3
+Uller (Kit Fox) B,3
+Locust IIC 3,2
+Uller (Kit Fox) D,2
+Baboon (Howler),1
+Mandrill,1
+Stinger C 2,1

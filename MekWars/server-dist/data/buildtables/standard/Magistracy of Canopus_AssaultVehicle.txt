@@ -1,0 +1,19 @@
+Magistracy of Canopus_AssaultVehicle
+Demolisher Heavy Tank (Mk. II),212
+Partisan Heavy Tank,173
+Rhino Fire Support Tank,78
+Demolisher Heavy Tank (Mk. I),77
+Devastator Heavy Tank,77
+Demolisher Heavy Tank (Defensive),58
+Brunel Dump Truck (LRM),56
+Schrek PPC Carrier,40
+Rhino Fire Support Tank (Flamer),39
+Rhino Fire Support Tank (MG),39
+Partisan Heavy Tank (AC2),38
+Partisan Heavy Tank (LRM),38
+Schrek AC Carrier,38
+Rhino Fire Support Tank (SL),20
+Ontos Heavy Tank,13
+Behemoth Heavy Tank,1
+Ontos Heavy Tank (Fusion),1
+Soarece Superheavy MBT,1

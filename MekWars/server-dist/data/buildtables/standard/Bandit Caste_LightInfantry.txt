@@ -1,0 +1,52 @@
+Bandit Caste_LightInfantry
+Clan Motorized Point (Rifle Light),125
+Clan Foot Point (Rifle Light),108
+Clan Motorized Point (Rifle Advanced),85
+Clan Engineer Point (Demolition),44
+Clan Engineer Point (Minesweeper),44
+Clan Foot Point (Rifle Advanced),40
+Clan Jump Point (Rifle Advanced),40
+Clan Motorized Point (Laser Advanced),32
+Clan Motorized Point (MG Advanced),32
+Clan Motorized Point (SRM Advanced),32
+Clan Mechanized Hover Point (Rifle Advanced),31
+Clan Motorized Point (Flamer Advanced),31
+Clan Foot Point (Laser Advanced),29
+Clan Foot Point (SRM Advanced),28
+Clan Foot Point (MG Advanced),27
+Clan Mechanized Wheeled Point (Rifle Advanced),21
+Clan Foot Point (Flamer Advanced),20
+Clan Field Gun Point (Motorized AC5 Basic),19
+Clan Jump Point (Laser Advanced),18
+Clan Jump Point (MG Advanced),15
+Clan Jump Point (Flamer Advanced),14
+Clan Jump Point (SRM Advanced),13
+Clan Mechanized Hover Point (Laser Advanced),11
+Clan Mechanized Hover Point (SRM Advanced),11
+Clan Mechanized Tracked Point (Laser Advanced),11
+Clan Mechanized Tracked Point (Rifle Advanced),11
+Clan Mechanized Wheeled Point (Laser Advanced),11
+Clan Mechanized Wheeled Point (SRM Advanced),11
+Clan Field Gun Point (Motorized AC2 Basic),10
+Clan Mechanized Wheeled Point (Flamer Advanced),10
+Clan Mechanized Hover Point (MG Advanced),7
+Clan Mechanized Tracked Point (Flamer Advanced),7
+Clan Mechanized Tracked Point (MG Advanced),7
+Clan Mechanized Tracked Point (SRM Advanced),7
+Clan Mechanized Wheeled Point (MG Advanced),7
+Clan Field Gun Point (Tracked AC10 Advanced),3
+Clan Field Gun Point (Tracked AC2 Advanced),3
+Clan Field Gun Point (Tracked AC5 Advanced),3
+Clan Field Gun Point (Wheeled AC10 Advanced),3
+Clan Field Gun Point (Wheeled AC2 Advanced),3
+Clan Field Gun Point (Wheeled AC5 Advanced),3
+Clan Mechanized Hover Point (Flamer Advanced),3
+Clan Field Artillery Point (Tracked Sniper),1
+Clan Field Artillery Point (Tracked Thumper),1
+Clan Field Artillery Point (Wheeled Sniper),1
+Clan Field Artillery Point (Wheeled Thumper),1
+Clan Field Gun Point (Tracked CLBX10 Advanced),1
+Clan Field Gun Point (Tracked CUAC5 Advanced),1
+Clan Field Gun Point (Wheeled CLBX10 Advanced),1
+Clan Field Gun Point (Wheeled CUAC5 Advanced),1
+Clan Jump Point (ER Laser Advanced),1

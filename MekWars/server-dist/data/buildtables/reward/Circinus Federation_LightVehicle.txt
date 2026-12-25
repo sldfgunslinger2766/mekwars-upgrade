@@ -1,0 +1,66 @@
+Circinus Federation_LightVehicle
+Scorpion Light Tank,91
+Pegasus Scout Hover Tank,73
+Saladin Assault Hover Tank,52
+Scorpion Light Tank (SRM),46
+Armored Personnel Carrier (Tracked),43
+Galleon Light Tank GAL-100,40
+Harasser Missile Platform,40
+Scimitar Medium Hover Tank,40
+Chevalier Light Tank,35
+Lightning Attack Hovercraft,32
+Armored Personnel Carrier (Wheeled),30
+Heavy Tracked APC,29
+Heavy Wheeled APC,29
+Scorpion Light Tank (LRM),24
+Scorpion Light Tank (ML),24
+Heavy Hover APC,19
+Saracen Medium Hover Tank,19
+Skulker Wheeled Scout Tank,18
+Striker Light Tank,18
+Hunter Light Support Tank,17
+Gabriel Reconnaissance Hovercraft,15
+Heavy Tracked APC (MG),13
+Heavy Wheeled APC (MG),13
+Packrat LRPV PKR-T5,13
+Beagle Hover Scout,12
+Rotunda Scout Vehicle RND-J-1-11,12
+Saladin Assault Hover Tank (Armor),12
+Armored Personnel Carrier (Hover),10
+Armored Personnel Carrier (Tracked SRM),10
+Heavy Hover APC (MG),10
+Pegasus Scout Hover Tank (Sensors),10
+Chevalier Light Tank (BAP),9
+Hover Scout,9
+Armored Personnel Carrier (Hover SRM),6
+Armored Personnel Carrier (Tracked MG),6
+Armored Personnel Carrier (Wheeled MG),6
+Armored Personnel Carrier (Wheeled SRM),6
+Galleon Light Tank GAL-200,6
+Harasser Missile Platform (Flamer),6
+Packrat LRPV PKR-T5 (ICE),6
+Pegasus Scout Hover Tank (Missile),6
+Pegasus Scout Hover Tank (Unarmed),6
+Scimitar Medium Hover Tank (Missile),6
+Skulker Wheeled Scout Tank (SRM),6
+Striker Light Tank (LRM),6
+Striker Light Tank (SRM),6
+J. Edgar Light Hover Tank,4
+Armored Personnel Carrier (Hover LRM),3
+Armored Personnel Carrier (Hover MG),3
+Armored Personnel Carrier (Tracked LRM),3
+Armored Personnel Carrier (Wheeled LRM),3
+Heavy Hover APC (LRM),3
+Heavy Hover APC (SRM),3
+Heavy Tracked APC (LRM),3
+Heavy Tracked APC (SRM),3
+Heavy Wheeled APC (LRM),3
+Heavy Wheeled APC (SRM),3
+Hunter Light Support Tank (Ammo),3
+Hunter Light Support Tank (LRM10),3
+Hunter Light Support Tank (LRM15),3
+J. Edgar Light Hover Tank (Flamer),3
+J. Edgar Light Hover Tank (ICE),3
+J. Edgar Light Hover Tank (MG),3
+Harasser Laser Platform,1
+Harasser Missile Platform (LRM),1

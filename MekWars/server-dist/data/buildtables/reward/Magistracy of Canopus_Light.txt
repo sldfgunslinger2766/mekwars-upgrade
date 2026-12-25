@@ -1,0 +1,26 @@
+Magistracy of Canopus_Light
+Firestarter FS9-H,144
+Wasp WSP-1A,138
+Locust LCT-1V,117
+Stinger STG-3R,115
+Javelin JVN-10N,63
+Jenner JR7-D,48
+Ostscout OTT-7J,48
+Commando COM-2D,47
+Panther PNT-9R,47
+Spider SDR-5V,34
+Stinger STG-3G,33
+Locust LCT-1E,32
+Mongoose MON-67,32
+Firebee FRB-2E,31
+Javelin JVN-10F 'Fire Javelin',16
+Toro TR-A-1,16
+Toro TR-A-6,16
+Wasp WSP-1L,16
+Hermes HER-1A,2
+Hermes HER-1B,2
+Locust LCT-3V,2
+Javelin JVN-10A,1
+Stinger LAM STG-A5,1
+UrbanMech UM-R60,1
+Wasp LAM WSP-105,1

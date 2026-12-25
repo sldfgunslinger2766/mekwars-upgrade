@@ -1,0 +1,8 @@
+Clan Steel Viper_HeavyVehicle
+Demon Tank,340
+Oro Heavy Tank,273
+Demon Tank (Royal),241
+Ishtar Heavy Fire Support Tank,71
+Kokou Defense Tank,51
+Kokou Defense Tank (XL),21
+Athena Combat Vehicle,1

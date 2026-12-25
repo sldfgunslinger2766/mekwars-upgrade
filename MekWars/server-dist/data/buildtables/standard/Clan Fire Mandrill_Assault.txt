@@ -1,0 +1,48 @@
+Clan Fire Mandrill_Assault
+BattleMaster BLR-1Gb,67
+Stalker STK-3Fb,66
+Spartan C,60
+Crockett CRK-5003-1,50
+King Crab KGC-000b,46
+Thug THG-11Eb,45
+Emperor EMP-6A,44
+Atlas C 2,43
+Kraken (Bane),39
+Highlander IIC,34
+Imp C,33
+Pillager PLG-3Z,33
+Warhammer IIC 2,33
+Blood Kite,30
+Marauder IIC,29
+Phoenix Hawk IIC,29
+Gladiator (Executioner) Prime,23
+Highlander HGN-732b,23
+Atlas AS7-D,22
+Atlas II AS7-D-H,22
+Thug THG-11E,22
+Gladiator-B (Executioner-B) Prime,17
+Man O' War (Gargoyle) Prime,17
+Atlas C,16
+Atlas C 3,16
+Warhammer IIC,12
+Atlas II AS7-D-H2,11
+Gladiator (Executioner) A,11
+Highlander HGN-732,11
+Man O' War (Gargoyle) A,11
+Phoenix Hawk IIC 2,10
+Marauder IIC 9,7
+Gladiator (Executioner) B,6
+Gladiator (Executioner) C,6
+Gladiator (Executioner) D,6
+Gladiator-B (Executioner-B) A,6
+Gladiator-B (Executioner-B) B,6
+Gladiator-B (Executioner-B) C,6
+Man O' War (Gargoyle) B,6
+Man O' War (Gargoyle) C,6
+Man O' War (Gargoyle) D,6
+Marauder IIC 8,5
+Behemoth (Stone Rhino) 4,1
+Kodiak,1
+Shogun C,1
+Supernova,1
+Victor C,1

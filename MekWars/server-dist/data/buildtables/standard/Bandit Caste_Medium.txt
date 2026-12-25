@@ -1,0 +1,57 @@
+Bandit Caste_Medium
+Shadow Hawk SHD-2Hb,94
+Griffin GRF-2N,85
+Shadow Hawk IIC,82
+Crab CRB-27,80
+Griffin IIC,80
+Shadow Hawk C,65
+Sentinel STN-3L,56
+Wyvern IIC,54
+Kintaro KTO-19,48
+Phoenix Hawk PXH-1,46
+Lynx LNX-9Q,39
+Wyvern WVE-5N,36
+Kintaro KTO-19b,34
+Phoenix Hawk PXH-1b 'Special',34
+Phoenix Hawk C,32
+Crab CRB-27b,30
+Black Hawk (Nova) Prime,23
+Wyvern WVE-5Nb,20
+Black Hawk (Nova) A,6
+Black Hawk (Nova) B,6
+Black Hawk (Nova) C,6
+Black Hawk (Nova) D,6
+Great Wyrm,3
+Hunchback IIC,3
+Coyotl Prime,2
+Dragonfly (Viper) Prime,2
+Night Chanter Prime,2
+Ryoken (Stormcrow) Prime,2
+Corvis,1
+Coyotl A,1
+Coyotl B,1
+Dragonfly (Viper) A,1
+Dragonfly (Viper) B,1
+Dragonfly (Viper) C,1
+Dragonfly (Viper) D,1
+Fenris (Ice Ferret) A,1
+Fenris (Ice Ferret) B,1
+Fenris (Ice Ferret) C,1
+Fenris (Ice Ferret) D,1
+Fenris (Ice Ferret) Prime,1
+Goshawk (Vapor Eagle),1
+Goshawk (Vapor Eagle) 2,1
+Goshawk (Vapor Eagle) 5,1
+Goshawk (Vapor Eagle) 6,1
+Griffin IIC 2,1
+Hellhound (Conjurer),1
+Hellhound (Conjurer) 7,1
+Hoplite HOP-4Bb,1
+Lynx C,1
+Night Chanter A,1
+Ryoken (Stormcrow) A,1
+Ryoken (Stormcrow) B,1
+Ryoken (Stormcrow) C,1
+Ryoken (Stormcrow) D,1
+Sentinel STN-3Lb,1
+Shadow Hawk IIC 2,1

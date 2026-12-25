@@ -1,0 +1,27 @@
+Mica Majority_Light
+Firestarter FS9-H,108
+Javelin JVN-10N,98
+Locust LCT-1V,88
+Stinger STG-3R,88
+Jenner JR7-D,78
+Panther PNT-8Z,78
+Wasp WSP-1A,78
+UrbanMech UM-R60,59
+Commando COM-2D,39
+Carbine CON-1 ConstructionMech (RL),29
+Dig King RCL-1 MiningMech MOD,29
+Ostscout OTT-7J,29
+Hornet HNT-151,20
+Locust LCT-1M,20
+Powerman SC XI-M LoaderMech MOD,20
+Powerman SC XI-M-B LoaderMech MOD,20
+Spider SDR-5V,20
+Stinger STG-3G,20
+Crosscut ED-X2 LoggerMech (RL),10
+Crosscut ED-X2M LoggerMech MOD,10
+Crosscut ED-X4K LoggerMech,10
+Hornet HNT-152,10
+Javelin JVN-10F 'Fire Javelin',10
+Wasp WSP-1,10
+Wasp WSP-1D,10
+Wasp WSP-1K,10

@@ -1,0 +1,30 @@
+Clan Star Adder_Light
+Koshi (Mist Lynx) Prime,96
+Locust IIC 3,87
+Puma (Adder) Prime,72
+Uller (Kit Fox) Prime,71
+Talon TLN-5W,69
+Koshi (Mist Lynx) B,59
+Puma (Adder) B,54
+Puma (Adder) D,54
+Uller (Kit Fox) B,53
+Koshi (Mist Lynx) C,38
+Koshi (Mist Lynx) D,38
+Dasher (Fire Moth) B,37
+Dasher (Fire Moth) D,37
+Dasher (Fire Moth) Prime,37
+Puma (Adder) A,36
+Puma (Adder) C,36
+Uller (Kit Fox) A,36
+Uller (Kit Fox) D,36
+Dasher (Fire Moth) C,19
+Locust IIC,12
+Peregrine (Horned Owl) 2,5
+Locust IIC 2,4
+Peregrine (Horned Owl),4
+Mandrill,3
+Night Hawk NTK-2Q,3
+Vixen (Incubus),3
+Vixen (Incubus) 2,2
+Baboon (Howler),1
+Vixen (Incubus) 8,1

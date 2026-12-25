@@ -1,0 +1,38 @@
+Clan Cloud Cobra_LightVehicle
+Zorya Light Tank,207
+Asshur Fast Reconnaissance Vehicle,133
+Mithras Light Tank,68
+Zorya Light Tank (Ammo),51
+Galleon Light Tank GAL-100,46
+Indra Infantry Transport,46
+Odin Scout Tank,46
+Lightning Attack Hovercraft (Royal),40
+Asshur Artillery Spotter,34
+Heavy Tracked APC,31
+Heavy Wheeled APC,31
+Svantovit Infantry Fighting Vehicle,28
+Shamash Reconnaissance Vehicle,26
+Lightning Attack Hovercraft,25
+Maultier Hover APC,25
+Heavy Hover APC,22
+Armored Personnel Carrier (Tracked),19
+Heavy Tracked APC (MG),15
+Heavy Wheeled APC (MG),15
+Armored Personnel Carrier (Wheeled),12
+Heavy Hover APC (MG),12
+Armored Personnel Carrier (Hover),9
+Armored Personnel Carrier (Hover SRM),6
+Armored Personnel Carrier (Tracked SRM),6
+Badger (C) Tracked Transport Prime,6
+Svantovit Infantry Fighting Vehicle (Original),6
+Armored Personnel Carrier (Hover LRM),3
+Armored Personnel Carrier (Hover MG),3
+Armored Personnel Carrier (Tracked LRM),3
+Armored Personnel Carrier (Tracked MG),3
+Armored Personnel Carrier (Wheeled LRM),3
+Armored Personnel Carrier (Wheeled MG),3
+Armored Personnel Carrier (Wheeled SRM),3
+Badger (C) Tracked Transport A,3
+Badger (C) Tracked Transport B,3
+Badger (C) Tracked Transport C,3
+Badger (C) Tracked Transport D,3

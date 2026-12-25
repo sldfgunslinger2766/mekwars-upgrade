@@ -1,0 +1,44 @@
+Circinus Federation_Heavy
+Flashman FLS-8K,121
+Black Knight BL-6-KNT,90
+Lancelot LNC25-01,69
+Excalibur EXC-B2,61
+Archer ARC-2R,49
+Warhammer WHM-6R,49
+Crusader CRD-3R,48
+Cestus CTS-6Y,43
+Exterminator EXT-4D,43
+Shootist ST-8A,43
+Rifleman RFL-3N,35
+Thunderbolt TDR-5S,35
+Black Knight BL-6b-KNT,32
+Grasshopper GHR-5H,23
+Ostroc OSR-2C,20
+Lancelot LNC25-05,17
+Marauder MAD-1R,17
+Ostsol OTL-4D,17
+Quickdraw QKD-4G,17
+Marauder MAD-3R,14
+Catapult CPLT-C1,13
+Orion ON1-K,13
+Orion ON1-V,13
+Champion CHP-1N,12
+Guillotine GLT-3N,12
+Viper VP-5,12
+Guillotine GLT-4L,11
+Orion ON1-VA,10
+Ostroc OSR-2L,10
+Bombardier BMB-12D,9
+Ostroc OSR-3C,7
+Bombardier BMB-10D,6
+Quickdraw QKD-5A,6
+Champion CHP-2N,4
+Archer ARC-2S,3
+Champion CHP-1N2,3
+Guillotine GLT-4P,3
+Quickdraw QKD-4H,3
+Flashman FLS-7K,2
+Thunderbolt TDR-5SS,2
+Black Knight BL-7-KNT,1
+Exterminator EXT-4A,1
+Marauder MAD-3M,1

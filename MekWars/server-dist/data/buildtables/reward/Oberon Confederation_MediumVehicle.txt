@@ -1,0 +1,16 @@
+Oberon Confederation_MediumVehicle
+Vedette Medium Tank,451
+Vedette Medium Tank (AC2),160
+Maxim Heavy Hover Transport,98
+Condor Heavy Hover Tank,65
+Hetzer Wheeled Assault Gun,64
+Goblin Medium Tank,49
+Hawk Hover Tank (LTV-4),36
+Falcon Hover Tank,18
+Maxim Heavy Hover Transport (SRM2),11
+Maxim Heavy Hover Transport (SRM4),11
+Hetzer Wheeled Assault Gun (AC10),9
+Hetzer Wheeled Assault Gun (Laser),9
+Hetzer Wheeled Assault Gun (LRM),9
+Hetzer Wheeled Assault Gun (SRM),9
+Goblin Medium Tank (LRM),1

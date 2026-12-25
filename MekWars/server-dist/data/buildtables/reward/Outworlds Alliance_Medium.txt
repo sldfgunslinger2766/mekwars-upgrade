@@ -1,0 +1,40 @@
+Outworlds Alliance_Medium
+Shadow Hawk SHD-2H,70
+Blackjack BJ-1,68
+Scorpion SCP-1N,67
+Wolverine WVR-6R,62
+Phoenix Hawk PXH-1,61
+Buster BC XV-M HaulerMech MOD,52
+Griffin GRF-1N,50
+Enforcer ENF-4R,48
+Vulcan VL-2T,46
+Wyvern WVE-6N,45
+Dervish DV-6M,41
+Trebuchet TBT-5N,39
+Clint CLNT-2-3T,38
+Centurion CN9-A,32
+Cicada CDA-2A,31
+Shadow Hawk SHD-3H,30
+Crab CRB-20,25
+Assassin ASN-21,24
+Whitworth WTH-1,24
+Centurion CN9-AL,16
+Hunchback HBK-4G,16
+Hunchback HBK-4H,16
+Phoenix Hawk PXH-1D,9
+Wolverine WVR-6D,9
+Wolverine WVR-6K,9
+Centurion CN9-AH,8
+Hunchback HBK-4J,8
+Hunchback HBK-4N,8
+Hunchback HBK-4P,8
+Trebuchet TBT-5S,8
+Vulcan VL-5T,8
+Blackjack BJ-1X,7
+Cicada CDA-3C,7
+Phoenix Hawk PXH-1K,2
+Shadow Hawk SHD-2D,2
+Shadow Hawk SHD-2K,2
+Hermes II HER-2S,1
+Kintaro KTO-18,1
+Phoenix Hawk LAM PHX-HK2,1

@@ -1,0 +1,39 @@
+Clan Nova Cat_Medium
+Shadow Cat Prime,106
+Ryoken (Stormcrow) Prime,99
+Shadow Hawk IIC,75
+Shadow Cat A,71
+Fenris (Ice Ferret) Prime,60
+Black Hawk (Nova) Prime,58
+Griffin IIC,54
+Shadow Cat B,53
+Dragonfly (Viper) Prime,52
+Black Hawk (Nova) A,39
+Fenris (Ice Ferret) B,30
+Ryoken (Stormcrow) B,30
+Black Hawk (Nova) B,29
+Black Hawk (Nova) D,29
+Dragonfly (Viper) A,21
+Black Hawk (Nova) C,20
+Dragonfly (Viper) B,20
+Dragonfly (Viper) D,20
+Fenris (Ice Ferret) C,20
+Fenris (Ice Ferret) D,20
+Ryoken (Stormcrow) A,20
+Ryoken (Stormcrow) C,19
+Griffin IIC 2,18
+Fenris (Ice Ferret) A,10
+Ryoken (Stormcrow) D,10
+Coyotl Prime,3
+Goshawk (Vapor Eagle),2
+Goshawk (Vapor Eagle) 2,2
+Battle Cobra A,1
+Battle Cobra B,1
+Battle Cobra Prime,1
+Coyotl A,1
+Coyotl B,1
+Crab CRB-27b,1
+Goshawk (Vapor Eagle) 5,1
+Griffin GRF-2N,1
+Lynx C,1
+Shadow Hawk IIC 2,1

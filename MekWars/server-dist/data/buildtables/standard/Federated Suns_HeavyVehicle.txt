@@ -1,0 +1,16 @@
+Federated Suns_HeavyVehicle
+Manticore Heavy Tank,258
+LRM Carrier,180
+SRM Carrier,180
+Laser Carrier,60
+Pike Support Vehicle,60
+AC/2 Carrier,59
+Bulldog Medium Tank,53
+Von Luckner Heavy Tank VNL-K65N,39
+Brutus Assault Tank,29
+Bulldog Medium Tank (AC2),22
+Bulldog Medium Tank (LRM),22
+Brutus Assault Tank (LRM),10
+Brutus Assault Tank (PPC 2),10
+Brutus Assault Tank (PPC),10
+Von Luckner Heavy Tank VNL-K100,10

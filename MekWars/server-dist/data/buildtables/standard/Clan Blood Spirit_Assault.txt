@@ -1,0 +1,52 @@
+Clan Blood Spirit_Assault
+Stalker STK-3Fb,82
+BattleMaster BLR-1Gb,67
+Thug THG-11Eb,52
+Blood Kite,49
+Crockett CRK-5003-1b,40
+Crockett CRK-5003-1,32
+Atlas AS7-D,30
+Kraken (Bane),27
+Atlas C 2,26
+Emperor EMP-6A,26
+Highlander HGN-732b,26
+Highlander IIC,26
+Imp C,26
+Marauder IIC,26
+Phoenix Hawk IIC,26
+Pillager PLG-3Z,26
+Thug THG-11E,26
+Warhammer IIC 2,26
+Behemoth (Stone Rhino) 4,25
+Shogun C,25
+Supernova,25
+Victor C,25
+Gladiator-B (Executioner-B) Prime,21
+Man O' War (Gargoyle) Prime,21
+Kingfisher Prime,20
+Atlas II AS7-D-H,16
+Gladiator (Executioner) Prime,16
+Atlas C 3,15
+Atlas II AS7-D-H2,11
+Highlander HGN-732,11
+Gladiator (Executioner) A,10
+Gladiator-B (Executioner-B) A,10
+Kingfisher A,10
+Kingfisher D,10
+Warhammer IIC,10
+Marauder IIC 9,6
+BattleMaster BLR-1Gbc,5
+Gladiator (Executioner) B,5
+Gladiator (Executioner) C,5
+Gladiator (Executioner) D,5
+Gladiator-B (Executioner-B) B,5
+Gladiator-B (Executioner-B) C,5
+Kingfisher B,5
+Kingfisher C,5
+Man O' War (Gargoyle) A,5
+Man O' War (Gargoyle) B,5
+Man O' War (Gargoyle) C,5
+Man O' War (Gargoyle) D,5
+Marauder IIC 8,5
+Atlas C,1
+King Crab KGC-000b,1

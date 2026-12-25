@@ -1,0 +1,37 @@
+Clan Blood Spirit_Medium
+Shadow Hawk IIC,96
+Hoplite HOP-4Bb,80
+Stooping Hawk B,74
+Hellhound (Conjurer),73
+Griffin GRF-2N,60
+Black Hawk (Nova) Prime,57
+Dragonfly (Viper) Prime,50
+Ryoken (Stormcrow) Prime,47
+Stooping Hawk Prime,47
+Goshawk (Vapor Eagle),34
+Goshawk (Vapor Eagle) 5,34
+Goshawk (Vapor Eagle) 6,33
+Stooping Hawk A,33
+Fenris (Ice Ferret) Prime,30
+Stooping Hawk C,27
+Dragonfly (Viper) A,22
+Fenris (Ice Ferret) B,22
+Black Hawk (Nova) B,21
+Black Hawk (Nova) D,21
+Ryoken (Stormcrow) B,16
+Fenris (Ice Ferret) C,15
+Black Hawk (Nova) A,14
+Dragonfly (Viper) B,14
+Dragonfly (Viper) D,14
+Goshawk (Vapor Eagle) 2,14
+Fenris (Ice Ferret) D,8
+Ryoken (Stormcrow) A,8
+Ryoken (Stormcrow) C,8
+Ryoken (Stormcrow) D,8
+Black Hawk (Nova) C,7
+Fenris (Ice Ferret) A,7
+Battle Cobra Prime,2
+Battle Cobra A,1
+Battle Cobra B,1
+Coyotl Prime,1
+Griffin IIC,1

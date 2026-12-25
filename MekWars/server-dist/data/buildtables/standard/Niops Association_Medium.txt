@@ -1,0 +1,46 @@
+Niops Association_Medium
+Kintaro KTO-19,107
+Wyvern WVE-5N,62
+Shadow Hawk SHD-2H,56
+Crab CRB-27,55
+Phoenix Hawk PXH-2,52
+Hermes II HER-2S,45
+Wolverine WVR-6R,44
+Griffin GRF-1N,42
+Phoenix Hawk PXH-1,39
+Sentinel STN-3L,39
+Trebuchet TBT-3C,32
+Scorpion SCP-1N,28
+Blackjack BJ-1,27
+Clint CLNT-2-3T,27
+Whitworth WTH-1,27
+Shadow Hawk SHD-3H,26
+Vulcan VL-2T,24
+Icarus II ICR-1S,20
+Enforcer ENF-4R,19
+Phoenix Hawk PXH-1b 'Special',19
+Wyvern WVE-6N,18
+Hunchback HBK-4G,17
+Hunchback HBK-4H,17
+Trebuchet TBT-5S,17
+Assassin ASN-21,15
+Centurion CN9-A,14
+Chameleon TRC-4B,14
+Cicada CDA-2A,14
+Dervish DV-6M,10
+Hunchback HBK-4N,10
+Hunchback HBK-4P,10
+Trebuchet TBT-5N,10
+Wolverine WVR-6M,10
+Centurion CN9-AL,4
+Hunchback HBK-4J,4
+Centurion CN9-AH,3
+Cicada CDA-2B,3
+Cicada CDA-3C,3
+Dervish DV-1S,3
+Vulcan VL-5T,3
+Wolverine WVR-3R,3
+Crab CRB-20,2
+Hermes II HER-2M 'Mercury',1
+Phoenix Hawk LAM PHX-HK2M,1
+Trebuchet TBT-5J,1

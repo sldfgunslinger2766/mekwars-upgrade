@@ -1,0 +1,17 @@
+Marian Hegemony_AssaultVehicle
+Partisan Heavy Tank,173
+Demolisher Heavy Tank (Mk. II),137
+Rhino Fire Support Tank,134
+Devastator Heavy Tank,96
+Rhino Fire Support Tank (Flamer),76
+Rhino Fire Support Tank (MG),76
+Demolisher Heavy Tank (Mk. I),58
+Ontos Heavy Tank,52
+Demolisher Heavy Tank (Defensive),39
+Partisan Heavy Tank (AC2),38
+Partisan Heavy Tank (LRM),38
+Rhino Fire Support Tank (SL),38
+Schrek PPC Carrier,21
+Schrek AC Carrier,20
+Ontos Heavy Tank (Fusion),1
+Soarece Superheavy MBT,1

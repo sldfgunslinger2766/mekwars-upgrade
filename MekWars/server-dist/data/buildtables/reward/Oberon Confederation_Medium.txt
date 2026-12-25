@@ -1,0 +1,38 @@
+Oberon Confederation_Medium
+Phoenix Hawk PXH-1,85
+Griffin GRF-1N,80
+Shadow Hawk SHD-2H,79
+Wolverine WVR-6R,79
+Scorpion SCP-1N,74
+Vulcan VL-2T,74
+Buster BC XV-M HaulerMech MOD,50
+Wyvern WVE-6N,50
+Trebuchet TBT-5N,47
+Clint CLNT-2-3T,39
+Shadow Hawk SHD-3H,37
+Cicada CDA-2A,34
+Crab CRB-20,30
+Centurion CN9-A,28
+Assassin ASN-21,27
+Dervish DV-6M,27
+Whitworth WTH-1,27
+Hunchback HBK-4G,21
+Hunchback HBK-4H,19
+Trebuchet TBT-5S,14
+Griffin GRF-1S,12
+Centurion CN9-AH,7
+Centurion CN9-AL,7
+Hunchback HBK-4J,7
+Hunchback HBK-4N,7
+Hunchback HBK-4P,7
+Vulcan VL-5T,7
+Cicada CDA-3C,6
+Wolverine WVR-6K,6
+Enforcer ENF-4R,3
+Blackjack BJ-1,2
+Griffin GRF-1RG,2
+Sentinel STN-3K,2
+Phoenix Hawk LAM PHX-HK2,1
+Phoenix Hawk LAM PHX-HK2M,1
+Sentinel STN-3KA,1
+Sentinel STN-3KB,1

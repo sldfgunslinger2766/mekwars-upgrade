@@ -1,0 +1,51 @@
+Pirate_Light
+Wasp WSP-1A,108
+Firestarter FS9-H,99
+Locust LCT-1V,88
+Stinger STG-3R,88
+Carbine CON-1 ConstructionMech (RL),45
+Javelin JVN-10N,45
+Dig King RCL-1 MiningMech MOD,34
+UrbanMech UM-R60,32
+Harvester Ant KIC-3M AgroMech MOD,28
+Panther PNT-9R,28
+Powerman SC XI-M-B LoaderMech MOD,28
+Jenner JR7-D,27
+Commando COM-2D,26
+Spider SDR-5V,26
+Ostscout OTT-7J,25
+Stinger STG-3G,23
+Crosscut ED-X4K LoggerMech,22
+Toro TR-A-6,22
+Trooper TP-1R,22
+Locust LCT-3V,21
+Flea FLE-15,17
+Flea FLE-4,17
+Harvester Ant KIC-3M-B AgroMech MOD,17
+Powerman SC XI-M LoaderMech MOD,17
+Crosscut ED-X2 LoggerMech (RL),11
+Wasp WSP-1,11
+Javelin JVN-10F 'Fire Javelin',8
+Commando COM-1D,6
+Crosscut ED-X2M LoggerMech MOD,6
+Jenner JR7-A,6
+Panther PNT-8Z,6
+UrbanMech UM-R60L,6
+Mongoose MON-67,3
+Valkyrie VLK-QA,3
+Wasp WSP-1L,3
+Hermes HER-1A,2
+Hermes HER-1B,2
+Javelin JVN-10A,2
+Locust LCT-1E,2
+Locust LCT-1S,2
+Stinger LAM STG-A5,2
+Valkyrie VLK-QF,2
+Wasp LAM WSP-105,2
+Wasp WSP-1D,2
+Wasp WSP-1K,2
+Commando COM-1B,1
+Jenner JR7-F,1
+Locust LCT-1M,1
+Panther PNT-9ALAG,1
+SuburbanMech UM-R90,1

@@ -1,0 +1,56 @@
+Clan Hells Horses_LightInfantry
+Clan Foot Point (Rifle Advanced),59
+Clan Jump Point (Laser Advanced),56
+Clan Jump Point (Rifle Advanced),56
+Clan Mechanized Wheeled Point (Rifle Advanced),49
+Clan Motorized Point (Rifle Advanced),46
+Clan Foot Point (Laser Advanced),42
+Clan Jump Point (SRM Advanced),40
+Clan Engineer Point (Demolition),36
+Clan Engineer Point (Minesweeper),36
+Clan Mechanized Hover Point (Rifle Advanced),35
+Clan Mechanized Tracked Point (Rifle Advanced),31
+Clan Foot Point (SRM Advanced),29
+Clan Jump Point (MG Advanced),28
+Clan Mechanized Wheeled Point (Laser Advanced),26
+Clan Mechanized Wheeled Point (SRM Advanced),26
+Clan Jump Point (Mauser IIC Advanced),25
+Clan Mechanized Hover Point (Laser Advanced),23
+Clan Mechanized Tracked Point (Laser Advanced),23
+Clan Foot Point (MG Advanced),21
+Clan Mechanized Wheeled Point (MG Advanced),19
+Clan Field Artillery Point (Tracked Arrow IV),18
+Clan Mechanized Wheeled Point (Mauser IIC Advanced),18
+Clan Mechanized Hover Point (SRM Advanced),16
+Clan Mechanized Tracked Point (SRM Advanced),15
+Clan Field Artillery Point (Wheeled Arrow IV),14
+Clan Motorized Point (SRM Advanced),13
+Clan Mechanized Hover Point (MG Advanced),12
+Clan Mechanized Tracked Point (MG Advanced),12
+Clan Field Gun Point (Tracked CLBX10 Advanced),11
+Clan Field Gun Point (Tracked CUAC5 Advanced),11
+Clan Field Gun Point (Wheeled CLBX10 Advanced),11
+Clan Field Gun Point (Wheeled CUAC5 Advanced),11
+Clan Mechanized Hover Point (Mauser IIC Advanced),11
+Clan Mechanized Tracked Point (Mauser IIC Advanced),11
+Clan Motorized Point (MG Advanced),9
+Clan Field Gun Point (Tracked CUAC10 Advanced),8
+Clan Field Gun Point (Wheeled CLBX5 Advanced),8
+Clan Field Gun Point (Wheeled CUAC10 Advanced),8
+Clan Jump Point (ER Laser Advanced),8
+Clan Motorized Point (Laser Advanced),8
+Clan Field Gun Point (Tracked CLBX5 Advanced),7
+Clan Foot Point (Rifle AA Advanced),7
+Clan Mechanized Wheeled Point (Rifle AA Advanced),7
+Clan Field Gun Point (Tracked CLBX2 Advanced),4
+Clan Field Gun Point (Tracked CLBX20 Advanced),4
+Clan Field Gun Point (Tracked CUAC2 Advanced),4
+Clan Field Gun Point (Tracked CUAC20 Advanced),4
+Clan Field Gun Point (Wheeled CLBX2 Advanced),4
+Clan Field Gun Point (Wheeled CLBX20 Advanced),4
+Clan Field Gun Point (Wheeled CUAC2 Advanced),4
+Clan Field Gun Point (Wheeled CUAC20 Advanced),4
+Clan Mechanized Hover Point (ER Laser Advanced),4
+Clan Mechanized Tracked Point (ER Laser Advanced),4
+Clan Mechanized Tracked Point (Rifle AA Advanced),4
+Clan Motorized Point (Rifle Light),1

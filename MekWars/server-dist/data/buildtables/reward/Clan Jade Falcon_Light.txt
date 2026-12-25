@@ -1,0 +1,30 @@
+Clan Jade Falcon_Light
+Uller (Kit Fox) Prime,144
+Locust IIC 2,126
+Uller (Kit Fox) B,72
+Puma (Adder) Prime,57
+Night Hawk NTK-2Q,55
+Talon TLN-5W,54
+Uller (Kit Fox) A,54
+Uller (Kit Fox) D,54
+Koshi (Mist Lynx) Prime,47
+Locust IIC,46
+Dasher (Fire Moth) Prime,40
+Puma (Adder) B,38
+Koshi (Mist Lynx) B,26
+Koshi (Mist Lynx) C,22
+Koshi (Mist Lynx) D,22
+Dasher (Fire Moth) B,21
+Dasher (Fire Moth) D,21
+Puma (Adder) A,20
+Puma (Adder) C,20
+Puma (Adder) D,20
+Dasher (Fire Moth) C,19
+Peregrine (Horned Owl),5
+Peregrine (Horned Owl) 2,4
+Vixen (Incubus),4
+Locust IIC 3,2
+Mandrill,2
+Vixen (Incubus) 2,2
+Baboon (Howler),1
+Vixen (Incubus) 8,1

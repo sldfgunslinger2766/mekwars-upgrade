@@ -1,0 +1,30 @@
+Magistracy of Canopus_Assault
+Banshee BNC-3E,143
+BattleMaster BLR-1G,104
+Scavenger SC-V-M MilitiaMech,102
+Stalker STK-3F,81
+Charger CGR-1A1,72
+Stalker STK-4N,61
+Goliath GOL-1H,55
+Atlas AS7-RS,39
+Zeus ZEU-6S,38
+Awesome AWS-8Q,36
+Cyclops CP-10-Z,27
+Longbow LGB-7Q,27
+Victor VTR-9B,27
+Striker STC-2C,26
+Awesome AWS-8R,22
+Longbow LGB-8C,20
+Victor VTR-9A1,19
+Atlas AS7-D,15
+Awesome AWS-8V,15
+Stalker STK-3H,15
+Awesome AWS-8T,14
+Victor VTR-9A,13
+Cyclops CP-10-Q,7
+Longbow LGB-0W,7
+Longbow LGB-0W2,7
+Crockett CRK-5003-0,2
+King Crab KGC-0000,2
+Banshee BNC-3M,1
+Thug THG-10E,1

@@ -1,0 +1,26 @@
+Clan Blood Spirit_Light
+Stinger C 2,149
+Locust IIC,142
+Koshi (Mist Lynx) Prime,101
+Koshi (Mist Lynx) B,72
+Talon TLN-5W,68
+Night Hawk NTK-2Q,56
+Peregrine (Horned Owl),44
+Koshi (Mist Lynx) C,43
+Koshi (Mist Lynx) D,43
+Vixen (Incubus),43
+Peregrine (Horned Owl) 2,30
+Puma (Adder) C,29
+Puma (Adder) D,29
+Uller (Kit Fox) Prime,29
+Puma (Adder) A,15
+Puma (Adder) B,15
+Puma (Adder) Prime,15
+Uller (Kit Fox) B,15
+Vixen (Incubus) 2,15
+Uller (Kit Fox) A,14
+Uller (Kit Fox) D,14
+Vixen (Incubus) 8,14
+Locust IIC 2,2
+Locust IIC 3,2
+Mandrill,1

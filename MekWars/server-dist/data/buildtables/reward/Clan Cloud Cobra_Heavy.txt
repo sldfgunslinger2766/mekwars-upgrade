@@ -1,0 +1,24 @@
+Clan Cloud Cobra_Heavy
+Loki (Hellbringer) Prime,169
+Vulture (Mad Dog) Prime,128
+Galahad (Glass Spider),111
+Loki (Hellbringer) A,89
+Lupus Prime,63
+Mad Cat (Timber Wolf) Prime,62
+Vulture (Mad Dog) B,60
+Lupus A,50
+Vulture (Mad Dog) A,49
+Mad Cat (Timber Wolf) C,42
+Loki (Hellbringer) B,40
+Lupus B,39
+Vulture (Mad Dog) C,30
+Mad Cat (Timber Wolf) A,21
+Mad Cat (Timber Wolf) B,11
+Mad Cat (Timber Wolf) D,11
+Spirit Walker Prime,7
+Thor (Summoner) Prime,5
+Thor (Summoner) C,3
+Thor (Summoner) D,3
+Thor (Summoner) B,2
+Spirit Walker A,1
+Thor (Summoner) A,1

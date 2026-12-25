@@ -1,0 +1,35 @@
+Marian Hegemony_Heavy
+Crusader CRD-3R,97
+Warhammer WHM-6R,97
+Rifleman RFL-3N,96
+Archer ARC-2R,89
+Thunderbolt TDR-5S,68
+Grasshopper GHR-5H,67
+Lumberjack LM4/P,47
+Ostsol OTL-4D,39
+Ostwar OWR-2M,37
+Orion ON1-K,33
+Ostroc OSR-2C,30
+Quickdraw QKD-4G,30
+Bombardier BMB-10D,29
+Catapult CPLT-C1,29
+Guillotine GLT-4L,29
+Viper VP-5,29
+Marauder MAD-3R,28
+Orion ON1-V,20
+Orion ON1-C,19
+Orion ON1-H,19
+Guillotine GLT-4P,10
+Ostroc OSR-2L,10
+Ostroc OSR-3C,10
+Quickdraw QKD-4H,10
+Quickdraw QKD-5A,10
+Archer ARC-1A,9
+Exterminator EXT-4A,2
+Marauder MAD-3M,2
+Black Knight BL-7-KNT,1
+Black Knight BL-7-KNT-L,1
+Champion CHP-2N,1
+Orion ON1-V-DC,1
+Orion ON1-VA,1
+Ostroc OSR-2M,1

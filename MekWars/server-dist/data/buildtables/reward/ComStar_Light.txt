@@ -1,0 +1,24 @@
+ComStar_Light
+Mercury MCY-99,294
+Thorn THE-N,148
+Hussar HSR-200-D,74
+Mongoose MON-66,74
+Hermes HER-1S,52
+Ostscout OTT-7J,37
+Wasp WSP-1A,37
+Firestarter FS9-H,27
+Stinger LAM Mk I STG-A1,27
+Stinger LAM STG-A5,27
+Wasp LAM WSP-105,27
+Stinger STG-3R,22
+Falcon FLC-4N,17
+Jenner JR7-D,17
+Locust LCT-1V,17
+Spider SDR-5V,17
+Wasp LAM Mk I WSP-100,17
+Javelin JVN-10F 'Fire Javelin',15
+Javelin JVN-10N,15
+Stinger STG-3G,15
+Locust LCT-3V,10
+Wasp LAM Mk I WSP-100A,10
+Javelin JVN-10A,2

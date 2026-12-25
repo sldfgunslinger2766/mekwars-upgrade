@@ -1,0 +1,23 @@
+Circinus Federation_MediumVehicle
+Vedette Medium Tank,297
+Zephyr Hovertank,184
+Vedette Medium Tank (AC2),103
+Turhan Urban Combat Vehicle,95
+Maxim Heavy Hover Transport,60
+Goblin Medium Tank,43
+Condor Heavy Hover Tank,38
+Hetzer Wheeled Assault Gun,34
+Prowler Multi-Terrain Vehicle (Succession Wars),34
+Kanga Medium Hovertank,21
+Hawk Hover Tank (LTV-4),18
+Falcon Hover Tank,16
+Hetzer Wheeled Assault Gun (AC10),6
+Hetzer Wheeled Assault Gun (Laser),6
+Hetzer Wheeled Assault Gun (LRM),6
+Hetzer Wheeled Assault Gun (Scout),6
+Hetzer Wheeled Assault Gun (SRM),6
+Maxim Heavy Hover Transport (SRM2),6
+Maxim Heavy Hover Transport (SRM4),6
+Prowler Multi-Terrain Vehicle (Sealed),6
+Prowler Multi-Terrain Vehicle (Support),6
+Goblin Medium Tank (LRM),5

@@ -1,11 +1,11 @@
 Common_HeavyVehicle
-Bulldog Medium Tank,5
-Bulldog Medium Tank (AC2),5
-Bulldog Medium Tank (LRM),5
-LRM Carrier,5
-Manticore Heavy Tank,5
-Patton Tank,5
-Pike Support Vehicle,5
-Rommel Tank,5
-SRM Carrier,5
-Von Luckner Heavy Tank VNL-K65N,5
+Manticore Heavy Tank,273
+LRM Carrier,192
+SRM Carrier,192
+Bulldog Medium Tank,71
+Laser Carrier,71
+Pike Support Vehicle,71
+AC/2 Carrier,51
+Bulldog Medium Tank (AC2),30
+Bulldog Medium Tank (LRM),30
+Von Luckner Heavy Tank VNL-K65N,20

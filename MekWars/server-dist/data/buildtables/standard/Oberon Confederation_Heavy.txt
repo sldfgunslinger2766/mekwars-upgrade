@@ -1,0 +1,35 @@
+Oberon Confederation_Heavy
+Crusader CRD-3R,99
+Rifleman RFL-3N,96
+Archer ARC-2R,89
+Warhammer WHM-6R,74
+Thunderbolt TDR-5S,68
+Grasshopper GHR-5H,67
+Orion ON1-K,65
+Lumberjack LM4/P,42
+Ostsol OTL-4D,39
+Guillotine GLT-4L,32
+Ostroc OSR-2C,32
+Quickdraw QKD-4G,30
+Dragon DRG-1N,28
+Marauder MAD-3R,26
+Bombardier BMB-10D,23
+Catapult CPLT-C1,23
+Ostwar OWR-2M,21
+Von Rohrs (Hebi) VON 4RH-5,21
+Warhammer WHM-6K,21
+Ostroc OSR-2L,16
+Dragon DRG-1C,14
+Archer ARC-2S,10
+Ostroc OSR-3C,8
+Quickdraw QKD-4H,8
+Quickdraw QKD-5A,8
+Archer ARC-1A,7
+Guillotine GLT-4P,7
+Thunderbolt TDR-5SS,6
+Flashman FLS-7K,5
+Champion CHP-2N,3
+Heavy Forester HFL-1M LoggerMech MOD,3
+Black Knight BL-7-KNT,2
+Orion ON1-V,1
+Orion ON1-VA,1

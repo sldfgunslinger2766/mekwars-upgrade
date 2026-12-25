@@ -1,0 +1,19 @@
+Clan Star Adder_LightVehicle
+Zorya Light Tank,204
+Asshur Fast Reconnaissance Vehicle,180
+Mithras Light Tank,96
+Lightning Attack Hovercraft (Royal),62
+Indra Infantry Transport,60
+Odin Scout Tank,60
+Shamash Reconnaissance Vehicle,60
+Asshur Artillery Spotter,48
+Zorya Light Tank (Ammo),48
+Lightning Attack Hovercraft,46
+Maultier Hover APC,38
+Svantovit Infantry Fighting Vehicle,24
+Badger (C) Tracked Transport A,12
+Badger (C) Tracked Transport B,12
+Badger (C) Tracked Transport C,12
+Badger (C) Tracked Transport D,12
+Badger (C) Tracked Transport Prime,12
+Svantovit Infantry Fighting Vehicle (Original),12

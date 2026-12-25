@@ -1,0 +1,52 @@
+Clan Hells Horses_Light
+Thorn THE-N,73
+Locust IIC,69
+Stinger STG-3Gb,52
+Talon TLN-5W,50
+Firefly C,49
+UrbanMech IIC,49
+Commando IIC,45
+Stinger C,45
+Night Hawk NTK-2Q,43
+Mercury MCY-99,42
+Ostscout OTT-7Jb,35
+Peregrine (Horned Owl),34
+Koshi (Mist Lynx) Prime,28
+Hermes HER-1S,26
+Mongoose MON-66,22
+Hussar HSR-200-D,21
+Koshi (Mist Lynx) B,21
+Vixen (Incubus),21
+Dasher (Fire Moth) C,20
+Hermes HER-1Sb,20
+Uller (Kit Fox) Prime,20
+Hussar HSR-200-Db,15
+Mongoose MON-66b,15
+Peregrine (Horned Owl) 2,15
+Dasher (Fire Moth) B,13
+Dasher (Fire Moth) D,13
+Dasher (Fire Moth) Prime,13
+Uller (Kit Fox) B,13
+Vixen (Incubus) 2,8
+Dasher (Fire Moth) A,7
+Koshi (Mist Lynx) A,7
+Koshi (Mist Lynx) C,7
+Koshi (Mist Lynx) D,7
+Puma (Adder) A,7
+Puma (Adder) B,7
+Puma (Adder) C,7
+Puma (Adder) D,7
+Puma (Adder) Prime,7
+Uller (Kit Fox) A,7
+Uller (Kit Fox) D,7
+Vixen (Incubus) 7,7
+Vixen (Incubus) 8,7
+Locust C,4
+Locust LCT-1Vb,2
+Thorn THE-Nb,2
+Baboon (Howler),1
+Locust IIC 2,1
+Locust IIC 3,1
+Mandrill,1
+Sling SL-1G,1
+Stinger C 2,1

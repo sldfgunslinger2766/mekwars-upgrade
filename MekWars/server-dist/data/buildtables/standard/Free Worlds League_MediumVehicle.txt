@@ -1,0 +1,22 @@
+Free Worlds League_MediumVehicle
+Vedette Medium Tank,416
+Vedette Medium Tank (AC2),152
+Maxim Heavy Hover Transport,117
+Condor Heavy Hover Tank,53
+Prowler Multi-Terrain Vehicle (Succession Wars),51
+Hetzer Wheeled Assault Gun,46
+Hawk Hover Tank (LTV-4),36
+Falcon Hover Tank,21
+Maxim Heavy Hover Transport (SRM2),15
+Maxim Heavy Hover Transport (SRM4),15
+Prowler Multi-Terrain Vehicle (Sealed),15
+Prowler Multi-Terrain Vehicle (Support),15
+Hetzer Wheeled Assault Gun (Laser),8
+Hetzer Wheeled Assault Gun (LRM),8
+Hetzer Wheeled Assault Gun (SRM),8
+Hetzer Wheeled Assault Gun (AC10),7
+Hetzer Wheeled Assault Gun (Scout),7
+Vedette Medium Tank (Liao),7
+Condor Heavy Hover Tank (Liao),1
+Goblin Medium Tank,1
+Predator Tank Destroyer (Original),1

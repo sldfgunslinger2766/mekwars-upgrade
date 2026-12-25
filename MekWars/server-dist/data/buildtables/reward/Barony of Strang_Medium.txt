@@ -1,0 +1,43 @@
+Barony of Strang_Medium
+Phoenix Hawk PXH-1,103
+Shadow Hawk SHD-2H,77
+Griffin GRF-1N,76
+Wolverine WVR-6R,75
+Hermes II HER-2S,74
+Enforcer ENF-4R,49
+Buster BC XV-M HaulerMech MOD,46
+Sentinel STN-3K,46
+Vulcan VL-2T,43
+Dervish DV-6M,38
+Wyvern WVE-6N,35
+Centurion CN9-A,27
+Crab CRB-20,27
+Trebuchet TBT-5N,27
+Assassin ASN-21,25
+Clint CLNT-2-3T,25
+Whitworth WTH-1,25
+Trebuchet TBT-5S,24
+Cicada CDA-2B,23
+Shadow Hawk SHD-3H,23
+Hunchback HBK-4G,20
+Cicada CDA-2A,14
+Hunchback HBK-4H,12
+Centurion CN9-AH,7
+Centurion CN9-AL,7
+Hunchback HBK-4N,7
+Hunchback HBK-4P,7
+Vulcan VL-5T,7
+Cicada CDA-3C,6
+Hunchback HBK-4J,6
+Vindicator VND-1R,4
+Blackjack BJ-1,2
+Griffin GRF-1S,2
+Shadow Hawk SHD-2D,2
+Shadow Hawk SHD-2K,2
+Wolverine WVR-6K,2
+Wolverine WVR-6M,2
+Phoenix Hawk LAM PHX-HK2,1
+Phoenix Hawk LAM PHX-HK2M,1
+Phoenix Hawk PXH-1D,1
+Phoenix Hawk PXH-1K,1
+Wolverine WVR-6D,1

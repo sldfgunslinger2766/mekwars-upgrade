@@ -1,0 +1,19 @@
+Taurian Concordat_AssaultVehicle
+Demolisher Heavy Tank (Mk. II),233
+Partisan Heavy Tank,196
+Rhino Fire Support Tank,80
+Devastator Heavy Tank,79
+Demolisher Heavy Tank (Mk. I),78
+Demolisher Heavy Tank (Defensive),58
+Rhino Fire Support Tank (Flamer),40
+Rhino Fire Support Tank (MG),40
+Schrek PPC Carrier,40
+Partisan Heavy Tank (AC2),39
+Partisan Heavy Tank (LRM),39
+Schrek AC Carrier,39
+Rhino Fire Support Tank (SL),20
+Behemoth Heavy Tank,11
+Ontos Heavy Tank,4
+SturmFeur Heavy Tank,2
+Behemoth Heavy Tank (Armor),1
+Behemoth Heavy Tank (Flamer),1

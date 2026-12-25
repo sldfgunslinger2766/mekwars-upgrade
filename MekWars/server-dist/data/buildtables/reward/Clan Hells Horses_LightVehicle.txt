@@ -1,0 +1,19 @@
+Clan Hells Horses_LightVehicle
+Zorya Light Tank,178
+Asshur Fast Reconnaissance Vehicle,177
+Indra Infantry Transport,124
+Mithras Light Tank,89
+Zorya Light Tank (Ammo),71
+Odin Scout Tank,53
+Asshur Artillery Spotter,36
+Lightning Attack Hovercraft (Royal),36
+Shamash Reconnaissance Vehicle,36
+Svantovit Infantry Fighting Vehicle (Original),35
+Lightning Attack Hovercraft,34
+Maultier Hover APC,25
+Badger (C) Tracked Transport A,18
+Badger (C) Tracked Transport B,18
+Badger (C) Tracked Transport C,18
+Badger (C) Tracked Transport D,18
+Badger (C) Tracked Transport Prime,18
+Svantovit Infantry Fighting Vehicle,18

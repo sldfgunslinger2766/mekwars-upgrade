@@ -1,0 +1,39 @@
+Magistracy of Canopus_Light
+Firestarter FS9-H,118
+Wasp WSP-1A,107
+Locust LCT-1V,101
+Stinger STG-3R,99
+Javelin JVN-10N,53
+Commando COM-2D,42
+Jenner JR7-D,42
+UrbanMech UM-R60,42
+Ostscout OTT-7J,32
+Carbine CON-1 ConstructionMech (RL),31
+Dig King RCL-1 MiningMech MOD,31
+Firebee FRB-2E,26
+Panther PNT-9R,26
+Spider SDR-5V,23
+Stinger STG-3G,23
+Mongoose MON-67,22
+Locust LCT-1E,21
+Powerman SC XI-M LoaderMech MOD,21
+Powerman SC XI-M-B LoaderMech MOD,21
+Trooper TP-1R,21
+Panther PNT-8Z,16
+Toro TR-A-1,16
+Wasp WSP-1L,11
+Crosscut ED-X4K LoggerMech,10
+Wasp WSP-1,10
+Javelin JVN-10F 'Fire Javelin',6
+Crosscut ED-X2 LoggerMech (RL),5
+Crosscut ED-X2M LoggerMech MOD,5
+Firebee FRB-1E (WAM-B),5
+Toro TR-A-6,5
+Hermes HER-1A,2
+Hermes HER-1B,2
+Locust LCT-3V,2
+Flea FLE-15,1
+Flea FLE-4,1
+Javelin JVN-10A,1
+Stinger LAM STG-A5,1
+Wasp LAM WSP-105,1

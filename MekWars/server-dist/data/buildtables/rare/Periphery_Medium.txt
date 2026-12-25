@@ -1,8 +1,0 @@
-Periphery_Medium
-@Common_Medium,50
-@Rare_Medium,1
-@Steiner_Medium,2
-@Marik_Medium,2
-@Liao_Medium,2
-@Kurita_Medium,2
-@Davion_Medium,2

@@ -1,3 +1,0 @@
-Kurita_AssaultVehicle
-@Common_AssaultVehicle,50
-@Rare_AssaultVehicle,1

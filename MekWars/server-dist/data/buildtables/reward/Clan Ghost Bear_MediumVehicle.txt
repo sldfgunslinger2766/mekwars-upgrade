@@ -1,0 +1,15 @@
+Clan Ghost Bear_MediumVehicle
+Zephyr Hovertank (Royal),597
+Ares Medium Tank,130
+Ku Wheeled Assault Tank,127
+Hachiman Fire Support Tank,92
+Bandit (C) Hovercraft A,10
+Bandit (C) Hovercraft B,10
+Bandit (C) Hovercraft C,10
+Bandit (C) Hovercraft D,10
+Bandit (C) Hovercraft Prime,10
+Epona Pursuit Tank A,1
+Epona Pursuit Tank B,1
+Epona Pursuit Tank C,1
+Epona Pursuit Tank Prime,1
+Zephyr Hovertank (Original),1

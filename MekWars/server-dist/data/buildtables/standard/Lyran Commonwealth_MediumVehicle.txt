@@ -1,0 +1,23 @@
+Lyran Commonwealth_MediumVehicle
+Vedette Medium Tank,340
+Condor Heavy Hover Tank,146
+Maxim Heavy Hover Transport,127
+Vedette Medium Tank (AC2),123
+Prowler Multi-Terrain Vehicle (Succession Wars),41
+Hetzer Wheeled Assault Gun,36
+Goblin Medium Tank,34
+Hawk Hover Tank (LTV-4),29
+Falcon Hover Tank,17
+Maxim Heavy Hover Transport (SRM2),17
+Maxim Heavy Hover Transport (SRM4),17
+Prowler Multi-Terrain Vehicle (Sealed),12
+Prowler Multi-Terrain Vehicle (Support),12
+Condor Heavy Hover Tank (Flamer),11
+Goblin Medium Tank (LRM),6
+Hetzer Wheeled Assault Gun (AC10),6
+Hetzer Wheeled Assault Gun (Laser),6
+Hetzer Wheeled Assault Gun (LRM),6
+Hetzer Wheeled Assault Gun (Scout),6
+Hetzer Wheeled Assault Gun (SRM),6
+Sabaku Kaze Heavy Scout Hover Tank,1
+Vedette Medium Tank (Liao),1

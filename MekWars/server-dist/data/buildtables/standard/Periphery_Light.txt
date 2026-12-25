@@ -1,8 +1,22 @@
 Periphery_Light
-@Common_Light,50
-@Rare_Light,1
-@Steiner_Light,2
-@Marik_Light,2
-@Liao_Light,2
-@Kurita_Light,2
-@Davion_Light,2
+Firestarter FS9-H,133
+Locust LCT-1V,133
+Wasp WSP-1A,120
+Stinger STG-3R,107
+UrbanMech UM-R60,67
+Javelin JVN-10N,53
+Commando COM-2D,40
+Jenner JR7-D,40
+Ostscout OTT-7J,40
+Panther PNT-8Z,40
+Carbine CON-1 ConstructionMech (RL),27
+Dig King RCL-1 MiningMech MOD,27
+Powerman SC XI-M LoaderMech MOD,27
+Powerman SC XI-M-B LoaderMech MOD,27
+Spider SDR-5V,27
+Stinger STG-3G,27
+Crosscut ED-X2 LoggerMech (RL),13
+Crosscut ED-X2M LoggerMech MOD,13
+Crosscut ED-X4K LoggerMech,13
+Javelin JVN-10F 'Fire Javelin',13
+Wasp WSP-1,13

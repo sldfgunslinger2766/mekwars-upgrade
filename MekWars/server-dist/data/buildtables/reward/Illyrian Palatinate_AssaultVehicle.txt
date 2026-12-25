@@ -1,0 +1,17 @@
+Illyrian Palatinate_AssaultVehicle
+Partisan Heavy Tank,172
+Demolisher Heavy Tank (Mk. II),153
+Rhino Fire Support Tank,151
+Rhino Fire Support Tank (Flamer),76
+Rhino Fire Support Tank (MG),76
+Devastator Heavy Tank,75
+Demolisher Heavy Tank (Mk. I),57
+Schrek PPC Carrier,39
+Demolisher Heavy Tank (Defensive),38
+Partisan Heavy Tank (AC2),38
+Partisan Heavy Tank (LRM),38
+Rhino Fire Support Tank (SL),38
+Schrek AC Carrier,38
+Ontos Heavy Tank,9
+Ontos Heavy Tank (Fusion),1
+Soarece Superheavy MBT,1

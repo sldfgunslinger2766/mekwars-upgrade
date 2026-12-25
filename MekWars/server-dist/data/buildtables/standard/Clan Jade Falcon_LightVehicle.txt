@@ -1,0 +1,38 @@
+Clan Jade Falcon_LightVehicle
+Zorya Light Tank,194
+Asshur Fast Reconnaissance Vehicle,155
+Mithras Light Tank,79
+Indra Infantry Transport,54
+Asshur Artillery Spotter,40
+Heavy Tracked APC,36
+Heavy Wheeled APC,36
+Lightning Attack Hovercraft (Royal),33
+Galleon Light Tank GAL-100,31
+Odin Scout Tank,31
+Shamash Reconnaissance Vehicle,30
+Maultier Hover APC,29
+Zorya Light Tank (Ammo),27
+Heavy Hover APC,25
+Lightning Attack Hovercraft,23
+Armored Personnel Carrier (Tracked),22
+Heavy Tracked APC (MG),18
+Heavy Wheeled APC (MG),18
+Armored Personnel Carrier (Wheeled),14
+Heavy Hover APC (MG),14
+Svantovit Infantry Fighting Vehicle,13
+Armored Personnel Carrier (Hover),11
+Armored Personnel Carrier (Hover SRM),7
+Armored Personnel Carrier (Tracked SRM),7
+Badger (C) Tracked Transport Prime,7
+Armored Personnel Carrier (Hover LRM),4
+Armored Personnel Carrier (Hover MG),4
+Armored Personnel Carrier (Tracked LRM),4
+Armored Personnel Carrier (Tracked MG),4
+Armored Personnel Carrier (Wheeled LRM),4
+Armored Personnel Carrier (Wheeled MG),4
+Armored Personnel Carrier (Wheeled SRM),4
+Badger (C) Tracked Transport A,4
+Badger (C) Tracked Transport B,4
+Badger (C) Tracked Transport C,4
+Badger (C) Tracked Transport D,4
+Svantovit Infantry Fighting Vehicle (Original),4

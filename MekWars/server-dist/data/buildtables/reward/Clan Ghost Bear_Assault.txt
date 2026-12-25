@@ -1,0 +1,27 @@
+Clan Ghost Bear_Assault
+Gladiator (Executioner) Prime,139
+Kingfisher Prime,110
+Annihilator C,72
+Man O' War (Gargoyle) A,64
+Gladiator (Executioner) A,60
+Kingfisher A,55
+Kingfisher D,55
+Annihilator C 2,54
+Man O' War (Gargoyle) B,43
+Man O' War (Gargoyle) C,43
+Man O' War (Gargoyle) D,43
+Gladiator (Executioner) B,41
+Man O' War (Gargoyle) Prime,41
+Gladiator (Executioner) C,39
+Gladiator (Executioner) D,39
+Kingfisher B,37
+Kingfisher C,37
+Gladiator-B (Executioner-B) Prime,8
+Marauder IIC,6
+Gladiator-B (Executioner-B) A,4
+Gladiator-B (Executioner-B) B,2
+Gladiator-B (Executioner-B) C,2
+Highlander IIC,2
+Phoenix Hawk IIC,2
+Marauder IIC 9,1
+Phoenix Hawk IIC 2,1

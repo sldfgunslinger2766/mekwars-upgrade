@@ -1,0 +1,48 @@
+Clan Cloud Cobra_Light
+Stinger STG-3Gb,83
+Talon TLN-5W,69
+Thorn THE-N,68
+Locust C,65
+Locust IIC 2,45
+UrbanMech IIC,43
+Night Hawk NTK-2Q,37
+Firefly C,36
+Mercury MCY-99,36
+Ostscout OTT-7Jb,35
+Baboon (Howler),32
+Koshi (Mist Lynx) Prime,29
+Hussar HSR-200-D,28
+Locust IIC,25
+Hussar HSR-200-Db,22
+Mongoose MON-66,22
+Koshi (Mist Lynx) B,21
+Mongoose MON-66b,21
+Peregrine (Horned Owl),21
+Vixen (Incubus),21
+Dasher (Fire Moth) Prime,20
+Uller (Kit Fox) B,20
+Uller (Kit Fox) Prime,20
+Peregrine (Horned Owl) 2,15
+Puma (Adder) Prime,14
+Stinger C,14
+Uller (Kit Fox) A,13
+Uller (Kit Fox) D,13
+Puma (Adder) B,8
+Puma (Adder) D,8
+Vixen (Incubus) 2,8
+Dasher (Fire Moth) A,7
+Dasher (Fire Moth) B,7
+Dasher (Fire Moth) C,7
+Dasher (Fire Moth) D,7
+Koshi (Mist Lynx) A,7
+Koshi (Mist Lynx) C,7
+Koshi (Mist Lynx) D,7
+Puma (Adder) A,7
+Puma (Adder) C,7
+Vixen (Incubus) 7,7
+Vixen (Incubus) 8,7
+Locust LCT-1Vb,2
+Thorn THE-Nb,2
+Icestorm,1
+Locust IIC 3,1
+Stinger C 2,1

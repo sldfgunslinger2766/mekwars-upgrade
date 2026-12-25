@@ -1,0 +1,46 @@
+Circinus Federation_Light
+Mercury MCY-99,190
+Thorn THE-N,96
+Stinger STG-3R,56
+Locust LCT-1V,50
+Hussar HSR-200-D,47
+Firestarter FS9-H,39
+UrbanMech UM-R60,36
+Hermes HER-1S,35
+Wasp WSP-1A,29
+Commando COM-2D,27
+Carbine CON-1 ConstructionMech (RL),23
+Stinger STG-3G,20
+Javelin JVN-10N,19
+Jenner JR7-D,19
+Mongoose MON-67,19
+Ostscout OTT-7J,19
+Dig King RCL-1 MiningMech MOD,18
+Powerman SC XI-M LoaderMech MOD,18
+Powerman SC XI-M-B LoaderMech MOD,18
+Stinger LAM Mk I STG-A1,18
+Trooper TP-1R,18
+Locust LCT-3V,17
+Spider SDR-5V,14
+Stinger LAM STG-A5,13
+Wasp LAM WSP-105,13
+Falcon FLC-4N,12
+Mongoose MON-66,12
+Panther PNT-8Z,12
+Panther PNT-9R,12
+Wasp LAM Mk I WSP-100,12
+Locust LCT-1S,11
+Commando COM-1A,9
+Flea FLE-4,9
+Javelin JVN-10F 'Fire Javelin',7
+Crosscut ED-X4K LoggerMech,6
+Flea FLE-15,6
+Wasp LAM Mk I WSP-100A,6
+Javelin JVN-10A,4
+Commando COM-1D,3
+Crosscut ED-X2 LoggerMech (RL),3
+Crosscut ED-X2M LoggerMech MOD,3
+Wasp WSP-1,3
+Commando COM-1B,1
+Hermes HER-1A,1
+Hermes HER-1B,1

@@ -1,0 +1,17 @@
+Morgraines Valkyrate_AssaultVehicle
+Partisan Heavy Tank,153
+Demolisher Heavy Tank (Mk. II),136
+Rhino Fire Support Tank,136
+Behemoth Heavy Tank,68
+Devastator Heavy Tank,68
+Rhino Fire Support Tank (Flamer),68
+Rhino Fire Support Tank (MG),68
+Demolisher Heavy Tank (Mk. I),51
+Demolisher Heavy Tank (Defensive),34
+Ontos Heavy Tank,34
+Partisan Heavy Tank (AC2),34
+Partisan Heavy Tank (LRM),34
+Rhino Fire Support Tank (SL),34
+Schrek AC Carrier,34
+Schrek PPC Carrier,34
+Behemoth Heavy Tank (Flamer),17

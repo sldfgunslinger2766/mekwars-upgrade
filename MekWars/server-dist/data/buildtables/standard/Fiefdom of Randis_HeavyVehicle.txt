@@ -1,0 +1,15 @@
+Fiefdom of Randis_HeavyVehicle
+Manticore Heavy Tank,273
+LRM Carrier,194
+SRM Carrier,194
+Bulldog Medium Tank,67
+Laser Carrier,50
+AC/2 Carrier,49
+Pike Support Vehicle,49
+Bulldog Medium Tank (AC2),37
+Bulldog Medium Tank (LRM),37
+Von Luckner Heavy Tank VNL-K65N,19
+Brutus Assault Tank,12
+Brutus Assault Tank (LRM),6
+Brutus Assault Tank (PPC 2),6
+Brutus Assault Tank (PPC),6

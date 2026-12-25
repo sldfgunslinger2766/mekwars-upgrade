@@ -1,0 +1,27 @@
+Elysian Fields_Heavy
+Crusader CRD-3R,102
+Rifleman RFL-3N,102
+Archer ARC-2R,94
+Grasshopper GHR-5H,70
+Orion ON1-K,70
+Thunderbolt TDR-5S,70
+Warhammer WHM-6R,70
+Lumberjack LM4/P,47
+Ostsol OTL-4D,39
+Dragon DRG-1N,31
+Guillotine GLT-4L,31
+Ostroc OSR-2C,31
+Quickdraw QKD-4G,31
+Bombardier BMB-10D,23
+Catapult CPLT-C1,23
+Marauder MAD-3R,23
+Ostwar OWR-2M,23
+Von Rohrs (Hebi) VON 4RH-5,23
+Warhammer WHM-6K,23
+Dragon DRG-1C,16
+Ostroc OSR-2L,16
+Archer ARC-1A,8
+Guillotine GLT-4P,8
+Ostroc OSR-3C,8
+Quickdraw QKD-4H,8
+Quickdraw QKD-5A,8

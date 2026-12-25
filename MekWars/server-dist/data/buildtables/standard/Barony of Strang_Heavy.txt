@@ -1,0 +1,46 @@
+Barony of Strang_Heavy
+Crusader CRD-3R,100
+Warhammer WHM-6R,100
+Rifleman RFL-3N,99
+Archer ARC-2R,87
+Thunderbolt TDR-5S,71
+Grasshopper GHR-5H,69
+Orion ON1-K,68
+Lumberjack LM4/P,43
+Ostroc OSR-2C,40
+Ostsol OTL-4D,40
+Guillotine GLT-4L,32
+Quickdraw QKD-4G,31
+Catapult CPLT-C1,25
+Marauder MAD-3R,25
+Bombardier BMB-10D,24
+Flashman FLS-7K,23
+Ostroc OSR-2L,23
+Ostwar OWR-2M,22
+Archer ARC-1A,14
+Ostroc OSR-3C,8
+Quickdraw QKD-4H,8
+Quickdraw QKD-5A,8
+Guillotine GLT-4P,7
+Dragon DRG-1N,3
+JagerMech JM6-S,3
+Archer ARC-2K,2
+Archer ARC-2S,2
+Champion CHP-2N,2
+Crusader CRD-3D,2
+Orion ON1-V,2
+Black Knight BL-7-KNT,1
+Crusader CRD-3K,1
+Crusader CRD-3L,1
+Dragon DRG-1C,1
+Exterminator EXT-4A,1
+Heavy Forester HFL-1M LoggerMech MOD,1
+Marauder MAD-3D,1
+Marauder MAD-3L,1
+Marauder MAD-3M,1
+Orion ON1-VA,1
+Ostroc OSR-9C,1
+Thunderbolt TDR-5SS,1
+Warhammer WHM-6D,1
+Warhammer WHM-6K,1
+Warhammer WHM-6L,1

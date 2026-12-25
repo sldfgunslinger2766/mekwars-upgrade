@@ -1,0 +1,51 @@
+Clan Nova Cat_Light
+Stinger STG-3Gb,85
+Locust IIC,64
+Talon TLN-5W,64
+UrbanMech IIC,45
+Firefly C,44
+Night Hawk NTK-2Q,44
+Mercury MCY-99,43
+Ostscout OTT-7Jb,43
+Koshi (Mist Lynx) Prime,42
+Peregrine (Horned Owl) 2,41
+Thorn THE-Nb,41
+Locust LCT-1Vb,40
+Thorn THE-N,34
+Koshi (Mist Lynx) B,32
+Mongoose MON-66b,31
+Vixen (Incubus),31
+Hussar HSR-200-D,22
+Hussar HSR-200-Db,22
+Mongoose MON-66,22
+Puma (Adder) A,21
+Puma (Adder) Prime,21
+Peregrine (Horned Owl),12
+Koshi (Mist Lynx) A,11
+Koshi (Mist Lynx) C,11
+Koshi (Mist Lynx) D,11
+Puma (Adder) B,11
+Puma (Adder) C,11
+Puma (Adder) D,11
+Vixen (Incubus) 2,11
+Vixen (Incubus) 7,11
+Vixen (Incubus) 8,11
+Dasher (Fire Moth) A,10
+Dasher (Fire Moth) B,10
+Dasher (Fire Moth) D,10
+Dasher (Fire Moth) Prime,10
+Locust C,2
+Baboon (Howler),1
+Commando IIC,1
+Devil,1
+Hermes HER-1S,1
+Hermes HER-1Sb,1
+Icestorm,1
+Locust IIC 2,1
+Locust IIC 3,1
+Stinger C,1
+Stinger C 2,1
+Uller (Kit Fox) A,1
+Uller (Kit Fox) B,1
+Uller (Kit Fox) D,1
+Uller (Kit Fox) Prime,1

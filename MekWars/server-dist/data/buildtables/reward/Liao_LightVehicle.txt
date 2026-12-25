@@ -1,3 +1,0 @@
-Liao_LightVehicle
-@Common_LightVehicle,50
-@Rare_LightVehicle,1

@@ -1,3 +1,0 @@
-Periphery_HeavyVehicle
-@Common_HeavyVehicle,50
-@Rare_HeavyVehicle,1

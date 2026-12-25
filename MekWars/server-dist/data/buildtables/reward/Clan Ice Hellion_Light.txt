@@ -1,0 +1,32 @@
+Clan Ice Hellion_Light
+Koshi (Mist Lynx) Prime,121
+Locust IIC 2,103
+Koshi (Mist Lynx) C,78
+Dasher (Fire Moth) B,63
+Dasher (Fire Moth) C,63
+Dasher (Fire Moth) Prime,63
+Vixen (Incubus),63
+Koshi (Mist Lynx) D,55
+Koshi (Mist Lynx) B,44
+Puma (Adder) B,44
+Puma (Adder) D,44
+Dasher (Fire Moth) D,42
+Puma (Adder) A,33
+Puma (Adder) C,33
+Puma (Adder) Prime,33
+Locust IIC,31
+Vixen (Incubus) 2,22
+Dasher (Fire Moth) A,11
+Vixen (Incubus) 8,11
+Vixen (Incubus) 7,10
+Peregrine (Horned Owl),5
+Peregrine (Horned Owl) 2,5
+Night Hawk NTK-2Q,4
+Uller (Kit Fox) Prime,4
+Locust IIC 3,3
+Uller (Kit Fox) A,3
+Uller (Kit Fox) B,3
+Mandrill,2
+Talon TLN-5W,2
+Uller (Kit Fox) D,2
+Baboon (Howler),1

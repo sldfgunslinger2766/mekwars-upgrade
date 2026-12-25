@@ -1,0 +1,7 @@
+Bandit Caste_AssaultVehicle
+Mars Assault Vehicle,371
+Puma Assault Tank PAT-005b,233
+Rhino Fire Support Tank (MG),216
+Fury Command Tank (Royal),80
+Rhino Fire Support Tank (Royal),64
+Rhino Fire Support Tank,36

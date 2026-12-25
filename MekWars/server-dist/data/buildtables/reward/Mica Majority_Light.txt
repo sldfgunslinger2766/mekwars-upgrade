@@ -1,0 +1,17 @@
+Mica Majority_Light
+Firestarter FS9-H,147
+Javelin JVN-10N,133
+Locust LCT-1V,120
+Stinger STG-3R,120
+Wasp WSP-1A,120
+Jenner JR7-D,107
+Commando COM-2D,53
+Ostscout OTT-7J,40
+Hornet HNT-151,27
+Locust LCT-1M,27
+Spider SDR-5V,27
+Stinger STG-3G,27
+Hornet HNT-152,13
+Javelin JVN-10F 'Fire Javelin',13
+Wasp WSP-1D,13
+Wasp WSP-1K,13

@@ -1,0 +1,17 @@
+Lothian League_Light
+Firestarter FS9-H,165
+Locust LCT-1V,165
+Wasp WSP-1A,165
+Stinger STG-3R,129
+Javelin JVN-10N,73
+Commando COM-2D,55
+Jenner JR7-D,55
+Ostscout OTT-7J,55
+Spider SDR-5V,37
+Stinger STG-3G,37
+Flea FLE-15,18
+Flea FLE-4,18
+Javelin JVN-10F 'Fire Javelin',18
+Mercury MCY-99,3
+Hussar HSR-200-D,1
+Thorn THE-N,1

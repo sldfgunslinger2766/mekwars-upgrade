@@ -1,0 +1,7 @@
+Clan Coyote_AssaultVehicle
+Mars Assault Vehicle,340
+Puma Assault Tank PAT-005b,239
+Rhino Fire Support Tank (MG),180
+Rhino Fire Support Tank (Royal),120
+Fury Command Tank (Royal),81
+Rhino Fire Support Tank,40

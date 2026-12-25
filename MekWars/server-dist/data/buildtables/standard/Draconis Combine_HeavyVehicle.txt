@@ -1,0 +1,14 @@
+Draconis Combine_HeavyVehicle
+Manticore Heavy Tank,293
+LRM Carrier,143
+SRM Carrier,143
+Laser Carrier,71
+Bulldog Medium Tank,69
+AC/2 Carrier,51
+Pike Support Vehicle,51
+Tokugawa Heavy Tank TKG-150,48
+Von Luckner Heavy Tank VNL-K65N,41
+Bulldog Medium Tank (AC2),40
+Bulldog Medium Tank (LRM),40
+Von Luckner Heavy Tank VNL-K70,10
+Brutus Assault Tank,1

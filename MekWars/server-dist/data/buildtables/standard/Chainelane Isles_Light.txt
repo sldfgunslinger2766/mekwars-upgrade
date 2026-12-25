@@ -1,0 +1,36 @@
+Chainelane Isles_Light
+Wasp WSP-1A,119
+Firestarter FS9-H,117
+Stinger STG-3R,98
+Locust LCT-1V,93
+UrbanMech UM-R60,58
+Commando COM-2D,55
+Javelin JVN-10N,47
+Jenner JR7-D,46
+Panther PNT-8Z,44
+Ostscout OTT-7J,34
+Carbine CON-1 ConstructionMech (RL),33
+Dig King RCL-1 MiningMech MOD,33
+Locust LCT-1S,28
+Stinger STG-3G,25
+Spider SDR-5V,24
+Powerman SC XI-M LoaderMech MOD,22
+Powerman SC XI-M-B LoaderMech MOD,22
+Javelin JVN-10F 'Fire Javelin',13
+Commando COM-1D,12
+Commando COM-1A,11
+Crosscut ED-X2 LoggerMech (RL),11
+Crosscut ED-X2M LoggerMech MOD,11
+Crosscut ED-X4K LoggerMech,11
+Wasp WSP-1,11
+Commando COM-1B,4
+Locust LCT-3V,3
+Panther PNT-9R,3
+Mongoose MON-67,2
+Stinger LAM STG-A5,2
+Wasp LAM WSP-105,2
+Commando COM-1C,1
+Firestarter FS9-M 'Mirage',1
+Javelin JVN-10A,1
+Valkyrie VLK-QF,1
+Wasp WSP-1K,1

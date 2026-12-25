@@ -1,0 +1,36 @@
+Taurian Concordat_Medium
+Griffin GRF-1N,148
+Wolverine WVR-6R,92
+Shadow Hawk SHD-2H,67
+Phoenix Hawk PXH-1,66
+Blackjack BJ-1,65
+Enforcer ENF-4R,55
+Wyvern WVE-6N,50
+Vulcan VL-2T,45
+Trebuchet TBT-5N,41
+Dervish DV-6M,39
+Centurion CN9-A,38
+Clint CLNT-2-3T,36
+Shadow Hawk SHD-3H,35
+Cicada CDA-2A,31
+Crab CRB-20,27
+Assassin ASN-21,26
+Hunchback HBK-4G,16
+Hunchback HBK-4H,16
+Phoenix Hawk PXH-1D,13
+Wolverine WVR-6D,12
+Centurion CN9-AL,11
+Hunchback HBK-4N,10
+Hunchback HBK-4P,10
+Trebuchet TBT-5S,10
+Centurion CN9-AH,6
+Vulcan VL-5T,6
+Blackjack BJ-1X,5
+Cicada CDA-2B,5
+Cicada CDA-3C,5
+Hunchback HBK-4J,5
+Shadow Hawk SHD-2D,4
+Vindicator VND-1R,2
+Hermes II HER-2S,1
+Kintaro KTO-18,1
+Whitworth WTH-1,1

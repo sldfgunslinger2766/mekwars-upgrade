@@ -1,0 +1,23 @@
+Taurian Concordat_MediumVehicle
+Vedette Medium Tank,412
+Vedette Medium Tank (AC2),148
+Maxim Heavy Hover Transport,79
+Hetzer Wheeled Assault Gun,59
+Goblin Medium Tank,51
+Prowler Multi-Terrain Vehicle (Succession Wars),49
+Condor Heavy Hover Tank,48
+Hawk Hover Tank (LTV-4),39
+Falcon Hover Tank,19
+Hetzer Wheeled Assault Gun (AC10),10
+Hetzer Wheeled Assault Gun (Laser),10
+Hetzer Wheeled Assault Gun (LRM),10
+Hetzer Wheeled Assault Gun (Scout),10
+Hetzer Wheeled Assault Gun (SRM),10
+Maxim Heavy Hover Transport (SRM2),10
+Maxim Heavy Hover Transport (SRM4),10
+Prowler Multi-Terrain Vehicle (Sealed),10
+Prowler Multi-Terrain Vehicle (Support),10
+Vedette Medium Tank (Liao),2
+Condor Heavy Hover Tank (Davion),1
+Goblin Medium Tank (LRM),1
+Goblin Medium Tank (MG),1

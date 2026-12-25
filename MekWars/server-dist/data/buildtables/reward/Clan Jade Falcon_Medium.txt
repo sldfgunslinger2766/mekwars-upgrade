@@ -1,0 +1,36 @@
+Clan Jade Falcon_Medium
+Ryoken (Stormcrow) Prime,142
+Black Hawk (Nova) Prime,83
+Battle Cobra B,74
+Dragonfly (Viper) Prime,69
+Black Hawk (Nova) A,55
+Goshawk (Vapor Eagle) 2,55
+Ryoken (Stormcrow) B,48
+Battle Cobra Prime,46
+Black Hawk (Nova) B,46
+Black Hawk (Nova) D,46
+Dragonfly (Viper) A,39
+Ryoken (Stormcrow) A,38
+Goshawk (Vapor Eagle),37
+Dragonfly (Viper) B,29
+Dragonfly (Viper) D,29
+Battle Cobra A,28
+Black Hawk (Nova) C,28
+Ryoken (Stormcrow) C,28
+Goshawk (Vapor Eagle) 5,19
+Ryoken (Stormcrow) D,19
+Fenris (Ice Ferret) Prime,9
+Goshawk (Vapor Eagle) 6,9
+Shadow Hawk IIC,6
+Fenris (Ice Ferret) B,5
+Fenris (Ice Ferret) C,3
+Fenris (Ice Ferret) D,3
+Coyotl Prime,2
+Coyotl A,1
+Coyotl B,1
+Crab CRB-27b,1
+Fenris (Ice Ferret) A,1
+Griffin GRF-2N,1
+Griffin IIC,1
+Griffin IIC 2,1
+Lynx C,1

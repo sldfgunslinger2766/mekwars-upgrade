@@ -1,0 +1,7 @@
+Clan Coyote_HeavyVehicle
+Demon Tank,331
+Oro Heavy Tank,248
+Demon Tank (Royal),241
+Ishtar Heavy Fire Support Tank,89
+Kokou Defense Tank,60
+Kokou Defense Tank (XL),30

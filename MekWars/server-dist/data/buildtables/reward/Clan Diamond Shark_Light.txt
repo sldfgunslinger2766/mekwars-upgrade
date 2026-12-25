@@ -1,0 +1,26 @@
+Clan Diamond Shark_Light
+Locust IIC,151
+Koshi (Mist Lynx) Prime,135
+Koshi (Mist Lynx) B,96
+Uller (Kit Fox) Prime,75
+Peregrine (Horned Owl) 2,74
+Puma (Adder) Prime,58
+Koshi (Mist Lynx) C,57
+Koshi (Mist Lynx) D,57
+Uller (Kit Fox) B,56
+Puma (Adder) B,39
+Puma (Adder) D,39
+Uller (Kit Fox) A,38
+Uller (Kit Fox) D,38
+Peregrine (Horned Owl),24
+Puma (Adder) A,20
+Puma (Adder) C,20
+Locust IIC 2,5
+Night Hawk NTK-2Q,4
+Vixen (Incubus),4
+Locust IIC 3,3
+Talon TLN-5W,2
+Vixen (Incubus) 2,2
+Baboon (Howler),1
+Mandrill,1
+Vixen (Incubus) 8,1

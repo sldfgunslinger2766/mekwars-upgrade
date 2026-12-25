@@ -1,0 +1,54 @@
+Circinus Federation_Medium
+Kintaro KTO-19,115
+Phoenix Hawk PXH-1,51
+Griffin GRF-1N,50
+Hermes II HER-2S,50
+Quasit QUA-51T MilitiaMech,46
+Shadow Hawk SHD-2H,42
+Wolverine WVR-6R,36
+Scorpion SCP-1N,35
+Icarus II ICR-1S,33
+Blackjack BJ-1,25
+Buster BC XV-M HaulerMech MOD,23
+Phoenix Hawk LAM Mk I PHX-HK1,23
+Trebuchet TBT-5N,23
+Crab CRB-20,22
+Vulcan VL-2T,22
+Cicada CDA-2A,21
+Crab CRB-27,20
+Shadow Hawk SHD-3H,20
+Trebuchet TBT-3C,20
+Wyvern WVE-6N,19
+Assassin ASN-21,18
+Centurion CN9-A,18
+Chameleon TRC-4B,18
+Hunchback HBK-4G,18
+Clint CLNT-2-3T,17
+Whitworth WTH-1,17
+Wyvern WVE-5N,16
+Sentinel STN-3K,15
+Dervish DV-6M,14
+Hunchback HBK-4H,14
+Kintaro KTO-19b,13
+Phoenix PX-3R,13
+Sentinel STN-3L,13
+Wolverine WVR-6M,12
+Hunchback HBK-4P,11
+Buster BC XV-M-B HaulerMech MOD,10
+Trebuchet TBT-5S,8
+Crab CRB-27b,7
+Hunchback HBK-4N,7
+Shadow Hawk SHD-3H2,7
+Centurion CN9-AH,4
+Centurion CN9-AL,4
+Hunchback HBK-4J,4
+Vulcan VL-5T,4
+Cicada CDA-3C,3
+Dervish DV-1S,3
+Griffin GRF-1S,3
+Phoenix PX-1R,3
+Shadow Hawk SHD-1R,3
+Wolverine WVR-3R,3
+Enforcer ENF-4R,1
+Phoenix Hawk LAM PHX-HK2,1
+Phoenix Hawk LAM PHX-HK2M,1

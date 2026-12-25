@@ -1,0 +1,11 @@
+Bandit Caste_HeavyVehicle
+Oro Heavy Tank,309
+Demon Tank,202
+Demon Tank (Royal),140
+Ishtar Heavy Fire Support Tank,107
+Kokou Defense Tank,77
+SRM Carrier,71
+LRM Carrier,53
+Kokou Defense Tank (XL),39
+Athena Combat Vehicle,2
+Burke Defense Tank,1

@@ -1,0 +1,37 @@
+Magistracy of Canopus_Medium
+Hermes II HER-2S,76
+Phoenix Hawk PXH-1,74
+Griffin GRF-1N,73
+Blackjack BJ-1,71
+Scorpion SCP-1N,70
+Shadow Hawk SHD-2H,70
+Wolverine WVR-6R,60
+Trebuchet TBT-5N,56
+Buster BC XV-M HaulerMech MOD,47
+Wyvern WVE-6N,47
+Vulcan VL-2T,42
+Clint CLNT-2-3T,36
+Shadow Hawk SHD-3H,35
+Assassin ASN-21,25
+Centurion CN9-A,25
+Cicada CDA-2A,25
+Crab CRB-20,25
+Dervish DV-6M,24
+Hunchback HBK-4G,19
+Hunchback HBK-4H,18
+Wolverine WVR-6M,15
+Trebuchet TBT-5S,13
+Hunchback HBK-4J,7
+Hunchback HBK-4P,7
+Centurion CN9-AH,6
+Centurion CN9-AL,6
+Cicada CDA-2B,6
+Cicada CDA-3C,6
+Hunchback HBK-4N,6
+Vulcan VL-5T,6
+Vindicator VND-1R,2
+Hermes II HER-2M 'Mercury',1
+Phoenix Hawk LAM PHX-HK2,1
+Phoenix Hawk LAM PHX-HK2M,1
+Trebuchet TBT-5J,1
+Whitworth WTH-1,1

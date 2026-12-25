@@ -1,0 +1,8 @@
+Clan Goliath Scorpion_LightVehicle
+Lightning Attack Hovercraft (Royal),443
+Lightning Attack Hovercraft,287
+Maultier Hover APC,263
+Zorya Light Tank,2
+Asshur Fast Reconnaissance Vehicle,1
+Indra Infantry Transport,1
+Mithras Light Tank,1

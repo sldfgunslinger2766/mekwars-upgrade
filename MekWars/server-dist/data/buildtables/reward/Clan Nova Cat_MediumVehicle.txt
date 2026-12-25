@@ -1,0 +1,11 @@
+Clan Nova Cat_MediumVehicle
+Zephyr Hovertank (Royal),599
+Ares Medium Tank,158
+Hachiman Fire Support Tank,109
+Ku Wheeled Assault Tank,81
+Bandit (C) Hovercraft A,10
+Bandit (C) Hovercraft B,10
+Bandit (C) Hovercraft C,10
+Bandit (C) Hovercraft D,10
+Bandit (C) Hovercraft Prime,10
+Epona Pursuit Tank Prime,1

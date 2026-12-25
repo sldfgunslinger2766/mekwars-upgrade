@@ -1,0 +1,20 @@
+Lothian League_MediumVehicle
+Vedette Medium Tank,414
+Vedette Medium Tank (AC2),148
+Maxim Heavy Hover Transport,79
+Hetzer Wheeled Assault Gun,69
+Condor Heavy Hover Tank,49
+Goblin Medium Tank,49
+Prowler Multi-Terrain Vehicle (Succession Wars),49
+Hawk Hover Tank (LTV-4),39
+Falcon Hover Tank,19
+Hetzer Wheeled Assault Gun (AC10),10
+Hetzer Wheeled Assault Gun (Laser),10
+Hetzer Wheeled Assault Gun (LRM),10
+Hetzer Wheeled Assault Gun (SRM),10
+Maxim Heavy Hover Transport (SRM2),10
+Maxim Heavy Hover Transport (SRM4),10
+Prowler Multi-Terrain Vehicle (Sealed),10
+Prowler Multi-Terrain Vehicle (Support),10
+Zephyr Hovertank,2
+Turhan Urban Combat Vehicle,1

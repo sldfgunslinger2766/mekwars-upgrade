@@ -1,8 +1,0 @@
-Steiner_Heavy
-@Common_Heavy,50
-@Rare_Heavy,1
-@Kurita_Heavy,2
-@Marik_Heavy,2
-Archer ARC-2S,5
-Thunderbolt TDR-5SS,5
-Crusader CRD-3R,5

@@ -1,0 +1,89 @@
+ComStar_LightInfantry
+Mechanized Wheeled Platoon (ComStar) (Laser),66
+Foot Platoon (ComStar) (Laser),61
+Jump Platoon (ComStar) (Laser),49
+Mechanized Tracked Platoon (ComStar) (Laser),49
+Motorized Platoon (ComStar) (Laser),49
+Foot Platoon (ComStar) (Rifle),43
+Mechanized Wheeled Platoon (ComStar) (Rifle),33
+Mechanized Hover Platoon (ComStar) (Laser),26
+Jump Platoon (ComStar) (Rifle),24
+Mechanized Tracked Platoon (ComStar) (Rifle),24
+Motorized Platoon (ComStar) (Rifle),24
+Mechanized Wheeled Platoon (ComStar) (MG),23
+Mechanized Wheeled Platoon (ComStar) (SRM),23
+Foot Platoon (ComStar) (SRM),22
+Foot Stealth Squad (Sniper Paratrooper),20
+Jump Stealth Platoon (Laser),20
+Jump Platoon (ComStar) (SRM),17
+Mechanized Tracked Platoon (ComStar) (SRM),17
+Motorized Platoon (ComStar) (SRM),17
+Field Gun Platoon (ComStar) (Wheeled AC5),16
+Foot Platoon (ComStar) (Flamer),15
+Foot Platoon (ComStar) (MG),15
+Foot Stealth Platoon (Rifle Paratrooper),14
+Motorized Sub Platoon (Laser SCUBA),14
+Field Artillery Platoon (ComStar) (Wheeled Thumper),12
+Jump Platoon (ComStar) (MG),12
+Mechanized Tracked Platoon (ComStar) (MG),12
+Motorized Platoon (ComStar) (MG),12
+Field Gun Platoon (ComStar) (Tracked AC5),11
+Field Gun Platoon (ComStar) (Wheeled AC10),11
+Mechanized Wheeled Platoon (ComStar) (Flamer),11
+Mechanized Wheeled Platoon (Rifle),10
+Mechanized Hover Platoon (ComStar) (Rifle),9
+Mechanized Hover Platoon (ComStar) (SRM),9
+Field Artillery Platoon (ComStar) (Tracked Thumper),8
+Field Artillery Platoon (ComStar) (Wheeled Sniper),8
+Field Gun Platoon (ComStar) (Tracked AC10),8
+Field Gun Platoon (ComStar) (Tracked AC2),8
+Jump Platoon (ComStar) (Flamer),8
+Mechanized Tracked Platoon (ComStar) (Flamer),8
+Motorized Platoon (ComStar) (Flamer),8
+Motorized Platoon (Rifle),8
+Jump Platoon (Rifle),7
+Mechanized Hover Platoon (ComStar) (MG),7
+Mechanized Tracked Platoon (Rifle),7
+Mechanized Wheeled Platoon (MG),7
+Field Artillery Platoon (ComStar) (Tracked Sniper),6
+Field Gun Platoon (ComStar) (Wheeled AC2),6
+Foot Platoon (Rifle),6
+Jump Platoon (MG),6
+Motorized Platoon (MG),6
+Mechanized Tracked Platoon (MG),5
+Field Gun Platoon (ComStar) (Wheeled AC20),4
+Mechanized Hover Platoon (ComStar) (Flamer),4
+Mechanized Hover Platoon (Flamer),4
+Mechanized Hover Platoon (Rifle),4
+Mechanized Wheeled Platoon (Flamer),4
+Mechanized Wheeled Platoon (SRM),4
+Field Gun Platoon (ComStar) (Tracked AC20),3
+Field Gun Platoon (ComStar) (Tracked UAC5),3
+Field Gun Platoon (ComStar) (Wheeled UAC5),3
+Foot Platoon (Laser Marine),3
+Mechanized Hover Platoon (MG),3
+Mechanized Wheeled Platoon (Laser),3
+Field Artillery Platoon (ComStar) (Tracked Arrow IV),2
+Field Artillery Platoon (ComStar) (Wheeled Arrow IV),2
+Field Gun Platoon (ComStar) (Tracked LBX10),2
+Field Gun Platoon (ComStar) (Wheeled LBX10),2
+Foot Platoon (Flamer),2
+Foot Platoon (MG),2
+Foot Platoon (Rifle Light),2
+Foot Platoon (Rifle Mountain),2
+Jump Platoon (Flamer),2
+Jump Platoon (Laser),2
+Jump Platoon (SRM),2
+Mechanized Hover Platoon (Laser),2
+Mechanized Tracked Platoon (Bridging),2
+Mechanized Tracked Platoon (Flamer),2
+Mechanized Tracked Platoon (Laser),2
+Mechanized Tracked Platoon (SRM),2
+Motorized Platoon (Flamer),2
+Motorized Platoon (Laser),2
+Motorized Platoon (SRM),2
+Foot Platoon (Laser Heavy XCT),1
+Foot Platoon (Laser XCT),1
+Foot Platoon (SRM),1
+Mechanized Hover Platoon (Demolition),1
+Mechanized Hover Platoon (SRM),1

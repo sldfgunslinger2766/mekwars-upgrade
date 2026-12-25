@@ -1,0 +1,30 @@
+Clan Ghost Bear_Light
+Dasher (Fire Moth) Prime,132
+Koshi (Mist Lynx) Prime,101
+Locust IIC,98
+Koshi (Mist Lynx) B,80
+Uller (Kit Fox) Prime,58
+Dasher (Fire Moth) B,57
+Dasher (Fire Moth) D,57
+Koshi (Mist Lynx) C,40
+Koshi (Mist Lynx) D,40
+Puma (Adder) Prime,40
+Puma (Adder) B,39
+Puma (Adder) D,39
+Uller (Kit Fox) B,39
+Dasher (Fire Moth) C,38
+Uller (Kit Fox) D,38
+Puma (Adder) A,20
+Puma (Adder) C,20
+Dasher (Fire Moth) A,19
+Uller (Kit Fox) A,19
+Locust IIC 2,5
+Peregrine (Horned Owl),4
+Peregrine (Horned Owl) 2,4
+Vixen (Incubus),4
+Locust IIC 3,2
+Night Hawk NTK-2Q,2
+Talon TLN-5W,2
+Vixen (Incubus) 2,2
+Mandrill,1
+Vixen (Incubus) 8,1

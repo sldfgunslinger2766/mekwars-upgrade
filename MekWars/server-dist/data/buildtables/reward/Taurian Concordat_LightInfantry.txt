@@ -1,0 +1,65 @@
+Taurian Concordat_LightInfantry
+Foot Platoon (Taurian) (Rifle),107
+Foot Platoon (Taurian) (SRM),75
+Jump Platoon (Taurian) (Laser),71
+Motorized Platoon (Taurian) (Rifle),71
+Foot Platoon (Taurian) (Laser),53
+Foot Platoon (Taurian) (MG),53
+Jump Platoon (Taurian) (SRM),49
+Motorized Platoon (Taurian) (Laser),49
+Motorized Platoon (Taurian) (MG),49
+Motorized Platoon (Taurian) (SRM),49
+Jump Platoon (Taurian) (MG),36
+Mechanized Tracked Platoon (Taurian) (Laser),36
+Mechanized Tracked Platoon (Taurian) (MG),36
+Mechanized Tracked Platoon (Taurian) (SRM),27
+Mechanized Hover Platoon (Taurian) (Laser),22
+Mechanized Wheeled Platoon (Taurian) (Laser),22
+Mechanized Wheeled Platoon (Taurian) (MG),22
+Mechanized Wheeled Platoon (Taurian) (SRM),22
+Foot Platoon (Taurian) (Flamer),13
+Mechanized Hover Platoon (Taurian) (SRM),13
+Mechanized Tracked Platoon (Taurian) (Rifle),13
+Mechanized Hover Platoon (Taurian) (MG),9
+Mechanized Hover Platoon (Taurian) (Rifle),9
+Mechanized Wheeled Platoon (Taurian) (Rifle),9
+Microlite Platoon (Generic) (Rifle 2200+),9
+Field Gunners (AC10),5
+Field Gunners (AC2),5
+Field Gunners (AC20),5
+Field Gunners (AC5),5
+Mechanized Wheeled Platoon (Taurian) (Flamer),4
+Microlite Platoon (Generic) (Laser 2230+),4
+Foot Platoon (Flamer),3
+Foot Platoon (Rifle),3
+Motorized Platoon (Flamer),3
+Motorized Platoon (Rifle),3
+Foot Platoon (MG),2
+Jump Platoon (Flamer),2
+Jump Platoon (Rifle),2
+Foot Platoon (CCAF) (Rifle 2367+),1
+Foot Platoon (Laser),1
+Foot Platoon (Rifle Light),1
+Foot Platoon (SRM),1
+Foot Stealth Platoon (Rifle Paratrooper),1
+Foot Stealth Squad (Sniper Paratrooper),1
+Jump Platoon (CCAF) (Laser 2500+),1
+Jump Platoon (Laser),1
+Jump Platoon (MG),1
+Jump Platoon (SRM),1
+Jump Stealth Platoon (Laser),1
+Mechanized Hover Platoon (Flamer),1
+Mechanized Hover Platoon (Rifle),1
+Mechanized Tracked Platoon (CCAF) (Rifle 2367+),1
+Mechanized Tracked Platoon (Flamer),1
+Mechanized Tracked Platoon (Laser),1
+Mechanized Tracked Platoon (MG),1
+Mechanized Tracked Platoon (Rifle),1
+Mechanized Wheeled Platoon (Flamer),1
+Mechanized Wheeled Platoon (Laser),1
+Mechanized Wheeled Platoon (MG),1
+Mechanized Wheeled Platoon (Rifle),1
+Motorized Platoon (Laser),1
+Motorized Platoon (MG),1
+Motorized Platoon (SRM),1
+Motorized Sub Platoon (Laser SCUBA),1
