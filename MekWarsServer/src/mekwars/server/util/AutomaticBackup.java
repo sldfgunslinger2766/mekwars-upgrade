@@ -165,14 +165,7 @@ public class AutomaticBackup extends Thread {
 
         for (int i = 0; i < files.length; i++) {
             try {
-                java.io.FileInputStream in = new java.io.FileInputStream(files[i]);
-                java.util.zip.ZipEntry entry = new java.util.zip.ZipEntry(files[i].getName());
-
-                zipFile.putNextEntry(entry);
-                int c;
-                while ((c = in.read()) != -1) {zipFile.write(c);}
-                zipFile.closeEntry();
-                in.close();
+                addFile(files[i], files[i].getName());
             } catch (java.io.FileNotFoundException fnfe) {
                 LOGGER.error("Unable to backup faction file: " + files[i].getName());
             } catch (Exception ex) {
@@ -190,14 +183,7 @@ public class AutomaticBackup extends Thread {
 
         try {
             for (int i = 0; i < files.length; i++) {
-                java.io.FileInputStream in = new java.io.FileInputStream(files[i]);
-                java.util.zip.ZipEntry entry = new java.util.zip.ZipEntry(files[i].getName());
-
-                zipFile.putNextEntry(entry);
-                int c;
-                while ((c = in.read()) != -1) {zipFile.write(c);}
-                zipFile.closeEntry();
-                in.close();
+                addFile(files[i], files[i].getName());
             }
         } catch (Exception ex) {
             LOGGER.error("Unable to backup planet files");
@@ -213,20 +199,30 @@ public class AutomaticBackup extends Thread {
 
         try {
             for (int i = 0; i < files.length; i++) {
-                java.io.FileInputStream in = new java.io.FileInputStream(files[i]);
-                java.util.zip.ZipEntry entry = new java.util.zip.ZipEntry(files[i].getName());
-
-                zipFile.putNextEntry(entry);
-                int c;
-                while ((c = in.read()) != -1) {zipFile.write(c);}
-                zipFile.closeEntry();
-                in.close();
+                addFile(files[i], files[i].getName());
             }
         } catch (Exception ex) {
             LOGGER.error("Unable to backup player files");
             LOGGER.error(ex, "");
         }
 
+    }
+
+    /**
+     * Adds a file to the open zip file. The file is copied in blocks: the campaign stands still during a backup, and
+     * copying single bytes took many minutes.
+     *
+     * @param file      the file to add
+     * @param entryName its name in the zip file
+     *
+     * @throws java.io.IOException if the file cannot be read or the zip file cannot be written
+     */
+    private void addFile(java.io.File file, String entryName) throws java.io.IOException {
+        try (java.io.FileInputStream in = new java.io.FileInputStream(file)) {
+            zipFile.putNextEntry(new java.util.zip.ZipEntry(entryName));
+            in.transferTo(zipFile);
+            zipFile.closeEntry();
+        }
     }
 
     public void zipBackupData() {
@@ -248,14 +244,7 @@ public class AutomaticBackup extends Thread {
                     continue;
                 }
 
-                java.io.FileInputStream in = new java.io.FileInputStream(files[i]);
-                entry = new java.util.zip.ZipEntry(path + "/" + files[i].getName());
-
-                zipFile.putNextEntry(entry);
-                int c;
-                while ((c = in.read()) != -1) {zipFile.write(c);}
-                zipFile.closeEntry();
-                in.close();
+                addFile(files[i], path + "/" + files[i].getName());
             }
         } catch (Exception ex) {
             LOGGER.error("Unable to backup server data files: " + path);
