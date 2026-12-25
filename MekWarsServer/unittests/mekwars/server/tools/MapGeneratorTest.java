@@ -325,7 +325,7 @@ class MapGeneratorTest {
         when(connector.isConnector()).thenReturn(true);
         ArrayList<Integer> failures = new ArrayList<>();
         new ShortValidator(null).checkAttackerRange(failures, null, null, connector);
-        assertEquals(List.of(ShortValidator.SFAIL_ATTACK_OUTOFRANGE), failures);
+        assertEquals(List.of(ShortValidator.SFAIL_ATTACK_CONNECTOR), failures);
     }
 
     @Test

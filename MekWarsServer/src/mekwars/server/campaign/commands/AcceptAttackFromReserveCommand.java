@@ -107,6 +107,14 @@ public class AcceptAttackFromReserveCommand implements Command {
             return;
         }
 
+        // The name comes from the player's command, so the check of the attack does not cover it
+        if ((target == null) || target.isConnector()) {
+            CampaignMain.campaignMain.toUser("AM:Defend failed. There is no world with this name to defend.",
+                  Username,
+                  true);
+            return;
+        }
+
         //Load the actual armies
         mekwars.server.campaign.SArmy aa = null;
         mekwars.server.campaign.SArmy da = null;

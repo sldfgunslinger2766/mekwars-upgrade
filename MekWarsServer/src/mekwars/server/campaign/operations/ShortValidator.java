@@ -328,6 +328,8 @@ public class ShortValidator {
     public static final int SFAIL_ATTACK_TOO_FEW_NONSUPPORT_UNITS = 265;
     public static final int SFAIL_ATTACK_SKILLSUM_TOOHIGH = 266;
     public static final int SFAIL_ATTACK_SKILLSUM_TOOLOW = 267;
+    /** The target is a connector system, see {@link mekwars.common.Planet#isConnector()}. */
+    public static final int SFAIL_ATTACK_CONNECTOR = 268;
     /*
      * Failure codes for defender-specific checks.
      *
@@ -1316,7 +1318,7 @@ public class ShortValidator {
 
         // Nobody lives in a connector system, and players do not see it
         if (target.isConnector()) {
-            failureReasons.add(SFAIL_ATTACK_OUTOFRANGE);
+            failureReasons.add(SFAIL_ATTACK_CONNECTOR);
             return;
         }
 
@@ -1637,6 +1639,9 @@ public class ShortValidator {
             case SFAIL_ATTACK_MINGAMES:// "MinAttackerGamesPlayed", contruction
                 // prop
                 return " you've played too few games to perform this type of attack";
+
+            case SFAIL_ATTACK_CONNECTOR:
+                return " nobody lives in the target system, so it cannot be attacked";
 
             case SFAIL_ATTACK_OUTOFRANGE:// Catchall for range property failures.
                 return " the target world is out of range";
