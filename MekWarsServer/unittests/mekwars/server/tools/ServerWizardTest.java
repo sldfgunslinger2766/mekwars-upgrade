@@ -54,6 +54,8 @@ import java.util.concurrent.CancellationException;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
+import javax.swing.JSpinner;
+import javax.swing.JTextField;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -603,5 +605,24 @@ class ServerWizardTest {
         // the old server has given its number to another planet
         assertEquals("PL#Bayindir#true#20160701192238#301#66#",
               Files.readString(server.resolve("campaign/planets/bayindir.dat")));
+    }
+
+    @Test
+    void numbersCanBeTyped() {
+        JSpinner spinner = ServerWizardFrame.createSpinner(3025, ServerWizard.FIRST_YEAR, ServerWizard.LAST_YEAR);
+        JTextField field = ((JSpinner.NumberEditor) spinner.getEditor()).getTextField();
+        assertTrue(field.isEditable());
+        field.setText("3071");
+        assertNull(ServerWizardFrame.findSpinnerProblem(spinner));
+        assertEquals(3071, spinner.getValue());
+        for (String wrong : List.of("307", "30713025", "", "year")) {
+            field.setText(wrong);
+            String problem = ServerWizardFrame.findSpinnerProblem(spinner);
+            assertNotNull(problem, wrong);
+            assertTrue(problem.contains("2398") && problem.contains("3300"), problem);
+            // the operator can correct what was typed
+            assertEquals(wrong, field.getText());
+            assertEquals(3071, spinner.getValue());
+        }
     }
 }

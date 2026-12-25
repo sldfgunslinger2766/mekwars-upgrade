@@ -41,12 +41,15 @@ import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -63,6 +66,7 @@ import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JFileChooser;
+import javax.swing.JFormattedTextField;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -74,6 +78,7 @@ import javax.swing.JSpinner;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.UIManager;
 import javax.swing.WindowConstants;
@@ -409,7 +414,10 @@ class ServerWizardFrame extends JFrame {
         }
         switch (page) {
             case SERVER -> {
-                String problem = getSettings().findProblem();
+                String problem = findSpinnerProblem(serverPortSpinner, dataPortSpinner, yearSpinner);
+                if (problem == null) {
+                    problem = getSettings().findProblem();
+                }
                 if (problem == null) {
                     showPage(Page.START);
                 } else {
@@ -417,7 +425,16 @@ class ServerWizardFrame extends JFrame {
                 }
             }
             case START -> showPage(getOptionsPage());
-            case GENERATE, OLD_SERVER, BLANK -> showUnits();
+            case GENERATE -> {
+                String problem = planetsCheckBox.isSelected()
+                      ? findSpinnerProblem(distanceSpinner, minWorldsSpinner) : null;
+                if (problem == null) {
+                    showUnits();
+                } else {
+                    showError(problem);
+                }
+            }
+            case OLD_SERVER, BLANK -> showUnits();
             case UNITS -> showSummary();
             case SUMMARY, WORK -> work();
         }
@@ -683,11 +700,53 @@ class ServerWizardFrame extends JFrame {
         JOptionPane.showMessageDialog(this, message, getTitle(), JOptionPane.ERROR_MESSAGE);
     }
 
-    private static JSpinner createSpinner(int value, int lowest, int highest) {
+    /**
+     * Makes a field for a number that can be typed, or changed with the arrows. A click selects the old number, so that the
+     * new one replaces it. An invalid number stays visible until {@link #findSpinnerProblem} reports it.
+     *
+     * @param value   the first value
+     * @param lowest  the lowest valid value
+     * @param highest the highest valid value
+     *
+     * @return the field
+     */
+    static JSpinner createSpinner(int value, int lowest, int highest) {
         JSpinner spinner = new JSpinner(new SpinnerNumberModel(value, lowest, highest, 1));
         // no thousands separator
-        spinner.setEditor(new JSpinner.NumberEditor(spinner, "0"));
+        JSpinner.NumberEditor editor = new JSpinner.NumberEditor(spinner, "0");
+        spinner.setEditor(editor);
+        JFormattedTextField field = editor.getTextField();
+        field.setFocusLostBehavior(JFormattedTextField.COMMIT);
+        field.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent event) {
+                // the field and the mouse set the cursor first
+                SwingUtilities.invokeLater(field::selectAll);
+            }
+        });
         return spinner;
+    }
+
+    /**
+     * Takes over the typed numbers.
+     *
+     * @param spinners the fields to check
+     *
+     * @return what is wrong with the first invalid field, which gets the focus, or {@code null} if all are valid
+     */
+    static @Nullable String findSpinnerProblem(JSpinner... spinners) {
+        for (JSpinner spinner : spinners) {
+            try {
+                spinner.commitEdit();
+            } catch (ParseException exception) {
+                JTextField field = ((JSpinner.NumberEditor) spinner.getEditor()).getTextField();
+                SpinnerNumberModel model = (SpinnerNumberModel) spinner.getModel();
+                field.requestFocusInWindow();
+                return FactionGeneratorMessages.get("wizard.error.number", field.getText(),
+                      String.valueOf(model.getMinimum()), String.valueOf(model.getMaximum()));
+            }
+        }
+        return null;
     }
 
     private static JCheckBox createStepCheckBox(String key) {
