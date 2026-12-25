@@ -104,7 +104,8 @@ class FactoryCreatorTest {
 
     private static String addFactories(String planets, int year, boolean removeOthers, FactoryReport report,
           UnitFile... units) {
-        return new FactoryCreator(systems, factions, year, report).addFactories(planets, List.of(units), removeOthers);
+        return new FactoryCreator(systems, factions, year, new FactoryTables(Set.of()), report)
+                     .addFactories(planets, List.of(units), removeOthers);
     }
 
     /** @return the name, size, founder and type of the factories */
@@ -334,6 +335,28 @@ class FactoryCreatorTest {
         String planets = Files.readString(output);
         assertTrue(planets.contains("Maker 3024") && planets.contains("Maker 3025"));
         assertFalse(planets.contains("Maker 3026"));
+    }
+
+    @Test
+    void factoriesWithoutUnitsAreLeftOut() throws IOException {
+        Path standard = Files.createDirectories(folder.resolve("buildtables").resolve("standard"));
+        for (String title : List.of("Common_LightVehicle", "Federated Suns_MediumBattleArmor")) {
+            Files.writeString(standard.resolve(title + ".txt"), title);
+        }
+        FactoryReport report = new FactoryReport();
+        List<UnitFile> units = List.of(createUnit(Unit.VEHICLE, Unit.LIGHT, "Common", "Luthien"),
+              createUnit(Unit.VEHICLE, Unit.HEAVY, "Missing", "Luthien"),
+              createUnit(Unit.BATTLEARMOR, Unit.MEDIUM, "Suit", "Luthien|Robinson"),
+              // there are no tables for this type, so nothing is known about it
+              createUnit(Unit.AERO, Unit.LIGHT, "Wing", "Luthien"));
+        String planets = new FactoryCreator(systems, factions, YEAR, FactoryTables.load(folder.resolve("buildtables")),
+              report).addFactories(map, units, true);
+        assertEquals(List.of("|Common (Light Vehicle)|Light|Draconis Combine|Vehicle|",
+              "|Wing (Light Aero)|Light|Draconis Combine|Aero|"), getFactories(planets, "Luthien"));
+        assertEquals(List.of("|Suit (Medium BattleArmor)|Medium|Federated Suns|BattleArmor|"),
+              getFactories(planets, "Robinson"));
+        assertEquals(Set.of("Luthien, Draconis Combine: Missing (Heavy Vehicle)",
+              "Luthien, Draconis Combine: Suit (Medium BattleArmor)"), report.getFactoriesWithoutUnits());
     }
 
     @Test

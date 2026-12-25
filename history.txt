@@ -93,7 +93,9 @@ New MM 0.49
   Mek factories for .mtf files, and vehicle, BattleArmor, ProtoMek, aero or
   infantry factories for .blk files. The founder is the faction that controls the
   world on January 1 of the game year. Units of later years are left out, unless
-  you clear the checkbox or use --all-years. Start createfactories.bat or
+  you clear the checkbox or use --all-years. Factories are left out if there is
+  no build table for the founder and no Common table, so make the build tables
+  first. Start createfactories.bat or
   createfactories.sh in the folder of the server; --help lists the options.
   *********************************************************************
   * NOTE TO OPERATORS                                                 *

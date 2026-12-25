@@ -82,6 +82,7 @@ final class FactoryCreator {
     private final Collection<PlanetarySystem> systems;
     private final Map<String, String> factionNames = new TreeMap<>();
     private final int year;
+    private final FactoryTables tables;
     private final FactoryReport report;
 
     /**
@@ -124,12 +125,14 @@ final class FactoryCreator {
      * @param systems  MegaMek's star systems
      * @param factions the factions of the campaign
      * @param year     the game year; the controllers of the worlds are those of its first day
+     * @param tables   the build tables of the campaign; factories whose founder has no units are left out
      * @param report   receives what happened
      */
     FactoryCreator(Collection<PlanetarySystem> systems, List<BuildTableGenerator.CampaignFaction> factions, int year,
-          FactoryReport report) {
+          FactoryTables tables, FactoryReport report) {
         this.systems = systems;
         this.year = year;
+        this.tables = tables;
         this.report = report;
         factions.forEach(faction -> factionNames.put(faction.key(), faction.name()));
     }
@@ -165,6 +168,11 @@ final class FactoryCreator {
             }
             List<String> elements = elementsByPlanet.computeIfAbsent(planetName, key -> new ArrayList<>());
             for (Factory factory : factoriesBySystem.get(system.getId())) {
+                if (tables.hasType(factory.unitType())
+                          && !tables.hasUnits(founder, factory.unitType(), factory.weightClass())) {
+                    report.addFactoryWithoutUnits(planetName, founder, factory);
+                    continue;
+                }
                 elements.add(toXml(factory, founder));
                 report.addFactory(planetName, founder, factory);
             }

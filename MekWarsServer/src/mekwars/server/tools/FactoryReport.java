@@ -59,12 +59,12 @@ final class FactoryReport {
 
     private final Map<String, Set<String>> factoriesByWorld = new TreeMap<>();
     private final Map<Integer, Integer> factoriesByType = new TreeMap<>();
-    private final Map<Integer, Set<String>> tablesByType = new TreeMap<>();
     private final Map<String, Integer> factoriesByFaction = new TreeMap<>();
     private final Map<Reason, Set<String>> skippedWorlds = new EnumMap<>(Reason.class);
     private final Map<String, Integer> unknownWorlds = new TreeMap<>();
     private final Map<String, Integer> ambiguousWorlds = new TreeMap<>();
     private final Map<String, Integer> unsupportedUnits = new TreeMap<>();
+    private final Set<String> factoriesWithoutUnits = new TreeSet<>();
     private final Set<String> otherOwners = new TreeSet<>();
     private int factoryCount;
     private int otherFactoryCount;
@@ -80,8 +80,15 @@ final class FactoryReport {
               .add(factory.name());
         factoriesByType.merge(factory.unitType(), 1, Integer::sum);
         factoriesByFaction.merge(founder, 1, Integer::sum);
-        tablesByType.computeIfAbsent(factory.unitType(), key -> new TreeSet<>())
-              .add(Unit.getWeightClassDesc(factory.weightClass()));
+    }
+
+    /**
+     * @param world   the name of the planet
+     * @param founder the faction, which has no build table for the factory
+     * @param factory the factory that was left out
+     */
+    void addFactoryWithoutUnits(String world, String founder, FactoryCreator.Factory factory) {
+        factoriesWithoutUnits.add("%s, %s: %s".formatted(world, founder, factory.name()));
     }
 
     void addSkippedWorld(String world, Reason reason) {
@@ -135,13 +142,9 @@ final class FactoryReport {
         return factoriesByType;
     }
 
-    /**
-     * @param unitType a type of unit
-     *
-     * @return the names of the weight classes that the new factories make
-     */
-    Set<String> getWeightClasses(int unitType) {
-        return tablesByType.getOrDefault(unitType, Set.of());
+    /** @return the factories that were left out because their founder has no units for them */
+    Set<String> getFactoriesWithoutUnits() {
+        return factoriesWithoutUnits;
     }
 
     /**
@@ -182,6 +185,7 @@ final class FactoryReport {
         factoriesByType.forEach((type, count) -> types.put(Unit.getTypeClassDesc(type), count));
         appendCounts(text, "factories.types", types);
         appendCounts(text, "factories.factions", factoriesByFaction);
+        appendList(text, "factories.withoutUnits", factoriesWithoutUnits);
         appendList(text, "factories.otherOwners", otherOwners);
         appendCounts(text, "factories.unknownWorlds", unknownWorlds);
         appendCounts(text, "factories.ambiguousWorlds", ambiguousWorlds);

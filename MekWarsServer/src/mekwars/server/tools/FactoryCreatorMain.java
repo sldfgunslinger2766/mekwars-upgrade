@@ -178,8 +178,10 @@ public final class FactoryCreatorMain {
         if (!options.allYears()) {
             units = units.stream().filter(unit -> unit.year() <= options.year()).toList();
         }
+        FactoryTables tables = FactoryTables.load(options.planets().toAbsolutePath().resolveSibling("buildtables"));
         FactoryReport report = new FactoryReport();
-        String planets = new FactoryCreator(CanonSystemReader.loadSystems(), factions, options.year(), report)
+        String planets = new FactoryCreator(CanonSystemReader.loadSystems(), factions, options.year(), tables,
+              report)
                                .addFactories(Files.readString(options.planets(), StandardCharsets.UTF_8), units,
                                      options.removeOthers());
         if (report.getFactoryCount() == 0) {
@@ -190,11 +192,11 @@ public final class FactoryCreatorMain {
         Path backup = FactionGenerator.writeFile(planets, options.output());
         Path reportFile = options.output().toAbsolutePath().resolveSibling(REPORT);
         Files.writeString(reportFile, report.write(options.year()), StandardCharsets.UTF_8);
-        return describe(options, report, units.size(), backup, reportFile);
+        return describe(options, report, tables, units.size(), backup, reportFile);
     }
 
-    private static String describe(Options options, FactoryReport report, int unitCount, Path backup,
-          Path reportFile) {
+    private static String describe(Options options, FactoryReport report, FactoryTables tables, int unitCount,
+          Path backup, Path reportFile) {
         StringBuilder text = new StringBuilder();
         report.getFactoriesByType().forEach(
               (type, count) -> text.append("%5d  %s%n".formatted(count, Unit.getTypeClassDesc(type))));
@@ -207,7 +209,13 @@ public final class FactoryCreatorMain {
         if (report.getOtherOwnerCount() > 0) {
             appendLine(text, "factories.wrongYear", report.getOtherOwnerCount(), String.valueOf(options.year()));
         }
-        String missingTables = findTypesWithoutTables(report, options.output());
+        if (!report.getFactoriesWithoutUnits().isEmpty()) {
+            appendLine(text, "factories.leftOut", report.getFactoriesWithoutUnits().size());
+        }
+        String missingTables = report.getFactoriesByType().keySet().stream()
+                                     .filter(type -> !tables.hasType(type))
+                                     .map(Unit::getTypeClassDesc)
+                                     .collect(Collectors.joining(","));
         if (!missingTables.isEmpty()) {
             appendLine(text, "factories.noTables", missingTables);
         }
@@ -217,22 +225,6 @@ public final class FactoryCreatorMain {
         appendLine(text, "factories.details", reportFile);
         appendLine(text, "report.newCampaign");
         return text.toString();
-    }
-
-    /** The Common tables are the last resort of all factories, so without them some would make broken units. */
-    private static String findTypesWithoutTables(FactoryReport report, Path planets) {
-        Path tables = planets.toAbsolutePath().resolveSibling("buildtables").resolve("standard");
-        if (Files.notExists(tables)) {
-            return "";
-        }
-        return report.getFactoriesByType().keySet().stream()
-                     .filter(type -> report.getWeightClasses(type).stream().anyMatch(weightClass -> {
-                         String suffix = (type == Unit.MEK) ? "" : Unit.getTypeClassDesc(type);
-                         return Files.notExists(tables.resolve(
-                               BuildTableGenerator.COMMON + "_" + weightClass + suffix + ".txt"));
-                     }))
-                     .map(Unit::getTypeClassDesc)
-                     .collect(Collectors.joining(","));
     }
 
     private static void appendLine(StringBuilder text, String key, Object... arguments) {
