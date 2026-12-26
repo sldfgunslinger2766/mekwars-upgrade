@@ -4,6 +4,12 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Operations can switch MegaMek's walk-on deployment on or off: units enter the board
+  from their edge in the movement phase. Set it on the page "Deployment" of the
+  operation editor, or with WalkOnDeployment in the operation file (0 = server setting,
+  1 = on, 2 = off). The server setting is "Walk-on Deployment" in "Set MegaMek Game
+  Options" of the admin menu. MegaMek's Core Rules always use walk-on deployment; both
+  settings only count if the rules system there is Total Warfare.
 + Battles can have MegaMek's turn timer, which ends a turn when its time is up. Set the
   times for the whole server on the page "Bot Player" of the server configuration, for
   all battles or only those with bots, or for one operation on the new page "Turn Timer"

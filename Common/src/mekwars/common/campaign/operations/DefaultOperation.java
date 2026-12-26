@@ -1545,6 +1545,12 @@ public class DefaultOperation {
         operationsDefaults.put("DeploySouthdeep", "0");
         operationsDefaults.put("DeploySouthwestdeep", "0");
         operationsDefaults.put("DeployWestdeep", "0");
+        /*
+         * WalkOnDeployment - Units enter the board from their edge in the movement phase. 0: as in the MegaMek game
+         *                    options of the server, 1: on, 2: off. The Core rules of MegaMek always use it, so this
+         *                    only counts with the Total Warfare rules.
+         */
+        operationsDefaults.put("WalkOnDeployment", "0");
 
         // Map Settings
         operationsDefaults.put("UseOperationMap", "false");

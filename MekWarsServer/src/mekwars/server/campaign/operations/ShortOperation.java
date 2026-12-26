@@ -1509,6 +1509,7 @@ public class ShortOperation implements Comparable<Object> {
             gameOptions.append("|individual_initiative|");
             gameOptions.append(operation.getValue("IndividualInit"));
             gameOptions.append(TurnTimerOptions.get(operation, CampaignMain.campaignMain::getConfig, isBotBattle()));
+            gameOptions.append(WalkOnDeploymentOption.get(operation));
 
             // If Server is not using Force Size mod then turn off the option In
             // MM
