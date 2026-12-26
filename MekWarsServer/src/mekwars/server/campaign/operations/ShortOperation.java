@@ -54,6 +54,7 @@ import java.util.HashMap;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.Vector;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import megamek.common.planetaryConditions.Atmosphere;
 import megamek.common.planetaryConditions.BlowingSand;
@@ -82,6 +83,7 @@ import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.autoresolve.BattleResolver;
+import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.operations.resolvers.NewShortResolver;
 import mekwars.server.campaign.operations.resolvers.ShortOpPlayers;
 import mekwars.server.campaign.pilot.SPilot;
@@ -212,6 +214,11 @@ public class ShortOperation implements Comparable<Object> {
     private String botTeams;
     private NewShortResolver resolver;
 
+
+    /** Whether somebody has already taken the defense, so that a player and a bot cannot both do it */
+    private final AtomicBoolean isDefenseClaimed = new AtomicBoolean();
+    private int defenderConventionalMinefields = 0;
+    private int defenderVibraMinefields = 0;
 
     // CONSTRUCTOR
     public ShortOperation(String opName, SPlanet target, SPlayer initiator, SArmy attackingArmy,
@@ -376,6 +383,48 @@ public class ShortOperation implements Comparable<Object> {
             }
         }
         playerModifyingOps.remove(pNameLower);
+    }
+
+    /**
+     * Takes the defense of an operation that has a single defender. Call this right before {@link #addDefender}.
+     *
+     * @return {@code false} if somebody else was faster and defends
+     */
+    public boolean claimDefense() {
+        return isDefenseClaimed.compareAndSet(false, true);
+    }
+
+    /**
+     * @return {@code true} if a bot player defends
+     */
+    public boolean isBotBattle() {
+        for (String defender : defenders.keySet()) {
+            if (BotPlayers.isBot(defender)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @return the deployment zone of the defender, in the numbers of {@link Buildings}, or -1 if they can choose it
+     */
+    public int getDefenderEdge() {
+        return defenderEdge;
+    }
+
+    /**
+     * @return the number of conventional minefields that the defender gets
+     */
+    public int getDefenderConventionalMines() {
+        return defenderConventionalMinefields;
+    }
+
+    /**
+     * @return the number of vibrabomb minefields that the defender gets
+     */
+    public int getDefenderVibraMines() {
+        return defenderVibraMinefields;
     }
 
     /**
@@ -566,6 +615,13 @@ public class ShortOperation implements Comparable<Object> {
                 if (pos >= Buildings.NORTHWEST_DEEP) {
                     gameOptions.append("|deep_deployment|true");
                 }
+            }
+
+            // a bot cannot agree with the player on who deploys where
+            if (isBotBattle() && (defenderEdge == -1)) {
+                int pos = CampaignMain.campaignMain.getRandomNumber(mapEdge.length);
+                defenderEdge = mapEdge[pos];
+                attackerEdge = mapEdgeReverse[pos];
             }
 
             if (operation.getBooleanValue("TeamOperation")) {
@@ -985,6 +1041,9 @@ public class ShortOperation implements Comparable<Object> {
                 }
 
             }
+
+            defenderConventionalMinefields = defenderConventionalMines;
+            defenderVibraMinefields = defenderVibraMines;
 
             // send attacker Mines
             if ((attackerConventionalMines > 0) || (attackerVibraMines > 0)) {
@@ -1449,6 +1508,7 @@ public class ShortOperation implements Comparable<Object> {
 
             gameOptions.append("|individual_initiative|");
             gameOptions.append(operation.getValue("IndividualInit"));
+            gameOptions.append(TurnTimerOptions.get(operation, CampaignMain.campaignMain::getConfig, isBotBattle()));
 
             // If Server is not using Force Size mod then turn off the option In
             // MM
@@ -2727,7 +2787,8 @@ public class ShortOperation implements Comparable<Object> {
     public boolean hasPlayerFrom(mekwars.server.campaign.SHouse h) {
         for (String currN : getAllPlayerNames()) {
             mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
-            if (currP.getHouseFightingFor().equals(h)) {
+            // a bot player is gone after the battle
+            if ((currP != null) && currP.getHouseFightingFor().equals(h)) {
                 return true;
             }
         }
@@ -2746,7 +2807,8 @@ public class ShortOperation implements Comparable<Object> {
     public boolean hasPlayerWhoseHouseBeginsWith(String s) {
         for (String currN : getAllPlayerNames()) {
             mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
-            if (currP.getHouseFightingFor().getName().toLowerCase().startsWith(s)) {
+            // a bot player is gone after the battle
+            if ((currP != null) && currP.getHouseFightingFor().getName().toLowerCase().startsWith(s)) {
                 return true;
             }
         }

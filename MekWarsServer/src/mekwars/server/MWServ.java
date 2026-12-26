@@ -78,6 +78,7 @@ import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.DefaultServerOptions;
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.bot.BotHostManager;
 import mekwars.server.tools.ServerWizardLauncher;
 import mekwars.server.util.IpCountry;
 import mekwars.server.util.TrackerThread;
@@ -796,6 +797,15 @@ public class MWServ {
         }
     }
 
+    /**
+     * @param userName the name of a dedicated host or a player
+     *
+     * @return {@code true} if they are hosting a game that others can join
+     */
+    public boolean isHosting(String userName) {
+        return games.containsKey(userName);
+    }
+
     public MWClientInfo getUser(String name) {
         if (name == null || users.get(name.toLowerCase()) == null) {
             return new MWClientInfo();
@@ -857,8 +867,10 @@ public class MWServ {
 
                 MMGame newGame = new MMGame(st.nextToken());
 
-                // replace localhost and 127.0.0.1
-                if (newGame.getIp().equals("127.0.0.1") || newGame.getIp().equals("localhost")) {
+                // the hosts of bots do not know under which address players reach them
+                if (BotHostManager.isHostName(name)) {
+                    newGame.setIp(campaign.getBotPlayerManager().getHostAddress());
+                } else if (newGame.getIp().equals("127.0.0.1") || newGame.getIp().equals("localhost")) {
                     newGame.setIp(myCommunicator.getClient(name).getHost());
                 }
 

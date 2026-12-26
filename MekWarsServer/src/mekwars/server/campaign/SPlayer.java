@@ -65,6 +65,7 @@ import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitComponents;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
+import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.market.IBuyer;
 import mekwars.server.campaign.market.ISeller;
 import mekwars.server.campaign.mercenaries.ContractInfo;
@@ -1083,8 +1084,8 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             olh.sendInfoToOpponents(" entered combat and may no longer be attacked");
         }
 
-        // de-fight from AFR. Move to reserve.
-        else if (toReserve) {
+        // de-fight from AFR. Move to reserve. Bots are never active, because players could attack them then.
+        else if (toReserve || BotPlayers.isBot(name)) {
             activeSince = 0;
             myHouse.getFightingPlayers().remove(lowerName);
             myHouse.getReservePlayers().put(lowerName, this);

@@ -1,0 +1,231 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+package mekwars.dedicatedhost;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import megamek.client.bot.princess.BehaviorSettings;
+import megamek.client.bot.princess.BehaviorSettingsFactory;
+import megamek.client.bot.princess.Princess;
+import megamek.common.Player;
+import megamek.common.enums.GamePhase;
+import megamek.common.event.GameListenerAdapter;
+import megamek.common.event.GamePhaseChangeEvent;
+import megamek.common.game.Game;
+import megamek.common.loaders.MULParser;
+import megamek.common.units.Entity;
+import megamek.logging.MMLogger;
+import mekwars.common.campaign.bot.BotBattleSettings;
+
+/**
+ * Lets MegaMek's bot fight one battle on this host, and then ends the program. The exit code tells the campaign server
+ * how it went; see the constants of {@link BotBattleSettings}.
+ */
+class BotBattle implements Runnable {
+    private static final MMLogger LOGGER = MMLogger.create(BotBattle.class);
+
+    /** The team of all defenders; attackers are in team 1 */
+    private static final int DEFENDER_TEAM = 2;
+    private static final long CHECK_MILLISECONDS = 2_000;
+    private static final long CONNECT_MILLISECONDS = 60_000;
+    /** Time in which the player can look at the result */
+    private static final long AFTERMATH_MILLISECONDS = 60_000;
+
+    private final BotBattleSettings settings;
+    private final Path folder;
+    private final Game game;
+    private Princess princess;
+    /** The game returns to the lounge as soon as the players leave the result, so the thread can miss it */
+    private volatile boolean isDecided = false;
+
+    /**
+     * @param settings the battle
+     * @param folder   the folder with the units of the bot
+     * @param game     the game on this host
+     */
+    BotBattle(BotBattleSettings settings, Path folder, Game game) {
+        this.settings = settings;
+        this.folder = folder;
+        this.game = game;
+        game.addGameListener(new GameListenerAdapter() {
+            @Override
+            public void gamePhaseChange(GamePhaseChangeEvent event) {
+                if (event.getNewPhase().isVictory()) {
+                    isDecided = true;
+                }
+            }
+        });
+    }
+
+    @Override
+    public void run() {
+        int exitCode = BotBattleSettings.EXIT_ERROR;
+        try {
+            connect();
+            addGarrison(loadGarrison(folder.resolve(BotBattleSettings.GARRISON_FILE_NAME)));
+            exitCode = waitForEnd();
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+        } catch (Exception exception) {
+            LOGGER.error(exception, "The battle of the bot failed");
+        }
+        LOGGER.info("The battle of {} has ended with exit code {}.", settings.botName(), exitCode);
+        System.exit(exitCode);
+    }
+
+    private void connect() throws InterruptedException {
+        princess = Princess.createPrincess(settings.botName(), "127.0.0.1", settings.gamePort(),
+              getBehavior(settings.behavior()));
+        if (!princess.connect()) {
+            throw new IllegalStateException("The bot cannot connect to its own host");
+        }
+        long end = System.currentTimeMillis() + CONNECT_MILLISECONDS;
+        while (princess.getLocalPlayer() == null) {
+            if (System.currentTimeMillis() > end) {
+                throw new IllegalStateException("The host did not accept the bot");
+            }
+            Thread.sleep(CHECK_MILLISECONDS);
+        }
+    }
+
+    private static BehaviorSettings getBehavior(String name) {
+        BehaviorSettingsFactory factory = BehaviorSettingsFactory.getInstance();
+        BehaviorSettings behavior = factory.getBehavior(name);
+        if (behavior == null) {
+            LOGGER.warn("MegaMek has no bot behavior \"{}\", so the bot uses the default. Change BotBehavior.", name);
+            return factory.DEFAULT_BEHAVIOR;
+        }
+        return behavior;
+    }
+
+    /**
+     * @param file a unit list of MegaMek
+     *
+     * @return its units, with the external IDs by which the campaign knows them
+     *
+     * @throws Exception if the file cannot be read
+     */
+    static List<Entity> loadGarrison(Path file) throws Exception {
+        List<Entity> units = new MULParser(file.toFile(), null).getEntities();
+        if (units.isEmpty()) {
+            throw new IllegalStateException("There are no units in " + file);
+        }
+        return units;
+    }
+
+    private void addGarrison(List<Entity> units) {
+        Player player = princess.getLocalPlayer();
+        player.setTeam(DEFENDER_TEAM);
+        player.setStartingPos(settings.startingEdge());
+        player.setNbrMFConventional(settings.conventionalMines());
+        player.setNbrMFVibra(settings.vibraMines());
+        princess.sendPlayerInfo();
+        for (Entity unit : units) {
+            unit.setOwner(player);
+        }
+        princess.sendAddEntity(units);
+        LOGGER.info("{} joined with {} units.", settings.botName(), units.size());
+    }
+
+    /**
+     * Looks after the battle until it has ended.
+     *
+     * @return the exit code
+     */
+    private int waitForEnd() throws InterruptedException {
+        long absentSince = System.currentTimeMillis();
+        boolean isStarted = false;
+        while (true) {
+            Thread.sleep(CHECK_MILLISECONDS);
+            GamePhase phase = game.getPhase();
+            if (isDecided) {
+                waitForAftermath();
+                return BotBattleSettings.EXIT_FINISHED;
+            }
+
+            boolean isLounge = phase.isLounge() || phase.isUnknown();
+            if (isStarted && isLounge) {
+                // the attacker reset the game, so that it has no result
+                return BotBattleSettings.EXIT_ATTACKER_LEFT;
+            }
+            isStarted |= !isLounge;
+            if (isLounge) {
+                // changes in the lounge make all players undone
+                Player bot = princess.getLocalPlayer();
+                if (hasAttackerUnits() && !bot.isDone()) {
+                    princess.sendDone(true);
+                }
+            }
+
+            if (isAttackerPresent()) {
+                absentSince = System.currentTimeMillis();
+            } else if ((System.currentTimeMillis() - absentSince) > (settings.joinTimeout() * 1_000L)) {
+                return isStarted ? BotBattleSettings.EXIT_ATTACKER_LEFT : BotBattleSettings.EXIT_NOT_JOINED;
+            }
+        }
+    }
+
+    private void waitForAftermath() throws InterruptedException {
+        long end = System.currentTimeMillis() + AFTERMATH_MILLISECONDS;
+        do {
+            // the first pause also lets the host send its report
+            Thread.sleep(CHECK_MILLISECONDS);
+        } while (isAttackerPresent() && (System.currentTimeMillis() < end));
+    }
+
+    private boolean isAttackerPresent() {
+        for (Player player : game.getPlayersList()) {
+            if (isAttacker(player) && !player.isGhost()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean hasAttackerUnits() {
+        for (Player player : game.getPlayersList()) {
+            if (isAttacker(player) && (game.getEntitiesOwnedBy(player) > 0)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Players can have a prefix before their name, which ends with a tilde. */
+    private boolean isAttacker(Player player) {
+        String name = player.getName();
+        return name.substring(name.lastIndexOf('~') + 1).trim().equalsIgnoreCase(settings.attackerName());
+    }
+}

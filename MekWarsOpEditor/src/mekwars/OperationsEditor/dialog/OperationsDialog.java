@@ -4243,6 +4243,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
               scenarioPanel,
               "<html>Arty/mines anything given to an attacker/<br>defender besides their own units</HTML>");
         ConfigPane.addTab("Teams", null, teamPanel, "Team Settings For MegaMek");
+        ConfigPane.addTab(TurnTimerPanel.getTitle(), null, new TurnTimerPanel(), TurnTimerPanel.getDescription());
         ConfigPane.addTab("Units", null, unitsPanel, "Unit mins and maxes for the op");
         ConfigPane.addTab("Victory Conditions", null, victoryPanel, "Victory Conditions For MegaMek");
         ConfigPane.addTab("Player Flags", null, flagsPanel, "Player Flag settings");

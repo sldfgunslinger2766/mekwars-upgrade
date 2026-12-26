@@ -4,6 +4,49 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Battles can have MegaMek's turn timer, which ends a turn when its time is up. Set the
+  times for the whole server on the page "Bot Player" of the server configuration, for
+  all battles or only those with bots, or for one operation on the new page "Turn Timer"
+  of the operation editor. The times of an operation count more than those of the
+  server. Without both, the MegaMek game options of the server count, as before. See
+  docs/BotPlayers.txt, section 13.
++ Bots can defend factions. If no player defends against an attack, a bot player of the
+  attacked faction does, with a garrison from the build tables of its faction. It has
+  about the battle value of the attacking army. The server starts a dedicated host for
+  the battle by itself, and stops it afterwards. MegaMek's bot Princess fights there.
+  The settings are in the server configuration, on the new page "Bot Player": when bots
+  defend (after a time, if no opponent is there, if the attacker wants it, or always
+  for some operations), their units, the rewards, and the host. Battles with bots can
+  leave the units of the player undamaged, as in the training faction.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * Complete instructions are in docs/BotPlayers.txt.                 *
+  *                                                                   *
+  * Bots are off. Switch on BotDefenseEnabled to use them. Restart    *
+  * the server after a change of BotHostMode, so that it can get what *
+  * it needs before the first battle.                                 *
+  *                                                                   *
+  * Players connect to the hosts on the server, so open the ports of  *
+  * BotHostPorts (2360-2369) in the firewall and router, and enter    *
+  * the public address of the server in BotHostAddress.               *
+  *                                                                   *
+  * Every battle needs up to 2 GB of memory (BotHostMemory). There    *
+  * are at most two at a time (BotMaxHosts).                          *
+  *                                                                   *
+  * BotHostMode: Container runs each host in a container of Docker or *
+  * Podman, Process as a normal program. Auto takes a container if    *
+  * that works.                                                       *
+  *                                                                   *
+  * If BotDefenseDelay is longer than the time players have to accept *
+  * an attack, they get the penalty for declining before a bot        *
+  * defends.                                                          *
+  *                                                                   *
+  * Bots do not defend in team, free-for-all and reserve operations,  *
+  * and not for the training faction. They get no automatic           *
+  * artillery, gun emplacements or MUL armies. Players can no longer  *
+  * have names that begin with [Bot].                                 *
+  *********************************************************************
 + The updater works again and is part of the client. At every start it compares the
   client with the files in the new folder client-files of the server, and offers
   to replace those that differ. If one file fails, nothing changes. The server

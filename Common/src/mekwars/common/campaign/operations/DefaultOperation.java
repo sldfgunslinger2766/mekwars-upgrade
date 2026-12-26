@@ -1507,6 +1507,24 @@ public class DefaultOperation {
         operationsDefaults.put("UseKillCount", "false");
         operationsDefaults.put("KillCount", "0");
 
+        /*
+         * Turn timer of MegaMek
+         *
+         * UseOperationTurnTimer    - Use the times below for this op, instead of the ones of the server
+         * TurnTimerTargeting       - Seconds for a turn in the targeting phase; 0 is no limit. Also for minefields
+         *                            and artillery auto hit hexes.
+         * TurnTimerMovement        - Seconds for a turn in the movement phase
+         * TurnTimerFiring          - Seconds for a turn in the firing phase
+         * TurnTimerPhysical        - Seconds for a turn in the physical phase
+         * TurnTimerAllowExtension  - Players may restart the timer
+         */
+        operationsDefaults.put("UseOperationTurnTimer", "false");
+        operationsDefaults.put("TurnTimerTargeting", "60");
+        operationsDefaults.put("TurnTimerMovement", "120");
+        operationsDefaults.put("TurnTimerFiring", "120");
+        operationsDefaults.put("TurnTimerPhysical", "60");
+        operationsDefaults.put("TurnTimerAllowExtension", "true");
+
         // Deployment
         operationsDefaults.put("RandomDeployment", "false");
         operationsDefaults.put("DeployNorthwest", "1");

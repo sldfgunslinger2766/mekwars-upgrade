@@ -78,6 +78,8 @@ import mekwars.common.util.MunitionUtils;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.MWServ;
+import mekwars.server.campaign.bot.BotPlayerManager;
+import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.commands.*;
 import mekwars.server.campaign.commands.admin.*;
 import mekwars.server.campaign.commands.helpers.HireAndMaintainHelper;
@@ -133,6 +135,7 @@ public final class CampaignMain implements Serializable {
     private final Hashtable<String, Equipment> blackMarketEquipmentCostTable = new Hashtable<>();
     private final TickThread tickThread;
     private final ImmunityThread immunityThread;
+    private final BotPlayerManager botPlayerManager;
     private final Market market;
     private final PartsMarket partsMarket;
     private final VoteManager voteManager;
@@ -362,6 +365,8 @@ public final class CampaignMain implements Serializable {
         SThread.start();// it slices, it dices, it chops!
         immunityThread = new ImmunityThread();
         immunityThread.start();
+        botPlayerManager = new BotPlayerManager(this);
+        botPlayerManager.start();
 
         // start Advanced Repair, if enabled
         isUsingAdvanceRepair();
@@ -596,6 +601,10 @@ public final class CampaignMain implements Serializable {
     }
 
     public void toUser(String txt, String Username, boolean isChat) {
+        // chat would be stored until the bot signs on
+        if (BotPlayers.isBot(Username)) {
+            return;
+        }
         if (isChat) {
             serv.fromCampaignMod(String.format("CH|%s", txt), Username);
         } else {
@@ -662,7 +671,7 @@ public final class CampaignMain implements Serializable {
      * the CampaignMain
      */
     private SPlayer loadPlayerFile(String name, boolean explicitName, boolean mute) {
-        if (!name.startsWith("[Dedicated]") && !name.startsWith("War Bot")) {
+        if (!name.startsWith("[Dedicated]") && !name.startsWith("War Bot") && !BotPlayers.isBot(name)) {
             MekWarsFileReader dis = null;
 
             try {
@@ -952,6 +961,11 @@ public final class CampaignMain implements Serializable {
             return;
         }
 
+        if (!botPlayerManager.isReportAccepted(shortOpForPlayer, Username)) {
+            LOGGER.warn("Ignored a report of {} about the battle of a bot, because it is not from its host.", Username);
+            return;
+        }
+
         if (shortOpForPlayer.hasPlayer(reporter)) {
             Operation o = getOpsManager().getOperation(shortOpForPlayer.getName());
             getOpsManager().resolveShortAttack(o, shortOpForPlayer, s);
@@ -1114,15 +1128,21 @@ public final class CampaignMain implements Serializable {
             for (House vh : data.getAllHouses()) {
                 SHouse currH = (SHouse) vh;
                 for (SPlayer currP : currH.getReservePlayers().values()) {
-                    result.append(getPlayerUpdateString(currP) + "|");
+                    if (!BotPlayers.isBot(currP.getName())) {
+                        result.append(getPlayerUpdateString(currP) + "|");
+                    }
                 }
 
                 for (SPlayer currP : currH.getActivePlayers().values()) {
-                    result.append(getPlayerUpdateString(currP) + "|");
+                    if (!BotPlayers.isBot(currP.getName())) {
+                        result.append(getPlayerUpdateString(currP) + "|");
+                    }
                 }
 
                 for (SPlayer currP : currH.getFightingPlayers().values()) {
-                    result.append(getPlayerUpdateString(currP) + "|");
+                    if (!BotPlayers.isBot(currP.getName())) {
+                        result.append(getPlayerUpdateString(currP) + "|");
+                    }
                 }
             }
             toUser(result.toString(), Username, false);
@@ -1416,6 +1436,7 @@ public final class CampaignMain implements Serializable {
         commands.put("DECLINEATTACKFROMRESERVE", new DeclineAttackFromReserveCommand());
         commands.put("DEFECT", new DefectCommand());
         commands.put("DEFEND", new DefendCommand());
+        commands.put("BOTDEFEND", new BotDefendCommand());
         commands.put("DELETEACCOUNT", new DeleteAccountCommand());
         commands.put("DEMOTEPILOT", new DemotePilotCommand());
         commands.put("DEMOTEPLAYER", new DemotePlayerCommand());
@@ -2489,6 +2510,13 @@ public final class CampaignMain implements Serializable {
         return immunityThread;
     }
 
+    /**
+     * @return what lets bot players defend their factions
+     */
+    public BotPlayerManager getBotPlayerManager() {
+        return botPlayerManager;
+    }
+
     public java.util.Vector<ContractInfo> getUnresolvedContracts() {
         return unresolvedContracts;
     }
@@ -2661,6 +2689,10 @@ public final class CampaignMain implements Serializable {
      * @author nmorris 1/13/06
      */
     private void savePlayerFile(SPlayer p) {
+        // bots only exist during a battle
+        if (BotPlayers.isBot(p.getName())) {
+            return;
+        }
 
         try {
             String fileName = p.getName().toLowerCase();

@@ -68,6 +68,7 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.regex.Pattern;
 
+import jakarta.annotation.Nullable;
 import megamek.common.Player;
 import megamek.common.enums.GamePhase;
 import megamek.common.event.GameCFREvent;
@@ -94,6 +95,7 @@ import mekwars.common.campaign.Buildings;
 import mekwars.common.campaign.CCampaign;
 import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.CUser;
+import mekwars.common.campaign.bot.BotBattleSettings;
 import mekwars.common.campaign.clientutils.GameHost;
 import mekwars.common.campaign.clientutils.IClientUser;
 import mekwars.common.campaign.clientutils.SerializeEntity;
@@ -173,9 +175,20 @@ public final class MWDedHost extends GameHost implements IClient {
     private GamePhase currentPhase = GamePhase.DEPLOYMENT;
     private int turn = 0;
     private String cacheDir;
+    /** The battle for which the campaign server started this host, or {@code null} for a normal host */
+    private final BotBattleSettings botBattle;
 
 
     public MWDedHost(DedConfig config) {
+        this(config, null);
+    }
+
+    /**
+     * @param config    the settings of the host
+     * @param botBattle the only battle of the host, which a bot fights, or {@code null} for a normal host
+     */
+    public MWDedHost(DedConfig config, @Nullable BotBattleSettings botBattle) {
+        this.botBattle = botBattle;
 
         ProtCommands = new TreeMap<String, IProtCommand>();
 
@@ -253,6 +266,7 @@ public final class MWDedHost extends GameHost implements IClient {
         while ((Status == STATUS_DISCONNECTED) && (retryCount++ < 20)) {
             connectToServer(chatServerIP, chatServerPort);
             if (Status == STATUS_DISCONNECTED) {
+                exitIfBotBattle("Unable to connect to the campaign server");
                 LOGGER.info("Couldn't connect to server. Retrying in 90 seconds.");
                 try {
                     Thread.sleep(90000);
@@ -307,6 +321,11 @@ public final class MWDedHost extends GameHost implements IClient {
         LOGGER.info("Starting MekWars client Version: " + CLIENT_VERSION);
         try {
             config = new DedConfig(true);
+            BotBattleSettings botBattle = null;
+            if ((args.length == 2) && args[0].equals(BotBattleSettings.OPTION)) {
+                botBattle = BotBattleSettings.load(Path.of(args[1]));
+                applyBotBattle(config, botBattle);
+            }
 
             /*
              * Config files have been loaded, and command line args have been
@@ -317,12 +336,30 @@ public final class MWDedHost extends GameHost implements IClient {
              * client.start() attempts to connect to the chat server on the
              * SERVERPORT.
              */
-            new MWDedHost(config);
+            new MWDedHost(config, botBattle);
 
         } catch (Exception ex) {
             LOGGER.error(ex, "");
             LOGGER.error("Couldn't create client Object");
             System.exit(1);
+        }
+    }
+
+    private static void applyBotBattle(DedConfig config, BotBattleSettings battle) {
+        config.setParam("NAME", battle.hostName());
+        config.setParam("NAMEPASSWORD", battle.password());
+        config.setParam("SERVERIP", battle.serverAddress());
+        config.setParam("SERVERPORT", Integer.toString(battle.serverPort()));
+        config.setParam("DATAPORT", Integer.toString(battle.dataPort()));
+        config.setParam("PORT", Integer.toString(battle.gamePort()));
+        config.setParam("COMMENT", battle.attackerName() + " vs. " + battle.botName());
+    }
+
+    /** Ends the program if it only runs for one battle, because the campaign server deals with the failure. */
+    private void exitIfBotBattle(String reason) {
+        if (botBattle != null) {
+            LOGGER.error("{}. The battle of the bot is cancelled.", reason);
+            System.exit(BotBattleSettings.EXIT_ERROR);
         }
     }
 
@@ -596,6 +633,7 @@ public final class MWDedHost extends GameHost implements IClient {
         }
 
         errorMessage("Connection lost.");
+        exitIfBotBattle("The connection to the campaign server is lost");
         if (isDedicated()) {
 
             // no point in having a server open w/o connection to campaign
@@ -685,6 +723,7 @@ public final class MWDedHost extends GameHost implements IClient {
         String MMVersion = getserverConfigs("AllowedMegaMekVersion");
         if (!MMVersion.equals("-1") && !MMVersion.equalsIgnoreCase(megamek.SuiteConstants.VERSION.toString())) {
             LOGGER.error("You are using an invalid version of MegaMek. Please use version " + MMVersion);
+            exitIfBotBattle("The server does not allow this version of MegaMek");
             stopHost();
             updateDed();
             return;
@@ -725,6 +764,7 @@ public final class MWDedHost extends GameHost implements IClient {
                 LOGGER.error("Further error while trying to clean up failed host attempt.");
                 LOGGER.error(e, "");
             }
+            exitIfBotBattle("Unable to open the game");
             return;
         }
 
@@ -741,6 +781,10 @@ public final class MWDedHost extends GameHost implements IClient {
         purgeOldLogs();
         ClientPreferences cs = PreferenceManager.getClientPreferences();
         cs.setStampFilenames(Boolean.parseBoolean(getserverConfigs("MMTimeStampLogFile")));
+
+        if (botBattle != null) {
+            new Thread(new BotBattle(botBattle, Path.of(""), (Game) myServer.getGame()), "Bot Battle").start();
+        }
     }
 
     public boolean isDedicated() {
@@ -818,8 +862,8 @@ public final class MWDedHost extends GameHost implements IClient {
             return;
         }
 
-        // only parse PM's for commands
-        if (!data.startsWith("PM|")) {
+        // only parse PM's for commands. The campaign server alone controls the battles of bots.
+        if (!data.startsWith("PM|") || (botBattle != null)) {
             return;
         }
 
@@ -2480,7 +2524,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
         // myServer.resetGame();
 
-        if (isDedicated()) {
+        if (isDedicated() && (botBattle == null)) {
             checkForRestart();
         }
     }

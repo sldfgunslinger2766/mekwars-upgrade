@@ -53,8 +53,9 @@ def serverTemplate = file('MekWars/server-dist')
 def topLevelJars = ['MegaMek.jar', 'MekWarsClient.jar', 'MekWarsAdmin.jar', 'MekWarsOpEditor.jar', 'MekWarsDed.jar',
                     'MekWarsServer.jar', 'MekWarsAutoUpdate.jar']
 
-// What MegaMek, MegaMekLab and MekHQ read without a window. The fonts are for record sheets.
-def serverData = ['mekfiles/**', 'universe/**', 'names/**', 'rat/**', 'forcegenerator/**', 'scenario*/**',
+// What MegaMek, MegaMekLab and MekHQ read without a window. The fonts are for record sheets, boards and mapsetup for
+// the hosts that the server starts for battles with bots.
+def serverData = ['boards/**', 'mapsetup/**', 'mekfiles/**', 'universe/**', 'names/**', 'rat/**', 'forcegenerator/**', 'scenario*/**',
                   'stratcon*/**', 'storyarcs/**', 'sourcebooks/**', 'campaignPresets/**', 'randomEvents/**',
                   'oracles/**', 'mapgen/**', 'terrainconditionsodds/**', 'images/recordsheets/**', 'fonts/**']
 
@@ -137,7 +138,8 @@ def contents = [
             }
         },
         server   : { CopySpec spec, File installed ->
-            addPrograms(spec, ['MekWarsServer'])
+            // the server starts dedicated hosts for battles with bots
+            addPrograms(spec, ['MekWarsServer', 'MekWarsDedicated'])
             // the server offers these to the updater of its clients
             spec.into('client-files') {
                 addClientPrograms(delegate)

@@ -68,6 +68,8 @@ import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.bot.BotPlayers;
+import mekwars.server.campaign.bot.BotSettings;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.util.ELORanking;
 import mekwars.server.util.BattleToJSON;
@@ -213,7 +215,7 @@ public class ShortResolver {
         // reset any old trees/variables/etc
         resetVariables();
 
-        nonDestructionMode = o.getBooleanValue("NoDestructionMode");
+        nonDestructionMode = o.getBooleanValue("NoDestructionMode") || isBotBattleWithoutDamage(so);
 
         saveStats = !o.getBooleanValue("NoStatisticsMode");
         freeForAll = o.getBooleanValue("FreeForAllOperation");
@@ -453,8 +455,8 @@ public class ShortResolver {
             // RFE1479311.
             LOGGER.info(toSend);
 
-            // deal with scrapThread for player, if he has one.
-            if (scrapThreads.containsKey(currName)) {
+            // deal with scrapThread for player, if he has one. A bot has nothing to scrap.
+            if (scrapThreads.containsKey(currName) && !BotPlayers.isBot(currName)) {
 
                 // stop existing thread(s)
                 if (CampaignMain.campaignMain.getOpsManager().getScrapThreads().containsKey(currName)) {
@@ -597,7 +599,7 @@ public class ShortResolver {
             return;
         }
 
-        nonDestructionMode = o.getBooleanValue("NoDestructionMode");
+        nonDestructionMode = o.getBooleanValue("NoDestructionMode") || isBotBattleWithoutDamage(so);
 
         /*
          * Set up a Map with all of the players from the game. We know that only
@@ -771,7 +773,7 @@ public class ShortResolver {
 
         // start scrap thread
         LOGGER.debug("Autoreporting debug [" + so.getShortID() + "]:" + "start scrap thread");
-        if (scrapThreads.containsKey(winName)) {
+        if (scrapThreads.containsKey(winName) && !BotPlayers.isBot(winName)) {
             Integer maxScrapPay = unitCosts.get(winName);
             if ((maxScrapPay == null) || (maxScrapPay < 0)) {
                 maxScrapPay = 0;
@@ -1334,6 +1336,13 @@ public class ShortResolver {
             earnedRP = payout.get("earnedRP");
             earnedFlu = payout.get("earnedFlu");
             earnedXP = payout.get("earnedXP");
+            if (so.isBotBattle()) {
+                BotSettings botSettings = CampaignMain.campaignMain.getBotPlayerManager().getSettings();
+                earnedMoney = botSettings.scalePay(earnedMoney);
+                earnedRP = botSettings.scalePay(earnedRP);
+                earnedFlu = botSettings.scaleInfluence(earnedFlu);
+                earnedXP = botSettings.scaleExperience(earnedXP);
+            }
 
             /*
              * Put together the actual string to show our bold hero, and add the
@@ -1549,7 +1558,7 @@ public class ShortResolver {
          * Ratings should only change in 1 vs 1 games.
          */
         boolean opEffectsElo = o.getBooleanValue("CountGameForRanking");
-        if ((allPlayers.size() == 2) && opEffectsElo && !drawGame) {
+        if ((allPlayers.size() == 2) && opEffectsElo && !drawGame && !so.isBotBattle()) {
 
             mekwars.server.campaign.SPlayer wp = so.getWinners().get(so.getWinners().firstKey());
             mekwars.server.campaign.SPlayer lp = so.getLosers().get(so.getLosers().firstKey());
@@ -1632,6 +1641,14 @@ public class ShortResolver {
             salvagableUnits.clear();
             destroyedUnits.clear();
             pilots.clear();
+        }
+
+        if (so.isBotBattle() && !CampaignMain.campaignMain.getBotPlayerManager().getSettings().isSalvageAllowed()) {
+            for (Integer id : new java.util.ArrayList<>(salvagableUnits.keySet())) {
+                if (BotPlayers.isBot(salvagableUnits.get(id).getOwnerName())) {
+                    destroyedUnits.put(id, salvagableUnits.remove(id));
+                }
+            }
         }
 
         //@salient added operation option for gunny.. idea being maximize unit turnover
@@ -5118,6 +5135,11 @@ public class ShortResolver {
             totalXPforUnit = 0;
         }
 
+        if (so.isBotBattle()) {
+            totalXPforUnit = CampaignMain.campaignMain.getBotPlayerManager().getSettings()
+                                   .scaleExperience(totalXPforUnit);
+        }
+
         if (currU.getPilot().getSkills().has(PilotSkill.QuickStudyID)) {
             totalXPforUnit = (int) (totalXPforUnit * 1.05);
         }
@@ -5213,7 +5235,17 @@ public class ShortResolver {
 
     }
 
+    private static boolean isBotBattleWithoutDamage(ShortOperation operation) {
+        return operation.isBotBattle()
+                     && CampaignMain.campaignMain.getBotPlayerManager().getSettings().isWithoutDamage();
+    }
+
     private int maybeModifyLandByExperience(int land, ShortOperation so) {
+        if (so.isBotBattle()) {
+            // the experience of a bot means nothing
+            return CampaignMain.campaignMain.getBotPlayerManager().getSettings().scaleInfluence(land);
+        }
+
         if (!CampaignMain.campaignMain.getBooleanConfig("ModifyLandExchangeByExp")) {
             return land;
         }

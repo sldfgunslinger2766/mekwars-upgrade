@@ -117,6 +117,15 @@ public class BuildTable {
     }
 
     /**
+     * @param unitFile what {@link #getUnitFilename} returned
+     *
+     * @return {@code true} if there was no table with a unit
+     */
+    public static boolean isErrorUnit(String unitFile) {
+        return ERROR_UNIT.equals(unitFile);
+    }
+
+    /**
      * Draws an entry from a table, and goes on with another table as long as the entry is one.
      *
      * @param firstTable the table to start with

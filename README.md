@@ -145,6 +145,16 @@ For operators (complete instructions: `docs/AutoUpdater.txt` in the folder of th
 - To use a web server instead, set `UPDATEURL` in the `data/mwconfig.txt` of the clients. It needs `LatestVersion.ver` with the
   name of a folder, and in that folder the files and the `Manifest.txt` that `MekWarsAutoUpdate.jar` makes.
 
+## Bot players
+
+If no player defends against an attack, a bot of the attacked faction can. The server generates its units and starts a host for
+the battle, on which MegaMek's bot Princess fights. This is off by default. Operators switch it on in the server configuration,
+page "Bot Player", and open the ports 2360 to 2369.
+
+- For operators: `docs/BotPlayers.txt` in the folder of the server
+  ([source](MekWars/server-dist/docs/BotPlayers.txt))
+- For developers: [docs/bot-players.md](docs/bot-players.md)
+
 ## License
 
 The source code is under the GNU General Public License, version 3 or later; see `LICENSE`. MekWars is derived from
