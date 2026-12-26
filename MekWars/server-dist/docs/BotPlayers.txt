@@ -17,6 +17,7 @@ CONTENTS
  11. Security
  12. Examples
  13. The turn timer
+ 14. Hidden units
 
 
 1. WHAT BOT PLAYERS DO
@@ -116,6 +117,8 @@ change the file, do it while the server is stopped.
  BotPiloting                 5            0 (best) to 8
  BotBehavior                 DEFAULT      How Princess fights, for example
                                           BERSERK, COWARDLY, ESCAPE, RUTHLESS
+ BotHiddenUnits              false        Bots may hide units, see section 14
+ BotHiddenUnitsPercent       50           How many units are hidden
 
  Rewards (see section 5)
  BotPayPercent               50           Money and reward points
@@ -358,3 +361,59 @@ configuration. 0 is no limit for that phase.
  * A change counts for battles that start afterwards, not for running ones.
  * As with all game options, players can change the timer in the lounge before
    the battle. MegaMek announces that in the chat.
+
+
+14. HIDDEN UNITS
+----------------
+Hidden units wait in ambush. The enemy does not see them until they reveal
+themselves or are found, for example by a unit that moves next to them.
+
+A bot hides units if both of these are true:
+
+ 1. BotHiddenUnits is on (server configuration, page "Bot Player").
+ 2. MegaMek's option "Hidden Units" is on in the battle. An operation can
+    switch it on or off: operation editor, tab "Deployment", or HiddenUnits
+    in its file (0 = server setting, 1 = on, 2 = off). Otherwise the MegaMek
+    game options of the server count; there it is on unless you changed it.
+
+BotHiddenUnitsPercent says how many units are hidden, the slowest first.
+Units that can fly are never hidden. The attacker cannot see in the lounge
+which units will be hidden. Players hide their own units in the lounge.
+
+THE LIMIT OF AN OPERATION counts for each player, bots too. Set it on the tab
+"Deployment" of the operation editor, or in the file of the operation:
+
+ HiddenUnitsLimitType  HiddenUnitsLimit is
+ --------------------  -----------------------------------------------------
+ 0                     not used; there is no limit (default)
+ 1                     the percentage of the units that may be hidden
+ 2                     the percentage of the battle value
+ 3                     the number of units
+ 4                     the battle value of all hidden units together
+
+The host checks it when the battle begins. Units above the limit, the last
+ones of the army first, are shown and deploy normally. Their player gets a
+message in the chat of the battle. Percentages are rounded down: 50 percent of
+3 units is 1 unit.
+
+ Example: half of the battle value of each side may be hidden
+    HiddenUnits=1, HiddenUnitsLimitType=2, HiddenUnitsLimit=50
+
+THE ORDER WITH WALK-ON DEPLOYMENT, which MegaMek's Core Rules always use:
+
+ 1. Hidden units deploy before the first initiative, in the third of the map
+    at their edge. At a corner, it is a quarter of the map.
+ 2. All other units of both sides walk on from round 2. Reinforcements that
+    come later are not changed.
+
+This only happens if somebody has hidden units. Units that do not start at an
+edge do not walk on, and deploy before the first initiative as always.
+
+ Good to know
+ * Hidden units do not move. The bot reveals one when an enemy comes into a
+   good range; an aggressive BotBehavior does that earlier. With 100 percent,
+   nobody comes towards the attacker, who has to search the map.
+ * A battle does not end while a hidden unit is left. UseGameTurnLimit of the
+   operation prevents that it takes forever.
+ * In battles between players, the client that hosts the battle must have this
+   version. Otherwise hidden units never come with walk-on deployment.

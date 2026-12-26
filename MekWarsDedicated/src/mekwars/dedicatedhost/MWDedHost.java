@@ -101,6 +101,7 @@ import mekwars.common.campaign.clientutils.IClientUser;
 import mekwars.common.campaign.clientutils.SerializeEntity;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.commands.AcknowledgeSignOnPlayerCommand;
 import mekwars.common.commands.CommPCmd;
 import mekwars.common.commands.ClientCommandFactory;
@@ -177,6 +178,8 @@ public final class MWDedHost extends GameHost implements IClient {
     private String cacheDir;
     /** The battle for which the campaign server started this host, or {@code null} for a normal host */
     private final BotBattleSettings botBattle;
+    /** The battle of a bot on this host, or {@code null}; the thread of the game reads it */
+    private volatile BotBattle runningBattle;
 
 
     public MWDedHost(DedConfig config) {
@@ -783,7 +786,15 @@ public final class MWDedHost extends GameHost implements IClient {
         cs.setStampFilenames(Boolean.parseBoolean(getserverConfigs("MMTimeStampLogFile")));
 
         if (botBattle != null) {
-            new Thread(new BotBattle(botBattle, Path.of(""), (Game) myServer.getGame()), "Bot Battle").start();
+            runningBattle = new BotBattle(botBattle, Path.of(""), (Game) myServer.getGame());
+            new Thread(runningBattle, "Bot Battle").start();
+        }
+    }
+
+    @Override
+    protected void hideUnits() {
+        if (runningBattle != null) {
+            runningBattle.hideUnits();
         }
     }
 
@@ -851,7 +862,8 @@ public final class MWDedHost extends GameHost implements IClient {
          * have a main frame, so no null check or buffer needed) and call
          * doParseDataHelper() directly.
          */
-        if (data.startsWith("US|") ||
+        if (data.startsWith(HiddenUnitsLimit.TOKEN + "|") ||
+                  data.startsWith("US|") ||
                   data.startsWith("NU|") ||
                   data.startsWith("UG|") ||
                   data.startsWith("RGTS|") ||

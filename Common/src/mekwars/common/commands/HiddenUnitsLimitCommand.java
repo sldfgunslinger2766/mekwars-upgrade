@@ -31,32 +31,31 @@
  * affiliated with Microsoft.
  */
 
-package mekwars.OperationsEditor.dialog;
+package mekwars.common.commands;
 
-import java.util.ResourceBundle;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
+import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.operations.HiddenUnitsLimit;
 
 /**
- * Lets an operation switch MegaMek's walk-on deployment on or off, or leave it to the server. The dialog loads and saves
- * the index of the choice by the name of the field, so the order of the choices is the format of the operation files.
+ * Tells the host of a battle how many units each side may hide. The campaign server sends it when a player joins the
+ * host, and when the battle of a player on the host begins.
  */
-class WalkOnDeploymentPanel extends JPanel {
-    private static final ResourceBundle MESSAGES =
-          ResourceBundle.getBundle("mekwars.OperationsEditor.dialog.WalkOnDeploymentPanel");
-    private static final String KEY = "WalkOnDeployment";
-
-    WalkOnDeploymentPanel() {
-        JComboBox<String> choices = new JComboBox<>(new String[] {
-              MESSAGES.getString(KEY + ".server"),
-              MESSAGES.getString(KEY + ".on"),
-              MESSAGES.getString(KEY + ".off") });
-        choices.setName(KEY);
-        choices.setToolTipText(MESSAGES.getString(KEY + ".toolTip"));
-        JLabel label = new JLabel(MESSAGES.getString(KEY + ".label"));
-        label.setLabelFor(choices);
-        add(label);
-        add(choices);
+public class HiddenUnitsLimitCommand extends Command {
+    /**
+     * @param client the client that hosts the battle
+     */
+    public HiddenUnitsLimitCommand(IClient client) {
+        super(client);
     }
+
+    @Override
+    public void execute(String input) {
+        client.setHiddenUnitsLimit(HiddenUnitsLimit.parse(input.substring(input.indexOf('|') + 1)));
+    }
+
+    @Override
+    public void parseReplyArgs(String s) {}
+
+    @Override
+    public void parseArguments(String s) {}
 }

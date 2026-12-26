@@ -75,7 +75,9 @@ public class BotPlayerPanel extends JPanel {
         JPanel right = new JPanel(new VerticalLayout());
         right.add(createGroup("force.title",
               createTextFields("BotForceBVPercent", "BotForceBVTolerance", "BotUnitTypes", "BotGunnery",
-                    "BotPiloting", "BotBehavior")));
+                    "BotPiloting", "BotBehavior"),
+              createCheckBox("BotHiddenUnits"),
+              createTextFields("BotHiddenUnitsPercent")));
         right.add(createGroup("rewards.title",
               createTextFields("BotPayPercent", "BotXPPercent", "BotInfluencePercent"),
               createCheckBox("BotAllowSalvage"),

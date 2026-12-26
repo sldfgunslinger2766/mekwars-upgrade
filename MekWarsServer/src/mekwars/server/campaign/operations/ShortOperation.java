@@ -1509,7 +1509,7 @@ public class ShortOperation implements Comparable<Object> {
             gameOptions.append("|individual_initiative|");
             gameOptions.append(operation.getValue("IndividualInit"));
             gameOptions.append(TurnTimerOptions.get(operation, CampaignMain.campaignMain::getConfig, isBotBattle()));
-            gameOptions.append(WalkOnDeploymentOption.get(operation));
+            gameOptions.append(DeploymentOptions.get(operation));
 
             // If Server is not using Force Size mod then turn off the option In
             // MM
@@ -1619,6 +1619,7 @@ public class ShortOperation implements Comparable<Object> {
 
                 // send options
                 CampaignMain.campaignMain.toUser(gameOptions.toString(), currN, false);
+                CampaignMain.campaignMain.getServer().sendHiddenUnitsLimit(currN);
 
                 // send terrain
                 if (aTerrain != null) {

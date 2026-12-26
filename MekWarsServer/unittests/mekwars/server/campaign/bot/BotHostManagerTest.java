@@ -50,7 +50,7 @@ import org.junit.jupiter.api.io.TempDir;
 /** Tests the ports, names and commands of the hosts of the bots. */
 class BotHostManagerTest {
     private static final BotBattleSettings BATTLE = new BotBattleSettings("[Dedicated] Bot-1", "secret", "server",
-          2347, 4867, 2361, "[Bot] Davion", "Player", 1, "DEFAULT", 0, 0, 600);
+          2347, 4867, 2361, "[Bot] Davion", "Player", 1, "DEFAULT", 0, 0, 0, 600);
 
     @TempDir
     private Path server;

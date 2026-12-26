@@ -181,6 +181,13 @@ public class BotSettings {
     }
 
     /**
+     * @return how much of the garrison the bot hides, in percent of its units; 0 if bots may not hide units
+     */
+    public int getHiddenUnitsPercent() {
+        return isSet("BotHiddenUnits") ? Math.clamp(getNumber("BotHiddenUnitsPercent", 50), 0, PERCENT) : 0;
+    }
+
+    /**
      * @param amount money or reward points
      *
      * @return what the player gets of it for a battle with a bot

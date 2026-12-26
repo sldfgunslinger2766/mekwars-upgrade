@@ -4,6 +4,19 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Operations can switch MegaMek's hidden units on or off, on the page "Deployment" of the
+  operation editor, or with HiddenUnits in the operation file (0 = server setting, 1 = on,
+  2 = off). Hidden units now also work with walk-on deployment: they deploy before the
+  first initiative, on their side of the map, and all other units of both sides walk on
+  from round 2. Without this, MegaMek never let them onto the map. The client that hosts
+  the battle must have this version.
++ Operations can limit how many units each player may hide, bots too: in percent of the
+  units or of the battle value, as a number of units, or as a total battle value. Set it
+  on the page "Deployment" of the operation editor, or with HiddenUnitsLimitType and
+  HiddenUnitsLimit in the operation file. There is no limit by default.
++ Bots can hide a part of their units, which then wait in ambush. Switch it on with "Bots
+  may hide units" on the page "Bot Player" of the server configuration (BotHiddenUnits and
+  BotHiddenUnitsPercent). It is off by default. See docs/BotPlayers.txt, section 14.
 + Operations can switch MegaMek's walk-on deployment on or off: units enter the board
   from their edge in the movement phase. Set it on the page "Deployment" of the
   operation editor, or with WalkOnDeployment in the operation file (0 = server setting,

@@ -78,6 +78,17 @@ class BotSettingsTest {
     }
 
     @Test
+    void hidesUnitsOnlyIfAllowed() {
+        assertEquals(0, settings.getHiddenUnitsPercent());
+        configuration.setProperty("BotHiddenUnits", "true");
+        assertEquals(50, settings.getHiddenUnitsPercent());
+        configuration.setProperty("BotHiddenUnitsPercent", "150");
+        assertEquals(100, settings.getHiddenUnitsPercent());
+        configuration.setProperty("BotHiddenUnitsPercent", "-1");
+        assertEquals(0, settings.getHiddenUnitsPercent());
+    }
+
+    @Test
     void readsLists() {
         configuration.setProperty("BotOnlyOperations", "Raid$ Planetary Assault");
         assertTrue(settings.isBotOnly("raid"));

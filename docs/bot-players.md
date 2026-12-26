@@ -18,6 +18,7 @@ State: December 25, 2026, branch `bot-players`.
 - [How a battle ends](#how-a-battle-ends)
 - [Rewards and losses](#rewards-and-losses)
 - [The turn timer](#the-turn-timer)
+- [Hidden units](#hidden-units)
 - [Threads and races](#threads-and-races)
 - [Security](#security)
 - [Changes to existing code](#changes-to-existing-code)
@@ -87,6 +88,8 @@ Elsewhere:
 |---|---|
 | `mekwars.common.campaign.bot.BotBattleSettings` | The file `battle.properties`, and the exit codes |
 | `mekwars.dedicatedhost.BotBattle` | Lets Princess fight one battle, then ends the program |
+| `mekwars.dedicatedhost.HiddenGarrison` | Chooses the units that the bot hides |
+| `mekwars.common.campaign.clientutils.HiddenDeployment` | Lets hidden units deploy with walk-on deployment, on every host |
 | `mekwars.server.campaign.commands.BotDefendCommand` | `/c botdefend#<attack number>`, behind the link in the chat |
 | `mekwars.admin.dialog.serverConfigDialogs.BotPlayerPanel` | The pane "Bot Player"; the names of the controls are the keys of the settings |
 
@@ -131,7 +134,7 @@ attack is cancelled unless players can still defend.
 
 | Content | Purpose |
 |---|---|
-| `battle.properties` | Name and password of the host, addresses, ports, players, deployment edge, behavior, minefields, timeout |
+| `battle.properties` | Name and password of the host, addresses, ports, players, deployment edge, behavior, minefields, hidden units, timeout |
 | `garrison.mul` | The units, as a unit list of MegaMek |
 | `mmconf` | A copy, because the host changes it |
 | `data` | The parts in `BattleFolder.SHARED_DATA`, linked or mounted |
@@ -214,6 +217,27 @@ One level counts with all its values; the levels are not mixed. Values that are 
 
 MegaMek has no timer for deployment and for reports.
 
+## Hidden units
+
+Princess reveals hidden units (`Princess.revealEntities`), but never hides any. `GameHost.gamePhaseChange` therefore calls, when
+MegaMek changes from the lounge to the phase `EXCHANGE`:
+
+1. `BotBattle.hideUnits`, which hides `BotHiddenUnitsPercent` of the units, the slowest first. At this time the attacker can no
+   longer see it in the lounge.
+2. `HiddenDeployment.prepare`, for the units of all players. It first shows units above the limit of the operation.
+
+The host does not know the operation. `MWServ.sendHiddenUnitsLimit` therefore sends it `HUL|<type>|<value>` when a player with an
+operation joins it, and when the battle of a player on the host begins. Older hosts ignore this message.
+
+Planning the deployment is necessary because of walk-on deployment. In the deployment phase, MegaMek skips units that can walk on; in the movement
+phase, it skips hidden ones. A hidden unit at an edge would never come. `RulesGame.canWalkOnThisRound` is only true for units that
+start at an edge, so hidden units get the zone `START_ANY` with a rectangle at their edge. They deploy in the deployment phase of
+round 0, before the first initiative. All other units at an edge get deployment round 2.
+
+Both change the game of the server directly. MegaMek plans the deployment after `EXCHANGE` and sends all units to the clients
+before the next phases, so the clients need no change. The zones 11 to 18 ("deep") are no alternative: MegaMek now uses these
+numbers for zones that a map defines.
+
 ## Threads and races
 
 - All work of `BotPlayerManager` happens in its own thread, "Bot Players". Commands call `onAttack`, `takeOver` and `choose`,
@@ -267,6 +291,10 @@ MegaMek has no timer for deployment and for reports.
 | `GarrisonGeneratorTest` | Selection by battle value |
 | `BattleFolderTest` | Shared data; deleting links does not delete their targets |
 | `BotHostManagerTest` | Ports, protected names, both commands |
+| `HiddenGarrisonTest` | Which units are hidden |
+| `HiddenUnitsLimitTest` | The limit of the operation, and its message |
+| `HiddenDeploymentTest` | Hidden units can deploy from every edge, others walk on from round 2 |
+| `DeploymentOptionsTest` | The options of the operation, and that MegaMek knows them |
 | `BotBattleTest` | Unit IDs survive the unit list |
 | `TurnTimerOptionsTest` | Which level counts, invalid times, and that MegaMek knows the options |
 
@@ -298,6 +326,8 @@ speaks the client protocol and lets Princess play. All hosts ran as processes.
 | Pay 1000 and 10 planet points at 50 percent | 500 and 5 |
 | `BotNoDamage` off and on | The destroyed unit was lost; it came back |
 | Turn timer: 90 seconds of movement on the server, 45 without extension in one of two operations, both fought at the same time | Each host got the values of its own battle |
+| Core Rules, 100 percent hidden, limit of one unit; the attacker hid one unit too | One hidden unit of each side deployed before round 1; the others walked on in round 2 |
+| Core Rules, 100 percent hidden, no limit | The only unit of the bot stayed hidden until the attacker moved next to it in round 4 |
 | Sign-on as `[Bot] ...` or `[Dedicated] Bot-1` | Refused |
 
 ## Differences from the plan
@@ -319,6 +349,7 @@ speaks the client protocol and lets Princess play. All hosts ran as processes.
 - Bots are untested with `UseNewOpManager`.
 - MegaMek's window with the running turn timer has not been tried, because the script has no window. The tests only show that the
   host gets the options.
+- Hidden units have not been tried on a host of a player, or in a battle between two players.
 - There is no time limit for whole battles, only for turns. In one test, two bots passed turns forever because neither could reach the other.
 - Bots get no automatic artillery, gun emplacements or MUL armies.
 - `BotNoDamage` and the percentages apply to all operations, not to each one.

@@ -4107,7 +4107,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         masterBox.add(checkBoxBox);
         masterBox.add(mapParamsPanel);
         masterBox.add(mapParamsPanel2);
-        masterBox.add(new WalkOnDeploymentPanel());
+        masterBox.add(new DeploymentOptionsPanel());
         deploymentPanel.add(masterBox);
 
         /*

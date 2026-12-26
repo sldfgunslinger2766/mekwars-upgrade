@@ -181,6 +181,7 @@ public class BotHostManager {
               settings.getBehavior(),
               battle.conventionalMines(),
               battle.vibraMines(),
+              settings.getHiddenUnitsPercent(),
               settings.getJoinTimeout());
 
         Path folder = serverFolder.resolve(FOLDER).resolve("battle-" + battleCount);

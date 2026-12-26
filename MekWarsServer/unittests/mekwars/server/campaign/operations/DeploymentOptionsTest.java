@@ -43,36 +43,47 @@ import mekwars.common.campaign.operations.DefaultOperation;
 import mekwars.common.campaign.operations.Operation;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-class WalkOnDeploymentOptionTest {
-    private static String getOption(String value) {
+/** Tests how operations set MegaMek's walk-on deployment and hidden units. */
+class DeploymentOptionsTest {
+    private static String getOptions(String... settings) {
         Properties parameters = new Properties();
-        parameters.setProperty("WalkOnDeployment", value);
-        return WalkOnDeploymentOption.get(new Operation("Raid", new DefaultOperation(), parameters));
+        for (int index = 0; index < settings.length; index += 2) {
+            parameters.setProperty(settings[index], settings[index + 1]);
+        }
+        return DeploymentOptions.get(new Operation("Raid", new DefaultOperation(), parameters));
     }
 
     @Test
     void megaMekOptionsCountByDefault() {
-        Operation operation = new Operation("Raid", new DefaultOperation(), new Properties());
-        assertEquals("", WalkOnDeploymentOption.get(operation));
+        assertEquals("", getOptions());
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "0", "3", "-1", "yes", "" })
     void otherValuesLeaveItToTheServer(String value) {
-        assertEquals("", getOption(value));
+        assertEquals("", getOptions("WalkOnDeployment", value, "HiddenUnits", value));
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "WalkOnDeployment, walk_on_deployment", "HiddenUnits, hidden_units" })
+    void operationSwitchesItOnOrOff(String key, String option) {
+        assertEquals("|" + option + "|true", getOptions(key, "1"));
+        assertEquals("|" + option + "|false", getOptions(key, "2"));
     }
 
     @Test
-    void operationSwitchesItOnOrOff() {
-        assertEquals("|walk_on_deployment|true", getOption("1"));
-        assertEquals("|walk_on_deployment|false", getOption("2"));
+    void optionsAreIndependent() {
+        assertEquals("|walk_on_deployment|false|hidden_units|true",
+              getOptions("WalkOnDeployment", "2", "HiddenUnits", "1"));
     }
 
-    @Test
-    void megaMekKnowsTheOption() {
-        String name = getOption("1").split("\\|")[1];
+    @ParameterizedTest
+    @ValueSource(strings = { "WalkOnDeployment", "HiddenUnits" })
+    void megaMekKnowsTheOption(String key) {
+        String name = getOptions(key, "1").split("\\|")[1];
         // the server sends all of these options, so this is also what makes its own setting work
         assertInstanceOf(Boolean.class, new GameOptions().getOption(name).getValue());
     }

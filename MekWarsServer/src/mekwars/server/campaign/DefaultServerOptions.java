@@ -1452,6 +1452,8 @@ public class DefaultServerOptions {
         defaults.setProperty("BotGunnery", "4");
         defaults.setProperty("BotPiloting", "5");
         defaults.setProperty("BotBehavior", "DEFAULT");
+        defaults.setProperty("BotHiddenUnits", "false");
+        defaults.setProperty("BotHiddenUnitsPercent", "50");
         defaults.setProperty("BotPayPercent", "50");
         defaults.setProperty("BotXPPercent", "50");
         defaults.setProperty("BotInfluencePercent", "50");

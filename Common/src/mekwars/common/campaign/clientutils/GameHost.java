@@ -37,6 +37,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStreamReader;
 import java.util.Enumeration;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import java.util.TreeMap;
 import java.util.Vector;
@@ -53,6 +54,7 @@ import megamek.common.event.player.GamePlayerChangeEvent;
 import megamek.common.event.player.GamePlayerChatEvent;
 import megamek.common.event.player.GamePlayerConnectedEvent;
 import megamek.common.event.player.GamePlayerDisconnectedEvent;
+import megamek.common.game.Game;
 import megamek.common.units.Entity;
 import megamek.common.units.IBuilding;
 import megamek.logging.MMLogger;
@@ -61,6 +63,7 @@ import mekwars.common.MMGame;
 import mekwars.common.campaign.Buildings;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.commands.IProtCommand;
 
 /**
@@ -96,7 +99,12 @@ public abstract class GameHost implements GameListener, IGameHost {
     protected CConnector Connector;
 
     /** The embedded MegaMek game server this host is running, or null if no game is currently hosted. */
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.campaign.clientutils.GameHost");
+
     protected Server myServer = null;
+    /** How many units each side may hide; the campaign server sends it */
+    private volatile HiddenUnitsLimit hiddenUnitsLimit = HiddenUnitsLimit.UNLIMITED;
     /** Map of hostname to {@link MMGame} for every MekWars game server known to this host. */
     protected TreeMap<String, MMGame> servers = new TreeMap<>();// hostname,mmgame
     /** Buffers incoming protocol data until the client's main GUI frame (CMainFrame) has finished being built. */
@@ -184,8 +192,14 @@ public abstract class GameHost implements GameListener, IGameHost {
      * Always sends a full server game update via {@link #sendServerGameUpdate()} — this is the main auto-reporting
      * hook, since reporting phases are when unit deaths/destruction become visible. Any exception raised while
      * reporting is caught and logged rather than propagated.
+     * <p>
+     * When the battle begins, this also prepares the deployment of hidden units; see {@link HiddenDeployment}.
      */
     public void gamePhaseChange(GamePhaseChangeEvent e) {
+        if ((myServer != null) && e.getNewPhase().isExchange()) {
+            // the players have left the lounge, and MegaMek has not planned the deployment yet
+            prepareHiddenUnits();
+        }
         try {
 
             /*
@@ -201,6 +215,32 @@ public abstract class GameHost implements GameListener, IGameHost {
             LOGGER.error(ex, "Error reporting game: {}", ex.getMessage());
         }
     }
+
+    /**
+     * @param limit how many units each side may hide in the battle on this host
+     */
+    public void setHiddenUnitsLimit(HiddenUnitsLimit limit) {
+        hiddenUnitsLimit = limit;
+    }
+
+    private void prepareHiddenUnits() {
+        try {
+            hideUnits();
+            for (Entity unit : HiddenDeployment.prepare((Game) myServer.getGame(), hiddenUnitsLimit)) {
+                String text = MESSAGES.getString("hiddenUnits.limit." + hiddenUnitsLimit.type());
+                myServer.sendServerChat(unit.getOwnerId(), String.format(text, unit.getDisplayName(),
+                      hiddenUnitsLimit.value()));
+            }
+        } catch (RuntimeException exception) {
+            LOGGER.error(exception, "Unable to prepare the hidden units");
+        }
+    }
+
+    /**
+     * Hides units of a bot that plays on this host, when the battle begins. Players hide their units themselves, in the
+     * lounge.
+     */
+    protected void hideUnits() {}
 
     /**
      * {@link GameListener} callback for a textual game report becoming available. Currently unimplemented (no-op stub);

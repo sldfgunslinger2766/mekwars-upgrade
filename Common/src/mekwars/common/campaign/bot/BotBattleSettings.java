@@ -56,11 +56,12 @@ import java.util.Properties;
  * @param behavior          the name of the behavior settings of MegaMek's bot
  * @param conventionalMines the number of conventional minefields of the bot
  * @param vibraMines        the number of vibrabomb minefields of the bot
+ * @param hiddenPercent     how many of its units the bot hides, in percent, if the game options allow hidden units
  * @param joinTimeout       the seconds after which the host gives up if the player is not in the game
  */
 public record BotBattleSettings(String hostName, String password, String serverAddress, int serverPort, int dataPort,
       int gamePort, String botName, String attackerName, int startingEdge, String behavior, int conventionalMines,
-      int vibraMines, int joinTimeout) {
+      int vibraMines, int hiddenPercent, int joinTimeout) {
 
     /** The option of the dedicated host that is followed by the path of the settings */
     public static final String OPTION = "--bot-battle";
@@ -92,6 +93,7 @@ public record BotBattleSettings(String hostName, String password, String serverA
     private static final String BEHAVIOR = "behavior";
     private static final String CONVENTIONAL_MINES = "conventionalMines";
     private static final String VIBRA_MINES = "vibraMines";
+    private static final String HIDDEN_PERCENT = "hiddenPercent";
     private static final String JOIN_TIMEOUT = "joinTimeout";
 
     /**
@@ -113,6 +115,7 @@ public record BotBattleSettings(String hostName, String password, String serverA
         properties.setProperty(BEHAVIOR, behavior);
         properties.setProperty(CONVENTIONAL_MINES, Integer.toString(conventionalMines));
         properties.setProperty(VIBRA_MINES, Integer.toString(vibraMines));
+        properties.setProperty(HIDDEN_PERCENT, Integer.toString(hiddenPercent));
         properties.setProperty(JOIN_TIMEOUT, Integer.toString(joinTimeout));
         try (OutputStream output = Files.newOutputStream(file)) {
             properties.store(output, null);
@@ -143,6 +146,7 @@ public record BotBattleSettings(String hostName, String password, String serverA
               getText(properties, BEHAVIOR),
               getNumber(properties, CONVENTIONAL_MINES),
               getNumber(properties, VIBRA_MINES),
+              getNumber(properties, HIDDEN_PERCENT),
               getNumber(properties, JOIN_TIMEOUT));
     }
 

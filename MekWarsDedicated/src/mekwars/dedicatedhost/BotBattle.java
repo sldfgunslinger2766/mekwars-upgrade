@@ -45,6 +45,8 @@ import megamek.common.event.GameListenerAdapter;
 import megamek.common.event.GamePhaseChangeEvent;
 import megamek.common.game.Game;
 import megamek.common.loaders.MULParser;
+import megamek.common.loaders.MapSettings;
+import megamek.common.options.OptionsConstants;
 import megamek.common.units.Entity;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.bot.BotBattleSettings;
@@ -157,6 +159,21 @@ class BotBattle implements Runnable {
         }
         princess.sendAddEntity(units);
         LOGGER.info("{} joined with {} units.", settings.botName(), units.size());
+    }
+
+    /**
+     * Hides units of the bot if the battle allows it. Doing this on the host when the battle begins keeps the hidden
+     * units secret: the attacker could see them in the lounge.
+     */
+    void hideUnits() {
+        boolean isHidingAllowed = game.getOptions().booleanOption(OptionsConstants.ADVANCED_HIDDEN_UNITS)
+                                        && (game.getMapSettings().getMedium() == MapSettings.MEDIUM_GROUND);
+        if (!isHidingAllowed || (settings.hiddenPercent() == 0)) {
+            return;
+        }
+        List<Entity> units = game.getPlayerEntities(game.getPlayer(princess.getLocalPlayerNumber()), false);
+        int hiddenCount = HiddenGarrison.hide(units, settings.hiddenPercent());
+        LOGGER.info("{} hides {} of {} units.", settings.botName(), hiddenCount, units.size());
     }
 
     /**

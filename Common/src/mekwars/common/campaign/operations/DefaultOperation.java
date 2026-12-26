@@ -1551,6 +1551,18 @@ public class DefaultOperation {
          *                    only counts with the Total Warfare rules.
          */
         operationsDefaults.put("WalkOnDeployment", "0");
+        /*
+         * HiddenUnits - Players may deploy units hidden. 0: as in the MegaMek game options of the server, 1: on, 2: off.
+         *               Bots also need the setting BotHiddenUnits of the campaign configuration.
+         */
+        operationsDefaults.put("HiddenUnits", "0");
+        /*
+         * HiddenUnitsLimitType - What limits the hidden units of each player. 0: nothing, 1: percent of the units,
+         *                        2: percent of the battle value, 3: number of units, 4: total battle value.
+         * HiddenUnitsLimit     - The highest allowed value of that.
+         */
+        operationsDefaults.put("HiddenUnitsLimitType", "0");
+        operationsDefaults.put("HiddenUnitsLimit", "50");
 
         // Map Settings
         operationsDefaults.put("UseOperationMap", "false");
