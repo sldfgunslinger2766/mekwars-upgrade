@@ -32,6 +32,7 @@ import mekwars.common.CampaignData;
 import mekwars.common.Continent;
 import mekwars.common.House;
 import mekwars.common.Influences;
+import mekwars.common.StaticMap;
 import mekwars.common.Terrain;
 import mekwars.common.Unit;
 import mekwars.common.UnitFactory;
@@ -130,7 +131,7 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
                 terrainNumber = Integer.parseInt(terrain);
                 planetEnvironment = data.getTerrain(terrainNumber);
             } catch (Exception ex) {
-                planetEnvironment = data.getTerrainByName(terrain);
+                planetEnvironment = StaticMap.findTerrain(data, terrain);
             }
 
             if (planetEnvironment == null) {

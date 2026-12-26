@@ -241,9 +241,12 @@ public class ShortOperation implements Comparable<Object> {
         losers = new TreeMap<String, SPlayer>();
 
         // fetch an environment to play in
-        playContinent = targetWorld.getEnvironments().getRandomEnvironment(CampaignMain.campaignMain.getRandom());
-        playEnvironment = playContinent.getEnvironment()
-                                .getRandomEnvironment(CampaignMain.campaignMain.getRandom());
+        BattleTerrain terrain = BattleTerrain.choose(targetWorld.getEnvironments(),
+              CampaignMain.campaignMain.getOpsManager().getOperation(opName),
+              CampaignMain.campaignMain.getBooleanConfig("UseStaticMaps"),
+              CampaignMain.campaignMain.getRandom());
+        playContinent = terrain.continent();
+        playEnvironment = terrain.environment();
 
 
         // initiator is always an attacker, so add

@@ -63,6 +63,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.io.Serial;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import javax.swing.*;
 
@@ -78,6 +79,9 @@ import mekwars.common.util.SpringLayoutHelper;
 public class OperationsDialog extends JFrame implements ActionListener, KeyListener, MouseListener {
     public final static int OP_VERSION = 2;
     private final static MMLogger LOGGER = MMLogger.create(OperationsDialog.class);
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.OperationsEditor.dialog.OperationsDialog");
+    private static final int MAP_NAME_WIDTH = 400;
     @Serial
     private static final long serialVersionUID = -238767483230471330L;
     private final static String windowName = "MekWars Operations Editor";
@@ -4054,8 +4058,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         checkBoxBox = new JPanel(new SpringLayout());
 
         BaseCheckBox = new JCheckBox("Use Operation Map");
-        BaseCheckBox.setToolTipText(
-              "<html>If checked use the Operation map instead of the terrain on the planet.</html>");
+        BaseCheckBox.setToolTipText(MESSAGES.getString("UseOperationMap.toolTipText"));
         BaseCheckBox.setName("UseOperationMap");
         checkBoxBox.add(BaseCheckBox);
 
@@ -4063,35 +4066,38 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
 
         BaseTextField = new JTextField(5);
         mapParamsPanel.add(new JLabel("Map Name:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Name of the map to use or surprise/generated if using sizes</html>");
+        BaseTextField.setToolTipText(MESSAGES.getString("MapName.toolTipText"));
         BaseTextField.setName("MapName");
-        mapParamsPanel.add(BaseTextField);
+        // All text fields get the same small size when an operation is loaded, but the names of boards are long
+        JPanel mapNameHolder = new JPanel(new BorderLayout());
+        mapNameHolder.setPreferredSize(new Dimension(MAP_NAME_WIDTH, BaseTextField.getPreferredSize().height));
+        mapNameHolder.add(BaseTextField);
+        mapParamsPanel.add(mapNameHolder);
+        mapParamsPanel.add(new OperationMapButton(mwclient, BaseCheckBox, BaseTextField));
 
-        SpringLayoutHelper.setupSpringGrid(mapParamsPanel, 2);
+        SpringLayoutHelper.setupSpringGrid(mapParamsPanel, 3);
 
         BaseTextField = new JTextField(5);
         mapParamsPanel2.add(new JLabel("Board Size X:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Number of maps along the X axis of the Board</html>");
+        BaseTextField.setToolTipText(MESSAGES.getString("BoardSizeX.toolTipText"));
         BaseTextField.setName("BoardSizeX");
         mapParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
         mapParamsPanel2.add(new JLabel("Board Size Y:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Number of maps along the Y axis of the board</html>");
+        BaseTextField.setToolTipText(MESSAGES.getString("BoardSizeY.toolTipText"));
         BaseTextField.setName("BoardSizeY");
         mapParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
         mapParamsPanel2.add(new JLabel("Map Size X:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText(
-              "<html>X Size of the map<br>Also can be used to set the base X size of a generated map.</html>");
+        BaseTextField.setToolTipText(MESSAGES.getString("MapSizeX.toolTipText"));
         BaseTextField.setName("MapSizeX");
         mapParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
         mapParamsPanel2.add(new JLabel("Map Size Y:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText(
-              "<html>Y Size of the map<br>Also can be used to set the base Y size of a generated map.</html>");
+        BaseTextField.setToolTipText(MESSAGES.getString("MapSizeY.toolTipText"));
         BaseTextField.setName("MapSizeY");
         mapParamsPanel2.add(BaseTextField);
 

@@ -59,9 +59,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.ResourceBundle;
 import java.util.TreeSet;
 import javax.swing.*;
 
+import megamek.codeUtilities.MathUtility;
 import megamek.common.planetaryConditions.Atmosphere;
 import megamek.logging.MMLogger;
 import mekwars.common.AdvancedTerrain;
@@ -69,14 +71,18 @@ import mekwars.common.CampaignData;
 import mekwars.common.Continent;
 import mekwars.common.House;
 import mekwars.common.Planet;
+import mekwars.common.StaticMap;
 import mekwars.common.Terrain;
 import mekwars.common.UnitFactory;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.ClientTheme;
+import mekwars.common.gui.dialogs.BoardDialog;
 import mekwars.common.util.SpringLayoutHelper;
 
 public final class PlanetEditorDialog implements ActionListener, KeyListener {
     private static final MMLogger LOGGER = MMLogger.create(PlanetEditorDialog.class);
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.PlanetEditorDialog");
 
     private final static String okayCommand = "Save";
     private final static String cancelCommand = "Cancel";
@@ -88,6 +94,7 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
     private final static String removeFactoryCommand = "RemoveFactory";
     private final static String removeAllFactoriesCommand = "RemoveAllFactories";
     private final static String addTerrainCommand = "AddTerrain";
+    private final static String addStaticMapCommand = "AddStaticMap";
     private final static String RemoveTerrainCommand = "RemoveTerrain";
     private final static String removeAllTerrainsCommand = "RemoveAllTerrains";
     private final static String planetTerrainsCombo = "PlanetTerrainsCombo";
@@ -113,6 +120,7 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
     private final JButton removeFactory = new JButton("Remove Factory");
     private final JButton removeAllFactories = new JButton("Remove All");
     private final JButton addTerrain = new JButton("Add Terrain");
+    private final JButton addStaticMap = new JButton(MESSAGES.getString("addStaticMap.text"));
     private final JButton removeTerrain = new JButton("Remove Terrain");
     private final JButton removeAllTerrains = new JButton("Remove All");
     // TEXT FIELDS
@@ -432,6 +440,8 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
             } catch (Exception ex) {
                 LOGGER.error(ex, "");
             }
+        } else if (command.equals(addStaticMapCommand)) {
+            addStaticMap();
         } else if (command.equals(RemoveTerrainCommand)) {
             if (planetTerrains.getItemCount() > 0) {
                 continentMap.remove(planetTerrains.getSelectedItem());
@@ -442,6 +452,31 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
             continentMap.clear();
             planetTerrains.removeAllItems();
         }
+    }
+
+    /**
+     * Lets the user choose a board, and adds a continent with it to the planet. The climate is the one that is selected
+     * for new terrains, as is the chance. The server gets the continent when the user saves.
+     */
+    private void addStaticMap() {
+        int chance = MathUtility.parseInt(newTerrainPercent.getText().trim().replace("%", ""), 0);
+        if (chance < 1) {
+            JOptionPane.showMessageDialog(dialog, MESSAGES.getString("chance.missing"));
+            return;
+        }
+        String boardName = BoardDialog.chooseBoard(masterPanel, client, "");
+        Object climateName = allAdvancedTerrains.getSelectedItem();
+        if ((boardName == null) || (climateName == null)) {
+            return;
+        }
+        Continent continent = new Continent(chance,
+              StaticMap.createTerrain(boardName),
+              client.getData().getAdvancedTerrainByName(climateName.toString()));
+        String displayName = continent.getDropBoxName();
+        if (continentMap.put(displayName, continent) == null) {
+            planetTerrains.addItem(displayName);
+        }
+        planetTerrains.setSelectedItem(displayName);
     }
 
     /*    private void updateAdvancedTerrain() {
@@ -1238,6 +1273,11 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
         addTerrain.addActionListener(this);
         addTerrain.setActionCommand(addTerrainCommand);
         buttonPanel.add(addTerrain);
+
+        addStaticMap.addActionListener(this);
+        addStaticMap.setActionCommand(addStaticMapCommand);
+        addStaticMap.setToolTipText(MESSAGES.getString("addStaticMap.toolTipText"));
+        buttonPanel.add(addStaticMap);
 
         removeTerrain.addActionListener(this);
         removeTerrain.setActionCommand(RemoveTerrainCommand);

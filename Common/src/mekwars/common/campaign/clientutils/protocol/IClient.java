@@ -326,6 +326,16 @@ public interface IClient {
     void refreshData();
 
     /**
+     * Asks the server which boards it has, see {@link mekwars.common.StaticMap}.
+     *
+     * @return the paths of the boards in the {@code data/boards} folder of the server; empty if it did not send them,
+     *       or if this client has no use for them
+     */
+    default List<String> getServerBoards() {
+        return List.of();
+    }
+
+    /**
      * Appends a line to the default chat display.
      */
     void addToChat(String s);

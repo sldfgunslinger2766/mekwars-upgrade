@@ -16,10 +16,13 @@
 package mekwars.common;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Random;
 import java.util.StringTokenizer;
 import java.util.Vector;
+import java.util.function.Predicate;
 
+import jakarta.annotation.Nullable;
 import mekwars.common.persistence.BinReader;
 import mekwars.common.persistence.BinWriter;
 
@@ -207,17 +210,34 @@ final public class Terrain {
      * @return one of the environments; the first one if none has a probability
      */
     public PlanetEnvironment getRandomEnvironment(Random random) {
-        int total = getTotalEnvironmentProbabilities();
+        PlanetEnvironment environment = getRandomEnvironment(random, any -> true);
+        // throws an exception if there is none
+        return (environment == null) ? environments.getFirst() : environment;
+    }
+
+    /**
+     * Picks one of the suitable environments for one game, with the same chances as
+     * {@link #getRandomEnvironment(Random)}.
+     *
+     * @param random    the source of random numbers
+     * @param isAllowed whether an environment is suitable
+     *
+     * @return one of the environments; the first suitable one if none has a probability; {@code null} if none is
+     *       suitable
+     */
+    public @Nullable PlanetEnvironment getRandomEnvironment(Random random, Predicate<PlanetEnvironment> isAllowed) {
+        List<PlanetEnvironment> allowed = environments.stream().filter(isAllowed).toList();
+        int total = allowed.stream().mapToInt(PlanetEnvironment::getEnvironmentalProb).sum();
         if (total > 0) {
             int roll = random.nextInt(total);
-            for (PlanetEnvironment environment : environments) {
+            for (PlanetEnvironment environment : allowed) {
                 roll -= environment.getEnvironmentalProb();
                 if (roll < 0) {
                     return environment;
                 }
             }
         }
-        return environments.getFirst();
+        return allowed.isEmpty() ? null : allowed.getFirst();
     }
 
 }

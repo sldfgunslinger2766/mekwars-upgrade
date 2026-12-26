@@ -978,12 +978,13 @@ public class DefaultOperation {
          *
          * [Map Settings
          *
-         * UseOperationMap				- Use the Operation map instead of the terrain on the planet
-         * MapName						- Name of the map to use or surprise/generated if using sizes
-         * BoardSizeX					- Number of maps along the X axis of the Board
-         * BoardSizeY					- Number of maps along the Y axis of the board
-         * MapSizeX						- X Size of the map
-         * MapSizeY						- Y Size of the map
+         * UseOperationMap				- Use the Operation map instead of the terrain on the planet. The server setting
+         *                                UseStaticMaps does not matter then.
+         * MapName						- A board in data/boards with its folder, [folder/]surprise, or generated
+         * BoardSizeX					- Number of boards along the X axis, 0 for one
+         * BoardSizeY					- Number of boards along the Y axis, 0 for one
+         * MapSizeX						- X size in hexes of a generated map or each surprise board, 0 for the default
+         * MapSizeY						- Y size in hexes of a generated map or each surprise board, 0 for the default
          * MaxMedium                    - "Ground", "Atmosphere", "Space"
          *
          * [End Map Settings

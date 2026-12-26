@@ -1,0 +1,51 @@
+STATIC MAPS
+===========
+
+Battles can take place on finished boards, the .board files in data/boards,
+instead of maps that MegaMek generates.
+
+
+1. BOARDS ON PLANETS
+--------------------
+ 1) Open the planet editor and choose a planet.
+ 2) On the tab "Terrain", select the climate of the new continent and enter its
+    chance, compared with the other terrains of the planet.
+ 3) Press "Add Static Map" and pick a board. The list shows the data/boards
+    folder of the server.
+ 4) Press "Save".
+
+Or with a command:
+   /c admincreateterrain#Planet#Static Map: solaris/26x12 BorealReach#Climate#10
+
+Battles only use these boards if "Use Static Maps" is on in the server
+configuration, page "Combat" (UseStaticMaps in campaignconfig.txt). It is off by
+default. When it is off, battles take place on the other continents of the
+planet. If it has no others, MegaMek generates the map.
+
+Operations with buildings, and those in the atmosphere or in space, always get a
+generated map.
+
+
+2. A MAP FOR AN OPERATION
+-------------------------
+Check "Use Operation Map" on the tab "Deployment" of the operation editor. Then
+press "Browse..." to pick a board of the server, or enter a map name:
+
+   solaris/26x12 BorealReach   this board
+   surprise                    any board of the map size
+   solaris/surprise            any board of the map size in this folder
+   generated                   a map of MegaMek's random map generator
+
+"Board Size" is the number of boards next to each other, "Map Size" the size of a
+generated map or of each surprise board in hexes (16x17 if it is 0). The size of a
+named board comes from its file.
+
+The map of the operation counts whatever "Use Static Maps" is set to. The planet
+still decides the climate.
+
+
+3. YOUR OWN BOARDS
+------------------
+Put them into data/boards of the server, of all clients and of all dedicated
+hosts. If a host does not have a board, or has one of another size, MegaMek
+generates the map there. The names must not contain # | $ ~ * ^ < > or &.

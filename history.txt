@@ -4,6 +4,18 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Planets can have static maps: continents with a finished board of data/boards. Add them with
+  "Add Static Map" on the tab "Terrain" of the planet editor, or with admincreateterrain and
+  a terrain named "Static Map: folder/board". See docs/StaticMaps.txt.
++ "Use Static Maps" of the server configuration (UseStaticMaps) now decides whether battles
+  take place on the static maps of planets. Before, it only changed the description of the
+  planets. It is off by default, so switch it on to use them.
++ "Use Operation Map" of the operation editor now works: the operation brings its own map,
+  whatever UseStaticMaps is. "Browse..." shows the boards of the server.
++ Fixed: the host replaced every static map by a generated one, because MegaMek did not know
+  the name of the board. "Surprise" never found a board either.
++ The operation editor uses the theme that is set in the client, also if it is started alone.
++ Fixed: admincreateterrain added a broken continent if the terrain does not exist.
 + Operations can switch MegaMek's hidden units on or off, on the page "Deployment" of the
   operation editor, or with HiddenUnits in the operation file (0 = server setting, 1 = on,
   2 = off). Hidden units now also work with walk-on deployment: they deploy before the

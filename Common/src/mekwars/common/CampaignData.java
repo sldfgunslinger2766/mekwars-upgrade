@@ -42,12 +42,14 @@ import java.util.Collection;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Hashtable;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.StringTokenizer;
 import java.util.TreeMap;
 import java.util.Vector;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
@@ -119,9 +121,10 @@ public class CampaignData implements TerrainProvider {
     private final TreeMap<String, Integer> planetID = new TreeMap<>();
 
     /**
-     * List of all terrains that can occur on surfaces of planets.
+     * List of all terrains that can occur on surfaces of planets. The server can add a {@link StaticMap} while it sends
+     * the list to a client.
      */
-    private final ArrayList<Terrain> terrains = new ArrayList<>();
+    private final List<Terrain> terrains = new CopyOnWriteArrayList<>();
 
     /** List of all "advanced" terrains (a richer/extended terrain variant) usable on planet surfaces. */
     private final ArrayList<AdvancedTerrain> advTerrains = new ArrayList<>();
@@ -208,7 +211,6 @@ public class CampaignData implements TerrainProvider {
      */
     public void addTerrain(@Nonnull Terrain terrain) {
         terrains.add(terrain);
-        terrains.trimToSize();
     }
 
     /**
@@ -616,6 +618,23 @@ public class CampaignData implements TerrainProvider {
             }
         }
         return isSame;
+    }
+
+    /**
+     * The server adds a terrain when an administrator puts a new {@link StaticMap} on a planet. An update of the planets
+     * does not include it.
+     *
+     * @return whether a planet has a terrain that this campaign does not know, so that all data must be fetched again
+     */
+    public boolean hasUnknownTerrains() {
+        for (Planet planet : getAllPlanets()) {
+            for (Continent continent : planet.getEnvironments().toArray()) {
+                if (continent.getEnvironment() == null) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**

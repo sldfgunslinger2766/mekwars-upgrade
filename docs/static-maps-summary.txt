@@ -1,0 +1,89 @@
+STATIC MAPS - SUMMARY
+=====================
+December 25, 2026
+
+Battles can now take place on finished boards (the .board files in data/boards)
+instead of generated maps. A planet can have such a board as a continent, and an
+operation can bring its own map. The work is on the branch "Static-Maps", which
+builds on "hidden-units".
+
+Instructions for operators: MekWars/server-dist/docs/StaticMaps.txt
+
+
+WHAT YOU CAN SET
+----------------
+Planet editor, tab "Terrain":
+ * "Add Static Map" adds a continent with a board to any planet. Select the
+   climate and enter the chance first. "Save" sends it to the server.
+ * Command: admincreateterrain#Planet#Static Map: folder/board#Climate#Chance
+
+Server configuration, page "Combat":
+ * "Use Static Maps" (UseStaticMaps, off by default) decides whether battles use
+   the boards of planets. Before, it only changed the description of planets.
+
+Operation editor, tab "Deployment":
+ * "Use Operation Map" (UseOperationMap) gives the operation its own map. Nothing
+   read this setting before.
+ * "Browse..." shows the boards of the server and works while "Use Operation Map"
+   is checked. An editor without a connection shows the boards of its own folder.
+ * The map name can also be "surprise", "folder/surprise" or "generated".
+
+
+HOW A MAP IS CHOSEN
+-------------------
+ 1. With "Use Operation Map", the map of the operation counts, whatever "Use
+    Static Maps" is. The planet still decides the climate.
+ 2. Otherwise a continent of the planet is drawn by its chance. Boards only take
+    part if "Use Static Maps" is on.
+ 3. Operations with buildings, or not on the ground, never use the boards of
+    planets.
+ 4. If a planet only has boards and they are not allowed, or the host does not
+    have the board, MegaMek generates the map.
+
+
+ALSO FIXED
+----------
+ * The host replaced every static map by a generated one, because MegaMek did not
+   know the name of the board. "Surprise" never found a board.
+ * admincreateterrain added a broken continent if the terrain does not exist.
+ * An operation editor that is started alone now uses the theme of the client.
+   Its popup menus also follow a change of the theme.
+
+
+FOR DEVELOPERS
+--------------
+ * StaticMap (Common): names, sizes and selection of boards. The terrain of a
+   board is made from its name, "Static Map: folder/board", so it is not in
+   terrain.xml.
+ * BattleTerrain (server): chooses the continent and the map of a battle.
+ * BoardList (server) and BoardDialog (Common): the list of boards and the picker.
+ * Clients fetch all data again if a planet has a terrain they do not know.
+
+
+CHECKS
+------
+ * All 307 tests pass, and lint is clean.
+ * The tests send the settings through MegaMek's own check of board names and
+   build the boards with MegaMek.
+ * The board picker and the "Deployment" tab were opened, in a light and a dark
+   theme, and the operation map was saved to a file.
+
+
+NOT TESTED YET
+--------------
+ * A real battle on a static map with a server, a host and players.
+ * "Add Static Map" in the planet editor, and the picker with the list from a
+   running server.
+
+
+GOOD TO KNOW
+------------
+ * The server needs the boards too. A server folder from an older build may not
+   have data/boards; "gradlew installServer" adds it.
+ * Your own boards must be on the server, all clients and all dedicated hosts.
+ * The planet editor reloads the planet right after "Save", maybe before the
+   server is done. If the new continent is missing, do not save again: that
+   would remove it. Close the editor, right-click the map, choose "Refresh" and
+   open the editor again.
+ * The old arena terrains in terrain.xml, such as "Steiner Coliseum", name boards
+   that MegaMek no longer has under these names. Those get a generated map.

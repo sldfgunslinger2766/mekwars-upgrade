@@ -55,6 +55,7 @@ import mekwars.common.AdvancedTerrain;
 import mekwars.common.Continent;
 import mekwars.common.Influences;
 import mekwars.common.PlanetEnvironments;
+import mekwars.common.StaticMap;
 import mekwars.common.Terrain;
 import mekwars.common.UnitFactory;
 import megamek.logging.MMLogger;
@@ -207,7 +208,7 @@ public class XMLPlanetDataParser implements XMLDataResponder {
             }
         }
         if (name.equalsIgnoreCase("CONTINENT")) {
-            Terrain terrain = CampaignMain.campaignMain.getData().getTerrainByName(terrainName);
+            Terrain terrain = StaticMap.findTerrain(CampaignMain.campaignMain.getData(), terrainName);
             AdvancedTerrain climate = CampaignMain.campaignMain.getData().getAdvancedTerrainByName(advTerrainName);
             if (climate.getId() < 0) {
                 LOGGER.warn("{} has the climate {}, which is not in advterr.xml. It gets normal conditions.", Name,

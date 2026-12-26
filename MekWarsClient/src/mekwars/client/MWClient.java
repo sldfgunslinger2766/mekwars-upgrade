@@ -2200,6 +2200,11 @@ public final class MWClient extends GameHost implements IClient {
         setServerConfigs(config, text);
     }
 
+    @Override
+    public java.util.List<String> getServerBoards() {
+        return dataFetcher.getBoards();
+    }
+
     /**
      * Reloads new planet data from the server. This will be done asynchron, so you may have to wait a bit ;-)
      */
@@ -2223,6 +2228,10 @@ public final class MWClient extends GameHost implements IClient {
              * ); getMainFrame().getMainPanel().getMapPanel().setEnabled(false);
              * }
              */
+        }
+        if ((data != null) && data.hasUnknownTerrains()) {
+            LOGGER.info("A planet has a new terrain. Retrieving all planet data again.");
+            reloadData();
         }
         updateDataFetcher = null;
         // refresh the changed set... if more than one place want

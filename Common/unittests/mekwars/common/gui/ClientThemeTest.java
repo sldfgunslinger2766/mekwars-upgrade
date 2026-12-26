@@ -39,6 +39,8 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Color;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import javax.swing.LookAndFeel;
 import javax.swing.UIManager;
 
@@ -46,6 +48,7 @@ import megamek.client.ui.clientGUI.UITheme;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Checks the themes of the client and the colors that {@link ClientTheme} derives from them.
@@ -82,6 +85,17 @@ class ClientThemeTest {
         assertFalse(ClientTheme.isAvailable("system"));
         assertFalse(ClientTheme.isAvailable("metal"));
         assertFalse(ClientTheme.isAvailable(""));
+    }
+
+    @Test
+    void otherProgramsUseTheThemeOfTheClient(@TempDir Path folder) throws Exception {
+        Path config = Files.writeString(folder.resolve("mwconfig.txt"), "NAME=Tester\nLOOKANDFEEL=" + LIGHT_THEME);
+        assertEquals(LIGHT_THEME, ClientTheme.getClientTheme(config));
+
+        Files.writeString(config, "NAME=Tester");
+        assertEquals(ClientTheme.DEFAULT_THEME, ClientTheme.getClientTheme(config));
+        Files.writeString(config, "LOOKANDFEEL=metal");
+        assertEquals(ClientTheme.DEFAULT_THEME, ClientTheme.getClientTheme(config));
     }
 
     @Test

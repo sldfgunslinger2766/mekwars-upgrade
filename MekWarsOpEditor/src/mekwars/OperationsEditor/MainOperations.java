@@ -50,7 +50,6 @@
 package mekwars.OperationsEditor;
 
 
-import megamek.client.ui.clientGUI.GUIPreferences;
 import mekwars.OperationsEditor.dialog.OperationsDialog;
 import mekwars.common.gui.ClientTheme;
 
@@ -62,8 +61,7 @@ public class MainOperations {
      * main call. Clean and simple
      */
     public static void main(String[] args) {
-        // The client stores its theme in this setting as well.
-        ClientTheme.apply(GUIPreferences.getInstance().getUITheme());
+        ClientTheme.applyClientTheme();
         try {
             new OperationsDialog(null);
         } catch (Exception e) {

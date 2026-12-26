@@ -49,13 +49,21 @@
 
 package mekwars.server.campaign.commands.admin;
 
+import java.text.MessageFormat;
+import java.util.ResourceBundle;
+
 import mekwars.common.Continent;
+import mekwars.common.StaticMap;
+import mekwars.common.Terrain;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
 
 public class AdminCreateTerrainCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(AdminCreateTerrainCommand.class);
+
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.server.campaign.commands.admin.messages");
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Planet Name#TerrainType#AdvancedTerrain#Chance";
@@ -86,8 +94,21 @@ public class AdminCreateTerrainCommand implements mekwars.server.campaign.comman
                 return;
             }
 
+            if (StaticMap.isTerrainName(terraintype)
+                  && (StaticMap.findSize(terraintype.substring(StaticMap.TERRAIN_PREFIX.length())) == null)) {
+                CampaignMain.campaignMain.toUser(MessageFormat.format(MESSAGES.getString("staticMap.noBoard"),
+                      terraintype), Username, true);
+                return;
+            }
+            Terrain terrain = StaticMap.findTerrain(CampaignMain.campaignMain.getData(), terraintype);
+            if (terrain == null) {
+                CampaignMain.campaignMain.toUser(MessageFormat.format(MESSAGES.getString("terrain.unknown"),
+                      terraintype), Username, true);
+                return;
+            }
+
             Continent cont = new Continent(chance,
-                  CampaignMain.campaignMain.getData().getTerrainByName(terraintype),
+                  terrain,
                   CampaignMain.campaignMain.getData().getAdvancedTerrainByName(advTerrainType));
             p.getEnvironments().add(cont);
             p.updated();
@@ -100,6 +121,10 @@ public class AdminCreateTerrainCommand implements mekwars.server.campaign.comman
                                                    "-" +
                                                    advTerrainType +
                                                    ").", Username, true);
+            if (StaticMap.isTerrainName(terraintype)
+                  && !CampaignMain.campaignMain.getBooleanConfig("UseStaticMaps")) {
+                CampaignMain.campaignMain.toUser(MESSAGES.getString("staticMap.off"), Username, true);
+            }
             CampaignMain.campaignMain.doSendModMail("NOTE",
                   Username +
                         " added terrain to planet " +
