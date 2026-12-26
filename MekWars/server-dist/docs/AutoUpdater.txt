@@ -1,0 +1,409 @@
+MEKWARS AUTOUPDATER
+===================
+
+For server operators. Section 8 is for players.
+
+CONTENTS
+  1. What it does
+  2. Quick start
+  3. The folder client-files
+  4. Common tasks, step by step
+  5. How the version works
+  6. What happens during an update
+  7. Forcing an update
+  8. Instructions for players
+  9. Dedicated hosts
+ 10. Using a web server instead
+ 11. Problems and solutions
+ 12. Security
+ 13. Technical reference
+
+
+1. WHAT IT DOES
+---------------
+Your server keeps a folder with the files that every client must have. Each
+time a player starts the client with its start script, the updater compares
+the files of the client with that folder. If some are missing or different, it
+asks the player and then downloads and replaces them.
+
+You do not have to set a version number, make a list of files or restart the
+server. You only put files into the folder.
+
+
+2. QUICK START
+--------------
+ 1. Install the server. The folder client-files is already there, with the
+    programs of the client.
+ 2. Make sure that players can reach the data port of the server, DATAPORT in
+    data/serverconfig.txt. The default is 4867. The client needs it anyway;
+    the updater uses no other port.
+ 3. Start the server. When it has read all units, look for this line in
+    logs/unified_log.log:
+
+       Client files: version 0.8.0.0-c31b8a36, 90 files
+
+    The version and the number are different on your server. If the number is
+    0, the folder is empty or missing, and players get no updates.
+ 4. Give your players the client package of the same MekWars version.
+
+That is all. Continue with section 4 when you want to send files to players.
+
+
+3. THE FOLDER client-files
+--------------------------
+It is in the folder of the server, next to startserver.bat, and has the same
+structure as the folder of a client. A file goes to the same place on the
+computers of the players:
+
+   On the server                            On the player's computer
+   client-files/MekWarsClient.jar           MekWarsClient.jar
+   client-files/lib/example.jar             lib/example.jar
+   client-files/data/mekfiles/custom/X.mtf  data/mekfiles/custom/X.mtf
+
+It does not need all files of a client, only those that players must have in
+exactly this version. Files that are not in it are not compared.
+
+The server never offers these, even if they are in client-files:
+   - the folders logs, servers, campaign, mmconf, savegames, runtime and
+     update-tmp, at any depth
+   - the files mwconfig.txt, mwconfig.txt.bak, units.cache, files.txt,
+     Manifest.txt and Thumbs.db
+
+The updater never replaces these on the player's computer:
+   - data/mwconfig.txt, the settings of the player
+   - startClient.bat, startClient.sh and all other .bat and .sh files in the
+     main folder of the client
+   - the folder runtime with Java
+
+If players need new start scripts or a new Java, give them a new client
+package.
+
+
+4. COMMON TASKS, STEP BY STEP
+-----------------------------
+The server can keep running for tasks A to D. It looks for changes when a
+client asks, at most every 10 seconds.
+
+A. Send a custom unit to all players
+ 1. Copy the .mtf or .blk file to client-files/data/mekfiles/custom. Create
+    the folders if they do not exist.
+ 2. The server needs the unit too: copy the file to data/mekfiles/custom of
+    the server. Restart the server, because it reads units only at the start.
+ 3. Players get the file at their next start of the client.
+
+B. Send maps, pictures or other data
+ 1. Copy the files into client-files/data, in the same subfolder as in a
+    client, for example client-files/data/boards.
+ 2. Players get them at their next start of the client.
+
+C. Replace a file
+ 1. Copy the new file over the old one in client-files.
+ 2. Players get it at their next start of the client.
+
+D. Stop sending a file
+ 1. Delete it from client-files.
+ 2. Players who already have the file keep it. The updater never deletes files
+    of players when it updates from a server. If they must not have it any
+    more, ask them to delete it themselves.
+
+E. Update to a new version of MekWars
+ 1. Stop the server and make a backup of its folder.
+ 2. Delete the old programs in client-files: all .jar files in client-files
+    and the folder client-files/lib. Keep the files that you have added, such
+    as those in client-files/data. Without this step, players would also get
+    old libraries that nobody needs.
+ 3. Copy the programs of the new server package into the folder of the server:
+    the .jar files, lib, client-files and runtime. Read history.txt for other
+    files that have changed.
+ 4. Start the server and look for the line "Client files: version ..." in the
+    log.
+ 5. Start a client yourself and accept the update before you tell the players.
+
+F. Check what players will get
+ Open these addresses in a web browser on the computer of the server. Replace
+ 4867 if you use another data port:
+   http://127.0.0.1:4867/LatestVersion.ver
+       the current version, for example 0.8.0.0-c31b8a36
+   http://127.0.0.1:4867/0.8.0.0-c31b8a36/Manifest.txt
+       the list of files; use the version from the first address
+ The browser may download the answers as files. Open them with a text editor.
+
+G. Turn updates off
+ Rename or empty the folder client-files. Clients then start without a
+ question.
+
+
+5. HOW THE VERSION WORKS
+------------------------
+Example: 0.8.0.0-c31b8a36
+
+   0.8.0.0    the version of the server program
+   c31b8a36   a checksum of the names, sizes and contents of all files in
+              client-files
+
+If you add, change, rename or delete one file, the second part changes. If you
+undo the change, the old version comes back. The dates of the files do not
+matter.
+
+The version is only information for you and the players. The updater does not
+rely on it: it always compares every file. So it also repairs a file that a
+player has damaged or deleted.
+
+There is a second, older check. When the client connects, it compares the
+first three numbers of its own version with those of the server (0.8.0 in the
+example). If they differ, the client cannot be used on this server until it is
+updated. The question is then: "You have an invalid version of the MekWars
+client. Would you like to update now?"
+
+
+6. WHAT HAPPENS DURING AN UPDATE
+--------------------------------
+ 1. The player starts startClient.bat or startClient.sh.
+ 2. The script copies MekWarsAutoUpdate.jar to update-tmp/updater.jar and runs
+    the copy. This way the updater can also replace itself.
+ 3. The updater reads the address of the server from data/mwconfig.txt. If
+    there is none yet, it ends and the client starts.
+ 4. It asks the server for the version and the list of files. If the server
+    does not answer, it ends and the client starts.
+ 5. It compares the size and checksum of every file on the list. If all are
+    the same, it ends and the client starts. This usually takes less than a
+    second, but longer if client-files is very large.
+ 6. If files differ, it shows the address of the server, the number of files,
+    their size and the version, and asks "Update now?".
+       No:   nothing changes and the client starts. It asks again next time.
+       Yes:  it continues with step 7.
+ 7. It downloads all files to update-tmp/files and checks their checksums.
+    Until this is complete, the client is not changed.
+ 8. It replaces the files. If one cannot be replaced, for example because a
+    program is using it, all files get their old content back and a message
+    appears.
+ 9. The client starts.
+
+The client is first compared on its SECOND start, because the player enters
+the address of the server during the first one. To avoid this, see "Give
+players the address of your server" below.
+
+Give players the address of your server
+ 1. Create a text file with the name serverdata.dat and these lines, with your
+    own address and ports:
+
+       SERVERIP=mekwars.example.com
+       SERVERPORT=2347
+       DATAPORT=4867
+
+ 2. Give it to new players, who put it into the main folder of the client,
+    next to startClient.bat, before the first start.
+ The updater uses it at once. The client moves the values into the settings of
+ the player and deletes the file.
+
+
+7. FORCING AN UPDATE
+--------------------
+Players can answer "No" to an update. If they must have the new files, use the
+command forceupdate. By default it needs the level of a moderator.
+
+ 1. Put the new files into client-files.
+ 2. Think of a key, a word that you have not used before, for example the
+    date: 2026-12-25. It needs at least two characters.
+ 3. Type one of these commands in the client:
+
+       /c forceupdate#2026-12-25
+           Clients without this key must update when they connect next.
+
+       /c forceupdate#2026-12-25#player
+           The same, and the clients of all players who are online close now
+           and start the updater. Admins are left out.
+
+ 4. A player whose files are up to date gets the key by itself. The updater
+    writes it as UPDATEKEY into data/mwconfig.txt. You do not have to send it,
+    even though the answer to the command mentions serverdata.dat.
+
+To end this:
+
+       /c forceupdate#clear
+
+Important:
+ - client-files must not be empty. Otherwise players never get the key and
+   cannot connect.
+ - Dedicated hosts do not get the key by themselves. Read section 9 BEFORE you
+   use this command.
+ - "all" or "dedicated" instead of "player" also sends the command "update" to
+   the dedicated hosts. Only use this if they are set up as in section 10.
+
+
+8. INSTRUCTIONS FOR PLAYERS
+---------------------------
+You can copy this section for your players.
+
+Normal use
+ 1. Always start the client with startClient.bat (Windows) or
+    ./startClient.sh (Linux and macOS).
+ 2. If the window "MekWars Update" appears, check that it shows the address of
+    your server. Only accept files from servers that you trust.
+ 3. Click "Yes" and wait. The client starts by itself.
+
+If the update fails
+ 1. Close all MekWars programs: the client, the operation editor and a server
+    or dedicated host that you started from the same folder.
+ 2. Start the client again. Files that are already downloaded are used again.
+ 3. If it still fails, send the file logs/mekwarsautoupdate.log to the
+    operator of the server.
+
+If you have an older client without the updater
+ 1. Close the client.
+ 2. Get MekWarsAutoUpdate.jar and the new startClient.bat or startClient.sh
+    from the current client package, and copy them into the folder of your
+    client. Replace the old start script. If your client has no folder
+    "runtime", copy that too.
+ 3. Start the client with the new script.
+ Or unpack the new client package into a new folder.
+
+
+9. DEDICATED HOSTS
+------------------
+Dedicated hosts do not get files from client-files, because they are a
+different program. To update one:
+ 1. Stop the host.
+ 2. Copy the .jar files and the folders lib and runtime from the new package
+    of the dedicated host into its folder.
+ 3. Copy the custom units and other data that you have put into client-files.
+ 4. Start the host.
+
+If the first three numbers of the version differ, or if you have used the
+command forceupdate, a host writes "I need to be updated manually!" to the
+moderators and sets its number of players to 0. After the update:
+ 1. Stop the host.
+ 2. In data/mwconfig.txt of the host, set
+       UPDATEKEY=<the key of the command forceupdate, if you use one>
+       MAXPLAYERS=<the number that it had before>
+ 3. Start the host.
+
+
+10. USING A WEB SERVER INSTEAD
+------------------------------
+You only need this if many players download large files, or for dedicated
+hosts. The updater then reads from a folder on a web server and not from the
+campaign server.
+
+ 1. Make a folder with the files for the players, with the structure of a
+    client folder. Give it the name of the version, for example 2026-12-25.
+    Do not use spaces.
+ 2. Create the list of files:
+       a. Double-click MekWarsAutoUpdate.jar in the folder of a client, or run
+             java -jar MekWarsAutoUpdate.jar
+       b. Select "Create Manifest".
+       c. Select the folder from step 1.
+    This makes Manifest.txt in that folder.
+    Without a window, on a computer with Java 21:
+             java -cp MekWarsAutoUpdate.jar mekwars.updaters.VersionManifest
+                  <folder>
+    (one line)
+ 3. Open Manifest.txt and look at the lines that begin with <CLEANUP>, at the
+    end. They name folders in which the updater DELETES all files of the player
+    that are not on the list, including the player's own files. Remove these
+    lines, unless your folder contains everything that belongs there.
+ 4. Create the text file LatestVersion.ver. Its only line is the name of the
+    folder from step 1.
+ 5. Upload both, so that these addresses work:
+       http://www.example.com/mekwars/LatestVersion.ver
+       http://www.example.com/mekwars/2026-12-25/Manifest.txt
+       http://www.example.com/mekwars/2026-12-25/MekWarsClient.jar
+    An address with https works too, and is better.
+ 6. Players add this line to data/mwconfig.txt while the client is closed, or
+    get it in serverdata.dat as in section 6:
+       UPDATEURL=https://www.example.com/mekwars
+ 7. For the next update, upload a new folder and then change LatestVersion.ver.
+
+UPDATEURL has priority over the campaign server. The command forceupdate does
+not work with it by itself: players must then set UPDATEKEY themselves.
+
+For a dedicated host, make a separate folder with the files of a host, and set
+UPDATEURL in its data/mwconfig.txt. Copy MekWarsAutoUpdate.jar into the folder
+of the host. It is updated without a question when it gets the command
+"update".
+
+
+11. PROBLEMS AND SOLUTIONS
+--------------------------
+The updater of a player writes logs/mekwarsautoupdate.log in the folder of the
+client. It is new at every start.
+
+Players never get a question about updates
+   - Is the log line "Client files: version ..., 0 files"? Then client-files
+     is empty, or not next to startserver.bat.
+   - Do they use the start script? The updater does not run if they start
+     MekWarsClient.jar directly.
+   - Is MekWarsAutoUpdate.jar in the folder of the client?
+   - Is this the first start? See section 6.
+   - Does their data/mwconfig.txt contain an UPDATEURL? Then the updater
+     looks there and not at your server.
+
+"Cannot compare the files with http://..." in the player's log
+   The server is offline, the data port is blocked or the server is older than
+   the updater. Check the port in your firewall and router.
+
+"The update failed. Your client was not changed."
+   Usually a program is still using a file. Close all MekWars programs and try
+   again. "The download of ... is damaged" means that the connection was
+   interrupted, or that you replaced the file at that moment: try again.
+
+The updater asks at every start
+   The player answers "No", or the update fails each time; see the log.
+
+"Your client already has all files that the server offers"
+   The player has the files, but the client still does not fit the server.
+   Usually the programs in client-files are older than the server. Repeat
+   section 4 E.
+
+"Unable to read the folder client-files" in the log of the server
+   The server has no permission to read a file, or another program has locked
+   it. Clients cannot update until this is corrected.
+
+"The updater, MekWarsAutoUpdate.jar, is missing"
+   See section 8, "If you have an older client without the updater".
+
+
+12. SECURITY
+------------
+ - Everybody who can reach the data port can download all files in
+   client-files. Never put passwords, backups or private files there.
+ - Only files in client-files are sent, nothing else from the server.
+ - Downloads from the campaign server are not encrypted or signed. The
+   checksums find damaged files, but not a deliberate manipulation of the
+   connection. For more safety use a web server with https, see section 10.
+ - The files become part of the program on the computers of your players. Only
+   offer files from sources that you trust, and protect the access to your
+   server.
+ - The updater refuses files outside of the folder of the client.
+
+
+13. TECHNICAL REFERENCE
+-----------------------
+Requests, on the data port with HTTP GET:
+   /LatestVersion.ver          the current version
+   /UpdateKey.txt              the key of the command forceupdate
+   /<version>/Manifest.txt     the list of files
+   /<version>/<path>           one file
+Any other address, or another version than the current one, gives "404 Not
+Found". If you change files while a player is downloading, that update fails
+without changes, and the next one works.
+
+Lines of Manifest.txt:
+   <path on the client>*<path on the server>*<CRC32>*<size in bytes>
+   <CLEANUP>*<folder>          only on web servers, see section 10
+
+Ways to start the updater, always from the folder of the client:
+   java -jar update-tmp/updater.jar CHECK
+       compares and asks; the start script then starts the client
+   java -jar update-tmp/updater.jar PLAYER <process ID>
+       the same, but waits for that program to end and starts the client
+       afterwards; the client uses this
+   java -jar MekWarsAutoUpdate.jar DEDICATED
+       updates a dedicated host from UPDATEURL without a question
+
+Settings in data/mwconfig.txt of the client:
+   SERVERIP, DATAPORT          the campaign server
+   UPDATEURL                   a web server to use instead
+   UPDATEKEY                   the last key of the command forceupdate
+The client writes some names with an underscore, such as SERVER_IP. Both forms
+work.

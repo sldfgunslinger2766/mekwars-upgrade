@@ -133,7 +133,7 @@ Every time a player starts the client with `startClient.bat` or `startClient.sh`
 in the folder `client-files` of the server, and offers to replace the ones that differ. This needs the address of the server,
 so it works from the second start on. If the server is offline or older, the client just starts.
 
-For operators:
+For operators (complete instructions: `docs/AutoUpdater.txt` in the folder of the server):
 
 - `client-files` has the structure of a client folder. It comes with the programs of the client. Add what your players need
   too, such as custom units in `client-files/data/mekfiles/custom`. The files in it are public.
