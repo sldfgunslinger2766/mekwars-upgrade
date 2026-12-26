@@ -22,178 +22,295 @@
 
 package mekwars.updaters;
 
-import java.io.BufferedOutputStream;
+import java.awt.GraphicsEnvironment;
+import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.PrintStream;
+import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Properties;
-import java.util.Vector;
-
-import javax.swing.JComboBox;
-import javax.swing.JDialog;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import javax.swing.JOptionPane;
 
+/**
+ * Compares the files of a client with those that its campaign server offers, and replaces the ones that differ if the
+ * player agrees.
+ * <p>
+ * The start script of the client runs this every time with the argument {@code CHECK}, before the client starts. The
+ * client runs it with {@code PLAYER} and its process ID if it has the wrong version; then the client is started again
+ * afterwards. {@code DEDICATED} updates a dedicated host from the address in its setting {@code UPDATEURL} without
+ * asking.
+ * <p>
+ * It has to run from a copy of its jar file, so that it can replace the original. It must not need any library, because
+ * it replaces them too.
+ */
 public class MekWarsAutoUpdate {
+    private static final System.Logger LOGGER = System.getLogger(MekWarsAutoUpdate.class.getName());
+    private static final Path CONFIG_FILE = Path.of("data", "mwconfig.txt");
+    private static final Path SERVER_DATA_FILE = Path.of("serverdata.dat");
+    private static final Path LOG_FILE = Path.of("logs", "mekwarsautoupdate.log");
+    private static final String DEFAULT_DATA_PORT = "4867";
+    private static final int MINIMUM_URL_LENGTH = 8;
+    private static final long EXIT_TIMEOUT_SECONDS = 30;
+    private static final double BYTES_PER_MEGABYTE = 1024.0 * 1024.0;
 
-    // Main-Method
+    private enum Mode { CHECK, PLAYER, DEDICATED }
+
+    private final Properties config = new Properties();
+    private final Mode mode;
+
     /**
-     * main call. Clean and simple
+     * Runs an update, and starts the program again if the mode asks for it.
+     *
+     * @param args the mode, and optionally the process ID of a program to wait for
      */
-    private static final String CONFIG_FILE = "./data/mwconfig.txt";
-    private static final String logFileName = "./logs/mekwarsautoupdate.log";
-    private static final String VERSION = "4.0";
-    private Properties config = null;
-
     public MekWarsAutoUpdate(String[] args) {
-
-        loadConfigs();
-
-        if (args.length < 1) {
-
-            Vector<String> selections = new Vector<>(2, 1);
-
-            selections.add("Update");
-            selections.add("Create Manifest");
-
-            JComboBox<String> combo = new JComboBox<>(selections);
-            combo.setEditable(false);
-            JOptionPane jop = new JOptionPane(combo,
-                  JOptionPane.QUESTION_MESSAGE, JOptionPane.OK_CANCEL_OPTION);
-
-            JDialog dlg = jop.createDialog(null, "Select Update Option");
-            combo.grabFocus();
-            combo.getEditor().selectAll();
-
-            dlg.setVisible(true);
-
-            int selection = combo.getSelectedIndex();
-            int value = (Integer) jop.getValue();
-
-            if (value == JOptionPane.CANCEL_OPTION) {
-                System.exit(0);
-            }
-
-            if (selection == 0) {
-                args = new String[] { "PLAYER" };
-            } else {
-                VersionManifest.createListFile();
-                JOptionPane.showMessageDialog(null, "Manifest Created");
-                System.exit(0);
-            }
+        mode = Mode.valueOf(args[0]);
+        if (args.length > 1) {
+            waitForExit(args[1]);
         }
+        loadConfig(CONFIG_FILE);
+        // has the address of the server before the first start; the client moves it to its settings
+        loadConfig(SERVER_DATA_FILE);
 
-        /*
-         * System.err.print("args: "); for ( int count = 0; count < args.length;
-         * count++ ) System.err.print(args[count]+" "); System.err.println();
-         */
-
-        SplashWindow splash = null;
-        if (args[0].equals("PLAYER")) {
-            splash = new SplashWindow();
-        }
-
-        try {
-            System.out.println("Starting Update");
-            System.out.flush();
-            if (splash != null) {
-                splash.setStatus(splash.STATUS_FETCHING_DATA);
-            }
-            String url = config.getProperty("UPDATEURL");
-            if (url == null || url.trim().length() < 8) {
-                System.out
-                      .println("Unable to find UPDATEURL in the .\\mwconfig.txt");
-                System.out.flush();
-                System.exit(0);
-            }
-
-            AutoUpdater.update(".", url, splash);
-            System.out.println("Update Finished");
-            System.out.flush();
-            System.out.println("Starting Updatefix");
-            System.out.flush();
-            copyTempFiles("./update-tmp");
-
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-
-        if (splash != null) {
-            splash.dispose();
-        }
-        try {
-            System.out.println("Restarting");
-            System.out.flush();
-            Runtime runTime = Runtime.getRuntime();
-            String memory = config.getProperty("DEDMEMORY");
-            if (!new File("MekWarsDed.jar").exists() && !args[0].equals("PLAYER")) {
-                String[] call = { "java", "-Xmx" + memory + "m", "-jar", "MekWarsDed.jar" };
-                runTime.exec(call);
-            } else {
-                String[] call = { "java", "-jar", "MekWarsClient.jar" };
-                runTime.exec(call);
-            }
-            System.exit(0);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            System.exit(0);
+        boolean isWanted = runUpdate();
+        if (isWanted && (mode != Mode.CHECK)) {
+            restart();
         }
     }
 
+    /**
+     * @param args {@code CHECK}, {@code PLAYER} or {@code DEDICATED}; without arguments, a window asks what to do
+     */
     public static void main(String[] args) {
-
         try {
-            PrintStream ps = new PrintStream(new BufferedOutputStream(
-                  new FileOutputStream(logFileName), 64));
-            System.setOut(ps);
-            System.setErr(ps);
-        } catch (Exception ex) {
-            ex.printStackTrace();
+            Files.createDirectories(LOG_FILE.getParent());
+            PrintStream log = new PrintStream(new FileOutputStream(LOG_FILE.toFile()), true, StandardCharsets.UTF_8);
+            System.setOut(log);
+            System.setErr(log);
+        } catch (IOException ex) {
+            LOGGER.log(System.Logger.Level.WARNING, "Cannot write the log file " + LOG_FILE, ex);
         }
 
-        System.err.println("Running MekWarsAutoUpdate: " + VERSION);
-        System.err.flush();
-
-        new MekWarsAutoUpdate(args);
+        try {
+            if (args.length > 0) {
+                new MekWarsAutoUpdate(args);
+            } else {
+                askForAction();
+            }
+        } catch (IOException | RuntimeException ex) {
+            LOGGER.log(System.Logger.Level.ERROR, "The updater failed", ex);
+        }
+        // the threads of a window would keep this running
         System.exit(0);
     }
 
-    public void copyTempFiles(String path) {
-        JCopy copier = new JCopy();
-        File folder = new File(path);
+    private static void askForAction() throws IOException {
+        Object[] options = { UpdateMessages.get("optionUpdate"), UpdateMessages.get("optionManifest") };
+        int selection = JOptionPane.showOptionDialog(null, UpdateMessages.get("selectOption"),
+              UpdateMessages.get("title"), JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, options,
+              options[0]);
+        if (selection == 0) {
+            new MekWarsAutoUpdate(new String[] { Mode.PLAYER.name() });
+        } else if (selection == 1) {
+            VersionManifest.createListFile();
+            JOptionPane.showMessageDialog(null, UpdateMessages.get("manifestCreated"));
+        }
+    }
 
-        File[] files = folder.listFiles();
+    /**
+     * @return {@code false} if the player does not want the update
+     */
+    private boolean runUpdate() {
+        String address = getRepositoryAddress();
+        if (address.isEmpty()) {
+            LOGGER.log(System.Logger.Level.INFO, "No server is set, so there is nothing to compare with");
+            if (mode == Mode.PLAYER) {
+                showMessage(UpdateMessages.get("noServer"), JOptionPane.WARNING_MESSAGE);
+            }
+            return true;
+        }
 
-        for (File file : files) {
-            if (file.isDirectory()) {
-                copyTempFiles(file.toString());
-            } else {
-                try {
-                    // replace ./update-temp with ./
-                    String newFile = "." + file.toString().substring(12);
-                    copier.copyFile(file, new File(newFile));
-                } catch (Exception ex) {
-                    ex.printStackTrace();
-                }
+        Repository repository = new Repository(address);
+        AutoUpdater updater = new AutoUpdater(".", null);
+        Version version;
+        VersionManifest manifest;
+        List<FileInfo> changes;
+        try {
+            version = repository.getLatestVersion();
+            manifest = version.getManifest();
+            changes = manifest.getDiffInfos(updater);
+        } catch (IOException | URISyntaxException ex) {
+            // Servers of older versions do not offer updates. The client itself reports a server that is offline.
+            LOGGER.log(System.Logger.Level.WARNING, "Cannot compare the files with " + address, ex);
+            if (mode == Mode.PLAYER) {
+                showMessage(UpdateMessages.get("noAnswer", address, ex.getMessage()), JOptionPane.WARNING_MESSAGE);
+            }
+            return true;
+        }
+
+        LOGGER.log(System.Logger.Level.INFO, "Version {0} of {1}: {2} files differ", version.getName(), address,
+              changes.size());
+        if (changes.isEmpty()) {
+            if (mode == Mode.PLAYER) {
+                showMessage(UpdateMessages.get("noChanges"), JOptionPane.INFORMATION_MESSAGE);
+            }
+        } else if (!isConfirmed(address, version, changes)) {
+            LOGGER.log(System.Logger.Level.INFO, "The player does not want the update");
+            return false;
+        } else if (!installChanges(repository, version, manifest, changes)) {
+            return true;
+        }
+        if (!manifest.isEmpty()) {
+            storeUpdateKey(repository);
+        }
+        return true;
+    }
+
+    private boolean installChanges(Repository repository, Version version, VersionManifest manifest,
+          List<FileInfo> changes) {
+        SplashWindow splash = (mode == Mode.DEDICATED) ? null : new SplashWindow();
+        try {
+            AutoUpdater updater = new AutoUpdater(".", splash);
+            updater.updateFiles(repository, version, changes);
+            updater.cleanUpLocalFiles(manifest);
+            return true;
+        } catch (IOException ex) {
+            LOGGER.log(System.Logger.Level.ERROR, "The update failed", ex);
+            if (splash != null) {
+                splash.dispose();
+            }
+            showMessage(UpdateMessages.get("failed", ex.toString()), JOptionPane.ERROR_MESSAGE);
+            return false;
+        } finally {
+            if (splash != null) {
+                splash.dispose();
             }
         }
-
     }
 
-    private void loadConfigs() {
-        config = new Properties();
-        // load the saved mwconfig.txt file
-        try {
-            File configfile = new File(CONFIG_FILE);
-            FileInputStream fis = new FileInputStream(configfile);
-            config.load(fis);
-            fis.close();
-        } catch (Exception ex) {
-            System.err.println("Unable to load config file: " + CONFIG_FILE);
-            System.err.flush();
-            ex.printStackTrace();
+    private boolean isConfirmed(String address, Version version, List<FileInfo> changes) {
+        if (mode == Mode.DEDICATED) {
+            return true;
+        }
+        if (GraphicsEnvironment.isHeadless()) {
+            return false;
+        }
+        double megabytes = changes.stream().mapToLong(FileInfo::getSize).sum() / BYTES_PER_MEGABYTE;
+        String question = UpdateMessages.get("question", address, changes.size(), String.format("%.1f", megabytes),
+              version.getName());
+        return JOptionPane.showConfirmDialog(null, question, UpdateMessages.get("title"), JOptionPane.YES_NO_OPTION)
+                     == JOptionPane.YES_OPTION;
+    }
+
+    private void showMessage(String message, int type) {
+        if ((mode != Mode.DEDICATED) && !GraphicsEnvironment.isHeadless()) {
+            JOptionPane.showMessageDialog(null, message, UpdateMessages.get("title"), type);
         }
     }
 
-}
+    /**
+     * @return the address in the setting {@code UPDATEURL}, or else that of the campaign server; empty if none is set
+     */
+    private String getRepositoryAddress() {
+        String url = config.getProperty("UPDATEURL", "").trim();
+        if (url.length() >= MINIMUM_URL_LENGTH) {
+            return url;
+        }
+        String server = config.getProperty("SERVERIP", "").trim();
+        // the campaign server only has files for clients
+        if (server.isEmpty() || (mode == Mode.DEDICATED)) {
+            return "";
+        }
+        boolean isIpv6 = server.contains(":") && !server.startsWith("[");
+        return "http://" + (isIpv6 ? "[" + server + "]" : server) + ":"
+                     + config.getProperty("DATAPORT", DEFAULT_DATA_PORT).trim();
+    }
 
+    /**
+     * Stores the key that the operator has set with the command {@code forceupdate}. The server refuses clients without
+     * it.
+     */
+    private void storeUpdateKey(Repository repository) {
+        try (BufferedReader reader = repository.getCharFile("UpdateKey.txt")) {
+            String key = reader.readLine();
+            if ((key == null) || key.isBlank() || key.equals(config.getProperty("UPDATEKEY"))
+                      || !Files.exists(CONFIG_FILE)) {
+                return;
+            }
+            List<String> lines = new ArrayList<>(Files.readAllLines(CONFIG_FILE, StandardCharsets.ISO_8859_1));
+            lines.removeIf(line -> normalizeKey(line).startsWith("UPDATEKEY="));
+            lines.add("UPDATEKEY=" + key.replace("\\", "\\\\"));
+            Files.write(CONFIG_FILE, lines, StandardCharsets.ISO_8859_1);
+        } catch (IOException | URISyntaxException ex) {
+            // web servers do not have it
+            LOGGER.log(System.Logger.Level.INFO, "No update key: {0}", ex.toString());
+        }
+    }
+
+    private void loadConfig(Path file) {
+        if (!Files.exists(file)) {
+            return;
+        }
+        Properties loaded = new Properties();
+        try (InputStream in = Files.newInputStream(file)) {
+            loaded.load(in);
+        } catch (IOException | IllegalArgumentException ex) {
+            LOGGER.log(System.Logger.Level.WARNING, "Cannot read the settings in " + file, ex);
+        }
+        loaded.forEach((key, value) -> config.setProperty(normalizeKey((String) key), (String) value));
+    }
+
+    /** The client writes its settings with underscores, but older versions did not. */
+    private static String normalizeKey(String key) {
+        return key.replace("_", "");
+    }
+
+    /** Waits for the program that started this one, because its files are in use until then. */
+    private static void waitForExit(String processId) {
+        try {
+            ProcessHandle process = ProcessHandle.of(Long.parseLong(processId)).orElse(null);
+            if (process != null) {
+                process.onExit().get(EXIT_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            }
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException | TimeoutException | NumberFormatException ex) {
+            LOGGER.log(System.Logger.Level.WARNING, "The program " + processId + " is still running", ex);
+        }
+    }
+
+    private void restart() {
+        boolean isWindows = File.separatorChar == '\\';
+        String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+        List<String> command;
+        if (mode == Mode.DEDICATED) {
+            command = List.of(java, "-Xmx" + config.getProperty("DEDMEMORY", "1024") + "m",
+                  "-Djava.awt.headless=true", "-jar", "MekWarsDed.jar");
+        } else if (isWindows && Files.exists(Path.of("startClient.bat"))) {
+            command = List.of("cmd", "/c", "start", "cmd", "/c", ".\\startClient.bat");
+        } else if (!isWindows && Files.exists(Path.of("startClient.sh"))) {
+            command = List.of("sh", "startClient.sh");
+        } else {
+            command = List.of(java, "-jar", "MekWarsClient.jar");
+        }
+
+        try {
+            new ProcessBuilder(command)
+                  .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                  .redirectError(ProcessBuilder.Redirect.DISCARD)
+                  .start();
+        } catch (IOException ex) {
+            LOGGER.log(System.Logger.Level.ERROR, "Cannot start the program again", ex);
+        }
+    }
+}

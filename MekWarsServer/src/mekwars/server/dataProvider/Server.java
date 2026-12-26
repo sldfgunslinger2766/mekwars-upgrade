@@ -38,9 +38,11 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.nio.file.Path;
 
 import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
+import mekwars.server.MWServ;
 
 /**
  * Starts a server which provides diffs to data files for the clients.
@@ -49,6 +51,9 @@ import mekwars.common.CampaignData;
  */
 public class Server extends Thread {
     private final static MMLogger LOGGER = MMLogger.create(Server.class);
+
+    /** The files that the updater of the clients compares with. */
+    static final ClientFiles CLIENT_FILES = new ClientFiles(Path.of("client-files"), MWServ.SERVER_VERSION);
 
     private final CampaignData data;
     private final int dataPort;
@@ -67,6 +72,7 @@ public class Server extends Thread {
      */
     public void run() {
         LOGGER.info("DataProvider: startup...");
+        logClientFiles();
 
         //open and bind a socket and wait for incoming calls
         //If bindip is "-1", we want to bind to all available interfaces.
@@ -119,5 +125,15 @@ public class Server extends Thread {
         }
 
     }//end run()
+
+    /** Reads the client files once before the first client asks, and shows the operator their version. */
+    private static void logClientFiles() {
+        try {
+            ClientFiles.Snapshot snapshot = CLIENT_FILES.getSnapshot();
+            LOGGER.info("Client files: version {}, {} files", snapshot.version(), snapshot.files().size());
+        } catch (IOException ex) {
+            LOGGER.error(ex, "Unable to read the folder client-files. Clients cannot update until this is corrected.");
+        }
+    }
 
 }//end Server.java

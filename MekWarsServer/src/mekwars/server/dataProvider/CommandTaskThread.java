@@ -47,6 +47,7 @@ import java.util.Date;
 import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
 import mekwars.common.persistence.BinWriter;
+import mekwars.server.campaign.CampaignMain;
 import mekwars.server.dataProvider.commands.All;
 
 /**
@@ -89,6 +90,13 @@ public class CommandTaskThread extends Thread {
         try {
             bufferedReader = new BufferedReader(new InputStreamReader(client.getInputStream(), StandardCharsets.UTF_8));
             while ((cmdStr = readValue(bufferedReader, "cmd")) != null) {
+                if ((out == null) && ClientFileRequest.isFileRequest(cmdStr)) {
+                    new ClientFileRequest(Server.CLIENT_FILES,
+                          () -> CampaignMain.campaignMain.getConfig("ForceUpdateKey"))
+                          .answer(cmdStr, bufferedReader, client.getOutputStream());
+                    break;
+                }
+
                 //read the command name
                 try {
                     timeStr = readValue(bufferedReader, "lasttimestamp");

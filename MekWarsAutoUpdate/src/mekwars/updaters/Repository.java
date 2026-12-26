@@ -42,10 +42,20 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URLConnection;
+import java.nio.charset.StandardCharsets;
 
 import mekwars.updaters.utils.IOUtil;
 
+/**
+ * The place that updates come from: a campaign server, or a folder on a web server. It has the file
+ * {@code LatestVersion.ver} with the name of the current version, and a folder of that name with the files and their
+ * {@link VersionManifest}.
+ */
 public class Repository {
+    private static final int CONNECT_TIMEOUT = 5_000;
+    private static final int READ_TIMEOUT = 30_000;
+
     String urlBase_;
 
     public Repository(String urlBase) {
@@ -56,29 +66,42 @@ public class Repository {
         return IOUtil.trimFileSeparator(url);
     }
 
+    /**
+     * @return the current version
+     *
+     * @throws IOException if there is no answer, or it is not the name of a version
+     */
     public Version getLatestVersion() throws IOException, URISyntaxException {
-        System.err.println("Getting latest version from LatestVersion.ver");
-
-        BufferedReader verFile = getCharFile("LatestVersion.ver");
-        return new Version(this, verFile.readLine());
+        try (BufferedReader versionFile = getCharFile("LatestVersion.ver")) {
+            String version = versionFile.readLine();
+            if ((version == null) || version.isBlank()) {
+                throw new IOException("LatestVersion.ver is empty");
+            }
+            return new Version(this, version.trim());
+        }
     }
 
     public BufferedReader getCharFile(String filename) throws IOException, URISyntaxException {
-        return new BufferedReader(new InputStreamReader(getBinaryFile(filename)));
+        return new BufferedReader(new InputStreamReader(getBinaryFile(filename), StandardCharsets.UTF_8));
     }
 
+    /**
+     * @param filename the path of the file in this repository, not encoded
+     *
+     * @return the content of the file
+     *
+     * @throws IOException if there is no such file, or no answer
+     */
     public InputStream getBinaryFile(String filename) throws IOException, URISyntaxException {
-        filename = fixURL(filename);
-
-        String url = IOUtil.delimitURL(IOUtil.fixJarURL(urlBase_ + filename));
-
-        System.err.println("Retrieving url " + url + " from server");
-
-        return new BufferedInputStream(new URI(url).toURL().openStream());
+        String path = new URI(null, null, "/" + fixURL(filename), null).toASCIIString().substring(1);
+        URLConnection connection = new URI(urlBase_ + path).toURL().openConnection();
+        connection.setConnectTimeout(CONNECT_TIMEOUT);
+        connection.setReadTimeout(READ_TIMEOUT);
+        connection.setUseCaches(false);
+        return new BufferedInputStream(connection.getInputStream());
     }
 
     public FileDiff getDiff(FileInfo fileDiffInfo, Version version) {
         return new ReplaceFileDiff(fileDiffInfo, version);
     }
 }
-

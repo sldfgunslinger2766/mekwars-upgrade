@@ -1,0 +1,115 @@
+// Adds Java to the installed programs and the archives, so that they also run on computers without Java 21.
+//
+// The runtimes are the complete ones of Eclipse Temurin, https://adoptium.net, for Windows, Linux and macOS. Gradle
+// downloads them when they are first needed and keeps them in its cache. MekWars/runtime-dist has the scripts that
+// choose the runtime for the computer.
+//
+// To update Java, change the version, and the checksums from
+// https://api.adoptium.net/v3/assets/latest/21/hotspot?image_type=jre
+
+def runtimeVersion = '21.0.13.1+2'
+def runtimes = [
+        'windows-x64'  : [name: 'x64_windows', extension: 'zip',
+                          sha256: 'e15ee1e54a5a3b38027a09cedfa87bc3348d7dd3ce50866dd3d9671d7fffc6c1'],
+        'linux-x64'    : [name: 'x64_linux', extension: 'tar.gz',
+                          sha256: '18f44fab9065217f3ba61d0eef8a7b5f3c3713aa7293001b0d4ac10ede3850f0'],
+        'macos-x64'    : [name: 'x64_mac', extension: 'tar.gz',
+                          sha256: '10cee6ba4cd83fd4613a3f0bb3ef9dddd68c68d5f3ccfcc7e456707c9e1eafe0'],
+        'macos-aarch64': [name: 'aarch64_mac', extension: 'tar.gz',
+                          sha256: '848feb1906c7de79de4f8391636042193fbd46eff86e26299506c4656f62c260']
+]
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            ivy {
+                name = 'Temurin'
+                url = 'https://github.com/adoptium/temurin21-binaries/releases/download'
+                patternLayout {
+                    artifact "jdk-${runtimeVersion}/OpenJDK21U-jre_[module]_hotspot_${runtimeVersion.replace('+', '_')}.[ext]"
+                }
+                metadataSources {
+                    artifact()
+                }
+            }
+        }
+        filter {
+            includeGroup 'net.adoptium.temurin21'
+        }
+    }
+}
+
+runtimes.each { platform, runtime ->
+    runtime.archive = configurations.create("javaRuntime-${platform}") {
+        canBeConsumed = false
+        transitive = false
+    }
+    dependencies.add(runtime.archive.name,
+            "net.adoptium.temurin21:${runtime.name}:${runtimeVersion}@${runtime.extension}")
+}
+
+tasks.register('checkJavaRuntimes') {
+    description = 'Downloads the Java runtimes for the programs and checks that they are the expected files'
+    doLast {
+        runtimes.each { platform, runtime ->
+            def archive = runtime.archive.singleFile
+            def digest = java.security.MessageDigest.getInstance('SHA-256')
+            archive.eachByte(1 << 16) { buffer, length -> digest.update(buffer, 0, length) }
+            def found = digest.digest().encodeHex().toString()
+            if (found != runtime.sha256) {
+                throw new GradleException("The Java runtime for ${platform} is not the expected file. Its SHA-256 is "
+                        + "${found} instead of ${runtime.sha256}. Delete ${archive} and try again.")
+            }
+        }
+    }
+}
+
+/** Adds the runtimes and the scripts that choose one. "installed" is the folder to update, or null for an archive. */
+ext.addJavaRuntimes = { CopySpec spec, File installed ->
+    spec.from('MekWars/runtime-dist') {
+        into 'runtime'
+    }
+    runtimes.each { platform, runtime ->
+        def archive = runtime.archive.elements.map { it.first().asFile }
+        spec.from((runtime.extension == 'zip') ? zipTree(archive) : tarTree(archive)) {
+            into "runtime/${platform}"
+            includeEmptyDirs = false
+            eachFile { details ->
+                // leave out the top folder of the archive, which is named after the version
+                def segments = details.relativePath.segments as List
+                def top = segments.indexOf(platform) + 1
+                details.relativePath = new RelativePath(true,
+                        (segments.take(top) + segments.drop(top + 1)) as String[])
+                // Gradle loses the permissions when it runs on Windows
+                if ((runtime.extension != 'zip') && (details.path ==~ /.*\/(bin\/[^\/]+|lib\/jspawnhelper|lib\/jexec)/)) {
+                    details.permissions {
+                        unix('755')
+                    }
+                }
+                if ((runtime.extension != 'zip') && (details.size == 0)) {
+                    // Gradle makes empty files of symbolic links. These lead to the same license in legal/java.base.
+                    if (!details.path.contains('/legal/')) {
+                        throw new GradleException("${details.path} is empty or a symbolic link, which is not supported")
+                    }
+                    details.exclude()
+                } else if (installed != null) {
+                    def existing = details.relativePath.getFile(installed)
+                    if ((existing.length() == details.size) && (existing.lastModified() >= details.lastModified)) {
+                        details.exclude()
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Deletes runtimes of another version from an installed program, because files of two versions must not mix. */
+ext.deleteOldJavaRuntimes = { File installed ->
+    runtimes.keySet().each { platform ->
+        def folder = new File(installed, "runtime/${platform}")
+        def release = [new File(folder, 'release'), new File(folder, 'Contents/Home/release')].find { it.exists() }
+        if (folder.exists() && !release?.text?.contains("\"${runtimeVersion}")) {
+            delete folder
+        }
+    }
+}

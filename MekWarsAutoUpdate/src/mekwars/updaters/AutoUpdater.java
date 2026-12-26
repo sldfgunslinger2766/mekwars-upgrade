@@ -74,122 +74,215 @@
 
 package mekwars.updaters;
 
-import java.io.BufferedInputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.Serial;
-import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
-import java.util.Hashtable;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
-import megamek.logging.MMLogger;
 import mekwars.updaters.utils.IOUtil;
-import mekwars.updaters.utils.Terminator;
-import mekwars.updaters.utils.VoidFunction;
 
+/**
+ * Brings the files of a local folder to the version of a {@link Repository}. All files are downloaded and checked
+ * first. If one of them cannot be replaced then, all get their old content back.
+ */
 public class AutoUpdater {
 
-    // Temporary directory to store the files that will be updated.
-    public static final String UPDATE_TMP_DIR = "update-tmp";
-    private static final MMLogger LOGGER = MMLogger.create(AutoUpdater.class);
+    /** The folder for the downloaded files. They stay there after a failure, so that the next try is shorter. */
+    public static final String UPDATE_TMP_DIR = "update-tmp/files";
+    private static final String OLD_FILES_DIR = "update-tmp/old";
+    private static final System.Logger LOGGER = System.getLogger(AutoUpdater.class.getName());
+
     protected SplashWindow splash;
     protected File localDir_;
-    protected Hashtable<String, File> copyMap_ = new Hashtable<String, File>();
+    private final Path root;
 
     public AutoUpdater(String localDir, SplashWindow splash) {
         localDir_ = new File(localDir);
+        root = localDir_.toPath().toAbsolutePath().normalize();
         this.splash = splash;
-
     }
 
+    /**
+     * Updates a folder without asking.
+     *
+     * @param args the local folder and the address of the repository
+     */
     public static void main(String[] args) throws IOException {
-        String repositoryName = "http://www.navtools.com/cosm-client";
-        String localDir = ".";
-
-
-        if (args.length > 2) {
+        if (args.length != 2) {
             usage();
-            System.exit(0);
-        } else if (args.length > 0) {
-            //if args.length == 1 or 2
-            localDir = args[0];
-
-            if (args.length == 2) {
-                repositoryName = args[1];
-            }
+            return;
         }
-
-        //create instance of UpdateFixScript singleton so any old one is
-        //overwritten
-        //UpdateFixScript.instance();
-        update(localDir, repositoryName, null);
-        Terminator.instance().exit(0);
+        update(args[0], args[1], null);
     }
 
     public static void usage() {
-        System.out.println("AutoUpdater: Update a local application from a " +
-                                 "remote repository.");
+        System.out.println("AutoUpdater: Update a local application from a remote repository.");
         System.out.println();
         System.out.println("Usage:");
         System.out.println(
-              "java com.navtools.autoupdate.AutoUpdater [local directory=.] [repository=www.navtools.com/cosm-client]");
+              "java -cp MekWarsAutoUpdate.jar mekwars.updaters.AutoUpdater <local directory> <repository address>");
     }
 
+    /**
+     * Updates a folder to the latest version of a repository without asking.
+     *
+     * @throws IOException if the update failed; the folder is unchanged then
+     */
     public static void update(String localDir, String repositoryName, SplashWindow splash) throws IOException {
-        AutoUpdater updater = new AutoUpdater(localDir, splash);
-        //updater.setProgressMonitor(new ProgressMonitor(new JWindow(),"Updating from remote repository","",0,1));
-        Repository repository = new Repository(repositoryName);
-        updater.updateToLatestVersion(repository);
+        new AutoUpdater(localDir, splash).updateToLatestVersion(new Repository(repositoryName));
     }
 
     public void updateToLatestVersion(Repository repository) throws IOException {
         try {
-            Version latest = repository.getLatestVersion();
-            updateToSpecificVersion(repository, latest);
-        } catch (URISyntaxException e) {
-            LOGGER.error(e, "Unable to update. Version not properly formatted.");
+            updateToSpecificVersion(repository, repository.getLatestVersion());
+        } catch (URISyntaxException ex) {
+            throw new IOException("Not a valid address", ex);
         }
     }
 
-    public void updateToSpecificVersion(Repository repository, Version version)
-          throws IOException {
-        //set up progress monitor for getting manifest
-        int stepsCompleted = 1;
-
-
-        setProgressNote("Updating to version %s".formatted(version.getName()));
-
-        setProgressNote("Retrieving remote manifest");
-
+    public void updateToSpecificVersion(Repository repository, Version version) throws IOException {
         try {
             VersionManifest manifest = version.getManifest();
-            List<FileInfo> fileDiffInfos = manifest.getDiffInfos(this);
-
-            //set up progress monitor for getting the rest of the files
-            setMaximumSteps(fileDiffInfos.size());
-            setProgress(stepsCompleted);
-
-            //for each file that differs, update it
-            for (FileInfo nextFileInfo : fileDiffInfos) {
-                FileDiff diff = repository.getDiff(nextFileInfo, version);
-                diff.setTempFileUpToDate(nextFileInfo.getTempFileUpToDate());
-                diff.apply(this, repository);
-                setProgress(++stepsCompleted);
-            }
-
-
+            updateFiles(repository, version, manifest.getDiffInfos(this));
             cleanUpLocalFiles(manifest);
-        } catch (URISyntaxException e) {
-            LOGGER.error(e, "Unable to update. Specific Version not properly formatted.");
+        } catch (URISyntaxException ex) {
+            throw new IOException("Not a valid version", ex);
         }
+    }
+
+    /**
+     * Downloads files, and then replaces the local ones.
+     *
+     * @param repository where the files are
+     * @param version    their version
+     * @param changes    the files, from {@link VersionManifest#getDiffInfos(AutoUpdater)}
+     *
+     * @throws IOException if this failed; the local files are unchanged then
+     */
+    void updateFiles(Repository repository, Version version, List<FileInfo> changes) throws IOException {
+        LOGGER.log(System.Logger.Level.INFO, "Updating {0} files to version {1}", changes.size(), version.getName());
+        setMaximumSteps(changes.size());
+        int stepsCompleted = 0;
+        for (FileInfo change : changes) {
+            FileDiff diff = repository.getDiff(change, version);
+            diff.setTempFileUpToDate(change.getTempFileUpToDate());
+            diff.apply(this, repository);
+            setProgress(++stepsCompleted);
+        }
+
+        setProgressNote(UpdateMessages.get("installing"));
+        install(changes);
+        LOGGER.log(System.Logger.Level.INFO, "Update finished");
+    }
+
+    private void install(List<FileInfo> changes) throws IOException {
+        List<Path> replaced = new ArrayList<>();
+        try {
+            for (FileInfo change : changes) {
+                Path localFile = getLocalFile(change.getLocalOffset());
+                Path oldFile = getOldFile(localFile);
+                Files.createDirectories(oldFile.getParent());
+                Files.createDirectories(localFile.getParent());
+                Files.deleteIfExists(oldFile);
+                if (Files.exists(localFile)) {
+                    // On Windows this fails if a program is using the file
+                    Files.move(localFile, oldFile);
+                }
+                replaced.add(localFile);
+                Files.move(getStagedFile(change.getLocalOffset()), localFile);
+            }
+        } catch (IOException ex) {
+            restore(replaced, ex);
+            throw ex;
+        }
+        for (Path localFile : replaced) {
+            Files.deleteIfExists(getOldFile(localFile));
+        }
+    }
+
+    private void restore(List<Path> replaced, IOException cause) {
+        for (Path localFile : replaced) {
+            try {
+                Path oldFile = getOldFile(localFile);
+                if (Files.exists(oldFile)) {
+                    Files.move(oldFile, localFile, StandardCopyOption.REPLACE_EXISTING);
+                } else {
+                    Files.deleteIfExists(localFile);
+                }
+            } catch (IOException ex) {
+                cause.addSuppressed(ex);
+            }
+        }
+    }
+
+    private Path getOldFile(Path localFile) {
+        return root.resolve(OLD_FILES_DIR).resolve(root.relativize(localFile));
+    }
+
+    /**
+     * Finds the local file for an entry of a manifest.
+     *
+     * @param offset the path in the manifest
+     *
+     * @return the absolute path
+     *
+     * @throws IOException if the path leads out of the folder, which a manifest must not do
+     */
+    Path getLocalFile(String offset) throws IOException {
+        return resolveInside(root, offset);
+    }
+
+    /**
+     * @param offset the path of a file in the manifest
+     *
+     * @return where the download of that file goes
+     *
+     * @throws IOException if the path leads out of the folder
+     */
+    Path getStagedFile(String offset) throws IOException {
+        return resolveInside(root.resolve(UPDATE_TMP_DIR), offset);
+    }
+
+    private static Path resolveInside(Path folder, String offset) throws IOException {
+        try {
+            Path path = folder.resolve(offset).normalize();
+            if (path.startsWith(folder) && !path.equals(folder)) {
+                return path;
+            }
+        } catch (InvalidPathException ex) {
+            throw new IOException("Not a valid file name: " + offset, ex);
+        }
+        throw new IOException("This file is outside of the program folder: " + offset);
+    }
+
+    /**
+     * Tells which files a server cannot change: the player's settings, the start scripts, and Java with the updater,
+     * which are in use now.
+     *
+     * @param localFile the path from {@link #getLocalFile(String)}
+     *
+     * @return {@code true} to leave the file alone
+     */
+    boolean isProtected(Path localFile) {
+        String path = root.relativize(localFile).toString().replace('\\', '/').toLowerCase(Locale.ROOT);
+        boolean isScript = !path.contains("/") && (path.endsWith(".bat") || path.endsWith(".sh"));
+        return isScript || path.startsWith("runtime/") || path.startsWith("update-tmp/")
+                     || path.startsWith("data/mwconfig.txt");
     }
 
     public void setProgressNote(String note) {
-        if (splash != null) {this.splash.getAnimator().setLabelText(note);}
+        if (splash != null) {
+            splash.getAnimator().setLabelText(note);
+        }
     }
 
     public void setMaximumSteps(int max) {
@@ -200,108 +293,41 @@ public class AutoUpdater {
 
     public void setProgress(int stepsCompleted) {
         if (splash != null) {
-
             splash.getProgressBar().setValue(stepsCompleted);
         }
     }
 
-    public void cleanUpLocalFiles(VersionManifest manifest) {
-        //get the list of directories to be cleaned up
-        List<String> dirsToCleanUp = manifest.getDirectoriesToCleanUp();
-
-        System.err.println("Begining Clean up.");
-        //get the list of files that the manifest says should
-        //be on the client
-        List<File> expectedFileStructure = getExpectedClientFileStructure(manifest);
-
-        //for each directory to be cleaned up
-        for (String dirName : dirsToCleanUp) {
-
-            setProgressNote("Cleaning up file directory");
-            //get the list of all files in the directories to be cleaned up
-            List<File> localFiles = IOUtil.getTree(new File(localDir_, dirName));
-
-            //for each file
-            for (File localFile : localFiles) {
-                //if the file is not part of the manifest's list, delete it.
-                if (!expectedFileStructure.contains(localFile) &&
-                          !localFile.isDirectory()) {
-                    System.err.println("Deleting " + localFile);
-                    localFile.deleteOnExit();
+    /**
+     * Deletes the files that do not belong to the version, but only in the folders that the manifest names for this.
+     *
+     * @param manifest the manifest of the version
+     *
+     * @throws IOException if the manifest names a folder outside the local one, or a file cannot be deleted
+     */
+    public void cleanUpLocalFiles(VersionManifest manifest) throws IOException {
+        Set<Path> expectedFiles = new HashSet<>();
+        for (String offset : manifest.getClientFileStructure()) {
+            expectedFiles.add(getLocalFile(offset));
+        }
+        for (String folder : manifest.getDirectoriesToCleanUp()) {
+            for (File file : IOUtil.getTree(getLocalFile(folder).toFile())) {
+                Path path = file.toPath();
+                if (file.isFile() && !expectedFiles.contains(path) && !isProtected(path)) {
+                    Files.delete(path);
                 }
             }
         }
     }
 
     /**
-     * Builds a list of file objects using the correct localDir from the list of expected file offsets in the manifest.
+     * @deprecated use {@link Files#newInputStream} with the path of the file
      */
-    public List<File> getExpectedClientFileStructure(VersionManifest manifest) {
-        //get the list of file offsets that the manifest says should
-        //be on the client
-        List<String> expectedOffsetStructure = manifest.getClientFileStructure();
-
-        //convert offset structure to a bunch of File objects
-        List<File> expectedFileStructure = new ArrayList<>(expectedOffsetStructure.size());
-
-        for (String offset : expectedOffsetStructure) {
-            expectedFileStructure.add(new File(localDir_, offset));
-        }
-
-        return expectedFileStructure;
-    }
-
-    public InputStream getLocalFileStream(FileInfo fileInfo) throws IOException, URISyntaxException {
-
-        //file is embedded in a jar file, must kludge
-        //java doesn't close inputstreams into jar files, so we
-        //must make a copy and open a stream into that
-        String[] urlParts = IOUtil.parseJarURL(fileInfo.getLocalOffset());
-        if (urlParts.length > 1) {
-            if (urlParts.length > 2) {
-                throw new IOException("Do not understand jars within jars");
-            }
-
-            //copy the jar to a temp file
-            File originalJarFile = new File(getLocalDir() + File.separator + urlParts[0]);
-            String originalJarFileName = originalJarFile.getAbsolutePath();
-            File tempJarFile;
-            if (!copyMap_.containsKey(originalJarFileName)) {
-                tempJarFile = File.createTempFile("copy", ".jar");
-                String tempJarFileName = tempJarFile.getAbsolutePath();
-
-                IOUtil.copy(originalJarFileName, tempJarFileName);
-                copyMap_.put(originalJarFileName, tempJarFile);
-
-                final File finalTempJarFile = tempJarFile;
-                Terminator.instance().runOnExit(new VoidFunction() {
-                    @Serial
-                    private static final long serialVersionUID = 1L;
-
-                    public Object execute() {
-                        finalTempJarFile.delete();
-                        return null;
-                    }
-                });
-            } else {
-                tempJarFile = copyMap_.get(originalJarFileName);
-            }
-
-            String completeURL = tempJarFile.toURI().toURL() + "!" + urlParts[1];
-
-            completeURL = IOUtil.fixJarURL(completeURL);
-            System.err.println("Reading from jarfile: " + completeURL);
-            return new BufferedInputStream(new URI(completeURL).toURL().openStream());
-        }
-
-        //else
-        System.err.println("Reading from file " + urlParts[0]);
-        return new FileInputStream(getLocalDir() + File.separator + urlParts[0]);
-
+    @Deprecated(since = "0.8.0.0", forRemoval = true)
+    public InputStream getLocalFileStream(FileInfo fileInfo) throws IOException {
+        return Files.newInputStream(getLocalFile(fileInfo.getLocalOffset()));
     }
 
     public String getLocalDir() {
         return localDir_.getAbsolutePath();
     }
 }
-

@@ -37,25 +37,31 @@ package mekwars.updaters;
 
 import java.util.StringTokenizer;
 
+/**
+ * One file of a {@link VersionManifest}.
+ */
 public class FileInfo {
+
     protected long crc32_;
     protected String remoteOffset_;
     protected String localOffset_;
     protected boolean tempFileUpToDate_ = false;
+    private final long size;
 
     /**
-     * Format of string: local directory offset*server directory offset*crc32 of remote file
+     * Format of string: local path*server path*crc32 of remote file, and optionally *size in bytes
      * <p>
-     * Examples: xith.bat*xith.bat*123437 jre/bin/java.exe*jre/bin/java.exe*912344845
-     * cosm.jar!com/navtools/util/IOUtil.class*cosm.jar/com/navtools/util/IOUtil.class*44359845
+     * Examples: MegaMek.jar*MegaMek.jar*912344845 lib/gson.jar*lib/gson.jar*44359845*283367
      *
      * @param manifestLine the string to be parsed
      */
     public FileInfo(String manifestLine) {
         StringTokenizer toker = new StringTokenizer(manifestLine, VersionManifest.separator);
+
         localOffset_ = toker.nextToken();
         remoteOffset_ = toker.nextToken();
         crc32_ = Long.parseLong(toker.nextToken());
+        size = toker.hasMoreTokens() ? Long.parseLong(toker.nextToken()) : 0;
     }
 
     public String getRemoteOffset() {
@@ -68,6 +74,13 @@ public class FileInfo {
 
     public long getCRC32() {
         return crc32_;
+    }
+
+    /**
+     * @return the size in bytes, or 0 if the manifest does not have it
+     */
+    public long getSize() {
+        return size;
     }
 
     public boolean getTempFileUpToDate() {

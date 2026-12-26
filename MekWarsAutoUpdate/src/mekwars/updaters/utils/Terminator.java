@@ -44,7 +44,10 @@ import java.io.File;
 import java.util.LinkedList;
 import java.util.List;
 
-
+/**
+ * @deprecated nothing uses this any more; use {@link Runtime#addShutdownHook(Thread)}
+ */
+@Deprecated(since = "0.8.0.0", forRemoval = true)
 public class Terminator {
     //check every 5 seconds for a kill me or killme.txt file
     public static final int KILL_CHECK_INTERVAL = 5000;

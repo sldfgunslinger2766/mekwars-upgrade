@@ -35,9 +35,21 @@
 
 package mekwars.updaters;
 
+import java.io.IOException;
+
+/**
+ * A difference between a local and a remote file.
+ */
 public abstract class FileDiff {
-    public abstract void apply(AutoUpdater updater, Repository repository);
+    /**
+     * Fetches what is needed to remove the difference, without changing the local file yet.
+     *
+     * @param updater    the updater of the local folder
+     * @param repository where the remote files are
+     *
+     * @throws IOException if the file could not be fetched completely
+     */
+    public abstract void apply(AutoUpdater updater, Repository repository) throws IOException;
 
     public abstract void setTempFileUpToDate(boolean isLatest);
 }
-

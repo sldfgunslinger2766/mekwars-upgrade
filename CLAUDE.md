@@ -36,8 +36,9 @@ Gradle 9.9 wrapper, Java 21 toolchain. On Windows use `.\gradlew.bat` in PowerSh
   - The install and run tasks refuse to work while `build/distributions` still holds a program folder of an older build, so that nobody loses sight of a campaign. Move it to `build/install`.
   - The memory and JVM options of the run tasks are also in the start scripts of the templates; change both.
   - `.run` holds shared IntelliJ run configurations for the install, run and distribution tasks. When a task is renamed, change them too.
+  - Every folder and archive has a complete Java for Windows, Linux and macOS in `runtime` (Eclipse Temurin, about 190 MB per archive). `gradle/java-runtimes.gradle` pins the version and checksums and downloads it. All start scripts must use `runtime/java.bat` or `runtime/java.sh` (from `MekWars/runtime-dist`), not `java`. An update of an installed folder keeps its old start scripts. The run tasks use the JDK of the build.
   - `gradle/runnable-jar.gradle` gives the jars their `Main-Class`, `Class-Path` and `Add-Opens`. `gradle/distributions.gradle` builds the folders and the archives.
-- `distributions` (or `clientDistribution`, `dedicatedDistribution`, `serverDistribution`) makes `build/distributions/MekWars-{Client,Dedicated,Server}-<version>.tar.gz`, together about 900 MB. They have the same contents as a new install, but come from the sources, never from `build/install`: a campaign, passwords or logs must not get into them. Add files to `contents` in `gradle/distributions.gradle`, which both use. The version is `mekwarsVersion` in `gradle.properties`; `checkVersion` compares it with the source code.
+- `distributions` (or `clientDistribution`, `dedicatedDistribution`, `serverDistribution`) makes `build/distributions/MekWars-{Client,Dedicated,Server}-<version>.tar.gz`, together about 1.5 GB. They have the same contents as a new install, but come from the sources, never from `build/install`: a campaign, passwords or logs must not get into them. Add files to `contents` in `gradle/distributions.gradle`, which both use. The version is `mekwarsVersion` in `gradle.properties`; `checkVersion` compares it with the source code.
 - `MekWars/build.xml` (Ant) and `MekWars/*Manifest.txt` are the pre-Gradle packaging and refer to old paths and package names.
 
 ### Checkstyle rules
@@ -93,6 +94,8 @@ Two separate channels:
 User commands (`/c name#arg#arg`) go `MWServ.clientRecieve` → `CampaignMain.fromUser`, which looks up the upper-cased name in a table and calls `Command.process(StringTokenizer, username)`. To add one: implement `mekwars.server.campaign.commands.Command` (in `commands/`, or `admin/`, `mod/`, `leader/`) and register it with `commands.put("NAME", ...)` in `CampaignMain.init()`. Unregistered classes are never reachable. Each command carries a numeric execution level that operators can reconfigure. Levels are plain ints because custom values (such as the faction leader level 30) are allowed; `IAuthenticator` has constants for the standard ones.
 
 Note there are several unrelated `Command` types: `mekwars.server.campaign.commands.Command` (server) and `mekwars.common.commands.Command` (protocol handler).
+
+The data port also answers HTTP `GET` requests of the updater (`ClientFileRequest`), with the files in `client-files` of the server folder (`ClientFiles`), whose version is `SERVER_VERSION` and a checksum of all files. `MekWarsAutoUpdate` runs from the start script before every start of the client (`CHECK`), or from the client if its version is wrong (`PLAYER`, through `UpdaterLauncher`). It replaces the libraries of the client, so it must not use any, not even `Common`; it runs from a copy in `update-tmp` to replace itself. It asks the player first. Dedicated hosts are only updated from `UPDATEURL`. `ClientUpdateTest` tests both sides together.
 
 ### Campaign server
 

@@ -54,7 +54,9 @@ public class Version {
 
     public VersionManifest getManifest() throws IOException, URISyntaxException {
         if (manifest_ == null) {
-            manifest_ = new VersionManifest(getCharFile("Manifest.txt"));
+            try (BufferedReader manifest = getCharFile("Manifest.txt")) {
+                manifest_ = new VersionManifest(manifest);
+            }
         }
 
         return manifest_;
@@ -65,7 +67,6 @@ public class Version {
     }
 
     public InputStream getBinaryFile(String filename) throws IOException, URISyntaxException {
-        filename = filename.replace(" ", "%20");
         return repository_.getBinaryFile(version_ + "/" + filename);
     }
 

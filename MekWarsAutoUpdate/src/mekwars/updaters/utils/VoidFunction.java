@@ -44,7 +44,10 @@ package mekwars.updaters.utils;
 
 import java.io.Serializable;
 
-
+/**
+ * @deprecated nothing uses this any more; use {@link Runtime#addShutdownHook(Thread)}
+ */
+@Deprecated(since = "0.8.0.0", forRemoval = true)
 public interface VoidFunction extends Serializable {
 
     /**

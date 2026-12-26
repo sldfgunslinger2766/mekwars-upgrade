@@ -101,7 +101,7 @@ Install, Run and Package.
 
 ## Use an archive
 
-An archive needs Java 21, but not the source code. Unpack it with `tar xzf <archive>`, which also works on Windows, and
+An archive needs neither Java nor the source code. Unpack it with `tar xzf <archive>`, which also works on Windows, and
 start the program in its folder:
 
 | Program | Windows | Linux and macOS |
@@ -109,6 +109,10 @@ start the program in its folder:
 | Client | `startClient.bat` | `./startClient.sh` |
 | Dedicated host | `startDedicatedHost.bat` | `./startDedicatedHost.sh` |
 | Server | `startserver.bat` | `./startserver.sh` |
+
+The folder `runtime` holds Java 21 ([Eclipse Temurin](https://adoptium.net)) for Windows, Linux (x64) and macOS (Intel and
+Apple processors). The start scripts always use it, even if another Java is installed. You can delete the folders of the
+other systems. Only on a system without a folder of its own, such as Linux on ARM, install Java 21 yourself.
 
 Before its first start, the server opens the Server Creation Wizard. It asks for the name, the ports and the game year, and
 then generates a campaign, loads the data of an old server, or starts with only the training faction. Without a screen, or
@@ -122,6 +126,24 @@ a server makes them in `campaign/backup`. The old files are only read. The wizar
 
 The server uses the ports 2347 (chat) and 4867 (data), set in `data/serverconfig.txt`. Set the address of the server for
 a dedicated host in `data/mwconfig.txt`.
+
+## Updates for players
+
+Every time a player starts the client with `startClient.bat` or `startClient.sh`, the updater compares its files with those
+in the folder `client-files` of the server, and offers to replace the ones that differ. This needs the address of the server,
+so it works from the second start on. If the server is offline or older, the client just starts.
+
+For operators (complete instructions: `docs/AutoUpdater.txt` in the folder of the server):
+
+- `client-files` has the structure of a client folder. It comes with the programs of the client. Add what your players need
+  too, such as custom units in `client-files/data/mekfiles/custom`. The files in it are public.
+- The version, for example `0.8.0.0-1a2b3c4d`, follows from the content of the files and is in the log at the start. You do
+  not have to set it, or restart the server after a change.
+- Updates use the data port of the server (4867). Settings, start scripts and the folder `runtime` of players never change,
+  and files are never deleted.
+- Updates are not encrypted or signed. Players should only accept them from servers that they trust.
+- To use a web server instead, set `UPDATEURL` in the `data/mwconfig.txt` of the clients. It needs `LatestVersion.ver` with the
+  name of a folder, and in that folder the files and the `Manifest.txt` that `MekWarsAutoUpdate.jar` makes.
 
 ## License
 

@@ -43,6 +43,7 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.CMainFrame;
 import mekwars.common.persistence.BinReader;
 import mekwars.common.persistence.BinWriter;
+import mekwars.common.util.UpdaterLauncher;
 
 /**
  * Calls to the data retrieving server and gets data for planets and factions
@@ -411,9 +412,7 @@ public class DataFetchClient {
                 if (update == javax.swing.JOptionPane.YES_OPTION) {
                     try {
                         client.goodbye();
-                        Runtime runtime = Runtime.getRuntime();
-                        String[] call = { "java", "-jar", "./MekWarsAutoUpdate.jar", "PLAYER" };
-                        runtime.exec(call);
+                        UpdaterLauncher.start("PLAYER");
                         LOGGER.error("Starting Update!");
                     } catch (Exception ex) {
                         LOGGER.error(ex, "");
@@ -424,9 +423,7 @@ public class DataFetchClient {
                 try {
                     client.stopHost();
                     client.goodbye();
-                    Runtime runtime = Runtime.getRuntime();
-                    String[] call = { "java", "-jar", "MekWarsAutoUpdate.jar", "DEDICATED" };
-                    runtime.exec(call);
+                    UpdaterLauncher.start("DEDICATED");
                 } catch (Exception ex) {
                     LOGGER.error(ex, "");
                 }
