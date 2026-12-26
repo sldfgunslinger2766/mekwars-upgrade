@@ -95,6 +95,8 @@ User commands (`/c name#arg#arg`) go `MWServ.clientRecieve` → `CampaignMain.fr
 
 Note there are several unrelated `Command` types: `mekwars.server.campaign.commands.Command` (server) and `mekwars.common.commands.Command` (protocol handler).
 
+The data port also answers HTTP `GET` requests of the updater (`ClientFileRequest`), with the files in `client-files` of the server folder (`ClientFiles`), whose version is `SERVER_VERSION` and a checksum of all files. `MekWarsAutoUpdate` runs from the start script before every start of the client (`CHECK`), or from the client if its version is wrong (`PLAYER`, through `UpdaterLauncher`). It replaces the libraries of the client, so it must not use any, not even `Common`; it runs from a copy in `update-tmp` to replace itself. It asks the player first. Dedicated hosts are only updated from `UPDATEURL`. `ClientUpdateTest` tests both sides together.
+
 ### Campaign server
 
 `CampaignMain` is a global singleton (`CampaignMain.campaignMain`) used throughout the server. Its constructor loads all state and starts the data provider and background threads: `TickThread` and `SliceThread` (which drive periodic campaign processing through `CampaignMain.tick`/`slice`) and `ImmunityThread`.

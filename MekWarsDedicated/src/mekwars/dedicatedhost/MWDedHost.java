@@ -111,6 +111,7 @@ import mekwars.common.threads.ClientThread;
 import mekwars.common.threads.RepairManagmentThread;
 import mekwars.common.threads.SalvageManagmentThread;
 import mekwars.common.util.UnitUtils;
+import mekwars.common.util.UpdaterLauncher;
 import mekwars.dedicatedhost.protocol.DataFetchClient;
 
 
@@ -2309,10 +2310,7 @@ public final class MWDedHost extends GameHost implements IClient {
                 myServer.die();
             }
             goodbye();
-            Runtime runtime = Runtime.getRuntime();
-            String[] call =
-                  { "java", "-jar", UPDATER_FILE, "DEDICATED", getConfigParam("DEDUPDATECOMMANDFILE") };
-            runtime.exec(call);
+            UpdaterLauncher.start("DEDICATED");
         } catch (Exception ex) {
             LOGGER.error(ex, "");
         }

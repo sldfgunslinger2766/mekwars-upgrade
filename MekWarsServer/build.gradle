@@ -50,6 +50,8 @@ apply from: "${rootDir}/gradle/unit-tests.gradle"
 
 dependencies {
     testImplementation 'org.mockito:mockito-core:5.23.0'
+    // tests the updater against the server that it gets its files from
+    testImplementation project(':MekWarsAutoUpdate')
 }
 
 def buildTables = file("${rootDir}/MekWars/server-dist/data/buildtables")

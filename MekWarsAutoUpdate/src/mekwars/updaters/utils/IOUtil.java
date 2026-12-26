@@ -40,7 +40,6 @@
 package mekwars.updaters.utils;
 
 import java.io.*;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -223,7 +222,7 @@ public class IOUtil {
     }
 
     public static void main(String[] args) throws Exception {
-        copy(new BufferedInputStream(new URL(args[0]).openStream()), new FileOutputStream(args[1]));
+        copy(new BufferedInputStream(java.net.URI.create(args[0]).toURL().openStream()), new FileOutputStream(args[1]));
     }
 
     /**

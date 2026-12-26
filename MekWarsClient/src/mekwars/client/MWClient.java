@@ -121,6 +121,7 @@ import mekwars.common.threads.ThreadManager;
 import mekwars.common.util.MunitionUtils;
 import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitUtils;
+import mekwars.common.util.UpdaterLauncher;
 
 public final class MWClient extends GameHost implements IClient {
     private static final MMLogger LOGGER = MMLogger.create(MWClient.class);
@@ -1081,10 +1082,7 @@ public final class MWClient extends GameHost implements IClient {
                 try {
                     stopHost();
                     goodbye();
-                    Runtime runtime = Runtime.getRuntime();
-                    String[] call = { "java", "-jar", "MekWarsAutoUpdate.jar",
-                                      "DEDICATED" };
-                    runtime.exec(call);
+                    UpdaterLauncher.start("DEDICATED");
                 } catch (Exception ex) {
                     LOGGER.error(ex, "");
                 }
@@ -1673,11 +1671,7 @@ public final class MWClient extends GameHost implements IClient {
                             myServer.die();
                         }
                         goodbye();
-                        Runtime runtime = Runtime.getRuntime();
-                        String[] call = { "java", "-jar",
-                                          "MekWarsAutoUpdate.jar", "DEDICATED",
-                                          getConfigParam("DEDUPDATECOMMANDFILE") };
-                        runtime.exec(call);
+                        UpdaterLauncher.start("DEDICATED");
                     } catch (Exception ex) {
                         LOGGER.error(ex, "");
                     }
@@ -2899,9 +2893,7 @@ public final class MWClient extends GameHost implements IClient {
         try {
             // this.stopHost();
             goodbye();
-            Runtime runtime = Runtime.getRuntime();
-            String[] call = { "java", "-jar", "MekWarsAutoUpdate.jar", "PLAYER" };
-            runtime.exec(call);
+            UpdaterLauncher.start("PLAYER");
         } catch (Exception ex) {
             LOGGER.error(ex, "");
         }

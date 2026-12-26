@@ -4,6 +4,18 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ The updater works again and is part of the client. At every start it compares the
+  client with the files in the new folder client-files of the server, and offers
+  to replace those that differ. If one file fails, nothing changes. The server
+  makes the version from the files and sends them on its data port.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * The folder client-files holds the programs of the client. Add     *
+  * files that your players need, such as custom units. Everybody     *
+  * can download them. Players need the new startClient.bat or        *
+  * startClient.sh once.                                              *
+  *********************************************************************
 + The client, the dedicated host and the server come with their own Java 21 for
   Windows, Linux and macOS, in the folder runtime. Java no longer has to be
   installed, and another installed version does no harm.

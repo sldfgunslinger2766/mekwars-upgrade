@@ -35,7 +35,7 @@
 // Stop the programs in these folders first. Replacing the jars of a running program breaks it later, without a clear
 // error, when it loads its next class.
 
-['MekWarsClient', 'MekWarsAdmin', 'MekWarsOpEditor', 'MekWarsDedicated', 'MekWarsServer'].each {
+['MekWarsAutoUpdate', 'MekWarsClient', 'MekWarsAdmin', 'MekWarsOpEditor', 'MekWarsDedicated', 'MekWarsServer'].each {
     evaluationDependsOn(":${it}")
 }
 
@@ -51,7 +51,7 @@ def serverTemplate = file('MekWars/server-dist')
 
 // Jars that the programs look for in the folder they are started from; all others belong in lib
 def topLevelJars = ['MegaMek.jar', 'MekWarsClient.jar', 'MekWarsAdmin.jar', 'MekWarsOpEditor.jar', 'MekWarsDed.jar',
-                    'MekWarsServer.jar']
+                    'MekWarsServer.jar', 'MekWarsAutoUpdate.jar']
 
 // What MegaMek, MegaMekLab and MekHQ read without a window. The fonts are for record sheets.
 def serverData = ['mekfiles/**', 'universe/**', 'names/**', 'rat/**', 'forcegenerator/**', 'scenario*/**',
@@ -71,6 +71,12 @@ def addPrograms = { CopySpec spec, List<String> programs ->
             into 'lib'
         }
     }
+}
+
+/** Adds everything that players start or load as a program, for their own folder or for the updates from a server. */
+def addClientPrograms = { CopySpec spec ->
+    addPrograms(spec, ['MekWarsClient', 'MekWarsAdmin', 'MekWarsOpEditor'])
+    spec.from(tasks.getByPath(':MekWarsAutoUpdate:jar'))
 }
 
 /** Adds MegaMek data. Installed files that are current are skipped, which saves minutes. */
@@ -112,7 +118,7 @@ def addTemplate = { CopySpec spec, File installed, File template, Closure filter
 /** What each program consists of, for its installed folder and its archive. */
 def contents = [
         client   : { CopySpec spec, File installed ->
-            addPrograms(spec, ['MekWarsClient', 'MekWarsAdmin', 'MekWarsOpEditor'])
+            addClientPrograms(spec)
             addMegaMekData(spec, installed) {}
             addTemplate(spec, installed, clientTemplate) {
                 // old libraries, and old MegaMek data that mm-data replaces
@@ -132,6 +138,10 @@ def contents = [
         },
         server   : { CopySpec spec, File installed ->
             addPrograms(spec, ['MekWarsServer'])
+            // the server offers these to the updater of its clients
+            spec.into('client-files') {
+                addClientPrograms(delegate)
+            }
             addMegaMekData(spec, installed) {
                 include serverData
             }

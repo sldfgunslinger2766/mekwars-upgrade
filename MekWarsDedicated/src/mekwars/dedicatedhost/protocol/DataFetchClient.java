@@ -51,6 +51,7 @@ import mekwars.common.Influences;
 import mekwars.common.gui.CMainFrame;
 import mekwars.common.persistence.BinReader;
 import mekwars.common.persistence.BinWriter;
+import mekwars.common.util.UpdaterLauncher;
 import mekwars.dedicatedhost.MWDedHost;
 
 
@@ -253,9 +254,7 @@ public class DataFetchClient {
                 if (update == JOptionPane.YES_OPTION) {
                     try {
                         dedHost.goodbye();
-                        Runtime runtime = Runtime.getRuntime();
-                        String[] call = { "java", "-jar", "./MekWarsAutoUpdate.jar", "PLAYER" };
-                        runtime.exec(call);
+                        UpdaterLauncher.start("PLAYER");
                         LOGGER.error("Starting Update!");
                     } catch (Exception ex) {
                         LOGGER.error(ex, "");
@@ -267,9 +266,7 @@ public class DataFetchClient {
                 try {
                     /*dedHost.stopHost();
                     dedHost.goodbye();
-                    Runtime runtime = Runtime.getRuntime();
-                    String[] call = {"java","-jar","MekWarsAutoUpdate.jar","DEDICATED"};
-                    runtime.exec(call);*/
+                    UpdaterLauncher.start("DEDICATED");*/
 
                     if (Integer.parseInt(dedHost.getConfigParam("MAXPLAYERS")) > 0) {
                         dedHost.getConfig().setParam("MAXPLAYERS", "0");
