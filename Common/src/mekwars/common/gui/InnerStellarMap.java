@@ -512,7 +512,7 @@ public class InnerStellarMap extends JComponent
                         name = house.getName();
                     }
 
-                    label = new JEditorPane("text/html",
+                    label = createPlanetInfo(
                           String.format("<html>%s<b>Original Owner:</b><br><font color=%s>%s</font></html>", mapPanel.getPPanel()
                                              .getPlanet()
                                              .getAdvanceDescription(client.getUser(client.getUsername())
@@ -536,7 +536,7 @@ public class InnerStellarMap extends JComponent
                         name = houseByName.getName();
                     }
 
-                    label = new JEditorPane("text/html",
+                    label = createPlanetInfo(
                           String.format("<html>%s<b>Original Owner:</b><br><font color=%s>%s</font></html>", mapPanel.getPPanel()
                                              .getPlanet()
                                              .getLongDescription(true), color, name));
@@ -675,7 +675,7 @@ public class InnerStellarMap extends JComponent
                         name = h.getName();
                     }
 
-                    label = new JEditorPane("text/html",
+                    label = createPlanetInfo(
                           String.format("<html>%s<b>Original Owner:</b><br><font color=%s>%s</font></html>", mapPanel.getPPanel()
                                              .getPlanet()
                                              .getAdvanceDescription(client.getUser(client.getUsername())
@@ -699,7 +699,7 @@ public class InnerStellarMap extends JComponent
                         name = houseByName.getName();
                     }
 
-                    label = new javax.swing.JEditorPane("text/html",
+                    label = createPlanetInfo(
                           String.format("<html>%s<b>Original Owner:</b><br><font color=%s>%s</font></html>", mapPanel.getPPanel()
                                              .getPlanet()
                                              .getLongDescription(true), color, name));
@@ -715,6 +715,14 @@ public class InnerStellarMap extends JComponent
                 }
             }
         }
+    }
+
+    /** Creates the text of the planet information. The editor kit keeps the colors of the factions readable. */
+    private static JEditorPane createPlanetInfo(String html) {
+        JEditorPane planetInfo = new JEditorPane();
+        planetInfo.setEditorKit(new MyHTMLEditorKit());
+        planetInfo.setText(html);
+        return planetInfo;
     }
 
     /**
@@ -1242,6 +1250,7 @@ public class InnerStellarMap extends JComponent
                     name = house.getName();
                     id = house.getId();
                 }
+                color = ClientTheme.readableHtml(color, "ToolTip.background");
 
                 result.append(String.format("<TR><TD><font color=%s>%s</font></TD><TD>%s%%</TD></TR>", color, name, Math.floor((double) (100 *
                                                                                                                     planet.getInfluence()

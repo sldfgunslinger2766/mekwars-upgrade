@@ -4,6 +4,8 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ All windows follow the theme: the update windows, the planet information and tooltips of the
+  map, and the warning in the client configuration were hard to read or always light.
 + The faction status now shows factories that change hands at once, and gets the current list
   of factories and components on every tick. Before, each change of a refresh time made the
   client drop the update, and a faction that got a contested planet back did not see its

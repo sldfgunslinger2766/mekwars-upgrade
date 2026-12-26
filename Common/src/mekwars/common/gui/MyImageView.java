@@ -634,7 +634,7 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
                 border = 2;
             }
             borderColor = null;
-            graphics.setColor(Color.black);
+            graphics.setColor(getContainer().getForeground());
             // Draw grow box:
             graphics.fillRect(x + width - 5, y + height - 5, 5, 5);
         }

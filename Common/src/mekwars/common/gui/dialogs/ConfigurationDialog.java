@@ -633,10 +633,10 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
                                                                                  "below unless you want to use this client as<br>" +
                                                                                  "a dedicated host. Options above are general<br>" +
                                                                                  "and may be set any time.</b></CENTER></body></HTML>");
-        dedicatedServiceHeader.setForeground(java.awt.Color.RED);
+        dedicatedServiceHeader.setForeground(ClientTheme.readable(java.awt.Color.RED, ClientTheme.getBackgroundColor()));
         dedicatedServiceHeader.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
         dedicatedServiceHeader.setBorder(javax.swing.BorderFactory.createCompoundBorder(
-              javax.swing.BorderFactory.createLineBorder(java.awt.Color.BLACK, 1),
+              ClientTheme.createLineBorder(),
               javax.swing.BorderFactory.createEmptyBorder(4, 5, 4, 5)));
         hostPanelWrapper.add(dedicatedServiceHeader);
         hostPanelWrapper.add(new javax.swing.JLabel("\n"));
