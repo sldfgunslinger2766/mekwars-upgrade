@@ -102,6 +102,10 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
     private CCommPanel CommPanel;
     /** HQ (Command Center / Hangars) tab; {@code null} unless {@code HQ_TAB_VISIBLE} is set. */
     private CHQPanel HQPanel = null;
+    /** Tab with the player's pilots; {@code null} unless {@code PERSONNEL_TAB_VISIBLE} is set. */
+    private PersonnelPanel personnelPanel = null;
+    /** Action bound to the personnel tab's mnemonic keystroke; selects {@link #personnelPanel}. */
+    private CSelectTabAction personnelSelect = null;
     /** Black Market (unit buy/sell) tab; {@code null} unless {@code BM_TAB_VISIBLE} is set. */
     private CBMPanel BMPanel = null;
     /** House Status tab; always constructed, but only added to a tab strip when {@code H_STATUS_TAB_VISIBLE} is set. */
@@ -217,6 +221,8 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
                       CommPanel);
             }
         }
+
+        addPersonnelTab();
 
         if (client.getConfig().isParam("BM_TAB_VISIBLE")) {
             BMPanel = new CBMPanel(client);
@@ -368,6 +374,29 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
         }
 
         MainTPane.addChangeListener(this);
+    }
+
+    /**
+     * Adds the tab with the player's pilots if the player wants to see it, and creates its panel the first
+     * time.
+     */
+    private void addPersonnelTab() {
+        if (!client.getConfig().isParam("PERSONNEL_TAB_VISIBLE")) {
+            return;
+        }
+        if (personnelPanel == null) {
+            personnelPanel = new PersonnelPanel(client);
+            personnelSelect = new CSelectTabAction(personnelPanel);
+        }
+
+        String name = client.getConfig().getParam("PERSONNEL_TAB_NAME");
+        String mnemonic = client.getConfig().getParam("PERSONNEL_MNEMONIC");
+        String tooltip = PersonnelPanel.getTabTooltip(mnemonic);
+        if (client.getConfig().isParam("PERSONNEL_IN_TOP_ROW")) {
+            addPanelMain(personnelPanel, personnelSelect, name, tooltip, mnemonic, "PersonnelSelect");
+        } else {
+            addPanelCComm(personnelPanel, personnelSelect, name, tooltip, mnemonic, "PersonnelSelect", CommPanel);
+        }
     }
 
     /**
@@ -612,6 +641,11 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
         return HQPanel;
     }
 
+    /** @return the tab with the player's pilots, or {@code null} if {@code PERSONNEL_TAB_VISIBLE} is disabled. */
+    public PersonnelPanel getPersonnelPanel() {
+        return personnelPanel;
+    }
+
     /** @return the Black Market tab panel, or {@code null} if {@code BM_TAB_VISIBLE} is disabled. */
     public CBMPanel getBMPanel() {
         return BMPanel;
@@ -716,7 +750,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
      * the player has hidden, because Swing itself only updates those that belong to a window.
      */
     public void refreshTheme() {
-        Stream.of(HQPanel, BMPanel, HSPanel, RulesPanel, BMETabbed, BattlePanel, MapPanel)
+        Stream.of(HQPanel, personnelPanel, BMPanel, HSPanel, RulesPanel, BMETabbed, BattlePanel, MapPanel)
               .filter(panel -> (panel != null) && (panel.getParent() == null))
               .forEach(SwingUtilities::updateComponentTreeUI);
 
@@ -776,6 +810,8 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
                       CommPanel);
             }
         }
+
+        addPersonnelTab();
 
         if (client.getConfig().isParam("BM_TAB_VISIBLE")) {
             if (BMPanel == null) {

@@ -36,6 +36,7 @@ package mekwars.server.campaign;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.Properties;
 import java.util.Random;
@@ -50,6 +51,7 @@ import mekwars.common.BMEquipment;
 import mekwars.common.Planet;
 import mekwars.common.SubFaction;
 import mekwars.common.Unit;
+import mekwars.common.UnitFactory;
 import mekwars.common.util.ComponentToCritsConverter;
 import mekwars.common.util.StringUtils;
 import mekwars.common.util.TokenReader;
@@ -2212,60 +2214,15 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     public String getCompleteStatus() {
 
         String cmdDelim = "|";// used to separate HS| subcommands
-        String internalDelim = "$";// used to separate elements within
-        // subcommands
 
         // first item, name
         StringBuilder result = new StringBuilder();
         result.append("HS|FN|" + getName() + cmdDelim);
 
-        /*
-         * Second, append misc. component information. Standard loop through all
-         * weight classes and types.
-         *
-         * Structure: CC|weight$type$components$producableunits|
-         */
-        for (int type_id = 0; type_id < Unit.TOTAL_TYPES; type_id++) {
-            for (int weight = Unit.LIGHT; weight <= Unit.ASSAULT; weight++) {
-                result.append(getHSPPChangeString(weight, type_id));
-            }
-        }
+        result.append(getFactoryStatus());
 
         /*
-         * Third block - factories. Use AF| commands to add factories to each
-         * type and weight class. Similar to component loop above, but factory
-         * entries contain more information.
-         *
-         * Loop through all worlds, check control, and send owned factories.
-         *
-         * Structure: AF|weight$metatype$founder$planet$name$refreshtime$ID|
-         */
-        for (SPlanet currPlanet : getPlanets().values()) {
-
-            // skip unowned & contested worlds
-            if (!equals(currPlanet.getOwner())) {
-                continue;
-            }
-
-            for (int i = 0; i < currPlanet.getUnitFactories().size(); i++) {
-                SUnitFactory currFactory = (SUnitFactory) currPlanet.getUnitFactories().get(i);
-                result.append("AF" + cmdDelim);// cmd header
-
-                result.append(currFactory.getWeightclass() + internalDelim);
-                result.append(currFactory.getType() + internalDelim);
-
-                result.append(currFactory.getFounder() + internalDelim);
-                result.append(currFactory.getPlanet().getName() + internalDelim);
-                result.append(currFactory.getName() + internalDelim);
-                result.append(currFactory.getTicksUntilRefresh() + internalDelim);
-                result.append(currFactory.getAccessLevel() + internalDelim);
-                result.append(currFactory.getID() + internalDelim);
-                result.append(cmdDelim);
-            }
-        }
-
-        /*
-         * Fourth, and final, block - units in faction bays.
+         * Final block - units in faction bays.
          */
 
         if (!(this.isNewbieHouse() && Boolean.parseBoolean(CampaignMain.campaignMain.getConfig("HiddenBMUnits")))) {
@@ -2286,6 +2243,56 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             }
         }
         return result.toString();
+    }
+
+    /**
+     * @return the commands with the components and all factories of this faction, for the faction status of a client
+     */
+    private String getFactoryStatus() {
+        StringBuilder result = new StringBuilder();
+
+        /*
+         * Misc. component information. Standard loop through all
+         * weight classes and types.
+         *
+         * Structure: CC|weight$type$components$producableunits|
+         */
+        for (int type_id = 0; type_id < Unit.TOTAL_TYPES; type_id++) {
+            for (int weight = Unit.LIGHT; weight <= Unit.ASSAULT; weight++) {
+                result.append(getHSPPChangeString(weight, type_id));
+            }
+        }
+
+        /*
+         * Factories. Use AF| commands to add factories to each
+         * type and weight class. Similar to component loop above, but factory
+         * entries contain more information.
+         *
+         * Loop through all worlds, check control, and send owned factories.
+         *
+         * Structure: AF|weight$metatype$founder$planet$name$refreshtime$accesslevel$ID|
+         */
+        for (SPlanet currPlanet : getPlanets().values()) {
+
+            // skip unowned & contested worlds
+            if (!equals(currPlanet.getOwner())) {
+                continue;
+            }
+
+            // a copy, because commands can change the factories meanwhile
+            for (UnitFactory factory : new ArrayList<>(currPlanet.getUnitFactories())) {
+                result.append(((SUnitFactory) factory).getHSAdditionString());
+            }
+        }
+        return result.toString();
+    }
+
+    /**
+     * Sends the components and all factories to the players of this faction who are online. This replaces the list that
+     * their clients have, so it also corrects changes that they were not told about.
+     */
+    public void sendFactoryStatus() {
+        CampaignMain.campaignMain.doSendToAllOnlinePlayers(this, "HS|FR|0|" + getFactoryStatus(), false);
     }
 
     public String getColoredNameAsLink() {

@@ -277,6 +277,10 @@ public class GUIClientConfig implements IClientConfig, Serializable {
         defaults.setProperty("HQTABNAME", "Headquarters");
         defaults.setProperty("HQINTOPROW", "YES");
         defaults.setProperty("HQMNEMONIC", "Q");
+        defaults.setProperty("PERSONNELTABVISIBLE", "YES");
+        defaults.setProperty("PERSONNELTABNAME", "Personel");
+        defaults.setProperty("PERSONNELINTOPROW", "YES");
+        defaults.setProperty("PERSONNELMNEMONIC", "N");
         defaults.setProperty("RULESTABVISIBLE", "YES"); //@Salient
         defaults.setProperty("RULESTABNAME", "Rules");
         defaults.setProperty("RULESINTOPROW", "YES");

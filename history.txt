@@ -4,6 +4,14 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ The faction status now shows factories that change hands at once, and gets the current list
+  of factories and components on every tick. Before, each change of a refresh time made the
+  client drop the update, and a faction that got a contested planet back did not see its
+  factories. Creating or removing factories as an admin also updates it.
++ New tab "Personel" beside the headquarters: the player's pilots, in the personal queue and
+  in units, with their unit, gunnery, piloting, special abilities and experience. Its name, key, visibility and row can
+  be changed in the client configuration like those of the other tabs.
++ Fixed: the client did not read the trait of pilots in the personal queue.
 + Planets can have static maps: continents with a finished board of data/boards. Add them with
   "Add Static Map" on the tab "Terrain" of the planet editor, or with admincreateterrain and
   a terrain named "Static Map: folder/board". See docs/StaticMaps.txt.

@@ -36,6 +36,7 @@ package mekwars.common.campaign;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.StringTokenizer;
 
 import megamek.logging.MMLogger;
@@ -72,6 +73,15 @@ public class CPersonalPilotQueues {
     /** Waiting Aerospace pilots, indexed by weight class. */
     private final ArrayList<LinkedList<Pilot>> aeroPilots = new ArrayList<>();
 
+    /**
+     * A pilot who waits in the queue, with the kind of unit that the pilot can be assigned to.
+     *
+     * @param unitType    the unit type of the queue, for example {@link Unit#MEK}
+     * @param weightClass the weight class of the queue, for example {@link Unit#LIGHT}
+     * @param pilot       the pilot
+     */
+    public record QueuedPilot(int unitType, int weightClass, Pilot pilot) {}
+
     // CONSTRUCTOR
 
     /**
@@ -104,7 +114,7 @@ public class CPersonalPilotQueues {
      *
      * @param ST tokenizer positioned at the unit-type token of a single addPilot payload.
      */
-    public void addPilot(StringTokenizer ST) {
+    public synchronized void addPilot(StringTokenizer ST) {
         try {
             int pilotType = TokenReader.readInt(ST);
             int pilotClass = TokenReader.readInt(ST);
@@ -124,7 +134,7 @@ public class CPersonalPilotQueues {
      * Reads name, experience, gunnery, and piloting skill, then a skill count followed by that many
      * {@link PilotSkill} entries. Certain named skills carry extra payload beyond the base PilotSkill fields and are
      * special-cased here: "Weapon Specialist" reads an extra weapon-name token, "Trait" reads an extra
-     * current-faction token, and "Edge" reads four extra booleans (TAC/KO/head-hit/explosion re-roll flags). Finally
+     * trait-name token, and "Edge" reads four extra booleans (TAC/KO/head-hit/explosion re-roll flags). Finally
      * reads a kill count.
      *
      * @param pilotData the "#"-delimited fields describing a single pilot.
@@ -154,7 +164,7 @@ public class CPersonalPilotQueues {
             }
 
             if (skill.getName().equals("Trait")) {
-                pilot.setCurrentFaction(TokenReader.readString(subTokenizer));
+                pilot.setTraitName(TokenReader.readString(subTokenizer));
             }
 
             if (skill.getName().equals("Edge")) {
@@ -207,7 +217,7 @@ public class CPersonalPilotQueues {
      *
      * @param stringTokenizer tokenizer positioned at the unit-type token of a single removePilot payload.
      */
-    public void removePilot(StringTokenizer stringTokenizer) {
+    public synchronized void removePilot(StringTokenizer stringTokenizer) {
 
         try {
             int pilotType = TokenReader.readInt(stringTokenizer);
@@ -236,6 +246,24 @@ public class CPersonalPilotQueues {
     }
 
     /**
+     * Copies the pilots of all queues into one list. Unlike the queues themselves, it is safe to read while messages of
+     * the server change the queues.
+     *
+     * @return all waiting pilots, by unit type and weight class, in the order of their queues
+     */
+    public synchronized List<QueuedPilot> getAllPilots() {
+        List<QueuedPilot> pilots = new ArrayList<>();
+        for (int unitType : List.of(Unit.MEK, Unit.PROTOMEK, Unit.AERO)) {
+            for (int weightClass = Unit.LIGHT; weightClass <= Unit.ASSAULT; weightClass++) {
+                for (Pilot pilot : getPilotQueue(unitType, weightClass)) {
+                    pilots.add(new QueuedPilot(unitType, weightClass, pilot));
+                }
+            }
+        }
+        return pilots;
+    }
+
+    /**
      * Convert a server-generated String into useful data-actual pilots, in proper type and class-based LinkedLists.
      * <p>
      * NOTE: String send by the server is generated in SPPQueues.java and delimited with $'s (main) and #'s
@@ -248,7 +276,7 @@ public class CPersonalPilotQueues {
      *
      * @param stringFromServer the full "$"-delimited PPQ payload for this player.
      */
-    public void fromString(String stringFromServer) {
+    public synchronized void fromString(String stringFromServer) {
         StringTokenizer mainTokenizer = new StringTokenizer(stringFromServer, "$");
 
         // first, clear all existing pilots from the linked lists

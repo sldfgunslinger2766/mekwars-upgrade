@@ -2220,6 +2220,7 @@ public final class CampaignMain implements Serializable {
                     toUser("SM|" + houseTickInfo, currP.getName(), false);
                 }
 
+                currH.sendFactoryStatus();
             }// end if(there is a player in the faction)
         }// end for(all houses)
 

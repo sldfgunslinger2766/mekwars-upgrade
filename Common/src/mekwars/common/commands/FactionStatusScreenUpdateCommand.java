@@ -38,6 +38,7 @@ package mekwars.common.commands;
 
 import java.util.StringTokenizer;
 
+import megamek.logging.MMLogger;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 
 /**
@@ -49,6 +50,7 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
  * @author Imi (immanuel.scholz@gmx.de)
  */
 public class FactionStatusScreenUpdateCommand extends Command {
+    private static final MMLogger LOGGER = MMLogger.create(FactionStatusScreenUpdateCommand.class);
 
     /**
      * @see Command#Command(IClient)
@@ -79,7 +81,12 @@ public class FactionStatusScreenUpdateCommand extends Command {
         while (stringTokenizer.hasMoreTokens()) {
             cmdName = stringTokenizer.nextToken();
             cmdData = stringTokenizer.nextToken();
-            this.issueSubCommand(cmdName, cmdData);
+            try {
+                this.issueSubCommand(cmdName, cmdData);
+            } catch (RuntimeException ex) {
+                // the other changes must still be shown
+                LOGGER.error(ex, "Cannot read the faction status update {}|{}", cmdName, cmdData);
+            }
 
             if (cmdName.equals("CA")) {
                 return;//return without updating view
@@ -111,6 +118,7 @@ public class FactionStatusScreenUpdateCommand extends Command {
      *     <li>{@code AF} - add a faction factory</li>
      *     <li>{@code RF} - remove a faction factory</li>
      *     <li>{@code CF} - change/update a faction factory</li>
+     *     <li>{@code FR} - remove all factories (ignores {@code cmdData}); the current ones follow as {@code AF}</li>
      *     <li>{@code CA} - clear all house status data (ignores {@code cmdData})</li>
      * </ul>
      * Any code not in this list is silently ignored.
@@ -143,6 +151,7 @@ public class FactionStatusScreenUpdateCommand extends Command {
                                .addFactionFactory(cmdData);
             case "RF" -> client.getMainFrame().getMainPanel().getHSPanel().removeFactionFactory(cmdData);
             case "CF" -> client.getMainFrame().getMainPanel().getHSPanel().changeFactionFactory(cmdData);
+            case "FR" -> client.getMainFrame().getMainPanel().getHSPanel().clearFactories();
             case "CA" -> client.getMainFrame().getMainPanel().getHSPanel().clearHouseStatusData();
         }
     }

@@ -58,6 +58,7 @@ import megamek.client.ui.clientGUI.UITheme;
 import megamek.client.ui.util.UIUtil;
 import megamek.common.preference.PreferenceManager;
 import megamek.logging.MMLogger;
+import mekwars.common.campaign.clientutils.ClientProperties;
 import mekwars.common.campaign.clientutils.IClientConfig;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.StringUtils;
@@ -156,7 +157,8 @@ public final class ClientTheme {
         if (!Files.isRegularFile(clientConfig)) {
             return GUIPreferences.getInstance().getUITheme();
         }
-        Properties settings = new Properties();
+        // the client may have saved the setting as LOOK_AND_FEEL
+        Properties settings = new ClientProperties();
         try (InputStream file = Files.newInputStream(clientConfig)) {
             settings.load(file);
         } catch (IOException | IllegalArgumentException ex) {

@@ -92,6 +92,9 @@ class ClientThemeTest {
         Path config = Files.writeString(folder.resolve("mwconfig.txt"), "NAME=Tester\nLOOKANDFEEL=" + LIGHT_THEME);
         assertEquals(LIGHT_THEME, ClientTheme.getClientTheme(config));
 
+        Files.writeString(config, "LOOK_AND_FEEL=" + LIGHT_THEME);
+        assertEquals(LIGHT_THEME, ClientTheme.getClientTheme(config));
+
         Files.writeString(config, "NAME=Tester");
         assertEquals(ClientTheme.DEFAULT_THEME, ClientTheme.getClientTheme(config));
         Files.writeString(config, "LOOKANDFEEL=metal");

@@ -76,7 +76,10 @@ public class AdminDestroyPlanetCommand implements mekwars.server.campaign.comman
 
         //remove the world from its owner
         mekwars.server.campaign.SHouse h = p.getOwner();
-        if (h != null) {h.removePlanet(p);}
+        if (h != null) {
+            h.removePlanet(p);
+            h.sendFactoryStatus();
+        }
 
         //remove the world from the data in memory
         CampaignMain.campaignMain.getData().removePlanet(p.getId());
