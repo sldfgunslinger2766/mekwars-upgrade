@@ -30,12 +30,16 @@
 // does delete the folders: copy a server elsewhere before using it for a real campaign.
 // An old version of a library can therefore stay in lib after an update. The programs do not load it.
 //
+// Every folder and archive has its own Java for Windows, Linux and macOS in "runtime"; see java-runtimes.gradle.
+//
 // Stop the programs in these folders first. Replacing the jars of a running program breaks it later, without a clear
 // error, when it loads its next class.
 
 ['MekWarsClient', 'MekWarsAdmin', 'MekWarsOpEditor', 'MekWarsDedicated', 'MekWarsServer'].each {
     evaluationDependsOn(":${it}")
 }
+
+apply from: 'gradle/java-runtimes.gradle'
 
 def installDirectory = file(findProperty('mekwarsInstallDir') ?: layout.buildDirectory.dir('install'))
 def archiveDirectory = layout.buildDirectory.dir('distributions')
@@ -147,6 +151,7 @@ def addContents = { CopySpec spec, String folderName, File installed ->
         into 'mmconf'
     }
     contents[folderName].call(spec, installed)
+    addJavaRuntimes(spec, installed)
 }
 
 def checkMegaMekData = {
@@ -170,6 +175,7 @@ def checkOldInstall = { String folderName ->
 def configureInstall = { Copy task, String folderName ->
     def folder = new File(installDirectory, folderName)
     task.into folder
+    task.dependsOn 'checkJavaRuntimes'
     addContents(task, folderName, folder)
     // The running programs change the folder, so always check it. Without this, Gradle also deletes a folder in build
     // that it has no record of, for example after .gradle was deleted, and a campaign with it.
@@ -178,6 +184,7 @@ def configureInstall = { Copy task, String folderName ->
     task.doFirst {
         checkOldInstall(folderName)
         checkMegaMekData()
+        deleteOldJavaRuntimes(folder)
     }
     task.doLast {
         new File(folder, 'logs').mkdirs()
@@ -237,7 +244,7 @@ programs.each { name, program ->
     tasks.register("${program.folder}Distribution", Tar) {
         group = 'distribution'
         description = "Makes an archive of the ${program.title} to give to others"
-        dependsOn 'checkVersion'
+        dependsOn 'checkVersion', 'checkJavaRuntimes'
         archiveBaseName = "MekWars-${name}"
         archiveVersion = mekwarsVersion
         archiveExtension = 'tar.gz'

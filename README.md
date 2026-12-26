@@ -101,7 +101,7 @@ Install, Run and Package.
 
 ## Use an archive
 
-An archive needs Java 21, but not the source code. Unpack it with `tar xzf <archive>`, which also works on Windows, and
+An archive needs neither Java nor the source code. Unpack it with `tar xzf <archive>`, which also works on Windows, and
 start the program in its folder:
 
 | Program | Windows | Linux and macOS |
@@ -109,6 +109,10 @@ start the program in its folder:
 | Client | `startClient.bat` | `./startClient.sh` |
 | Dedicated host | `startDedicatedHost.bat` | `./startDedicatedHost.sh` |
 | Server | `startserver.bat` | `./startserver.sh` |
+
+The folder `runtime` holds Java 21 ([Eclipse Temurin](https://adoptium.net)) for Windows, Linux (x64) and macOS (Intel and
+Apple processors). The start scripts always use it, even if another Java is installed. You can delete the folders of the
+other systems. Only on a system without a folder of its own, such as Linux on ARM, install Java 21 yourself.
 
 Before its first start, the server opens the Server Creation Wizard. It asks for the name, the ports and the game year, and
 then generates a campaign, loads the data of an old server, or starts with only the training faction. Without a screen, or
