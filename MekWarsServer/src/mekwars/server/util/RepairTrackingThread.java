@@ -171,7 +171,7 @@ public class RepairTrackingThread extends Thread {
                     long mills = (repairOrder.getEndTime() - System.currentTimeMillis());///60000;
 
                     if (mills < 0) {
-                        mills += CampaignMain.campaignMain.getDoubleConfig("TimeForEachRepairPoint") * 1000;
+                        mills += CampaignMain.campaignMain.getLongConfig("TimeForEachRepairPoint") * 1000;
                     }
                     java.util.Calendar time = java.util.Calendar.getInstance();
                     time.setTimeInMillis(mills);
