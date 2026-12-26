@@ -32,6 +32,8 @@
  */
 package mekwars.client;
 
+import mekwars.common.gui.panels.PersonnelPanel;
+
 class CRefreshGUI implements Runnable {
     private final MWClient mwClient;
     protected int mode = -1;
@@ -58,6 +60,11 @@ class CRefreshGUI implements Runnable {
                     mwClient.MainFrame.refreshBattleTable();
                     break;
                 case MWClient.REFRESH_HQ_PANEL:
+                    // first, because the player may have hidden the headquarters
+                    PersonnelPanel personnelPanel = mwClient.MainFrame.getMainPanel().getPersonnelPanel();
+                    if (personnelPanel != null) {
+                        personnelPanel.refresh();
+                    }
                     mwClient.MainFrame.getMainPanel().getHQPanel().refresh();
                     break;
                 case MWClient.REFRESH_STATUS:

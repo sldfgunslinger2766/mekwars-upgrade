@@ -32,6 +32,7 @@ import mekwars.common.CampaignData;
 import mekwars.common.Continent;
 import mekwars.common.House;
 import mekwars.common.Influences;
+import mekwars.common.StaticMap;
 import mekwars.common.Terrain;
 import mekwars.common.Unit;
 import mekwars.common.UnitFactory;
@@ -130,7 +131,7 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
                 terrainNumber = Integer.parseInt(terrain);
                 planetEnvironment = data.getTerrain(terrainNumber);
             } catch (Exception ex) {
-                planetEnvironment = data.getTerrainByName(terrain);
+                planetEnvironment = StaticMap.findTerrain(data, terrain);
             }
 
             if (planetEnvironment == null) {
@@ -218,7 +219,20 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
         return this.getInfluence().getInfluence(-1) == this.getConquestPoints();
     }
 
+    /**
+     * Gives this planet to another faction.
+     *
+     * @param oldOwner         the faction whose players are told that they lost the factories, or {@code null}
+     * @param newOwner         the new owner, or {@code null} if no faction has enough influence. The planet then belongs
+     *                         to no faction, but {@link #getOwner()} still returns the last one.
+     * @param sendHouseUpdates whether to update the faction status of the players of both factions
+     */
     public void setOwner(SHouse oldOwner, SHouse newOwner, boolean sendHouseUpdates) {
+        // the last owner may have lost the planet to nobody, and now gets it back
+        boolean isRegained = (newOwner != null) &&
+                                   newOwner.equals(oldOwner) &&
+                                   !newOwner.getPlanets().containsKey(getName());
+
         if (owner != null) {
             owner.removePlanet(this);
         }
@@ -229,7 +243,7 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
         }
 
         if (sendHouseUpdates) {
-            this.sendHouseStatusUpdate(oldOwner, newOwner);
+            this.sendHouseStatusUpdate(isRegained ? null : oldOwner, newOwner);
         }
     }
 
@@ -281,22 +295,7 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
                   .append(currUF.getName())
                   .append("|");
 
-            newOwnerHSUpdates.append("AF|").append(currUF.getWeightclass());
-            newOwnerHSUpdates.append("$");
-            newOwnerHSUpdates.append(currUF.getType());
-            newOwnerHSUpdates.append("$");
-            newOwnerHSUpdates.append(currUF.getFounder());
-            newOwnerHSUpdates.append("$");
-            newOwnerHSUpdates.append(this.getName());
-            newOwnerHSUpdates.append("$");
-            newOwnerHSUpdates.append(currUF.getName());
-            newOwnerHSUpdates.append("$");
-            newOwnerHSUpdates.append(currUF.getTicksUntilRefresh());
-            newOwnerHSUpdates.append("$");
-            newOwnerHSUpdates.append(currUF.getAccessLevel());
-            newOwnerHSUpdates.append("$");
-            newOwnerHSUpdates.append(currUF.getID());
-            newOwnerHSUpdates.append("|");
+            newOwnerHSUpdates.append(((SUnitFactory) currUF).getHSAdditionString());
         }
 
         // send updates to non-null houses, so long as update strings have

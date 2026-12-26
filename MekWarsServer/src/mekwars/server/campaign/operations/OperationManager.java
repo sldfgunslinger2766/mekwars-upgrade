@@ -294,7 +294,11 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
 
             //do not cancel running games involuntarily, unless *EVERY* player involved is gone
             if (so.getStatus() == ShortOperation.STATUS_IN_PROGRESS &&
-                      (termCode != TERM_TERM_COMMAND && termCode != TERM_NO_REMAINING_PLAYERS)) {return;}
+                      (termCode != TERM_TERM_COMMAND) &&
+                      (termCode != TERM_NO_REMAINING_PLAYERS) &&
+                      (termCode != TERM_BOT_HOST_ENDED)) {
+                return;
+            }
         }
 
         //assemble message header
@@ -319,6 +323,10 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
 
             case TERM_NO_REMAINING_PLAYERS:
                 message += " because all involved players disconnected";
+                break;
+
+            case TERM_BOT_HOST_ENDED:
+                message += " because the battle with the bot did not take place";
                 break;
         }
 
@@ -659,6 +667,8 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
 
         //tell the attacker that his attack has begun
         CampaignMain.campaignMain.toUser(toSend, ap.getName(), true);
+
+        CampaignMain.campaignMain.getBotPlayerManager().onAttack(so);
     }
 
     /**
@@ -765,7 +775,10 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
         java.util.ArrayList<mekwars.server.campaign.operations.ShortOperation> toTerminate = new java.util.ArrayList<mekwars.server.campaign.operations.ShortOperation>();
         for (ShortOperation so : this.getRunningOps().values()) {
             so.removePossibleDefender(playerName, penalize);
-            if (so.getChickenThreads().size() == 0) {toTerminate.add(so);}
+            if (so.getChickenThreads().isEmpty()
+                      && !CampaignMain.campaignMain.getBotPlayerManager().takeOver(so)) {
+                toTerminate.add(so);
+            }
         }
 
         //terminate any operations which may no longer be defended.

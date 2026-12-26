@@ -41,6 +41,9 @@ dependencies {
 ext.runnableMainClass = 'mekwars.dedicatedhost.MWDedHost'
 apply from: "${rootDir}/gradle/runnable-jar.gradle"
 
+ext.unitTestData = ['mekfiles/meks/3039u/**', 'mekfiles/*.xml', 'mekfiles/*.txt', 'names/**', 'universe/**']
+apply from: "${rootDir}/gradle/unit-tests.gradle"
+
 jar {
     // the name that the client and the updater start
     archiveFileName = 'MekWarsDed.jar'

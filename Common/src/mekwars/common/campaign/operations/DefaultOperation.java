@@ -978,12 +978,13 @@ public class DefaultOperation {
          *
          * [Map Settings
          *
-         * UseOperationMap				- Use the Operation map instead of the terrain on the planet
-         * MapName						- Name of the map to use or surprise/generated if using sizes
-         * BoardSizeX					- Number of maps along the X axis of the Board
-         * BoardSizeY					- Number of maps along the Y axis of the board
-         * MapSizeX						- X Size of the map
-         * MapSizeY						- Y Size of the map
+         * UseOperationMap				- Use the Operation map instead of the terrain on the planet. The server setting
+         *                                UseStaticMaps does not matter then.
+         * MapName						- A board in data/boards with its folder, [folder/]surprise, or generated
+         * BoardSizeX					- Number of boards along the X axis, 0 for one
+         * BoardSizeY					- Number of boards along the Y axis, 0 for one
+         * MapSizeX						- X size in hexes of a generated map or each surprise board, 0 for the default
+         * MapSizeY						- Y size in hexes of a generated map or each surprise board, 0 for the default
          * MaxMedium                    - "Ground", "Atmosphere", "Space"
          *
          * [End Map Settings
@@ -1507,6 +1508,24 @@ public class DefaultOperation {
         operationsDefaults.put("UseKillCount", "false");
         operationsDefaults.put("KillCount", "0");
 
+        /*
+         * Turn timer of MegaMek
+         *
+         * UseOperationTurnTimer    - Use the times below for this op, instead of the ones of the server
+         * TurnTimerTargeting       - Seconds for a turn in the targeting phase; 0 is no limit. Also for minefields
+         *                            and artillery auto hit hexes.
+         * TurnTimerMovement        - Seconds for a turn in the movement phase
+         * TurnTimerFiring          - Seconds for a turn in the firing phase
+         * TurnTimerPhysical        - Seconds for a turn in the physical phase
+         * TurnTimerAllowExtension  - Players may restart the timer
+         */
+        operationsDefaults.put("UseOperationTurnTimer", "false");
+        operationsDefaults.put("TurnTimerTargeting", "60");
+        operationsDefaults.put("TurnTimerMovement", "120");
+        operationsDefaults.put("TurnTimerFiring", "120");
+        operationsDefaults.put("TurnTimerPhysical", "60");
+        operationsDefaults.put("TurnTimerAllowExtension", "true");
+
         // Deployment
         operationsDefaults.put("RandomDeployment", "false");
         operationsDefaults.put("DeployNorthwest", "1");
@@ -1527,6 +1546,24 @@ public class DefaultOperation {
         operationsDefaults.put("DeploySouthdeep", "0");
         operationsDefaults.put("DeploySouthwestdeep", "0");
         operationsDefaults.put("DeployWestdeep", "0");
+        /*
+         * WalkOnDeployment - Units enter the board from their edge in the movement phase. 0: as in the MegaMek game
+         *                    options of the server, 1: on, 2: off. The Core rules of MegaMek always use it, so this
+         *                    only counts with the Total Warfare rules.
+         */
+        operationsDefaults.put("WalkOnDeployment", "0");
+        /*
+         * HiddenUnits - Players may deploy units hidden. 0: as in the MegaMek game options of the server, 1: on, 2: off.
+         *               Bots also need the setting BotHiddenUnits of the campaign configuration.
+         */
+        operationsDefaults.put("HiddenUnits", "0");
+        /*
+         * HiddenUnitsLimitType - What limits the hidden units of each player. 0: nothing, 1: percent of the units,
+         *                        2: percent of the battle value, 3: number of units, 4: total battle value.
+         * HiddenUnitsLimit     - The highest allowed value of that.
+         */
+        operationsDefaults.put("HiddenUnitsLimitType", "0");
+        operationsDefaults.put("HiddenUnitsLimit", "50");
 
         // Map Settings
         operationsDefaults.put("UseOperationMap", "false");

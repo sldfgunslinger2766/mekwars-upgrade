@@ -41,7 +41,7 @@ dependencies {
 
 apply from: "${rootDir}/gradle/suite-libraries.gradle"
 
-ext.unitTestData = ['fonts/**', 'images/recordsheets/**', 'mekfiles/meks/3039u/Atlas AS7-D.mtf']
+ext.unitTestData = ['boards/solaris/**', 'fonts/**', 'images/recordsheets/**', 'mekfiles/meks/3039u/Atlas AS7-D.mtf']
 apply from: "${rootDir}/gradle/unit-tests.gradle"
 
 checkstyle {

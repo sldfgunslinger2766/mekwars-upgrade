@@ -1,0 +1,66 @@
+PERSONNEL TAB - SUMMARY
+=======================
+December 25, 2026
+
+The client has a new main tab beside the headquarters that lists the player's
+pilots. The work is on the branch "Pilot-Panel", which builds on "Static-Maps".
+
+The default name of the tab is "Personel", as requested. Players can change it.
+
+
+WHAT IT SHOWS
+-------------
+One row for each pilot. A click on a column header sorts the table.
+
+ * Name
+ * Assigned To: the unit of the pilot with its ID, for example
+   "Atlas AS7-D (#17)", or "Unassigned" for pilots in the personal queue
+ * Unit Type and Weight Class: those of the unit, or those that a pilot in the
+   queue can be assigned to
+ * Gunnery and Piloting
+ * Special Abilities: with the weapon of a specialist and the name of a trait.
+   The tooltip shows the whole list if it does not fit.
+ * Experience
+
+Listed are the pilots in the personal queue, and the pilots of Meks, ProtoMeks
+and Aero units. Not listed are the crews of vehicles, infantry and BattleArmor,
+because they stay with their unit, and units without a pilot.
+
+The line above the table counts the pilots in the queue and in units. It says so
+if the server does not use personal pilot queues (AllowPersonalPilotQueues).
+
+The tab only shows pilots. To assign or exchange them, use the headquarters.
+
+
+WHAT PLAYERS CAN SET
+--------------------
+In the client configuration, like for the other tabs:
+
+ Page "Tab Naming":  name (PERSONNELTABNAME, "Personel")
+                     key together with Alt (PERSONNELMNEMONIC, N)
+ Page "Tab Layout":  visible (PERSONNELTABVISIBLE, yes)
+                     top panel, or beside the chat (PERSONNELINTOPROW, yes)
+
+
+HOW IT WORKS
+------------
+ * PersonnelPanel (Common, gui/panels) is the tab. Its texts are in
+   PersonnelPanel.properties. CMainPanel adds it.
+ * It uses data that the client already has, so the server and the protocol did
+   not change for it. It is updated together with the headquarters.
+ * CPersonalPilotQueues.getAllPilots() copies the queues, because messages of
+   the server can change them while the tab is drawn.
+
+
+FIXED ALONG THE WAY
+-------------------
+ * The client did not read the trait of pilots in the personal queue.
+
+
+TESTS
+-----
+ * PersonnelPanelTest: pilots in the queue as the server sends them, changes of
+   the queue, assigned pilots, vacant units and vehicles.
+ * Checked by hand with made-up pilots: light and dark theme, and renaming,
+   moving and hiding the tab.
+ * Not tested: the tab in a client that is connected to a running server.

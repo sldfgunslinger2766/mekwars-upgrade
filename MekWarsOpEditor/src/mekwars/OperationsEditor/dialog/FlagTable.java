@@ -45,6 +45,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
 import mekwars.common.flags.FlagSet;
@@ -128,6 +129,18 @@ public class FlagTable extends JTable implements ActionListener {
         delItem.addActionListener(this);
         popup.add(delItem);
 
+    }
+
+    /**
+     * Swing does not know the popup menu, so it needs the new theme too.
+     */
+    @Override
+    public void updateUI() {
+        super.updateUI();
+        // the constructor of the table calls this before there is a menu
+        if (popup != null) {
+            SwingUtilities.updateComponentTreeUI(popup);
+        }
     }
 
     private void maybeShowPopup(MouseEvent e) {

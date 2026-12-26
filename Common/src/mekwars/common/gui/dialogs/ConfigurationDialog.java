@@ -93,6 +93,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
     // tab names -- user-customizable display names shown on each tab of the main client window
     private final javax.swing.JTextField hqTabNameField = new javax.swing.JTextField(10);
     private final javax.swing.JTextField rulesTabNameField = new javax.swing.JTextField(10); //@salient
+    private final javax.swing.JTextField personnelTabNameField = new javax.swing.JTextField(10);
     private final javax.swing.JTextField bmTabNameField = new javax.swing.JTextField(10);
     private final javax.swing.JTextField bmeTabNameField = new javax.swing.JTextField(10);
     private final javax.swing.JTextField hsTabNameField = new javax.swing.JTextField(10);
@@ -109,6 +110,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
     // tab mnemonic -- single-character keyboard-shortcut letter (Alt+letter) for jumping to each tab
     private final javax.swing.JTextField hqTabMnemonicField = new javax.swing.JTextField(1);
     private final javax.swing.JTextField rulesTabMnemonicField = new javax.swing.JTextField(1); //@salient
+    private final javax.swing.JTextField personnelTabMnemonicField = new javax.swing.JTextField(1);
     private final javax.swing.JTextField bmTabMnemonicField = new javax.swing.JTextField(1);
     private final javax.swing.JTextField bmeTabMnemonicField = new javax.swing.JTextField(1);
     private final javax.swing.JTextField hsTabMnemonicField = new javax.swing.JTextField(1);
@@ -193,6 +195,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
     // CHECK BOXEN
     // tab visibility -- whether each tab is shown at all in the main window
     private final javax.swing.JCheckBox hqTabVisBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox personnelTabVisBox = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox rulesTabVisBox = new javax.swing.JCheckBox(); //@salient , top only?
     private final javax.swing.JCheckBox bmTabVisBox = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox bmeTabVisBox = new javax.swing.JCheckBox();
@@ -207,6 +210,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
     private final javax.swing.JCheckBox RPGTabVisBox = new javax.swing.JCheckBox();// bottom only
     // tab location -- checked means the tab is grouped in the top row rather than the bottom row of tabs
     private final javax.swing.JCheckBox hqTabonTopBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox personnelTabOnTopBox = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox rulesTabonTopBox = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox bmTabonTopBox = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox bmeTabonTopBox = new javax.swing.JCheckBox();
@@ -629,10 +633,10 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
                                                                                  "below unless you want to use this client as<br>" +
                                                                                  "a dedicated host. Options above are general<br>" +
                                                                                  "and may be set any time.</b></CENTER></body></HTML>");
-        dedicatedServiceHeader.setForeground(java.awt.Color.RED);
+        dedicatedServiceHeader.setForeground(ClientTheme.readable(java.awt.Color.RED, ClientTheme.getBackgroundColor()));
         dedicatedServiceHeader.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
         dedicatedServiceHeader.setBorder(javax.swing.BorderFactory.createCompoundBorder(
-              javax.swing.BorderFactory.createLineBorder(java.awt.Color.BLACK, 1),
+              ClientTheme.createLineBorder(),
               javax.swing.BorderFactory.createEmptyBorder(4, 5, 4, 5)));
         hostPanelWrapper.add(dedicatedServiceHeader);
         hostPanelWrapper.add(new javax.swing.JLabel("\n"));
@@ -963,6 +967,12 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         tabVisibilitySpring.add(hqTabVisBox);
         tabVisibilitySpring.add(hqTabonTopBox);
 
+        tabVisibilitySpring.add(new javax.swing.JLabel(MESSAGES.getString("personnelTab.label"), javax.swing.SwingConstants.TRAILING));
+        personnelTabVisBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        personnelTabOnTopBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        tabVisibilitySpring.add(personnelTabVisBox);
+        tabVisibilitySpring.add(personnelTabOnTopBox);
+
         tabVisibilitySpring.add(new javax.swing.JLabel("Black Market:", javax.swing.SwingConstants.TRAILING));
         bmTabVisBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         bmTabonTopBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -1080,6 +1090,10 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         // hqTabNameField.setMaximumSize(newDim);
         tabNamingSpring.add(hqTabNameField);
         tabNamingSpring.add(hqTabMnemonicField);
+
+        tabNamingSpring.add(new javax.swing.JLabel(MESSAGES.getString("personnelTab.label"), javax.swing.SwingConstants.TRAILING));
+        tabNamingSpring.add(personnelTabNameField);
+        tabNamingSpring.add(personnelTabMnemonicField);
 
         tabNamingSpring.add(new javax.swing.JLabel("Black Market:", javax.swing.SwingConstants.TRAILING));
         // bmTabNameField.setMaximumSize(newDim);
@@ -1404,6 +1418,11 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         hqTabonTopBox.setSelected(this.client.getConfig().isParam("HQINTOPROW"));
         hqTabVisBox.setSelected(this.client.getConfig().isParam("HQTABVISIBLE"));
 
+        personnelTabNameField.setText(this.client.getConfig().getParam("PERSONNELTABNAME"));
+        personnelTabMnemonicField.setText(this.client.getConfig().getParam("PERSONNELMNEMONIC"));
+        personnelTabOnTopBox.setSelected(this.client.getConfig().isParam("PERSONNELINTOPROW"));
+        personnelTabVisBox.setSelected(this.client.getConfig().isParam("PERSONNELTABVISIBLE"));
+
         rulesTabNameField.setText(this.client.getConfig().getParam("RULESTABNAME")); //@salient
         rulesTabMnemonicField.setText(this.client.getConfig().getParam("RULESMNEMONIC"));
         rulesTabonTopBox.setSelected(this.client.getConfig().isParam("RULESINTOPROW"));
@@ -1688,6 +1707,13 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
             this.client.getConfig().setParam("HQMNEMONIC", hqTabMnemonicField.getText());
             this.client.getConfig().setParam("HQINTOPROW", Boolean.toString(hqTabonTopBox.isSelected()));
             this.client.getConfig().setParam("HQTABVISIBLE", Boolean.toString(hqTabVisBox.isSelected()));
+
+            this.client.getConfig().setParam("PERSONNELTABNAME", personnelTabNameField.getText());
+            this.client.getConfig().setParam("PERSONNELMNEMONIC", personnelTabMnemonicField.getText());
+            this.client.getConfig().setParam("PERSONNELINTOPROW",
+                  Boolean.toString(personnelTabOnTopBox.isSelected()));
+            this.client.getConfig().setParam("PERSONNELTABVISIBLE",
+                  Boolean.toString(personnelTabVisBox.isSelected()));
 
             this.client.getConfig().setParam("RULESTABNAME", rulesTabNameField.getText()); //@salient
             this.client.getConfig().setParam("RULESMNEMONIC", rulesTabMnemonicField.getText());

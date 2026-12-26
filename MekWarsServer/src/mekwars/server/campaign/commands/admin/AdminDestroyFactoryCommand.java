@@ -103,6 +103,9 @@ public class AdminDestroyFactoryCommand implements mekwars.server.campaign.comma
 
             p.getUnitFactories().removeElement(foundFactory);
             p.getUnitFactories().trimToSize();
+            if (p.getOwner() != null) {
+                p.getOwner().sendFactoryStatus();
+            }
 
 
             p.updated();

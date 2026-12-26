@@ -79,6 +79,9 @@ public class MekWarsAutoUpdate {
             waitForExit(args[1]);
         }
         loadConfig(CONFIG_FILE);
+        if (mode != Mode.DEDICATED) {
+            DarkTheme.applyIfChosen(config);
+        }
         // has the address of the server before the first start; the client moves it to its settings
         loadConfig(SERVER_DATA_FILE);
 

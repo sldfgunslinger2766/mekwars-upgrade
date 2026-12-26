@@ -1,0 +1,419 @@
+MEKWARS BOT PLAYERS
+===================
+
+For server operators. Section 6 is for players.
+
+CONTENTS
+  1. What bot players do
+  2. Quick start
+  3. When a bot defends
+  4. The settings
+  5. Rewards, losses and salvage
+  6. Instructions for players
+  7. The hosts of the battles
+  8. Using containers
+  9. Limits
+ 10. Problems and solutions
+ 11. Security
+ 12. Examples
+ 13. The turn timer
+ 14. Hidden units
+
+
+1. WHAT BOT PLAYERS DO
+----------------------
+Normally an attack needs a player who defends. Without one, the server refuses
+it, or the attacker waits.
+
+With bot players, the attacked faction can defend itself. The server makes a
+temporary player such as "[Bot] Draconis Combine", gives it a garrison from
+the build tables of its faction, and starts a dedicated host for the battle.
+MegaMek's bot, Princess, commands the garrison there. After the battle, the
+server resolves the operation as usual, stops the host, and removes the bot
+player and its units.
+
+Bots only defend. They never attack, and nobody can attack them.
+
+
+2. QUICK START
+--------------
+ 1. Install the server of this version. Its folder must contain
+    MekWarsDed.jar and data/boards. Administrators need the client of this
+    version to see the settings.
+ 2. Open the ports 2360 to 2369 (TCP) in the firewall of the server, and
+    forward them in the router. Players connect to them directly.
+ 3. Open the server configuration in the client, page "Bot Player".
+ 4. Select "Bots defend their faction".
+ 5. Enter the public address of the server at "Address for players". If it is
+    empty, only players in the same network can join.
+ 6. Set "Start hosts as" to Process if you do not use Docker or Podman.
+ 7. Save the configuration. If you changed "Start hosts as", restart the
+    server; it then loads the image for containers. Other changes count at
+    once.
+ 8. Test it: attack a planet while nobody of its faction is active.
+
+
+3. WHEN A BOT DEFENDS
+---------------------
+You can combine these four cases:
+
+ No player can defend (BotDefendsWithoutOpponents, on)
+    The attack is allowed although no suitable opponent is active. A bot takes
+    over at once.
+
+ Nobody defends in time (BotDefendsAfterTimeout, on; BotDefenseDelay, 180)
+    Players are asked first, as usual. If none defends within this
+    number of seconds, a bot does.
+
+ The attacker wants it (BotAttackerMayChoose, off)
+    The attacker gets a link in the chat, to fight a bot now instead of
+    waiting for a player.
+
+ Only bots defend (BotOnlyOperations, empty)
+    Players cannot defend against the operations in this list. Separate the
+    names with $, for example: Raid$Recon
+
+If a player and a bot want to defend at the same moment, the first one does;
+the other one gets nothing.
+
+Which faction defends: the one with the most influence on the planet, except
+for the attacker. The training faction never defends with a bot.
+
+THE PENALTY FOR NOT DEFENDING: operations can punish players who do not
+answer an attack, after TimeToNondefensePenalty seconds (60 if the operation
+has no other value). The default of BotDefenseDelay is longer, so players are
+still punished before a bot takes over. If you do not want that, set
+BotDefenseDelay to a lower value.
+
+
+4. THE SETTINGS
+---------------
+They are on the page "Bot Player" and in data/campaignconfig.txt. An existing
+server gets the new settings with their defaults at its next start. If you
+change the file, do it while the server is stopped.
+
+ Setting                     Default      Meaning
+ --------------------------  -----------  ------------------------------------
+ General
+ BotDefenseEnabled           false        Switches everything on or off
+ BotPlayersPerFaction        2            Battles that the bots of one faction
+                                          can fight at the same time
+
+ When (see section 3)
+ BotDefendsAfterTimeout      true
+ BotDefenseDelay             180          Seconds
+ BotDefendsWithoutOpponents  true
+ BotAttackerMayChoose        false
+ BotOnlyOperations           (empty)      Names, separated by $
+
+ Garrison
+ BotForceBVPercent           100          Battle value, in percent of the
+                                          attacking army
+ BotForceBVTolerance         5            How close to that it should be, in
+                                          percent
+ BotUnitTypes                Mek$Vehicle  Any of Mek, Vehicle, Infantry,
+                                          ProtoMek, BattleArmor, Aero
+ BotGunnery                  4            0 (best) to 8
+ BotPiloting                 5            0 (best) to 8
+ BotBehavior                 DEFAULT      How Princess fights, for example
+                                          BERSERK, COWARDLY, ESCAPE, RUTHLESS
+ BotHiddenUnits              false        Bots may hide units, see section 14
+ BotHiddenUnitsPercent       50           How many units are hidden
+
+ Rewards (see section 5)
+ BotPayPercent               50           Money and reward points
+ BotXPPercent                50           Experience of player and pilots
+ BotInfluencePercent         50           Influence of the player, and points
+                                          of the planet
+ BotAllowSalvage             false        Units of the bot can be salvaged
+ BotNoDamage                 false        Nobody loses anything
+
+ Host (see sections 7 and 8)
+ BotHostMode                 Auto         Auto, Container or Process
+ BotContainerCommand         docker       docker or podman
+ BotHostAddress              (empty)      Address for the players
+ BotHostPorts                2360-2369    Ports, from 1024 on
+ BotMaxHosts                 2            Hosts at the same time
+ BotHostMemory               2048         MB for each host, at least 512
+ BotHostStartTimeout         300          Seconds until a host must be ready
+ BotHostJoinTimeout          600          Seconds to join, and to come back
+                                          after leaving
+
+THE GARRISON follows the limits that the operation has for defenders, such as
+the battle value, the number of units and the allowed types. The server draws
+units at random and tries up to 50 garrisons until one is close enough to the
+wanted battle value; otherwise it takes the closest one. Small attacking
+armies can therefore get a larger difference. The faction needs build tables
+for the types in BotUnitTypes; if it has none, the table "Common" is used.
+
+
+5. REWARDS, LOSSES AND SALVAGE
+------------------------------
+The operation decides about pay and influence as always. The percentages above
+are applied to the result. They count for all operations.
+
+ * Battles with bots do not change the rating (ELO).
+ * Without BotAllowSalvage, disabled units of the bot count as destroyed.
+ * Without BotNoDamage, players lose units as in any other battle.
+ * With BotNoDamage, all units and pilots come back unharmed and there is no
+   salvage, as in training games. Pay, experience and planet points are still
+   given, according to the percentages.
+ * Costs of technicians are not reduced.
+ * Other effects of an operation, such as stolen units or delayed factories,
+   are not changed by these settings. To avoid them, make an operation without
+   them and put it into BotOnlyOperations.
+
+
+6. INSTRUCTIONS FOR PLAYERS
+---------------------------
+ 1. Attack as usual. The chat tells you if and when a bot will defend. If you
+    see the link "fight a bot now", you can click it instead of waiting.
+ 2. Wait for "The battle is ready". This takes about 15 seconds on a fast
+    computer.
+ 3. Join the host "[Dedicated] Bot-..." in the list of battles. Its comment
+    has your name. Do not join the battle of somebody else.
+ 4. Set up the battle as usual, and press Done. The bot is done as soon as
+    your units are in the game.
+ 5. The result is reported automatically.
+
+If you do not join in time, the attack is cancelled. If you leave a running
+battle and do not come back within the join timeout, or reset the game, the
+bot wins. If your client loses the connection, join the same host again.
+
+If the host fails, the attack is cancelled, you get the costs of the attack
+back, and you are active again.
+
+
+7. THE HOSTS OF THE BATTLES
+---------------------------
+You do not start or install anything for them. For each battle, the server
+
+ * takes a free port of BotHostPorts,
+ * makes the folder bot-hosts/battle-<number>,
+ * starts MekWarsDed.jar in it, with a name and a password for this battle.
+
+When the battle has ended, the host stops, and the folder is deleted. If a
+battle failed or was not joined, the logs of its host are moved to
+logs/failed-battle-<number>. The numbers start at 1 after each start of the
+server, so newer logs replace older ones.
+
+Memory: plan BotMaxHosts times BotHostMemory in addition to the server.
+If all hosts are busy, further attacks wait. The server tries again every 30
+seconds.
+
+If the server stops or crashes, its hosts end too. The battles are lost, and
+the next start deletes their folders. Running operations are never saved, with
+or without bots.
+
+Do not delete the folder of a running battle by hand: on Windows, and as a
+Process elsewhere, it has links to the data of the server.
+
+
+8. USING CONTAINERS
+-------------------
+*** Container mode has not been tested yet. Try it on a test server first. ***
+
+ BotHostMode  What happens
+ -----------  -----------------------------------------------------------
+ Auto         A container if Docker or Podman works; otherwise a process,
+              with a warning in the log
+ Container    Only a container. Without Docker or Podman, attacks against
+              bots are cancelled
+ Process      A normal program, with the Java of the server
+
+You need Docker or Podman with Linux containers. On Windows, that is Docker
+Desktop, which needs virtualization to be enabled in the BIOS/UEFI. At its
+start, the server loads the image (Eclipse Temurin, Java 21) in the
+background. You do not have to build an image.
+
+A container can only write to the folder of its battle. It reads the program
+and the MegaMek data of the server, and sees no other files of it. It has no
+special rights, and its memory is limited to BotHostMemory plus 768 MB. The
+use of the processor is not limited.
+
+The container must reach the server. If your server listens on one address
+only (SERVERIP in data/serverconfig.txt), that address is used; otherwise the
+name host.docker.internal.
+
+
+9. LIMITS
+---------
+ * No bots in operations with one of these settings: TeamOperation,
+   FreeForAllOperation, MULArmiesOnly, AutoResolveBattle,
+   AttackerUnitsTakenBeforeFightStarts. Also not for attacks from reserve,
+   and not for attacks on unclaimed land.
+ * Bots get the minefields of the operation, but no automatic artillery, gun
+   emplacements or MUL armies.
+ * There is no time limit for a battle. A battle in which the last units
+   cannot reach each other keeps the host busy until the player leaves; the
+   bot wins then. A turn timer (section 13) limits single turns, but not the
+   whole battle. The operation can do that with UseGameTurnLimit.
+ * An administrator can end a battle with the command to terminate operations.
+
+
+10. PROBLEMS AND SOLUTIONS
+--------------------------
+Look at logs/megamek.log or logs/unified_log.log first.
+
+ Attacks are still refused: "no active opponents"
+    BotDefenseEnabled or BotDefendsWithoutOpponents is off, no other faction
+    has influence on the planet, or section 9 excludes the operation.
+
+ "... has no units that may defend against this kind of attack"
+    No garrison met the limits of the operation. Check its limits for
+    defenders, MaxBVDifference, BotForceBVPercent, BotUnitTypes and the build
+    tables of the faction. For example, 250 percent does not work with a
+    small MaxBVDifference.
+
+ "All bots are fighting"
+    Raise BotMaxHosts or BotPlayersPerFaction, and check that enough ports of
+    BotHostPorts are free.
+
+ "The host of the battle could not be started or stopped with an error"
+    Read logs/failed-battle-<number>, first start.log and megamek.log. Usual
+    reasons: MekWarsDed.jar or data/boards is missing, too little memory, or
+    AllowedMegaMekVersion does not match the MegaMek of the server.
+
+ The battle is in the list, but players cannot join
+    BotHostAddress is empty or wrong, or the ports are closed. The chat and
+    data ports alone are not enough.
+
+ Warning: "docker" does not run Linux containers
+    The host runs as a process, which is fine. Set BotHostMode to Process to
+    get rid of the warning.
+
+ Warning: Unable to delete bot-hosts/battle-...
+    Another program uses a file in it. The next start tries it again.
+
+
+11. SECURITY
+------------
+ * Players cannot use names that begin with "[Bot]", and only hosts that the
+   server started can sign on as "[Dedicated] Bot-...". Each has a new random
+   password.
+ * A result counts only if it comes from the host of that battle.
+ * The host ignores commands from other users.
+ * The configuration can only start docker or podman, no other programs.
+ * Like on every dedicated host, other players can connect to a battle. The
+   games have no password.
+
+
+12. EXAMPLES
+------------
+ Keep a small server alive, but prefer players
+    BotDefenseDelay=50, BotPayPercent=50, BotInfluencePercent=25
+
+ Practice without risk
+    BotAttackerMayChoose=true, BotNoDamage=true, BotPayPercent=0,
+    BotXPPercent=0, BotInfluencePercent=0
+
+ A separate kind of battle against strong garrisons
+    Make an operation "Fortress" with a large MaxBVDifference. Then set
+    BotOnlyOperations=Fortress, BotDefendsAfterTimeout=false,
+    BotDefendsWithoutOpponents=false, BotForceBVPercent=130
+
+
+13. THE TURN TIMER
+------------------
+MegaMek can limit the time for each turn. When the time is up, the turn of
+the player ends as if they had pressed the button. The bot does not need the
+timer. The timer also works in battles between players.
+
+You can set it in three places. The first one that is switched on counts,
+with all its values:
+
+ 1. The operation: operation editor, tab "Turn Timer", or its file in
+    data/operations/short. Switch: UseOperationTurnTimer
+ 2. The server: server configuration, page "Bot Player". Switch: UseTurnTimer
+    With TurnTimerOnlyWithBots=true, it does not count for battles between
+    players.
+ 3. The MegaMek game options of the server, as for all other game options.
+    They have no time limits unless you set some.
+
+ Setting                  Default  Meaning
+ -----------------------  -------  -------------------------------------------
+ TurnTimerTargeting       60       Seconds for a turn in the targeting phase,
+                                   and for placing minefields and artillery
+                                   auto hit hexes
+ TurnTimerMovement        120      Seconds for a turn in the movement phase
+ TurnTimerFiring          120      Seconds for a turn in the firing phase
+ TurnTimerPhysical        60       Seconds for a turn in the physical phase
+ TurnTimerAllowExtension  true     Players may extend the time with Ctrl+F4:
+                                   when it is up, the timer starts again.
+                                   They can do that as often as they want
+
+The settings have the same names in the operation and in the server
+configuration. 0 is no limit for that phase.
+
+ Example: every battle has time limits, except for the operation "Siege"
+    Server configuration:  UseTurnTimer=true
+    Siege.txt:             UseOperationTurnTimer=true
+                           TurnTimerTargeting=0
+                           TurnTimerMovement=0
+                           TurnTimerFiring=0
+                           TurnTimerPhysical=0
+
+ Good to know
+ * A turn is usually one unit, so an army of four units gets the movement time
+   four times in each round.
+ * MegaMek has no timer for deployment, and none for the reports at the end of
+   a phase. A player who is away still stops the battle there.
+ * A change counts for battles that start afterwards, not for running ones.
+ * As with all game options, players can change the timer in the lounge before
+   the battle. MegaMek announces that in the chat.
+
+
+14. HIDDEN UNITS
+----------------
+Hidden units wait in ambush. The enemy does not see them until they reveal
+themselves or are found, for example by a unit that moves next to them.
+
+A bot hides units if both of these are true:
+
+ 1. BotHiddenUnits is on (server configuration, page "Bot Player").
+ 2. MegaMek's option "Hidden Units" is on in the battle. An operation can
+    switch it on or off: operation editor, tab "Deployment", or HiddenUnits
+    in its file (0 = server setting, 1 = on, 2 = off). Otherwise the MegaMek
+    game options of the server count; there it is on unless you changed it.
+
+BotHiddenUnitsPercent says how many units are hidden, the slowest first.
+Units that can fly are never hidden. The attacker cannot see in the lounge
+which units will be hidden. Players hide their own units in the lounge.
+
+THE LIMIT OF AN OPERATION counts for each player, bots too. Set it on the tab
+"Deployment" of the operation editor, or in the file of the operation:
+
+ HiddenUnitsLimitType  HiddenUnitsLimit is
+ --------------------  -----------------------------------------------------
+ 0                     not used; there is no limit (default)
+ 1                     the percentage of the units that may be hidden
+ 2                     the percentage of the battle value
+ 3                     the number of units
+ 4                     the battle value of all hidden units together
+
+The host checks it when the battle begins. Units above the limit, the last
+ones of the army first, are shown and deploy normally. Their player gets a
+message in the chat of the battle. Percentages are rounded down: 50 percent of
+3 units is 1 unit.
+
+ Example: half of the battle value of each side may be hidden
+    HiddenUnits=1, HiddenUnitsLimitType=2, HiddenUnitsLimit=50
+
+THE ORDER WITH WALK-ON DEPLOYMENT, which MegaMek's Core Rules always use:
+
+ 1. Hidden units deploy before the first initiative, in the third of the map
+    at their edge. At a corner, it is a quarter of the map.
+ 2. All other units of both sides walk on from round 2. Reinforcements that
+    come later are not changed.
+
+This only happens if somebody has hidden units. Units that do not start at an
+edge do not walk on, and deploy before the first initiative as always.
+
+ Good to know
+ * Hidden units do not move. The bot reveals one when an enemy comes into a
+   good range; an aggressive BotBehavior does that earlier. With 100 percent,
+   nobody comes towards the attacker, who has to search the map.
+ * A battle does not end while a hidden unit is left. UseGameTurnLimit of the
+   operation prevents that it takes forever.
+ * In battles between players, the client that hosts the battle must have this
+   version. Otherwise hidden units never come with walk-on deployment.

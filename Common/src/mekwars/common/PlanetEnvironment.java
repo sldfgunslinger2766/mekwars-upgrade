@@ -804,7 +804,8 @@ final public class PlanetEnvironment {
         result += probFreeze + "$";
         result += probFlood + "$";
         result += probDrought + "$";
-        result += Theme + "$";
+        // as with the name of the static map below
+        result += (Theme.isEmpty() ? " " : Theme) + "$";
         result += IceMinSpots + "$";
         result += IceMaxSpots + "$";
         result += IceMinHexes + "$";

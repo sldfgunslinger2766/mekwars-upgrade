@@ -138,6 +138,7 @@ public final class ServerConfigurationDialog implements ActionListener {
         UnitResearchPanel unitResearchPanel = new UnitResearchPanel(client); // Research Unit Panel
         ArtilleryPanel artilleryPanel = new ArtilleryPanel();
         TechnologyResearchPanel technologyResearchPanel = new TechnologyResearchPanel(client); // Technology Reseach Panel
+        BotPlayerPanel botPlayerPanel = new BotPlayerPanel();
         BattleValuePanel battleValuePanel = new BattleValuePanel();// mekwars BV adjustments
         SinglePlayerFactionPanel singlePlayerFactionPanel = new SinglePlayerFactionPanel(); // Single Player Faction Configs
         DisconnectionPanel disconnectionPanel = new DisconnectionPanel();
@@ -171,6 +172,7 @@ public final class ServerConfigurationDialog implements ActionListener {
         ConfigPane.addTab("Advanced Repairs", null, advancedRepairPanel, "For all your Unit Care needs");
         ConfigPane.addTab("Autoproduction", null, autoProdPanel, "Set type and details of factory autoproduction");
         ConfigPane.addTab("Black Market", null, blackMarketPanel, "Black Market access controls");
+        ConfigPane.addTab("Bot Player", null, botPlayerPanel, "Bots that defend their faction");
         ConfigPane.addTab("BV Options", null, battleValuePanel, "Battle Value");
         ConfigPane.addTab("Christmas Units", null, christmasPanel, "Merry Christmas!");
         ConfigPane.addTab("Combat", null, combatPanel, "Combat");

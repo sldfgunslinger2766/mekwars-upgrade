@@ -594,6 +594,28 @@ public class DataFetchClient {
     }
 
     /**
+     * Fetches the names of the boards in the {@code data/boards} folder of the server. A server that is too old for this
+     * closes the connection.
+     *
+     * @return the names; empty if the server did not send them
+     */
+    public java.util.List<String> getBoards() {
+        java.util.List<String> boards = new java.util.ArrayList<>();
+        try {
+            BinReader in = openConnection("BoardList");
+            int size = in.readInt("boards.size");
+            for (int i = 0; i < size; i++) {
+                boards.add(in.read("board"));
+            }
+            return boards;
+        } catch (java.io.IOException | RuntimeException ex) {
+            LOGGER.warn("The server did not send its boards: {}", ex.getMessage());
+            closeDataConnection();
+            return java.util.List.of();
+        }
+    }
+
+    /**
      * Transfer the data from cache.
      */
     public CampaignData getCacheData(String cachePath) throws java.io.IOException {

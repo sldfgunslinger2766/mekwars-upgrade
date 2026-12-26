@@ -4,6 +4,90 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ All windows follow the theme: the update windows, the planet information and tooltips of the
+  map, and the warning in the client configuration were hard to read or always light.
++ The faction status now shows factories that change hands at once, and gets the current list
+  of factories and components on every tick. Before, each change of a refresh time made the
+  client drop the update, and a faction that got a contested planet back did not see its
+  factories. Creating or removing factories as an admin also updates it.
++ New tab "Personel" beside the headquarters: the player's pilots, in the personal queue and
+  in units, with their unit, gunnery, piloting, special abilities and experience. Its name, key, visibility and row can
+  be changed in the client configuration like those of the other tabs.
++ Fixed: the client did not read the trait of pilots in the personal queue.
++ Planets can have static maps: continents with a finished board of data/boards. Add them with
+  "Add Static Map" on the tab "Terrain" of the planet editor, or with admincreateterrain and
+  a terrain named "Static Map: folder/board". See docs/StaticMaps.txt.
++ "Use Static Maps" of the server configuration (UseStaticMaps) now decides whether battles
+  take place on the static maps of planets. Before, it only changed the description of the
+  planets. It is off by default, so switch it on to use them.
++ "Use Operation Map" of the operation editor now works: the operation brings its own map,
+  whatever UseStaticMaps is. "Browse..." shows the boards of the server.
++ Fixed: the host replaced every static map by a generated one, because MegaMek did not know
+  the name of the board. "Surprise" never found a board either.
++ The operation editor uses the theme that is set in the client, also if it is started alone.
++ Fixed: admincreateterrain added a broken continent if the terrain does not exist.
++ Operations can switch MegaMek's hidden units on or off, on the page "Deployment" of the
+  operation editor, or with HiddenUnits in the operation file (0 = server setting, 1 = on,
+  2 = off). Hidden units now also work with walk-on deployment: they deploy before the
+  first initiative, on their side of the map, and all other units of both sides walk on
+  from round 2. Without this, MegaMek never let them onto the map. The client that hosts
+  the battle must have this version.
++ Operations can limit how many units each player may hide, bots too: in percent of the
+  units or of the battle value, as a number of units, or as a total battle value. Set it
+  on the page "Deployment" of the operation editor, or with HiddenUnitsLimitType and
+  HiddenUnitsLimit in the operation file. There is no limit by default.
++ Bots can hide a part of their units, which then wait in ambush. Switch it on with "Bots
+  may hide units" on the page "Bot Player" of the server configuration (BotHiddenUnits and
+  BotHiddenUnitsPercent). It is off by default. See docs/BotPlayers.txt, section 14.
++ Operations can switch MegaMek's walk-on deployment on or off: units enter the board
+  from their edge in the movement phase. Set it on the page "Deployment" of the
+  operation editor, or with WalkOnDeployment in the operation file (0 = server setting,
+  1 = on, 2 = off). The server setting is "Walk-on Deployment" in "Set MegaMek Game
+  Options" of the admin menu. MegaMek's Core Rules always use walk-on deployment; both
+  settings only count if the rules system there is Total Warfare.
++ Battles can have MegaMek's turn timer, which ends a turn when its time is up. Set the
+  times for the whole server on the page "Bot Player" of the server configuration, for
+  all battles or only those with bots, or for one operation on the new page "Turn Timer"
+  of the operation editor. The times of an operation count more than those of the
+  server. Without both, the MegaMek game options of the server count, as before. See
+  docs/BotPlayers.txt, section 13.
++ Bots can defend factions. If no player defends against an attack, a bot player of the
+  attacked faction does, with a garrison from the build tables of its faction. It has
+  about the battle value of the attacking army. The server starts a dedicated host for
+  the battle by itself, and stops it afterwards. MegaMek's bot Princess fights there.
+  The settings are in the server configuration, on the new page "Bot Player": when bots
+  defend (after a time, if no opponent is there, if the attacker wants it, or always
+  for some operations), their units, the rewards, and the host. Battles with bots can
+  leave the units of the player undamaged, as in the training faction.
+  *********************************************************************
+  * NOTE TO OPERATORS                                                 *
+  *                                                                   *
+  * Complete instructions are in docs/BotPlayers.txt.                 *
+  *                                                                   *
+  * Bots are off. Switch on BotDefenseEnabled to use them. Restart    *
+  * the server after a change of BotHostMode, so that it can get what *
+  * it needs before the first battle.                                 *
+  *                                                                   *
+  * Players connect to the hosts on the server, so open the ports of  *
+  * BotHostPorts (2360-2369) in the firewall and router, and enter    *
+  * the public address of the server in BotHostAddress.               *
+  *                                                                   *
+  * Every battle needs up to 2 GB of memory (BotHostMemory). There    *
+  * are at most two at a time (BotMaxHosts).                          *
+  *                                                                   *
+  * BotHostMode: Container runs each host in a container of Docker or *
+  * Podman, Process as a normal program. Auto takes a container if    *
+  * that works.                                                       *
+  *                                                                   *
+  * If BotDefenseDelay is longer than the time players have to accept *
+  * an attack, they get the penalty for declining before a bot        *
+  * defends.                                                          *
+  *                                                                   *
+  * Bots do not defend in team, free-for-all and reserve operations,  *
+  * and not for the training faction. They get no automatic           *
+  * artillery, gun emplacements or MUL armies. Players can no longer  *
+  * have names that begin with [Bot].                                 *
+  *********************************************************************
 + The updater works again and is part of the client. At every start it compares the
   client with the files in the new folder client-files of the server, and offers
   to replace those that differ. If one file fails, nothing changes. The server

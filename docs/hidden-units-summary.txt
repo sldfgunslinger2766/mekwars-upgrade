@@ -1,0 +1,75 @@
+HIDDEN UNITS - SUMMARY
+======================
+December 25, 2026
+
+Hidden units now work for players and bots. The work is committed as 191f4f2
+on the branch "hidden-units" and pushed. It builds on "walk-on-deployment" and
+"bot-players", neither of which is in "main" yet.
+
+Pull request: https://github.com/sldfgunslinger2766/mekwars-upgrade/pull/new/hidden-units
+(not opened yet)
+
+
+WHAT YOU CAN SET
+----------------
+Operation editor, tab "Deployment":
+ * Hidden units can be on, off or left to the server setting.
+ * A limit on how much each player may hide, bots included: % of units, % of
+   battle value, number of units, or total battle value. The default is no
+   limit.
+ * In the operation file: HiddenUnits, HiddenUnitsLimitType, HiddenUnitsLimit
+
+Server configuration, page "Bot Player":
+ * "Bots may hide units" (off by default) and a percentage (50 by default).
+   The slowest units are hidden first.
+ * In campaignconfig.txt: BotHiddenUnits, BotHiddenUnitsPercent
+
+
+HOW DEPLOYMENT WORKS
+--------------------
+ * Hidden units deploy before the first initiative, on their own side of the
+   map. Everyone else on both sides walks on from round 2.
+ * This only happens if someone actually hides a unit. Without this change,
+   MegaMek never let hidden edge units onto the map under walk-on deployment.
+ * If a player hides more than the limit allows, the extra units are shown and
+   walk on normally. The player should get a chat message about it.
+
+
+CHECKS
+------
+ * All 283 tests pass, and lint is clean.
+ * Two real bot battles on Core Rules: the deployment order, the one-unit limit
+   and the ambush all worked.
+
+
+NOT TESTED YET
+--------------
+ * Battles between two players, or hosted from a player's client. That client
+   needs this version for hidden units to work.
+ * Saving the new settings from the two screens; only their look was checked.
+ * The chat message about units over the limit.
+
+
+GOOD TO KNOW
+------------
+ * A battle does not end while a hidden unit is left, so consider a turn limit
+   (UseGameTurnLimit) for operations that use them.
+ * Older problem, not fixed: the "deep" deployment zones in operations
+   (DeployNorthdeep and so on) look broken with current MegaMek. It now uses
+   those zone numbers for something else, so units may have nowhere to deploy.
+   They are off by default.
+
+
+OPEN QUESTION
+-------------
+Should the others still wait until round 2? Hidden units are already down
+before round 1, so round 1 passes with no walk-ons. Round 2 was kept as
+requested; walking on in round 1 would be a small change (WALK_ON_ROUND in
+Common/src/mekwars/common/campaign/clientutils/HiddenDeployment.java, with its
+test and the documentation).
+
+
+MORE DETAILS
+------------
+ * For operators: MekWars/server-dist/docs/BotPlayers.txt, section 14
+ * For developers: docs/bot-players.md, section "Hidden units"

@@ -36,8 +36,13 @@ package mekwars.common.gui;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Graphics;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.Serial;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.Properties;
 import javax.swing.JComponent;
 import javax.swing.JEditorPane;
 import javax.swing.UIManager;
@@ -53,6 +58,8 @@ import megamek.client.ui.clientGUI.UITheme;
 import megamek.client.ui.util.UIUtil;
 import megamek.common.preference.PreferenceManager;
 import megamek.logging.MMLogger;
+import mekwars.common.campaign.clientutils.ClientProperties;
+import mekwars.common.campaign.clientutils.IClientConfig;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.StringUtils;
 
@@ -130,6 +137,36 @@ public final class ClientTheme {
 
         updateHtmlColors();
         UIUtil.updateAfterUiChange();
+    }
+
+    /**
+     * Activates the theme that the player has chosen in the client, for a program that runs without the client but in
+     * the same folder.
+     */
+    public static void applyClientTheme() {
+        apply(getClientTheme(Path.of(IClientConfig.CONFIG_FILE)));
+    }
+
+    /**
+     * @param clientConfig the configuration file of the client
+     *
+     * @return the class name of the theme that the client uses with this file; the theme of MegaMek if there is no
+     *       client here
+     */
+    static String getClientTheme(Path clientConfig) {
+        if (!Files.isRegularFile(clientConfig)) {
+            return GUIPreferences.getInstance().getUITheme();
+        }
+        // the client may have saved the setting as LOOK_AND_FEEL
+        Properties settings = new ClientProperties();
+        try (InputStream file = Files.newInputStream(clientConfig)) {
+            settings.load(file);
+        } catch (IOException | IllegalArgumentException ex) {
+            LOGGER.warn("Cannot read the theme from {}: {}", clientConfig, ex.getMessage());
+        }
+        // the client does the same if the player has not chosen a theme
+        String theme = settings.getProperty("LOOKANDFEEL", DEFAULT_THEME);
+        return isAvailable(theme) ? theme : DEFAULT_THEME;
     }
 
     /**

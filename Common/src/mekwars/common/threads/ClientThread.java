@@ -34,7 +34,7 @@
 
 package mekwars.common.threads;
 
-import java.io.File;
+import java.awt.Dimension;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -54,8 +54,6 @@ import megamek.client.ui.clientGUI.MegaMekGUI;
 import megamek.client.ui.util.MegaMekController;
 import megamek.codeUtilities.MathUtility;
 import megamek.common.OffBoardDirection;
-import megamek.common.board.Board;
-import megamek.common.board.BoardDimensions;
 import megamek.common.board.Coords;
 import megamek.common.enums.BuildingType;
 import megamek.common.enums.GamePhase;
@@ -75,6 +73,7 @@ import megamek.logging.MMLogger;
 import mekwars.common.AdvancedTerrain;
 import mekwars.common.I18N.I18NMessages;
 import mekwars.common.PlanetEnvironment;
+import mekwars.common.StaticMap;
 import mekwars.common.TerrainFeature;
 import mekwars.common.Unit;
 import mekwars.common.campaign.Buildings;
@@ -312,95 +311,29 @@ public class ClientThread extends Thread implements CloseClientListener {
 
             // Let's start with the environment set first then do everything else.
             if ((client.getCurrentEnvironment() != null) && (mmClient.getGame().getPhase() == GamePhase.LOUNGE)) {
-                // creates the playboard*/
-                MapSettings mySettings = MapSettings.getInstance();
-                mySettings.setBoardSize((int) client.getMapSize().getWidth(), (int) client.getMapSize().getHeight());
-                mySettings.setMapSize(1, 1);  // Note to self: MapSize in MM is boards x boards, not hexes x hexes
+                PlanetEnvironment environment = client.getCurrentEnvironment();
+                MapSettings mapSettings = createMapSettings(environment, client.getMapSize());
+
+                if ((client.getBuildingTemplate() != null) &&
+                          (client.getBuildingTemplate().getTotalBuildings() > 0)) {
+                    mapSettings.setBoardBuildings(generateRandomBuildings(mapSettings, client.getBuildingTemplate()));
+                } else if (!environment.getCityType().equalsIgnoreCase("NONE")) {
+                    mapSettings.setRoadParam(0);
+                    mapSettings.setCityParams(environment.getRoads(),
+                          environment.getCityType(),
+                          environment.getMinCF(),
+                          environment.getMaxCF(),
+                          environment.getMinFloors(),
+                          environment.getMaxFloors(),
+                          environment.getCityDensity(),
+                          environment.getTownSize());
+                }
+
+                mapSettings.setMedium(client.getMapMedium());
+                mmClient.sendMapSettings(mapSettings);
 
                 AdvancedTerrain aTerrain = client.getCurrentAdvancedTerrain();
-
-                PlanetEnvironment planetEnvironment = client.getCurrentEnvironment();
-
-                if ((planetEnvironment != null) && planetEnvironment.isStaticMap()) {
-                    mySettings = MapSettings.getInstance();
-                    mySettings.setBoardSize(planetEnvironment.getXBoardSize(), planetEnvironment.getYBoardSize());
-                    mySettings.setMapSize(planetEnvironment.getXSize(), planetEnvironment.getYSize());
-
-                    ArrayList<String> boardVector = new ArrayList<>();
-                    if (planetEnvironment.getStaticMapName().toLowerCase().endsWith("surprise")) {
-                        int maxBoards = planetEnvironment.getXBoardSize() * planetEnvironment.getYBoardSize();
-
-                        for (int i = 0; i < maxBoards; i++) {
-                            boardVector.add(MapSettings.BOARD_SURPRISE);
-                        }
-
-                        mySettings.setBoardsSelectedVector(boardVector);
-
-                        if (planetEnvironment.getStaticMapName().contains("/")) {
-                            String folder = planetEnvironment.getStaticMapName()
-                                                  .substring(0, planetEnvironment.getStaticMapName().lastIndexOf("/"));
-                            mySettings.setBoardsAvailableVector(scanForBoards(planetEnvironment.getXSize(),
-                                  planetEnvironment.getYSize(),
-                                  folder));
-                        } else if (planetEnvironment.getStaticMapName().contains("\\")) {
-                            String folder = planetEnvironment.getStaticMapName()
-                                                  .substring(0, planetEnvironment.getStaticMapName().lastIndexOf("\\"));
-                            mySettings.setBoardsAvailableVector(scanForBoards(planetEnvironment.getXSize(),
-                                  planetEnvironment.getYSize(),
-                                  folder));
-                        } else {
-                            mySettings.setBoardsAvailableVector(scanForBoards(planetEnvironment.getXSize(),
-                                  planetEnvironment.getYSize(),
-                                  ""));
-                        }
-                    } else if (planetEnvironment.getStaticMapName().toLowerCase().endsWith("generated")) {
-                        applyEnvironment(mySettings, planetEnvironment);
-
-                        int maxBoards = planetEnvironment.getXBoardSize() * planetEnvironment.getYBoardSize();
-                        for (int i = 0; i < maxBoards; i++) {
-                            boardVector.add(MapSettings.BOARD_GENERATED);
-                        }
-
-                        mySettings.setBoardsSelectedVector(boardVector);
-                        if (planetEnvironment.getStaticMapName().contains("/")) {
-                            String folder = planetEnvironment.getStaticMapName()
-                                                  .substring(0, planetEnvironment.getStaticMapName().lastIndexOf("/"));
-                            mySettings.setBoardsAvailableVector(scanForBoards(planetEnvironment.getXSize(),
-                                  planetEnvironment.getYSize(),
-                                  folder));
-                        } else if (planetEnvironment.getStaticMapName().contains("\\")) {
-                            String folder = planetEnvironment.getStaticMapName()
-                                                  .substring(0, planetEnvironment.getStaticMapName().lastIndexOf("\\"));
-                            mySettings.setBoardsAvailableVector(scanForBoards(planetEnvironment.getXSize(),
-                                  planetEnvironment.getYSize(),
-                                  folder));
-                        } else {
-                            mySettings.setBoardsAvailableVector(scanForBoards(planetEnvironment.getXSize(),
-                                  planetEnvironment.getYSize(),
-                                  ""));
-                        }
-
-                        if ((client.getBuildingTemplate() != null) &&
-                                  (client.getBuildingTemplate().getTotalBuildings() > 0)) {
-                            ArrayList<BuildingTemplate> buildingList = generateRandomBuildings(mySettings,
-                                  client.getBuildingTemplate());
-                            mySettings.setBoardBuildings(buildingList);
-                        } else if (!planetEnvironment.getCityType().equalsIgnoreCase("NONE")) {
-                            mySettings.setRoadParam(0);
-                            mySettings.setCityParams(planetEnvironment.getRoads(),
-                                  planetEnvironment.getCityType(),
-                                  planetEnvironment.getMinCF(),
-                                  planetEnvironment.getMaxCF(),
-                                  planetEnvironment.getMinFloors(),
-                                  planetEnvironment.getMaxFloors(),
-                                  planetEnvironment.getCityDensity(),
-                                  planetEnvironment.getTownSize());
-                        }
-                    } else {
-                        boardVector.add(planetEnvironment.getStaticMapName());
-                        mySettings.setBoardsSelectedVector(boardVector);
-                    }
-
+                if (aTerrain != null) {
                     PlanetaryConditions planetCondition = createPlanetaryConditions(aTerrain);
 
                     // Check for a night game and set nightGame Variable. This is needed to be done since it was
@@ -409,51 +342,7 @@ public class ClientThread extends Thread implements CloseClientListener {
                     nightGame = aTerrain.getLightConditions().ordinal() > Light.DUSK.ordinal();
 
                     mmClient.sendPlanetaryConditions(planetCondition);
-
-                    mySettings.setMedium(client.getMapMedium());
-                    mmClient.sendMapSettings(mySettings);
-                } else {
-                    PlanetEnvironment env = client.getCurrentEnvironment();
-                    applyEnvironment(mySettings, env);
-
-                    /* select the map */
-                    java.util.ArrayList<String> boardvec = new java.util.ArrayList<String>();
-                    boardvec.add(MapSettings.BOARD_GENERATED);
-                    mySettings.setBoardsSelectedVector(boardvec);
-
-                    if ((client.getBuildingTemplate() != null) &&
-                              (client.getBuildingTemplate().getTotalBuildings() > 0)) {
-                        java.util.ArrayList<BuildingTemplate> buildingList = generateRandomBuildings(mySettings,
-                              client.getBuildingTemplate());
-                        mySettings.setBoardBuildings(buildingList);
-                    } else if (!env.getCityType().equalsIgnoreCase("NONE")) {
-                        mySettings.setRoadParam(0);
-                        mySettings.setCityParams(env.getRoads(),
-                              env.getCityType(),
-                              env.getMinCF(),
-                              env.getMaxCF(),
-                              env.getMinFloors(),
-                              env.getMaxFloors(),
-                              env.getCityDensity(),
-                              env.getTownSize());
-                    }
-
-                    mySettings.setMedium(client.getMapMedium());
-                    /* sent to server */
-                    mmClient.sendMapSettings(mySettings);
-
-                    if (aTerrain != null) {
-                        PlanetaryConditions planetCondition = createPlanetaryConditions(aTerrain);
-
-                        // Check for a night game and set nightGame Variable. This is needed to be done since it was
-                        // possible that a slow connection would keep the mmClient from getting an update from the
-                        // server before the entities where added to the game.
-                        nightGame = aTerrain.getLightConditions().ordinal() > Light.DUSK.ordinal();
-
-                        mmClient.sendPlanetaryConditions(planetCondition);
-                    }
                 }
-
             }
 
             /*
@@ -649,64 +538,25 @@ public class ClientThread extends Thread implements CloseClientListener {
     }
 
     /**
-     * Scans the {@code data/boards} directory (optionally a subfolder of it) for {@code .board}
-     * files matching the given dimensions and returns the list of available board names (without
-     * the {@code .board} extension), prefixed with the special {@link MapSettings#BOARD_SURPRISE}
-     * and {@link MapSettings#BOARD_GENERATED} pseudo-board entries when at least one real board was
-     * found, sorted case-insensitively.
+     * Makes MegaMek's settings for the map of a battle, without the city or the buildings.
      *
-     * @param boardWidth  required board width in hexes
-     * @param boardHeight required board height in hexes
-     * @param folder      subfolder of {@code data/boards} to scan (empty string for the top level)
-     * @return list of selectable board name entries; if no matching boards exist, contains only
-     *         {@link MapSettings#BOARD_GENERATED}; if {@code folder} doesn't exist as a directory,
-     *         returns an empty list instead
+     * @param environment the terrain to play on
+     * @param mapSize     the size of a generated map, in hexes. Maps of a fixed size do not use it.
+     *
+     * @return the settings
      */
-    private ArrayList<String> scanForBoards(int boardWidth, int boardHeight, String folder) {
-        BoardDimensions dimension = new BoardDimensions(boardWidth, boardHeight);
-        ArrayList<String> boards = new ArrayList<>();
-
-        File boardDir = new File("data/boards", folder);
-
-        // just a check...
-        if (!boardDir.isDirectory()) {
-            return boards;
-        }
-
-        // scan files
-        String[] fileList = boardDir.list();
-        Vector<String> tempList = new Vector<>(1, 1);
-        Comparator<? super String> sortComp = ClientThread.stringComparator();
-        if (fileList != null) {
-            for (String path : fileList) {
-                if (!path.contains(".board")) {
-                    continue;
-                }
-
-                if (!folder.trim().isEmpty()) {
-                    path = folder + "/" + path;
-                }
-
-                if (Board.boardIsSize(new File(path), dimension)) {
-                    tempList.addElement(path.substring(0, path.lastIndexOf(".board")));
-                }
-            }
-        }
-
-        // if there are any boards, add these:
-        if (!tempList.isEmpty()) {
-            boards.add(MapSettings.BOARD_SURPRISE);
-            boards.add(MapSettings.BOARD_GENERATED);
-            tempList.sort(sortComp);
-
-            for (int loop = 0; loop < tempList.size(); loop++) {
-                boards.add(tempList.elementAt(loop));
-            }
+    static MapSettings createMapSettings(PlanetEnvironment environment, Dimension mapSize) {
+        MapSettings mapSettings = MapSettings.getInstance();
+        applyEnvironment(mapSettings, environment);
+        if (environment.isStaticMap()) {
+            StaticMap.selectBoards(mapSettings, environment);
         } else {
-            boards.add(MapSettings.BOARD_GENERATED);
+            mapSettings.setBoardSize(mapSize.width, mapSize.height);
+            // the number of boards, not of hexes
+            mapSettings.setMapSize(1, 1);
+            mapSettings.setBoardsSelectedVector(List.of(MapSettings.BOARD_GENERATED));
         }
-
-        return boards;
+        return mapSettings;
     }
 
     /**
@@ -1032,13 +882,16 @@ public class ClientThread extends Thread implements CloseClientListener {
     }
 
     /**
-     * Case-insensitive string comparator used to sort board names in {@link #scanForBoards(int, int, String)}.
+     * Case-insensitive string comparator that once sorted board names.
      * The raw type ({@code Object} rather than {@code String}) means a {@link ClassCastException}
      * will be thrown at comparison time if used against a collection containing non-{@code String}
      * elements.
      *
      * @return a comparator that lower-cases both operands before comparing them
+     *
+     * @deprecated Use {@link String#CASE_INSENSITIVE_ORDER}.
      */
+    @Deprecated(since = "0.8.0", forRemoval = true)
     public static Comparator<? super Object> stringComparator() {
         return (Comparator<Object>) (o1, o2) -> {
             String s1 = ((String) o1).toLowerCase();

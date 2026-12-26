@@ -205,6 +205,19 @@ public class DefendCommand implements Command {
                 return;
             }
         }
+        // a bot or another player can take the defense at the same time
+        boolean isSingleDefender = !o.getBooleanValue("TeamOperation") && !o.getBooleanValue("FreeForAllOperation");
+        if (isSingleDefender) {
+            boolean isBotOnly = CampaignMain.campaignMain.getBotPlayerManager()
+                                      .isBotOnly(o, so.getTargetWorld(), so.getInitiator());
+            if (isBotOnly || !so.claimDefense()) {
+                CampaignMain.campaignMain.toUser("AM:Defend failed. Attack #" + opID + " is already defended.",
+                      Username,
+                      true);
+                return;
+            }
+        }
+
         // Let's try setting teams manually
         if (!o.getBooleanValue("TeamOperation")) {
             teamNumber = 2;

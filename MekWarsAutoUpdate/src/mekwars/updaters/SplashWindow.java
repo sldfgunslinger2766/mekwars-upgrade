@@ -18,7 +18,6 @@
 package mekwars.updaters;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Image;
@@ -95,7 +94,6 @@ public class SplashWindow {
         windowPanel.setLayout(new BoxLayout(windowPanel, BoxLayout.Y_AXIS));
 
         // format the panel - Colours, JLabels and a divider
-        windowPanel.setBackground(Color.WHITE);
         windowPanel.add(imageLabel);
         windowPanel.add(new JSeparator());
         windowPanel.add(versionLabel);
@@ -104,12 +102,11 @@ public class SplashWindow {
         windowPanel.setAlignmentY(Component.CENTER_ALIGNMENT);
 
         // give the panel an attractive border
-        windowPanel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Color.BLACK, 1),
+        windowPanel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(imageLabel.getForeground(), 1),
               BorderFactory.createEmptyBorder(6, 6, 6, 6)));
 
         splashWindow.getContentPane().add(windowPanel);
         splashWindow.getContentPane().add(progressBar, BorderLayout.SOUTH);
-        splashWindow.getContentPane().setBackground(Color.WHITE);
         splashWindow.pack();
         splashWindow.setLocationRelativeTo(null);
 

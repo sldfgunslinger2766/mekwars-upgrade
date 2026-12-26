@@ -112,6 +112,7 @@ public class AdminCreateFactoryCommand implements mekwars.server.campaign.comman
         if (planet.getOwner() != null) {
             planet.getOwner().removePlanet(planet);
             planet.getOwner().addPlanet(planet);
+            planet.getOwner().sendFactoryStatus();
         }
         planet.updated();
 

@@ -13,6 +13,7 @@ package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.awt.GridLayout;
 import java.io.Serial;
+import java.util.ResourceBundle;
 
 import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
@@ -33,6 +34,8 @@ public class CombatPanel extends JPanel {
 
     @Serial
     private static final long serialVersionUID = 1556861707519790557L;
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.CombatPanel");
 
     public CombatPanel() {
         super();
@@ -89,7 +92,7 @@ public class CombatPanel extends JPanel {
 
         baseCheckBox = new JCheckBox("Use Static Maps");
 
-        baseCheckBox.setToolTipText("Use Already built maps vs terrain and RMG");
+        baseCheckBox.setToolTipText(MESSAGES.getString("useStaticMaps.toolTipText"));
         baseCheckBox.setName("UseStaticMaps");
         combatCBoxGrid.add(baseCheckBox);
 

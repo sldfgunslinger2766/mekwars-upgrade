@@ -1,0 +1,136 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+package mekwars.updaters;
+
+import java.util.Locale;
+import java.util.Properties;
+import javax.swing.UIManager;
+import javax.swing.UnsupportedLookAndFeelException;
+import javax.swing.plaf.ColorUIResource;
+import javax.swing.plaf.metal.DefaultMetalTheme;
+import javax.swing.plaf.metal.MetalLookAndFeel;
+
+/**
+ * Dark colors for the windows of the updater, like those of the dark themes of the client. The updater replaces the
+ * library with these themes, so it cannot use them itself.
+ */
+class DarkTheme extends DefaultMetalTheme {
+    private static final System.Logger LOGGER = System.getLogger(DarkTheme.class.getName());
+
+    private static final String THEME_SETTING = "LOOKANDFEEL";
+    private static final ColorUIResource TEXT = new ColorUIResource(0xBBBBBB);
+    private static final ColorUIResource TEXT_BACKGROUND = new ColorUIResource(0x2B2B2B);
+    private static final ColorUIResource PANEL = new ColorUIResource(0x3C3F41);
+    private static final ColorUIResource PRESSED = new ColorUIResource(0x55595C);
+    private static final ColorUIResource BORDER = new ColorUIResource(0x6B6E70);
+    private static final ColorUIResource FOCUS = new ColorUIResource(0x6E9ACF);
+    private static final ColorUIResource SELECTION = new ColorUIResource(0x4B6EAF);
+
+    /**
+     * Activates the dark colors unless the player has chosen a light theme in the client.
+     *
+     * @param clientConfig the settings of the client
+     */
+    static void applyIfChosen(Properties clientConfig) {
+        if (!isDark(clientConfig)) {
+            return;
+        }
+        MetalLookAndFeel.setCurrentTheme(new DarkTheme());
+        try {
+            UIManager.setLookAndFeel(new MetalLookAndFeel());
+        } catch (UnsupportedLookAndFeelException ex) {
+            LOGGER.log(System.Logger.Level.WARNING, "Cannot use the dark theme", ex);
+        }
+    }
+
+    /**
+     * @param clientConfig the settings of the client, which may write the name of this one with underscores
+     *
+     * @return {@code true} if the client uses a dark theme; this is its default
+     */
+    static boolean isDark(Properties clientConfig) {
+        for (String name : clientConfig.stringPropertyNames()) {
+            if (name.replace("_", "").toUpperCase(Locale.ROOT).equals(THEME_SETTING)) {
+                String theme = clientConfig.getProperty(name);
+                return !theme.endsWith(".FlatLightLaf") && !theme.endsWith(".FlatIntelliJLaf");
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public String getName() {
+        return "MekWars Dark";
+    }
+
+    @Override
+    protected ColorUIResource getPrimary1() {
+        return FOCUS;
+    }
+
+    @Override
+    protected ColorUIResource getPrimary2() {
+        return SELECTION;
+    }
+
+    @Override
+    protected ColorUIResource getPrimary3() {
+        return SELECTION;
+    }
+
+    @Override
+    protected ColorUIResource getSecondary1() {
+        return BORDER;
+    }
+
+    @Override
+    protected ColorUIResource getSecondary2() {
+        return PRESSED;
+    }
+
+    @Override
+    protected ColorUIResource getSecondary3() {
+        return PANEL;
+    }
+
+    @Override
+    protected ColorUIResource getBlack() {
+        return TEXT;
+    }
+
+    @Override
+    protected ColorUIResource getWhite() {
+        return TEXT_BACKGROUND;
+    }
+}

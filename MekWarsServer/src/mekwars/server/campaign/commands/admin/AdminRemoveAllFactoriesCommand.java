@@ -78,6 +78,9 @@ public class AdminRemoveAllFactoriesCommand implements mekwars.server.campaign.c
             if (p == null) {return;}
 
             p.getUnitFactories().clear();
+            if (p.getOwner() != null) {
+                p.getOwner().sendFactoryStatus();
+            }
             p.updated();
 
             //server.MWLogger.modLog(Username + "  removed " + factoryname + " from " + p.getName() + ".");

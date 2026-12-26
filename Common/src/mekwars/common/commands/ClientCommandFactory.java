@@ -41,6 +41,7 @@ import java.util.function.Function;
 import jakarta.annotation.Nullable;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.operations.HiddenUnitsLimit;
 
 /**
  * Creates the handler for each kind of message that the server sends over the chat connection.
@@ -71,6 +72,7 @@ public final class ClientCommandFactory {
         HANDLERS.put("GMEP", GameMapEdgePlacementCommand::new);
         HANDLERS.put("GO", GameOptionsCommand::new);
         HANDLERS.put("HS", FactionStatusScreenUpdateCommand::new);
+        HANDLERS.put(HiddenUnitsLimit.TOKEN, HiddenUnitsLimitCommand::new);
         HANDLERS.put("KI", KickIdelersCommand::new);
         HANDLERS.put("LPU", ListPlayerUnitsCommand::new);
         HANDLERS.put("NU", NewUserCommand::new);

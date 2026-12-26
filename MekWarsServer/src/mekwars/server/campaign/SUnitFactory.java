@@ -257,9 +257,16 @@ public class SUnitFactory extends UnitFactory implements Serializable {
 
         /*
          * Change the factory's information (refresh time) Format:
-         * HS|CF|weight$metatype$planet$name$timetorefresh$accessLevel|
+         * HS|CF|weight$metatype$planet$name$timetorefresh$accessLevel$ID|
          */
-        String hsUpdate = String.format("CF|%s$%s$%s$%s$%s$%s|", getWeightclass(), getType(), getPlanet().getName(), getName(), getTicksUntilRefresh(), getAccessLevel());
+        String hsUpdate = String.format("CF|%s$%s$%s$%s$%s$%s$%s|",
+              getWeightclass(),
+              getType(),
+              getPlanet().getName(),
+              getName(),
+              getTicksUntilRefresh(),
+              getAccessLevel(),
+              getID());
 
         if (sendHSUpdate) {
             SHouse owner = getPlanet().getOwner();
@@ -270,6 +277,22 @@ public class SUnitFactory extends UnitFactory implements Serializable {
         }
 
         return hsUpdate;
+    }
+
+    /**
+     * @return the command that adds this factory to the faction status of a client:
+     *       {@code AF|weight$metatype$founder$planet$name$timetorefresh$accessLevel$ID|}
+     */
+    public String getHSAdditionString() {
+        return String.format("AF|%s$%s$%s$%s$%s$%s$%s$%s|",
+              getWeightclass(),
+              getType(),
+              getFounder(),
+              getPlanet().getName(),
+              getName(),
+              getTicksUntilRefresh(),
+              getAccessLevel(),
+              getID());
     }
 
     /**

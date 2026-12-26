@@ -52,6 +52,8 @@ public interface I_OperationManager {
     int TERM_NO_POSSIBLE_DEFENDERS = 2;
     int TERM_REPORT_ING_ERROR = 3;
     int TERM_NO_REMAINING_PLAYERS = 4;
+    /** The host of a battle with a bot did not start, or ended without a result */
+    int TERM_BOT_HOST_ENDED = 5;
 
     String tick();
 

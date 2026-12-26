@@ -52,6 +52,9 @@ import mekwars.server.MWChatServer.MWChatServer;
 import mekwars.server.MWChatServer.auth.Auth;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.MWChatServer.commands.ICommands;
+import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.bot.BotHostManager;
+import mekwars.server.campaign.bot.BotPlayers;
 
 
 public class ServerWrapper extends MWChatServer {
@@ -162,6 +165,13 @@ public class ServerWrapper extends MWChatServer {
         LOGGER.info(client.getUserId() + " is attempting a signon: ");
         String userId = client.getUserId();
         validateUserId(userId);
+
+        boolean isForeignHost = BotHostManager.isHostName(userId)
+                                      && !CampaignMain.campaignMain.getBotPlayerManager().getHosts()
+                                                .isAuthentic(userId, password);
+        if (BotPlayers.isBot(userId) || isForeignHost) {
+            throw new Exception(ACCESS_DENIED);
+        }
 
         Auth auth = null;
         auth = _authenticator.authenticate(client, password);

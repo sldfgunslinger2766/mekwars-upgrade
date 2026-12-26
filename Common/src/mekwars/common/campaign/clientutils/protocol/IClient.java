@@ -56,6 +56,7 @@ import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.IClientConfig;
 import mekwars.common.campaign.clientutils.IClientUser;
+import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.gui.CMainFrame;
 import mekwars.common.threads.ClientThread;
 import mekwars.common.threads.RepairManagmentThread;
@@ -325,6 +326,16 @@ public interface IClient {
     void refreshData();
 
     /**
+     * Asks the server which boards it has, see {@link mekwars.common.StaticMap}.
+     *
+     * @return the paths of the boards in the {@code data/boards} folder of the server; empty if it did not send them,
+     *       or if this client has no use for them
+     */
+    default List<String> getServerBoards() {
+        return List.of();
+    }
+
+    /**
      * Appends a line to the default chat display.
      */
     void addToChat(String s);
@@ -568,6 +579,11 @@ public interface IClient {
      * @return the vector of MegaMek game options ({@link IBasicOption}) currently in effect.
      */
     Vector<IBasicOption> getGameOptions();
+
+    /**
+     * @param limit how many units each side may hide in the battle that this client hosts
+     */
+    void setHiddenUnitsLimit(HiddenUnitsLimit limit);
 
     /**
      * Sets the current planetary environment and map dimensions/medium for the game about to be played.

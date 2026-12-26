@@ -19,8 +19,11 @@ package mekwars.common;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Random;
+import java.util.function.Predicate;
 
+import jakarta.annotation.Nullable;
 import mekwars.common.persistence.BinReader;
 import mekwars.common.persistence.BinWriter;
 
@@ -143,7 +146,10 @@ public class PlanetEnvironments {
      * @param r the random source to draw from.
      * @return the randomly selected continent, or a degenerate {@code Continent(0, null, null)} if this
      *         set is empty or the draw falls through without a match.
+     *
+     * @deprecated Use {@link #getRandomContinent(Random, Predicate)}, which can leave out continents.
      */
+    @Deprecated(since = "0.8.0", forRemoval = true)
     public Continent getRandomEnvironment(Random r) {
         // use the skewer draw algorithm from Knuth.
         int probabilities = getTotalEnvironmentProbabilities();
@@ -165,6 +171,38 @@ public class PlanetEnvironments {
         }
 
         return new Continent(0, null, null);
+    }
+
+    /**
+     * Picks the continent for one battle. A larger continent is picked more often.
+     *
+     * @param random    the source of random numbers
+     * @param isAllowed whether an environment is suitable for the battle
+     *
+     * @return one of the continents with a suitable environment; the first one if none has a size; {@code null} if
+     *       there is none
+     */
+    public @Nullable Continent getRandomContinent(Random random, Predicate<PlanetEnvironment> isAllowed) {
+        List<Continent> allowed = new ArrayList<>();
+        int total = 0;
+        for (Continent continent : toArray()) {
+            Terrain terrain = continent.getEnvironment();
+            boolean isSuitable = (terrain != null) && terrain.getEnvironments().stream().anyMatch(isAllowed);
+            if (isSuitable) {
+                allowed.add(continent);
+                total += Math.max(0, continent.getSize());
+            }
+        }
+        if (total > 0) {
+            int roll = random.nextInt(total);
+            for (Continent continent : allowed) {
+                roll -= Math.max(0, continent.getSize());
+                if (roll < 0) {
+                    return continent;
+                }
+            }
+        }
+        return allowed.isEmpty() ? null : allowed.getFirst();
     }
 
     /**

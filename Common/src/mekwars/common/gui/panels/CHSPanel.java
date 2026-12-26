@@ -128,6 +128,8 @@ public class CHSPanel extends JPanel {
     private final JEditorPane mainPane = new JEditorPane();
     /** Display name of the (sub-)faction this panel is showing status for; set via {@link #setFactionName(String)} and used as the status table's header. */
     private String HouseName = "";
+    /** The HTML text that {@link #mainPane} shows now. */
+    private String shownStatus = "";
 
     /**
      * Builds the panel layout: a scrollable {@link #mainPane} on top (via {@link GridBagLayout}) and a bottom row
@@ -642,6 +644,13 @@ public class CHSPanel extends JPanel {
     }
 
     /**
+     * Removes all factories, before the server sends the current ones.
+     */
+    public void clearFactories() {
+        factoriesInfo.clear();
+    }
+
+    /**
      * Add a unit to the units' hash. Called from FactionStatusScreenUpdateCommand.java when the client receives
      * FactionStatusScreenUpdateCommand|AU|data command.
      *
@@ -745,7 +754,8 @@ public class CHSPanel extends JPanel {
         int timeToRefresh = Integer.parseInt(tokenizer.nextToken());
         int accessLevel = Integer.parseInt(tokenizer.nextToken());
 
-        String factoryID = tokenizer.nextToken();
+        // older servers do not always send it
+        String factoryID = tokenizer.hasMoreTokens() ? tokenizer.nextToken() : "0";
 
         /*
          * Check for multiproduction and add to all appropriate factory
@@ -960,6 +970,10 @@ public class CHSPanel extends JPanel {
 
         // iterate through all facs of this weight&type. remove matching names.
         weightAndTypeMap.keySet().removeIf(currName -> currName.equals(String.format("%s$%s", planet, factoryName)));
+        if (weightAndTypeMap.isEmpty()) {
+            // otherwise the status still has a row for this kind of factory
+            factoriesInfo.remove(String.format("%s$%s", weight, type));
+        }
     }
 
     /**
@@ -982,7 +996,8 @@ public class CHSPanel extends JPanel {
 
         int accessLevel = Integer.parseInt(tokenizer.nextToken());
 
-        String factoryID = tokenizer.nextToken();
+        // older servers do not always send it
+        String factoryID = tokenizer.hasMoreTokens() ? tokenizer.nextToken() : "0";
 
         /*
          * Check for multiproduction and update in all appropriate factory
@@ -1438,9 +1453,17 @@ public class CHSPanel extends JPanel {
         }
 
         result.append("</BODY>");
-        mainPane.setText("");
-        mainPane.setText(result.toString());
-        mainPane.repaint();
+        // the server refreshes the factories on each tick: do not scroll back if nothing has changed
+        String status = result.toString();
+        if (!status.equals(shownStatus)) {
+            shownStatus = status;
+            // this method runs in the thread that reads the messages of the server
+            SwingUtilities.invokeLater(() -> {
+                mainPane.setText("");
+                mainPane.setText(status);
+                mainPane.repaint();
+            });
+        }
     }
 
     /**

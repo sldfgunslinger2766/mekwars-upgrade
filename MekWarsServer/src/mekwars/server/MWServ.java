@@ -70,6 +70,7 @@ import java.util.Vector;
 import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
 import mekwars.common.MMGame;
+import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.commands.Command;
 import mekwars.common.commands.ServerCommand;
 import mekwars.server.MWChatServer.MWChatClient;
@@ -78,6 +79,8 @@ import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.DefaultServerOptions;
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.bot.BotHostManager;
+import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.tools.ServerWizardLauncher;
 import mekwars.server.util.IpCountry;
 import mekwars.server.util.TrackerThread;
@@ -796,6 +799,15 @@ public class MWServ {
         }
     }
 
+    /**
+     * @param userName the name of a dedicated host or a player
+     *
+     * @return {@code true} if they are hosting a game that others can join
+     */
+    public boolean isHosting(String userName) {
+        return games.containsKey(userName);
+    }
+
     public MWClientInfo getUser(String name) {
         if (name == null || users.get(name.toLowerCase()) == null) {
             return new MWClientInfo();
@@ -836,6 +848,27 @@ public class MWServ {
         myCommunicator.broadcastComm(msg);
     }
 
+    /**
+     * Tells the host that a player has joined how many units each side may hide in the operation of the player. Does
+     * nothing if the player has no operation or is not on a host.
+     *
+     * @param playerName the name of the player
+     */
+    public void sendHiddenUnitsLimit(String playerName) {
+        SPlayer player = campaign.getPlayer(playerName);
+        ShortOperation battle = (player == null) ? null : campaign.getOpsManager().getShortOpForPlayer(player);
+        if (battle == null) {
+            return;
+        }
+        String message = HiddenUnitsLimit.of(campaign.getOpsManager().getOperation(battle.getName())).toMessage();
+        for (MMGame game : games.values()) {
+            boolean isPlayerHere = game.getCurrentPlayers().stream().anyMatch(playerName::equalsIgnoreCase);
+            if (isPlayerHere) {
+                clientSend(message, game.getHostName());
+            }
+        }
+    }
+
     /*** when the user sends information to the server this function kicks off ***/
     public void clientRecieve(String lineIn, String name) {
         java.util.StringTokenizer st = new java.util.StringTokenizer(lineIn, "|");
@@ -857,8 +890,10 @@ public class MWServ {
 
                 MMGame newGame = new MMGame(st.nextToken());
 
-                // replace localhost and 127.0.0.1
-                if (newGame.getIp().equals("127.0.0.1") || newGame.getIp().equals("localhost")) {
+                // the hosts of bots do not know under which address players reach them
+                if (BotHostManager.isHostName(name)) {
+                    newGame.setIp(campaign.getBotPlayerManager().getHostAddress());
+                } else if (newGame.getIp().equals("127.0.0.1") || newGame.getIp().equals("localhost")) {
                     newGame.setIp(myCommunicator.getClient(name).getHost());
                 }
 
@@ -882,6 +917,7 @@ public class MWServ {
                     if (toUpdate.getCurrentPlayers().add(name)) {
                         myCommunicator.broadcastComm("SL|JG|" + toUpdate.getHostName() + "|" + name);
                     }
+                    sendHiddenUnitsLimit(name);
                 }
 
                 if (hostName.startsWith("[Dedicated]")) {

@@ -67,6 +67,10 @@ import mekwars.common.Unit;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.common.flags.PlayerFlags;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SArmy;
+import mekwars.server.campaign.SPlanet;
+import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.bot.BotPlayerManager;
 import mekwars.server.campaign.operations.validation.I_SpreadValidator;
 import mekwars.server.campaign.operations.validation.PercentBVSpreadValidator;
 import mekwars.server.campaign.operations.validation.StandardBVSpreadValidator;
@@ -685,9 +689,22 @@ public class ShortValidator {
              * to the Manager, which will inform the players and start
              * chickenThreads.
              */
+            boolean isUnclaimedLand = o.getBooleanValue("AttackerAllowAgainstUnclaimedLand")
+                                            && (target.getInfluence().getInfluence(-1) > 0);
+            BotPlayerManager bots = CampaignMain.campaignMain.getBotPlayerManager();
+            boolean isBotPossible = !joiningAttack && !isUnclaimedLand && bots.isReplacingOpponents(o, target, ap);
+            if (isBotPossible && bots.isBotOnly(o, target, ap)) {
+                startOperation(ap, aa, o, target, longID, new java.util.ArrayList<>());
+                return failureReasons;
+            }
+
             if (aa.getOpponents() == null ||
                       aa.getOpponents().size() == 0 && !o.getBooleanValue("AttackerAllowAgainstUnclaimedLand")) {
-                failureReasons.add(SFAIL_ATTACK_NOOPPONENT);
+                if (isBotPossible) {
+                    startOperation(ap, aa, o, target, longID, new java.util.ArrayList<>());
+                } else {
+                    failureReasons.add(SFAIL_ATTACK_NOOPPONENT);
+                }
                 return failureReasons;
             }
 
@@ -805,7 +822,11 @@ public class ShortValidator {
             // if there are no players able to defend the world,
             // add the proper failure message and return.
             if (planetMatches.size() == 0) {
-                failureReasons.add(SFAIL_ATTACK_NOPLANDEF);
+                if (isBotPossible) {
+                    startOperation(ap, aa, o, target, longID, fullMatches);
+                } else {
+                    failureReasons.add(SFAIL_ATTACK_NOPLANDEF);
+                }
                 return failureReasons;
             }
 
@@ -851,8 +872,11 @@ public class ShortValidator {
             }
 
             if (fullMatches.size() == 0) {
-
-                failureReasons.add(SFAIL_ATTACK_NOTYPEDEF);
+                if (isBotPossible) {
+                    startOperation(ap, aa, o, target, longID, fullMatches);
+                } else {
+                    failureReasons.add(SFAIL_ATTACK_NOTYPEDEF);
+                }
                 return failureReasons;
             }
 
@@ -864,16 +888,7 @@ public class ShortValidator {
              * adding an ID, etc.
              */
             if (!joiningAttack) {
-                int freeShortID = manager.getFreeShortID();
-                ShortOperation newOp = new ShortOperation(o.getName(),
-                      target,
-                      ap,
-                      aa,
-                      fullMatches,
-                      freeShortID,
-                      longID,
-                      false);
-                manager.addShortOperation(newOp, ap, o);
+                startOperation(ap, aa, o, target, longID, fullMatches);
             }
 
         }// end else(real check)
@@ -884,6 +899,33 @@ public class ShortValidator {
 
         return failureReasons;
     }// end validateShortAttacker()
+
+    private void startOperation(SPlayer attacker, SArmy army, Operation operation, SPlanet target, int longID,
+          java.util.ArrayList<SArmy> possibleDefenders) {
+        ShortOperation newOperation = new ShortOperation(operation.getName(),
+              target,
+              attacker,
+              army,
+              possibleDefenders,
+              manager.getFreeShortID(),
+              longID,
+              false);
+        manager.addShortOperation(newOperation, attacker, operation);
+    }
+
+    /**
+     * Checks an army against the limits that an operation has for defenders, regardless of its player.
+     *
+     * @param army      the army
+     * @param operation the kind of the attack
+     *
+     * @return {@code true} if the army may defend
+     */
+    public boolean isValidDefender(SArmy army, Operation operation) {
+        java.util.ArrayList<Integer> failureReasons = new java.util.ArrayList<>();
+        checkDefenderConstruction(failureReasons, army, operation);
+        return failureReasons.isEmpty();
+    }
 
     /**
      * Method which checks attacker milestones, like experience and rank. The milestone check includes a few "static"
