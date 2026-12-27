@@ -86,6 +86,128 @@ CONFIRMED: other classes of the server
     Fix:   return if rating and experience reach MinELO and MinExp of the present subfaction, before anything else.
     Test:  playerWhoIsGoodEnoughKeepsTheRank in SPlayerTest
 
+Paths from here on start in MekWarsServer/src/mekwars/server.
+
+15. Commander in the description of an army                             campaign/SArmy.java, getDescription
+    Wrong: the tags around the commander are <iterator> and </iterator>, probably since a variable i was renamed.
+    Fix:   <i> and </i>
+    Test:  commanderIsInItalics in SArmyTest
+
+16. Battle armor in the description of an army                          campaign/SArmy.java, getInaccurateDescription
+    Wrong: with ShowUnitTypeCounts, battle armor counts as infantry, because BattleArmor is a subclass of Infantry.
+    Fix:   check for BattleArmor before Infantry.
+    Test:  battleArmorIsNotInfantry in SArmyTest
+
+17. Locked factories                                                    campaign/SUnitFactory.java, toString
+    Wrong: getTicksUntilRefresh returns 2147483647 for a locked factory, and this number is saved. After a restart the
+           factory never becomes ready again, even if an administrator unlocks it.
+    Fix:   save the real value of the field.
+    Test:  lockedFactoryKeepsItsRefreshTime in SPlanetTest
+
+18. Rules for making parts from components                              campaign/SHouse.java:496
+    Wrong: the rules (ComponentToCritsConverter) are read from the save, but not put into the list. After each start,
+           every faction has the default rule again.
+    Fix:   getComponentConverter().put(converter.getCritName().trim(), converter); the name is saved with a space.
+    Test:  rulesForPartsAreSaved in SHouseTest
+
+19. Mercenary contracts without an employer                             campaign/mercenaries/MercHouse.java, toString
+    Wrong: contracts are stored by the name of the mercenary, but removed by the name of the employing player.
+    Fix:   remove them by getPlayerName(), or with removeIf on the values.
+    Test:  contractWithoutAnEmployerIsRemoved in SHouseTest
+
+20. Files of operations stay open                                       campaign/operations/OperationLoader.java
+    Wrong: the FileInputStream of the short operation is never closed. On Windows nobody can replace the file while the
+           server runs, until Java happens to clean up.
+    Fix:   try-with-resources, as for the long operation.
+    Test:  filesAreClosed in OperationFilesTest
+
+21. Names in the backup of the data folder                              util/AutomaticBackup.java, zipBackupData
+    Wrong: on Windows the names contain backslashes. Other systems do not unpack them into folders.
+    Fix:   replace File.separatorChar by '/'.
+    Test:  namesInTheArchiveHaveSlashes in AutomaticBackupTest
+
+22. News with special characters                                        util/rss/FeedMessage.java
+    Wrong: a) & and < are written without escaping, and break the whole news feed for all readers.
+           b) a < without a > after it fails with an exception in the constructor.
+    Fix:   remove tags with a regular expression, then escape the text for XML.
+    Test:  feedCanHaveAmpersands and newsCanHaveALessThanSign in PublishedFilesTest
+
+23. Texts of players for the Discord bot                                util/SPlayerToJSON.java
+    Wrong: a quotation mark or backslash in a player's text makes the JSON file invalid. BattleToJSON escapes only
+           quotation marks in the model of a unit.
+    Fix:   write the files with a JSON library.
+    Test:  playerWithQuotationMarksIsWrittenAsJson in PublishedFilesTest
+
+24. Equal bids                                                          campaign/market/MarketBid.java:51 and 95
+    Wrong: a) the later of two equal bids wins; the Javadoc of VickreyAuction says that the earlier one wins.
+           b) equals compares the time with the amount of the other bid.
+    Fix:   a) swap -1 and 1 in the comparison of the times.  b) compare with getTime().
+    Test:  earlierOfTwoEqualBidsComesFirst and bidsWithSameAmountAndTimeAreEqual in MarketBidTest
+
+25. Hidden market and full hangars (check the intention first)          campaign/market/HighestSealedBidAuction.java:187
+    Wrong: with HiddenBMUnits, nobody checks whether the winner has room for the unit. The same in
+           VickreyAuction.java:138. This may be deliberate, because bidders do not know what they bid for.
+    Fix:   if it is not deliberate, let hiddenBM suppress only the message.
+    Test:  bidderWithoutRoomIsPassedOverOnHiddenMarket in AuctionTest
+
+26. List of a player's bids                                             campaign/market/Market.java:373
+    Wrong: fails with a NullPointerException if the player has not bid in every auction.
+    Fix:   check the bid for null before getAmount().
+    Test:  bidListLeavesOutAuctionsWithoutABid in MarketTest
+
+27. Status of an unsold unit                                            campaign/market/Market.java:485
+    Wrong: PL|SUS| gets the number of the auction instead of the unit. The client may show a wrong status for another
+           unit. removeListing already sends the right message.
+    Fix:   remove this message.
+    Test:  unsoldUnitIsTheOnlyOneWhoseStatusChanges in MarketTest
+
+28. BV spread of armies without counted units                           campaign/operations/validation/BVSpreadCalculator.java
+    Wrong: the spread is 0 - 99999, so that the army is rejected because its spread is too small.
+    Fix:   use 0 if no unit counts.
+    Test:  armyWithoutCountedUnitsHasNoSpreadToReject in BVSpreadTest
+
+29. BV spread in percent                                                campaign/operations/validation/PercentBVSpreadValidator.java:83
+    Wrong: the percentage is used as a factor: 10 allows ten times the BV of the army. The operation editor says "%".
+    Fix:   divide by 100.
+    Note:  tell the server operators; whoever has entered 0.1 for 10 percent must change it.
+    Test:  percentageSpreadAllowsThatShareOfTheArmyOnTopOfTheBase in BVSpreadTest
+
+30. Maximum of Edge                                                     campaign/pilot/skills/EdgeSkill.java:106
+    Wrong: "> MaxEdgeChanges" lets a pilot who has the maximum gain one more level.
+    Fix:   ">="
+    Test:  edgeCannotBeGainedAtTheMaximum in SpecialPilotSkillsTest
+
+31. BV of skills of pilots without a faction                            campaign/pilot/skills
+    Wrong: TacticalGeniusSkill:112, VDNI:105, PainShunt:100 and PainResistanceSkill:125 fail with a
+           NullPointerException; ManeuveringAceSkill:124 returns 0. Other skills use the setting of the campaign.
+    Fix:   use the setting of the campaign if the faction is null.
+    Test:  pilotWithoutFactionGetsTheCampaignModifierToo in SPilotSkillsTest,
+           painResistanceUsesTheCampaignSettingForAPilotWithoutFaction and
+           maneuveringAceUsesTheCampaignSettingsForAPilotWithoutFaction in SpecialPilotSkillsTest
+
+32. Flat BV of gunnery skills                                           campaign/pilot/skills/GunneryBallisticSkill.java:140
+    Wrong: counts anti-missile systems as guns; the proportional calculation leaves them out. The same in
+           GunneryLaserSkill.java:140.
+    Fix:   leave out weapons with F_AMS.
+    Test:  flatGunneryModifierLeavesOutAntiMissileSystems in SpecialPilotSkillsTest
+
+33. Maximum of the no-play list                                         campaign/util/ExclusionList.java:201
+    Wrong: if the entries of administrators count, the list is still only shortened when the player's own entries alone
+           exceed the maximum.
+    Fix:   calculate excludeSize before the comparison and compare that.
+    Test:  entriesOfAdminsCountForTheMaximum in ExclusionListTest
+
+34. Ranking by experience                                               campaign/util/Statistics.java:208
+    Wrong: "j > 0" leaves out the player with the least experience.
+    Fix:   "j >= 0"
+    Test:  experiencePageListsEveryPlayer in StatisticsTest
+
+35. Costs of super heavy units                                          campaign/UnitCosts.java:129
+    Wrong: super heavy units count as light and raise the highest price of light units. Unit.getEntityWeight in Common
+           does the same.
+    Fix:   count them as assault units in both places.
+    Test:  superHeavyUnitDoesNotCountAsLight in UnitCostsTest
+
 
 READ, WITHOUT A TEST
 --------------------
@@ -99,3 +221,10 @@ READ, WITHOUT A TEST
 
 13. Report about buildings                                              ShortResolver.java, assemblePaymentStrings
     Players who get no pay at all do not see the "Mission Report" about the destroyed buildings.
+
+36. Skills that depend on settings                                      campaign/pilot
+    a) getRandomSkill in SPilotSkills gives no skill if all chances are 0, even if a trait of the pilot adds a chance.
+    b) Enhanced Interface, VDNI and Buffered VDNI have settings for unit types whose pilots can never get them.
+
+37. Parts on the market                                                 campaign/market, PartsMarket.tick
+    The stock stays one below the maximum, because min(1, difference / 2) is 0 for a difference of 1.
