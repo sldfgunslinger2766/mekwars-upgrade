@@ -236,7 +236,8 @@ Files are in MekWarsServer/src/mekwars/server.
     Fix:   check the length first; at least four fields are needed (line 128 uses args[3]).
     Test:  incompleteSignOnIsAnswered in SignOnTest
 
-41. Team after a cancelled battle                                       campaign/operations/OperationManager.java:370, 415
+41. Team after a cancelled battle
+    File:  campaign/operations/OperationManager.java:370, 415
     Wrong: "PL|STN|-1" is sent to a player whose name is the text of the message before, so nobody gets it.
     Fix:   send it to currName.
     Test:  cancelledBattleClearsTheTeam in OperationManagerTest
@@ -287,6 +288,104 @@ Files are in MekWarsServer/src/mekwars/server.
     Test:  onlyTheTechnicianWithTheGoodRollIsPromoted in RepairTest
 
 
+CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
+---------------------------------------------------------------------------
+
+53. IMPORTANT: units can be taken from other players
+    File:  campaign/commands/DirectSellUnitCommand.java
+    Wrong: The command takes the names of buyer and seller from the text and does not compare the sender with them.
+           (a) A third player can offer a unit of somebody else; the buyer confirms and has it. (b) The check that
+           the buyer does not offer it compares the exact text: with the own name in small letters the buyer passes
+           it and needs nobody else. The owner has to do nothing, and can lose every unit for 0 money.
+    Fix:   the offer must come from the seller and the confirmation from the buyer: compare Username with
+           equalsIgnoreCase.
+    Test:  onlyTheOwnerOffersAUnit and buyerCannotOfferInSmallLetters in TradeCommandsTest
+
+54. IMPORTANT: price of a direct sale
+    File:  campaign/commands/DirectSellUnitCommand.java
+    Wrong: The price of the offer is not remembered. The buyer sends it again with the confirmation and can change
+           it. With a negative price the buyer even gets the money of the seller.
+    Fix:   remember unit and price with the offer (as PlayerSellingto does for the buyer), compare them in the
+           confirmation, and refuse prices below 0.
+    Test:  buyerCannotChangeThePrice in TradeCommandsTest
+
+55. Direct sale with IPCheck
+    File:  campaign/commands/DirectSellUnitCommand.java
+    Wrong: The checks are one chain of "else if". If IPCheck is on, the room of the buyer, unmaintained units and
+           active armies are not checked.
+    Fix:   end the chain after IPCheck and begin a new "if".
+    Test:  buyerNeedsRoomAlsoWithTheCheckOfAddresses in TradeCommandsTest
+
+56. Transfer of units that are for sale
+    File:  campaign/commands/TransferUnitCommand.java
+    Wrong: A unit that is offered on the market can be given to another player. Sale, donation and scrapping refuse
+           this.
+    Fix:   refuse units with STATUS_FOR_SALE.
+    Test:  unitForSaleIsNotTransferred in TradeCommandsTest
+
+57. Scrapping a wreck without money
+    File:  campaign/commands/ScrapCommand.java
+    Wrong: Units with a scrap value bring money, but are refused if the player cannot pay the normal costs: "a || b
+           && c" is a || (b && c).
+    Fix:   (a || b) && c
+    Test:  wreckIsPaidToAPoorPlayer in TradeCommandsTest
+
+
+CONFIRMED: Common (files in Common/src/mekwars/common)
+------------------------------------------------------
+
+58. Parts cache of the client
+    File:  commands/PlayerCommand.java:104
+    Wrong: Tasks without a value are ignored, but the server sends "PL|CPPC" without one. The client does not clear
+           its parts.
+    Fix:   handle CPPC before the check.
+    Test:  theServerCanClearThePartsCache in PlayerCommandTest
+
+59. Flags after one was removed
+    File:  flags/FlagSet.java:121
+    Wrong: getFlagKey counts from 0 to the number of flags. After a flag was removed there is a gap:
+           NullPointerException, and the last flag is not found.
+    Fix:   go through flagNames.entrySet().
+    Test:  otherFlagsStayUsableAfterRemovingOne in FlagSetTest
+
+60. File of the flags stays open
+    File:  flags/FlagSet.java:242
+    Wrong: loadFromDisk does not close the file. Windows then does not let anybody replace or delete it.
+    Fix:   try-with-resources
+    Test:  theFileIsClosedAfterReading in FlagSetTest
+
+61. Pictures without a folder
+    File:  util/HTMLHelper.java:53
+    Wrong: imageTag(path) writes "null" before the path, so that the pictures of terrains are not found.
+    Fix:   use "" for the missing values.
+    Test:  imagesWithoutAFolderKeepTheirPath in TextUtilTest
+
+62. Forecast of the wind
+    File:  AdvancedTerrain.java:1195 to 1231
+    Wrong: The chance of each wind is compared with weatherProb instead of windProb. A wind that is less likely can
+           be named.
+    Fix:   compare with windProb.
+    Test:  theForecastNamesTheMostLikelyWind in TerrainTextTest
+
+63. Comparison of continents
+    File:  Continent.java:98
+    Wrong: equals gives the opposite: a continent is not equal to itself. Nothing calls it directly now.
+    Fix:   compare size, environment and terrain; add hashCode.
+    Test:  aContinentIsEqualToItself in ContinentTest
+
+64. Number of C3 networks
+    File:  Army.java:434
+    Wrong: Counts linked units, not networks. Nothing outside of Army uses it now.
+    Fix:   count the different masters.
+    Test:  threeSlavesOfOneMasterAreOneNetwork in UnitAndArmyTest
+
+65. Sold-out parts in the market window
+    File:  gui/models/BlackMarketPartsModel.java:145
+    Wrong: The list is only renewed if parts of the type are left; otherwise the old ones stay visible.
+    Fix:   always clear the list.
+    Test:  soldOutPartsLeaveTheTable in BlackMarketPartsModelTest
+
+
 READ, WITHOUT A TEST
 --------------------
 
@@ -318,3 +417,14 @@ READ, WITHOUT A TEST
 52. Automatic battles                                                   campaign/autoresolve
     BattleResolver rolls 1 to 5 instead of 1 to 6, adds the modifiers of all weapons, and stops at the first weapon out
     of range. The feature looks unfinished; it has no tests.
+
+66. Smaller observations in Common; check the intention first           Common/src/mekwars/common
+    a) FlagSet.save(file) creates that file, but always writes to ./data/pFlags.dat. The only caller uses this path.
+    b) CCampaign.decodeCommand has a case "stringTokenizer", probably a wrong renaming of "ST".
+    c) PlanetEnvironment.binOut does not send the probability of the environment.
+    d) StringUtils.aOrAn makes two spaces ("A  Mek").
+    e) CPlayer.updateOperations: a message that was cut off adds an operation "-1".
+
+67. Commands before the login                                           campaign/CampaignMain.java, fromUser
+    Players who are not logged in may send any command whose text contains "login", "enroll" and so on anywhere, not
+    only these commands. Other checks still apply.
