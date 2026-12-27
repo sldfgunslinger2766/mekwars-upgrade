@@ -55,6 +55,7 @@ import java.util.Vector;
 import mekwars.common.CampaignData;
 import mekwars.common.Unit;
 import mekwars.common.util.UnitFileNames;
+import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.market.Market;
 import org.junit.jupiter.api.AfterEach;
@@ -145,22 +146,24 @@ class FreeUnitCommandsTest extends CommandTestBase {
 
     @Test
     void playerLeavesTheCampaign() {
+        // the command deletes the file of the player, so the name must not be used in other tests
+        SPlayer leaver = player("LeavingPlayer", davion);
         campaign.set("DonateUnitsUponUnenrollment", true).set("AllowSinglePlayerFactions", false);
         Market market = replaceMarket(Market.class);
 
-        send(new UnenrollCommand(), "", hanse);
-        send(new UnenrollCommand(), "yes", hanse);
-        send(new UnenrollCommand(), "confirm", hanse);
+        send(new UnenrollCommand(), "", leaver);
+        send(new UnenrollCommand(), "yes", leaver);
+        send(new UnenrollCommand(), "confirm", leaver);
         assertMessage("cannot unenroll with 0 XP");
-        when(hanse.getExperience()).thenReturn(10);
-        when(market.hasActiveListings(hanse)).thenReturn(true);
-        send(new UnenrollCommand(), "confirm", hanse);
+        when(leaver.getExperience()).thenReturn(10);
+        when(market.hasActiveListings(leaver)).thenReturn(true);
+        send(new UnenrollCommand(), "confirm", leaver);
         assertMessage("while you have units on the Market");
         verify(davion, never()).removePlayer(any(), anyBoolean());
 
-        when(market.hasActiveListings(hanse)).thenReturn(false);
-        send(new UnenrollCommand(), "confirm", hanse);
-        verify(davion).removePlayer(hanse, true);
+        when(market.hasActiveListings(leaver)).thenReturn(false);
+        send(new UnenrollCommand(), "confirm", leaver);
+        verify(davion).removePlayer(leaver, true);
         assertMessage("You've been unenrolled");
     }
 

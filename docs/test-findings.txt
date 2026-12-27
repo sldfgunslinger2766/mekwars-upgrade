@@ -17,6 +17,7 @@ CORRECT THESE FIRST, because players or strangers can use them against others:
    70      anybody can set the password of a player who has not registered yet
    53, 54  units and money can be taken from other players with the direct sale (setting UseDirectSell, off by default)
    68, 69  money, technicians, bays, reward points and influence for nothing
+   115     a player can list the folders of the server computer
    72, 74  pilots and ammunition can be multiplied
    87, 89  one bad line stops the web page of the tracker; foreign scripts in the public pages
    98, 99  battles from reserve: anybody can accept, also twice
@@ -608,6 +609,41 @@ CONFIRMED: more commands of the server
     Fix:   count always, except in the training faction if the limit is only for the others.
     Test:  unitsAfterADefectionAreCounted in FreeUnitCommandsTest
 
+112. Research of units overwrites the table of rewards
+    File:  campaign/commands/leader/ResearchUnitCommand
+    Wrong: The new standard table is also written over the table of rewards, whose own units are lost. If the faction
+           has no table of its own, BuildTable.getFileName gives the Common one, so the research changes the table of
+           all factions (this part was only read).
+    Fix:   load the table of rewards and add the unit to it; make a table for the faction if there is none.
+    Test:  rewardTableKeepsItsUnits in ResearchUnitCommandTest
+
+113. Factories of others are refreshed
+    File:  campaign/commands/RefreshFactoryCommand
+    Wrong: The command does not check that the factory belongs to the faction, and charges the player also if the
+           factory is ready already.
+    Fix:   check the owner of the planet and getTicksUntilRefresh() > 0.
+    Test:  onlyBusyFactoriesOfTheFactionAreRefreshed in OrganizationCommandsTest
+
+114. Production worlds in a range
+    File:  campaign/commands/RangeCommand
+    Wrong: The option for production worlds is only used if no faction is given, where it cannot work. With a faction,
+           all of its worlds are listed. The last "<br>" is also cut in half.
+    Fix:   use the option in the part for a faction.
+    Test:  onlyProductionWorldsAreListed in OrganizationCommandsTest
+
+115. Players can look into all folders of the server
+    File:  campaign/commands/BuildTableListCommand
+    Wrong: The path in the command is used as it is. Every registered player (level 2) can list any folder of the
+           computer, for example "/c buildtablelist#C:/", and see the lines of files that look like build tables.
+    Fix:   only accept paths that are in data/buildtables after normalize().
+    Test:  onlyBuildTablesAreListed in OverviewCommandsTest
+
+116. Production of the factions
+    File:  campaign/commands/admin/AdminRandomlySetPlanetProductionCommand
+    Wrong: "productionAmount = " instead of "+=": the faction gets the production of its last planet only.
+    Fix:   +=
+    Test:  productionOfAFactionIsTheSumOfItsPlanets in OverviewCommandsTest
+
 
 CONFIRMED: client and dedicated host
 ------------------------------------
@@ -769,7 +805,7 @@ READ, WITHOUT A TEST
     d) MWTracker reads "UI" as name, link, description; HPGNet as name, address, version, description.
     e) HPGNet does not count the numbers in the first "PH" of an unknown server.
 
-112. More observations in commands; check first
+117. More observations in commands; check first
     a) RepodCommand shows the costs of OmniVariantMods by file name, but charges them by model name.
     b) RepairUnitCommand takes techWorkMod from the client without a limit; it makes the roll easier, and with a very
        negative number the time may overflow as in number 109.
@@ -777,3 +813,6 @@ READ, WITHOUT A TEST
        given. It reports success in both cases.
     d) UseInfluenceCommand is almost a copy of UseRewardPointsCommand; one of them could go.
     e) SetUnitAmmoByCritCommand stores unloaded rounds twice, as in number 74.
+    f) DonatePilotCommand can bring the influence of a player with fewer than 4 units below 0.
+    g) SingASongCommand waits one second per line in the thread that handles the message of the administrator.
+    h) PlayersCommand breaks the HTML of a faction whose players are all invisible, and so shows that they are there.

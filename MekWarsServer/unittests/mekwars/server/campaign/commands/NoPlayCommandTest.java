@@ -52,12 +52,20 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
-/** Tests the lists of players with whom somebody does not want to play. A player on it needs a saved file. */
+/**
+ * Tests the lists of players with whom somebody does not want to play. A player on it needs a saved file. The names of
+ * the players lead to a folder of this test, because other tests, which can run at the same time, read all files in
+ * the folder of the players.
+ */
 class NoPlayCommandTest extends CommandTestBase {
     private static final Path PLAYERS = Path.of("campaign", "players");
 
-    private final Path rival = PLAYERS.resolve("noplaytestrival.dat");
-    private final Path hanseFile = PLAYERS.resolve("noplaytesthanse.dat");
+    private static final Path FOLDER = Path.of("campaign", "noplaytest");
+    private static final String RIVAL = "../noplaytest/rival";
+    private static final String LISTER = "../noplaytest/Hanse";
+
+    private final Path rivalFile = FOLDER.resolve("rival.dat");
+    private final Path listerFile = FOLDER.resolve("hanse.dat");
     private final ExclusionList excluded = new ExclusionList();
     private SPlayer lister;
 
@@ -66,16 +74,18 @@ class NoPlayCommandTest extends CommandTestBase {
         campaign.set("NoPlayListSize", 1).set("NoPlayRPCost", 5).set("NoPlayInfluenceCost", 0)
               .set("NoPlayMUCost", 20).set("NoPlaysFromAdminsCountForMax", false);
         Files.createDirectories(PLAYERS);
-        Files.writeString(rival, "");
-        Files.writeString(hanseFile, "");
-        lister = player("NoPlayTestHanse", davion);
+        Files.createDirectories(FOLDER);
+        Files.writeString(rivalFile, "");
+        Files.writeString(listerFile, "");
+        lister = player(LISTER, davion);
         when(lister.getExclusionList()).thenReturn(excluded);
     }
 
     @AfterEach
     void deleteFiles() throws IOException {
-        Files.deleteIfExists(rival);
-        Files.deleteIfExists(hanseFile);
+        Files.deleteIfExists(rivalFile);
+        Files.deleteIfExists(listerFile);
+        Files.deleteIfExists(FOLDER);
     }
 
     private void noPlay(String arguments) {
@@ -84,30 +94,30 @@ class NoPlayCommandTest extends CommandTestBase {
 
     @Test
     void playerIsAddedAfterAConfirmation() {
-        noPlay("add#noplaytestrival");
+        noPlay("add#" + RIVAL);
         assertMessage("Are you sure you want to add");
-        assertEquals(ExclusionList.NO_EXCLUSION, excluded.checkExclude("noplaytestrival"));
+        assertEquals(ExclusionList.NO_EXCLUSION, excluded.checkExclude(RIVAL));
 
-        noPlay("add#noplaytestrival#CONFIRM");
-        assertEquals(ExclusionList.PLAYER_EXCLUDED, excluded.checkExclude("noplaytestrival"));
+        noPlay("add#" + RIVAL + "#CONFIRM");
+        assertEquals(ExclusionList.PLAYER_EXCLUDED, excluded.checkExclude(RIVAL));
         verify(lister, never()).addMoney(anyInt());
 
-        noPlay("add#noplaytesthanse#CONFIRM");
+        noPlay("add#../noplaytest/hanse#CONFIRM");
         assertMessage("You can't put your own name on your no-play list");
         noPlay("add#Unknown#CONFIRM");
         assertMessage("does not have a player file");
-        assertEquals(List.of("noplaytestrival"), List.copyOf(excluded.getPlayerExcludes()));
+        assertEquals(List.of(RIVAL), List.copyOf(excluded.getPlayerExcludes()));
     }
 
     @Test
     void removingAPlayerCostsSomething() {
-        excluded.addExclude(false, "noplaytestrival");
+        excluded.addExclude(false, RIVAL);
         when(lister.getReward()).thenReturn(4);
-        noPlay("remove#noplaytestrival#CONFIRM");
+        noPlay("remove#" + RIVAL + "#CONFIRM");
         assertMessage("You cannot afford to remove");
 
         when(lister.getReward()).thenReturn(5);
-        noPlay("remove#noplaytestrival#CONFIRM");
+        noPlay("remove#" + RIVAL + "#CONFIRM");
         verify(lister).addMoney(-20);
         verify(lister).addReward(-5);
         assertEquals(0, excluded.getPlayerExcludes().size());
@@ -115,14 +125,14 @@ class NoPlayCommandTest extends CommandTestBase {
 
     @Test
     void entriesOfModeratorsStay() {
-        send(new ModNoPlayCommand(), "add#NoPlayTestHanse#noplaytestrival", theodore);
-        assertEquals(ExclusionList.ADMIN_EXCLUDED, excluded.checkExclude("noplaytestrival"));
+        send(new ModNoPlayCommand(), "add#" + LISTER + "#" + RIVAL, theodore);
+        assertEquals(ExclusionList.ADMIN_EXCLUDED, excluded.checkExclude(RIVAL));
 
-        noPlay("remove#noplaytestrival#CONFIRM");
+        noPlay("remove#" + RIVAL + "#CONFIRM");
         assertMessage("was added to the list by a Mod or Admin");
 
-        send(new ModNoPlayCommand(), "remove#NoPlayTestHanse#noplaytestrival", theodore);
-        assertEquals(ExclusionList.NO_EXCLUSION, excluded.checkExclude("noplaytestrival"));
+        send(new ModNoPlayCommand(), "remove#" + LISTER + "#" + RIVAL, theodore);
+        assertEquals(ExclusionList.NO_EXCLUSION, excluded.checkExclude(RIVAL));
     }
 
     // The next test shows an error in the program. It expects the right behavior and is to be enabled with the fix.
@@ -130,8 +140,8 @@ class NoPlayCommandTest extends CommandTestBase {
     @Test
     @Disabled("Bug: players can add themselves if they write their name with capital letters")
     void nobodyExcludesThemselves() {
-        noPlay("add#NoPlayTestHanse#CONFIRM");
+        noPlay("add#" + LISTER + "#CONFIRM");
 
-        assertEquals(ExclusionList.NO_EXCLUSION, excluded.checkExclude("NoPlayTestHanse"));
+        assertEquals(ExclusionList.NO_EXCLUSION, excluded.checkExclude(LISTER));
     }
 }
