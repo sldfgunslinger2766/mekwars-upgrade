@@ -19,6 +19,9 @@ CORRECT THESE FIRST, because players or strangers can use them against others:
    68, 69  money, technicians, bays, reward points and influence for nothing
    72, 74  pilots and ammunition can be multiplied
    87, 89  one bad line stops the web page of the tracker; foreign scripts in the public pages
+   98, 99  battles from reserve: anybody can accept, also twice
+   111     free units without a limit (settings for free units after a defection)
+   97      long messages with letters like "ü" lose their end
    83      a server can write files outside of the folder of the client
 
 
@@ -497,6 +500,115 @@ CONFIRMED: Common (files in Common/src/mekwars/common)
     Test:  soldOutPartsLeaveTheTable in BlackMarketPartsModelTest
 
 
+97. Long messages with special characters
+    File:  MekWarsServer: MWChatServer/WriterThread.java, deflateAndSend
+    Wrong: s.length() counts characters, but the client needs the number of bytes, and a letter like "ü" has two.
+           The end of every compressed message (200 characters or more) with such letters is lost.
+    Fix:   rawBytes.length for the buffer and in the message; make the buffer a little larger than that.
+    Test:  longMessageWithSpecialCharactersIsComplete in WriterThreadTest
+
+
+CONFIRMED: more commands of the server
+--------------------------------------
+
+98. Attacks from reserve can be accepted by anybody
+    File:  campaign/commands/AcceptAttackFromReserveCommand
+    Wrong: The answer is not compared with the proposal. Any player can accept it, also one who did not get it, and
+           with another operation, planet or army than proposed.
+    Fix:   keep the proposal (players, army, operation, planet) and compare the answer with it.
+    Test:  onlyTheInvitedPlayerAccepts in ReserveAttackCommandsTest (another player; the other cases were only read)
+
+99. Second battle for an attacker from reserve
+    File:  campaign/commands/AcceptAttackFromReserveCommand
+    Wrong: The attacker is not checked: if two players accept, or the attacker is fighting already, they are in two
+           battles.
+    Fix:   refuse if the attacker is fighting or in another battle, and delete the proposal after the first answer.
+    Test:  attackerInABattleGetsNoSecondOne in ReserveAttackCommandsTest
+
+100. Money for influence
+    File:  campaign/commands/UseInfluenceCommand.java:439
+    Wrong: The command checks the setting C_bills_Per_Flu, which does not exist. The real name is Cbills_Per_Flu. So
+           nobody can ever change influence into money, although the client offers it.
+    Fix:   use Cbills_Per_Flu.
+    Test:  influenceBuysMoney in InfluenceAndFactoryCommandsTest
+
+101. Aero factories
+    File:  campaign/commands/leader/PurchaseFactoryCommand
+    Wrong: The switch over the types has no case for Aero. The leader pays for an Aero factory and gets one for
+           Meks.
+    Fix:   add the case with UnitFactory.BUILD_AERO.
+    Test:  aeroFactoryBuildsAero in InfluenceAndFactoryCommandsTest
+
+102. Global repod although it is forbidden
+    File:  campaign/commands/RepodCommand
+    Wrong: GlobalRepodAllowed (off by default) is only checked by the window of the client. Who writes the command
+           by hand can use it, with the variants of all factions.
+    Fix:   check the setting in the command.
+    Test:  globalRepodCanBeForbidden in InfluenceAndFactoryCommandsTest
+
+103. Pilots who buy Edge share one level
+    File:  campaign/commands/PromotePilotCommand, campaign/pilot/SPilotSkills.getPilotSkill
+    Wrong: getPilotSkill returns the same object for everybody. All pilots who bought Edge since the start of the
+           server have it, so if one buys a level, all get it. The first purchase also gives no level (-1).
+    Fix:   make a new EdgeSkill, as SPilot.fromFileFormat does, and begin with level 1. AsTech is bought the same
+           way.
+    Test:  edgeOfOnePilotDoesNotChangeThatOfOthers in PilotTrainingCommandsTest (AsTech was only read)
+
+104. Paying twice for a skill
+    File:  campaign/commands/PromotePilotCommand
+    Wrong: "Your pilot already has that skill" needs a level of 0 or more, but normal skills have the level -1. The
+           pilot pays the experience again for nothing.
+    Fix:   check has(...) without the level.
+    Test:  skillIsOnlyBoughtOnce in PilotTrainingCommandsTest
+
+105. Sold skills go on working
+    File:  campaign/commands/DemotePilotCommand
+    Wrong: The command calls modifyPilot again after removing the skill, which adds its MegaMek option once more.
+           The skill works in battles until the server starts again.
+    Fix:   remove the option instead.
+    Test:  soldSkillHasNoEffect in PilotTrainingCommandsTest
+
+106. Selling skills during a battle
+    File:  campaign/commands/DemotePilotCommand
+    Wrong: Unlike PromotePilotCommand, it does not check if the pilot is active or fighting, and does not update the
+           BV of the armies.
+    Fix:   the same checks and update as in PromotePilotCommand.
+    Test:  pilotInABattleKeepsTheSkills in PilotTrainingCommandsTest
+
+107. Gunnery and piloting below 0
+    File:  campaign/commands/PromotePilotCommand
+    Wrong: There is no lowest value, so a pilot with 0 gets -1.
+    Fix:   refuse at 0.
+    Test:  gunneryIsNeverNegative in PilotTrainingCommandsTest
+
+108. Costs of the simple repair
+    File:  campaign/CampaignMain.java:3213
+    Wrong: pointsToRepair is never set back to 0 between the locations: the missing armor of the head is charged
+           again for every location after it. Rear armor is charged also if it is not damaged.
+    Fix:   "=" instead of "+=", and check the rear armor for damage.
+    Test:  samePointCostsTheSameEverywhere in RepairCommandsTest
+
+109. Simple repair without waiting
+    File:  campaign/commands/SimpleRepairCommand, calculateTime
+    Wrong: The wanted rolls come from the client and are not checked. With a very low one, the time is doubled so
+           often that the number overflows to 0, and the repair is finished at once.
+    Fix:   only accept rolls from 2 to 12.
+    Test:  rollFromTheClientIsChecked in RepairCommandsTest
+
+110. Own name on the no-play list
+    File:  campaign/commands/NoPlayCommand
+    Wrong: The name is compared in small letters with the text as it was written, so "Hanse" is accepted.
+    Fix:   equalsIgnoreCase
+    Test:  nobodyExcludesThemselves in NoPlayCommandTest
+
+111. Free units without a limit
+    File:  campaign/commands/FreeBuildCreateUnitCommand, calcRemainingFreeMeks
+    Wrong: If FreeBuild_LimitPostDefOnly is off, units are only counted in the training faction. With
+           FreeBuild_PostDefection on, players of other factions get as many free units as they want.
+    Fix:   count always, except in the training faction if the limit is only for the others.
+    Test:  unitsAfterADefectionAreCounted in FreeUnitCommandsTest
+
+
 CONFIRMED: client and dedicated host
 ------------------------------------
 
@@ -656,3 +768,12 @@ READ, WITHOUT A TEST
     c) Dedicated host: "port 70000" reports a change although the port stays; "players abc" is stored unchecked.
     d) MWTracker reads "UI" as name, link, description; HPGNet as name, address, version, description.
     e) HPGNet does not count the numbers in the first "PH" of an unknown server.
+
+112. More observations in commands; check first
+    a) RepodCommand shows the costs of OmniVariantMods by file name, but charges them by model name.
+    b) RepairUnitCommand takes techWorkMod from the client without a limit; it makes the roll easier, and with a very
+       negative number the time may overflow as in number 109.
+    c) AdminResetPlayerCommand finds a faction by a part of its name, but then only resets players if the full name was
+       given. It reports success in both cases.
+    d) UseInfluenceCommand is almost a copy of UseRewardPointsCommand; one of them could go.
+    e) SetUnitAmmoByCritCommand stores unloaded rounds twice, as in number 74.
