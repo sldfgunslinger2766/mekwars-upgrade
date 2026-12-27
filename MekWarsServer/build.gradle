@@ -56,8 +56,8 @@ dependencies {
 def buildTables = file("${rootDir}/MekWars/server-dist/data/buildtables")
 def unitFiles = file("${rootDir}/../mm-data/data/mekfiles")
 test {
-    // The test classes share a working folder: tests that write there must use names of their own.
-    maxParallelForks = Math.max(1, Math.min(3, Runtime.runtime.availableProcessors().intdiv(2)))
+    // Test classes share a working folder, including directories scanned by other tests.
+    maxParallelForks = 1
     // run the tests again when these files change
     inputs.dir(buildTables).withPropertyName('buildTables')
     inputs.files(file("${rootDir}/MekWars/server-dist/data/terrain.xml"),
