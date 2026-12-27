@@ -119,6 +119,7 @@ import mekwars.common.threads.RepairManagmentThread;
 import mekwars.common.threads.SalvageManagmentThread;
 import mekwars.common.threads.ThreadManager;
 import mekwars.common.util.MunitionUtils;
+import mekwars.common.util.SafeFileName;
 import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitUtils;
 import mekwars.common.util.UpdaterLauncher;
@@ -296,11 +297,7 @@ public final class MWClient extends GameHost implements IClient {
 
             try {
                 BufferedReader dis = new BufferedReader(new InputStreamReader(
-                      new FileInputStream("data/servers/" +
-                                                Config.getParam("SERVERIP") +
-                                                "." +
-                                                Config.getParam("SERVERPORT") +
-                                                "/dataLastUpdated.dat")));
+                      new FileInputStream(getCacheDir() + "/dataLastUpdated.dat")));
                 Date lastTS = new Date(Long.parseLong(dis.readLine()));
                 dataFetcher.setLastTimestamp(lastTS);
                 dis.close();
@@ -2349,8 +2346,8 @@ public final class MWClient extends GameHost implements IClient {
     public String getCacheDir() {
         // if (cacheDir == null) {
         // first access. Check if need to create directory.
-        cacheDir = "data/servers/" + Config.getParam("SERVERIP") + "."
-                         + Config.getParam("SERVERPORT");
+        cacheDir = "data/servers/"
+                         + SafeFileName.of(Config.getParam("SERVERIP") + "." + Config.getParam("SERVERPORT"));
         java.io.File dir = new java.io.File(cacheDir);
         if (!dir.exists()) {
             dir.mkdirs();

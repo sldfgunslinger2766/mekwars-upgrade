@@ -3307,7 +3307,7 @@ public final class CampaignMain implements Serializable {
                     systemsCost += techCost;
 
                     // move the slot ahead if the Crit is more then 1 in size.
-                    slot += pointsToRepair - 1;
+                    slot = (int) (slot + (pointsToRepair - 1));
                 }
             }
         }
@@ -3361,7 +3361,7 @@ public final class CampaignMain implements Serializable {
 
                         // move the slot ahead if the Crit is more then 1 in
                         // size.
-                        slot += pointsToRepair - 1;
+                        slot = (int) (slot + (pointsToRepair - 1));
                     }
                 }
             }
@@ -3415,7 +3415,7 @@ public final class CampaignMain implements Serializable {
                         equipmentCost += techCost;
                         // move the slot ahead if the Crit is more then 1 in
                         // size.
-                        slot += pointsToRepair - 1;
+                        slot = (int) (slot + (pointsToRepair - 1));
                     }
                 }
             }

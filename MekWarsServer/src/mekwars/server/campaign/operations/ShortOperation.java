@@ -3313,10 +3313,10 @@ public class ShortOperation implements Comparable<Object> {
         int unitBVAdjust = o.getIntValue("AttackerUnitsBVAdjustment");
 
         if (unitUnitAdjust > 0) {
-            unitsToCapture += Math.floor(getStartingUnits() / unitUnitAdjust);
+            unitsToCapture = (int) (unitsToCapture + Math.floor(getStartingUnits() / unitUnitAdjust));
         }
         if (unitBVAdjust > 0) {
-            unitsToCapture += Math.floor(getStartingBV() / unitBVAdjust);
+            unitsToCapture = (int) (unitsToCapture + Math.floor(getStartingBV() / unitBVAdjust));
         }
         if (unitsToCapture > unitCaptureCap) {
             unitsToCapture = unitCaptureCap;
@@ -3329,10 +3329,10 @@ public class ShortOperation implements Comparable<Object> {
         unitBVAdjust = o.getIntValue("AttackerFactoryUnitsBVAdjustment");
 
         if (unitUnitAdjust > 0) {
-            unitsToCapture += Math.floor(getStartingUnits() / unitUnitAdjust);
+            unitsToCapture = (int) (unitsToCapture + Math.floor(getStartingUnits() / unitUnitAdjust));
         }
         if (unitBVAdjust > 0) {
-            unitsToCapture += Math.floor(getStartingBV() / unitBVAdjust);
+            unitsToCapture = (int) (unitsToCapture + Math.floor(getStartingBV() / unitBVAdjust));
         }
         if (unitsToCapture > unitCaptureCap) {
             unitsToCapture = unitCaptureCap;

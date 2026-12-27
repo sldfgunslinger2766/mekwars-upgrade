@@ -43,6 +43,7 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.CMainFrame;
 import mekwars.common.persistence.BinReader;
 import mekwars.common.persistence.BinWriter;
+import mekwars.common.util.SafeFileName;
 import mekwars.common.util.UpdaterLauncher;
 
 /**
@@ -536,7 +537,7 @@ public class DataFetchClient {
                     int count = in.readInt("TraitLine");
                     java.io.FileOutputStream fops = new java.io.FileOutputStream(cacheDir +
                                                                                        "/" +
-                                                                                       faction.toLowerCase() +
+                                                                                       SafeFileName.of(faction.toLowerCase()) +
                                                                                        "traitnames.txt");
                     java.io.PrintStream out = new java.io.PrintStream(fops);
                     for (; count > 0; count--) {

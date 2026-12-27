@@ -113,6 +113,7 @@ import mekwars.common.gui.CMainFrame;
 import mekwars.common.threads.ClientThread;
 import mekwars.common.threads.RepairManagmentThread;
 import mekwars.common.threads.SalvageManagmentThread;
+import mekwars.common.util.SafeFileName;
 import mekwars.common.util.UnitUtils;
 import mekwars.common.util.UpdaterLauncher;
 import mekwars.dedicatedhost.protocol.DataFetchClient;
@@ -1750,7 +1751,8 @@ public final class MWDedHost extends GameHost implements IClient {
     public String getCacheDir() {
         // if (cacheDir == null) {
         // first access. Check if need to create directory.
-        cacheDir = "data/servers/" + Config.getParam("SERVERIP") + "." + Config.getParam("SERVERPORT");
+        cacheDir = "data/servers/"
+                         + SafeFileName.of(Config.getParam("SERVERIP") + "." + Config.getParam("SERVERPORT"));
         File dir = new File(cacheDir);
         if (!dir.exists()) {
             dir.mkdirs();
