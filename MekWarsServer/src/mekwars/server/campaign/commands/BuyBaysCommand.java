@@ -94,6 +94,11 @@ public class BuyBaysCommand implements Command {
             return;
         }//end catch
 
+        if (numtobuy < 1) {
+            CampaignMain.campaignMain.toUser("AM:The number of bays must be positive.", Username, true);
+            return;
+        }
+
         //get cost per bay, after XP adjustment
         bayCost = Integer.parseInt(house.getConfig("CostToBuyNewBay"));
 

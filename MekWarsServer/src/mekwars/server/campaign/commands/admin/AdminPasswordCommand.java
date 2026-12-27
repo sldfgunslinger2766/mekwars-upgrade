@@ -56,7 +56,7 @@ public class AdminPasswordCommand implements mekwars.server.campaign.commands.Co
     private static final MMLogger LOGGER = MMLogger.create(AdminPasswordCommand.class);
 
     // conforming methods
-    int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.REGISTERED;
+    int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Admin Password Commands:<br>" +
                           " /c adminpassword#save - save the password file<br>" +
                           " /c adminpassword#remove#NAME - remove NAME's password<br>" +

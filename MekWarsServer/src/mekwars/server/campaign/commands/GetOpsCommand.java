@@ -101,8 +101,8 @@ public class GetOpsCommand implements Command {
 
                 case "md5":
                     java.io.File md5File = new java.io.File("./data/operations/opsmd5.txt");
-                    if (!md5File.exists()) {
-                        // Calculate MD5s and write the file
+                    if (!md5File.exists() || !hasSha256Checksums(md5File)) {
+                        // Calculate SHA-256 checksums and write the file
                         java.io.FileWriter fw = null;
                         try {
                             fw = new java.io.FileWriter(md5File);
@@ -111,7 +111,7 @@ public class GetOpsCommand implements Command {
                                                      .values()) {
                                 java.security.MessageDigest md = null;
                                 try {
-                                    md = java.security.MessageDigest.getInstance("MD5");
+                                    md = java.security.MessageDigest.getInstance("SHA-256");
                                 } catch (java.security.NoSuchAlgorithmException e) {
                                     // TODO Auto-generated catch block
                                     e.printStackTrace();
@@ -175,5 +175,20 @@ public class GetOpsCommand implements Command {
     }
 
     public String getSyntax() {return syntax;}
+
+    private static boolean hasSha256Checksums(java.io.File file) {
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(file))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split("#");
+                if ((parts.length != 2) || !parts[1].matches("[a-fA-F0-9]{64}")) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (java.io.IOException exception) {
+            return false;
+        }
+    }
 
 }

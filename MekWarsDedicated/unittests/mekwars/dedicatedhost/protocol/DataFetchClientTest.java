@@ -136,8 +136,8 @@ class DataFetchClientTest {
             fetcher.getServerMegaMekGameOptions();
             assertEquals(List.of("<options/>"), Files.readAllLines(OPTIONS));
 
-            // the MD5 sum of the file that was written
-            byte[] digest = MessageDigest.getInstance("MD5").digest(Files.readAllBytes(OPTIONS));
+            // the checksum of the file that was written
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(OPTIONS));
             answers.put("ServerMegaMekGameOptionsMD5",
                   List.of("ServerMegaMekGameOptionsMD5=" + HexFormat.of().formatHex(digest)));
             requests.clear();
@@ -149,6 +149,14 @@ class DataFetchClientTest {
         } finally {
             Files.deleteIfExists(OPTIONS);
         }
+    }
+
+    @Test
+    void calculatesSha256AsLowercaseHex() throws IOException, NoSuchAlgorithmException {
+        Path file = Files.writeString(cache.resolve("options.xml"), "hello");
+
+        assertEquals("2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+              DataFetchClient.getSha256(file.toFile()));
     }
 
     @Test

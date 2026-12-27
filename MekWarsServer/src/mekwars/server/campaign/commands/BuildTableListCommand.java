@@ -52,6 +52,7 @@ import megamek.common.units.Entity;
 import megamek.logging.MMLogger;
 import mekwars.common.util.BuildTableFile;
 import mekwars.common.util.BuildTableLine;
+import mekwars.common.util.SafePath;
 import mekwars.common.util.UnitFileNames;
 import mekwars.server.campaign.CampaignMain;
 
@@ -77,9 +78,18 @@ public class BuildTableListCommand implements Command {
         }
         //Syntax BuildTableList#Path
 
-        String filePath = "./data/buildtables";
+        String filePath = "data/buildtables";
 
-        if (command.hasMoreTokens()) {filePath = command.nextToken();}
+        if (command.hasMoreTokens()) {
+            String requestedPath = command.nextToken();
+            try {
+                filePath = SafePath.resolveChild(java.nio.file.Path.of("data", "buildtables"),
+                      requestedPath).toString();
+            } catch (java.io.IOException ex) {
+                CampaignMain.campaignMain.toUser("AM:Unsafe build table path.", Username, true);
+                return;
+            }
+        }
 
         try {
             java.io.File file = new java.io.File(filePath);

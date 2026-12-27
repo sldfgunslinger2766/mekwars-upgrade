@@ -120,6 +120,7 @@ import mekwars.common.threads.SalvageManagmentThread;
 import mekwars.common.threads.ThreadManager;
 import mekwars.common.util.MunitionUtils;
 import mekwars.common.util.SafeFileName;
+import mekwars.common.util.SafePath;
 import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitUtils;
 import mekwars.common.util.UpdaterLauncher;
@@ -2901,13 +2902,15 @@ public final class MWClient extends GameHost implements IClient {
 
         String opName = st.nextToken();
 
-        java.io.File opFile = new java.io.File("./data/operations/" + type);
-
-        if (!opFile.exists()) {
-            opFile.mkdirs();
+        java.io.File opFile;
+        try {
+            opFile = SafePath.resolveChild(java.nio.file.Path.of("data", "operations", type),
+                  opName + ".txt").toFile();
+            opFile.getParentFile().mkdirs();
+        } catch (Exception ex) {
+            LOGGER.error(ex, "Unsafe operation file name");
+            return;
         }
-
-        opFile = new java.io.File("./data/operations/" + type + "/" + opName + ".txt");
         try {
             java.io.FileOutputStream out = new java.io.FileOutputStream(opFile);
             java.io.PrintStream p = new java.io.PrintStream(out);
@@ -3012,13 +3015,14 @@ public final class MWClient extends GameHost implements IClient {
 
         String mulName = st.nextToken();
 
-        java.io.File mulFile = new java.io.File("./data/armies/");
-
-        if (!mulFile.exists()) {
-            mulFile.mkdirs();
+        java.io.File mulFile;
+        try {
+            mulFile = SafePath.resolveChild(java.nio.file.Path.of("data", "armies"), mulName).toFile();
+            mulFile.getParentFile().mkdirs();
+        } catch (Exception ex) {
+            LOGGER.error(ex, "Unsafe army file name");
+            return;
         }
-
-        mulFile = new java.io.File("./data/armies/" + mulName);
         try {
             java.io.FileOutputStream out = new java.io.FileOutputStream(mulFile);
             java.io.PrintStream p = new java.io.PrintStream(out);
@@ -3292,7 +3296,7 @@ public final class MWClient extends GameHost implements IClient {
         java.io.InputStream fis = new java.io.FileInputStream(filename);
 
         byte[] buffer = new byte[1024];
-        java.security.MessageDigest complete = java.security.MessageDigest.getInstance("MD5");
+        java.security.MessageDigest complete = java.security.MessageDigest.getInstance("SHA-256");
         int numRead;
         do {
             numRead = fis.read(buffer);

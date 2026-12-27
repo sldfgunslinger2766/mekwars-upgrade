@@ -105,6 +105,11 @@ public class HireTechsCommand implements Command {
             return;
         }//end catch
 
+        if (numtohire < 1) {
+            CampaignMain.campaignMain.toUser("AM:The number of technicians must be positive.", Username, true);
+            return;
+        }
+
         //get cost per tech, after XP adjustment
         techCost = p.getTechHiringFee();
 

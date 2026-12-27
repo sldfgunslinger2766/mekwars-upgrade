@@ -418,14 +418,14 @@ public class DataFetchClient {
     }
 
     /**
-     * Calculates a file's MD5 for comparison with the checksum sent by the server.
+     * Calculates a file's SHA-256 for comparison with the checksum sent by the server.
      *
      * @param file the file to hash
      *
-     * @return the MD5 as lowercase hexadecimal
+     * @return the SHA-256 as lowercase hexadecimal
      */
-    private static String getMD5(File file) throws IOException, NoSuchAlgorithmException {
-        byte[] digest = MessageDigest.getInstance("MD5").digest(Files.readAllBytes(file.toPath()));
+    static String getSha256(File file) throws IOException, NoSuchAlgorithmException {
+        byte[] digest = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file.toPath()));
         return HexFormat.of().formatHex(digest);
     }
 
@@ -442,19 +442,19 @@ public class DataFetchClient {
             localGameOptions = new File("./mmconf/gameoptions.xml");
             if (localGameOptions.exists()) {
 
-                LOGGER.error("- local gameoptions.xml exists. checking MD5.");
+                LOGGER.error("- local gameoptions.xml exists. checking SHA-256.");
 
                 //try to connect
                 try {
 
                     //get the local MD5
-                    String localOptionsMD5 = getMD5(localGameOptions);
+                    String localOptionsSHA256 = getSha256(localGameOptions);
 
                     //now get the Server MD5
                     String ServerMegaMekGameOptionsMD5 = this.getServerMegaMekGameOptionsMD5();
 
-                    if (localOptionsMD5.equals(ServerMegaMekGameOptionsMD5)) {
-                        LOGGER.error("- MD5 matches leaving alone.");
+                    if (localOptionsSHA256.equals(ServerMegaMekGameOptionsMD5)) {
+                        LOGGER.error("- SHA-256 matches leaving alone.");
                         return;
                     }
                 } catch (Exception ex) {
@@ -462,7 +462,7 @@ public class DataFetchClient {
                 }
             }
 
-            LOGGER.error("- MD5 mismatch. Pulling gameoptions.xml from the server!");
+            LOGGER.error("- SHA-256 mismatch. Pulling gameoptions.xml from the server!");
             //MMClient.MWDedHostLog.clientErrLog("- opening connection to datafeed. requesting Trait Files");
             BinReader in = openConnection("ServerMegaMekGameOptions");
             FileOutputStream fops = null;

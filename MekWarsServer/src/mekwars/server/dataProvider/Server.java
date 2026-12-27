@@ -39,6 +39,11 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.file.Path;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
@@ -58,6 +63,9 @@ public class Server extends Thread {
     private final CampaignData data;
     private final int dataPort;
     private final String IpAddress;
+    private final ExecutorService connectionExecutor = new ThreadPoolExecutor(
+          32, 32, 30, TimeUnit.SECONDS, new ArrayBlockingQueue<>(32),
+          new ThreadPoolExecutor.AbortPolicy());
 
     public Server(CampaignData data, int dataPort, String IpAddress) {
         super("Server");
@@ -96,7 +104,12 @@ public class Server extends Thread {
         while (true) {
             try {
                 Socket client = server.accept();
-                new CommandTaskThread(client, data).start();
+                client.setSoTimeout(30_000);
+                try {
+                    connectionExecutor.execute(new CommandTaskThread(client, data));
+                } catch (RejectedExecutionException ex) {
+                    client.close();
+                }
             } catch (OutOfMemoryError OOM) {
                 LOGGER.error(OOM, "Out of Memory while opening data provider socket:");
 

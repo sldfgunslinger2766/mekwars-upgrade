@@ -116,6 +116,12 @@ public class TransferInfluenceCommand implements Command {
                                                    ".", Username, true);
             return;
         }
+        if (amount > player.getInfluence()) {
+            CampaignMain.campaignMain.toUser("AM:You do not have enough " +
+                                                   CampaignMain.campaignMain.getConfig("FluLongName") +
+                                                   " to transfer.", Username, true);
+            return;
+        }
 
         // check for same-ip interaction
         boolean ipcheck = Boolean.parseBoolean(house.getConfig("IPCheck"));
