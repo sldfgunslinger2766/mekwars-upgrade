@@ -47,6 +47,7 @@
 package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.ReserveProposal;
 
 public class DeclineAttackFromReserveCommand implements Command {
 
@@ -75,6 +76,12 @@ public class DeclineAttackFromReserveCommand implements Command {
             return;
         }
 
+        ReserveProposal proposal = (ap == null) ? null : ap.getReserveProposal();
+        if ((proposal == null) || !proposal.isFor(Username)) {
+            CampaignMain.campaignMain.toUser("AM:There is no such proposal for you.", Username, true);
+            return;
+        }
+
         Long launchTime = ap.getLastAttackFromReserve();
 
         if (launchTime +
@@ -84,7 +91,10 @@ public class DeclineAttackFromReserveCommand implements Command {
             return;
         }
 
-        //else
+        if (!ap.takeReserveProposal(proposal)) {
+            CampaignMain.campaignMain.toUser("AM:Sorry but this offer has already expired.", Username, true);
+            return;
+        }
 
         ap.setLastAttackFromReserve(launchTime -
                                           (Long.parseLong(CampaignMain.campaignMain.getConfig(

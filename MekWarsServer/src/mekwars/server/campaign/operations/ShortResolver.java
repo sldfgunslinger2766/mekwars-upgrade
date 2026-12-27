@@ -5208,6 +5208,7 @@ public class ShortResolver {
                     CampaignMain.campaignMain.toUser("You did not manage to recover any of the stolen units!",
                           player);
                 }
+                return;
             }
             if (savedUnitCount > 1) {
                 results.append("units ");

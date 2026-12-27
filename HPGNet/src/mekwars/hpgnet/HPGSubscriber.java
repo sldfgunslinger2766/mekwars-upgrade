@@ -340,7 +340,7 @@ public class HPGSubscriber implements Comparable<HPGSubscriber>, Serializable {
         sb.append("'>");
         sb.append("<td><a href=\"").append(HtmlUtil.safeUrl(getUrl())).append("\">")
               .append(HtmlUtil.text(getName())).append("</a></td>");
-        sb.append(buildColumn(getMWVersion()));
+        sb.append(buildColumn(HtmlUtil.text(getMWVersion())));
         sb.append(buildColumn(Integer.toString(getCurrentPlayers())));
         sb.append(buildColumn(Integer.toString(getCurrentGames())));
         sb.append(buildColumn(Integer.toString(getMaxPlayers())));

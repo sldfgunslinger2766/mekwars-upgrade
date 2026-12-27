@@ -49,6 +49,7 @@
 
 package mekwars.server.campaign.commands.admin;
 
+import mekwars.common.util.SafePath;
 import mekwars.server.campaign.CampaignMain;
 
 //Syntax setoperation#optype#opname#data
@@ -83,7 +84,14 @@ public class SetOperationCommand implements mekwars.server.campaign.commands.Com
             return;
         }
 
-        java.io.File opFile = new java.io.File("./data/operations/" + opType + "/" + opName + ".txt");
+        java.io.File opFile;
+        try {
+            opFile = SafePath.resolveChild(java.nio.file.Path.of("data", "operations"),
+                  opType + "/" + opName + ".txt").toFile();
+        } catch (java.io.IOException ex) {
+            CampaignMain.campaignMain.toUser("Operations must be in data/operations.", Username, true);
+            return;
+        }
 
         try {
             java.io.FileOutputStream fos = new java.io.FileOutputStream(opFile);

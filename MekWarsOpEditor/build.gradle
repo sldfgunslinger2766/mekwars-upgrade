@@ -41,6 +41,8 @@ dependencies {
 ext.runnableMainClass = 'mekwars.OperationsEditor.MainOperations'
 apply from: "${rootDir}/gradle/runnable-jar.gradle"
 
+apply from: "${rootDir}/gradle/unit-tests.gradle"
+
 checkstyle {
     toolVersion = '13.4.0'
     configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")

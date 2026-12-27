@@ -1,0 +1,313 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+package mekwars.server.MWChatServer;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.startsWith;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.Socket;
+
+import mekwars.common.campaign.clientutils.protocol.CConnector;
+import mekwars.server.MWChatServer.auth.IAuthenticator;
+import mekwars.server.MWClientInfo;
+import mekwars.server.MWServ;
+import mekwars.server.ServerWrapper;
+import mekwars.server.campaign.SHouse;
+import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.TestCampaign;
+import mekwars.server.campaign.bot.BotHostManager;
+import mekwars.server.campaign.bot.BotPlayerManager;
+import mekwars.server.util.MWPasswd;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+
+/** Tests who gets into the server, with the lines that a client sends. No real connections are made. */
+class SignOnTest {
+    private TestCampaign campaign;
+    private MWServ server;
+    private ServerWrapper communicator;
+
+    @BeforeEach
+    void startServer() throws Exception {
+        campaign = new TestCampaign();
+        server = campaign.server();
+        when(server.getConfigParam("SERVER_IP")).thenReturn("127.0.0.1");
+        when(server.getConfigParam("SERVER_PORT")).thenReturn("0");
+        when(server.clientLogin(anyString())).thenReturn(true);
+        MWClientInfo user = mock(MWClientInfo.class);
+        when(server.getUser(anyString())).thenReturn(user);
+        BotHostManager hosts = mock(BotHostManager.class);
+        BotPlayerManager bots = mock(BotPlayerManager.class);
+        when(bots.getHosts()).thenReturn(hosts);
+        doReturn(bots).when(campaign.main()).getBotPlayerManager();
+        doNothing().when(campaign.main()).doLoginPlayer(anyString());
+        SPlayer hanse = campaign.mockPlayer("Hanse", mock(SHouse.class));
+        doAnswer(call -> when(hanse.getPassword()).thenReturn(call.getArgument(0))).when(hanse).setPassword(any());
+        MWPasswd.writeRecord("Hanse", IAuthenticator.REGISTERED, "secret");
+        communicator = new ServerWrapper(server);
+    }
+
+    @AfterEach
+    void stopServer() throws IOException {
+        communicator._serverSocket.close();
+        campaign.close();
+    }
+
+    @Test
+    void playerSignsOnWithThePassword() throws IOException {
+        MWChatClient client = connect();
+
+        client.incomingMessage("/signon\tHanse\tsecret\t4\tblue");
+
+        assertSame(client, communicator.getClient("HANSE"));
+        assertEquals(IAuthenticator.REGISTERED, client.getAccessLevel());
+        verify(client._connectionHandler).queueMessage("/ack_signon\tHanse");
+        verify(server).clientLogin("Hanse");
+        verify(campaign.main()).doLoginPlayer("Hanse");
+    }
+
+    @Test
+    void strangerIsAGuest() throws IOException {
+        MWChatClient client = connect();
+
+        client.incomingMessage("/signon\tMelissa\tnothing\t4\tblue");
+
+        assertEquals(IAuthenticator.GUEST, client.getAccessLevel());
+        assertTrue(campaign.messages().getLast().contains("not password protected"));
+    }
+
+    @Test
+    void someNamesAreRefused() throws IOException {
+        for (String name : new String[] { "Server", "moderator", "[Dedicated]", "X", "a#b", "<a|b>" }) {
+            MWChatClient client = connect();
+            client.incomingMessage("/signon\t" + name + "\tnothing\t4\tblue");
+            assertEquals(IAuthenticator.NONE, client.getAccessLevel(), name);
+            assertFalse(communicator.userExists(name), name);
+        }
+        verify(server, never()).clientLogin(anyString());
+    }
+
+    @Test
+    void nobodySignsOnAsABot() throws IOException {
+        signOn("[Bot] Davion", "nothing");
+
+        assertFalse(communicator.userExists("[Bot] Davion"));
+        verify(server, never()).clientLogin("[Bot] Davion");
+    }
+
+    @Test
+    void wrongPasswordOpensNothing() throws IOException {
+        MWChatClient client = connect();
+
+        client.incomingMessage("/signon\tHanse\twrong\t4\tblue");
+
+        assertFalse(communicator.userExists("Hanse"));
+        assertTrue(client.getAccessLevel() < IAuthenticator.REGISTERED);
+        assertNotEquals("Hanse", client.getUserId());
+        verify(server, never()).clientLogin("Hanse");
+        verify(campaign.main(), never()).doLoginPlayer("Hanse");
+    }
+
+    @Test
+    void newConnectionReplacesTheOldOneOfARegisteredPlayer() throws IOException {
+        MWChatClient first = signOn("Hanse", "secret");
+        MWChatClient second = signOn("Hanse", "secret");
+
+        assertSame(second, communicator.getClient("Hanse"));
+        verify(first._connectionHandler).shutdown(false);
+        verify(second._connectionHandler, never()).shutdown(false);
+    }
+
+    @Test
+    void nameOfAGuestInUseIsRefused() throws IOException {
+        MWChatClient first = signOn("Melissa", "x1");
+        signOn("Melissa", "x2");
+
+        assertSame(first, communicator.getClient("Melissa"));
+    }
+
+    @Test
+    void messagesReachTheServerAfterSignOnOnly() throws IOException {
+        connect().incomingMessage("/comm\t" + CConnector.encode("CH|hello"));
+        verify(server, never()).clientRecieve(anyString(), any());
+
+        signOn("Hanse", "secret").incomingMessage("/comm\t" + CConnector.encode("CH|hello"));
+        verify(server).clientRecieve("CH|hello", "Hanse");
+    }
+
+    @Test
+    void messagesAreSentToOneOrAll() throws IOException {
+        MWChatClient hanse = signOn("Hanse", "secret");
+        MWChatClient melissa = signOn("Melissa", "x1");
+
+        communicator.sendServerMessage("one", "hanse");
+        communicator.sendServerMessage("nobody", "Theodore");
+        communicator.broadcastComm("all");
+
+        verify(hanse._connectionHandler).queueMessage("/comm\t" + CConnector.encode("one"));
+        verify(melissa._connectionHandler, never()).queueMessage("/comm\t" + CConnector.encode("one"));
+        verify(hanse._connectionHandler).queueMessage("/comm\t" + CConnector.encode("all"));
+        verify(melissa._connectionHandler).queueMessage("/comm\t" + CConnector.encode("all"));
+    }
+
+    @Test
+    void onlyModeratorsRemovePlayers() throws IOException {
+        MWChatClient hanse = signOn("Hanse", "secret");
+        MWChatClient melissa = signOn("Melissa", "x1");
+
+        communicator.kill("Hanse", melissa, "Bye");
+        assertTrue(communicator.userExists("Hanse"));
+
+        melissa.setAccessLevel(IAuthenticator.MODERATOR);
+        communicator.kill("Hanse", melissa, "Bye");
+        assertFalse(communicator.userExists("Hanse"));
+        verify(hanse._connectionHandler).queuePriorityMessage(contains("Bye"));
+        verify(server).clientLogout("Hanse");
+    }
+
+    @Test
+    void unknownCommandIsAnswered() throws IOException {
+        MWChatClient client = connect();
+
+        client.incomingMessage("/dance");
+
+        verify(client._connectionHandler).queueMessage(contains("didnotrecognize"));
+    }
+
+    // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fix.
+
+    @Test
+    void failedSignOnDoesNotLogOutThePlayer() throws IOException {
+        signOn("Hanse", "secret");
+        MWChatClient stranger = signOn("Hanse", "wrong");
+
+        stranger.socketClosed();
+
+        assertTrue(communicator.userExists("Hanse"));
+        verify(server, never()).clientLogout("Hanse");
+    }
+
+    @Test
+    void oldConnectionDoesNotLogOutTheNewOne() throws IOException {
+        MWChatClient first = signOn("Hanse", "secret");
+        MWChatClient second = signOn("Hanse", "secret");
+        verify(server).clientLogout("Hanse");
+
+        first.socketClosed();
+
+        assertSame(second, communicator.getClient("Hanse"));
+        verify(server).clientLogout("Hanse");
+    }
+
+    @Test
+    void closedConnectionLogsThePlayerOut() throws IOException {
+        signOn("Hanse", "secret").socketClosed();
+
+        assertFalse(communicator.userExists("Hanse"));
+        verify(server).clientLogout("Hanse");
+    }
+
+    @Test
+    void removedConnectionSendsNoMoreCommands() throws IOException {
+        MWChatClient first = signOn("Hanse", "secret");
+        signOn("Hanse", "secret");
+
+        first.incomingMessage("/comm\t" + CConnector.encode("/c scrap#5"));
+
+        verify(server, never()).clientRecieve(anyString(), any());
+    }
+
+    @Test
+    void wrongPasswordLeadsToAGuestName() throws IOException {
+        MWChatClient client = signOn("Hanse", "wrong");
+
+        assertSame(client, communicator.getClient("Nobody (1)"));
+        verify(client._connectionHandler).queueMessage(startsWith("/ack_signon\tNobody"));
+    }
+
+    @Test
+    @Disabled("Bug: the number of arguments is checked after they were used")
+    void incompleteSignOnIsAnswered() throws IOException {
+        MWChatClient client = connect();
+
+        assertDoesNotThrow(() -> client.incomingMessage("/signon\tHanse"));
+    }
+
+    @Test
+    void wrongPasswordGivesNoAccessToThePlayer() throws IOException {
+        signOn("Hanse", "secret");
+        MWChatClient stranger = signOn("Hanse", "wrong");
+
+        stranger.incomingMessage("/comm\t" + CConnector.encode("/c scrap#5"));
+
+        verify(server, never()).clientRecieve(anyString(), eq("Hanse"));
+    }
+
+    private MWChatClient signOn(String name, String password) throws IOException {
+        MWChatClient client = connect();
+        client.incomingMessage("/signon\t" + name + "\t" + password + "\t4\tblue");
+        return client;
+    }
+
+    private MWChatClient connect() throws IOException {
+        Socket socket = mock(Socket.class);
+        when(socket.getInetAddress()).thenReturn(InetAddress.getLoopbackAddress());
+        return new MWChatClient(communicator, socket) {
+            @Override
+            public AbstractConnectionHandler createConnectionHandler(Socket connection) {
+                return mock(ConnectionHandler.class);
+            }
+        };
+    }
+}

@@ -4,6 +4,29 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Long messages with letters like "u" with dots arrive completely.
++ One incomplete report does not stop the web page of the tracker or HPGNet any more, and texts of servers are always
+  shown as text, never as HTML.
++ The updater of the client reaches the campaign server again; it used HTTPS, which the data port does not have.
++ A battle ends normally if all units that were stolen before it are lost. Before, both players stayed in the battle.
++ ChangeName refuses names that another player has or that are not allowed. It overwrote the saved file of that player.
++ Research keeps the units of the reward tables, and changes only tables of the own faction, not those for all factions.
++ Attacks from reserve: only the invited player can accept or decline, once, and only the proposed battle. An attacker
+  who is in another battle does not get a second one.
++ Pilots are not duplicated by an exchange with a wrong number. With UsePartsRepair, changing ammunition does not create
+  rounds any more, and refilling a half-empty bin makes it full. Impossible rolls do not finish a repair at once.
++ FreeBuild_Limit now also counts units outside of the training faction if FreeBuild_LimitPostDefOnly is off. Units that
+  players got there before are not counted.
++ Players cannot hire, fire, lease or return negative numbers of technicians and bays any more, which gave them money or
+  technicians for nothing. A mercenary contract only begins if the employer still has the money.
++ Direct sales: only the owner can offer a unit, and only the buyer to whom it was offered can accept it, once and for
+  the price of the offer. Before, units and money could be taken from other players.
++ Security: nobody can log out another player any more by signing on with their name and a wrong password. The end of
+  an old connection does not log out a player who has connected again. Only administrators register other names.
++ Security: players could read text files of the server, also passwords, and list its folders. The commands for build
+  tables, operations, armies and logs now stay inside their folders. If your server was public, change its passwords.
++ Security: with a wrong password, the server let people into the account of another player as a guest.
+  This was only in the development version of December 2026.
 + Security: client sound files must be inside data/sounds. Move custom sounds there and update
   their paths in the client configuration.
 + Security: the tracker, HPGNet, the client and the dedicated host no longer use names that come from other

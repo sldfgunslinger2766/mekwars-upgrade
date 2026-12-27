@@ -68,9 +68,13 @@ import org.mockito.MockedStatic;
  * Checks that factories get the same units with the same chances from converted build tables.
  */
 class BuildTableConverterTest {
-    /** The tables of the server are always below this folder. */
-    private static final Path SERVER_TABLES = Path.of("data", "buildtables");
-    private static final String FOLDER = "converter-test";
+    private static final String ROOT = "converter-test";
+    /**
+     * The tables of the server are always below {@code data/buildtables}. This test converts only a part of it, because
+     * other tests use the rest at the same time.
+     */
+    private static final Path SERVER_TABLES = Path.of("data", "buildtables", ROOT);
+    private static final String FOLDER = ROOT + "/tables";
 
     @TempDir
     private Path temporaryFolder;
@@ -84,7 +88,7 @@ class BuildTableConverterTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        folder = Files.createDirectories(SERVER_TABLES.resolve(FOLDER));
+        folder = Files.createDirectories(SERVER_TABLES.resolve("tables"));
         previousCampaign = CampaignMain.campaignMain;
         previousUnits = Configuration.unitsDir();
         CampaignMain.campaignMain = mock(CampaignMain.class);
@@ -118,6 +122,7 @@ class BuildTableConverterTest {
             }
         }
         Files.delete(folder);
+        Files.delete(SERVER_TABLES);
     }
 
     private void addUnit(String name, String file) {
@@ -172,7 +177,7 @@ class BuildTableConverterTest {
                     "Unknown UNK-1.mtf,1", "@Common_Light,4", "@Liao_Light,2"),
               Files.readAllLines(folder.resolve("Kurita_Light.txt")));
         assertEquals("5 Locust LCT-1V.mtf",
-              Files.readAllLines(temporaryFolder.resolve("old").resolve(FOLDER).resolve("Common_Light.txt")).getFirst());
+              Files.readAllLines(temporaryFolder.resolve("old").resolve("tables").resolve("Common_Light.txt")).getFirst());
         assertEquals(expected, build("Kurita"));
 
         assertEquals(3, convert(false).alreadyConverted());

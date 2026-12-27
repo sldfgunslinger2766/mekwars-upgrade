@@ -34,25 +34,140 @@
 package mekwars.dedicatedhost.protocol;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintStream;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
+import mekwars.dedicatedhost.MWDedHost;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Tests checksum calculation for downloaded game options. */
+/** Tests the connection of the host to the data port, with a small local server. */
 class DataFetchClientTest {
+    private static final Path OPTIONS = Path.of("mmconf", "gameoptions.xml");
+
     @TempDir
-    private Path folder;
+    private Path cache;
+
+    private final List<String> requests = new CopyOnWriteArrayList<>();
+    private final Map<String, List<String>> answers = new ConcurrentHashMap<>();
+    private ServerSocket server;
+    private DataFetchClient fetcher;
+
+    @BeforeEach
+    void startServer() throws IOException {
+        server = new ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"));
+        Thread thread = new Thread(this::serve);
+        thread.setDaemon(true);
+        thread.start();
+        fetcher = new DataFetchClient(server.getLocalPort(), 5_000);
+        fetcher.setData("127.0.0.1", cache.toString());
+    }
+
+    @AfterEach
+    void stopServer() throws IOException {
+        fetcher.closeDataConnection();
+        server.close();
+    }
+
+    private void serve() {
+        while (!server.isClosed()) {
+            try (Socket socket = server.accept()) {
+                BufferedReader in = new BufferedReader(
+                      new InputStreamReader(socket.getInputStream(), Charset.defaultCharset()));
+                String command = in.readLine();
+                in.readLine();
+                if (command == null) {
+                    continue;
+                }
+                String name = command.substring("cmd=".length());
+                requests.add(name);
+                PrintStream out = new PrintStream(socket.getOutputStream(), false, Charset.defaultCharset());
+                List<String> answer = answers.get(name);
+                if (answer != null) {
+                    out.println("lasttimestamp=20260101000000");
+                    answer.forEach(out::println);
+                }
+                out.flush();
+            } catch (IOException ex) {
+                // the test is over, or the client has hung up
+            }
+        }
+    }
+
+    @Test
+    void theOperationListIsOnlyFetchedIfItChanged() throws IOException {
+        answers.put("OpList", List.of("ListLine=#Timestamp=1", "ListLine=Raid"));
+        fetcher.checkForMostRecentOpList();
+        assertEquals(List.of("#Timestamp=1", "Raid"), Files.readAllLines(cache.resolve("OpList.txt")));
+
+        requests.clear();
+        answers.put("OpListTimestamp", List.of("OpListTimestamp=1"));
+        fetcher.checkForMostRecentOpList();
+
+        assertEquals(List.of("OpListTimestamp"), requests);
+    }
+
+    @Test
+    void gameOptionsAreDownloadedOnlyIfTheyDiffer() throws IOException {
+        answers.put("ServerMegaMekGameOptions", List.of("GameOption=<options/>"));
+        Files.deleteIfExists(OPTIONS);
+        try {
+            fetcher.getServerMegaMekGameOptions();
+            assertEquals(List.of("<options/>"), Files.readAllLines(OPTIONS));
+
+            // the checksum of the file that was written
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(OPTIONS));
+            answers.put("ServerMegaMekGameOptionsMD5",
+                  List.of("ServerMegaMekGameOptionsMD5=" + HexFormat.of().formatHex(digest)));
+            requests.clear();
+            fetcher.getServerMegaMekGameOptions();
+
+            assertEquals(List.of("ServerMegaMekGameOptionsMD5"), requests);
+        } catch (NoSuchAlgorithmException ex) {
+            throw new AssertionError(ex);
+        } finally {
+            Files.deleteIfExists(OPTIONS);
+        }
+    }
 
     @Test
     void calculatesSha256AsLowercaseHex() throws IOException, NoSuchAlgorithmException {
-        Path file = Files.writeString(folder.resolve("gameoptions.xml"), "hello");
+        Path file = Files.writeString(cache.resolve("options.xml"), "hello");
 
         assertEquals("2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
               DataFetchClient.getSha256(file.toFile()));
+    }
+
+    @Test
+    void theSameVersionNeedsNoUpdate() throws IOException {
+        MWDedHost host = mock(MWDedHost.class);
+        answers.put("ServerVersion", List.of("ServerVersion=" + MWDedHost.CLIENT_VERSION));
+        answers.put("ForceUpdateKey", List.of("ForceUpdateKey="));
+
+        fetcher.checkServerVersion(host);
+
+        verify(host, never()).goodbye();
+        assertEquals(List.of("ServerVersion", "ForceUpdateKey"), requests);
     }
 }

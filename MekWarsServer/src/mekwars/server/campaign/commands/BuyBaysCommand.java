@@ -111,7 +111,7 @@ public class BuyBaysCommand implements Command {
         }
 
         //-1 maxbays allows for unlimited bays
-        if (maxBays != -1 && p.getBaysOwned() + numtobuy > maxBays) {
+        if (maxBays != -1 && (numtobuy > maxBays - p.getBaysOwned())) {
             CampaignMain.campaignMain.toUser("AM:Sorry but the max number of bays you can lease is " +
                                                    maxBays +
                                                    ".", Username, true);
@@ -119,7 +119,7 @@ public class BuyBaysCommand implements Command {
         }
 
         //get the total cost to hire these bays (cost for each * number to hire)
-        bayCost = bayCost * numtobuy;
+        bayCost = Math.clamp((long) bayCost * numtobuy, 0, Integer.MAX_VALUE);
 
         //send a message is the bays
         if (bayCost > p.getMoney()) {

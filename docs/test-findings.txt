@@ -1,0 +1,660 @@
+ERRORS FOUND WHILE WRITING THE UNIT TESTS
+=========================================
+
+This list is for later corrections. The errors that players or strangers could use against others are corrected.
+
+CONFIRMED means that a test shows the error. The test expects the right behavior and has the annotation @Disabled with
+the word "Bug". To correct an error: change the code, remove @Disabled from the test, run it, and delete the entry here.
+All such tests:  search for  @Disabled("Bug  in the folders "unittests".
+
+READ means that the error was seen in the code, but no test shows it yet. Check it before you change anything.
+
+Line numbers are those of commit 1948151. In the first sections, the files are in
+MekWarsServer/src/mekwars/server/campaign/operations; "campaign/..." is in MekWarsServer/src/mekwars/server.
+
+
+CONFIRMED: ShortValidator (tests in ShortValidatorTest)
+-------------------------------------------------------
+
+1. Clan units of a defender                                             ShortValidator.java:2445
+   Wrong:  numClanUnits / numTotalUnits divides whole numbers and is not in percent. The result is 0, or 1 if all
+           units are Clan units. With a minimum percentage no army can defend; a maximum of 1 or more never applies.
+   Fix:    calculate as for the attacker: ((double) numClanUnits / (double) numTotalUnits) * 100.0
+   Test:   defenderHasEnoughClanUnits
+
+2. Maximum of units of a defender that are no support units             ShortValidator.java:2224
+   Wrong:  compares with MaxDefenderSupportUnits. MaxDefenderNonSupportUnits has no effect.
+   Fix:    use MaxDefenderNonSupportUnits.
+   Test:   defenderHasTooManyUnitsThatAreNoSupportUnits
+
+3. Percentage of Aero units of a defender                               ShortValidator.java:2178
+   Wrong:  uses MinAttackerAeroPercent and MaxAttackerAeroPercent. The settings for defenders have no effect.
+   Fix:    use MinDefenderAeroPercent and MaxDefenderAeroPercent.
+   Test:   defenderHasTooFewAeroUnits
+
+4. Operations without infantry                                          ShortValidator.java:1265 and 2377
+   Wrong:  if infantry is forbidden and neither powered nor standard infantry is allowed, all infantry is accepted.
+           The condition (!normInf && !powerInf) is never true for an army with infantry.
+   Fix:    report SFAIL_ATTACK_NOINF if neither exception is set. For the defender, report SFAIL_DEFEND_NOINF; the code
+           there has the constant of the attacker.
+   Test:   infantryIsForbidden
+
+
+CONFIRMED: ShortResolver (tests in ShortResolverTest)
+-----------------------------------------------------
+
+5. Salvage of a winning attacker                                        ShortResolver.java:1772
+   Wrong:  after a normal report, the salvage is divided before attackersWon is set (line 2449). So
+           BaseDefenderSalvagePercent and DefenderSalvageAdjustment count, even if the attacker has won.
+   Fix:    determine the winning side before assembleSalvageStrings.
+   Test:   winningAttackerSalvagesWithTheChanceOfAttackers
+
+6. Cost of several salvaged units                                       ShortResolver.java:2326
+   Wrong:  "cost += costToRepair" changes only a local variable. A player pays only for the first unit.
+   Fix:    unitCosts.put(nameKey, cost + costToRepair)
+   Note:   players will pay more after the correction; tell the server operators.
+   Test:   repairOfEveryUnitCostsMoney
+
+7. Experience for a kill                                                ShortResolver.java:5088
+   Wrong:  killedUnit is the unit that made the kill. KillBonusXPforBV therefore uses the BV of the killer.
+   Fix:    look up the unit of the entity "killed". A salvaged or destroyed unit may already have left its owner.
+   Test:   bonusForAKillDependsOnTheVictim
+
+8. Flags for defeated defenders                                         ShortResolver.java:425
+   Wrong:  (appliesTo % 2 > 1) is never true. LoserFlags that are only for defenders are never set.
+   Fix:    (appliesTo > 1), as for the winners in line 405.
+   Test:   defeatedDefenderGetsFlags
+
+10. Overrun of artillery off the map                                    ShortResolver.java:4104
+    Wrong: livingUnits.remove(currO) uses the unit as key, but the keys are numbers. This fails with an exception that
+           is only logged. No unit is ever overrun, and the check ends with the first one.
+    Fix:   use an iterator and its remove method. Removing by number in this loop would fail as well.
+    Test:  artilleryOfTheLoserOffTheMapIsOverrun
+
+
+CONFIRMED: other classes of the server
+--------------------------------------
+
+14. Demotion of players who meet the requirements                       ../SPlayer.java, checkForDemotion
+    Wrong: with autoPromoteSubFaction (on by default), a player gets the next lower subfaction after every battle,
+           because the code never compares the player with the requirements of the present one.
+    Fix:   return if rating and experience reach MinELO and MinExp of the present subfaction, before anything else.
+    Test:  playerWhoIsGoodEnoughKeepsTheRank in SPlayerTest
+
+Paths from here on start in MekWarsServer/src/mekwars/server.
+
+15. Commander in the description of an army                             campaign/SArmy.java, getDescription
+    Wrong: the tags around the commander are <iterator> and </iterator>, probably since a variable i was renamed.
+    Fix:   <i> and </i>
+    Test:  commanderIsInItalics in SArmyTest
+
+16. Battle armor in the description of an army                          campaign/SArmy.java, getInaccurateDescription
+    Wrong: with ShowUnitTypeCounts, battle armor counts as infantry, because BattleArmor is a subclass of Infantry.
+    Fix:   check for BattleArmor before Infantry.
+    Test:  battleArmorIsNotInfantry in SArmyTest
+
+17. Locked factories                                                    campaign/SUnitFactory.java, toString
+    Wrong: getTicksUntilRefresh returns 2147483647 for a locked factory, and this number is saved. After a restart the
+           factory never becomes ready again, even if an administrator unlocks it.
+    Fix:   save the real value of the field.
+    Test:  lockedFactoryKeepsItsRefreshTime in SPlanetTest
+
+18. Rules for making parts from components                              campaign/SHouse.java:496
+    Wrong: the rules (ComponentToCritsConverter) are read from the save, but not put into the list. After each start,
+           every faction has the default rule again.
+    Fix:   getComponentConverter().put(converter.getCritName().trim(), converter); the name is saved with a space.
+    Test:  rulesForPartsAreSaved in SHouseTest
+
+19. Mercenary contracts without an employer                             campaign/mercenaries/MercHouse.java, toString
+    Wrong: contracts are stored by the name of the mercenary, but removed by the name of the employing player.
+    Fix:   remove them by getPlayerName(), or with removeIf on the values.
+    Test:  contractWithoutAnEmployerIsRemoved in SHouseTest
+
+20. Files of operations stay open                                       campaign/operations/OperationLoader.java
+    Wrong: the FileInputStream of the short operation is never closed. On Windows nobody can replace the file while the
+           server runs, until Java happens to clean up.
+    Fix:   try-with-resources, as for the long operation.
+    Test:  filesAreClosed in OperationFilesTest
+
+21. Names in the backup of the data folder                              util/AutomaticBackup.java, zipBackupData
+    Wrong: on Windows the names contain backslashes. Other systems do not unpack them into folders.
+    Fix:   replace File.separatorChar by '/'.
+    Test:  namesInTheArchiveHaveSlashes in AutomaticBackupTest
+
+22. News with special characters                                        util/rss/FeedMessage.java
+    Wrong: a) & and < are written without escaping, and break the whole news feed for all readers.
+           b) a < without a > after it fails with an exception in the constructor.
+    Fix:   remove tags with a regular expression, then escape the text for XML.
+    Test:  feedCanHaveAmpersands and newsCanHaveALessThanSign in PublishedFilesTest
+
+23. Texts of players for the Discord bot                                util/SPlayerToJSON.java
+    Wrong: a quotation mark or backslash in a player's text makes the JSON file invalid. BattleToJSON escapes only
+           quotation marks in the model of a unit.
+    Fix:   write the files with a JSON library.
+    Test:  playerWithQuotationMarksIsWrittenAsJson in PublishedFilesTest
+
+24. Equal bids                                                          campaign/market/MarketBid.java:51 and 95
+    Wrong: a) the later of two equal bids wins; the Javadoc of VickreyAuction says that the earlier one wins.
+           b) equals compares the time with the amount of the other bid.
+    Fix:   a) swap -1 and 1 in the comparison of the times.  b) compare with getTime().
+    Test:  earlierOfTwoEqualBidsComesFirst and bidsWithSameAmountAndTimeAreEqual in MarketBidTest
+
+25. Hidden market and full hangars (check the intention first)          campaign/market/HighestSealedBidAuction.java:187
+    Wrong: with HiddenBMUnits, nobody checks whether the winner has room for the unit. The same in
+           VickreyAuction.java:138. This may be deliberate, because bidders do not know what they bid for.
+    Fix:   if it is not deliberate, let hiddenBM suppress only the message.
+    Test:  bidderWithoutRoomIsPassedOverOnHiddenMarket in AuctionTest
+
+26. List of a player's bids                                             campaign/market/Market.java:373
+    Wrong: fails with a NullPointerException if the player has not bid in every auction.
+    Fix:   check the bid for null before getAmount().
+    Test:  bidListLeavesOutAuctionsWithoutABid in MarketTest
+
+27. Status of an unsold unit                                            campaign/market/Market.java:485
+    Wrong: PL|SUS| gets the number of the auction instead of the unit. The client may show a wrong status for another
+           unit. removeListing already sends the right message.
+    Fix:   remove this message.
+    Test:  unsoldUnitIsTheOnlyOneWhoseStatusChanges in MarketTest
+
+28. BV spread of armies without counted units
+    File:  campaign/operations/validation/BVSpreadCalculator.java
+    Wrong: the spread is 0 - 99999, so that the army is rejected because its spread is too small.
+    Fix:   use 0 if no unit counts.
+    Test:  armyWithoutCountedUnitsHasNoSpreadToReject in BVSpreadTest
+
+29. BV spread in percent
+    File:  campaign/operations/validation/PercentBVSpreadValidator.java:83
+    Wrong: the percentage is used as a factor: 10 allows ten times the BV of the army. The operation editor says "%".
+    Fix:   divide by 100.
+    Note:  tell the server operators; whoever has entered 0.1 for 10 percent must change it.
+    Test:  percentageSpreadAllowsThatShareOfTheArmyOnTopOfTheBase in BVSpreadTest
+
+30. Maximum of Edge                                                     campaign/pilot/skills/EdgeSkill.java:106
+    Wrong: "> MaxEdgeChanges" lets a pilot who has the maximum gain one more level.
+    Fix:   ">="
+    Test:  edgeCannotBeGainedAtTheMaximum in SpecialPilotSkillsTest
+
+31. BV of skills of pilots without a faction                            campaign/pilot/skills
+    Wrong: TacticalGeniusSkill:112, VDNI:105, PainShunt:100 and PainResistanceSkill:125 fail with a
+           NullPointerException; ManeuveringAceSkill:124 returns 0. Other skills use the setting of the campaign.
+    Fix:   use the setting of the campaign if the faction is null.
+    Test:  pilotWithoutFactionGetsTheCampaignModifierToo in SPilotSkillsTest,
+           painResistanceUsesTheCampaignSettingForAPilotWithoutFaction and
+           maneuveringAceUsesTheCampaignSettingsForAPilotWithoutFaction in SpecialPilotSkillsTest
+
+32. Flat BV of gunnery skills
+    File:  campaign/pilot/skills/GunneryBallisticSkill.java:140
+    Wrong: counts anti-missile systems as guns; the proportional calculation leaves them out. The same in
+           GunneryLaserSkill.java:140.
+    Fix:   leave out weapons with F_AMS.
+    Test:  flatGunneryModifierLeavesOutAntiMissileSystems in SpecialPilotSkillsTest
+
+33. Maximum of the no-play list                                         campaign/util/ExclusionList.java:201
+    Wrong: if the entries of administrators count, the list is still only shortened when the player's own entries alone
+           exceed the maximum.
+    Fix:   calculate excludeSize before the comparison and compare that.
+    Test:  entriesOfAdminsCountForTheMaximum in ExclusionListTest
+
+34. Ranking by experience                                               campaign/util/Statistics.java:208
+    Wrong: "j > 0" leaves out the player with the least experience.
+    Fix:   "j >= 0"
+    Test:  experiencePageListsEveryPlayer in StatisticsTest
+
+35. Costs of super heavy units                                          campaign/UnitCosts.java:129
+    Wrong: super heavy units count as light and raise the highest price of light units. Unit.getEntityWeight in Common
+           does the same.
+    Fix:   count them as assault units in both places.
+    Test:  superHeavyUnitDoesNotCountAsLight in UnitCostsTest
+
+
+CONFIRMED: sign-on, operations, units and repairs
+-------------------------------------------------
+Files are in MekWarsServer/src/mekwars/server.
+
+40. Sign-on without a password field                                    MWChatServer/commands/SignOn.java:80
+    Wrong: args[2] is used before the number of arguments is checked. The connection is cut without an answer.
+    Fix:   check the length first; at least four fields are needed (line 128 uses args[3]).
+    Test:  incompleteSignOnIsAnswered in SignOnTest
+
+41. Team after a cancelled battle
+    File:  campaign/operations/OperationManager.java:370, 415
+    Wrong: "PL|STN|-1" is sent to a player whose name is the text of the message before, so nobody gets it.
+    Fix:   send it to currName.
+    Test:  cancelledBattleClearsTheTeam in OperationManagerTest
+
+42. Units captured before the battle                                    campaign/operations/OperationManager.java:407
+    Wrong: when the attack is cancelled, the faction gets the units back once for every defender.
+    Fix:   move this out of the loop over the defenders.
+    Test:  capturedUnitsReturnOnce in OperationManagerTest
+
+43. Operations with MUL armies only                                     campaign/operations/OperationManager.java:136
+    Wrong: every operation overwrites the value. Only the last one that is loaded counts.
+    Fix:   MULOnlyArmiesOpsLoad |= ...
+    Test:  anyOperationCanHaveMulArmiesOnly in OperationFilesTest
+
+44. Free team for a new faction                                         campaign/operations/ShortOperation.java:3048
+    Wrong: the search goes through the players once, in the order of their names. If team 2 comes before team 1, the
+           result is a team that is taken.
+    Fix:   collect the numbers of all teams, then take the first free one.
+    Test:  newFactionGetsAFreeTeam in ShortOperationTest
+
+45. Payment for scrap after a battle                                    campaign/operations/OpsScrapThread.java:162
+    Wrong: the rest is the maximum minus the last unit. Units scrapped before are forgotten (paymentsToDate is
+           counted, but not used), so that a player can get more than the maximum.
+    Fix:   maxTotalPayment - paymentsToDate
+    Test:  allScrapTogetherIsWorthNoMoreThanTheMaximum in OperationThreadsTest
+
+46. Long operations                                                     campaign/operations/LongValidator.java:175,
+                                                                        LongOperation.java:163
+    Wrong: with several reasons for a refusal the text is empty; the list of battles is never created, so that adding
+           one fails. Long operations are not finished and cannot be started now.
+    Fix:   return s; create the list.
+    Test:  allReasonsAreNamed and battlesCanBeAddedToALongOperation in OperationThreadsTest
+
+47. Last day of the Christmas season                                    campaign/util/ChristmasHandler.java:129
+    Wrong: the end is midnight at the beginning of the last day. Without a restart the season ends at the end of it.
+    Fix:   compare with the day after.
+    Test:  lastDayBelongsToTheSeason in ChristmasAndSchedulerTest
+
+48. Banned targeting systems                                            campaign/SUnit.java:1534
+    Wrong: after the standard system was set, the banned one is set anyway.
+    Fix:   add "return;".
+    Test:  bannedTargetingSystemIsNotInstalled in SUnitTest
+
+49. Promotion of technicians in simple repairs                          util/Repair.java:279
+    Wrong: levelTech and retireTech are not reset for the next technician. After one good roll all others are promoted
+           too; after one bad roll all others retire.
+    Fix:   set both to false at the beginning of the loop.
+    Test:  onlyTheTechnicianWithTheGoodRollIsPromoted in RepairTest
+
+
+CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
+---------------------------------------------------------------------------
+
+55. Direct sale with IPCheck
+    File:  campaign/commands/DirectSellUnitCommand.java
+    Wrong: The checks are one chain of "else if". If IPCheck is on, the room of the buyer, unmaintained units and
+           active armies are not checked.
+    Fix:   end the chain after IPCheck and begin a new "if".
+    Test:  buyerNeedsRoomAlsoWithTheCheckOfAddresses in TradeCommandsTest
+
+56. Transfer of units that are for sale
+    File:  campaign/commands/TransferUnitCommand.java
+    Wrong: A unit that is offered on the market can be given to another player. Sale, donation and scrapping refuse
+           this.
+    Fix:   refuse units with STATUS_FOR_SALE.
+    Test:  unitForSaleIsNotTransferred in TradeCommandsTest
+
+57. Scrapping a wreck without money
+    File:  campaign/commands/ScrapCommand.java
+    Wrong: Units with a scrap value bring money, but are refused if the player cannot pay the normal costs: "a || b
+           && c" is a || (b && c).
+    Fix:   (a || b) && c
+    Test:  wreckIsPaidToAPoorPlayer in TradeCommandsTest
+
+
+71. Length of the password
+    File:  campaign/commands/RegisterCommand
+    Wrong: "length < 3 && length > 11" is never true, so passwords of any length are accepted. The message says 4 to
+           10.
+    Fix:   length < 4 || length > 10
+    Test:  passwordHasALength in AccountCommandsTest
+
+73. Used units disappear
+    File:  campaign/commands/RequestDonatedCommand:163
+    Wrong: The unit is taken out of the faction bay first. If the subfaction of the player may not buy it, it is not
+           put back.
+    Fix:   check the subfaction before getEntity, or call house.addUnit as the other refusals do.
+    Test:  refusedUnitStaysInTheFaction in SupportCommandsTest
+
+75. Joining an attack
+    File:  campaign/commands/JoinAttackCommand
+    Wrong: The army is looked up with the attacker ("ap") instead of the joining player ("jp"). The ally fights with
+           the army of the attacker, or gets an error.
+    Fix:   jp.getArmy(armyID)
+    Test:  alliesJoinWithTheirOwnArmy in BattleCommandsTest
+
+76. Repairs of others can be stopped
+    File:  campaign/commands/StopRepairJobCommand
+    Wrong: The command does not check that the unit belongs to the sender.
+    Fix:   stop if player.getUnit(unitID) is null.
+    Test:  repairsOfOthersAreNotStopped in SupportCommandsTest
+
+77. New rank does not reach the client
+    File:  campaign/commands/SelfPromoteCommand, leader/PromotePlayerCommand
+    Wrong: "PL|SSN|" is sent to user.toString() instead of user.getName(), so nobody gets it.
+    Fix:   getName(), as in DemotePlayerCommand
+    Test:  clientLearnsTheNewRank in AccountCommandsTest
+
+78. One vote too many
+    File:  campaign/commands/VoteCommand
+    Wrong: "votes > allowed" lets a player with all votes used vote once more.
+    Fix:   >=
+    Test:  votesAreLimited in AccountCommandsTest
+
+79. New pilot without room
+    File:  campaign/commands/admin/CreatePilotCommand
+    Wrong: The barracks of the administrator are checked instead of those of the receiver.
+    Fix:   target.getPersonalPilotQueue()
+    Test:  newPilotNeedsRoomWithTheReceiver in StaffCommandsTest
+
+
+82. Ticks of the factions at slices
+    File:  MekWarsServer: campaign/SliceThread.java:80
+    Wrong: With the setting ProcessHouseTicksAtSlice (off by default), the loop begins again with the first faction
+           and gives tick after tick for half of the slice time. Factions with players online get far too much
+           production.
+    Fix:   end the loop when every faction had its turn, and go on with the next one in the next slice if the time
+           is over.
+    Test:  factionGetsOneTickPerSlice in CampaignThreadsTest
+
+
+CONFIRMED: Common (files in Common/src/mekwars/common)
+------------------------------------------------------
+
+58. Parts cache of the client
+    File:  commands/PlayerCommand.java:104
+    Wrong: Tasks without a value are ignored, but the server sends "PL|CPPC" without one. The client does not clear
+           its parts.
+    Fix:   handle CPPC before the check.
+    Test:  theServerCanClearThePartsCache in PlayerCommandTest
+
+59. Flags after one was removed
+    File:  flags/FlagSet.java:121
+    Wrong: getFlagKey counts from 0 to the number of flags. After a flag was removed there is a gap:
+           NullPointerException, and the last flag is not found.
+    Fix:   go through flagNames.entrySet().
+    Test:  otherFlagsStayUsableAfterRemovingOne in FlagSetTest
+
+60. File of the flags stays open
+    File:  flags/FlagSet.java:242
+    Wrong: loadFromDisk does not close the file. Windows then does not let anybody replace or delete it.
+    Fix:   try-with-resources
+    Test:  theFileIsClosedAfterReading in FlagSetTest
+
+61. Pictures without a folder
+    File:  util/HTMLHelper.java:53
+    Wrong: imageTag(path) writes "null" before the path, so that the pictures of terrains are not found.
+    Fix:   use "" for the missing values.
+    Test:  imagesWithoutAFolderKeepTheirPath in TextUtilTest
+
+62. Forecast of the wind
+    File:  AdvancedTerrain.java:1195 to 1231
+    Wrong: The chance of each wind is compared with weatherProb instead of windProb. A wind that is less likely can
+           be named.
+    Fix:   compare with windProb.
+    Test:  theForecastNamesTheMostLikelyWind in TerrainTextTest
+
+63. Comparison of continents
+    File:  Continent.java:98
+    Wrong: equals gives the opposite: a continent is not equal to itself. Nothing calls it directly now.
+    Fix:   compare size, environment and terrain; add hashCode.
+    Test:  aContinentIsEqualToItself in ContinentTest
+
+64. Number of C3 networks
+    File:  Army.java:434
+    Wrong: Counts linked units, not networks. Nothing outside of Army uses it now.
+    Fix:   count the different masters.
+    Test:  threeSlavesOfOneMasterAreOneNetwork in UnitAndArmyTest
+
+65. Sold-out parts in the market window
+    File:  gui/models/BlackMarketPartsModel.java:145
+    Wrong: The list is only renewed if parts of the type are left; otherwise the old ones stay visible.
+    Fix:   always clear the list.
+    Test:  soldOutPartsLeaveTheTable in BlackMarketPartsModelTest
+
+
+
+CONFIRMED: more commands of the server
+--------------------------------------
+
+100. Money for influence
+    File:  campaign/commands/UseInfluenceCommand.java:439
+    Wrong: The command checks the setting C_bills_Per_Flu, which does not exist. The real name is Cbills_Per_Flu. So
+           nobody can ever change influence into money, although the client offers it.
+    Fix:   use Cbills_Per_Flu.
+    Test:  influenceBuysMoney in InfluenceAndFactoryCommandsTest
+
+101. Aero factories
+    File:  campaign/commands/leader/PurchaseFactoryCommand
+    Wrong: The switch over the types has no case for Aero. The leader pays for an Aero factory and gets one for
+           Meks.
+    Fix:   add the case with UnitFactory.BUILD_AERO.
+    Test:  aeroFactoryBuildsAero in InfluenceAndFactoryCommandsTest
+
+102. Global repod although it is forbidden
+    File:  campaign/commands/RepodCommand
+    Wrong: GlobalRepodAllowed (off by default) is only checked by the window of the client. Who writes the command
+           by hand can use it, with the variants of all factions.
+    Fix:   check the setting in the command.
+    Test:  globalRepodCanBeForbidden in InfluenceAndFactoryCommandsTest
+
+103. Pilots who buy Edge share one level
+    File:  campaign/commands/PromotePilotCommand, campaign/pilot/SPilotSkills.getPilotSkill
+    Wrong: getPilotSkill returns the same object for everybody. All pilots who bought Edge since the start of the
+           server have it, so if one buys a level, all get it. The first purchase also gives no level (-1).
+    Fix:   make a new EdgeSkill, as SPilot.fromFileFormat does, and begin with level 1. AsTech is bought the same
+           way.
+    Test:  edgeOfOnePilotDoesNotChangeThatOfOthers in PilotTrainingCommandsTest (AsTech was only read)
+
+104. Paying twice for a skill
+    File:  campaign/commands/PromotePilotCommand
+    Wrong: "Your pilot already has that skill" needs a level of 0 or more, but normal skills have the level -1. The
+           pilot pays the experience again for nothing.
+    Fix:   check has(...) without the level.
+    Test:  skillIsOnlyBoughtOnce in PilotTrainingCommandsTest
+
+105. Sold skills go on working
+    File:  campaign/commands/DemotePilotCommand
+    Wrong: The command calls modifyPilot again after removing the skill, which adds its MegaMek option once more.
+           The skill works in battles until the server starts again.
+    Fix:   remove the option instead.
+    Test:  soldSkillHasNoEffect in PilotTrainingCommandsTest
+
+106. Selling skills during a battle
+    File:  campaign/commands/DemotePilotCommand
+    Wrong: Unlike PromotePilotCommand, it does not check if the pilot is active or fighting, and does not update the
+           BV of the armies.
+    Fix:   the same checks and update as in PromotePilotCommand.
+    Test:  pilotInABattleKeepsTheSkills in PilotTrainingCommandsTest
+
+107. Gunnery and piloting below 0
+    File:  campaign/commands/PromotePilotCommand
+    Wrong: There is no lowest value, so a pilot with 0 gets -1.
+    Fix:   refuse at 0.
+    Test:  gunneryIsNeverNegative in PilotTrainingCommandsTest
+
+108. Costs of the simple repair
+    File:  campaign/CampaignMain.java:3213
+    Wrong: pointsToRepair is never set back to 0 between the locations: the missing armor of the head is charged
+           again for every location after it. Rear armor is charged also if it is not damaged.
+    Fix:   "=" instead of "+=", and check the rear armor for damage.
+    Test:  samePointCostsTheSameEverywhere in RepairCommandsTest
+
+110. Own name on the no-play list
+    File:  campaign/commands/NoPlayCommand
+    Wrong: The name is compared in small letters with the text as it was written, so "Hanse" is accepted.
+    Fix:   equalsIgnoreCase
+    Test:  nobodyExcludesThemselves in NoPlayCommandTest
+
+113. Factories of others are refreshed
+    File:  campaign/commands/RefreshFactoryCommand
+    Wrong: The command does not check that the factory belongs to the faction, and charges the player also if the
+           factory is ready already.
+    Fix:   check the owner of the planet and getTicksUntilRefresh() > 0.
+    Test:  onlyBusyFactoriesOfTheFactionAreRefreshed in OrganizationCommandsTest
+
+114. Production worlds in a range
+    File:  campaign/commands/RangeCommand
+    Wrong: The option for production worlds is only used if no faction is given, where it cannot work. With a faction,
+           all of its worlds are listed. The last "<br>" is also cut in half.
+    Fix:   use the option in the part for a faction.
+    Test:  onlyProductionWorldsAreListed in OrganizationCommandsTest
+
+116. Production of the factions
+    File:  campaign/commands/admin/AdminRandomlySetPlanetProductionCommand
+    Wrong: "productionAmount = " instead of "+=": the faction gets the production of its last planet only.
+    Fix:   +=
+    Test:  productionOfAFactionIsTheSumOfItsPlanets in OverviewCommandsTest
+
+118. Ammunition is not fixed
+    File:  campaign/commands/mod/FixAmmoCommand
+    Wrong: The right ammunition is put into the list of the unit, but the slot keeps the wrong one. The list then has
+           ammunition that belongs to another unit.
+    Fix:   call changeAmmoType on the ammunition of the unit.
+    Test:  fixedAmmunitionIsInTheSlot in RequestCommandsTest
+
+120. Removing all pilots of a faction
+    File:  campaign/commands/admin/RemoveFactionPilotCommand
+    Wrong: The argument "all" is never read into "weight", so nothing happens, but it is reported as done.
+    Test:  allPilotsOfAFactionAreRemoved in StaffChangeCommandsTest
+
+121. Removed parts stay in the window of the player
+    File:  campaign/commands/mod/StripAllPartsCacheCommand
+    Wrong: "PL|CPPC" goes to the moderator, whose own parts disappear from the window, and not to the player.
+    Test:  playerSeesThatThePartsAreGone in StaffChangeCommandsTest
+
+
+CONFIRMED: client and dedicated host
+------------------------------------
+
+84. Costs of a damaged engine
+    File:  MekWarsClient/src/mekwars/client/MWClient.java:3183
+    Wrong: "totalCrits = +..." instead of "+=": the other damages are forgotten and the estimate is too low.
+    Fix:   +=
+    Test:  laborCostsOfADamagedEngineAddToTheOtherCrits in MWClientCampaignTest
+
+85. Costs of rear armor
+    File:  MekWarsClient/src/mekwars/client/MWClient.java:3212
+    Wrong: The missing points of the rear armor are taken from the front armor.
+    Fix:   getOArmor(location, true) - getArmor(location, true)
+    Test:  repairCostsChargeEachMissingPointOfRearArmor in MWClientCampaignTest
+
+86. Loading the last automatic save
+    File:  MekWarsClient/src/mekwars/client/MWClient.java:3468
+    Wrong: Only files that begin with "autosave" are found, but MegaMek names them "Round-N-autosave...".
+    Fix:   the filter of MWDedHost, which knows both names.
+    Test:  theAutoSaveOfTheLastRoundIsChosen in MWClientFilesTest
+
+
+CONFIRMED: tracker, HPGNet and administration
+---------------------------------------------
+
+90. Saved servers are not loaded
+    File:  HPGNet/src/mekwars/hpgnet/HPGSubscriberDeserializer.java:113
+    Wrong: Gson saves the date in another format than this class reads. The date becomes null, and loading ends with
+           a NullPointerException: after a restart, a tracker with saved servers has none.
+    Fix:   set the same date format with setDateFormat for saving and loading.
+    Test:  savedServersAreLoadedAgain in HPGNetTest
+
+91. Number of finished games
+    File:  HPGNet/src/mekwars/hpgnet/HPGSubscriberDeserializer.java:80
+    Wrong: historicalCompletedGames is saved but not loaded, so the total is lost with the next report.
+    Fix:   load it like the other two lists.
+    Test:  theTotalOfFinishedGamesSurvivesARestart in HPGNetTest
+
+92. Days until a server is removed
+    File:  HPGNet/src/mekwars/hpgnet/HPGSubscriber.java:535
+    Wrong: period.getDays() leaves out whole months: 40 days are shown as about 10.
+    Fix:   ChronoUnit.DAYS.between
+    Test:  theRowTellsTheDaysUntilRemoval in HPGSubscriberTest
+
+93. New information does not reach the page
+    File:  HPGNet/src/mekwars/hpgnet/HPGProcessingThread.java:152
+    Wrong: "UI" saves the new data, but does not make the line of the page again, as "SS" does.
+    Fix:   calculateThreatLevel() and generateHTMLString()
+    Test:  updatedInformationReachesThePage in HPGThreadTest
+
+94. Old servers are only removed once
+    File:  HPGNet/src/mekwars/hpgnet/HPGPurgeThread.java:36
+    Wrong: run() has no loop and ends after the first time.
+    Fix:   a loop with the configured time
+    Test:  purgingIsRepeated in HPGThreadTest
+
+95. Unchanged settings are sent
+    File:  MekWarsAdmin/src/mekwars/admin/dialog/ServerConfigurationDialog.java:454
+    Wrong: The text of a field with lines is compared before its line ends are replaced by "$", so it always counts
+           as changed.
+    Fix:   replace first, then compare.
+    Test:  anUnchangedTextAreaIsNotSent in ServerConfigurationDialogTest
+
+
+READ, WITHOUT A TEST
+--------------------
+
+11. Name of the new pilot                                               ShortResolver.java:2180
+    If a player recovers a unit whose pilot has died, the text about the new pilot is put together, but never used.
+
+12. Chance of 0 percent                                                 ShortResolver.java:3983
+    "getRandomNumber(100) <= enginedScrappedChance" is true for the number 0. A unit with three engine hits is destroyed
+    in 1 of 100 cases even if EnginedUnitsScrappedChance is 0. Other chances here are compared with "<".
+
+13. Report about buildings                                              ShortResolver.java, assemblePaymentStrings
+    Players who get no pay at all do not see the "Mission Report" about the destroyed buildings.
+
+36. Skills that depend on settings                                      campaign/pilot
+    a) getRandomSkill in SPilotSkills gives no skill if all chances are 0, even if a trait of the pilot adds a chance.
+    b) Enhanced Interface, VDNI and Buffered VDNI have settings for unit types whose pilots can never get them.
+
+37. Parts on the market                                                 campaign/market/PartsMarket.java:146, 157
+    The stock grows by one part per tick at most, and never reaches the maximum: min(1, min(difference / 2, random)) is
+    0 for a difference of 1. Probably the first min should be max.
+
+50. Kicked players                                                      ServerWrapper.java, signOn
+    MWChatServer.signOn refuses players for two hours after "kill". ServerWrapper replaces that method without this
+    check, so that they can return at once. Check the intention.
+
+51. End of the immunity of new players                                  campaign/NewbieHouse.java, getResetsRemaining
+    Fails with a NullPointerException for a player without an entry. ImmunityThread calls it.
+
+52. Automatic battles                                                   campaign/autoresolve
+    BattleResolver rolls 1 to 5 instead of 1 to 6, adds the modifiers of all weapons, and stops at the first weapon out
+    of range. The feature looks unfinished; it has no tests.
+
+66. Smaller observations in Common; check the intention first           Common/src/mekwars/common
+    a) FlagSet.save(file) creates that file, but always writes to ./data/pFlags.dat. The only caller uses this path.
+    b) CCampaign.decodeCommand has a case "stringTokenizer", probably a wrong renaming of "ST".
+    c) PlanetEnvironment.binOut does not send the probability of the environment.
+    d) StringUtils.aOrAn makes two spaces ("A  Mek").
+    e) CPlayer.updateOperations: a message that was cut off adds an operation "-1".
+
+67. Commands before the login                                           campaign/CampaignMain.java, fromUser
+    Players who are not logged in may send any command whose text contains "login", "enroll" and so on anywhere, not
+    only these commands. Other checks still apply.
+
+80. Smaller observations in the server commands; not tested            campaign/commands
+    a) CodeTestCommand can be used by everybody: its level is always shown as 200, but the check uses 0. With "start"
+       it sends a test message to Discord.
+    b) GetServerMegaMekGameOptionsCommand and GetFactionConfigsCommand ignore the level that the operator sets.
+    c) (corrected)
+    d) RepodCommand: the extra costs of a variant are shown by file name, but charged by model name, so they can be
+       missing in the payment.
+    e) (corrected)
+    f) admin/AdminReturnPlanetsToOriginalOwnersCommand first removes all planets, and stops with an error at the first
+       planet whose original owner does not exist any more.
+    g) mod/BanIPCommand without a time, or with a wrong one, shows an error, but bans for a year.
+    h) DonateCommand and ScrapCommand: units with a scrap value need the money for the normal costs (see 57).
+    i) TerminateContractCommand tells the mercenary, not the employer, that the money was returned.
+
+96. Smaller observations in the other programs; check first
+    a) DataFetchClient (client and dedicated host) deletes the saved campaignconfig.txt before it loads the new one.
+       If the server cannot be reached then, the old one is lost.
+    b) Client: "/mail name" without a comma ends with an exception.
+    c) Dedicated host: "port 70000" reports a change although the port stays; "players abc" is stored unchecked.
+    d) MWTracker reads "UI" as name, link, description; HPGNet as name, address, version, description.
+    e) HPGNet does not count the numbers in the first "PH" of an unknown server.
+
+122. More observations in commands; check first
+    a) RepodCommand shows the costs of OmniVariantMods by file name, but charges them by model name.
+    b) (corrected)
+    c) AdminResetPlayerCommand finds a faction by a part of its name, but then only resets players if the full name was
+       given. It reports success in both cases.
+    d) UseInfluenceCommand is almost a copy of UseRewardPointsCommand; one of them could go.
+    e) (corrected)
+    f) (corrected)
+    g) SingASongCommand waits one second per line in the thread that handles the message of the administrator.
+    h) PlayersCommand breaks the HTML of a faction whose players are all invisible, and so shows that they are there.
+    i) (corrected)
+    j) AdminResetPlayerCommand accepts a part of the name of a faction, but then resets nobody and reports success.
+    k) AdminSavePlanetsToXMLCommand reports "XML saved!" also after an error, and does not escape "&" in names.
+    l) RemovePartsCommand takes parts from the faction if the player has fewer than the given number.

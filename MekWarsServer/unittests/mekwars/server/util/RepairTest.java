@@ -1,0 +1,200 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+package mekwars.server.util;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atMost;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Vector;
+
+import megamek.common.units.BipedMek;
+import megamek.common.units.Mek;
+import mekwars.common.util.UnitUtils;
+import mekwars.server.campaign.SHouse;
+import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.SUnit;
+import mekwars.server.campaign.TestCampaign;
+import mekwars.server.campaign.pilot.SPilot;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+
+/** Tests the repair of units by technicians. */
+class RepairTest {
+    private static final int UNIT = 5;
+    private static final int ARMOR = 20;
+
+    private final BipedMek entity = new BipedMek();
+    private final SUnit unit = mock(SUnit.class);
+    private final RepairTrackingThread jobs = new RepairTrackingThread(1000);
+    private TestCampaign campaign;
+    private SPlayer hanse;
+
+    @BeforeEach
+    void createDamagedUnit() {
+        campaign = new TestCampaign().set("TimeForEachRepairPoint", 0).set("UsePartsRepair", false)
+                         .set("UseAdvanceRepair", false).set("UseSimpleRepair", false)
+                         .set("DisableTechAdvancement", true).set("ChanceTechDiesOnFailedRepair", 0);
+        entity.setWeight(50);
+        entity.autoSetInternal();
+        for (int location = 0; location < entity.locations(); location++) {
+            entity.initializeArmor(ARMOR, location);
+        }
+        entity.setArmor(ARMOR - 10, Mek.LOC_LEFT_ARM);
+        when(unit.getEntity()).thenReturn(entity);
+        when(unit.getPilot()).thenReturn(new SPilot("Hanse", 4, 5));
+        SHouse house = mock(SHouse.class);
+        hanse = campaign.mockPlayer("Hanse", house);
+        when(hanse.getUnit(UNIT)).thenReturn(unit);
+        when(hanse.getDutyStatus()).thenReturn(SPlayer.STATUS_RESERVE);
+        when(hanse.getTotalTechs()).thenReturn(new Vector<>(List.of(3, 3, 3, 3)));
+    }
+
+    @AfterEach
+    void restoreCampaign() {
+        campaign.close();
+    }
+
+    @Test
+    void goodRollRepairsAllArmor() {
+        roll(6);
+        jobs.getRepairList().add(repairArm());
+        verify(hanse).addAvailableTechs(UnitUtils.TECH_GREEN, -1);
+
+        jobs.checkRepairs();
+
+        assertEquals(ARMOR, entity.getArmor(Mek.LOC_LEFT_ARM));
+        assertTrue(jobs.getRepairList().isEmpty());
+        verify(hanse).addAvailableTechs(UnitUtils.TECH_GREEN, 1);
+    }
+
+    @Test
+    void badRollRepairsOnePoint() {
+        roll(1);
+
+        assertTrue(repairArm().finishRepair());
+
+        assertEquals(ARMOR - 9, entity.getArmor(Mek.LOC_LEFT_ARM));
+    }
+
+    @Test
+    void repairOfUnitsInActiveArmiesWaits() {
+        when(hanse.getAmountOfTimesUnitExistsInArmies(UNIT)).thenReturn(1);
+        when(hanse.getDutyStatus()).thenReturn(SPlayer.STATUS_ACTIVE);
+
+        assertFalse(repairArm().finishRepair());
+    }
+
+    @Test
+    void repairTakesItsTime() {
+        campaign.set("TimeForEachRepairPoint", 100);
+        jobs.getRepairList().add(repairArm());
+
+        jobs.checkRepairs();
+
+        assertEquals(1, jobs.getRepairList().size());
+        assertTrue(jobs.isBeingRepaired(UNIT, UnitUtils.LOC_LEFT_ARM, UnitUtils.LOC_FRONT_ARMOR, true));
+        assertFalse(jobs.isBeingRepaired(UNIT + 1, UnitUtils.LOC_LEFT_ARM, UnitUtils.LOC_FRONT_ARMOR, true));
+        assertTrue(jobs.unitRepairTimes(UNIT).contains("external armor LA ETA: "));
+        assertNull(jobs.unitRepairTimes(UNIT + 1));
+    }
+
+    @Test
+    void stoppedRepairFreesTheTechnician() {
+        campaign.set("TimeForEachRepairPoint", 100);
+        jobs.getRepairList().add(repairArm());
+
+        jobs.stopRepair(UNIT, UnitUtils.LOC_LEFT_ARM, UnitUtils.LOC_FRONT_ARMOR, true);
+
+        assertTrue(jobs.getRepairList().isEmpty());
+        verify(hanse).addAvailableTechs(UnitUtils.TECH_GREEN, 1);
+        assertEquals(ARMOR - 10, entity.getArmor(Mek.LOC_LEFT_ARM), "the damage is as before");
+    }
+
+    @Test
+    void simpleRepairFixesEverything() {
+        roll(3);
+        entity.setInternal(1, Mek.LOC_LEFT_LEG);
+
+        assertTrue(simpleRepair().finishRepair());
+
+        for (int location = 0; location < entity.locations(); location++) {
+            assertEquals(entity.getOArmor(location), entity.getArmor(location));
+            assertEquals(entity.getOInternal(location), entity.getInternal(location));
+        }
+    }
+
+    // The next test shows an error in the program. It expects the right behavior and is to be enabled with the fix.
+
+    @Test
+    @Disabled("Bug: after one technician was promoted, all others of this repair are promoted without a roll")
+    void onlyTheTechnicianWithTheGoodRollIsPromoted() {
+        campaign.set("DisableTechAdvancement", false);
+        Repair repair = simpleRepair();
+        // the first two dice are not used; the next two promote the first technician; all others are average
+        doReturn(2, 2, 5, 5, 2).when(campaign.main()).getRandomNumber(6);
+
+        repair.finishRepair();
+
+        verify(hanse, atMost(1)).addTotalTechs(eq(UnitUtils.TECH_REG), eq(1));
+        verify(hanse, never()).addTotalTechs(eq(UnitUtils.TECH_VET), anyInt());
+    }
+
+    private void roll(int number) {
+        doReturn(number - 1).when(campaign.main()).getRandomNumber(6);
+    }
+
+    private Repair repairArm() {
+        return RepairTrackingThread.Repair(hanse, UNIT, true, UnitUtils.LOC_LEFT_ARM, UnitUtils.LOC_FRONT_ARMOR,
+              UnitUtils.TECH_GREEN, 0, 0, false);
+    }
+
+    private Repair simpleRepair() {
+        return RepairTrackingThread.Repair(hanse, UNIT, new Vector<>(Collections.nCopies(7, UnitUtils.TECH_GREEN)), 0,
+              false);
+    }
+}
