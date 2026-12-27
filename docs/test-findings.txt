@@ -1,7 +1,7 @@
 ERRORS FOUND WHILE WRITING THE UNIT TESTS
 =========================================
 
-This list is for later corrections. The program code has not been changed.
+This list is for later corrections. The errors that players or strangers could use against others are corrected.
 
 CONFIRMED means that a test shows the error. The test expects the right behavior and has the annotation @Disabled with
 the word "Bug". To correct an error: change the code, remove @Disabled from the test, run it, and delete the entry here.
@@ -11,8 +11,6 @@ READ means that the error was seen in the code, but no test shows it yet. Check 
 
 Line numbers are those of commit 1948151. In the first sections, the files are in
 MekWarsServer/src/mekwars/server/campaign/operations; "campaign/..." is in MekWarsServer/src/mekwars/server.
-
-CORRECT THESE FIRST, because players or strangers can use them against others:
 
 
 CONFIRMED: ShortValidator (tests in ShortValidatorTest)
