@@ -59,7 +59,6 @@ import java.util.Vector;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -167,7 +166,6 @@ class MWTrackerTest {
     }
 
     @Test
-    @Disabled("Bug: a report with missing fields leaves the tracker busy, so the page is never written again")
     void anIncompleteReportDoesNotStayInProgress() {
         assertDoesNotThrow(() -> receive("PH%Alpha%1"));
 
@@ -217,10 +215,14 @@ class MWTrackerTest {
     }
 
     @Test
-    @Disabled("Bug: the name and description of a server go into the page unescaped")
     void textOfServersIsEscaped() throws IOException {
-        receive("SS%Alpha%http://a%1.0%<script>alert(1)</script>");
+        receive("SS%Alpha%http://a%<script>1</script>%<script>alert(1)</script>");
+        assertFalse(page().contains("<script>"));
 
+        // the page has other rows for servers with recent and with old reports
+        receive("PH%Alpha%5%1%2");
+        assertFalse(page().contains("<script>"));
+        Files.write(records.resolve("Alpha_record.txt"), List.of(record(Duration.ofHours(26), 5, 1, 2)));
         assertFalse(page().contains("<script>"));
     }
 

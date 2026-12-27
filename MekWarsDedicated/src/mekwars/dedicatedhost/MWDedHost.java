@@ -2147,13 +2147,14 @@ public final class MWDedHost extends GameHost implements IClient {
 
         String opName = st.nextToken();
 
-        File opFile = new File("./data/operations/" + type);
-
-        if (!opFile.exists()) {
-            opFile.mkdirs();
+        File opFile;
+        try {
+            opFile = SafePath.resolveChild(java.nio.file.Path.of("data", "operations", type), opName + ".txt").toFile();
+            opFile.getParentFile().mkdirs();
+        } catch (Exception ex) {
+            LOGGER.error(ex, "Unsafe operation file name");
+            return;
         }
-
-        opFile = new File("./data/operations/" + type + "/" + opName + ".txt");
         try {
             FileOutputStream out = new FileOutputStream(opFile);
             PrintStream p = new PrintStream(out);

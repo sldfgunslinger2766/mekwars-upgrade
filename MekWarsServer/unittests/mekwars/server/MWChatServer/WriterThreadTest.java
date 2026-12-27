@@ -55,7 +55,6 @@ import mekwars.common.campaign.clientutils.protocol.IConnectionListener;
 import mekwars.server.campaign.TestCampaign;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests that a client reads what the server writes: short messages as text, long ones compressed. */
@@ -125,7 +124,6 @@ class WriterThreadTest {
     }
 
     @Test
-    @Disabled("Bug: the size of the text is sent in characters, but the client needs it in bytes")
     void longMessageWithSpecialCharactersIsComplete() throws IOException {
         List<String> messages = List.of("CH|" + "Gr\u00fc\u00dfe ".repeat(100), "CH|end");
         messages.forEach(writer::queueMessage);

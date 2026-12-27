@@ -205,7 +205,8 @@ public class WriterThread extends Thread {
 
         try {
             byte[] rawBytes = s.getBytes("UTF8");
-            _deflatedBytes = new byte[s.length()];
+            // data that cannot be compressed gets a little longer
+            _deflatedBytes = new byte[rawBytes.length + 100];
             _deflater.reset();
             _deflater.setInput(rawBytes);
             _deflater.finish();
@@ -235,7 +236,7 @@ public class WriterThread extends Thread {
              * with a delimiter and the byte array, then print to the
              * PrintWriter.
              */
-            String o = ICommands.DEFLATED + ICommands.DELIMITER + n + ICommands.DELIMITER + s.length() + "\n";
+            String o = ICommands.DEFLATED + ICommands.DELIMITER + n + ICommands.DELIMITER + rawBytes.length + "\n";
             _out.print(o);
 
             /*

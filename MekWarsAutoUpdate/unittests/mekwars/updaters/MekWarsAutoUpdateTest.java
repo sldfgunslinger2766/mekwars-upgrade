@@ -35,12 +35,16 @@ package mekwars.updaters;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -104,5 +108,31 @@ class MekWarsAutoUpdateTest {
         new MekWarsAutoUpdate(new String[] { "CHECK" });
 
         assertEquals(before, Files.readAllLines(CONFIG));
+    }
+
+    /** Without an address for updates, the updater asks the campaign server, whose data port has no encryption. */
+    @Test
+    void theCampaignServerIsAskedOverPlainHttp() throws IOException {
+        Files.writeString(NEW_FILE, "");
+        configure("updater-test.txt*updater-test.txt*0", "new");
+        HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        server.createContext("/", exchange -> {
+            Path file = folder.resolve(exchange.getRequestURI().getPath().replaceFirst("^/+", ""));
+            boolean isKnown = Files.isRegularFile(file);
+            byte[] content = isKnown ? Files.readAllBytes(file) : new byte[0];
+            exchange.sendResponseHeaders(isKnown ? 200 : 404, isKnown ? content.length : -1);
+            exchange.getResponseBody().write(content);
+            exchange.close();
+        });
+        server.start();
+        try {
+            Files.write(CONFIG, List.of("SERVERIP=127.0.0.1", "DATAPORT=" + server.getAddress().getPort()));
+
+            new MekWarsAutoUpdate(new String[] { "CHECK" });
+
+            assertTrue(Files.readAllLines(CONFIG).contains("UPDATEKEY=new"));
+        } finally {
+            server.stop(0);
+        }
     }
 }

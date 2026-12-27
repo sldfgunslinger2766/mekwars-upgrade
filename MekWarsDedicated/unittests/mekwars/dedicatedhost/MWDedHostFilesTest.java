@@ -50,7 +50,6 @@ import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests the saved games of a host, and the files that the server sends to it. */
@@ -129,11 +128,22 @@ class MWDedHostFilesTest {
     }
 
     @Test
-    @Disabled("Bug: a file name from the server with .. is written outside of data/armies")
     void armyFilesStayInTheirFolder() throws IOException {
         Path escaped = Path.of("data", "HostTestEscaped.mul");
         try {
             host.retrieveMul("../HostTestEscaped.mul#text");
+
+            assertFalse(Files.exists(escaped));
+        } finally {
+            Files.deleteIfExists(escaped);
+        }
+    }
+
+    @Test
+    void operationFilesStayInTheirFolder() throws IOException {
+        Path escaped = Path.of("data", "HostTestEscaped.txt");
+        try {
+            host.retrieveOpData("short", "../../HostTestEscaped#text");
 
             assertFalse(Files.exists(escaped));
         } finally {

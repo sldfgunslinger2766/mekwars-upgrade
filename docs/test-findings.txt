@@ -13,9 +13,6 @@ Line numbers are those of commit 1948151. In the first sections, the files are i
 MekWarsServer/src/mekwars/server/campaign/operations; "campaign/..." is in MekWarsServer/src/mekwars/server.
 
 CORRECT THESE FIRST, because players or strangers can use them against others:
-   87, 89  one bad line stops the web page of the tracker; foreign scripts in the public pages
-   97      long messages with letters like "ü" lose their end
-   83      a server can write files outside of the folder of the client
 
 
 CONFIRMED: ShortValidator (tests in ShortValidatorTest)
@@ -409,13 +406,6 @@ CONFIRMED: Common (files in Common/src/mekwars/common)
     Test:  soldOutPartsLeaveTheTable in BlackMarketPartsModelTest
 
 
-97. Long messages with special characters
-    File:  MekWarsServer: MWChatServer/WriterThread.java, deflateAndSend
-    Wrong: s.length() counts characters, but the client needs the number of bytes, and a letter like "ü" has two.
-           The end of every compressed message (200 characters or more) with such letters is lost.
-    Fix:   rawBytes.length for the buffer and in the message; make the buffer a little larger than that.
-    Test:  longMessageWithSpecialCharactersIsComplete in WriterThreadTest
-
 
 CONFIRMED: more commands of the server
 --------------------------------------
@@ -530,15 +520,6 @@ CONFIRMED: more commands of the server
 CONFIRMED: client and dedicated host
 ------------------------------------
 
-83. Files from the server leave their folder
-    File:  MekWarsClient/src/mekwars/client/MWClient.java:2898 and 3009; MekWarsDedicated/.../MWDedHost.java:2143
-           and 2207
-    Wrong: retrieveOpData and retrieveMul use the name that the server sends without a check. A server can write any
-           file on the computer of the player with "../".
-    Fix:   SafeFileName.of(name), also for the type.
-    Test:  armyFilesStayInTheirFolder and operationFilesStayInTheirFolder in MWClientFilesTest;
-           armyFilesStayInTheirFolder in MWDedHostFilesTest
-
 84. Costs of a damaged engine
     File:  MekWarsClient/src/mekwars/client/MWClient.java:3183
     Wrong: "totalCrits = +..." instead of "+=": the other damages are forgotten and the estimate is too low.
@@ -560,27 +541,6 @@ CONFIRMED: client and dedicated host
 
 CONFIRMED: tracker, HPGNet and administration
 ---------------------------------------------
-
-87. IMPORTANT: one bad report stops the tracker
-    File:  MekWarsTracker/src/mekwars/tracker/MWTracker.java:355 and after
-    Wrong: A report that is too short throws an exception before the thread is taken off the list of running ones.
-           The thread for the web page waits for this list, so the page is never written again. Anybody can send
-           such a line.
-    Fix:   remove the thread in a "finally" block.
-    Test:  anIncompleteReportDoesNotStayInProgress in MWTrackerTest
-
-88. Same error in HPGNet
-    File:  HPGNet/src/mekwars/hpgnet/HPGProcessingThread.java:101 and after
-    Wrong: As 87: the thread stays in getProcessingThreads().
-    Fix:   "finally" block
-    Test:  anIncompleteReportDoesNotStayInProgress in HPGThreadTest
-
-89. Foreign HTML in the public pages
-    File:  MekWarsTracker/src/mekwars/tracker/MWTracker.java:641; HPGNet/src/mekwars/hpgnet/HPGSubscriber.java:341
-    Wrong: Name, address and description of a server are written into the page as they are. Anybody can bring
-           scripts into it.
-    Fix:   escape them for HTML.
-    Test:  textOfServersIsEscaped in MWTrackerTest and HPGSubscriberTest
 
 90. Saved servers are not loaded
     File:  HPGNet/src/mekwars/hpgnet/HPGSubscriberDeserializer.java:113
