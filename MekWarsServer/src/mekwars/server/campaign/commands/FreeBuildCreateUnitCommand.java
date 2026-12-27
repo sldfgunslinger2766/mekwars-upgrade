@@ -49,11 +49,11 @@
 
 package mekwars.server.campaign.commands;
 
+import megamek.logging.MMLogger;
 import mekwars.common.House;
 import mekwars.common.util.BuildTableFile;
 import mekwars.common.util.BuildTableLine;
 import mekwars.common.util.UnitFileNames;
-import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 

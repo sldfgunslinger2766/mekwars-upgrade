@@ -42,7 +42,6 @@ import mekwars.common.House;
 import mekwars.common.Influences;
 import mekwars.common.Planet;
 import mekwars.common.campaign.clientutils.protocol.IClient;
-import mekwars.common.gui.CMainFrame;
 import mekwars.common.persistence.BinReader;
 import mekwars.common.persistence.BinWriter;
 import mekwars.common.util.SafeFileName;

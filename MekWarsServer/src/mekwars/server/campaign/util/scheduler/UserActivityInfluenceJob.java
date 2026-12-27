@@ -51,6 +51,7 @@ package mekwars.server.campaign.util.scheduler;
 import static org.quartz.JobBuilder.newJob;
 import static org.quartz.SimpleScheduleBuilder.simpleSchedule;
 import static org.quartz.TriggerBuilder.newTrigger;
+
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import org.quartz.Job;
