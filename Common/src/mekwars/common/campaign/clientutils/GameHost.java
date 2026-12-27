@@ -107,8 +107,9 @@ public abstract class GameHost implements GameListener, IGameHost {
     private volatile HiddenUnitsLimit hiddenUnitsLimit = HiddenUnitsLimit.UNLIMITED;
     /** Map of hostname to {@link MMGame} for every MekWars game server known to this host. */
     protected TreeMap<String, MMGame> servers = new TreeMap<>();// hostname,mmgame
-    /** Buffers incoming protocol data until the client's main GUI frame (CMainFrame) has finished being built. */
-    protected Vector<String> decodeBuffer = new Vector<>(1, 1);// used to buffer incoming data until CMainFrame is built
+    /** Nothing uses this buffer; pass incoming data to {@code doParseDataInput} instead. */
+    @Deprecated(since = "0.8.0.0", forRemoval = true)
+    protected Vector<String> decodeBuffer = new Vector<>(1, 1);
 
     /** Template describing the buildings available for the current map/game, used when reporting building state. */
     protected Buildings buildingTemplate = null;

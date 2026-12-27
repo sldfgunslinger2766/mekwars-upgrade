@@ -77,7 +77,7 @@ public class Repository {
             if ((version == null) || version.isBlank()) {
                 throw new IOException("LatestVersion.ver is empty");
             }
-            return new Version(this, version.trim());
+            return new Version(this, version.trim().replaceAll("\\R", "_"));
         }
     }
 

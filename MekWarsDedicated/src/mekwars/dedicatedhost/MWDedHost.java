@@ -831,18 +831,7 @@ public final class MWDedHost extends GameHost implements IClient {
      * (Puts text into Misc Tab)
      */
     public synchronized void doParseDataInput(String input) {
-
-        // non-null main frame, unbuffer or just pass through
-        if (decodeBuffer.size() > 0) {
-            Iterator<String> i = decodeBuffer.iterator();
-            while (i.hasNext()) {
-                String currS = i.next();
-                doParseDataHelper(currS);
-                i.remove();
-            }
-        } else {
-            doParseDataHelper(input);
-        }
+        doParseDataHelper(input);
     }
 
     public synchronized void parseDedDataInput(String data) {
