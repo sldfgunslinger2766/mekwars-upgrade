@@ -62,6 +62,7 @@ import megamek.common.units.Entity;
 import megamek.common.units.Mek;
 import megameklab.util.UnitUtil;
 import org.jspecify.annotations.Nullable;
+import mekwars.common.util.SafeFileName;
 
 /**
  * Finds the unit files of an operator that MegaMek does not have, also in ZIP archives, and saves them in the current
@@ -250,7 +251,7 @@ final class UnitImport {
                       && !isSkipped(Path.of(name)) && !path.toLowerCase(Locale.ROOT).contains("unsupported/")) {
                     checkCancelled();
                     try (InputStream input = zipFile.getInputStream(entry)) {
-                        importUnit(name, input.readAllBytes(), archive + ": " + path, target);
+                        importUnit(SafeFileName.of(name), input.readAllBytes(), archive + ": " + path, target);
                     }
                 }
             }

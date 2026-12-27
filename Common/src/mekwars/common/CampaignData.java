@@ -57,6 +57,7 @@ import megamek.common.equipment.AmmoType;
 import megamek.logging.MMLogger;
 import mekwars.common.persistence.BinReader;
 import mekwars.common.persistence.BinWriter;
+import mekwars.common.util.SafeFileName;
 
 /**
  * TODO: It seems, that all operations done here are needed independent of the semantic of the underlying structure.
@@ -462,12 +463,12 @@ public class CampaignData implements TerrainProvider {
         factionID.remove(factionName);
         factions.remove(id);
 
-        File factionFile = new File(String.format("./campaign/factions/%s.dat", factionName));
+        File factionFile = new File(String.format("./campaign/factions/%s.dat", SafeFileName.of(factionName)));
         if (factionFile.exists()) {
             factionFile.delete();
         }
 
-        factionFile = new File(String.format("./campaign/factions/%s.bak", factionName));
+        factionFile = new File(String.format("./campaign/factions/%s.bak", SafeFileName.of(factionName)));
         if (factionFile.exists()) {
             factionFile.delete();
         }

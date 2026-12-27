@@ -749,9 +749,9 @@ public class ShortValidator {
                 int conquestUnitAdjust = o.getIntValue("AttackerConquestUnitAdjustment");
                 int conquestBVAdjust = o.getIntValue("AttackerConquestBVAdjustment");
                 if (conquestUnitAdjust > 0) {
-                    totalConquest += Math.floor(newOp.getStartingUnits() / conquestUnitAdjust);
+                    totalConquest = (int) (totalConquest + Math.floor(newOp.getStartingUnits() / conquestUnitAdjust));
                 }
-                if (conquestBVAdjust > 0) {totalConquest += Math.floor(newOp.getStartingBV() / conquestBVAdjust);}
+                if (conquestBVAdjust > 0) {totalConquest = (int) (totalConquest + Math.floor(newOp.getStartingBV() / conquestBVAdjust));}
                 if (totalConquest > conquestCap) {totalConquest = conquestCap;}
 
                 totalConquest = newOp.getTargetWorld()

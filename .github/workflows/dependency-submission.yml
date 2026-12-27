@@ -1,0 +1,71 @@
+# Reports the libraries of all modules to GitHub's dependency graph, so that Dependabot can warn about
+# vulnerable ones. GitHub cannot read them from the Gradle files itself. Code scanning needs no workflow:
+# it uses the default setup of CodeQL in the settings of the repository, which rejects results of others.
+name: Dependency Submission
+
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-submission:
+    runs-on: ubuntu-latest
+    permissions:
+      # required to submit the dependencies
+      contents: write
+
+    steps:
+      - name: Check out MekWars
+        uses: actions/checkout@v7
+        with:
+          path: mekwars
+          persist-credentials: false
+
+      - name: Check out mm-data
+        uses: actions/checkout@v7
+        with:
+          repository: MegaMek/mm-data
+          ref: main
+          path: mm-data
+          persist-credentials: false
+
+      - name: Check out MegaMek
+        uses: actions/checkout@v7
+        with:
+          repository: MegaMek/megamek
+          ref: main
+          path: megamek
+          persist-credentials: false
+
+      - name: Check out MegaMekLab
+        uses: actions/checkout@v7
+        with:
+          repository: MegaMek/megameklab
+          ref: main
+          path: megameklab
+          persist-credentials: false
+
+      - name: Check out MekHQ
+        uses: actions/checkout@v7
+        with:
+          repository: MegaMek/mekhq
+          ref: main
+          path: mekhq
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Submit the dependencies
+        uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          build-root-directory: mekwars

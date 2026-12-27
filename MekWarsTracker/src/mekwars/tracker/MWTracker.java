@@ -1,4 +1,36 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+/*
  * MekWars - Copyright (C) 2005
  *
  * Original author - nmorris (urgru@users.sourceforge.net)
@@ -31,6 +63,7 @@ import java.util.Date;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import megamek.logging.MMLogger;
+import mekwars.common.util.SafeFileName;
 
 /**
  * Starts a server which listens for information from running MekWarsServers and periodically generates informational
@@ -340,7 +373,7 @@ public final class MWTracker {
                 tracker.addToLog("- ServerStart from " + serverName);
 
                 //put together filename
-                String fileName = tracker.getInfoPath() + serverName + "_info.txt";
+                String fileName = tracker.getInfoPath() + SafeFileName.of(serverName) + "_info.txt";
 
                 //if an old version of the file exists, delete it
                 File oldF = new File(fileName);
@@ -380,7 +413,7 @@ public final class MWTracker {
                 //load server name and addemble filename
                 String serverName = st.nextToken();
                 tracker.addToLog("- UpdateInfo from " + serverName);
-                String fileName = tracker.getInfoPath() + serverName + "_info.txt";
+                String fileName = tracker.getInfoPath() + SafeFileName.of(serverName) + "_info.txt";
 
                 try {
 
@@ -449,7 +482,7 @@ public final class MWTracker {
                 String numFinished = st.nextToken();//number of completed games
 
                 //generate filename
-                String fileName = tracker.getRecordPath() + serverName + "_record.txt";
+                String fileName = tracker.getRecordPath() + SafeFileName.of(serverName) + "_record.txt";
 
                 try {
 
@@ -608,7 +641,7 @@ public final class MWTracker {
                                 "<td><a href=\"" + link + "\">" + name + "</a></td>" +
                                 "<td STYLE=\"text-align: center;\">" + vers + "</td>";
 
-                    File currRecordFile = new File(tracker.getRecordPath() + name + "_record.txt");
+                    File currRecordFile = new File(tracker.getRecordPath() + SafeFileName.of(name) + "_record.txt");
 
                     //no record submission yet. in the interim, use blanks for most data, and real description
                     if (!currRecordFile.exists()) {

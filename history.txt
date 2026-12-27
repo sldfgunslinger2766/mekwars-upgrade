@@ -4,6 +4,9 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Security: the tracker, HPGNet, the client and the dedicated host no longer use names that come from other
+  computers as file names without a check. A name with "../" could write or delete files outside of their
+  folders. Unsafe characters in such names are now replaced by "_" in the names of the files.
 + All windows follow the theme: the update windows, the planet information and tooltips of the
   map, and the warning in the client configuration were hard to read or always light.
 + The faction status now shows factories that change hands at once, and gets the current list

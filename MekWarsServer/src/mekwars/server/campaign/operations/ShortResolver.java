@@ -935,44 +935,44 @@ public class ShortResolver {
         // adjust the base values for total BV, if configured to do so.
         float attackerTotalBVMoneyAdjustment = o.getFloatValue("AttackerPayBVforCBill");
         if (attackerTotalBVMoneyAdjustment > 0) {
-            baseAttackerMoneyPay += Math.floor(so.getStartingBV() / attackerTotalBVMoneyAdjustment);
+            baseAttackerMoneyPay = (int) (baseAttackerMoneyPay + Math.floor(so.getStartingBV() / attackerTotalBVMoneyAdjustment));
         }
 
         float defenderTotalBVMoneyAdjustment = o.getFloatValue("DefenderPayBVforCBill");
         if (defenderTotalBVMoneyAdjustment > 0) {
-            baseDefenderMoneyPay += Math.floor(so.getStartingBV() / defenderTotalBVMoneyAdjustment);
+            baseDefenderMoneyPay = (int) (baseDefenderMoneyPay + Math.floor(so.getStartingBV() / defenderTotalBVMoneyAdjustment));
         }
 
         int attackerTotalBVRPAdjustment = o.getIntValue("AttackerPayBVforRP");
         if (attackerTotalBVRPAdjustment > 0) {
-            baseAttackerRewardPointsPay += Math.floor(so.getStartingBV() / attackerTotalBVRPAdjustment);
+            baseAttackerRewardPointsPay = (int) (baseAttackerRewardPointsPay + Math.floor(so.getStartingBV() / attackerTotalBVRPAdjustment));
         }
 
         int defenderTotalBVRPAdjustment = o.getIntValue("DefenderPayBVforRP");
         if (defenderTotalBVRPAdjustment > 0) {
-            baseDefenderRewardPointsPay += Math.floor(so.getStartingBV() / defenderTotalBVRPAdjustment);
+            baseDefenderRewardPointsPay = (int) (baseDefenderRewardPointsPay + Math.floor(so.getStartingBV() / defenderTotalBVRPAdjustment));
         }
 
         // do the total influence adjustments
         int attackerTotalBVFluAdjustment = o.getIntValue("AttackerPayBVforInfluence");
         if (attackerTotalBVFluAdjustment > 0) {
-            baseAttackerFluPay += Math.floor(so.getStartingBV() / attackerTotalBVFluAdjustment);
+            baseAttackerFluPay = (int) (baseAttackerFluPay + Math.floor(so.getStartingBV() / attackerTotalBVFluAdjustment));
         }
 
         int defenderTotalBVFluAdjustment = o.getIntValue("DefenderPayBVforInfluence");
         if (defenderTotalBVFluAdjustment > 0) {
-            baseDefenderFluPay += Math.floor(so.getStartingBV() / defenderTotalBVFluAdjustment);
+            baseDefenderFluPay = (int) (baseDefenderFluPay + Math.floor(so.getStartingBV() / defenderTotalBVFluAdjustment));
         }
 
         // do the exp adjustments
         int attackerTotalBVXPAdjustment = o.getIntValue("AttackerPayBVforExperience");
         if (attackerTotalBVXPAdjustment > 0) {
-            baseAttackerExperiencePay += Math.floor(so.getStartingBV() / attackerTotalBVXPAdjustment);
+            baseAttackerExperiencePay = (int) (baseAttackerExperiencePay + Math.floor(so.getStartingBV() / attackerTotalBVXPAdjustment));
         }
 
         int defenderTotalBVXPAdjustment = o.getIntValue("DefenderPayBVforExperience");
         if (defenderTotalBVXPAdjustment > 0) {
-            baseDefenderExperiencePay += Math.floor(so.getStartingBV() / defenderTotalBVXPAdjustment);
+            baseDefenderExperiencePay = (int) (baseDefenderExperiencePay + Math.floor(so.getStartingBV() / defenderTotalBVXPAdjustment));
         }
 
         // Building Payments.
@@ -1125,13 +1125,13 @@ public class ShortResolver {
                     double fluMod = 1 + o.getDoubleValue("AttackerWinModifierInfluencePercent") / 100;
                     double expMod = 1 + o.getDoubleValue("AttackerWinModifierExperiencePercent") / 100;
                     if (moneyMod > 0) {
-                        earnedMoney *= moneyMod;
+                        earnedMoney = (int) (earnedMoney * moneyMod);
                     }
                     if (fluMod > 0) {
-                        earnedFlu *= fluMod;
+                        earnedFlu = (int) (earnedFlu * fluMod);
                     }
                     if (expMod > 0) {
-                        earnedXP *= expMod;
+                        earnedXP = (int) (earnedXP * expMod);
                     }
 
                 } else if (so.getLosers().containsKey(currName)) {
@@ -1146,13 +1146,13 @@ public class ShortResolver {
                     double fluMod = 1 - o.getDoubleValue("AttackerLossModifierInfluencePercent") / 100;
                     double expMod = 1 - o.getDoubleValue("AttackerLossModifierExperiencePercent") / 100;
                     if (moneyMod > 0) {
-                        earnedMoney *= moneyMod;
+                        earnedMoney = (int) (earnedMoney * moneyMod);
                     }
                     if (fluMod > 0) {
-                        earnedFlu *= fluMod;
+                        earnedFlu = (int) (earnedFlu * fluMod);
                     }
                     if (expMod > 0) {
-                        earnedXP *= expMod;
+                        earnedXP = (int) (earnedXP * expMod);
                     }
 
                     if (o.getBooleanValue("OnlyGiveRPtoWinners")) {
@@ -1203,13 +1203,13 @@ public class ShortResolver {
                     double fluMod = 1 + o.getDoubleValue("DefenderWinModifierInfluencePercent") / 100;
                     double expMod = 1 + o.getDoubleValue("DefenderWinModifierExperiencePercent") / 100;
                     if (moneyMod > 0) {
-                        earnedMoney *= moneyMod;
+                        earnedMoney = (int) (earnedMoney * moneyMod);
                     }
                     if (fluMod > 0) {
-                        earnedFlu *= fluMod;
+                        earnedFlu = (int) (earnedFlu * fluMod);
                     }
                     if (expMod > 0) {
-                        earnedXP *= expMod;
+                        earnedXP = (int) (earnedXP * expMod);
                     }
 
                 } else if (so.getLosers().containsKey(currName)) {
@@ -1224,13 +1224,13 @@ public class ShortResolver {
                     double fluMod = 1 - o.getDoubleValue("DefenderLossModifierInfluencePercent") / 100;
                     double expMod = 1 - o.getDoubleValue("DefenderLossModifierExperiencePercent") / 100;
                     if (moneyMod > 0) {
-                        earnedMoney *= moneyMod;
+                        earnedMoney = (int) (earnedMoney * moneyMod);
                     }
                     if (fluMod > 0) {
-                        earnedFlu *= fluMod;
+                        earnedFlu = (int) (earnedFlu * fluMod);
                     }
                     if (expMod > 0) {
-                        earnedXP *= expMod;
+                        earnedXP = (int) (earnedXP * expMod);
                     }
 
                     if (o.getBooleanValue("OnlyGiveRPtoWinners")) {
@@ -2911,10 +2911,10 @@ public class ShortResolver {
                         int delayUnitAdjust = o.getIntValue("AttackerDelayUnitAdjustment");
                         int delayBVAdjust = o.getIntValue("AttackerDelayBVAdjustment");
                         if (delayUnitAdjust > 0) {
-                            totalDelay += Math.floor(so.getStartingUnits() / delayUnitAdjust);
+                            totalDelay = (int) (totalDelay + Math.floor(so.getStartingUnits() / delayUnitAdjust));
                         }
                         if (delayBVAdjust > 0) {
-                            totalDelay += Math.floor(so.getStartingBV() / delayBVAdjust);
+                            totalDelay = (int) (totalDelay + Math.floor(so.getStartingBV() / delayBVAdjust));
                         }
 
                         // Building delays for each one the attacker destroyed.
@@ -3010,10 +3010,10 @@ public class ShortResolver {
                         int unitBVAdjust = o.getIntValue("AttackerUnitsBVAdjustment");
 
                         if (unitUnitAdjust > 0) {
-                            unitsToCapture += Math.floor(so.getStartingUnits() / unitUnitAdjust);
+                            unitsToCapture = (int) (unitsToCapture + Math.floor(so.getStartingUnits() / unitUnitAdjust));
                         }
                         if (unitBVAdjust > 0) {
-                            unitsToCapture += Math.floor(so.getStartingBV() / unitBVAdjust);
+                            unitsToCapture = (int) (unitsToCapture + Math.floor(so.getStartingBV() / unitBVAdjust));
                         }
                         if (unitsToCapture > unitCaptureCap) {
                             unitsToCapture = unitCaptureCap;
@@ -3079,10 +3079,10 @@ public class ShortResolver {
                         unitBVAdjust = o.getIntValue("AttackerFactoryUnitsBVAdjustment");
 
                         if (unitUnitAdjust > 0) {
-                            unitsToCapture += Math.floor(so.getStartingUnits() / unitUnitAdjust);
+                            unitsToCapture = (int) (unitsToCapture + Math.floor(so.getStartingUnits() / unitUnitAdjust));
                         }
                         if (unitBVAdjust > 0) {
-                            unitsToCapture += Math.floor(so.getStartingBV() / unitBVAdjust);
+                            unitsToCapture = (int) (unitsToCapture + Math.floor(so.getStartingBV() / unitBVAdjust));
                         }
                         if (unitsToCapture > unitCaptureCap) {
                             unitsToCapture = unitCaptureCap;
@@ -3592,10 +3592,10 @@ public class ShortResolver {
                         int conquestUnitAdjust = o.getIntValue("DefenderConquestUnitAdjustment");
                         int conquestBVAdjust = o.getIntValue("DefenderConquestBVAdjustment");
                         if (conquestUnitAdjust > 0) {
-                            totalConquest += Math.floor(so.getStartingUnits() / conquestUnitAdjust);
+                            totalConquest = (int) (totalConquest + Math.floor(so.getStartingUnits() / conquestUnitAdjust));
                         }
                         if (conquestBVAdjust > 0) {
-                            totalConquest += Math.floor(so.getStartingBV() / conquestBVAdjust);
+                            totalConquest = (int) (totalConquest + Math.floor(so.getStartingBV() / conquestBVAdjust));
                         }
                         if (totalConquest > conquestCap) {
                         }
@@ -3665,10 +3665,10 @@ public class ShortResolver {
                         int delayUnitAdjust = o.getIntValue("DefenderDelayUnitAdjustment");
                         int delayBVAdjust = o.getIntValue("DefenderDelayBVAdjustment");
                         if (delayUnitAdjust > 0) {
-                            totalRefreshBoost += Math.floor(so.getStartingUnits() / delayUnitAdjust);
+                            totalRefreshBoost = (int) (totalRefreshBoost + Math.floor(so.getStartingUnits() / delayUnitAdjust));
                         }
                         if (delayBVAdjust > 0) {
-                            totalRefreshBoost += Math.floor(so.getStartingBV() / delayBVAdjust);
+                            totalRefreshBoost = (int) (totalRefreshBoost + Math.floor(so.getStartingBV() / delayBVAdjust));
                         }
                         if (totalRefreshBoost > delayCap) {
                             totalRefreshBoost = delayCap;
@@ -4767,25 +4767,25 @@ public class ShortResolver {
             // head kills & ejections are easier to repair than most. reduce
             // cost.
             if (oe.getHDint() <= 0) {
-                repairCost *= 0.7;
+                repairCost = (float) (repairCost * 0.7);
             } else if (oe.getRemovalReason() == IEntityRemovalConditions.REMOVE_EJECTED) {
-                repairCost *= 0.6;
+                repairCost = (float) (repairCost * 0.6);
             }
 
             // if a leg is cleaved, its going to be a bit harder to repair
             if (oe.getLLint() <= 0) {
-                repairCost *= 1.05;
+                repairCost = (float) (repairCost * 1.05);
             }
             if (oe.getRLint() <= 0) {
-                repairCost *= 1.05;
+                repairCost = (float) (repairCost * 1.05);
             }
 
             // capturing an enemy unit will be slightly more expensive then
             // recovering one's own
             if (oe.getOwnerName().toLowerCase().equals(owner.getName().toLowerCase())) {
-                repairCost *= 0.75;
+                repairCost = (float) (repairCost * 0.75);
             } else {
-                repairCost *= 1.15;
+                repairCost = (float) (repairCost * 1.15);
             }
 
             // pull ops adjustments
@@ -4822,7 +4822,7 @@ public class ShortResolver {
             newPrice = p.getHouseFightingFor().getPriceForUnit(u.getWeightClass(), u.getType());
         }
         // add a multiple of a similar new unit's cost from the player's faction
-        compensation += newPrice * CampaignMain.campaignMain.getFloatConfig("NewCostMultiUnitLossPayment");
+        compensation = (float) (compensation + (newPrice * CampaignMain.campaignMain.getFloatConfig("NewCostMultiUnitLossPayment")));
 
         /*
          * If the unit was salvaged by an an enemy, instead of destroyed, check
@@ -5038,10 +5038,10 @@ public class ShortResolver {
         int totalUnitsAsjusment = o.getIntValue("UnitXPUnitsAdjustment");
         int totalBVAdjustment = o.getIntValue("UnitXPBVAdjustment");
         if (totalUnitsAsjusment > 0) {
-            unitXP += Math.floor(so.getStartingUnits() / totalUnitsAsjusment);
+            unitXP = (int) (unitXP + Math.floor(so.getStartingUnits() / totalUnitsAsjusment));
         }
         if (totalBVAdjustment > 0) {
-            unitXP += Math.floor(so.getStartingBV() / totalBVAdjustment);
+            unitXP = (int) (unitXP + Math.floor(so.getStartingBV() / totalBVAdjustment));
         }
 
         // load simple XP bonuses
@@ -5107,7 +5107,7 @@ public class ShortResolver {
                 totalXPforUnit += flatKillXP;
                 int bvForBonusXP = o.getIntValue("KillBonusXPforBV");
                 if (bvForBonusXP > 0) {
-                    totalXPforUnit += Math.floor(killedUnit.getBVForMatch() / bvForBonusXP);
+                    totalXPforUnit = (int) (totalXPforUnit + Math.floor(killedUnit.getBVForMatch() / bvForBonusXP));
                 }
                 // add the kill
                 realKills++;
@@ -5278,7 +5278,7 @@ public class ShortResolver {
         //    	MWLogger.debugLog(" --> dMult: " + dMult);
         //    	MWLogger.debugLog(" --> Initial Land: " + land);
 
-        land *= (aMult * dMult);
+        land = (int) (land * (aMult * dMult));
         LOGGER.debug(" --> Final Land: " + land);
 
         return land;

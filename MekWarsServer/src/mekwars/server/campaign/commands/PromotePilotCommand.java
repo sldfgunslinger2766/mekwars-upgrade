@@ -239,7 +239,7 @@ public class PromotePilotCommand implements Command {
         }
 
         if (pilot.getSkills().has(PilotSkill.GiftedID)) {
-            cost *= (1 - player.getMyHouse().getDoubleConfig("GiftedPercent"));
+            cost = (int) (cost * (1 - player.getMyHouse().getDoubleConfig("GiftedPercent")));
         }
 
         if (cost <= 0) {

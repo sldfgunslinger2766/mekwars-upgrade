@@ -98,7 +98,9 @@ final class BattleFolder {
             return;
         }
         // Windows allows symbolic links only to administrators, but junctions to everybody
-        Process process = new ProcessBuilder("cmd", "/c", "mklink", "/J", link.toString(), target.toString())
+        Path commandLine = Path.of(System.getenv("SystemRoot"), "System32", "cmd.exe");
+        Process process = new ProcessBuilder(commandLine.toString(), "/c", "mklink", "/J", link.toString(),
+              target.toString())
               .redirectErrorStream(true)
               .redirectOutput(ProcessBuilder.Redirect.DISCARD)
               .start();

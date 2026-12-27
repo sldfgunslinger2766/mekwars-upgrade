@@ -113,6 +113,7 @@ import mekwars.common.gui.CMainFrame;
 import mekwars.common.threads.ClientThread;
 import mekwars.common.threads.RepairManagmentThread;
 import mekwars.common.threads.SalvageManagmentThread;
+import mekwars.common.util.SafeFileName;
 import mekwars.common.util.UnitUtils;
 import mekwars.common.util.UpdaterLauncher;
 import mekwars.dedicatedhost.protocol.DataFetchClient;
@@ -830,18 +831,7 @@ public final class MWDedHost extends GameHost implements IClient {
      * (Puts text into Misc Tab)
      */
     public synchronized void doParseDataInput(String input) {
-
-        // non-null main frame, unbuffer or just pass through
-        if (decodeBuffer.size() > 0) {
-            Iterator<String> i = decodeBuffer.iterator();
-            while (i.hasNext()) {
-                String currS = i.next();
-                doParseDataHelper(currS);
-                i.remove();
-            }
-        } else {
-            doParseDataHelper(input);
-        }
+        doParseDataHelper(input);
     }
 
     public synchronized void parseDedDataInput(String data) {
@@ -1750,7 +1740,8 @@ public final class MWDedHost extends GameHost implements IClient {
     public String getCacheDir() {
         // if (cacheDir == null) {
         // first access. Check if need to create directory.
-        cacheDir = "data/servers/" + Config.getParam("SERVERIP") + "." + Config.getParam("SERVERPORT");
+        cacheDir = "data/servers/"
+                         + SafeFileName.of(Config.getParam("SERVERIP") + "." + Config.getParam("SERVERPORT"));
         File dir = new File(cacheDir);
         if (!dir.exists()) {
             dir.mkdirs();

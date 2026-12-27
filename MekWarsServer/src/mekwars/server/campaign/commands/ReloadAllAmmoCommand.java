@@ -121,7 +121,7 @@ public class ReloadAllAmmoCommand implements Command {
                     continue;
                 }
                 ammoCharge *= refillShots;
-                cost += ammoCharge;
+                cost = (int) (cost + ammoCharge);
             }
 
             if (cost > p.getMoney()) {
