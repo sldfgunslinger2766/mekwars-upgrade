@@ -49,6 +49,7 @@ package mekwars.server.campaign.commands;
 import mekwars.common.Unit;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.ReserveProposal;
 import mekwars.server.campaign.util.ExclusionList;
 
 /**
@@ -315,6 +316,7 @@ public class AttackFromReserveCommand implements Command {
 
         // set the exclusion time
         ap.setLastAttackFromReserve(System.currentTimeMillis());
+        ap.setReserveProposal(new ReserveProposal(dp.getName(), aa.getID(), opName, target.getName()));
 
         // send messages informing the involved players
         CampaignMain.campaignMain.toUser("AM:Your attack proposal was sent to " + dp.getName(), Username, true);

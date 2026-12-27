@@ -4,6 +4,8 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Attacks from reserve: only the invited player can accept or decline, once, and only the proposed battle. An attacker
+  who is in another battle does not get a second one.
 + Pilots are not duplicated by an exchange with a wrong number. With UsePartsRepair, changing ammunition does not create
   rounds any more, and refilling a half-empty bin makes it full. Impossible rolls do not finish a repair at once.
 + FreeBuild_Limit now also counts units outside of the training faction if FreeBuild_LimitPostDefOnly is off. Units that

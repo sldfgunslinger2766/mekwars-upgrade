@@ -14,7 +14,6 @@ MekWarsServer/src/mekwars/server/campaign/operations; "campaign/..." is in MekWa
 
 CORRECT THESE FIRST, because players or strangers can use them against others:
    87, 89  one bad line stops the web page of the tracker; foreign scripts in the public pages
-   98, 99  battles from reserve: anybody can accept, also twice
    97      long messages with letters like "ü" lose their end
    83      a server can write files outside of the folder of the client
 
@@ -426,20 +425,6 @@ CONFIRMED: Common (files in Common/src/mekwars/common)
 
 CONFIRMED: more commands of the server
 --------------------------------------
-
-98. Attacks from reserve can be accepted by anybody
-    File:  campaign/commands/AcceptAttackFromReserveCommand
-    Wrong: The answer is not compared with the proposal. Any player can accept it, also one who did not get it, and
-           with another operation, planet or army than proposed.
-    Fix:   keep the proposal (players, army, operation, planet) and compare the answer with it.
-    Test:  onlyTheInvitedPlayerAccepts in ReserveAttackCommandsTest (another player; the other cases were only read)
-
-99. Second battle for an attacker from reserve
-    File:  campaign/commands/AcceptAttackFromReserveCommand
-    Wrong: The attacker is not checked: if two players accept, or the attacker is fighting already, they are in two
-           battles.
-    Fix:   refuse if the attacker is fighting or in another battle, and delete the proposal after the first answer.
-    Test:  attackerInABattleGetsNoSecondOne in ReserveAttackCommandsTest
 
 100. Money for influence
     File:  campaign/commands/UseInfluenceCommand.java:439
