@@ -77,6 +77,16 @@ CONFIRMED: ShortResolver (tests in ShortResolverTest)
     Test:  artilleryOfTheLoserOffTheMapIsOverrun
 
 
+CONFIRMED: other classes of the server
+--------------------------------------
+
+14. Demotion of players who meet the requirements                       ../SPlayer.java, checkForDemotion
+    Wrong: with autoPromoteSubFaction (on by default), a player gets the next lower subfaction after every battle,
+           because the code never compares the player with the requirements of the present one.
+    Fix:   return if rating and experience reach MinELO and MinExp of the present subfaction, before anything else.
+    Test:  playerWhoIsGoodEnoughKeepsTheRank in SPlayerTest
+
+
 READ, WITHOUT A TEST
 --------------------
 
