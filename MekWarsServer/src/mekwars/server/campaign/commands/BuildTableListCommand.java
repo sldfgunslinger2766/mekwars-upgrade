@@ -59,6 +59,7 @@ import mekwars.server.campaign.CampaignMain;
 
 public class BuildTableListCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(BuildTableListCommand.class);
+    private static final java.nio.file.Path TABLES = java.nio.file.Path.of("data", "buildtables");
 
     int accessLevel = 2;
     String syntax = "";
@@ -78,28 +79,30 @@ public class BuildTableListCommand implements Command {
         }
         //Syntax BuildTableList#Path
 
-        String filePath = "data/buildtables";
+        // the path below the folder of the build tables, as in the links; empty for the folder itself
+        String tablePath = "";
+        java.io.File file = TABLES.toFile();
 
         if (command.hasMoreTokens()) {
-            String requestedPath = command.nextToken();
             try {
-                filePath = SafePath.resolveChild(java.nio.file.Path.of("data", "buildtables"),
-                      requestedPath).toString();
+                java.nio.file.Path tables = TABLES.toAbsolutePath().normalize();
+                java.nio.file.Path requested = SafePath.resolveChild(tables, removeTableFolder(command.nextToken()));
+                file = requested.toFile();
+                tablePath = tables.relativize(requested).toString().replace('\\', '/');
             } catch (java.io.IOException ex) {
                 CampaignMain.campaignMain.toUser("AM:Unsafe build table path.", Username, true);
                 return;
             }
         }
+        String filePath = "data/buildtables" + (tablePath.isEmpty() ? "" : "/" + tablePath);
 
         try {
-            java.io.File file = new java.io.File(filePath);
             String results = "Files in " + filePath + "<br>";
             if (file.isDirectory()) {
                 String[] fileList = file.list();
                 for (int i = 0; i < fileList.length; i++) {
                     results += "<a href=\"MEKWARS/c buildtablelist#" +
-                                     filePath +
-                                     "/" +
+                                     (tablePath.isEmpty() ? "" : tablePath + "/") +
                                      fileList[i] +
                                      "\">" +
                                      fileList[i] +
@@ -130,10 +133,9 @@ public class BuildTableListCommand implements Command {
                         }
                     } else {
                         String otherTable = line.name() + BuildTableFile.getClassSuffix(table);
-                        String tempFilePath = filePath.substring(0, filePath.lastIndexOf("/"));
+                        String folder = tablePath.substring(0, tablePath.lastIndexOf('/') + 1);
                         results += "<a href=\"MEKWARS/c buildtablelist#" +
-                                         tempFilePath +
-                                         "/" +
+                                         folder +
                                          otherTable +
                                          ".txt\">" +
                                          line.weight() +
@@ -151,6 +153,12 @@ public class BuildTableListCommand implements Command {
             LOGGER.error(ex, "");
             return;
         }
+    }
+
+    /** Removes the folder of the build tables from a path. Players may type the whole path, as links once had it. */
+    private static String removeTableFolder(String path) {
+        String withoutFolder = path.replace('\\', '/').replaceFirst("^(\\./)?data/buildtables(/|$)", "");
+        return withoutFolder.isBlank() ? "." : withoutFolder;
     }
 
     public int getExecutionLevel() {return accessLevel;}

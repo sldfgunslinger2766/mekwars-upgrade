@@ -13,12 +13,10 @@ Line numbers are those of commit 1948151. In the first sections, the files are i
 MekWarsServer/src/mekwars/server/campaign/operations; "campaign/..." is in MekWarsServer/src/mekwars/server.
 
 CORRECT THESE FIRST, because players or strangers can use them against others:
-   117     every registered player can read text files of the server, also the one with the passwords
    38      anybody can log out another player
    70      anybody can set the password of a player who has not registered yet
    53, 54  units and money can be taken from other players with the direct sale (setting UseDirectSell, off by default)
    68, 69  money, technicians, bays, reward points and influence for nothing
-   115     a player can list the folders of the server computer
    72, 74  pilots and ammunition can be multiplied
    87, 89  one bad line stops the web page of the tracker; foreign scripts in the public pages
    98, 99  battles from reserve: anybody can accept, also twice
@@ -626,26 +624,11 @@ CONFIRMED: more commands of the server
     Fix:   use the option in the part for a faction.
     Test:  onlyProductionWorldsAreListed in OrganizationCommandsTest
 
-115. Players can look into all folders of the server
-    File:  campaign/commands/BuildTableListCommand
-    Wrong: The path in the command is used as it is. Every registered player (level 2) can list any folder of the
-           computer, for example "/c buildtablelist#C:/", and see the lines of files that look like build tables.
-    Fix:   only accept paths that are in data/buildtables after normalize().
-    Test:  onlyBuildTablesAreListed in OverviewCommandsTest
-
 116. Production of the factions
     File:  campaign/commands/admin/AdminRandomlySetPlanetProductionCommand
     Wrong: "productionAmount = " instead of "+=": the faction gets the production of its last planet only.
     Fix:   +=
     Test:  productionOfAFactionIsTheSumOfItsPlanets in OverviewCommandsTest
-
-117. Players can read the files of the server (the most serious one)
-    File:  campaign/commands/RequestBuildTableCommand, "get"; the same in admin/AdminRequestBuildTableCommand
-    Wrong: The folder and the file name in the command are used as they are. With "../" every registered player
-           (level 2) gets any text file that the server can read, also its settings, the file with the passwords and
-           the saved players.
-    Fix:   only accept paths that are in data/buildtables after normalize(). Use one method for this and number 115.
-    Test:  onlyBuildTablesAreSent in RequestCommandsTest
 
 118. Ammunition is not fixed
     File:  campaign/commands/mod/FixAmmoCommand
@@ -816,8 +799,7 @@ READ, WITHOUT A TEST
     c) (now number 81)
     d) RepodCommand: the extra costs of a variant are shown by file name, but charged by model name, so they can be
        missing in the payment.
-    e) admin/AdminViewLogCommand refuses only names that begin with "../"; "logs/../../" leaves the folder. Only for
-       administrators.
+    e) (corrected)
     f) admin/AdminReturnPlanetsToOriginalOwnersCommand first removes all planets, and stops with an error at the first
        planet whose original owner does not exist any more.
     g) mod/BanIPCommand without a time, or with a wrong one, shows an error, but bans for a year.

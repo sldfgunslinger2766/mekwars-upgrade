@@ -235,7 +235,6 @@ class OverviewCommandsTest extends CommandTestBase {
     // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fixes.
 
     @Test
-    @Disabled("Bug: a player can list any folder of the computer of the server and read files in it")
     void onlyBuildTablesAreListed(@TempDir Path folder) throws IOException {
         Files.writeString(folder.resolve("secret.txt"), "1 password\n");
         try (MockedStatic<UnitFileNames> names = mockStatic(UnitFileNames.class)) {

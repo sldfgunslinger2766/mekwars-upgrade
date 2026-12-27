@@ -49,6 +49,7 @@
 
 package mekwars.server.campaign.commands.admin;
 
+import mekwars.common.util.SafePath;
 import mekwars.server.campaign.CampaignMain;
 
 //Syntax retrieveoperation#optype#opname
@@ -83,7 +84,14 @@ public class RetrieveOperationCommand implements mekwars.server.campaign.command
             return;
         }
 
-        java.io.File opFile = new java.io.File("./data/operations/" + opType + "/" + opName + ".txt");
+        java.io.File opFile;
+        try {
+            opFile = SafePath.resolveChild(java.nio.file.Path.of("data", "operations"),
+                  opType + "/" + opName + ".txt").toFile();
+        } catch (java.io.IOException ex) {
+            CampaignMain.campaignMain.toUser("Operations must be in data/operations.", Username, true);
+            return;
+        }
 
 
         if (!opFile.exists()) {
@@ -104,11 +112,11 @@ public class RetrieveOperationCommand implements mekwars.server.campaign.command
             fis.close();
 
         } catch (Exception ex) {
-            CampaignMain.campaignMain.toUser("Unable to read " + opFile, Username, true);
+            CampaignMain.campaignMain.toUser("Unable to read " + opFile.getName(), Username, true);
             return;
         }
 
-        CampaignMain.campaignMain.doSendModMail("NOTE", Username + " has retrieved " + opFile);
+        CampaignMain.campaignMain.doSendModMail("NOTE", Username + " has retrieved " + opFile.getName());
 
         CampaignMain.campaignMain.toUser("PL|RSOD|" + opData.toString(), Username, false);
     }

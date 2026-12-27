@@ -52,6 +52,7 @@ import megamek.common.units.Entity;
 import megamek.logging.MMLogger;
 import mekwars.common.util.BuildTableFile;
 import mekwars.common.util.BuildTableLine;
+import mekwars.common.util.SafePath;
 import mekwars.common.util.UnitFileNames;
 import mekwars.server.campaign.CampaignMain;
 
@@ -119,7 +120,15 @@ public class BuildTableValidatorCommand implements mekwars.server.campaign.comma
 
     private String validate(String folderName, String Username) {
 
-        java.io.File file = new java.io.File("./data/buildtables/" + folderName);
+        java.io.File file;
+        try {
+            java.nio.file.Path tables = java.nio.file.Path.of("data", "buildtables").toAbsolutePath().normalize();
+            // relative, because players see the path
+            file = new java.io.File("./data/buildtables/"
+                                          + tables.relativize(SafePath.resolveChild(tables, folderName)));
+        } catch (java.io.IOException ex) {
+            return "This is not a folder of data/buildtables. Try again.";
+        }
         if (!file.exists()) {return file.getPath() + " does not exist. Try again.";}
         if (!file.isDirectory()) {return file.getPath() + " is not a directory. Try again.";}
 

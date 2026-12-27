@@ -49,6 +49,7 @@
 
 package mekwars.server.campaign.commands.admin;
 import megamek.logging.MMLogger;
+import mekwars.common.util.SafePath;
 import mekwars.server.campaign.CampaignMain;
 
 public class AdminRequestBuildTableCommand implements mekwars.server.campaign.commands.Command {
@@ -132,7 +133,13 @@ public class AdminRequestBuildTableCommand implements mekwars.server.campaign.co
                                                               "Empty file name"), Username, true);
                 return;
             }
-            java.io.File file = new java.io.File("./data/buildtables/" + folder + "/" + table);
+            java.io.File file;
+            try {
+                file = SafePath.resolveChild(java.nio.file.Path.of("data", "buildtables"), folder + "/" + table).toFile();
+            } catch (java.io.IOException ex) {
+                CampaignMain.campaignMain.toUser("Bad Build Table Request: unsafe path.", Username, true);
+                return;
+            }
             if (!file.exists()) {
                 CampaignMain.campaignMain.toUser("Bad Build Table Request: " +
                                                        folder +
