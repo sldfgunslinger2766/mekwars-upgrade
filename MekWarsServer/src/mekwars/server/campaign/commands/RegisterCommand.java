@@ -60,6 +60,8 @@ import mekwars.server.util.MWPasswd;
  */
 public class RegisterCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(RegisterCommand.class);
+    private static final int SHORTEST_PASSWORD = 4;
+    private static final int LONGEST_PASSWORD = 10;
 
     int accessLevel = 0;
     String syntax = "";
@@ -123,7 +125,7 @@ public class RegisterCommand implements Command {
             }
 
             //check passwd length
-            if (pw.length() < 3 && pw.length() > 11) {
+            if ((pw.length() < SHORTEST_PASSWORD) || (pw.length() > LONGEST_PASSWORD)) {
                 CampaignMain.campaignMain.toUser("AM:Passwords must be between 4 and 10 characters!", Username);
                 return;
             }
