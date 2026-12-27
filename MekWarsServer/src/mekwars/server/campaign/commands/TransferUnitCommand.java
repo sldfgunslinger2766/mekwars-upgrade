@@ -116,6 +116,13 @@ public class TransferUnitCommand implements Command {
             return;
         }
 
+        if (m.getStatus() == Unit.STATUS_FOR_SALE) {
+            CampaignMain.campaignMain.toUser("AM:Units that are for sale on the Market may not be transferred.",
+                  Username,
+                  true);
+            return;
+        }
+
         //unit is in armies, and player is active/fighting
         if (player.getAmountOfTimesUnitExistsInArmies(unitid) > 0 &&
                   player.getDutyStatus() >= mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {

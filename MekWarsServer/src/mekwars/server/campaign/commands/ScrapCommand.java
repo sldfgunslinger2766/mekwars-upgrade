@@ -187,8 +187,9 @@ public class ScrapCommand implements Command {
         //Allow negative monetary costs (give money back), but don't allow scrapping to grant flu.
         if (infToScrap < 0) {infToScrap = 0;}
 
-        //Check to ensure player can afford the scrap
-        if (p.getMoney() < moneyToScrap || p.getInfluence() < infToScrap && m.getScrappableFor() < 0) {
+        //Check to ensure player can afford the scrap. A unit with a scrap value brings money instead.
+        boolean isTooExpensive = (p.getMoney() < moneyToScrap) || (p.getInfluence() < infToScrap);
+        if (isTooExpensive && (m.getScrappableFor() < 0)) {
             CampaignMain.campaignMain.toUser("AM:You cannot afford to scrap this unit. You need " +
                                                    CampaignMain.campaignMain.moneyOrFluMessage(true,
                                                          true,
