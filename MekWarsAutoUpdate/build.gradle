@@ -37,6 +37,8 @@ jar {
     }
 }
 
+apply from: "${rootDir}/gradle/unit-tests.gradle"
+
 checkstyle {
     toolVersion = '13.4.0'
     configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")

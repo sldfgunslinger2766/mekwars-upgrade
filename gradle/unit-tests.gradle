@@ -2,13 +2,20 @@
 //
 // MegaMek, MegaMekLab and MekHQ look for their data in the folder that a program is started from. The tests therefore
 // run in build/test-data, which holds MegaMek's settings and the files from ../mm-data/data that the module lists in
-// unitTestData. Set unitTestData before applying this script.
+// unitTestData. Set unitTestData before applying this script. A module that needs no such files can leave it out.
+//
+// "gradlew :<module>:jacocoTestReport" runs the tests and writes which lines they cover to
+// <module>/build/reports/jacoco/test/html/index.html.
+
+apply plugin: 'jacoco'
 
 dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter:6.0.3'
+    testImplementation 'org.mockito:mockito-core:5.23.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:6.0.3'
 }
 
+def unitTestFiles = project.findProperty('unitTestData') ?: []
 def testDataDirectory = layout.buildDirectory.dir('test-data')
 
 tasks.register('testData', Sync) {
@@ -16,9 +23,12 @@ tasks.register('testData', Sync) {
     from("${rootDir}/../megamek/megamek/mmconf") {
         into 'mmconf'
     }
-    from("${rootDir}/../mm-data/data") {
-        include project.property('unitTestData')
-        into 'data'
+    // without patterns, Gradle would copy all files
+    if (!unitTestFiles.isEmpty()) {
+        from("${rootDir}/../mm-data/data") {
+            include unitTestFiles
+            into 'data'
+        }
     }
     into testDataDirectory
     // the tests write logs and settings into this folder
@@ -40,4 +50,15 @@ test {
         events 'failed'
         exceptionFormat = 'full'
     }
+}
+
+test {
+    jacoco {
+        // MegaMek's classes are not of interest, and measuring them takes time
+        includes = ['mekwars.*']
+    }
+}
+
+jacocoTestReport {
+    dependsOn test
 }
