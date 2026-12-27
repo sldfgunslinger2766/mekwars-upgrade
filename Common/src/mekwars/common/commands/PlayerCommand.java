@@ -246,12 +246,12 @@ public class PlayerCommand extends Command {
             case "SUD" -> {
                 try {
                     StringBuilder userData = new StringBuilder(String.format("%sc sendclientdata#", IClient.CAMPAIGN_PREFIX));
-                    String clientMD5 = client.createFilenameChecksum("./MekWarsClient.jar");
-                    String mmMD5 = client.createFilenameChecksum("./MegaMek.jar");
+                    String clientChecksum = client.createFilenameChecksum("./MekWarsClient.jar");
+                    String mmChecksum = client.createFilenameChecksum("./MegaMek.jar");
                     userData.append(client.getClass().getProtectionDomain().getCodeSource().getLocation().toURI())
                           .append("#");
-                    userData.append(clientMD5).append("#");
-                    userData.append(mmMD5).append("#");
+                    userData.append(clientChecksum).append("#");
+                    userData.append(mmChecksum).append("#");
 
                     String[] userDataSet =
                           { "user.name", "user.language", "user.country", "user.timezone", "os.name", "os.arch",
@@ -264,7 +264,7 @@ public class PlayerCommand extends Command {
                     }
                     client.sendChat(userData.toString());
                 } catch (Exception ex) {
-                    LOGGER.error(ex, "Error creating MD5 Checksums for client data.");
+                    LOGGER.error(ex, "Error creating SHA-256 checksums for client data.");
                 }
             }
             case "ROP" -> client.getPlayer().setAutoReorder(TokenReader.readBoolean(stringTokenizer));

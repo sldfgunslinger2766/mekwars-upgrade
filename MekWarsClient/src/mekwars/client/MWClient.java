@@ -3292,7 +3292,7 @@ public final class MWClient extends GameHost implements IClient {
         java.io.InputStream fis = new java.io.FileInputStream(filename);
 
         byte[] buffer = new byte[1024];
-        java.security.MessageDigest complete = java.security.MessageDigest.getInstance("MD5");
+        java.security.MessageDigest complete = java.security.MessageDigest.getInstance("SHA-256");
         int numRead;
         do {
             numRead = fis.read(buffer);

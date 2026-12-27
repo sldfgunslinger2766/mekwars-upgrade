@@ -35,11 +35,11 @@ public class SendClientDataCommand implements Command {
                     // what file we're running
                     verifyData.append(command.nextToken());
                 } else if (count == 1) {
-                    // MD5
-                    verifyData.append("  MD5: " + command.nextToken());
+                    // SHA-256
+                    verifyData.append("  SHA-256: " + command.nextToken());
                 } else if (count == 2) {
-                    // MMNet MD5
-                    verifyData.append("  MegaMek MD5: " + command.nextToken());
+                    // MegaMek SHA-256
+                    verifyData.append("  MegaMek SHA-256: " + command.nextToken());
                 } else {
                     userData.append(command.nextToken() + ";");
                 }
