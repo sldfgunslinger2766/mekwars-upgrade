@@ -72,8 +72,18 @@ public class ServerConfig implements mekwars.server.dataProvider.ServerCommand {
                                                                                .getConfigParam("CAMPAIGNCONFIG"));
         java.io.BufferedReader config = new java.io.BufferedReader(new java.io.InputStreamReader(configFile));
 
-        while (config.ready()) {
-            out.println(config.readLine(), "ConfigLine");
+        String line;
+        while ((line = config.readLine()) != null) {
+            String key = line.split("=", 2)[0].trim().toUpperCase();
+            if (key.contains("PASSWORD")
+                  || key.contains("SECRET")
+                  || key.contains("TOKEN")
+                  || key.contains("WEBHOOK")
+                  || key.contains("APIKEY")
+                  || key.contains("PRIVATE")) {
+                continue;
+            }
+            out.println(line, "ConfigLine");
         }
 
         config.close();

@@ -64,6 +64,7 @@ import java.util.StringTokenizer;
 import java.util.Vector;
 import megamek.logging.MMLogger;
 import mekwars.common.util.SafeFileName;
+import mekwars.common.util.HtmlUtil;
 
 /**
  * Starts a server which listens for information from running MekWarsServers and periodically generates informational
@@ -638,8 +639,9 @@ public final class MWTracker {
                     //what will become the table entry. Link, Name, Version setup for all here.
                     String tableListing =
                           "<tr>" +
-                                "<td><a href=\"" + link + "\">" + name + "</a></td>" +
-                                "<td STYLE=\"text-align: center;\">" + vers + "</td>";
+                                "<td><a href=\"" + HtmlUtil.safeUrl(link) + "\">" + HtmlUtil.text(name) +
+                                "</a></td>" +
+                                "<td STYLE=\"text-align: center;\">" + HtmlUtil.text(vers) + "</td>";
 
                     File currRecordFile = new File(tracker.getRecordPath() + SafeFileName.of(name) + "_record.txt");
 
@@ -651,7 +653,7 @@ public final class MWTracker {
                                     "<td STYLE=\"text-align: center;\">0</td>" + //games
                                     "<td STYLE=\"text-align: center;\">0</td>" + //maxp
                                     "<td STYLE=\"text-align: center;\">0</td>" + //tgames
-                                    "<td STYLE=\"text-align: center;\">" + desc + "</td>" + //desc
+                                    "<td STYLE=\"text-align: center;\">" + HtmlUtil.text(desc) + "</td>" + //desc
                                     "<td STYLE=\"text-align: center;\">Info Only</td>" + //update
                                     "</tr>";
                     }

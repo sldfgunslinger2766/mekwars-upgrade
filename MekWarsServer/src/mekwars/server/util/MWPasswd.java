@@ -44,6 +44,12 @@ package mekwars.server.util;
  */
 
 import java.io.IOException;
+import java.security.GeneralSecurityException;
+import java.security.SecureRandom;
+import java.security.spec.KeySpec;
+import java.util.Base64;
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
 
 import megamek.logging.MMLogger;
 import mekwars.server.MWChatServer.commands.ICommands;
@@ -60,6 +66,9 @@ import mekwars.server.campaign.SPlayer;
 
 public class MWPasswd implements ICommands {
     private final static MMLogger LOGGER = MMLogger.create(MWPasswd.class);
+    private static final int PBKDF2_ITERATIONS = 120_000;
+    private static final int PBKDF2_KEY_LENGTH = 256;
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     static {
         reloadFile();
@@ -102,8 +111,17 @@ public class MWPasswd implements ICommands {
         }
 
         try {
+            if (mwPasswdRecord.passwd.startsWith("$pbkdf2-sha256$")) {
+                if (verifyPbkdf2Password(password, mwPasswdRecord.passwd)) {
+                    return mwPasswdRecord;
+                }
+                LOGGER.debug("Access denied: {}", userId);
+                throw new Exception(ACCESS_DENIED);
+            }
+
             String salt = mwPasswdRecord.passwd.substring(0, 2);
             if (jcrypt.crypt(salt, password).equals(mwPasswdRecord.passwd)) {
+                mwPasswdRecord.passwd = hashPbkdf2Password(password);
                 return mwPasswdRecord;
             }
         } catch (Exception ex) {
@@ -193,12 +211,59 @@ public class MWPasswd implements ICommands {
             return;
         }
 
-        MWPasswdRecord mwPasswdRecord = new MWPasswdRecord(userId, access, passwd, System.currentTimeMillis(), "");
-        String salt = String.valueOf(System.currentTimeMillis());
-        int len = salt.length();
-        salt = salt.substring(len - 2, len);
-        mwPasswdRecord.passwd = jcrypt.crypt(salt, passwd);
+        MWPasswdRecord mwPasswdRecord = new MWPasswdRecord(
+              userId, access, hashPbkdf2Password(passwd), System.currentTimeMillis(), "");
         player.setPassword(mwPasswdRecord);
+    }
+
+    private static String hashPbkdf2Password(String password) {
+        byte[] salt = new byte[16];
+        RANDOM.nextBytes(salt);
+        byte[] derived = derivePbkdf2(password, salt);
+        return "$pbkdf2-sha256$" + PBKDF2_ITERATIONS + "$"
+              + Base64.getEncoder().encodeToString(salt) + "$"
+              + Base64.getEncoder().encodeToString(derived);
+    }
+
+    private static boolean verifyPbkdf2Password(String password, String encoded) {
+        try {
+            String[] fields = encoded.split("\\$", -1);
+            if ((fields.length != 5) || !fields[1].equals("pbkdf2-sha256")) {
+                return false;
+            }
+            int iterations = Integer.parseInt(fields[2]);
+            if (iterations < PBKDF2_ITERATIONS) {
+                return false;
+            }
+            byte[] salt = Base64.getDecoder().decode(fields[3]);
+            byte[] expected = Base64.getDecoder().decode(fields[4]);
+            byte[] actual = derivePbkdf2(password, salt, iterations, expected.length * 8);
+            if (expected.length != actual.length) {
+                return false;
+            }
+            int difference = 0;
+            for (int index = 0; index < expected.length; index++) {
+                difference |= expected[index] ^ actual[index];
+            }
+            return difference == 0;
+        } catch (RuntimeException | GeneralSecurityException ex) {
+            return false;
+        }
+    }
+
+    private static byte[] derivePbkdf2(String password, byte[] salt) {
+        try {
+            return derivePbkdf2(password, salt, PBKDF2_ITERATIONS, PBKDF2_KEY_LENGTH);
+        } catch (GeneralSecurityException ex) {
+            throw new IllegalStateException("Unable to hash password", ex);
+        }
+    }
+
+    private static byte[] derivePbkdf2(String password, byte[] salt, int iterations, int keyLength)
+          throws GeneralSecurityException {
+        KeySpec spec = new PBEKeySpec(password.toCharArray(), salt, iterations, keyLength);
+        SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+        return factory.generateSecret(spec).getEncoded();
     }
 
     private static void showUsageAndExit() {

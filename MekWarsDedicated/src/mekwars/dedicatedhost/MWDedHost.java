@@ -114,6 +114,7 @@ import mekwars.common.threads.ClientThread;
 import mekwars.common.threads.RepairManagmentThread;
 import mekwars.common.threads.SalvageManagmentThread;
 import mekwars.common.util.SafeFileName;
+import mekwars.common.util.SafePath;
 import mekwars.common.util.UnitUtils;
 import mekwars.common.util.UpdaterLauncher;
 import mekwars.dedicatedhost.protocol.DataFetchClient;
@@ -2210,13 +2211,14 @@ public final class MWDedHost extends GameHost implements IClient {
 
         String mulName = st.nextToken();
 
-        File mulFile = new File("./data/armies/");
-
-        if (!mulFile.exists()) {
-            mulFile.mkdirs();
+        File mulFile;
+        try {
+            mulFile = SafePath.resolveChild(java.nio.file.Path.of("data", "armies"), mulName).toFile();
+            mulFile.getParentFile().mkdirs();
+        } catch (Exception ex) {
+            LOGGER.error(ex, "Unsafe army file name");
+            return;
         }
-
-        mulFile = new File("./data/armies/" + mulName);
         try {
             FileOutputStream out = new FileOutputStream(mulFile);
             PrintStream p = new PrintStream(out);

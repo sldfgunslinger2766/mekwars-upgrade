@@ -176,7 +176,8 @@ public class SignOn extends CommandBase implements ICommands {
                 LOGGER.error("Sign On Error: Null exception message");
                 LOGGER.error(e, "");
             } else if (e.getMessage().equals(ACCESS_DENIED)) {
-                //client.setUserId(null);
+                client.setAccessLevel(IAuthenticator.NONE);
+                client.setUserId(null);
                 client.error(ACCESS_DENIED, e.getMessage());
                 String key;
                 do {

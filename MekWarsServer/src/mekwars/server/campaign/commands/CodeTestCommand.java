@@ -50,13 +50,14 @@
 package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.util.discord.DiscordMessageHandler;
 
 public class CodeTestCommand implements Command {
 
     final int ACTION_START = 0;
     final int ACTION_STOP = 1;
-    int accessLevel = 0;
+    int accessLevel = IAuthenticator.ADMIN;
     String syntax = "start or stop";
 
     public void process(java.util.StringTokenizer command, String Username) {

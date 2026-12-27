@@ -550,7 +550,11 @@ public final class CampaignMain implements Serializable {
                             task.equals("MM") ||
                             task.equals("IN_CHARACTER") ||
                             task.equals("IC"))) {
-                    LOGGER.info("{}: {}", Username, text);
+                    if (task.equals("REGISTER")) {
+                        LOGGER.info("{}: REGISTER", Username);
+                    } else {
+                        LOGGER.info("{}: {}", Username, text);
+                    }
                 }
 
                 Command command = commands.get(task);
@@ -953,6 +957,14 @@ public final class CampaignMain implements Serializable {
          */
         ShortOperation shortOpForPlayer = getOpsManager().getShortOpForPlayer(reporter);
         if (shortOpForPlayer == null) {
+            return;
+        }
+
+        SPlayer authenticatedReporter = this.getPlayer(Username);
+        if (!shortOpForPlayer.isBotBattle()
+              && !Username.startsWith("[Dedicated]")
+              && ((authenticatedReporter == null) || !shortOpForPlayer.hasPlayer(authenticatedReporter))) {
+            LOGGER.warn("Ignored battle report because sender {} is not a participant.", Username);
             return;
         }
 
