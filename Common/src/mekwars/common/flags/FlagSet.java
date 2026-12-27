@@ -82,9 +82,9 @@ public class FlagSet {
     }
 
     /**
-     * Returns a Vector<String> of all flag names.  Used to create menus and such with the names
+     * Returns a {@code Vector<String>} of all flag names.  Used to create menus and such with the names
      *
-     * @return Vector<String>
+     * @return the names of all flags
      */
     public Vector<String> getFlagNames() {
         Vector<String> vector = new Vector<>();

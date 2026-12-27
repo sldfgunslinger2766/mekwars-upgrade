@@ -76,7 +76,7 @@ import mekwars.common.util.SpringLayoutHelper;
  * (activating and remembering it as the map's current selection) and closes the dialog;
  * pressing Cancel (or any non-OK action) just disposes the dialog without changing the map.
  *
- * @urgru 5.2.05
+ * urgru 5.2.05
  */
 
 public class PlanetSearchDialog extends javax.swing.JDialog implements java.awt.event.ActionListener {

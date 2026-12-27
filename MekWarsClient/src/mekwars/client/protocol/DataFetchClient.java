@@ -524,7 +524,7 @@ public class DataFetchClient {
      * Regardless of the data sent, if there is a 0% chance for meks to get the trait skill the help menu will not be
      * shown.
      *
-     * @see CMainFrame.java
+     * @see mekwars.common.gui.CMainFrame
      */
     public void getServerTraitFiles() throws java.io.IOException {
 

@@ -264,7 +264,7 @@ public class SUnitFactory extends UnitFactory implements Serializable {
     }
 
     /**
-     * @param planet The planet to set.
+     * @param sPlanet The planet to set.
      */
     public void setPlanet(SPlanet sPlanet) {
         this.planet = sPlanet;

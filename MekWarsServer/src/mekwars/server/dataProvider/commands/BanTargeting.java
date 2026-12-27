@@ -69,7 +69,7 @@ public class BanTargeting implements ServerCommand {
     static final File BAN_FILE = new File("./campaign/bantarget.dat");
 
     /**
-     * @see ServerCommand#execute(Date, java.io.PrintWriter, mekwars.common.CampaignData)
+     * @see ServerCommand#execute
      */
     @Override
     public void execute(Date timestamp, BinWriter out, CampaignData data) throws Exception {

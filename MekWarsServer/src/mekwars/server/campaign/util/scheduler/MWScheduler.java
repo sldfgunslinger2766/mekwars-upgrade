@@ -60,8 +60,6 @@ public class MWScheduler implements ScheduleHandler {
 
     /**
      * Exists solely to defeat instantiation.
-     *
-     * @return
      */
     protected MWScheduler() {}
 

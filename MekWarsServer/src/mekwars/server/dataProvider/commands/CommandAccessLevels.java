@@ -71,7 +71,7 @@ import mekwars.server.dataProvider.ServerCommand;
 public class CommandAccessLevels implements mekwars.server.dataProvider.ServerCommand {
 
     /**
-     * @see ServerCommand#execute(Date, java.io.PrintWriter, mekwars.common.CampaignData)
+     * @see ServerCommand#execute
      */
     public void execute(java.util.Date timestamp, BinWriter out, CampaignData data)
           throws Exception {

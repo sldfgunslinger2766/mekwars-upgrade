@@ -878,7 +878,7 @@ public class UnitUtils {
     }
 
     /**
-     * Convenience overload of {@link #getTechRoll(Entity, int, int, int, boolean, int, int, boolean)} that assumes
+     * Convenience overload of {@link #getTechRoll(Entity, int, int, int, boolean, int, boolean)} that assumes
      * the repair is not being performed as a salvage-job (see that method for the full rules).
      */
     public static int getTechRoll(Entity unit, int location, int slot, int techType, boolean armor, int techLevel) {

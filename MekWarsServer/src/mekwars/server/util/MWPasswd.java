@@ -59,9 +59,11 @@ import mekwars.server.campaign.SPlayer;
 
 /**
  * Represents a unix-style passwd file with three colon-delimited fields:
+ * <ul>
  * <li>userId (String)
  * <li>access level (int)
  * <li>crypted password (String)
+ * </ul>
  */
 
 public class MWPasswd implements ICommands {

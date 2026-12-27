@@ -712,7 +712,7 @@ public class CHSPanel extends JPanel {
     }
 
     /**
-     * Change the component display for a given weight & type combo. Called from FactionStatusScreenUpdateCommand.java
+     * Change the component display for a given weight and type combo. Called from FactionStatusScreenUpdateCommand.java
      * when client receives FactionStatusScreenUpdateCommand|CC| command. Because components are so simple, change is
      * always used and there are no adds/removes.
      *

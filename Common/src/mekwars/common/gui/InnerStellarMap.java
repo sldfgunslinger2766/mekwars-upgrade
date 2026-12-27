@@ -172,7 +172,7 @@ public class InnerStellarMap extends JComponent
      */
     private final Map<Integer, Influences> changesSinceLastRefresh;
     /**
-     * The current configuration & filtration options.
+     * The current configuration and filtration options.
      */
     InnerStellarMapConfig conf = new InnerStellarMapConfig();
     /** Polylines loaded from the optional {@code data/mapoverlay.txt} file, drawn when overlay display is on. */

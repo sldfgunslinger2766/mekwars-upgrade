@@ -60,7 +60,7 @@ import mekwars.server.campaign.pilot.SPilot;
  * A marketplace, where players may sell their units to one another. Admins may configure the type of auction used,
  * min/max list price, min/max list time, and various other behaviours.
  *
- * @urgru 12.29.05
+ * urgru 12.29.05
  */
 public class Market {
     private static final MMLogger LOGGER = MMLogger.create(Market.class);
@@ -364,7 +364,7 @@ public class Market {
      * that would require giving the hash to the command. As is, the hash is touched only in this class, and I'd like to
      * keep it that way.
      *
-     * @urgru 12.29.05
+     * urgru 12.29.05
      */
     public String getPlayerBidsString(String playerName) {
         String result = "Current Bids:<br> ";

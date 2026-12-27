@@ -68,7 +68,7 @@ import megamek.logging.MMLogger;
  * the proper ICommandProcessorRemote.  Instance of ICommandProcessorRemote are kept in a registry (HashMap), using the
  * constants in ICommands as keys.
  *
- * @see com.lyrisoft.chat.ICommands
+ * Originally: com.lyrisoft.chat.ICommands
  */
 public class CommandProcessorRemote implements ICommands {
     private static final MMLogger LOGGER = MMLogger.create(CommandProcessorRemote.class);
@@ -131,7 +131,7 @@ public class CommandProcessorRemote implements ICommands {
      * @param command   the first argument of the command
      * @param processor an ICommandProcessorRemote instance that will handle the new command.
      *
-     * @see com.lyrisoft.chat.server.local.CommandProcessorLocal#extendCommandSet
+     * Originally: com.lyrisoft.chat.server.local.CommandProcessorLocal#extendCommandSet
      */
     public static void extendCommandSet(String command, ICommandProcessorRemote processor) {
         _processors.put(command, processor);
@@ -154,8 +154,8 @@ public class CommandProcessorRemote implements ICommands {
      * If the access level on the client is less than the required access, then send a
      * generalError() to the client.
      *
-     * @see com.lyrisoft.chat.server.remote.command
-     * @see com.lyrisoft.chat.server.remote.MWChatClient#generalError
+     * Originally: com.lyrisoft.chat.server.remote.command
+     * Originally: com.lyrisoft.chat.server.remote.MWChatClient#generalError
      */
     public static void process(String input, MWChatClient client) {
 
@@ -184,7 +184,7 @@ public class CommandProcessorRemote implements ICommands {
     /**
      * Decompose a raw message into an array of String, splitting on the DELIMITER defined in ICommands.
      *
-     * @see com.lyrisoft.chat.ICommands
+     * Originally: com.lyrisoft.chat.ICommands
      */
     public static String[] decompose(String input) {
         java.util.StringTokenizer st = new java.util.StringTokenizer(input, DELIMITER);

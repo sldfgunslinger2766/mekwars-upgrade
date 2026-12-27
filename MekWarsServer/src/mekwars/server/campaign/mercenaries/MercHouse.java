@@ -117,7 +117,7 @@ public class MercHouse extends SHouse {
     /**
      * @return int number of bays given to SOLies
      *
-     * @urgru 8/18/04
+     * urgru 8/18/04
      *       <p>
      *       Override the getBaysProvided from SHouse and return MercHouseBays from the campaignconfig.txt
      */
@@ -227,7 +227,7 @@ public class MercHouse extends SHouse {
 
     /**
      * Mercs get no welfare, instead a loan rec. urgru 11/11/02
-     * <sPlayer>
+     * <p>
      * A method which overrides standard faction welfare, removing financial assistance for mercs.
      *
      * @param sPlayer - player being checked

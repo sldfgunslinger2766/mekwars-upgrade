@@ -94,6 +94,7 @@ public class RetrieveMulCommand implements mekwars.server.campaign.commands.Comm
             java.io.File mul = new java.io.File(fileName);
             if (!mul.exists()) {
                 CampaignMain.campaignMain.toUser("Unable to find file " + name, Username);
+                return;
             }
             StringBuffer sendData = new StringBuffer("PL|RMF|");
             java.io.FileInputStream fis = new java.io.FileInputStream(mul);
@@ -111,19 +112,14 @@ public class RetrieveMulCommand implements mekwars.server.campaign.commands.Comm
 
         } catch (Exception ex) {
             CampaignMain.campaignMain.toUser("File Not found", Username, true);
+            return;
+        } finally {
             if (br != null) {
                 try {
                     br.close();
                 } catch (java.io.IOException e) {
                     LOGGER.error(e, "");
                 }
-            }
-            return;
-        } finally {
-            try {
-                br.close();
-            } catch (java.io.IOException e) {
-                LOGGER.error(e, "");
             }
         }
 

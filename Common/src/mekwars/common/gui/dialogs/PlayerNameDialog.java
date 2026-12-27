@@ -55,7 +55,7 @@ package mekwars.common.gui.dialogs;
  * boolean to indicate whether to use all players, or only
  * those in the player's faction.
  *
- * @urgru 6.17.05
+ * urgru 6.17.05
  */
 
 import java.awt.event.ActionListener;

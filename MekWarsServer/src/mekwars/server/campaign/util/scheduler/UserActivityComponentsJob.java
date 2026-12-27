@@ -141,7 +141,7 @@ public class UserActivityComponentsJob implements Job, MWRepeatingJob, JobIdenti
      * This method is called every X seconds, where X is defined by the server config variable
      * "Scheduler_PlayerActivity_comps."
      *
-     * @param JobExecutionContext - data provided by the Quartz Scheduler
+     * @param context data provided by the Quartz Scheduler
      */
     @Override
     public void execute(JobExecutionContext context)

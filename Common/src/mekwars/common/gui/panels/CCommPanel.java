@@ -237,7 +237,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
          * Instead of making 6 HyperLinkListeners, make one here and use it for
          * all tabs.
          *
-         * @urgru 7.17.05
+         * urgru 7.17.05
          */
         MMNetHyperLinkListener chatHLL = new MMNetHyperLinkListener(this.client);
 

@@ -1433,7 +1433,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     }
 
     /**
-     * @Salient , this is for subfaction enforcement rule when player presses buy new, it pulls from correct
+     * Salient: this is for subfaction enforcement rule when player presses buy new, it pulls from correct
      *       factory
      *
      */
@@ -1605,7 +1605,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      *
      * @param weight   - int, the weight class to add to
      * @param type_id  - int, type of of PP to add
-     * @param quantity - int, number of components to add
+     * @param val      - int, number of components to add
      */
     public String addPP(int weight, int type_id, int val, boolean sendUpdate) {
 

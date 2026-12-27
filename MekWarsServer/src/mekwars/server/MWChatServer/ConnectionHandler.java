@@ -90,8 +90,8 @@ public class ConnectionHandler extends AbstractConnectionHandler {
     /**
      * Construct a ConnectionHandler for the given socket
      *
-     * @param s        - the socket
-     * @param listener - object that will be notified with incoming messages
+     * @param socket the socket
+     * @param client the client that will be notified with incoming messages
      *
      * @throws IOException - if there is a problem reading or writing to the socket
      */

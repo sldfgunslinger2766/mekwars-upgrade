@@ -63,8 +63,6 @@ import megamek.common.equipment.WeaponType;
  * class represents one concrete listing with a single cost/amount, and lazily classifies itself into one of the
  * {@code PART_*} categories and a tech base ("Clan"/"IS"/"All") the first time that information is requested. See
  * {@link #getEquipmentName()} and {@link #getTech(int)} for the classification logic.
- *
- * @see CBMUnit
  */
 public class BMEquipment {
 

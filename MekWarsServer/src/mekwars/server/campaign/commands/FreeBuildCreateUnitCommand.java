@@ -65,7 +65,7 @@ import mekwars.server.campaign.pilot.SPilot;
  * table to ensure that a legal unit has been requested. This was originally created for new players only, however it
  * has been expanded to allow the player to create their starting hangar after defecting to a new faction.
  *
- * @Salient 2017.9.01
+ * Salient 2017.9.01
  */
 public class FreeBuildCreateUnitCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(FreeBuildCreateUnitCommand.class);

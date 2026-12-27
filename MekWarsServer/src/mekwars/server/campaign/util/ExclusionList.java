@@ -119,8 +119,6 @@ public class ExclusionList {
      * truthful passing of the fromAdmin boolean).
      *
      * @param name - String, name to remove
-     *
-     * @return
      */
     public void removeExclude(boolean fromAdmin, String name) {
         if (fromAdmin) {

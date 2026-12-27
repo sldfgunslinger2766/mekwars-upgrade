@@ -1334,7 +1334,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
      * and set a unit as unmaintained without incurring any maintainance penalty w/
      * Unit.setStatus(STATUS_UNMAINTAINED).
      *
-     * @urgru 8/4/04
+     * urgru 8/4/04
      */
     public void setUnmaintainedStatus() {
 

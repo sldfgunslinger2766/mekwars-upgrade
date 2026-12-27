@@ -63,7 +63,7 @@ import javax.swing.SpringLayout;
  * the panel border. The panel passed in must already use a {@link SpringLayout} and already contain its child
  * components (added in the desired left-to-right, top-to-bottom order) before calling {@code setupSpringGrid}.
  *
- * @urgru
+ * urgru
  */
 public class SpringLayoutHelper {
 

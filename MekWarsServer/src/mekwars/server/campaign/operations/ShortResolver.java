@@ -2427,7 +2427,7 @@ public class ShortResolver {
      * values are loaded from the passed Operation and checked/applied. Some have commented that this is too procedural
      * and not very OO; however, it works. Anyone who cares to beautify the process is more than welcome to do so.
      *
-     * @urgru 8.26.05
+     * urgru 8.26.05
      */
     private void assembleDescriptionStrings(Operation o, ShortOperation so) {
 

@@ -51,7 +51,7 @@ import mekwars.server.util.MWPasswdRecord;
  * Authenitcator that reads from a password file.<p>
  * <p>
  * The file is made up of colon-delimited fields:
- * <userId>:<access_level>:<password>
+ * {@code <userId>:<access_level>:<password>}
  * <p>
  * If a user if found in the password file, his password is checked. If a user is not found in the password file, the
  * access level IAuthenticator.USER is returned.

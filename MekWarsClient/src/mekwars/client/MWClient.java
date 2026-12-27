@@ -258,7 +258,7 @@ public final class MWClient extends GameHost implements IClient {
             }
 
             /*
-             * @urgru 11.24.05 SignOnDialog used to be shown in later in
+             * urgru 11.24.05 SignOnDialog used to be shown in later in
              * construction. This made it impossible for players to change the
              * target IP and/or DATAPORT before attempting to fetch needed data.
              * Although a properly configured serverdata.dat would keep this
@@ -2454,7 +2454,7 @@ public final class MWClient extends GameHost implements IClient {
     /*
      * Rewritten in order to allow ConfigPage to reset the skin on the fly.
      *
-     * @urgru 2.21.05
+     * urgru 2.21.05
      */
 
     /**

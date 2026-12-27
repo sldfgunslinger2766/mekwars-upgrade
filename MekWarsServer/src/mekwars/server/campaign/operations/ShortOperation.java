@@ -292,7 +292,7 @@ public class ShortOperation implements Comparable<Object> {
 
     /**
      * Method which adds an attacker to the short. Should only be called after validation.
-     * <sPlayer>
+     * <p>
      * NOTE: Ops store sArmy player's NAME, not sArmy special player like the old TaskPlayer. Instead of sArmy special
      * player. The ID# of the army used in the game is keyed to the player name.
      */
@@ -2806,8 +2806,6 @@ public class ShortOperation implements Comparable<Object> {
      * <p>
      * Used by GamesCommand to filter output. We assume that s is all lowercase, b/c Games lowercases its faction
      * filter
-     *
-     * @ parse.
      */
     public boolean hasPlayerWhoseHouseBeginsWith(String s) {
         for (String currN : getAllPlayerNames()) {

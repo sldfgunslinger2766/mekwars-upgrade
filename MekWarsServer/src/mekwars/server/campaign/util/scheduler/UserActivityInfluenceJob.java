@@ -97,8 +97,7 @@ public class UserActivityInfluenceJob implements Job, MWRepeatingJob, JobIdentif
      * @param userName          - the name of the user going active
      * @param weightedArmyValue the value of the player's armies
      * @param factionName       the faction the player fights for
-     *
-     * @Wparam frequency how often (in seconds) the player is granted flu
+     * @param frequency         how often (in seconds) the player is granted flu
      */
     public static void submit(String userName, Double weightedArmyValue, String factionName, int frequency) {
         JobDetail job = newJob(mekwars.server.campaign.util.scheduler.UserActivityInfluenceJob.class)
@@ -139,7 +138,7 @@ public class UserActivityInfluenceJob implements Job, MWRepeatingJob, JobIdentif
      * This method is called every X seconds, where X is defined by the server config variable
      * "Scheduler_PlayerActivity_flu."
      *
-     * @param JobExecutionContext - data provided by the Quartz Scheduler
+     * @param context data provided by the Quartz Scheduler
      */
     @Override
     public void execute(JobExecutionContext context)

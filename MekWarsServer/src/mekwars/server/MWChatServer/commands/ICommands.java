@@ -71,8 +71,8 @@ package mekwars.server.MWChatServer.commands;
  * <b>Note:</b> Consult the protocol documentation instead of this
  * class.  It's messy in here.
  *
- * @see com.lyrisoft.chat.server.local.CommandMakerLocal
- * @see com.lyrisoft.chat.server.remote.CommandMakerRemote
+ * Originally: com.lyrisoft.chat.server.local.CommandMakerLocal
+ * Originally: com.lyrisoft.chat.server.remote.CommandMakerRemote
  */
 public interface ICommands {
 
@@ -133,7 +133,7 @@ public interface ICommands {
      * <p>
      * Tell the server about what version of the client this is. This can be a freeform string.  The first
      * space-delmited token should be the protocol version implemented: 1.0 = basic; 1.1 = basic + deflate. The default
-     * implementation sends "NFC Classic. Java version <vendor> - <version> on <os>".
+     * implementation sends {@code "NFC Classic. Java version <vendor> - <version> on <os>"}.
      * <p>
      * It is suggested that writers of new clients send this command once, after authentication takes place.<p>
      * <p>
