@@ -36,6 +36,7 @@ package mekwars.server.campaign.commands;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
@@ -54,7 +55,6 @@ import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.commands.leader.ResearchUnitCommand;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
@@ -130,12 +130,28 @@ class ResearchUnitCommandTest extends CommandTestBase {
     // The next test shows an error in the program. It expects the right behavior and is to be enabled with the fix.
 
     @Test
-    @Disabled("Bug: the table of rewards is replaced by the standard table and loses its own units")
     void rewardTableKeepsItsUnits() throws IOException {
         research("Centurion.mtf");
 
         String table = Files.readString(reward);
         assertTrue(table.contains("Rare.mtf"), table);
         assertEquals(1, table.lines().filter(line -> line.contains("Centurion.mtf")).count());
+    }
+
+    @Test
+    void tableOfAllFactionsStaysAsItIs() throws IOException {
+        Path common = Path.of("data", "buildtables", "standard", "Common_Medium.txt");
+        assumeFalse(Files.exists(common));
+        Files.delete(standard);
+        Files.writeString(common, "1 Omega.mtf\n");
+        try {
+            research("Centurion.mtf");
+
+            assertEquals("1 Omega.mtf\n", Files.readString(common));
+            String table = Files.readString(standard);
+            assertTrue(table.contains("Omega.mtf") && table.contains("Centurion.mtf"), table);
+        } finally {
+            Files.delete(common);
+        }
     }
 }

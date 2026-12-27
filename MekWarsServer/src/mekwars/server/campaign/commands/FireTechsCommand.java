@@ -94,6 +94,11 @@ public class FireTechsCommand implements Command {
             return;
         }//end catch
 
+        if (numtofire < 1) {
+            CampaignMain.campaignMain.toUser("AM:The number of technicians must be positive.", Username, true);
+            return;
+        }
+
         //Check to see if the player is firing too many technicians
         if (p.getTechnicians() < numtofire) {
             CampaignMain.campaignMain.toUser("AM:You tried to fire " +
@@ -182,6 +187,16 @@ public class FireTechsCommand implements Command {
         }
 
         techType = Integer.parseInt(command.nextToken());
+
+        if (numberOfTechs < 1) {
+            CampaignMain.campaignMain.toUser("AM:The number of technicians must be positive.", Username, true);
+            return;
+        }
+
+        if ((techType < UnitUtils.TECH_GREEN) || (techType > UnitUtils.TECH_ELITE)) {
+            CampaignMain.campaignMain.toUser("AM: " + getSyntax(), Username, true);
+            return;
+        }
 
         int totalTechsToFire = player.getTotalTechs().elementAt(techType);
         int availableTechsToFire = player.getAvailableTechs().elementAt(techType);

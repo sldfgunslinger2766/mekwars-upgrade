@@ -110,7 +110,7 @@ public class DonatePilotCommand implements Command {
                     mechdonateprize = p.getMoney();
                     p.addMoney(-mechdonateprize);
                 }
-                p.addInfluence(-infToDonate);
+                p.addInfluence(-Math.min(infToDonate, Math.max(p.getInfluence(), 0)));
             } else {
                 CampaignMain.campaignMain.toUser("AM:You can't afford to retrain this pilot. You need " +
                                                        CampaignMain.campaignMain.moneyOrFluMessage(true,

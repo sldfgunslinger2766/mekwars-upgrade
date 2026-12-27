@@ -49,6 +49,7 @@
 
 package mekwars.server.campaign.commands.admin;
 import megamek.logging.MMLogger;
+import mekwars.common.util.SafePath;
 import mekwars.server.campaign.CampaignMain;
 
 
@@ -80,12 +81,19 @@ public class RetrieveMulCommand implements mekwars.server.campaign.commands.Comm
                                                    ".", Username, true);
             return;
         }
-        String fileName = "./data/armies/" + command.nextToken();
+        String name = command.nextToken();
+        String fileName;
+        try {
+            fileName = SafePath.resolveChild(java.nio.file.Path.of("data", "armies"), name).toString();
+        } catch (java.io.IOException ex) {
+            CampaignMain.campaignMain.toUser("Mul files must be in data/armies.", Username, true);
+            return;
+        }
         java.io.BufferedReader br = null;
         try {
             java.io.File mul = new java.io.File(fileName);
             if (!mul.exists()) {
-                CampaignMain.campaignMain.toUser("Unable to find file " + fileName, Username);
+                CampaignMain.campaignMain.toUser("Unable to find file " + name, Username);
             }
             StringBuffer sendData = new StringBuffer("PL|RMF|");
             java.io.FileInputStream fis = new java.io.FileInputStream(mul);
@@ -119,7 +127,7 @@ public class RetrieveMulCommand implements mekwars.server.campaign.commands.Comm
             }
         }
 
-        CampaignMain.campaignMain.doSendModMail("NOTE", Username + " has retrived mul file " + fileName);
+        CampaignMain.campaignMain.doSendModMail("NOTE", Username + " has retrived mul file " + name);
 
     }
 

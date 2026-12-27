@@ -34,6 +34,7 @@ package mekwars.common.util;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 
 /** Confines a caller- or server-supplied file name to one directory. */
@@ -53,8 +54,14 @@ public final class SafePath {
             throw new IOException("A file name is required");
         }
 
-        Path name = Path.of(relativeName);
-        if (name.isAbsolute()) {
+        Path name;
+        try {
+            name = Path.of(relativeName);
+        } catch (InvalidPathException ex) {
+            throw new IOException("The file name has characters that are not allowed", ex);
+        }
+        // On Windows, "C:file" and "\\file" are not absolute, but do not stay in the directory either.
+        if (name.isAbsolute() || (name.getRoot() != null)) {
             throw new IOException("Absolute file names are not allowed");
         }
 

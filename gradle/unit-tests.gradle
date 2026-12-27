@@ -11,6 +11,7 @@ apply plugin: 'jacoco'
 
 dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter:6.0.3'
+    // the version of MegaMek; 5.25.0 cannot mock OperationsDialog ("Too many operations")
     testImplementation 'org.mockito:mockito-core:5.23.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:6.0.3'
 }

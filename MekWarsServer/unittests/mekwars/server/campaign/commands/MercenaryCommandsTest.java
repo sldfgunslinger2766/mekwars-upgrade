@@ -55,7 +55,6 @@ import mekwars.server.campaign.commands.mod.TerminateContractCommand;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests the contracts between players and mercenaries. Natasha is a mercenary. */
@@ -143,7 +142,6 @@ class MercenaryCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: the employer pays with money that is gone, and the mercenary gets it nevertheless")
     void employerStillNeedsTheMoney() {
         send(new OfferContractCommand(), "Natasha#1000#60#exp", hanse);
         when(hanse.getMoney()).thenReturn(0);

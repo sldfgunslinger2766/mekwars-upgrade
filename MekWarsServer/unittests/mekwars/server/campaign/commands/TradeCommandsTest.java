@@ -39,7 +39,7 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -82,10 +82,10 @@ class TradeCommandsTest extends CommandTestBase {
         when(davion.getPriceForUnit(Unit.HEAVY, Unit.MEK)).thenReturn(300);
         when(davion.getInfluenceForUnit(Unit.HEAVY, Unit.MEK)).thenReturn(60);
         when(davion.getPPCost(Unit.HEAVY, Unit.MEK)).thenReturn(80);
-        // remembers to whom a player sells
+        // remembers what a player offers
         for (SPlayer player : new SPlayer[] { hanse, melissa, theodore }) {
-            doAnswer(call -> when(player.getPlayerSellingto()).thenReturn(call.getArgument(0))).when(player)
-                  .setPlayerSellingto(anyString());
+            doCallRealMethod().when(player).offerDirectSale(anyString(), anyInt(), anyInt());
+            doCallRealMethod().when(player).takeDirectSaleOffer(anyString(), anyInt(), anyInt());
         }
         when(campaign.operations().getScrapThreads()).thenReturn(new TreeMap<>());
     }
@@ -183,6 +183,27 @@ class TradeCommandsTest extends CommandTestBase {
     }
 
     @Test
+    void offerIsUsedOnlyOnce() {
+        send(new DirectSellUnitCommand(), "Melissa#Hanse#5#100", hanse);
+        send(new DirectSellUnitCommand(), "Melissa#Hanse#5#100#CONFIRM", theodore);
+        verify(melissa, never()).addUnit(any(), anyBoolean());
+
+        send(new DirectSellUnitCommand(), "Melissa#Hanse#5#100#CONFIRM", melissa);
+        send(new DirectSellUnitCommand(), "Melissa#Hanse#5#100#CONFIRM", melissa);
+        verify(melissa).addUnit(unit, true);
+    }
+
+    @Test
+    void impossiblePricesAreRefused() {
+        send(new DirectSellUnitCommand(), "Melissa#Hanse#5#-1", hanse);
+        assertMessage("must not be negative");
+        send(new DirectSellUnitCommand(), "Melissa#Hanse#5#" + Integer.MAX_VALUE, hanse);
+        assertMessage("price is too high");
+
+        verify(hanse, never()).offerDirectSale(anyString(), anyInt(), anyInt());
+    }
+
+    @Test
     void directSaleNeedsMoney() {
         when(melissa.getMoney()).thenReturn(139);
         send(new DirectSellUnitCommand(), "Melissa#Hanse#5#100", hanse);
@@ -232,7 +253,7 @@ class TradeCommandsTest extends CommandTestBase {
 
         assertMessage("has the same IP");
         verify(hanse, never()).removeUnit(anyInt(), anyBoolean());
-        verify(hanse, never()).setPlayerSellingto("Melissa");
+        verify(hanse, never()).offerDirectSale(anyString(), anyInt(), anyInt());
     }
 
     @Test
@@ -303,7 +324,6 @@ class TradeCommandsTest extends CommandTestBase {
     // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fix.
 
     @Test
-    @Disabled("Bug: anybody can offer the units of another player, and so get them without the owner")
     void onlyTheOwnerOffersAUnit() {
         send(new DirectSellUnitCommand(), "Melissa#Hanse#5#0", theodore);
         send(new DirectSellUnitCommand(), "Melissa#Hanse#5#0#CONFIRM", melissa);
@@ -312,7 +332,6 @@ class TradeCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: the buyer can write the own name in small letters to pass the check, and take any unit alone")
     void buyerCannotOfferInSmallLetters() {
         send(new DirectSellUnitCommand(), "melissa#Hanse#5#0", melissa);
         send(new DirectSellUnitCommand(), "melissa#Hanse#5#0#CONFIRM", melissa);
@@ -321,7 +340,6 @@ class TradeCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: the price is not remembered; the buyer can change it in the confirmation, even below 0")
     void buyerCannotChangeThePrice() {
         send(new DirectSellUnitCommand(), "Melissa#Hanse#5#100", hanse);
         send(new DirectSellUnitCommand(), "Melissa#Hanse#5#-900#CONFIRM", melissa);

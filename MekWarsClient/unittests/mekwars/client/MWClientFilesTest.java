@@ -104,7 +104,6 @@ class MWClientFilesTest {
     }
 
     @Test
-    @Disabled("Bug: a file name from the server with .. is written outside of data/armies")
     void armyFilesStayInTheirFolder() throws IOException {
         Path escaped = Path.of("data", "ClientTestEscaped.mul");
         try {
@@ -117,7 +116,6 @@ class MWClientFilesTest {
     }
 
     @Test
-    @Disabled("Bug: an operation name from the server with .. is written outside of the operations folder")
     void operationFilesStayInTheirFolder() throws IOException {
         Path escaped = Path.of("data", "ClientTestEscaped.txt");
         try {

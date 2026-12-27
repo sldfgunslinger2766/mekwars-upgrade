@@ -83,6 +83,17 @@ public class AcceptContractCommand implements Command {
                       claimingPlayer) {//player can attempt to take offer
                 //check to see if offer is from player merc wants to accept from
                 if (info.getOfferingPlayerName().equalsIgnoreCase(offeringPlayerName)) {
+                    // the employer may have spent the money since the offer
+                    if (offeringPlayer.getMoney() < info.getPayment()) {
+                        CampaignMain.campaignMain.toUser("AM:" + offeringPlayerName +
+                                                               " can no longer pay for this contract.", Username, true);
+                        CampaignMain.campaignMain.toUser("AM:" + claimingPlayerName +
+                                                               " wanted to accept your contract, but you cannot pay" +
+                                                               " for it.",
+                              offeringPlayerName,
+                              true);
+                        return;
+                    }
                     //save contract
                     mekwars.server.campaign.mercenaries.MercHouse factionToSaveContract = (mekwars.server.campaign.mercenaries.MercHouse) (claimingPlayer.getMyHouse());
                     factionToSaveContract.setContract(info, claimingPlayer);

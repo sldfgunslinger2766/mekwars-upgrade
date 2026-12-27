@@ -76,6 +76,9 @@ import mekwars.server.util.RepairTrackingThread;
  */
 public class RepairUnitCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(RepairUnitCommand.class);
+    /** More than the difference between the hardest and the easiest roll */
+    private static final int MAXIMUM_WORK_MODIFIER = 15;
+
     int accessLevel = IAuthenticator.NONE;
     String syntax = "";
 
@@ -102,6 +105,13 @@ public class RepairUnitCommand implements Command {
             boolean sendDialogUpdate = MathUtility.parseBoolean(command.nextToken(), false);
 
             retries = Math.max(0, retries);
+            // The time doubles with every step, and the price rises: neither may overflow.
+            techWorkMod = Math.clamp(techWorkMod, -MAXIMUM_WORK_MODIFIER, MAXIMUM_WORK_MODIFIER);
+
+            if ((techType < UnitUtils.TECH_GREEN) || (techType > UnitUtils.TECH_REWARD_POINTS)) {
+                CampaignMain.campaignMain.toUser("FSM|There are no such technicians.", Username, false);
+                return;
+            }
 
             SPlayer player = CampaignMain.campaignMain.getPlayer(Username);
             SUnit unit = player.getUnit(unitID);

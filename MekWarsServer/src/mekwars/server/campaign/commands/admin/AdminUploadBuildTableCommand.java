@@ -50,6 +50,7 @@
 package mekwars.server.campaign.commands.admin;
 
 
+import mekwars.common.util.SafePath;
 import mekwars.server.campaign.CampaignMain;
 
 public class AdminUploadBuildTableCommand implements mekwars.server.campaign.commands.Command {
@@ -79,7 +80,14 @@ public class AdminUploadBuildTableCommand implements mekwars.server.campaign.com
                                                    ".", Username, true);
             return;
         }
-        String fileName = "./data/buildtables/" + command.nextToken();
+        String name = command.nextToken();
+        String fileName;
+        try {
+            fileName = SafePath.resolveChild(java.nio.file.Path.of("data", "buildtables"), name).toString();
+        } catch (java.io.IOException ex) {
+            CampaignMain.campaignMain.toUser("Build tables must be in data/buildtables.", Username, true);
+            return;
+        }
 
         if (!command.hasMoreElements()) {
             CampaignMain.campaignMain.toUser(
@@ -106,7 +114,7 @@ public class AdminUploadBuildTableCommand implements mekwars.server.campaign.com
             p.close();
             out.close();
 
-            CampaignMain.campaignMain.toUser(fileName + " Saved", Username, true);
+            CampaignMain.campaignMain.toUser(name + " Saved", Username, true);
         } catch (Exception ex) {
             CampaignMain.campaignMain.toUser("File Not found", Username, true);
             return;

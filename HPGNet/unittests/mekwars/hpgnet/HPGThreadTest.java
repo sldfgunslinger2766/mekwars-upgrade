@@ -125,7 +125,6 @@ class HPGThreadTest {
     }
 
     @Test
-    @Disabled("Bug: a report with missing fields leaves the tracker marked as busy")
     void anIncompleteReportDoesNotStayInProgress() {
         assertDoesNotThrow(() -> receive("PH%Alpha%1"));
 

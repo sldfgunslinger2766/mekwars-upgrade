@@ -236,44 +236,39 @@ public class MWChatServer implements ICommands {
      * quits.
      */
     public void signOff(MWChatClient client) {
-        if (client.getAccessLevel() == IAuthenticator.NONE) {
+        String key = clientKey(client);
+        // A connection has a name before its password is checked, so it may not be the one that uses the name.
+        boolean isRegistered = (key != null) && _users.remove(key, client);
 
-            // not authenticated means not logged in.
-            // just kill the client and return
-            if (clientKey(client) != null) {
-                try {
-                    _users.remove(clientKey(client));
-                } catch (Exception ex) {
-                    LOGGER.error(ex, "");
-                }
-            }
-
-            client.die();
-            return;
-        }
-
-        Object o = null;
-        synchronized (_users) {
-            o = _users.remove(clientKey(client));
-        }
-
-        if (o != null) {
+        if (isRegistered && (client.getAccessLevel() != IAuthenticator.NONE)) {
             // inform all the rooms that this user is gone
             synchronized (_rooms) {
 
-                for (String key : _rooms.keySet()) {
-                    RoomServer room = _rooms.get(key);
+                for (String roomKey : _rooms.keySet()) {
+                    RoomServer room = _rooms.get(roomKey);
                     room.part(client, true);
                     if (room.isEmpty()) {
-                        LOGGER.info("Removing empty room: " + key);
-                        _rooms.remove(key);
+                        LOGGER.info("Removing empty room: " + roomKey);
+                        _rooms.remove(roomKey);
                     }
                 }
             }
         }
 
         client.die();
+
+        if (isRegistered) {
+            userSignedOff(client.getUserId());
+        }
     }
+
+    /**
+     * Called after the connection of a user was removed. It is not called for a connection that never got the name, or
+     * that a newer connection of the same user has replaced.
+     *
+     * @param userId the name of the user
+     */
+    protected void userSignedOff(String userId) {}
 
     public void joinRoom(MWChatClient client, String roomName, String password) throws Exception {
         String key = roomKey(roomName);

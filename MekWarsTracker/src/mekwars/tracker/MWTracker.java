@@ -352,10 +352,23 @@ public final class MWTracker {
                                    tracker.getProcessingThreads().size() +
                                    " record(s) being processed)");
 
+            try {
+                processLine(line);
+            } catch (RuntimeException ex) {
+                // such as a line with missing fields, which anybody can send
+                tracker.addToLog("- incomplete or wrong line. stop processing.");
+                tracker.addToLog(ex);
+            } finally {
+                //the page is only generated while nothing is processed
+                tracker.getProcessingThreads().remove(this);
+            }
+        }
+
+        /** Stores the content of one report. */
+        private void processLine(String line) {
             //break out if there's no actual text in line
             if (line == null || line.trim().equals("")) {
                 tracker.addToLog("- empty line. stop processing. unblock.");
-                tracker.getProcessingThreads().remove(this);
                 return;
             }
 
@@ -400,7 +413,6 @@ public final class MWTracker {
                 } catch (Exception e) {
                     tracker.addToLog("Error processing SS%");
                     tracker.addToLog(e);
-                    tracker.getProcessingThreads().remove(this);
                     return;
                 }
             }//end "SS"
@@ -458,7 +470,6 @@ public final class MWTracker {
                 } catch (Exception e) {
                     tracker.addToLog("Error while processing UI%");
                     tracker.addToLog(e);
-                    tracker.getProcessingThreads().remove(this);
                     return;
                 }
             }//end "UI"
@@ -510,16 +521,10 @@ public final class MWTracker {
                 } catch (Exception e) {
                     tracker.addToLog("Error while processing PH%");
                     tracker.addToLog(e);
-                    tracker.getProcessingThreads().remove(this);
                     return;
                 }
             }//end "PH"
-
-            //processing is finished. remove from vec then return.
-            tracker.getProcessingThreads().remove(this);
-            return;
-
-        }//end run()
+        }
     }//end ProcessingThread
 
     /**
@@ -729,7 +734,7 @@ public final class MWTracker {
                                         "</td>" +
                                         //tgames
                                         "<td STYLE=\"text-align: center;\">" +
-                                        desc +
+                                        HtmlUtil.text(desc) +
                                         "</td>" +
                                         //desc
                                         "<td STYLE=\"text-align: center;\">" +
@@ -758,7 +763,7 @@ public final class MWTracker {
                                         "</td>" +
                                         //tgames
                                         "<td STYLE=\"text-align: center;\">" +
-                                        desc +
+                                        HtmlUtil.text(desc) +
                                         "</td>" +
                                         //desc
                                         "<td STYLE=\"text-align: center;\">" +

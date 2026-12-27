@@ -68,6 +68,7 @@ import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.campaign.targetsystems.TargetSystem;
 import mekwars.common.campaign.targetsystems.TargetTypeOutOfBoundsException;
 import mekwars.common.util.MunitionUtils;
+import mekwars.common.util.SafePath;
 import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.pilot.SPilot;
@@ -545,13 +546,13 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         java.util.Vector<SUnit> mulUnits = new java.util.Vector<SUnit>(1, 1);
 
         java.util.Vector<Entity> loadedUnits = null;
-        java.io.File entityFile = new java.io.File("data/armies/" + filename);
-
         try {
+            // moderators can type the name
+            java.io.File entityFile = SafePath.resolveChild(java.nio.file.Path.of("data", "armies"), filename).toFile();
             loadedUnits = new MULParser(entityFile, null).getEntities();
             loadedUnits.trimToSize();
         } catch (Exception ex) {
-            LOGGER.error("Unable to load file " + entityFile.getName());
+            LOGGER.error("Unable to load file {}", filename);
             LOGGER.error(ex, "");
             return mulUnits;
         }

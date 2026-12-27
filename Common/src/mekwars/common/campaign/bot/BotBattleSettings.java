@@ -123,6 +123,7 @@ public record BotBattleSettings(String hostName, String password, String serverA
         properties.setProperty(HIDDEN_PERCENT, Integer.toString(hiddenPercent));
         properties.setProperty(JOIN_TIMEOUT, Integer.toString(joinTimeout));
         Path passwordFile = file.resolveSibling(PASSWORD_FILE_NAME);
+        Files.deleteIfExists(passwordFile);
         if (file.getFileSystem().supportedFileAttributeViews().contains("posix")) {
             Set<PosixFilePermission> permissions =
                   EnumSet.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE);

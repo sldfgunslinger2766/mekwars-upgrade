@@ -111,6 +111,20 @@ public class DirectSellUnitCommand implements Command {
             return;
         }
 
+        if (sellPrice < 0) {
+            CampaignMain.campaignMain.toUser("AM:The price must not be negative.", Username, true);
+            return;
+        }
+
+        // Only the owner offers a unit, and only the buyer accepts. Names are not case-sensitive.
+        boolean confirmedSend = command.hasMoreTokens() && command.nextToken().equals("CONFIRM");
+        String expectedSender = confirmedSend ? pBuyer.getName() : pSeller.getName();
+        boolean isSamePlayer = pBuyer.getName().equalsIgnoreCase(pSeller.getName());
+        if (isSamePlayer || !Username.equalsIgnoreCase(expectedSender)) {
+            reportIllegalSale(Username, buyer, seller, unitid);
+            return;
+        }
+
         // Newbie House may not send units!
         if (pSeller.getMyHouse().isNewbieHouse()) {
             CampaignMain.campaignMain.toUser("AM:Players in SOL may not direct sell units.", Username, true);
@@ -186,13 +200,6 @@ public class DirectSellUnitCommand implements Command {
             }
         }
 
-        boolean confirmedSend = false;
-        if (command.hasMoreElements()) {
-            if (((String) command.nextElement()).equals("CONFIRM")) {
-                confirmedSend = true;
-            }
-        }
-
         // check transfer charge configuration
         String basePayment = "SellDirect" +
                                    Unit.getWeightClassDesc(m.getWeightClass()) +
@@ -202,28 +209,15 @@ public class DirectSellUnitCommand implements Command {
 
         // if the receiver pays, make sure he can afford the transfer without
         // technicians quitting.
-        int costToRecipient = transferPayment;
-        costToRecipient += sellPrice;
+        long totalCost = (long) transferPayment + sellPrice;
+        if (totalCost >= Integer.MAX_VALUE) {
+            CampaignMain.campaignMain.toUser("AM:The price is too high.", Username, true);
+            return;
+        }
+        int costToRecipient = (int) totalCost;
 
         if (!confirmedSend) {
-            if (Username.equals(buyer)) {
-                CampaignMain.campaignMain.toUser("AM:Illegal transaction! The staff was alerted!", buyer, true);
-                CampaignMain.campaignMain.doSendModMail("NOTE",
-                      Username +
-                            " tried to illegally buy a unit from another player<br>Username: " +
-                            Username +
-                            " Buyer: " +
-                            buyer +
-                            " Seller: " +
-                            seller +
-                            " Unitid: " +
-                            m.getId());
-                pSeller.setPlayerSellingto("");
-                pBuyer.setPlayerSellingto("");
-                return;
-            }
-
-            pSeller.setPlayerSellingto(buyer);
+            pSeller.offerDirectSale(pBuyer.getName(), unitid, sellPrice);
             CampaignMain.campaignMain.toUser(seller +
                                                    " is trying to sell you " +
                                                    StringUtils.aOrAn(m.getModelName(), true) +
@@ -243,20 +237,8 @@ public class DirectSellUnitCommand implements Command {
             return;
         }
 
-        if (!pSeller.getPlayerSellingto().equalsIgnoreCase(buyer)) {
-            CampaignMain.campaignMain.toUser("AM:Illegal transaction! The staff was alerted!", buyer, true);
-            CampaignMain.campaignMain.doSendModMail("NOTE",
-                  Username +
-                        " tried to illegally buy a unit from another player<br>Username: " +
-                        Username +
-                        " Buyer: " +
-                        buyer +
-                        " Seller: " +
-                        seller +
-                        " Unitid: " +
-                        m.getId());
-            pSeller.setPlayerSellingto("");
-            pBuyer.setPlayerSellingto("");
+        if (!pSeller.takeDirectSaleOffer(pBuyer.getName(), unitid, sellPrice)) {
+            reportIllegalSale(Username, buyer, seller, unitid);
             return;
         }
 
@@ -278,8 +260,6 @@ public class DirectSellUnitCommand implements Command {
                                                          true,
                                                          costToRecipient) +
                                                    ").", pBuyer.getName(), true);
-            pSeller.setPlayerSellingto("");
-            pBuyer.setPlayerSellingto("");
             return;
         }// end if(receiver cant pay)
 
@@ -315,14 +295,25 @@ public class DirectSellUnitCommand implements Command {
         pSeller.removeUnit(m.getId(), true);
         pBuyer.addUnit(m, true);
 
-        pSeller.setPlayerSellingto("");
-        pBuyer.setPlayerSellingto("");
-
         if (p.mayAcquireWelfareUnits()) {
             CampaignMain.campaignMain.doSendModMail("NOTE",
                   Username + " has used the Direct Sell Command and sent themself into welfare.");
         }
 
+    }
+
+    private static void reportIllegalSale(String sender, String buyer, String seller, int unitId) {
+        CampaignMain.campaignMain.toUser("AM:Illegal transaction! The staff was alerted!", sender, true);
+        CampaignMain.campaignMain.doSendModMail("NOTE",
+              sender +
+                    " tried to illegally buy a unit from another player<br>Username: " +
+                    sender +
+                    " Buyer: " +
+                    buyer +
+                    " Seller: " +
+                    seller +
+                    " Unitid: " +
+                    unitId);
     }
 
     public int getExecutionLevel() {

@@ -115,9 +115,9 @@ class HPGSubscriberTest {
     }
 
     @Test
-    @Disabled("Bug: a server name or description with HTML goes into the page unescaped")
     void textOfServersIsEscaped() {
         subscriber.setDescription("<script>alert(1)</script>");
+        subscriber.setMWVersion("<script>alert(2)</script>");
 
         subscriber.generateHTMLString();
 

@@ -34,7 +34,9 @@ package mekwars.common.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 
@@ -55,5 +57,20 @@ class SafePathTest {
     void rejectsTraversal() {
         assertThrows(IOException.class, () -> SafePath.resolveChild(folder, "../file.txt"));
         assertThrows(IOException.class, () -> SafePath.resolveChild(folder, "/etc/passwd"));
+    }
+
+    @Test
+    void rejectsPathsWithARootOfTheirOwn() {
+        assumeTrue(File.separatorChar == '\\', "Only Windows has these");
+        for (String name : new String[] { "C:file.txt", "\\file.txt", "\\\\server\\share\\file.txt", "..\\file.txt" }) {
+            assertThrows(IOException.class, () -> SafePath.resolveChild(folder, name), name);
+        }
+    }
+
+    @Test
+    void rejectsNamesThatAreNoPath() {
+        for (String name : new String[] { null, "", " ", "a\0b" }) {
+            assertThrows(IOException.class, () -> SafePath.resolveChild(folder, name));
+        }
     }
 }

@@ -48,6 +48,11 @@
 
 package mekwars.server.campaign.commands.leader;
 
+import java.io.File;
+import java.util.concurrent.ConcurrentHashMap;
+import mekwars.server.campaign.BuildTable;
+import mekwars.server.campaign.SHouse;
+import mekwars.server.campaign.SUnit;
 import mekwars.common.util.StringUtils;
 import megamek.common.units.Entity;
 import mekwars.server.campaign.CampaignMain;
@@ -178,14 +183,8 @@ public class ResearchUnitCommand implements mekwars.server.campaign.commands.Com
         player.addMoney((int) -cost);
         player.addInfluence((int) -flu);
 
-        if (unitList.containsKey(unitFileName)) {
-            unitList.put(unitFileName, unitList.get(unitFileName) + 1);
-        } else {unitList.put(unitFileName, 1);}
-
-        mekwars.server.campaign.BuildTable.saveBuildTableFile(new java.io.File(buildTableFile), unitList);
-        buildTableFile = buildTableFile.replaceAll(mekwars.server.campaign.BuildTable.STANDARD,
-              mekwars.server.campaign.BuildTable.REWARD);
-        mekwars.server.campaign.BuildTable.saveBuildTableFile(new java.io.File(buildTableFile), unitList);
+        addResearch(house, ent, BuildTable.STANDARD, unitFileName);
+        addResearch(house, ent, BuildTable.REWARD, unitFileName);
 
         CampaignMain.campaignMain.toUser("AM:You research " +
                                                StringUtils.aOrAn(ent.getShortNameRaw(), true, true) +
@@ -200,6 +199,24 @@ public class ResearchUnitCommand implements mekwars.server.campaign.commands.Com
         CampaignMain.campaignMain.doSendHouseMail(house,
               "NOTE",
               Username + " has researched " + StringUtils.aOrAn(ent.getShortNameRaw(), true, true) + ".");
+    }
+
+    /**
+     * Makes a unit more frequent in one table of the faction. A faction without a table of its own gets a copy of the
+     * one for all factions, which stays as it is.
+     */
+    private static void addResearch(SHouse house, Entity entity, String folder, String unitFileName) {
+        String weightClass = SUnit.getWeightClassDesc(SUnit.getEntityWeight(entity));
+        int type = SUnit.getEntityType(entity);
+        File currentTable = new File(BuildTable.getFileName(house.getName(), weightClass, folder, type));
+        if (folder.equals(BuildTable.REWARD) && !currentTable.exists()) {
+            // rewards would be nothing but this unit
+            return;
+        }
+
+        ConcurrentHashMap<String, Integer> units = BuildTable.loadBuildTable(currentTable);
+        units.merge(unitFileName, 1, Integer::sum);
+        BuildTable.saveBuildTableFile(BuildTable.getFactionFile(house.getName(), weightClass, folder, type), units);
     }
 
     public int getExecutionLevel() {

@@ -49,7 +49,9 @@
 
 package mekwars.server.campaign.commands.admin;
 
+import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.PlayerNames;
 
 public class ChangeNameCommand implements mekwars.server.campaign.commands.Command {
 
@@ -94,6 +96,29 @@ public class ChangeNameCommand implements mekwars.server.campaign.commands.Comma
 
         if (p.getDutyStatus() != mekwars.server.campaign.SPlayer.STATUS_RESERVE) {
             CampaignMain.campaignMain.toUser("You may only rename players who are in reserve.", Username, true);
+            return;
+        }
+
+        String refusal = PlayerNames.getRefusal(newName);
+        if ((refusal == null) && !StringUtils.hasBadChars(newName).isBlank()) {
+            refusal = "The name has characters that are not allowed.";
+        }
+        if (refusal != null) {
+            CampaignMain.campaignMain.toUser("AM:The name '" + newName + "' is not allowed. " + refusal,
+                  Username,
+                  true);
+            return;
+        }
+
+        // The same name in other letters is the same file and the same player.
+        boolean isSamePlayer = newName.equalsIgnoreCase(p.getName());
+        java.io.File newFile = new java.io.File("./campaign/players/" + newName.toLowerCase() + ".dat");
+        boolean isTaken = !isSamePlayer
+                                && (newFile.exists() || (CampaignMain.campaignMain.getPlayer(newName) != null));
+        if (isTaken) {
+            CampaignMain.campaignMain.toUser("AM:There is already a player with the name '" + newName + "'.",
+                  Username,
+                  true);
             return;
         }
 

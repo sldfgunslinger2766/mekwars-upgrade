@@ -179,7 +179,6 @@ class RequestCommandsTest extends CommandTestBase {
     // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fixes.
 
     @Test
-    @Disabled("Bug: with \"../\" in the folder, every registered player can read all text files of the server")
     void onlyBuildTablesAreSent() throws IOException {
         Path folder = Files.createDirectories(Path.of("campaign", "requesttest"));
         Path file = Files.writeString(folder.resolve("private.txt"), "private text");

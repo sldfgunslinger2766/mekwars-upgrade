@@ -59,6 +59,7 @@ class BotBattleSettingsTest {
         Path file = folder.resolve(BotBattleSettings.FILE_NAME);
 
         settings.save(file);
+        settings.save(file);
 
         assertEquals(settings, BotBattleSettings.load(file));
         assertFalse(Files.readString(file).contains("secret"));

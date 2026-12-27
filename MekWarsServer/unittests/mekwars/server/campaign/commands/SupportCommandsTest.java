@@ -175,7 +175,6 @@ class SupportCommandsTest extends CommandTestBase {
     // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fix.
 
     @Test
-    @Disabled("Bug: hiring a negative number of technicians pays money to the player")
     void negativeNumberOfTechniciansIsNotHired() {
         send(new HireTechsCommand(), "-100", hanse);
 
@@ -183,7 +182,6 @@ class SupportCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: firing a negative number of technicians gives free technicians without a limit")
     void negativeNumberOfTechniciansIsNotFired() {
         send(new FireTechsCommand(), "-100", hanse);
 
@@ -191,7 +189,33 @@ class SupportCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: leasing a negative number of bays pays money; returning one gives bays below the price")
+    void negativeNumberOfTrainedTechniciansIsNotTraded() {
+        campaign.set("UseAdvanceRepair", true).set("AllowRegTechsToBeHired", true).set("GreenTechHireCost", 25);
+
+        send(new HireTechsCommand(), "-100#" + UnitUtils.TECH_GREEN, hanse);
+        send(new HireTechsCommand(), "1#-1", hanse);
+        send(new FireTechsCommand(), "-100#" + UnitUtils.TECH_GREEN, hanse);
+        send(new FireTechsCommand(), "1#-1", hanse);
+
+        verify(hanse, never()).addMoney(anyInt());
+        verify(hanse, never()).addTotalTechs(anyInt(), anyInt());
+        verify(hanse, never()).addAvailableTechs(anyInt(), anyInt());
+    }
+
+    /** The price of so many would not fit into the number and so be negative or small. */
+    @Test
+    void hugeNumbersAreNotCheap() {
+        campaign.set("MaxTechsToHire", -1).set("MaxBaysToBuy", -1);
+        int hugeNumber = 100_000_000;
+        send(new HireTechsCommand(), String.valueOf(hugeNumber), hanse);
+        campaign.set("UseAdvanceRepair", true).set("AllowRegTechsToBeHired", false).set("GreenTechHireCost", 25);
+        send(new HireTechsCommand(), hugeNumber + "#" + UnitUtils.TECH_GREEN, hanse);
+        send(new BuyBaysCommand(), String.valueOf(hugeNumber), hanse);
+
+        verify(hanse, never()).addMoney(anyInt());
+    }
+
+    @Test
     void negativeNumberOfBaysIsNotTraded() {
         campaign.set("UseAdvanceRepair", true);
         send(new BuyBaysCommand(), "-100", hanse);
@@ -201,7 +225,6 @@ class SupportCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: a player can send more reward points than there are, so new ones appear")
     void onlyOwnRewardPointsAreSent() {
         when(hanse.getReward()).thenReturn(0);
 
@@ -211,7 +234,6 @@ class SupportCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: a player can send more influence than there is, so new influence appears")
     void onlyOwnInfluenceIsSent() {
         when(hanse.getInfluence()).thenReturn(0);
 
@@ -221,7 +243,6 @@ class SupportCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: with a wrong number of the new pilot, the old one stays in the unit and also gets into the barracks")
     void pilotIsNotDuplicated() {
         giveUnit(hanse);
 

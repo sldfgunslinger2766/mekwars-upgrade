@@ -49,6 +49,7 @@
 
 package mekwars.server.campaign.commands.admin;
 
+import mekwars.common.util.SafePath;
 import mekwars.server.campaign.CampaignMain;
 
 //Syntax retrievealloperations#optype
@@ -81,7 +82,13 @@ public class RetrieveAllOperationsCommand implements mekwars.server.campaign.com
             return;
         }
 
-        java.io.File opFiles = new java.io.File("./data/operations/" + opType);
+        java.io.File opFiles;
+        try {
+            opFiles = SafePath.resolveChild(java.nio.file.Path.of("data", "operations"), opType).toFile();
+        } catch (java.io.IOException ex) {
+            CampaignMain.campaignMain.toUser("Operations must be in data/operations.", Username, true);
+            return;
+        }
 
 
         if (!opFiles.exists()) {

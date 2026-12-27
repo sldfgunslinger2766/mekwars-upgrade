@@ -1,7 +1,7 @@
 ERRORS FOUND WHILE WRITING THE UNIT TESTS
 =========================================
 
-This list is for later corrections. The program code has not been changed.
+This list is for later corrections. The errors that players or strangers could use against others are corrected.
 
 CONFIRMED means that a test shows the error. The test expects the right behavior and has the annotation @Disabled with
 the word "Bug". To correct an error: change the code, remove @Disabled from the test, run it, and delete the entry here.
@@ -11,20 +11,6 @@ READ means that the error was seen in the code, but no test shows it yet. Check 
 
 Line numbers are those of commit 1948151. In the first sections, the files are in
 MekWarsServer/src/mekwars/server/campaign/operations; "campaign/..." is in MekWarsServer/src/mekwars/server.
-
-CORRECT THESE FIRST, because players or strangers can use them against others:
-   117     every registered player can read text files of the server, also the one with the passwords
-   38      anybody can log out another player
-   70      anybody can set the password of a player who has not registered yet
-   53, 54  units and money can be taken from other players with the direct sale (setting UseDirectSell, off by default)
-   68, 69  money, technicians, bays, reward points and influence for nothing
-   115     a player can list the folders of the server computer
-   72, 74  pilots and ammunition can be multiplied
-   87, 89  one bad line stops the web page of the tracker; foreign scripts in the public pages
-   98, 99  battles from reserve: anybody can accept, also twice
-   111     free units without a limit (settings for free units after a defection)
-   97      long messages with letters like "ü" lose their end
-   83      a server can write files outside of the folder of the client
 
 
 CONFIRMED: ShortValidator (tests in ShortValidatorTest)
@@ -78,12 +64,6 @@ CONFIRMED: ShortResolver (tests in ShortResolverTest)
    Wrong:  (appliesTo % 2 > 1) is never true. LoserFlags that are only for defenders are never set.
    Fix:    (appliesTo > 1), as for the winners in line 405.
    Test:   defeatedDefenderGetsFlags
-
-9. All units that were stolen before a battle are lost                  ShortResolver.java:5218
-   Wrong:  if the defender wins but none of the stolen units is left, the code shortens an empty text and fails. The
-           players have been paid by then, but the battle does not end: armies stay locked and players stay in battle.
-   Fix:    return after the message "You did not manage to recover any of the stolen units!".
-   Test:   battleEndsIfAllStolenUnitsAreLost
 
 10. Overrun of artillery off the map                                    ShortResolver.java:4104
     Wrong: livingUnits.remove(currO) uses the unit as key, but the keys are numbers. This fails with an exception that
@@ -231,15 +211,6 @@ CONFIRMED: sign-on, operations, units and repairs
 -------------------------------------------------
 Files are in MekWarsServer/src/mekwars/server.
 
-38. IMPORTANT: anybody can log out another player
-    File:  MWChatServer/MWChatServer.java:239, ServerWrapper.java:221
-    Wrong: SignOn gives the connection the name of the player before the password is checked. If the password is wrong
-           and the connection closes, signOff removes the player with this name and logs them out, although they are
-           still connected. No password is needed for it. In a battle this also starts the disconnection timer.
-    Fix:   remove and log out only if the closing connection is the one that is registered for the name:
-           _users.remove(key, client), and call clientLogout only if that returned true.
-    Test:  failedSignOnDoesNotLogOutThePlayer in SignOnTest
-
 40. Sign-on without a password field                                    MWChatServer/commands/SignOn.java:80
     Wrong: args[2] is used before the number of arguments is checked. The connection is cut without an answer.
     Fix:   check the length first; at least four fields are needed (line 128 uses args[3]).
@@ -300,24 +271,6 @@ Files are in MekWarsServer/src/mekwars/server.
 CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
 ---------------------------------------------------------------------------
 
-53. IMPORTANT: units can be taken from other players
-    File:  campaign/commands/DirectSellUnitCommand.java
-    Wrong: The command takes the names of buyer and seller from the text and does not compare the sender with them.
-           (a) A third player can offer a unit of somebody else; the buyer confirms and has it. (b) The check that
-           the buyer does not offer it compares the exact text: with the own name in small letters the buyer passes
-           it and needs nobody else. The owner has to do nothing, and can lose every unit for 0 money.
-    Fix:   the offer must come from the seller and the confirmation from the buyer: compare Username with
-           equalsIgnoreCase.
-    Test:  onlyTheOwnerOffersAUnit and buyerCannotOfferInSmallLetters in TradeCommandsTest
-
-54. IMPORTANT: price of a direct sale
-    File:  campaign/commands/DirectSellUnitCommand.java
-    Wrong: The price of the offer is not remembered. The buyer sends it again with the confirmation and can change
-           it. With a negative price the buyer even gets the money of the seller.
-    Fix:   remember unit and price with the offer (as PlayerSellingto does for the buyer), compare them in the
-           confirmation, and refuse prices below 0.
-    Test:  buyerCannotChangeThePrice in TradeCommandsTest
-
 55. Direct sale with IPCheck
     File:  campaign/commands/DirectSellUnitCommand.java
     Wrong: The checks are one chain of "else if". If IPCheck is on, the room of the buyer, unmaintained units and
@@ -340,30 +293,6 @@ CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
     Test:  wreckIsPaidToAPoorPlayer in TradeCommandsTest
 
 
-68. IMPORTANT: money and technicians for nothing (negative numbers)
-    File:  campaign/commands/HireTechsCommand, FireTechsCommand, BuyBaysCommand, SellBaysCommand
-    Wrong: Numbers below 1 are accepted. "hiretechs#-100" pays the price of 100 technicians to the player,
-           "firetechs#-100" gives 100 technicians without payment or limit. The same works with bays: buybays#-100
-           pays money, sellbays#-100 gives bays for less than their price.
-    Fix:   refuse numbers below 1, as TransferMoneyCommand does. The same commands are used by the "hireand..."
-           commands.
-    Test:  negativeNumberOf... (three tests) in SupportCommandsTest
-
-69. IMPORTANT: reward points and influence for nothing
-    File:  campaign/commands/TransferRewardPointsCommand, TransferInfluenceCommand
-    Wrong: It is not checked that the sender has the amount. A player with 0 can send 500 to another one: the sender
-           stays at 0, the receiver has 500 more. The transfer of reward points is allowed by default
-           (AllowRPTransfer), that of influence is not (AllowFluTransfer).
-    Fix:   compare the amount with getReward() or getInfluence().
-    Test:  onlyOwnRewardPointsAreSent and onlyOwnInfluenceIsSent in SupportCommandsTest
-
-70. IMPORTANT: password for the name of another player
-    File:  campaign/commands/RegisterCommand
-    Wrong: The name to register comes from the text and is not compared with the sender. As long as a player has not
-           registered, anybody can set a password for the name and take the account.
-    Fix:   only administrators may register another name.
-    Test:  nobodyRegistersTheNameOfAnotherPlayer in AccountCommandsTest
-
 71. Length of the password
     File:  campaign/commands/RegisterCommand
     Wrong: "length < 3 && length > 11" is never true, so passwords of any length are accepted. The message says 4 to
@@ -371,26 +300,12 @@ CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
     Fix:   length < 4 || length > 10
     Test:  passwordHasALength in AccountCommandsTest
 
-72. Pilots are duplicated
-    File:  campaign/commands/ExchangePilotInUnitCommand
-    Wrong: The old pilot goes to the barracks before the new one is looked up. If the number of the new pilot is
-           wrong, the command stops, and the old pilot is in the barracks and in the unit. This can be repeated.
-    Fix:   look up the new pilot first.
-    Test:  pilotIsNotDuplicated in SupportCommandsTest
-
 73. Used units disappear
     File:  campaign/commands/RequestDonatedCommand:163
     Wrong: The unit is taken out of the faction bay first. If the subfaction of the player may not buy it, it is not
            put back.
     Fix:   check the subfaction before getEntity, or call house.addUnit as the other refusals do.
     Test:  refusedUnitStaysInTheFaction in SupportCommandsTest
-
-74. Ammunition with repair by parts
-    File:  campaign/commands/SetUnitAmmoCommand:233
-    Wrong: (a) The unloaded rounds are stored twice, so every change creates rounds. (b) If a half-empty bin is
-           refilled with the same type, it only gets the missing rounds: 5 of 10 become 5 again.
-    Fix:   remove one of the two additions, and set the full number of rounds.
-    Test:  roundsAreNotMultiplied in AmmoCommandTest
 
 75. Joining an attack
     File:  campaign/commands/JoinAttackCommand
@@ -423,13 +338,6 @@ CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
     Fix:   target.getPersonalPilotQueue()
     Test:  newPilotNeedsRoomWithTheReceiver in StaffCommandsTest
 
-
-81. Contract without money
-    File:  MekWarsServer: campaign/commands/AcceptContractCommand.java
-    Wrong: The money of the employer is only checked with the offer. If it is spent before the contract is accepted,
-           the mercenary gets money that does not exist (was 80 c).
-    Fix:   check it again when the contract is accepted.
-    Test:  employerStillNeedsTheMoney in MercenaryCommandsTest
 
 82. Ticks of the factions at slices
     File:  MekWarsServer: campaign/SliceThread.java:80
@@ -496,30 +404,9 @@ CONFIRMED: Common (files in Common/src/mekwars/common)
     Test:  soldOutPartsLeaveTheTable in BlackMarketPartsModelTest
 
 
-97. Long messages with special characters
-    File:  MekWarsServer: MWChatServer/WriterThread.java, deflateAndSend
-    Wrong: s.length() counts characters, but the client needs the number of bytes, and a letter like "ü" has two.
-           The end of every compressed message (200 characters or more) with such letters is lost.
-    Fix:   rawBytes.length for the buffer and in the message; make the buffer a little larger than that.
-    Test:  longMessageWithSpecialCharactersIsComplete in WriterThreadTest
-
 
 CONFIRMED: more commands of the server
 --------------------------------------
-
-98. Attacks from reserve can be accepted by anybody
-    File:  campaign/commands/AcceptAttackFromReserveCommand
-    Wrong: The answer is not compared with the proposal. Any player can accept it, also one who did not get it, and
-           with another operation, planet or army than proposed.
-    Fix:   keep the proposal (players, army, operation, planet) and compare the answer with it.
-    Test:  onlyTheInvitedPlayerAccepts in ReserveAttackCommandsTest (another player; the other cases were only read)
-
-99. Second battle for an attacker from reserve
-    File:  campaign/commands/AcceptAttackFromReserveCommand
-    Wrong: The attacker is not checked: if two players accept, or the attacker is fighting already, they are in two
-           battles.
-    Fix:   refuse if the attacker is fighting or in another battle, and delete the proposal after the first answer.
-    Test:  attackerInABattleGetsNoSecondOne in ReserveAttackCommandsTest
 
 100. Money for influence
     File:  campaign/commands/UseInfluenceCommand.java:439
@@ -584,33 +471,11 @@ CONFIRMED: more commands of the server
     Fix:   "=" instead of "+=", and check the rear armor for damage.
     Test:  samePointCostsTheSameEverywhere in RepairCommandsTest
 
-109. Simple repair without waiting
-    File:  campaign/commands/SimpleRepairCommand, calculateTime
-    Wrong: The wanted rolls come from the client and are not checked. With a very low one, the time is doubled so
-           often that the number overflows to 0, and the repair is finished at once.
-    Fix:   only accept rolls from 2 to 12.
-    Test:  rollFromTheClientIsChecked in RepairCommandsTest
-
 110. Own name on the no-play list
     File:  campaign/commands/NoPlayCommand
     Wrong: The name is compared in small letters with the text as it was written, so "Hanse" is accepted.
     Fix:   equalsIgnoreCase
     Test:  nobodyExcludesThemselves in NoPlayCommandTest
-
-111. Free units without a limit
-    File:  campaign/commands/FreeBuildCreateUnitCommand, calcRemainingFreeMeks
-    Wrong: If FreeBuild_LimitPostDefOnly is off, units are only counted in the training faction. With
-           FreeBuild_PostDefection on, players of other factions get as many free units as they want.
-    Fix:   count always, except in the training faction if the limit is only for the others.
-    Test:  unitsAfterADefectionAreCounted in FreeUnitCommandsTest
-
-112. Research of units overwrites the table of rewards
-    File:  campaign/commands/leader/ResearchUnitCommand
-    Wrong: The new standard table is also written over the table of rewards, whose own units are lost. If the faction
-           has no table of its own, BuildTable.getFileName gives the Common one, so the research changes the table of
-           all factions (this part was only read).
-    Fix:   load the table of rewards and add the unit to it; make a table for the faction if there is none.
-    Test:  rewardTableKeepsItsUnits in ResearchUnitCommandTest
 
 113. Factories of others are refreshed
     File:  campaign/commands/RefreshFactoryCommand
@@ -626,26 +491,11 @@ CONFIRMED: more commands of the server
     Fix:   use the option in the part for a faction.
     Test:  onlyProductionWorldsAreListed in OrganizationCommandsTest
 
-115. Players can look into all folders of the server
-    File:  campaign/commands/BuildTableListCommand
-    Wrong: The path in the command is used as it is. Every registered player (level 2) can list any folder of the
-           computer, for example "/c buildtablelist#C:/", and see the lines of files that look like build tables.
-    Fix:   only accept paths that are in data/buildtables after normalize().
-    Test:  onlyBuildTablesAreListed in OverviewCommandsTest
-
 116. Production of the factions
     File:  campaign/commands/admin/AdminRandomlySetPlanetProductionCommand
     Wrong: "productionAmount = " instead of "+=": the faction gets the production of its last planet only.
     Fix:   +=
     Test:  productionOfAFactionIsTheSumOfItsPlanets in OverviewCommandsTest
-
-117. Players can read the files of the server (the most serious one)
-    File:  campaign/commands/RequestBuildTableCommand, "get"; the same in admin/AdminRequestBuildTableCommand
-    Wrong: The folder and the file name in the command are used as they are. With "../" every registered player
-           (level 2) gets any text file that the server can read, also its settings, the file with the passwords and
-           the saved players.
-    Fix:   only accept paths that are in data/buildtables after normalize(). Use one method for this and number 115.
-    Test:  onlyBuildTablesAreSent in RequestCommandsTest
 
 118. Ammunition is not fixed
     File:  campaign/commands/mod/FixAmmoCommand
@@ -653,13 +503,6 @@ CONFIRMED: more commands of the server
            ammunition that belongs to another unit.
     Fix:   call changeAmmoType on the ammunition of the unit.
     Test:  fixedAmmunitionIsInTheSlot in RequestCommandsTest
-
-119. Player gets the name of another one
-    File:  campaign/commands/admin/ChangeNameCommand
-    Wrong: It does not check whether the new name is taken or allowed. The saved file of the other player is
-           overwritten.
-    Fix:   refuse names of existing players, and those that EnrollCommand refuses.
-    Test:  namesOfOthersCannotBeTaken in StaffChangeCommandsTest
 
 120. Removing all pilots of a faction
     File:  campaign/commands/admin/RemoveFactionPilotCommand
@@ -674,15 +517,6 @@ CONFIRMED: more commands of the server
 
 CONFIRMED: client and dedicated host
 ------------------------------------
-
-83. Files from the server leave their folder
-    File:  MekWarsClient/src/mekwars/client/MWClient.java:2898 and 3009; MekWarsDedicated/.../MWDedHost.java:2143
-           and 2207
-    Wrong: retrieveOpData and retrieveMul use the name that the server sends without a check. A server can write any
-           file on the computer of the player with "../".
-    Fix:   SafeFileName.of(name), also for the type.
-    Test:  armyFilesStayInTheirFolder and operationFilesStayInTheirFolder in MWClientFilesTest;
-           armyFilesStayInTheirFolder in MWDedHostFilesTest
 
 84. Costs of a damaged engine
     File:  MekWarsClient/src/mekwars/client/MWClient.java:3183
@@ -705,27 +539,6 @@ CONFIRMED: client and dedicated host
 
 CONFIRMED: tracker, HPGNet and administration
 ---------------------------------------------
-
-87. IMPORTANT: one bad report stops the tracker
-    File:  MekWarsTracker/src/mekwars/tracker/MWTracker.java:355 and after
-    Wrong: A report that is too short throws an exception before the thread is taken off the list of running ones.
-           The thread for the web page waits for this list, so the page is never written again. Anybody can send
-           such a line.
-    Fix:   remove the thread in a "finally" block.
-    Test:  anIncompleteReportDoesNotStayInProgress in MWTrackerTest
-
-88. Same error in HPGNet
-    File:  HPGNet/src/mekwars/hpgnet/HPGProcessingThread.java:101 and after
-    Wrong: As 87: the thread stays in getProcessingThreads().
-    Fix:   "finally" block
-    Test:  anIncompleteReportDoesNotStayInProgress in HPGThreadTest
-
-89. Foreign HTML in the public pages
-    File:  MekWarsTracker/src/mekwars/tracker/MWTracker.java:641; HPGNet/src/mekwars/hpgnet/HPGSubscriber.java:341
-    Wrong: Name, address and description of a server are written into the page as they are. Anybody can bring
-           scripts into it.
-    Fix:   escape them for HTML.
-    Test:  textOfServersIsEscaped in MWTrackerTest and HPGSubscriberTest
 
 90. Saved servers are not loaded
     File:  HPGNet/src/mekwars/hpgnet/HPGSubscriberDeserializer.java:113
@@ -813,11 +626,10 @@ READ, WITHOUT A TEST
     a) CodeTestCommand can be used by everybody: its level is always shown as 200, but the check uses 0. With "start"
        it sends a test message to Discord.
     b) GetServerMegaMekGameOptionsCommand and GetFactionConfigsCommand ignore the level that the operator sets.
-    c) (now number 81)
+    c) (corrected)
     d) RepodCommand: the extra costs of a variant are shown by file name, but charged by model name, so they can be
        missing in the payment.
-    e) admin/AdminViewLogCommand refuses only names that begin with "../"; "logs/../../" leaves the folder. Only for
-       administrators.
+    e) (corrected)
     f) admin/AdminReturnPlanetsToOriginalOwnersCommand first removes all planets, and stops with an error at the first
        planet whose original owner does not exist any more.
     g) mod/BanIPCommand without a time, or with a wrong one, shows an error, but bans for a year.
@@ -834,16 +646,15 @@ READ, WITHOUT A TEST
 
 122. More observations in commands; check first
     a) RepodCommand shows the costs of OmniVariantMods by file name, but charges them by model name.
-    b) RepairUnitCommand takes techWorkMod from the client without a limit; it makes the roll easier, and with a very
-       negative number the time may overflow as in number 109.
+    b) (corrected)
     c) AdminResetPlayerCommand finds a faction by a part of its name, but then only resets players if the full name was
        given. It reports success in both cases.
     d) UseInfluenceCommand is almost a copy of UseRewardPointsCommand; one of them could go.
-    e) SetUnitAmmoByCritCommand stores unloaded rounds twice, as in number 74.
-    f) DonatePilotCommand can bring the influence of a player with fewer than 4 units below 0.
+    e) (corrected)
+    f) (corrected)
     g) SingASongCommand waits one second per line in the thread that handles the message of the administrator.
     h) PlayersCommand breaks the HTML of a faction whose players are all invisible, and so shows that they are there.
-    i) SetUnitAmmoByCritCommand stores unloaded rounds twice, like number 74.
+    i) (corrected)
     j) AdminResetPlayerCommand accepts a part of the name of a faction, but then resets nobody and reports success.
     k) AdminSavePlanetsToXMLCommand reports "XML saved!" also after an error, and does not escape "&" in names.
     l) RemovePartsCommand takes parts from the faction if the player has fewer than the given number.

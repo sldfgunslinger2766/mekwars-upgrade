@@ -56,7 +56,6 @@ import megamek.common.units.Mek;
 import mekwars.common.util.UnitComponents;
 import mekwars.server.campaign.SUnit;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests changing and refilling the ammunition of a unit, which has a half-empty bin of ten rounds. */
@@ -126,12 +125,26 @@ class AmmoCommandTest extends CommandTestBase {
     // The next test shows an error in the program. It expects the right behavior and is to be enabled with the fix.
 
     @Test
-    @Disabled("Bug: with repair by parts, unloaded rounds are stored twice, and the bin only gets the missing rounds")
     void roundsAreNotMultiplied() {
         campaign.set("UsePartsRepair", true);
         parts.put(ammo.getInternalName(), 20);
 
         refill("");
+
+        assertEquals(10, bin.getUsableShotsLeft());
+        assertEquals(15, parts.get(ammo.getInternalName()));
+    }
+
+    @Test
+    void roundsOfASlotAreNotMultiplied() {
+        campaign.set("UsePartsRepair", true);
+        parts.put(ammo.getInternalName(), 20);
+        int slot = 0;
+        while (hanse.getUnit(UNIT).getEntity().getCritical(Mek.LOC_LEFT_TORSO, slot) == null) {
+            slot++;
+        }
+
+        send(new SetUnitAmmoByCritCommand(), "5#" + Mek.LOC_LEFT_TORSO + "#" + slot + "#0#Standard#10", hanse);
 
         assertEquals(10, bin.getUsableShotsLeft());
         assertEquals(15, parts.get(ammo.getInternalName()));

@@ -50,6 +50,7 @@
 package mekwars.server.campaign.commands.admin;
 
 
+import mekwars.common.util.SafePath;
 import mekwars.server.campaign.CampaignMain;
 
 public class AdminViewLogCommand implements mekwars.server.campaign.commands.Command {
@@ -73,7 +74,11 @@ public class AdminViewLogCommand implements mekwars.server.campaign.commands.Com
         }
 
         String fileName = command.nextToken();
-        if (fileName.startsWith("../")) {
+        java.io.File logFile;
+        try {
+            // the names can start with a slash, although they are relative to the folder of the server
+            logFile = SafePath.resolveChild(java.nio.file.Path.of("."), fileName.replaceFirst("^/+", "")).toFile();
+        } catch (java.io.IOException ex) {
             CampaignMain.campaignMain.doSendModMail("NOTE",
                   Username + " tried to viewed file " + fileName + " but was denied!");
             CampaignMain.campaignMain.toUser("Sorry but you are not allowed to backout of the root directory!",
@@ -82,7 +87,6 @@ public class AdminViewLogCommand implements mekwars.server.campaign.commands.Com
             return;
         }
         try {
-            java.io.File logFile = new java.io.File("./" + fileName);
             if (logFile.length() > 3072000) {
                 CampaignMain.campaignMain.toUser(
                       "The file you are trying to open is over 3 megs that is not allowed!",
@@ -97,7 +101,7 @@ public class AdminViewLogCommand implements mekwars.server.campaign.commands.Com
             }
             fis.close();
             dis.close();
-            CampaignMain.campaignMain.doSendModMail("NOTE", Username + " has viewed file" + logFile);
+            CampaignMain.campaignMain.doSendModMail("NOTE", Username + " has viewed file " + fileName);
         } catch (Exception ex) {
             CampaignMain.campaignMain.toUser("File Not found", Username, true);
             return;

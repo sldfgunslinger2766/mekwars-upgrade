@@ -132,6 +132,10 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     private double weightedArmyNumber = -1;
     private long lastTimeCommandSent = 0;
     private long lastAttackFromReserve = 0;
+    /** The open proposal for a battle from reserve; not saved. */
+    private ReserveProposal reserveProposal;
+    /** The open offer of a direct sale; not saved. */
+    private DirectSaleOffer directSaleOffer;
     private long activeSince = 0;
     private long attackRestrictionUntil = 0;
     private String sellingTo = "";
@@ -2920,6 +2924,40 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         myLogo = s;
     }
 
+    /**
+     * Remembers the offer of a direct sale. It replaces an earlier offer of this player.
+     *
+     * @param buyer  the name of the only player who may accept the offer
+     * @param unitId the unit
+     * @param price  the price without the costs of the transfer
+     */
+    public synchronized void offerDirectSale(String buyer, int unitId, int price) {
+        directSaleOffer = new DirectSaleOffer(buyer, unitId, price);
+        setPlayerSellingto(buyer);
+    }
+
+    /**
+     * Ends the current offer of a direct sale. An offer can be used once, also if two confirmations arrive together.
+     *
+     * @param buyer  the player who accepts
+     * @param unitId the unit in the confirmation
+     * @param price  the price in the confirmation
+     *
+     * @return {@code true} if this player has made exactly this offer
+     */
+    public synchronized boolean takeDirectSaleOffer(String buyer, int unitId, int price) {
+        DirectSaleOffer offer = directSaleOffer;
+        if ((offer == null) || !offer.buyer().equalsIgnoreCase(buyer)
+                  || (offer.unitId() != unitId) || (offer.price() != price)) {
+            return false;
+        }
+        directSaleOffer = null;
+        setPlayerSellingto("");
+        return true;
+    }
+
+    private record DirectSaleOffer(String buyer, int unitId, int price) {}
+
     public String getPlayerSellingto() {
         return sellingTo;
     }
@@ -2956,6 +2994,35 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
     public void setLastTimeCommandSent(long l) {
         lastTimeCommandSent = l;
+    }
+
+    /**
+     * @return the open proposal of this player for a battle from reserve, or {@code null} if there is none
+     */
+    public synchronized ReserveProposal getReserveProposal() {
+        return reserveProposal;
+    }
+
+    /**
+     * @param proposal the new proposal; it replaces an earlier one
+     */
+    public synchronized void setReserveProposal(ReserveProposal proposal) {
+        reserveProposal = proposal;
+    }
+
+    /**
+     * Ends a proposal, because it was answered. Of two answers at the same time, only one gets {@code true}.
+     *
+     * @param proposal the proposal that was answered
+     *
+     * @return {@code true} if it was still open
+     */
+    public synchronized boolean takeReserveProposal(ReserveProposal proposal) {
+        if ((proposal == null) || !proposal.equals(reserveProposal)) {
+            return false;
+        }
+        reserveProposal = null;
+        return true;
     }
 
     public long getLastAttackFromReserve() {

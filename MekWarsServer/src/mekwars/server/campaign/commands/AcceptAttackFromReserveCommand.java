@@ -51,6 +51,7 @@ import mekwars.common.Unit;
 import mekwars.common.campaign.operations.Operation;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.ReserveProposal;
 
 /**
  * DefendCommand is analagous to the Task system's "join" command - it allows a player to register himself as the
@@ -115,6 +116,18 @@ public class AcceptAttackFromReserveCommand implements Command {
             return;
         }
 
+        // Only the invited player accepts, and only what was proposed
+        ReserveProposal proposal = (ap == null) ? null : ap.getReserveProposal();
+        boolean isAsProposed = (proposal != null)
+                                     && proposal.isFor(dp.getName())
+                                     && (proposal.armyId() == attackingArmyID)
+                                     && proposal.operation().equals(opName)
+                                     && proposal.planet().equals(target.getName());
+        if (!isAsProposed) {
+            CampaignMain.campaignMain.toUser("AM:Defend failed. There is no such proposal for you.", Username, true);
+            return;
+        }
+
         //Load the actual armies
         mekwars.server.campaign.SArmy aa = null;
         mekwars.server.campaign.SArmy da = null;
@@ -173,6 +186,16 @@ public class AcceptAttackFromReserveCommand implements Command {
             return;
         }
 
+        boolean isAttackerInBattle = (ap.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_FIGHTING)
+                                           || (manager.playerIsAnAttacker(ap) >= 0)
+                                           || (manager.playerIsADefender(ap) >= 0);
+        if (isAttackerInBattle) {
+            CampaignMain.campaignMain.toUser("AM:Defend failed. " + ap.getName() + " is in another battle.",
+                  Username,
+                  true);
+            return;
+        }
+
         // Check if the SOs have disabled AFR while over unit limits
         if (CampaignMain.campaignMain.getBooleanConfig("DisableAFRIfOverHangarLimits") &&
                   dp.isOverAnyUnitLimits()) {
@@ -218,6 +241,12 @@ public class AcceptAttackFromReserveCommand implements Command {
                       true);
                 return;
             }
+        }
+
+        // Each proposal leads to one battle
+        if (!ap.takeReserveProposal(proposal)) {
+            CampaignMain.campaignMain.toUser("AM:Sorry - this offer has expired.", Username, true);
+            return;
         }
 
         /*

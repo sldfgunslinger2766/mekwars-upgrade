@@ -60,7 +60,6 @@ import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.market.Market;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
@@ -170,7 +169,6 @@ class FreeUnitCommandsTest extends CommandTestBase {
     // The next test shows an error in the program. It expects the right behavior and is to be enabled with the fix.
 
     @Test
-    @Disabled("Bug: with a limit for all, players outside of the training faction get as many units as they want")
     void unitsAfterADefectionAreCounted() throws IOException {
         campaign.set("FreeBuild_PostDefection", true).set("NewbieHouseName", "Solaris");
         when(davion.getName()).thenReturn("FreeUnitTest");

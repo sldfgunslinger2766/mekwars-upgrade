@@ -50,9 +50,9 @@
 package mekwars.server.campaign.commands;
 
 
-import mekwars.common.House;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.PlayerNames;
 
 public class EnrollCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(EnrollCommand.class);
@@ -66,84 +66,9 @@ public class EnrollCommand implements Command {
          * Never check access level for Enroll.
          */
 
-        //don't let stock names enroll
-        if (Username.startsWith("Nobody")) {
-            CampaignMain.campaignMain.toUser(
-                  "AM:Nobodies are not allowed to enroll. If you're signing on for the " +
-                        "first time and were labelled a Nobody, you're probably using a name someone else " +
-                        "has already registered. If you've registered this name previously, you're either not " +
-                        "sending a password or sending an incorrect password. Try changing/removing your password in " +
-                        "the configuration menu and connecting again.",
-                  Username,
-                  true);
-            return;
-        }
-
-        if (Username.equalsIgnoreCase("DRAW")) {
-            CampaignMain.campaignMain.toUser("AM:The name DRAW is reserved for system use. Try another name.",
-                  Username,
-                  true);
-            return;
-
-        }
-
-        if (Username.startsWith("[Dedicated]")) {
-            CampaignMain.campaignMain.toUser("AM:Dedicated hosts may not enroll in the campaign.",
-                  Username,
-                  true);
-            return;
-        }
-
-        /*
-         * Do not allow players to enroll with campaign faction  names. This would cause
-         * problems with the Market and with various admin commands (scrap, transfer, etc).
-         */
-        for (House currFaction : CampaignMain.campaignMain.getData().getAllHouses()) {
-            if (Username.equalsIgnoreCase(currFaction.getName())) {
-                CampaignMain.campaignMain.toUser(
-                      "AM:You may not enroll in the campaign using the name of an existing faction.",
-                      Username,
-                      true);
-                return;
-            }
-        }
-
-        //reserve "SERVER" as a PM and BM name
-        if (Username.trim().equalsIgnoreCase("SERVER")) {
-            CampaignMain.campaignMain.toUser("AM:The name SERVER is reserved for system use. Try another name.",
-                  Username,
-                  true);
-            return;
-        }
-
-        /*
-         * block special charachters used in to/from string,
-         * or which may be used in the future, or are reserved
-         * for special players.
-         */
-        if (Username.indexOf("~") > 0 ||
-                  Username.indexOf("$") > -1 ||
-                  Username.indexOf("#") > -1 ||
-                  Username.indexOf("^") > -1 ||
-                  Username.indexOf("@") > -1 ||
-                  Username.indexOf("*") > -1 ||
-                  Username.indexOf("&") > -1 ||
-                  Username.indexOf("%") > -1 ||
-                  Username.indexOf(".") > -1 ||
-                  Username.indexOf(",") > -1 ||
-                  Username.indexOf("!") > -1 ||
-                  Username.indexOf("<") > -1 ||
-                  Username.indexOf(">") > -1 ||
-                  Username.indexOf("+") > -1 ||
-                  Username.indexOf("=") > -1 ||
-                  Username.indexOf("|") > -1) {
-            CampaignMain.campaignMain.toUser("AM:Your name contains one or more illegal charachters. These are "
-                                                   +
-                                                   " reserved for system use or high-level players (mods, admins). Remove any of "
-                                                   +
-                                                   " the following and try enrolling again: ~ @ # $ % ^ + = & < > * . , ! |",
-                  Username,
-                  true);
+        String refusal = PlayerNames.getRefusal(Username);
+        if (refusal != null) {
+            CampaignMain.campaignMain.toUser("AM:" + refusal, Username, true);
             return;
         }
 

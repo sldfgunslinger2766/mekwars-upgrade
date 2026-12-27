@@ -39,6 +39,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
@@ -60,7 +61,6 @@ import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.campaign.operations.ShortValidator;
 import mekwars.server.campaign.util.ExclusionList;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedConstruction;
 
@@ -102,6 +102,9 @@ class ReserveAttackCommandsTest extends CommandTestBase {
         for (SPlayer player : List.of(hanse, melissa, theodore)) {
             ExclusionList excluded = new ExclusionList();
             when(player.getExclusionList()).thenReturn(excluded);
+            doCallRealMethod().when(player).setReserveProposal(any());
+            when(player.getReserveProposal()).thenCallRealMethod();
+            when(player.takeReserveProposal(any())).thenCallRealMethod();
         }
     }
 
@@ -147,7 +150,7 @@ class ReserveAttackCommandsTest extends CommandTestBase {
 
     @Test
     void acceptedProposalBeginsTheBattle() {
-        when(hanse.getLastAttackFromReserve()).thenReturn(System.currentTimeMillis());
+        propose();
         when(raid.getIntValue("DefenderCostMoney")).thenReturn(20);
 
         assertEquals(1, battlesAfterAnswer(theodore));
@@ -160,6 +163,7 @@ class ReserveAttackCommandsTest extends CommandTestBase {
 
     @Test
     void proposalExpires() {
+        propose();
         when(hanse.getLastAttackFromReserve()).thenReturn(System.currentTimeMillis() - 6 * 60_000);
 
         assertEquals(0, battlesAfterAnswer(theodore));
@@ -167,10 +171,52 @@ class ReserveAttackCommandsTest extends CommandTestBase {
         assertMessage("this offer has expired");
     }
 
+    @Test
+    void proposalIsAcceptedOnlyOnce() {
+        propose();
+
+        assertEquals(1, battlesAfterAnswer(theodore));
+        assertEquals(0, battlesAfterAnswer(theodore));
+        assertMessage("There is no such proposal for you");
+    }
+
+    @Test
+    void anotherBattleThanProposedIsRefused() {
+        when(operations.getOperation("Siege")).thenReturn(raid);
+        when(hanse.getArmy(2)).thenReturn(hanseArmy);
+        propose();
+
+        assertEquals(0, battlesAfterAnswer(theodore, "Hanse#2#1#Raid#Galax"));
+        assertEquals(0, battlesAfterAnswer(theodore, "Hanse#1#1#Siege#Galax"));
+        assertEquals(1, battlesAfterAnswer(theodore));
+    }
+
+    @Test
+    void onlyTheInvitedPlayerDeclines() {
+        propose();
+
+        send(new DeclineAttackFromReserveCommand(), "Hanse", melissa);
+        assertTrue(campaign.messages().stream().noneMatch(text -> text.contains("has declined")));
+
+        send(new DeclineAttackFromReserveCommand(), "Hanse", theodore);
+        assertMessage("Hanse: AM:Theodore has declined your proposal");
+        assertEquals(0, battlesAfterAnswer(theodore));
+    }
+
+    /** Hanse proposes a battle to Theodore, just now. */
+    private void propose() {
+        send(new AttackFromReserveCommand(), PROPOSAL, hanse);
+        when(hanse.getLastAttackFromReserve()).thenReturn(System.currentTimeMillis());
+    }
+
     /** Lets a player accept the proposal of Hanse and counts the battles that this begins. */
     private int battlesAfterAnswer(SPlayer player) {
+        return battlesAfterAnswer(player, ANSWER);
+    }
+
+    private int battlesAfterAnswer(SPlayer player, String answer) {
         try (MockedConstruction<ShortOperation> battles = mockConstruction(ShortOperation.class)) {
-            send(new AcceptAttackFromReserveCommand(), ANSWER, player);
+            send(new AcceptAttackFromReserveCommand(), answer, player);
             return battles.constructed().size();
         }
     }
@@ -178,18 +224,15 @@ class ReserveAttackCommandsTest extends CommandTestBase {
     // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fixes.
 
     @Test
-    @Disabled("Bug: anybody can accept a proposal, also those who did not get it")
     void onlyTheInvitedPlayerAccepts() {
-        send(new AttackFromReserveCommand(), PROPOSAL, hanse);
-        when(hanse.getLastAttackFromReserve()).thenReturn(System.currentTimeMillis());
+        propose();
 
         assertEquals(0, battlesAfterAnswer(melissa));
     }
 
     @Test
-    @Disabled("Bug: an attacker who is in a battle already gets a second one")
     void attackerInABattleGetsNoSecondOne() {
-        when(hanse.getLastAttackFromReserve()).thenReturn(System.currentTimeMillis());
+        propose();
         when(hanse.getDutyStatus()).thenReturn(SPlayer.STATUS_FIGHTING);
 
         assertEquals(0, battlesAfterAnswer(theodore));

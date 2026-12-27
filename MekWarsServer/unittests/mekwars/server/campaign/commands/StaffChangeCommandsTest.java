@@ -47,10 +47,13 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
+
 import mekwars.common.Unit;
 import mekwars.common.util.UnitComponents;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.PilotQueues;
+import mekwars.server.campaign.ReserveProposal;
 import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
@@ -200,6 +203,10 @@ class StaffChangeCommandsTest extends CommandTestBase {
     @Test
     void declinedOfferHasExpired() {
         long now = System.currentTimeMillis();
+        ReserveProposal proposal = new ReserveProposal("Hanse", 1, "Raid", "Galax");
+        when(theodore.getReserveProposal()).thenReturn(proposal);
+        when(theodore.takeReserveProposal(proposal)).thenReturn(true);
+        when(melissa.getReserveProposal()).thenReturn(proposal);
         when(theodore.getLastAttackFromReserve()).thenReturn(now);
         send(new DeclineAttackFromReserveCommand(), "Theodore", hanse);
         verify(theodore).setLastAttackFromReserve(now - (5 * MINUTE));
@@ -213,7 +220,23 @@ class StaffChangeCommandsTest extends CommandTestBase {
     // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fixes.
 
     @Test
-    @Disabled("Bug: a player can get the name of another one, whose saved file is then overwritten")
+    void forbiddenNamesAreRefused() {
+        for (String name : List.of("Draw", "Server", "[Dedicated] Host", "Nobody 1", "a|b", "../passwords")) {
+            send(new ChangeNameCommand(), "Theodore#" + name, hanse);
+        }
+
+        verify(theodore, never()).setName(anyString());
+        verify(kurita, never()).removePlayer(any(), anyBoolean());
+    }
+
+    @Test
+    void lettersOfTheOwnNameCanChange() {
+        send(new ChangeNameCommand(), "Theodore#THEODORE", hanse);
+
+        verify(theodore).setName("THEODORE");
+    }
+
+    @Test
     void namesOfOthersCannotBeTaken() {
         send(new ChangeNameCommand(), "Theodore#Melissa", hanse);
 

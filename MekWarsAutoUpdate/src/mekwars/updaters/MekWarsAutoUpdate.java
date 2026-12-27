@@ -268,7 +268,8 @@ public class MekWarsAutoUpdate {
             return "";
         }
         boolean isIpv6 = server.contains(":") && !server.startsWith("[");
-        return "https://" + (isIpv6 ? "[" + server + "]" : server) + ":"
+        // the data port of a server only speaks plain HTTP
+        return "http://" + (isIpv6 ? "[" + server + "]" : server) + ":"
                      + config.getProperty("DATAPORT", DEFAULT_DATA_PORT).trim();
     }
 

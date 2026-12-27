@@ -122,10 +122,23 @@ public class HPGProcessingThread extends Thread {
                                " record(s) being processed)");
         tracker.addToLog(line);
 
+        try {
+            processLine(line);
+        } catch (RuntimeException ex) {
+            // such as a line with missing fields, which anybody can send
+            tracker.addToLog("- incomplete or wrong line. stop processing.");
+            tracker.addToLog(ex);
+        } finally {
+            //the page is only generated while nothing is processed
+            tracker.getProcessingThreads().remove(this);
+        }
+    }
+
+    /** Stores the content of one report and updates the page. */
+    private void processLine(String line) {
         //break out if there's no actual text in line
         if (line == null || line.trim().isEmpty()) {
             tracker.addToLog("- empty line. stop processing. unblock.");
-            tracker.getProcessingThreads().remove(this);
             return;
         }
 
@@ -259,10 +272,5 @@ public class HPGProcessingThread extends Thread {
         // Things have been updated, let's generate some HTML.  I don't see a need to
         // wait on a schedule
         tracker.generateHTML();
-
-        //processing is finished. remove from vec then return.
-        tracker.getProcessingThreads().remove(this);
-        return;
-
-    }//end run()
+    }
 }//end ProcessingThread
