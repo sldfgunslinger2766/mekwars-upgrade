@@ -53,10 +53,10 @@
  * Our thanks to the original authors.
  */
 package mekwars.server.MWChatServer.commands;
+import megamek.logging.MMLogger;
 import mekwars.common.util.StringUtils;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.CampaignMain;
-import megamek.logging.MMLogger;
 
 /**
  * @author Steve Hawkins
