@@ -129,7 +129,7 @@ class OperationFilesTest {
         assertEquals("Davion$Liao$".length(), factions.length(), factions);
     }
 
-    // The next test shows an error in the program. It expects the right behavior and is to be enabled with the fix.
+    // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fix.
 
     @Test
     @Disabled("Bug: the file of a short operation stays open, so that Windows does not let anyone replace it")
@@ -139,6 +139,15 @@ class OperationFilesTest {
         new OperationLoader().loadOpValues("Test Raid 3.txt");
 
         assertDoesNotThrow(() -> Files.delete(file));
+    }
+
+    @Test
+    @Disabled("Bug: only the operation that is loaded last decides whether there are operations with MUL armies only")
+    void anyOperationCanHaveMulArmiesOnly() throws IOException {
+        writeFile("short", "A Test Raid 4.txt", "MULArmiesOnly=true\n");
+        writeFile("short", "Z Test Raid 5.txt", "MULArmiesOnly=false\n");
+
+        assertTrue(new OperationManager().hasMULOnlyOps());
     }
 
     /** Writes a file that is deleted when the tests end, because the loader keeps it open. */

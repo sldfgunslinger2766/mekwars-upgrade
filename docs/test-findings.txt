@@ -161,12 +161,14 @@ Paths from here on start in MekWarsServer/src/mekwars/server.
     Fix:   remove this message.
     Test:  unsoldUnitIsTheOnlyOneWhoseStatusChanges in MarketTest
 
-28. BV spread of armies without counted units                           campaign/operations/validation/BVSpreadCalculator.java
+28. BV spread of armies without counted units
+    File:  campaign/operations/validation/BVSpreadCalculator.java
     Wrong: the spread is 0 - 99999, so that the army is rejected because its spread is too small.
     Fix:   use 0 if no unit counts.
     Test:  armyWithoutCountedUnitsHasNoSpreadToReject in BVSpreadTest
 
-29. BV spread in percent                                                campaign/operations/validation/PercentBVSpreadValidator.java:83
+29. BV spread in percent
+    File:  campaign/operations/validation/PercentBVSpreadValidator.java:83
     Wrong: the percentage is used as a factor: 10 allows ten times the BV of the army. The operation editor says "%".
     Fix:   divide by 100.
     Note:  tell the server operators; whoever has entered 0.1 for 10 percent must change it.
@@ -185,7 +187,8 @@ Paths from here on start in MekWarsServer/src/mekwars/server.
            painResistanceUsesTheCampaignSettingForAPilotWithoutFaction and
            maneuveringAceUsesTheCampaignSettingsForAPilotWithoutFaction in SpecialPilotSkillsTest
 
-32. Flat BV of gunnery skills                                           campaign/pilot/skills/GunneryBallisticSkill.java:140
+32. Flat BV of gunnery skills
+    File:  campaign/pilot/skills/GunneryBallisticSkill.java:140
     Wrong: counts anti-missile systems as guns; the proportional calculation leaves them out. The same in
            GunneryLaserSkill.java:140.
     Fix:   leave out weapons with F_AMS.
@@ -209,6 +212,81 @@ Paths from here on start in MekWarsServer/src/mekwars/server.
     Test:  superHeavyUnitDoesNotCountAsLight in UnitCostsTest
 
 
+CONFIRMED: sign-on, operations, units and repairs
+-------------------------------------------------
+Files are in MekWarsServer/src/mekwars/server.
+
+38. IMPORTANT: anybody can log out another player
+    File:  MWChatServer/MWChatServer.java:239, ServerWrapper.java:221
+    Wrong: SignOn gives the connection the name of the player before the password is checked. If the password is wrong
+           and the connection closes, signOff removes the player with this name and logs them out, although they are
+           still connected. No password is needed for it. In a battle this also starts the disconnection timer.
+    Fix:   remove and log out only if the closing connection is the one that is registered for the name:
+           _users.remove(key, client), and call clientLogout only if that returned true.
+    Test:  failedSignOnDoesNotLogOutThePlayer in SignOnTest
+
+39. Sign-on as "Nobody" after a wrong password                          MWChatServer/commands/SignOn.java:86
+    Wrong: the second attempt is refused, because the connection already has a name. The player never sees the
+           explanation about the wrong password.
+    Fix:   set the new name before the second attempt, and check the first name only from the client.
+    Test:  wrongPasswordLeadsToAGuestName in SignOnTest
+
+40. Sign-on without a password field                                    MWChatServer/commands/SignOn.java:80
+    Wrong: args[2] is used before the number of arguments is checked. The connection is cut without an answer.
+    Fix:   check the length first; at least four fields are needed (line 128 uses args[3]).
+    Test:  incompleteSignOnIsAnswered in SignOnTest
+
+41. Team after a cancelled battle                                       campaign/operations/OperationManager.java:370, 415
+    Wrong: "PL|STN|-1" is sent to a player whose name is the text of the message before, so nobody gets it.
+    Fix:   send it to currName.
+    Test:  cancelledBattleClearsTheTeam in OperationManagerTest
+
+42. Units captured before the battle                                    campaign/operations/OperationManager.java:407
+    Wrong: when the attack is cancelled, the faction gets the units back once for every defender.
+    Fix:   move this out of the loop over the defenders.
+    Test:  capturedUnitsReturnOnce in OperationManagerTest
+
+43. Operations with MUL armies only                                     campaign/operations/OperationManager.java:136
+    Wrong: every operation overwrites the value. Only the last one that is loaded counts.
+    Fix:   MULOnlyArmiesOpsLoad |= ...
+    Test:  anyOperationCanHaveMulArmiesOnly in OperationFilesTest
+
+44. Free team for a new faction                                         campaign/operations/ShortOperation.java:3048
+    Wrong: the search goes through the players once, in the order of their names. If team 2 comes before team 1, the
+           result is a team that is taken.
+    Fix:   collect the numbers of all teams, then take the first free one.
+    Test:  newFactionGetsAFreeTeam in ShortOperationTest
+
+45. Payment for scrap after a battle                                    campaign/operations/OpsScrapThread.java:162
+    Wrong: the rest is the maximum minus the last unit. Units scrapped before are forgotten (paymentsToDate is
+           counted, but not used), so that a player can get more than the maximum.
+    Fix:   maxTotalPayment - paymentsToDate
+    Test:  allScrapTogetherIsWorthNoMoreThanTheMaximum in OperationThreadsTest
+
+46. Long operations                                                     campaign/operations/LongValidator.java:175,
+                                                                        LongOperation.java:163
+    Wrong: with several reasons for a refusal the text is empty; the list of battles is never created, so that adding
+           one fails. Long operations are not finished and cannot be started now.
+    Fix:   return s; create the list.
+    Test:  allReasonsAreNamed and battlesCanBeAddedToALongOperation in OperationThreadsTest
+
+47. Last day of the Christmas season                                    campaign/util/ChristmasHandler.java:129
+    Wrong: the end is midnight at the beginning of the last day. Without a restart the season ends at the end of it.
+    Fix:   compare with the day after.
+    Test:  lastDayBelongsToTheSeason in ChristmasAndSchedulerTest
+
+48. Banned targeting systems                                            campaign/SUnit.java:1534
+    Wrong: after the standard system was set, the banned one is set anyway.
+    Fix:   add "return;".
+    Test:  bannedTargetingSystemIsNotInstalled in SUnitTest
+
+49. Promotion of technicians in simple repairs                          util/Repair.java:279
+    Wrong: levelTech and retireTech are not reset for the next technician. After one good roll all others are promoted
+           too; after one bad roll all others retire.
+    Fix:   set both to false at the beginning of the loop.
+    Test:  onlyTheTechnicianWithTheGoodRollIsPromoted in RepairTest
+
+
 READ, WITHOUT A TEST
 --------------------
 
@@ -226,5 +304,17 @@ READ, WITHOUT A TEST
     a) getRandomSkill in SPilotSkills gives no skill if all chances are 0, even if a trait of the pilot adds a chance.
     b) Enhanced Interface, VDNI and Buffered VDNI have settings for unit types whose pilots can never get them.
 
-37. Parts on the market                                                 campaign/market, PartsMarket.tick
-    The stock stays one below the maximum, because min(1, difference / 2) is 0 for a difference of 1.
+37. Parts on the market                                                 campaign/market/PartsMarket.java:146, 157
+    The stock grows by one part per tick at most, and never reaches the maximum: min(1, min(difference / 2, random)) is
+    0 for a difference of 1. Probably the first min should be max.
+
+50. Kicked players                                                      ServerWrapper.java, signOn
+    MWChatServer.signOn refuses players for two hours after "kill". ServerWrapper replaces that method without this
+    check, so that they can return at once. Check the intention.
+
+51. End of the immunity of new players                                  campaign/NewbieHouse.java, getResetsRemaining
+    Fails with a NullPointerException for a player without an entry. ImmunityThread calls it.
+
+52. Automatic battles                                                   campaign/autoresolve
+    BattleResolver rolls 1 to 5 instead of 1 to 6, adds the modifiers of all weapons, and stops at the first weapon out
+    of range. The feature looks unfinished; it has no tests.
