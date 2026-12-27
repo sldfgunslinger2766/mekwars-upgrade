@@ -88,7 +88,8 @@ public class AcceptContractCommand implements Command {
                         CampaignMain.campaignMain.toUser("AM:" + offeringPlayerName +
                                                                " can no longer pay for this contract.", Username, true);
                         CampaignMain.campaignMain.toUser("AM:" + claimingPlayerName +
-                                                               " wanted to accept your contract, but you cannot pay for it.",
+                                                               " wanted to accept your contract, but you cannot pay" +
+                                                               " for it.",
                               offeringPlayerName,
                               true);
                         return;

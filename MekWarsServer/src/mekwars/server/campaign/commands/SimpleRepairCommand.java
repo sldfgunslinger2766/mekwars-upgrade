@@ -107,10 +107,11 @@ public class SimpleRepairCommand implements Command {
             }
 
             // The filler at the start is not checked. An impossible roll would make the time overflow.
-            boolean hasValidTechs = techs.stream()
-                                          .skip(1)
-                                          .allMatch(tech -> (tech >= UnitUtils.TECH_GREEN) && (tech <= UnitUtils.TECH_PILOT));
-            boolean hasValidRolls = rolls.stream().skip(1).allMatch(roll -> (roll >= LOWEST_ROLL) && (roll <= HIGHEST_ROLL));
+            boolean hasValidTechs = techs.stream().skip(1)
+                                          .allMatch(tech -> (tech >= UnitUtils.TECH_GREEN)
+                                                                  && (tech <= UnitUtils.TECH_PILOT));
+            boolean hasValidRolls = rolls.stream().skip(1)
+                                          .allMatch(roll -> (roll >= LOWEST_ROLL) && (roll <= HIGHEST_ROLL));
             if (!hasValidTechs || !hasValidRolls) {
                 CampaignMain.campaignMain.toUser("FSM|These technicians or rolls are not possible.", Username, false);
                 return;

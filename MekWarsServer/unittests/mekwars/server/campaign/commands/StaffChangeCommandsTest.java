@@ -53,6 +53,7 @@ import mekwars.common.Unit;
 import mekwars.common.util.UnitComponents;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.PilotQueues;
+import mekwars.server.campaign.ReserveProposal;
 import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
@@ -202,6 +203,10 @@ class StaffChangeCommandsTest extends CommandTestBase {
     @Test
     void declinedOfferHasExpired() {
         long now = System.currentTimeMillis();
+        ReserveProposal proposal = new ReserveProposal("Hanse", 1, "Raid", "Galax");
+        when(theodore.getReserveProposal()).thenReturn(proposal);
+        when(theodore.takeReserveProposal(proposal)).thenReturn(true);
+        when(melissa.getReserveProposal()).thenReturn(proposal);
         when(theodore.getLastAttackFromReserve()).thenReturn(now);
         send(new DeclineAttackFromReserveCommand(), "Theodore", hanse);
         verify(theodore).setLastAttackFromReserve(now - (5 * MINUTE));

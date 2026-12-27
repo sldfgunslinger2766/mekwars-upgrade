@@ -202,15 +202,15 @@ public class ResearchUnitCommand implements mekwars.server.campaign.commands.Com
     }
 
     /**
-     * Makes a unit more frequent in one table of the faction. A faction without a table of its own gets a copy of the one
-     * for all factions, which stays as it is.
+     * Makes a unit more frequent in one table of the faction. A faction without a table of its own gets a copy of the
+     * one for all factions, which stays as it is.
      */
     private static void addResearch(SHouse house, Entity entity, String folder, String unitFileName) {
         String weightClass = SUnit.getWeightClassDesc(SUnit.getEntityWeight(entity));
         int type = SUnit.getEntityType(entity);
         File currentTable = new File(BuildTable.getFileName(house.getName(), weightClass, folder, type));
-        if (!currentTable.exists()) {
-            // a table with nothing but this unit would be worse than none
+        if (folder.equals(BuildTable.REWARD) && !currentTable.exists()) {
+            // rewards would be nothing but this unit
             return;
         }
 

@@ -104,7 +104,9 @@ public class ChangeNameCommand implements mekwars.server.campaign.commands.Comma
             refusal = "The name has characters that are not allowed.";
         }
         if (refusal != null) {
-            CampaignMain.campaignMain.toUser("AM:The name '" + newName + "' is not allowed. " + refusal, Username, true);
+            CampaignMain.campaignMain.toUser("AM:The name '" + newName + "' is not allowed. " + refusal,
+                  Username,
+                  true);
             return;
         }
 
