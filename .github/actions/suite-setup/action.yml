@@ -16,17 +16,26 @@ runs:
       id: find
       shell: bash
       env:
-        FORK_OWNER: ${{ github.event.pull_request.head.repo.owner.login }}
-        HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        EVENT_NAME: ${{ github.event_name }}
+        PR_FORK_OWNER: ${{ github.event.pull_request.head.repo.owner.login }}
+        PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
       run: |
+        fork_owner=
+        head_ref=
+        if [[ "$EVENT_NAME" == "pull_request" ]]; then
+          fork_owner="$PR_FORK_OWNER"
+          head_ref="$PR_HEAD_REF"
+        fi
+
         for repository in mm-data megamek megameklab mekhq; do
           source="MegaMek/${repository}"
           branch=main
-          # a branch called main is not meant for this pull request
-          if [[ -n "$HEAD_REF" && "$HEAD_REF" != main ]] && GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code --heads \
-              "https://github.com/${FORK_OWNER}/${repository}.git" "refs/heads/${HEAD_REF}" > /dev/null 2>&1; then
-            source="${FORK_OWNER}/${repository}"
-            branch="$HEAD_REF"
+          # Only consider fork branches for unprivileged pull_request events.
+          # A branch called main is not meant for this pull request.
+          if [[ -n "$head_ref" && "$head_ref" != main ]] && GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code --heads \
+              "https://github.com/${fork_owner}/${repository}.git" "refs/heads/${head_ref}" > /dev/null 2>&1; then
+            source="${fork_owner}/${repository}"
+            branch="$head_ref"
           fi
           echo "${repository}: ${source}, ${branch}"
           {
