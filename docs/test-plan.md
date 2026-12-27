@@ -6,13 +6,25 @@ Program code stays unchanged; errors go to `test-findings.txt`.
 ## Progress
 
 - [x] **Day 1:** test setup for all modules, coverage reports, `TestCampaign`, `ShortValidator`, `ShortResolver`
-- [ ] **Day 2:** rest of the server core: `SPlayer`, `SHouse`, saving and loading, market, pilots, chat server, tools
-- [ ] **Day 3:** logic in `Common`: protocol handlers, units, planets, operations, utilities
-- [ ] **Day 4:** server commands: one table-driven test of access levels and bad input for all; own tests for the 93
+- [x] **Day 2:** rest of the server core: `SPlayer`, `SHouse`, saving and loading, market, pilots, chat server, tools
+- [x] **Day 3:** logic in `Common`: protocol handlers, units, planets, operations, utilities
+- [x] **Day 4:** server commands: one table-driven test of access levels and bad input for all; own tests for the 93
   longer than 150 lines, and for short ones that change money, units or ownership
-- [ ] **Day 5:** client, dedicated host, updater, HPGNet, tracker; then all tests and a list of what is still untested
+- [x] **Day 5:** client, dedicated host, updater, HPGNet, tracker; then all tests and a list of what is still untested
 
 Windows and dialogs are left out for now.
+
+## Still without tests
+
+- About 150 windows and dialogs, most of them in `Common`, `MekWarsAdmin` and `MekWarsOpEditor`. They need a screen, or
+  their logic must first move into classes of its own.
+- `Common`: `GameHost`, `RepairManagmentThread`, `SalvageManagmentThread`, `ActivationThread`, `ReaderThread`,
+  `WriterThread`, `ConnectionHandlerLocal`, `VerticalLayout`, `SpringLayoutHelper`
+- Server: `BattleResolver`, `Battlefield` and `LongOperation` (not in use), `NewOperationManager`, `BattleToJSON`,
+  `StartChristmasJob`, `ReaderThread`, `dataProvider.Server`. Many short commands, mostly for the staff, only have the
+  tests of access levels and bad input.
+- Client and hosts: `AePlayWave`, `CRefreshGUI`, connections in `MWClient` and `MWDedHost`, the fight in `BotBattle`
+- `MekWarsAutoUpdate`: questions to the player, restart, `AnimationThread`
 
 ## Rules
 
