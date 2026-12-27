@@ -121,6 +121,16 @@ public class ExchangePilotInUnitCommand implements Command {
                                                            " will have to sleep in his unit.", Username);
                     return;
                 }
+                // The new pilot comes first: without one, the old pilot must not get into the barracks.
+                SPilot p2 = null;
+                if (newPilotId > -1) {
+                    p2 = (SPilot) p.getPersonalPilotQueue().getPilot(m.getType(), m.getWeightClass(), newPilotId);
+                    if (p2 == null) {
+                        CampaignMain.campaignMain.toUser("AM:Invalid Pilot try again!", Username, true);
+                        return;
+                    }
+                }
+
                 //issues where protomeks are getting set to the wrong unit type so they become Mek pilots.
                 pilot.setUnitType(m.getType());
                 if (!pilot.getName().equals("Vacant")) {
@@ -138,34 +148,20 @@ public class ExchangePilotInUnitCommand implements Command {
                                                            " to your barracks.", Username, true);
                 }
 
-                SPilot p2 = null;
-
-                if (newPilotId > -1) {
-                    try {
-                        p2 = (SPilot) p.getPersonalPilotQueue().getPilot(m.getType(), m.getWeightClass(), newPilotId);
-                        if (p2 != null) {
-                            CampaignMain.campaignMain.toUser("PL|RPPPQ|" +
-                                                                   m.getType() +
-                                                                   "|" +
-                                                                   m.getWeightClass() +
-                                                                   "|" +
-                                                                   newPilotId, Username, false);
-                            m.setPilot(p2);
-                            CampaignMain.campaignMain.toUser(p2.getName() +
-                                                                   " is now assigned to the " +
-                                                                   m.getModelName() +
-                                                                   " [New BV: " +
-                                                                   m.getBVForMatch() +
-                                                                   "].", Username, true);
-                        } else {
-                            CampaignMain.campaignMain.toUser("AM:Invalid Pilot try again!", Username, true);
-                            return;
-                        }
-                    } catch (Exception ex) {
-                        LOGGER.error(ex, "");
-                        CampaignMain.campaignMain.toUser("AM:Invalid Pilot try again!", Username, true);
-                        return;
-                    }
+                if (p2 != null) {
+                    CampaignMain.campaignMain.toUser("PL|RPPPQ|" +
+                                                           m.getType() +
+                                                           "|" +
+                                                           m.getWeightClass() +
+                                                           "|" +
+                                                           newPilotId, Username, false);
+                    m.setPilot(p2);
+                    CampaignMain.campaignMain.toUser(p2.getName() +
+                                                           " is now assigned to the " +
+                                                           m.getModelName() +
+                                                           " [New BV: " +
+                                                           m.getBVForMatch() +
+                                                           "].", Username, true);
                 } else {
                     p2 = new SPilot("Vacant", 99, 99);
                     m.setPilot(p2);

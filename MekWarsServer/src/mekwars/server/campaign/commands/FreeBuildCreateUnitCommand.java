@@ -189,7 +189,7 @@ public class FreeBuildCreateUnitCommand implements Command {
         }
 
         // if a limit has been set, check to make sure player has not exceeded limit
-        if (freeBuildLimit > 0 && player.getMekToken() == freeBuildLimit) {
+        if (freeBuildLimit > 0 && player.getMekToken() >= freeBuildLimit) {
             CampaignMain.campaignMain.toUser("AM:You have reached the server limit of free units.",
                   username,
                   true);
@@ -539,15 +539,11 @@ public class FreeBuildCreateUnitCommand implements Command {
      */
     private void calcRemainingFreeMeks() {
 
-        //user is not in newbie faction, a limit is set and it applies only to post defection unit creation
-        if (limitOnlyPostDefection && !house.getName().equalsIgnoreCase(newbieHouseName) && freeBuildLimit > 0) {
-            player.addMekToken(1);
-            int remaining = freeBuildLimit - player.getMekToken();
-            CampaignMain.campaignMain.toUser(remaining + " free units remain.", username, true);
-        }
+        // The limit can be only for units after leaving the training faction.
+        boolean isInTrainingFaction = house.getName().equalsIgnoreCase(newbieHouseName);
+        boolean isCounted = !(limitOnlyPostDefection && isInTrainingFaction);
 
-        //user is in newbie faction, a limit is set and it applies to newbie faction only
-        if (!limitOnlyPostDefection && house.getName().equalsIgnoreCase(newbieHouseName) && freeBuildLimit > 0) {
+        if (isCounted && (freeBuildLimit > 0)) {
             player.addMekToken(1);
             int remaining = freeBuildLimit - player.getMekToken();
             CampaignMain.campaignMain.toUser(remaining + " free units remain.", username, true);

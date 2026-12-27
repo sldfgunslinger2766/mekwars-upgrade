@@ -202,11 +202,13 @@ public class SetUnitAmmoByCritCommand implements Command {
                 ammoCharge = 0;
 
                 // unload all of old ammo
-                p.getUnitParts().add(currAmmo.getInternalName(), mWeapon.getUsableShotsLeft());
+                p.updatePartsCache(currAmmo.getInternalName(), mWeapon.getUsableShotsLeft());
+                // The old rounds are in the store now, so the whole bin is filled from there.
+                int neededRounds = (mWeapon.getLocation() == Entity.LOC_NONE) ? 1 : fullMagazine;
                 int newAmmoAmount = p.getPartsAmount(at.getInternalName());
 
-                if (p.getAutoReorder() && (newAmmoAmount < refillShots)) {
-                    String newCommand = at.getInternalName() + "#" + (refillShots - newAmmoAmount);
+                if (p.getAutoReorder() && (newAmmoAmount < neededRounds)) {
+                    String newCommand = at.getInternalName() + "#" + (neededRounds - newAmmoAmount);
                     CampaignMain.campaignMain.getServerCommands()
                           .get("BUYPARTS")
                           .process(new java.util.StringTokenizer(newCommand, "#"), Username);
@@ -225,7 +227,7 @@ public class SetUnitAmmoByCritCommand implements Command {
                                           at.getDesc() +
                                           " to reload with!";
                     CampaignMain.campaignMain.toUser(result, Username);
-                } else if (newAmmoAmount < fullMagazine) {
+                } else if (newAmmoAmount < neededRounds) {
                     String result = "AM:After unloading " +
                                           currAmmo.getDesc() +
                                           "(" +
@@ -246,9 +248,8 @@ public class SetUnitAmmoByCritCommand implements Command {
                                                            " (#" +
                                                            unit.getId() +
                                                            ").", Username, true);
-                    newAmmoAmount = refillShots;
+                    newAmmoAmount = neededRounds;
                 }
-                p.updatePartsCache(currAmmo.getInternalName(), mWeapon.getUsableShotsLeft());
                 p.updatePartsCache(at.getInternalName(), -newAmmoAmount);
                 mWeapon.changeAmmoType(at);
                 mWeapon.setShotsLeft(newAmmoAmount);

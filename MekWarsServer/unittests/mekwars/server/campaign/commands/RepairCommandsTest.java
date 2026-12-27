@@ -36,6 +36,7 @@ package mekwars.server.campaign.commands;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.intThat;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
@@ -195,7 +196,28 @@ class RepairCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: with an impossible roll from the client, the repair takes no time")
+    void workTimeFromTheClientHasALimit() {
+        damage(Mek.LOC_LEFT_ARM);
+        when(hanse.getMoney()).thenReturn(1_000_000);
+
+        send(new RepairUnitCommand(), LEFT_ARM + "#0#-60#false", hanse);
+
+        assertEquals(1, jobs.getRepairList().size());
+        assertTrue(jobs.getRepairList().get(0).getEndTime() > System.currentTimeMillis() + 60_000);
+        verify(hanse, never()).addMoney(intThat(amount -> amount > 0));
+    }
+
+    @Test
+    void unknownTechniciansRepairNothing() {
+        damage(Mek.LOC_LEFT_ARM);
+
+        send(new RepairUnitCommand(), LEFT_ARM.substring(0, LEFT_ARM.lastIndexOf('#')) + "#6#0#0#false", hanse);
+        repairAll(6, 7);
+
+        assertTrue(jobs.getRepairList().isEmpty());
+    }
+
+    @Test
     void rollFromTheClientIsChecked() {
         damage(Mek.LOC_LEFT_ARM);
 

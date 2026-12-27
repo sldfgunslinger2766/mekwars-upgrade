@@ -72,6 +72,9 @@ import mekwars.server.util.RepairTrackingThread;
 public class SimpleRepairCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(SimpleRepairCommand.class);
 
+    private static final int LOWEST_ROLL = 2;
+    private static final int HIGHEST_ROLL = 12;
+
     int accessLevel = 0;
     String syntax = "";
 
@@ -101,6 +104,16 @@ public class SimpleRepairCommand implements Command {
             for (int type = 0; type < 6; type++) {
                 techs.add(Integer.parseInt(command.nextToken()));
                 rolls.add(Integer.parseInt(command.nextToken()));
+            }
+
+            // The filler at the start is not checked. An impossible roll would make the time overflow.
+            boolean hasValidTechs = techs.stream()
+                                          .skip(1)
+                                          .allMatch(tech -> (tech >= UnitUtils.TECH_GREEN) && (tech <= UnitUtils.TECH_PILOT));
+            boolean hasValidRolls = rolls.stream().skip(1).allMatch(roll -> (roll >= LOWEST_ROLL) && (roll <= HIGHEST_ROLL));
+            if (!hasValidTechs || !hasValidRolls) {
+                CampaignMain.campaignMain.toUser("FSM|These technicians or rolls are not possible.", Username, false);
+                return;
             }
 
             mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(Username);

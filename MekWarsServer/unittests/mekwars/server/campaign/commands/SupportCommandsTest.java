@@ -243,7 +243,6 @@ class SupportCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: with a wrong number of the new pilot, the old one stays in the unit and also gets into the barracks")
     void pilotIsNotDuplicated() {
         giveUnit(hanse);
 

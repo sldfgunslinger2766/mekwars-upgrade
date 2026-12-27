@@ -13,10 +13,8 @@ Line numbers are those of commit 1948151. In the first sections, the files are i
 MekWarsServer/src/mekwars/server/campaign/operations; "campaign/..." is in MekWarsServer/src/mekwars/server.
 
 CORRECT THESE FIRST, because players or strangers can use them against others:
-   72, 74  pilots and ammunition can be multiplied
    87, 89  one bad line stops the web page of the tracker; foreign scripts in the public pages
    98, 99  battles from reserve: anybody can accept, also twice
-   111     free units without a limit (settings for free units after a defection)
    97      long messages with letters like "ü" lose their end
    83      a server can write files outside of the folder of the client
 
@@ -314,26 +312,12 @@ CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
     Fix:   length < 4 || length > 10
     Test:  passwordHasALength in AccountCommandsTest
 
-72. Pilots are duplicated
-    File:  campaign/commands/ExchangePilotInUnitCommand
-    Wrong: The old pilot goes to the barracks before the new one is looked up. If the number of the new pilot is
-           wrong, the command stops, and the old pilot is in the barracks and in the unit. This can be repeated.
-    Fix:   look up the new pilot first.
-    Test:  pilotIsNotDuplicated in SupportCommandsTest
-
 73. Used units disappear
     File:  campaign/commands/RequestDonatedCommand:163
     Wrong: The unit is taken out of the faction bay first. If the subfaction of the player may not buy it, it is not
            put back.
     Fix:   check the subfaction before getEntity, or call house.addUnit as the other refusals do.
     Test:  refusedUnitStaysInTheFaction in SupportCommandsTest
-
-74. Ammunition with repair by parts
-    File:  campaign/commands/SetUnitAmmoCommand:233
-    Wrong: (a) The unloaded rounds are stored twice, so every change creates rounds. (b) If a half-empty bin is
-           refilled with the same type, it only gets the missing rounds: 5 of 10 become 5 again.
-    Fix:   remove one of the two additions, and set the full number of rounds.
-    Test:  roundsAreNotMultiplied in AmmoCommandTest
 
 75. Joining an attack
     File:  campaign/commands/JoinAttackCommand
@@ -520,25 +504,11 @@ CONFIRMED: more commands of the server
     Fix:   "=" instead of "+=", and check the rear armor for damage.
     Test:  samePointCostsTheSameEverywhere in RepairCommandsTest
 
-109. Simple repair without waiting
-    File:  campaign/commands/SimpleRepairCommand, calculateTime
-    Wrong: The wanted rolls come from the client and are not checked. With a very low one, the time is doubled so
-           often that the number overflows to 0, and the repair is finished at once.
-    Fix:   only accept rolls from 2 to 12.
-    Test:  rollFromTheClientIsChecked in RepairCommandsTest
-
 110. Own name on the no-play list
     File:  campaign/commands/NoPlayCommand
     Wrong: The name is compared in small letters with the text as it was written, so "Hanse" is accepted.
     Fix:   equalsIgnoreCase
     Test:  nobodyExcludesThemselves in NoPlayCommandTest
-
-111. Free units without a limit
-    File:  campaign/commands/FreeBuildCreateUnitCommand, calcRemainingFreeMeks
-    Wrong: If FreeBuild_LimitPostDefOnly is off, units are only counted in the training faction. With
-           FreeBuild_PostDefection on, players of other factions get as many free units as they want.
-    Fix:   count always, except in the training faction if the limit is only for the others.
-    Test:  unitsAfterADefectionAreCounted in FreeUnitCommandsTest
 
 112. Research of units overwrites the table of rewards
     File:  campaign/commands/leader/ResearchUnitCommand
@@ -754,16 +724,15 @@ READ, WITHOUT A TEST
 
 122. More observations in commands; check first
     a) RepodCommand shows the costs of OmniVariantMods by file name, but charges them by model name.
-    b) RepairUnitCommand takes techWorkMod from the client without a limit; it makes the roll easier, and with a very
-       negative number the time may overflow as in number 109.
+    b) (corrected)
     c) AdminResetPlayerCommand finds a faction by a part of its name, but then only resets players if the full name was
        given. It reports success in both cases.
     d) UseInfluenceCommand is almost a copy of UseRewardPointsCommand; one of them could go.
-    e) SetUnitAmmoByCritCommand stores unloaded rounds twice, as in number 74.
+    e) (corrected)
     f) (corrected)
     g) SingASongCommand waits one second per line in the thread that handles the message of the administrator.
     h) PlayersCommand breaks the HTML of a faction whose players are all invisible, and so shows that they are there.
-    i) SetUnitAmmoByCritCommand stores unloaded rounds twice, like number 74.
+    i) (corrected)
     j) AdminResetPlayerCommand accepts a part of the name of a faction, but then resets nobody and reports success.
     k) AdminSavePlanetsToXMLCommand reports "XML saved!" also after an error, and does not escape "&" in names.
     l) RemovePartsCommand takes parts from the faction if the player has fewer than the given number.
