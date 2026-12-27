@@ -1,6 +1,6 @@
 /*
- * Copyright (C) 2004 MekWars
  * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2004 MekWars
  *
  * This file is part of MekWars.
  *
@@ -197,10 +197,10 @@ public class ServerWrapper extends MWChatServer {
                                    access +
                                    (client.getTunneling() ? " (tunneling)" : ""));
             _cumulativeLogins++;
-        }
 
-        client.ackSignOn(auth.getUserId());
-        return this.myServer.clientLogin(client.getUserId());
+            client.ackSignOn(auth.getUserId());
+            return this.myServer.clientLogin(client.getUserId());
+        }
     }
 
     /**
@@ -219,14 +219,16 @@ public class ServerWrapper extends MWChatServer {
 
     @Override
     protected void userSignedOff(String userId) {
-        if (getClient(userId) != null) {
-            // signed on again in the meantime
-            return;
-        }
-        try {
-            this.myServer.clientLogout(userId);
-        } catch (Exception e) {
-            LOGGER.error(e, "");
+        synchronized (_users) {
+            if (getClient(userId) != null) {
+                // signed on again in the meantime
+                return;
+            }
+            try {
+                this.myServer.clientLogout(userId);
+            } catch (Exception e) {
+                LOGGER.error(e, "");
+            }
         }
     }
 }
