@@ -13,7 +13,6 @@ Line numbers are those of commit 1948151. In the first sections, the files are i
 MekWarsServer/src/mekwars/server/campaign/operations; "campaign/..." is in MekWarsServer/src/mekwars/server.
 
 CORRECT THESE FIRST, because players or strangers can use them against others:
-   53, 54  units and money can be taken from other players with the direct sale (setting UseDirectSell, off by default)
    68, 69  money, technicians, bays, reward points and influence for nothing
    72, 74  pilots and ammunition can be multiplied
    87, 89  one bad line stops the web page of the tracker; foreign scripts in the public pages
@@ -286,24 +285,6 @@ Files are in MekWarsServer/src/mekwars/server.
 
 CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
 ---------------------------------------------------------------------------
-
-53. IMPORTANT: units can be taken from other players
-    File:  campaign/commands/DirectSellUnitCommand.java
-    Wrong: The command takes the names of buyer and seller from the text and does not compare the sender with them.
-           (a) A third player can offer a unit of somebody else; the buyer confirms and has it. (b) The check that
-           the buyer does not offer it compares the exact text: with the own name in small letters the buyer passes
-           it and needs nobody else. The owner has to do nothing, and can lose every unit for 0 money.
-    Fix:   the offer must come from the seller and the confirmation from the buyer: compare Username with
-           equalsIgnoreCase.
-    Test:  onlyTheOwnerOffersAUnit and buyerCannotOfferInSmallLetters in TradeCommandsTest
-
-54. IMPORTANT: price of a direct sale
-    File:  campaign/commands/DirectSellUnitCommand.java
-    Wrong: The price of the offer is not remembered. The buyer sends it again with the confirmation and can change
-           it. With a negative price the buyer even gets the money of the seller.
-    Fix:   remember unit and price with the offer (as PlayerSellingto does for the buyer), compare them in the
-           confirmation, and refuse prices below 0.
-    Test:  buyerCannotChangeThePrice in TradeCommandsTest
 
 55. Direct sale with IPCheck
     File:  campaign/commands/DirectSellUnitCommand.java
