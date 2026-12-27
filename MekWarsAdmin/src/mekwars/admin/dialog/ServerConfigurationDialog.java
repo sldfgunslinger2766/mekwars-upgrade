@@ -53,6 +53,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.ResourceBundle;
 import javax.swing.*;
 
 import megamek.logging.MMLogger;
@@ -62,14 +63,16 @@ import org.jdatepicker.DateModel;
 import org.jdatepicker.JDatePicker;
 
 public final class ServerConfigurationDialog implements ActionListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.ServerConfigurationDialog");
     private static final MMLogger LOGGER = MMLogger.create(ServerConfigurationDialog.class);
 
     private final static String okayCommand = "okay";
     private final static String cancelCommand = "cancel";
     private final static String windowName = "MekWars Server Configuration";
 
-    private final JButton okayButton = new JButton("OK");
-    private final JButton cancelButton = new JButton("Cancel");
+    private final JButton okayButton = new JButton(MESSAGES.getString("ok"));
+    private final JButton cancelButton = new JButton(MESSAGES.getString("cancel"));
 
     private final JDialog dialog;
     private final JOptionPane pane;
@@ -166,53 +169,53 @@ public final class ServerConfigurationDialog implements ActionListener {
          */
 
         // Set tool tips (balloon help)
-        okayButton.setToolTipText("Save Options");
-        cancelButton.setToolTipText("Exit without saving options");
+        okayButton.setToolTipText(MESSAGES.getString("saveOptions.toolTip"));
+        cancelButton.setToolTipText(MESSAGES.getString("exitWithoutSavingOptions.toolTip"));
 
-        ConfigPane.addTab("Advanced Repairs", null, advancedRepairPanel, "For all your Unit Care needs");
-        ConfigPane.addTab("Autoproduction", null, autoProdPanel, "Set type and details of factory autoproduction");
-        ConfigPane.addTab("Black Market", null, blackMarketPanel, "Black Market access controls");
-        ConfigPane.addTab("Bot Player", null, botPlayerPanel, "Bots that defend their faction");
-        ConfigPane.addTab("BV Options", null, battleValuePanel, "Battle Value");
-        ConfigPane.addTab("Christmas Units", null, christmasPanel, "Merry Christmas!");
-        ConfigPane.addTab("Combat", null, combatPanel, "Combat");
-        ConfigPane.addTab("Defection", null, defectionPanel, "Defection configuration");
-        ConfigPane.addTab("Direct Sales", null, directSellPanel, "Units - the lifeblood of the game");
-        ConfigPane.addTab("Disconnection", null, disconnectionPanel, "Disconnection autoresolution settings");
-        ConfigPane.addTab("Discord & Django", null, discordAndDjangoPanel, "Discord & Django"); //@salient
-        ConfigPane.addTab("Faction", null, factionPanel, "House Stuff");
-        ConfigPane.addTab("Factory Options", null, productionPanel, "Factories That Can Do");
-        ConfigPane.addTab("Factory Purchase", null, factoryPurchasePanel, "Factories For Sale");
-        ConfigPane.addTab("File Paths", null, pathsPanel, "Paths");
-        ConfigPane.addTab("Free Build", null, freebuildPanel, "Free Build"); //@salient
-        ConfigPane.addTab("Influence", null, influencePanel, "Influence");
-        ConfigPane.addTab("Links & Rules", null, linksPanel, "Configure/Enable Links Area and Rules Panel"); //@salient
-        ConfigPane.addTab("Loss Compensation",
+        ConfigPane.addTab(MESSAGES.getString("advancedRepairs"), null, advancedRepairPanel, MESSAGES.getString("forAllYourUnitCareNeeds"));
+        ConfigPane.addTab(MESSAGES.getString("autoproduction"), null, autoProdPanel, MESSAGES.getString("setTypeAndDetailsOfFactory"));
+        ConfigPane.addTab(MESSAGES.getString("blackMarket"), null, blackMarketPanel, MESSAGES.getString("blackMarketAccessControls"));
+        ConfigPane.addTab(MESSAGES.getString("botPlayer"), null, botPlayerPanel, MESSAGES.getString("botsThatDefendTheirFaction"));
+        ConfigPane.addTab(MESSAGES.getString("bvOptions"), null, battleValuePanel, MESSAGES.getString("battleValue"));
+        ConfigPane.addTab(MESSAGES.getString("christmasUnits"), null, christmasPanel, MESSAGES.getString("merryChristmas"));
+        ConfigPane.addTab(MESSAGES.getString("combat"), null, combatPanel, MESSAGES.getString("combat"));
+        ConfigPane.addTab(MESSAGES.getString("defection"), null, defectionPanel, MESSAGES.getString("defectionConfiguration"));
+        ConfigPane.addTab(MESSAGES.getString("directSales"), null, directSellPanel, MESSAGES.getString("unitsTheLifebloodOfTheGame"));
+        ConfigPane.addTab(MESSAGES.getString("disconnection"), null, disconnectionPanel, MESSAGES.getString("disconnectionAutoresolutionSettings"));
+        ConfigPane.addTab(MESSAGES.getString("discordDjango"), null, discordAndDjangoPanel, MESSAGES.getString("discordDjango")); //@salient
+        ConfigPane.addTab(MESSAGES.getString("faction"), null, factionPanel, MESSAGES.getString("houseStuff"));
+        ConfigPane.addTab(MESSAGES.getString("factoryOptions"), null, productionPanel, MESSAGES.getString("factoriesThatCanDo"));
+        ConfigPane.addTab(MESSAGES.getString("factoryPurchase"), null, factoryPurchasePanel, MESSAGES.getString("factoriesForSale"));
+        ConfigPane.addTab(MESSAGES.getString("filePaths"), null, pathsPanel, MESSAGES.getString("paths"));
+        ConfigPane.addTab(MESSAGES.getString("freeBuild"), null, freebuildPanel, MESSAGES.getString("freeBuild")); //@salient
+        ConfigPane.addTab(MESSAGES.getString("influence"), null, influencePanel, MESSAGES.getString("influence"));
+        ConfigPane.addTab(MESSAGES.getString("linksRules"), null, linksPanel, MESSAGES.getString("configureEnableLinksAreaAndRules")); //@salient
+        ConfigPane.addTab(MESSAGES.getString("lossCompensation"),
               null,
               lossCompensationPanel,
-              "Extra Payments for salvaged/destroyed units.");
-        ConfigPane.addTab("Mini Campaigns", null, miniCampaignPanel, "Mini Campaigns"); //@salient
-        ConfigPane.addTab("Misc Options", null, miscOptionsPanel, "Misc Stuff");
-        ConfigPane.addTab("No Play", null, noPlayPanel, "Personal Blacklist/Exclusion options");
-        ConfigPane.addTab("Payout Mods", null, payoutModPanel, "Modifications to ops payout");
-        ConfigPane.addTab("Pilots", null, pilotsPanel, "Pilot Options");
-        ConfigPane.addTab("Pilot Skills", null, pilotSkillsPanel, "Server Configurable Pilot Skills");
-        ConfigPane.addTab("Repodding", null, repodPanel, "Repod");
-        ConfigPane.addTab("Rewards", null, rewardPanel, "Reward Points");
-        ConfigPane.addTab("Scheduler", null, schedulerPanel, "Repeating Tasks");
-        ConfigPane.addTab("Single Player", null, singlePlayerFactionPanel, "Single Player Faction Configuration");
-        ConfigPane.addTab("SOL Units", null, newbieHousePanel, "SOL Units and Attack Limits");
-        ConfigPane.addTab("Support Units", null, artilleryPanel, "Artillery and Gun Emplacements and Mines oh my!");
-        ConfigPane.addTab("Techs", null, technicianPanel, "Techs");
-        ConfigPane.addTab("Tech Research", null, technologyResearchPanel, "Technology Research Configuration");
-        ConfigPane.addTab("Tracker",
+              MESSAGES.getString("extraPaymentsForSalvagedDestroyedUnits"));
+        ConfigPane.addTab(MESSAGES.getString("miniCampaigns"), null, miniCampaignPanel, MESSAGES.getString("miniCampaigns")); //@salient
+        ConfigPane.addTab(MESSAGES.getString("miscOptions"), null, miscOptionsPanel, MESSAGES.getString("miscStuff"));
+        ConfigPane.addTab(MESSAGES.getString("noPlay"), null, noPlayPanel, MESSAGES.getString("personalBlacklistExclusionOptions"));
+        ConfigPane.addTab(MESSAGES.getString("payoutMods"), null, payoutModPanel, MESSAGES.getString("modificationsToOpsPayout"));
+        ConfigPane.addTab(MESSAGES.getString("pilots"), null, pilotsPanel, MESSAGES.getString("pilotOptions"));
+        ConfigPane.addTab(MESSAGES.getString("pilotSkills"), null, pilotSkillsPanel, MESSAGES.getString("serverConfigurablePilotSkills"));
+        ConfigPane.addTab(MESSAGES.getString("repodding"), null, repodPanel, MESSAGES.getString("repod"));
+        ConfigPane.addTab(MESSAGES.getString("rewards"), null, rewardPanel, MESSAGES.getString("rewardPoints"));
+        ConfigPane.addTab(MESSAGES.getString("scheduler"), null, schedulerPanel, MESSAGES.getString("repeatingTasks"));
+        ConfigPane.addTab(MESSAGES.getString("singlePlayer"), null, singlePlayerFactionPanel, MESSAGES.getString("singlePlayerFactionConfiguration"));
+        ConfigPane.addTab(MESSAGES.getString("solUnits"), null, newbieHousePanel, MESSAGES.getString("solUnitsAndAttackLimits"));
+        ConfigPane.addTab(MESSAGES.getString("supportUnits"), null, artilleryPanel, MESSAGES.getString("artilleryAndGunEmplacementsAndMines"));
+        ConfigPane.addTab(MESSAGES.getString("techs"), null, technicianPanel, MESSAGES.getString("techs"));
+        ConfigPane.addTab(MESSAGES.getString("techResearch"), null, technologyResearchPanel, MESSAGES.getString("technologyResearchConfiguration"));
+        ConfigPane.addTab(MESSAGES.getString("tracker"),
               null,
               trackerPanel,
-              "Comstar HPGNet - enabling inter-server communiation and activity tracking");
-        ConfigPane.addTab("Voting", null, votingPanel, "Voting Stuff");
-        ConfigPane.addTab("Unit Limits", null, unitLimitsPanel, "Limits to unit ownership based on unit weightclass");
-        ConfigPane.addTab("Unit Research", null, unitResearchPanel, "Unit Research Configuration");
-        ConfigPane.addTab("Units", null, unitsPanel, "Consolidated Unit Information");
+              MESSAGES.getString("comstarHpgnetEnablingInterServerCommuniation"));
+        ConfigPane.addTab(MESSAGES.getString("voting"), null, votingPanel, MESSAGES.getString("votingStuff"));
+        ConfigPane.addTab(MESSAGES.getString("unitLimits"), null, unitLimitsPanel, MESSAGES.getString("limitsToUnitOwnershipBasedOn"));
+        ConfigPane.addTab(MESSAGES.getString("unitResearch"), null, unitResearchPanel, MESSAGES.getString("unitResearchConfiguration"));
+        ConfigPane.addTab(MESSAGES.getString("units"), null, unitsPanel, MESSAGES.getString("consolidatedUnitInformation"));
         // Create the panel that will hold the entire UI
         JPanel mainConfigPanel = new JPanel();
 

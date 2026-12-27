@@ -42,6 +42,7 @@ import java.io.PrintStream;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Properties;
+import java.util.ResourceBundle;
 import java.util.TreeMap;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
@@ -60,6 +61,7 @@ import mekwars.common.campaign.clientutils.IClientConfig;
  * entirely when running dedicated (see the constructor).
  */
 public class GUIClientConfig implements IClientConfig, Serializable {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.GUIClientConfig");
     // VARIABLES
     /** Base directory (relative to the working directory) where GUI image assets are loaded from. */
     public static final String IMAGE_PATH = "data/images/";
@@ -122,11 +124,11 @@ public class GUIClientConfig implements IClientConfig, Serializable {
                 fis.close();
             } else {
                 LOGGER.error("Neither Main nor Backup Config File Exists.");
-                JOptionPane.showMessageDialog(null, "Unable to load Main nor Backup Config File.");
+                JOptionPane.showMessageDialog(null, MESSAGES.getString("unableToLoadMainNorBackup"));
             }
         } catch (Exception ex) {
             LOGGER.error(ex, "Unhandled by other means. {}", ex.getLocalizedMessage());
-            JOptionPane.showMessageDialog(null, "Unhandled exception by other means.");
+            JOptionPane.showMessageDialog(null, MESSAGES.getString("unhandledExceptionByOtherMeans"));
         }
 
         // check for a serverdata.dat
@@ -498,7 +500,7 @@ public class GUIClientConfig implements IClientConfig, Serializable {
             fos.close();
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(null,
-                  "Failed to create config file. Check folder write access privledges?");
+                  MESSAGES.getString("failedToCreateConfigFileCheck"));
             System.exit(0);
         }
     }

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2007
  *
  *
@@ -28,6 +61,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.ResourceBundle;
 import javax.swing.*;
 import javax.swing.border.EtchedBorder;
 
@@ -38,14 +72,16 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.SpringLayoutHelper;
 
 public final class FactionConfigurationDialog implements ActionListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.FactionConfigurationDialog");
     private static final MMLogger LOGGER = MMLogger.create(FactionConfigurationDialog.class);
 
     private final static String okayCommand = "okay";
     private final static String cancelCommand = "cancel";
     private final String windowName;
 
-    private final JButton okayButton = new JButton("OK");
-    private final JButton cancelButton = new JButton("Cancel");
+    private final JButton okayButton = new JButton(MESSAGES.getString("ok"));
+    private final JButton cancelButton = new JButton(MESSAGES.getString("cancel"));
 
     private final JDialog dialog;
     private final JOptionPane pane;
@@ -130,8 +166,8 @@ public final class FactionConfigurationDialog implements ActionListener {
         influenceSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        influenceSpring1.add(new JLabel("XP Rollover:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount of XP that will trigger 1 Flu to be given to player");
+        influenceSpring1.add(new JLabel(MESSAGES.getString("xpRollover"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountOfXpThatWillTrigger.toolTip"));
         baseTextField.setName("FluXPRollOverCap");
         influenceSpring1.add(baseTextField);
 
@@ -140,7 +176,7 @@ public final class FactionConfigurationDialog implements ActionListener {
                                               " per " +
                                               client.moneyOrFluMessage(false, true, -1), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "The ability to convert Flu to CB and the number of CB given per 1 flu. Disabled if set to zero. ");
+              MESSAGES.getString("theAbilityToConvertFluTo.toolTip"));
         baseTextField.setName("Cbills_Per_Flu");
         influenceSpring1.add(baseTextField);
 
@@ -160,25 +196,25 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(5);
         influenceSpring2.add(new JLabel("Min Time for " + client.moneyOrFluMessage(false, true, -1) + ":",
               SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Minimum active time to receive flu @ check.");
+        baseTextField.setToolTipText(MESSAGES.getString("minimumActiveTimeToReceiveFlu.toolTip"));
         baseTextField.setName("InfluenceTimeMin");
         influenceSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        influenceSpring2.add(new JLabel("Ceiling Penalty:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount removed from TotalArmies when an Army abutts the MaxBV");
+        influenceSpring2.add(new JLabel(MESSAGES.getString("ceilingPenalty"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountRemovedFromTotalarmiesWhenAn.toolTip"));
         baseTextField.setName("CeilingPenalty");
         influenceSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        influenceSpring2.add(new JLabel("Floor Penalty:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount removed from TotalArmies when an Army abutts the MinBV");
+        influenceSpring2.add(new JLabel(MESSAGES.getString("floorPenalty"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountRemovedFromTotalarmiesWhenAn.toolTip2"));
         baseTextField.setName("FloorPenalty");
         influenceSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        influenceSpring2.add(new JLabel("Overlap Penalty:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount removed from TotalArmies when 2 armies overlap");
+        influenceSpring2.add(new JLabel(MESSAGES.getString("overlapPenalty"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountRemovedFromTotalarmiesWhen2.toolTip"));
         baseTextField.setName("OverlapPenalty");
         influenceSpring2.add(baseTextField);
 
@@ -242,33 +278,33 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseCheckBox.setName("DoesRepodCost");
         repodCBoxGridPanel.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Use Factory");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useFactory"));
 
-        baseCheckBox.setToolTipText("Check to have repodding use a factory");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToHaveRepoddingUseA.toolTip"));
         baseCheckBox.setName("RepodUsesFactory");
         repodCBoxGridPanel.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Uses Comps");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("usesComps"));
 
-        baseCheckBox.setToolTipText("Check to have repodding consume components");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToHaveRepoddingConsumeComponents.toolTip"));
         baseCheckBox.setName("RepodUsesComp");
         repodCBoxGridPanel.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Common Table");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("commonTable"));
 
-        baseCheckBox.setToolTipText("Check to allow all factions to repod from common table.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowAllFactionsTo.toolTip"));
         baseCheckBox.setName("UseCommonTableForRepod");
         repodCBoxGridPanel.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Random");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowRandom"));
 
-        baseCheckBox.setToolTipText("Check to allow random repods.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowRandomRepods.toolTip"));
         baseCheckBox.setName("RandomRepodAllowed");
         repodCBoxGridPanel.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Random Only");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("randomOnly"));
 
-        baseCheckBox.setToolTipText("If checked, only random repods are allowed.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedOnlyRandomRepodsAre.toolTip"));
         baseCheckBox.setName("RandomRepodOnly");
         repodCBoxGridPanel.add(baseCheckBox);
 
@@ -333,67 +369,67 @@ public final class FactionConfigurationDialog implements ActionListener {
 
         //then the component spring ...
         baseTextField = new JTextField(5);
-        componentSpring.add(new JLabel("Light Components:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Components required to repod a light unit");
+        componentSpring.add(new JLabel(MESSAGES.getString("lightComponents"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("componentsRequiredToRepodALight.toolTip"));
         baseTextField.setName("RepodCompLight");
         componentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        componentSpring.add(new JLabel("Medium Components:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Components required to repod a medium unit");
+        componentSpring.add(new JLabel(MESSAGES.getString("mediumComponents"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("componentsRequiredToRepodAMedium.toolTip"));
         baseTextField.setName("RepodCompMedium");
         componentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        componentSpring.add(new JLabel("Heavy Components:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Components required to repod a heavy unit");
+        componentSpring.add(new JLabel(MESSAGES.getString("heavyComponents"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("componentsRequiredToRepodAHeavy.toolTip"));
         baseTextField.setName("RepodCompHeavy");
         componentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        componentSpring.add(new JLabel("Assault Components:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Components required to repod an assault unit");
+        componentSpring.add(new JLabel(MESSAGES.getString("assaultComponents"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("componentsRequiredToRepodAnAssault.toolTip"));
         baseTextField.setName("RepodCompAssault");
         componentSpring.add(baseTextField);
 
         //then, the refresh times
         baseTextField = new JTextField(5);
-        refreshSpring.add(new JLabel("Light Refresh:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Num. miniticks requires to refresh a factory which pods a light unit");
+        refreshSpring.add(new JLabel(MESSAGES.getString("lightRefresh"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numMiniticksRequiresToRefreshA.toolTip"));
         baseTextField.setName("RepodRefreshTimeLight");
         refreshSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        refreshSpring.add(new JLabel("Medium Refresh:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Num. miniticks requires to refresh a factory which pods a medium unit");
+        refreshSpring.add(new JLabel(MESSAGES.getString("mediumRefresh"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numMiniticksRequiresToRefreshA.toolTip2"));
         baseTextField.setName("RepodRefreshTimeMedium");
         refreshSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        refreshSpring.add(new JLabel("Heavy Refresh:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Num. miniticks requires to refresh a factory which pods a heavy unit");
+        refreshSpring.add(new JLabel(MESSAGES.getString("heavyRefresh"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numMiniticksRequiresToRefreshA.toolTip3"));
         baseTextField.setName("RepodRefreshTimeHeavy");
         refreshSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        refreshSpring.add(new JLabel("Assault Refresh:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Num. miniticks requires to refresh a factory which pods an assault unit");
+        refreshSpring.add(new JLabel(MESSAGES.getString("assaultRefresh"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numMiniticksRequiresToRefreshA.toolTip4"));
         baseTextField.setName("RepodRefreshTimeAssault");
         refreshSpring.add(baseTextField);
 
         //and last, the random modifier
         JPanel repodRandomFlowTemp = new JPanel(new SpringLayout());
         baseTextField = new JTextField(5);
-        repodRandomFlowTemp.add(new JLabel("Percent of Cost for Random:", SwingConstants.TRAILING));
+        repodRandomFlowTemp.add(new JLabel(MESSAGES.getString("percentOfCostForRandom"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>Amount to reduce repod costs when a pod is random, instead of targeted.<br>Example 70 would give you 70% of the current cost.</HTML>");
+              MESSAGES.getString("amountToReduceRepodCostsWhen.toolTip"));
         baseTextField.setName("RepodRandomMod");
         repodRandomFlowTemp.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        repodRandomFlowTemp.add(new JLabel("No Factory Repod Folder:", SwingConstants.TRAILING));
+        repodRandomFlowTemp.add(new JLabel(MESSAGES.getString("noFactoryRepodFolder"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>If repoding does not use factories then all repods will check this folder<br>for the build tables for the house.</html>");
+              MESSAGES.getString("ifRepodingDoesNotUseFactories.toolTip"));
         baseTextField.setName("NoFactoryRepodFolder");
         repodRandomFlowTemp.add(baseTextField);
 
@@ -421,59 +457,59 @@ public final class FactionConfigurationDialog implements ActionListener {
         techsBox.add(techSpring);
 
         //the basic CBox flow
-        baseCheckBox = new JCheckBox("Use Techs");
-        baseCheckBox.setToolTipText("Unchecking disables technicians. Not advised.");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useTechs"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("uncheckingDisablesTechniciansNotAdvised.toolTip"));
 
         baseCheckBox.setName("UseTechnicians");
         techsCBoxFlow.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Use XP");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useXp"));
 
-        baseCheckBox.setToolTipText("Check grants additional technicians w/ XP.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkGrantsAdditionalTechniciansWXp.toolTip"));
         baseCheckBox.setName("UseExperience");
         techsCBoxFlow.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Decreasing Cost");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("decreasingCost"));
 
-        baseCheckBox.setToolTipText("Checking lowers tech hiring costs w/ XP.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkingLowersTechHiringCostsW.toolTip"));
         baseCheckBox.setName("DecreasingTechCost");
         techsCBoxFlow.add(baseCheckBox);
 
         //the sendRecPay flow.
-        baseCheckBox = new JCheckBox("Sender Pays");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("senderPays"));
 
-        baseCheckBox.setToolTipText("If checked, a player sending a unit will pay techs.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedAPlayerSendingA.toolTip"));
         baseCheckBox.setName("SenderPaysOnTransfer");
         techsSendRecPayFlow.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Recipient Pays");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("recipientPays"));
 
-        baseCheckBox.setToolTipText("If checked, a player receiving a unit will pay techs.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedAPlayerReceivingA.toolTip"));
         baseCheckBox.setName("ReceiverPaysOnTransfer");
         techsSendRecPayFlow.add(baseCheckBox);
 
         //set up the spring
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Base Tech Cost:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Starting cost to hire a technician");
+        techSpring.add(new JLabel(MESSAGES.getString("baseTechCost"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("startingCostToHireATechnician.toolTip"));
         baseTextField.setName("BaseTechCost");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("XP for Decrease:", SwingConstants.TRAILING));
+        techSpring.add(new JLabel(MESSAGES.getString("xpForDecrease"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Amount of XP required to reduce hiring cost by 1 " +
                                            client.moneyOrFluMessage(true, true, -1));
         baseTextField.setName("XPForDecrease");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Minimum Tech Cost:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Lowest hiring price. XP cannot reduce below this level.");
+        techSpring.add(new JLabel(MESSAGES.getString("minimumTechCost"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("lowestHiringPriceXpCannotReduce.toolTip"));
         baseTextField.setName("MinimumTechCost");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Additive Per Tech:", SwingConstants.TRAILING));
+        techSpring.add(new JLabel(MESSAGES.getString("additivePerTech"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("<HTML>" +
                                            "Use additive costs -- each tech costs as much as the last one, plus the additive. EG -<br>" +
                                            "with .05 set, the first tech would cost .05, the second .10, the third .15, the fourth .20,<br>" +
@@ -486,176 +522,172 @@ public final class FactionConfigurationDialog implements ActionListener {
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Additive Ceiling:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Additive ceiling. Post-game per-tech costs don't increase past this level.");
+        techSpring.add(new JLabel(MESSAGES.getString("additiveCeiling"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("additiveCeilingPostGamePerTech.toolTip"));
         baseTextField.setName("AdditiveCostCeiling");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Transfer Payment:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Percentage of usual post-game cost charged if transfer fees are enabled.");
+        techSpring.add(new JLabel(MESSAGES.getString("transferPayment"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("percentageOfUsualPostGameCost.toolTip"));
         baseTextField.setName("TransferPayment");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Maint Increase:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount maintainance level is increased each slice a unit is maintained");
+        techSpring.add(new JLabel(MESSAGES.getString("maintIncrease"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountMaintainanceLevelIsIncreasedEach.toolTip"));
         baseTextField.setName("MaintainanceIncrease");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Maint Decrease:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount maintainance level is lowered each slice a unit is unmaintained");
+        techSpring.add(new JLabel(MESSAGES.getString("maintDecrease"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountMaintainanceLevelIsLoweredEach.toolTip"));
         baseTextField.setName("MaintainanceDecrease");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Base Unmaint Level:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Mainatainance level set when a unit is first unmaintained. Set to 100 to disable.");
+        techSpring.add(new JLabel(MESSAGES.getString("baseUnmaintLevel"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("mainatainanceLevelSetWhenAUnit.toolTip"));
         baseTextField.setName("BaseUnmaintainedLevel");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Unmaintain Penalty:", SwingConstants.TRAILING));
+        techSpring.add(new JLabel(MESSAGES.getString("unmaintainPenalty"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>Maintainance reduction for units which are already below 100. If the BaseLevel is lower than current<br>" +
-                    "level minus penalty, it is used instead. Example1: A unit has a maintainance level of 90 and is set to<br>" +
-                    "unmaintained status. The unmaint penalty is 10 and base elvel is 75. 90-10 = 80, so the base level of 75 is<br>" +
-                    "set. Example2: A unit has an mlevel of 80 and is set to unmaintained. 80 - 10 = 70. 70 is set and the base<br>" +
-                    "level (75) is ignored.</HTML>");
+              MESSAGES.getString("maintainanceReductionForUnitsWhichAre.toolTip"));
         baseTextField.setName("UnmaintainedPenalty");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Transfer Scrap Level:", SwingConstants.TRAILING));
+        techSpring.add(new JLabel(MESSAGES.getString("transferScrapLevel"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>Units @ or under this maint. level must survive a scrap check<br>to be transfered. Set to 0 to disable</HTML>");
+              MESSAGES.getString("unitsOrUnderThisMaintLevel.toolTip"));
         baseTextField.setName("TransferScrapLevel");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs To Proto Point Ratio:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Ratio of Techs to 5 Protos Default 1 tech</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsToProtoPointRatio"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("ratioOfTechsTo5Protos.toolTip"));
         baseTextField.setName("TechsToProtoPointRatio");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Light Mek:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a light Mek</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerLightMek"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip"));
         baseTextField.setName("TechsForLightMek");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Medium Mek:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a medium Mek</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerMediumMek"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip2"));
         baseTextField.setName("TechsForMediumMek");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Heavy Mek:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a heavy Mek</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerHeavyMek"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip3"));
         baseTextField.setName("TechsForHeavyMek");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Assault Mek:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain an assault Mek</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerAssaultMek"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip4"));
         baseTextField.setName("TechsForAssaultMek");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Light Vehicle:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a light Vehicle</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerLightVehicle"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip5"));
         baseTextField.setName("TechsForLightVehicle");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Medium Vehicle:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a medium Vehicle</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerMediumVehicle"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip6"));
         baseTextField.setName("TechsForMediumVehicle");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Heavy Vehicle:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a heavy Vehicle</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerHeavyVehicle"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip7"));
         baseTextField.setName("TechsForHeavyVehicle");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Assault Vehicle:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain an assault Vehicle</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerAssaultVehicle"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip8"));
         baseTextField.setName("TechsForAssaultVehicle");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Light Infantry:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a light Infantry</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerLightInfantry"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip9"));
         baseTextField.setName("TechsForLightInfantry");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Medium Infantry:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a medium Infantry</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerMediumInfantry"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip10"));
         baseTextField.setName("TechsForMediumInfantry");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Heavy Infantry:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a heavy Infantry</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerHeavyInfantry"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip11"));
         baseTextField.setName("TechsForHeavyInfantry");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Assault Infantry:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain an assault Infantry</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerAssaultInfantry"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip12"));
         baseTextField.setName("TechsForAssaultInfantry");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Light BattleArmor:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a light BattleArmor</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerLightBattlearmor"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip13"));
         baseTextField.setName("TechsForLightBattleArmor");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Medium BattleArmor:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a medium BattleArmor</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerMediumBattlearmor"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip14"));
         baseTextField.setName("TechsForMediumBattleArmor");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Heavy BattleArmor:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a heavy BattleArmor</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerHeavyBattlearmor"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip15"));
         baseTextField.setName("TechsForHeavyBattleArmor");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Assault BattleArmor:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain an assault BattleArmor</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerAssaultBattlearmor"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip16"));
         baseTextField.setName("TechsForAssaultBattleArmor");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Light Aero:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a light Aero</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerLightAero"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip17"));
         baseTextField.setName("TechsForLightAero");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Medium Aero:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a medium Aero</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerMediumAero"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip18"));
         baseTextField.setName("TechsForMediumAero");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Heavy Aero:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a heavy Aero</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerHeavyAero"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip19"));
         baseTextField.setName("TechsForHeavyAero");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Assault Aero:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain an assault Aero</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerAssaultAero"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip20"));
         baseTextField.setName("TechsForAssaultAero");
         techSpring.add(baseTextField);
 
@@ -677,19 +709,19 @@ public final class FactionConfigurationDialog implements ActionListener {
 
         JPanel mainSpring = new JPanel(new SpringLayout());
 
-        vehiclePilotSkillsSpring.add(new JLabel("Vee", SwingConstants.TRAILING));
-        vehiclePilotSkillsSpring.add(new JLabel("Crew Skills", SwingConstants.LEADING));
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("vee"), SwingConstants.TRAILING));
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("crewSkills"), SwingConstants.LEADING));
 
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
         baseTextField.setMinimumSize(fieldSize);
-        vehiclePilotSkillsSpring.add(new JLabel("MA", SwingConstants.TRAILING));
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("ma"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain maneuvering ace. Zero to disable skill</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain maneuvering ace</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip"));
         }
         baseTextField.setName("chanceforMAforVehicle");
         vehiclePilotSkillsSpring.add(baseTextField);
@@ -697,13 +729,13 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        vehiclePilotSkillsSpring.add(new JLabel("NAP", SwingConstants.TRAILING));
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("nap"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Natural Aptitude Piloting. Zero to disable skill</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip2"));
         } else {
             baseTextField.setToolTipText(
-                  "<html><body>Set Chance for a pilot to gain Natural Aptitude Piloting</body></html>");
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip2"));
         }
         baseTextField.setName("chanceforNAPforVehicle");
         vehiclePilotSkillsSpring.add(baseTextField);
@@ -711,13 +743,13 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        vehiclePilotSkillsSpring.add(new JLabel("NAG", SwingConstants.TRAILING));
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("nag"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Natural Aptitude Gunnery. Zero to disable skill</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip3"));
         } else {
             baseTextField.setToolTipText(
-                  "<html><body>Set Chance for a pilot to gain Natural Aptitude Gunnery</body></html>");
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip3"));
         }
         baseTextField.setName("chanceforNAGforVehicle");
         vehiclePilotSkillsSpring.add(baseTextField);
@@ -725,12 +757,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        vehiclePilotSkillsSpring.add(new JLabel("AT", SwingConstants.TRAILING));
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("at"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/missile. Zero to disable skill</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip4"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/missile</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip4"));
         }
         baseTextField.setName("chanceforATforVehicle");
         vehiclePilotSkillsSpring.add(baseTextField);
@@ -738,12 +770,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        vehiclePilotSkillsSpring.add(new JLabel("TG", SwingConstants.TRAILING));
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("tg"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain tactical genius. Zero to disable skill</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip5"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain tactical genius</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip5"));
         }
         baseTextField.setName("chanceforTGforVehicle");
         vehiclePilotSkillsSpring.add(baseTextField);
@@ -751,12 +783,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        vehiclePilotSkillsSpring.add(new JLabel("WS", SwingConstants.TRAILING));
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("ws"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain weapon specialist.  Zero to disable skill</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip6"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain weapon specialist</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip6"));
         }
         baseTextField.setName("chanceforWSforVehicle");
         vehiclePilotSkillsSpring.add(baseTextField);
@@ -767,9 +799,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         vehiclePilotSkillsSpring.add(new JLabel("G/B", SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/ballistic. Zero to disable skill</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip7"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/ballistic</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip7"));
         }
         baseTextField.setName("chanceforGBforVehicle");
         vehiclePilotSkillsSpring.add(baseTextField);
@@ -780,9 +812,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         vehiclePilotSkillsSpring.add(new JLabel("G/L", SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/laser. Zero to disable skill</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip8"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/laser</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip8"));
         }
         baseTextField.setName("chanceforGLforVehicle");
         vehiclePilotSkillsSpring.add(baseTextField);
@@ -793,9 +825,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         vehiclePilotSkillsSpring.add(new JLabel("G/M", SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/missile. Zero to disable skill</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip4"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/missile</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip4"));
         }
         baseTextField.setName("chanceforGMforVehicle");
         vehiclePilotSkillsSpring.add(baseTextField);
@@ -803,11 +835,11 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        vehiclePilotSkillsSpring.add(new JLabel("Trait", SwingConstants.TRAILING));
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("trait"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
-            baseTextField.setToolTipText("<html><body>Set cost for a pilot to gain trait. Zero to disable</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setCostForAPilotTo.toolTip9"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain trait</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip9"));
         }
         baseTextField.setName("chanceforTNforVehicle");
         vehiclePilotSkillsSpring.add(baseTextField);
@@ -815,12 +847,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        vehiclePilotSkillsSpring.add(new JLabel("EI", SwingConstants.TRAILING));
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("ei"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Enhanced Interface. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip10"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain Enhanced Interface</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip10"));
         }
         baseTextField.setName("chanceforEIforVehicle");
         vehiclePilotSkillsSpring.add(baseTextField);
@@ -828,12 +860,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        vehiclePilotSkillsSpring.add(new JLabel("GT", SwingConstants.TRAILING));
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("gt"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gifted. Zero to disable skill</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip11"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gifted</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip11"));
         }
         baseTextField.setName("chanceforGTforVehicle");
         vehiclePilotSkillsSpring.add(baseTextField);
@@ -841,12 +873,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        vehiclePilotSkillsSpring.add(new JLabel("QS", SwingConstants.TRAILING));
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("qs"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Quick Study. Zero to disable skill</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip12"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain Quick Study</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip12"));
         }
         baseTextField.setName("chanceforQSforVehicle");
         vehiclePilotSkillsSpring.add(baseTextField);
@@ -854,12 +886,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        vehiclePilotSkillsSpring.add(new JLabel("VDNI", SwingConstants.TRAILING));
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("vdni"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain the VDNI skill. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip13"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain the VDNI skill</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip13"));
         }
         baseTextField.setName("chanceforVDNIforVehicle");
         vehiclePilotSkillsSpring.add(baseTextField);
@@ -867,13 +899,13 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        vehiclePilotSkillsSpring.add(new JLabel("BVDNI", SwingConstants.TRAILING));
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("bvdni"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain the buffered VDNI skill. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip14"));
         } else {
             baseTextField.setToolTipText(
-                  "<html><body>Set Chance for a pilot to gain the buffered VDNI skill</body></html>");
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip14"));
         }
         baseTextField.setName("chanceforBVDNIforVehicle");
         vehiclePilotSkillsSpring.add(baseTextField);
@@ -881,28 +913,28 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        vehiclePilotSkillsSpring.add(new JLabel("PS", SwingConstants.TRAILING));
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("ps"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain the Pain Shunt skill. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip15"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain the Pain Shunt skill</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip15"));
         }
         baseTextField.setName("chanceforPSforVehicle");
         vehiclePilotSkillsSpring.add(baseTextField);
 
-        infantryPilotSkillsSpring.add(new JLabel("Inf", SwingConstants.TRAILING));
-        infantryPilotSkillsSpring.add(new JLabel("Squad Skills", SwingConstants.LEADING));
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("inf"), SwingConstants.TRAILING));
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("squadSkills"), SwingConstants.LEADING));
 
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        infantryPilotSkillsSpring.add(new JLabel("MA", SwingConstants.TRAILING));
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ma"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain maneuvering ace. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip16"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain maneuvering ace</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip"));
         }
         baseTextField.setName("chanceforMAforInfantry");
         infantryPilotSkillsSpring.add(baseTextField);
@@ -910,13 +942,13 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        infantryPilotSkillsSpring.add(new JLabel("NAP", SwingConstants.TRAILING));
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nap"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Natural Aptitude Piloting. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip17"));
         } else {
             baseTextField.setToolTipText(
-                  "<html><body>Set Chance for a pilot to gain Natural Aptitude Piloting</body></html>");
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip2"));
         }
         baseTextField.setName("chanceforNAPforInfantry");
         infantryPilotSkillsSpring.add(baseTextField);
@@ -924,13 +956,13 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        infantryPilotSkillsSpring.add(new JLabel("NAG", SwingConstants.TRAILING));
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nag"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Natural Aptitude Gunnery. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip18"));
         } else {
             baseTextField.setToolTipText(
-                  "<html><body>Set Chance for a pilot to gain Natural Aptitude Gunnery</body></html>");
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip3"));
         }
         baseTextField.setName("chanceforNAGforInfantry");
         infantryPilotSkillsSpring.add(baseTextField);
@@ -938,12 +970,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        infantryPilotSkillsSpring.add(new JLabel("AT", SwingConstants.TRAILING));
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("at"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain astech. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip19"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain astech</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip16"));
         }
         baseTextField.setName("chanceforATforInfantry");
         infantryPilotSkillsSpring.add(baseTextField);
@@ -951,12 +983,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        infantryPilotSkillsSpring.add(new JLabel("TG", SwingConstants.TRAILING));
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("tg"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain tactical genius. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip20"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain tactical genius</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip5"));
         }
         baseTextField.setName("chanceforTGforInfantry");
         infantryPilotSkillsSpring.add(baseTextField);
@@ -964,12 +996,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        infantryPilotSkillsSpring.add(new JLabel("WS", SwingConstants.TRAILING));
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ws"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain weapon specialist. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip21"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain weapon specialist</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip6"));
         }
         baseTextField.setName("chanceforWSforInfantry");
         infantryPilotSkillsSpring.add(baseTextField);
@@ -980,9 +1012,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         infantryPilotSkillsSpring.add(new JLabel("G/B", SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/ballistic. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip22"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/ballistic</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip7"));
         }
         baseTextField.setName("chanceforGBforInfantry");
         infantryPilotSkillsSpring.add(baseTextField);
@@ -993,9 +1025,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         infantryPilotSkillsSpring.add(new JLabel("G/L", SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/laser. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip23"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/laser</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip8"));
         }
         baseTextField.setName("chanceforGLforInfantry");
         infantryPilotSkillsSpring.add(baseTextField);
@@ -1006,9 +1038,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         infantryPilotSkillsSpring.add(new JLabel("G/M", SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/missile. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip24"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/missile</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip4"));
         }
         baseTextField.setName("chanceforGMforInfantry");
         infantryPilotSkillsSpring.add(baseTextField);
@@ -1016,12 +1048,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        infantryPilotSkillsSpring.add(new JLabel("Trait", SwingConstants.TRAILING));
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("trait"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain a trait. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip25"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain a trait</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip17"));
         }
         baseTextField.setName("chanceforTNforInfantry");
         infantryPilotSkillsSpring.add(baseTextField);
@@ -1029,12 +1061,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        infantryPilotSkillsSpring.add(new JLabel("EI", SwingConstants.TRAILING));
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ei"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Enhanced Interface. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip10"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain Enhanced Interface</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip10"));
         }
         baseTextField.setName("chanceforEIforInfantry");
         infantryPilotSkillsSpring.add(baseTextField);
@@ -1042,12 +1074,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        infantryPilotSkillsSpring.add(new JLabel("GT", SwingConstants.TRAILING));
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("gt"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gifted. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip26"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gifted</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip11"));
         }
         baseTextField.setName("chanceforGTforInfantry");
         infantryPilotSkillsSpring.add(baseTextField);
@@ -1055,12 +1087,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        infantryPilotSkillsSpring.add(new JLabel("QS", SwingConstants.TRAILING));
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("qs"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Quick Study. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip27"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain Quick Study</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip12"));
         }
         baseTextField.setName("chanceforQSforInfantry");
         infantryPilotSkillsSpring.add(baseTextField);
@@ -1068,28 +1100,28 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        infantryPilotSkillsSpring.add(new JLabel("PS", SwingConstants.TRAILING));
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ps"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain the Pain Shunt skill. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip15"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain the Pain Shunt skill</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip15"));
         }
         baseTextField.setName("chanceforPSforInfantry");
         infantryPilotSkillsSpring.add(baseTextField);
 
-        protomechPilotSkillsSpring.add(new JLabel("Proto", SwingConstants.TRAILING));
-        protomechPilotSkillsSpring.add(new JLabel("Pilot Skills", SwingConstants.LEADING));
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("proto"), SwingConstants.TRAILING));
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("pilotSkills"), SwingConstants.LEADING));
 
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        protomechPilotSkillsSpring.add(new JLabel("MA", SwingConstants.TRAILING));
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ma"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain maneuvering ace. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip16"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain maneuvering ace</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip"));
         }
         baseTextField.setName("chanceforMAforProtoMek");
         protomechPilotSkillsSpring.add(baseTextField);
@@ -1097,13 +1129,13 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        protomechPilotSkillsSpring.add(new JLabel("NAP", SwingConstants.TRAILING));
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nap"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Natural Aptitude Piloting. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip17"));
         } else {
             baseTextField.setToolTipText(
-                  "<html><body>Set Chance for a pilot to gain Natural Aptitude Piloting</body></html>");
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip2"));
         }
         baseTextField.setName("chanceforNAPforProtoMek");
         protomechPilotSkillsSpring.add(baseTextField);
@@ -1111,13 +1143,13 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        protomechPilotSkillsSpring.add(new JLabel("NAG", SwingConstants.TRAILING));
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nag"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Natural Aptitude Gunnery. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip18"));
         } else {
             baseTextField.setToolTipText(
-                  "<html><body>Set Chance for a pilot to gain Natural Aptitude Gunnery</body></html>");
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip3"));
         }
         baseTextField.setName("chanceforNAGforProtoMek");
         protomechPilotSkillsSpring.add(baseTextField);
@@ -1125,12 +1157,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        protomechPilotSkillsSpring.add(new JLabel("AT", SwingConstants.TRAILING));
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("at"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain astech. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip19"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain astech</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip16"));
         }
         baseTextField.setName("chanceforATforProtoMek");
         protomechPilotSkillsSpring.add(baseTextField);
@@ -1138,12 +1170,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        protomechPilotSkillsSpring.add(new JLabel("TG", SwingConstants.TRAILING));
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("tg"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain tactical genius. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip20"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain tactical genius</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip5"));
         }
         baseTextField.setName("chanceforTGforProtoMek");
         protomechPilotSkillsSpring.add(baseTextField);
@@ -1151,12 +1183,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        protomechPilotSkillsSpring.add(new JLabel("WS", SwingConstants.TRAILING));
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ws"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain weapon specialist. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip21"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain weapon specialist</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip6"));
         }
         baseTextField.setName("chanceforWSforProtoMek");
         protomechPilotSkillsSpring.add(baseTextField);
@@ -1167,9 +1199,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         protomechPilotSkillsSpring.add(new JLabel("G/B", SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/ballistic. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip22"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/ballistic</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip7"));
         }
         baseTextField.setName("chanceforGBforProtoMek");
         protomechPilotSkillsSpring.add(baseTextField);
@@ -1180,9 +1212,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         protomechPilotSkillsSpring.add(new JLabel("G/L", SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/laser. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip23"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/laser</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip8"));
         }
         baseTextField.setName("chanceforGLforProtoMek");
         protomechPilotSkillsSpring.add(baseTextField);
@@ -1193,9 +1225,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         protomechPilotSkillsSpring.add(new JLabel("G/M", SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/missile. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip24"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/missile</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip4"));
         }
         baseTextField.setName("chanceforGMforProtoMek");
         protomechPilotSkillsSpring.add(baseTextField);
@@ -1203,11 +1235,11 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        protomechPilotSkillsSpring.add(new JLabel("Trait", SwingConstants.TRAILING));
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("trait"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
-            baseTextField.setToolTipText("<html><body>Set cost for a pilot to a trait. Zero to disable</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setCostForAPilotTo.toolTip28"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to a trait</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip18"));
         }
         baseTextField.setName("chanceforTNforProtoMek");
         protomechPilotSkillsSpring.add(baseTextField);
@@ -1215,12 +1247,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        protomechPilotSkillsSpring.add(new JLabel("EI", SwingConstants.TRAILING));
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ei"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Enhanced Interface. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip10"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain Enhanced Interface</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip10"));
         }
         baseTextField.setName("chanceforEIforProtoMek");
         protomechPilotSkillsSpring.add(baseTextField);
@@ -1228,12 +1260,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        protomechPilotSkillsSpring.add(new JLabel("GT", SwingConstants.TRAILING));
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("gt"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gifted. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip26"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gifted</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip11"));
         }
         baseTextField.setName("chanceforGTforProtoMek");
         protomechPilotSkillsSpring.add(baseTextField);
@@ -1241,12 +1273,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        protomechPilotSkillsSpring.add(new JLabel("QS", SwingConstants.TRAILING));
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("qs"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Quick Study. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip27"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain Quick Study</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip12"));
         }
         baseTextField.setName("chanceforQSforProtoMek");
         protomechPilotSkillsSpring.add(baseTextField);
@@ -1254,28 +1286,28 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        protomechPilotSkillsSpring.add(new JLabel("MT", SwingConstants.TRAILING));
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("mt"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain the Med Tech Skill. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip29"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain the Med Tech Skill</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip19"));
         }
         baseTextField.setName("chanceforMTforProtoMek");
         protomechPilotSkillsSpring.add(baseTextField);
 
-        battlearmorPilotSkillsSpring.add(new JLabel("BA", SwingConstants.TRAILING));
-        battlearmorPilotSkillsSpring.add(new JLabel("Squad Skills", SwingConstants.LEADING));
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ba"), SwingConstants.TRAILING));
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("squadSkills"), SwingConstants.LEADING));
 
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        battlearmorPilotSkillsSpring.add(new JLabel("MA", SwingConstants.TRAILING));
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ma"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain maneuvering ace. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip16"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain maneuvering ace</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip"));
         }
         baseTextField.setName("chanceforMAforBattleArmor");
         battlearmorPilotSkillsSpring.add(baseTextField);
@@ -1283,13 +1315,13 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        battlearmorPilotSkillsSpring.add(new JLabel("NAP", SwingConstants.TRAILING));
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nap"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Natural Aptitude Piloting. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip17"));
         } else {
             baseTextField.setToolTipText(
-                  "<html><body>Set Chance for a pilot to gain Natural Aptitude Piloting</body></html>");
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip2"));
         }
         baseTextField.setName("chanceforNAPforBattleArmor");
         battlearmorPilotSkillsSpring.add(baseTextField);
@@ -1297,13 +1329,13 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        battlearmorPilotSkillsSpring.add(new JLabel("NAG", SwingConstants.TRAILING));
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nag"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Natural Aptitude Gunnery. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip18"));
         } else {
             baseTextField.setToolTipText(
-                  "<html><body>Set Chance for a pilot to gain Natural Aptitude Gunnery</body></html>");
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip3"));
         }
         baseTextField.setName("chanceforNAGforBattleArmor");
         battlearmorPilotSkillsSpring.add(baseTextField);
@@ -1311,12 +1343,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        battlearmorPilotSkillsSpring.add(new JLabel("AT", SwingConstants.TRAILING));
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("at"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain astech. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip19"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain astech</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip16"));
         }
         baseTextField.setName("chanceforATforBattleArmor");
         battlearmorPilotSkillsSpring.add(baseTextField);
@@ -1324,12 +1356,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        battlearmorPilotSkillsSpring.add(new JLabel("TG", SwingConstants.TRAILING));
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("tg"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain tactical genius. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip20"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain tactical genius</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip5"));
         }
         baseTextField.setName("chanceforTGforBattleArmor");
         battlearmorPilotSkillsSpring.add(baseTextField);
@@ -1337,12 +1369,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        battlearmorPilotSkillsSpring.add(new JLabel("WS", SwingConstants.TRAILING));
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ws"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain weapon specialist. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip21"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain weapon specialist</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip6"));
         }
         baseTextField.setName("chanceforWSforBattleArmor");
         battlearmorPilotSkillsSpring.add(baseTextField);
@@ -1353,9 +1385,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         battlearmorPilotSkillsSpring.add(new JLabel("G/B", SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/ballistic. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip22"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/ballistic</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip7"));
         }
         baseTextField.setName("chanceforGBforBattleArmor");
         battlearmorPilotSkillsSpring.add(baseTextField);
@@ -1366,9 +1398,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         battlearmorPilotSkillsSpring.add(new JLabel("G/L", SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/laser. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip23"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/laser</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip8"));
         }
         baseTextField.setName("chanceforGLforBattleArmor");
         battlearmorPilotSkillsSpring.add(baseTextField);
@@ -1379,9 +1411,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         battlearmorPilotSkillsSpring.add(new JLabel("G/M", SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/missile. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip24"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/missile</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip4"));
         }
         baseTextField.setName("chanceforGMforBattleArmor");
         battlearmorPilotSkillsSpring.add(baseTextField);
@@ -1389,12 +1421,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        battlearmorPilotSkillsSpring.add(new JLabel("Trait", SwingConstants.TRAILING));
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("trait"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain a trait. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip25"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain a trait</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip17"));
         }
         baseTextField.setName("chanceforTNforBattleArmor");
         battlearmorPilotSkillsSpring.add(baseTextField);
@@ -1402,12 +1434,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        battlearmorPilotSkillsSpring.add(new JLabel("EI", SwingConstants.TRAILING));
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ei"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Enhanced Interface. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip10"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain Enhanced Interface</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip10"));
         }
         baseTextField.setName("chanceforEIforBattleArmor");
         battlearmorPilotSkillsSpring.add(baseTextField);
@@ -1415,12 +1447,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        battlearmorPilotSkillsSpring.add(new JLabel("GT", SwingConstants.TRAILING));
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("gt"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gifted. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip26"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gifted</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip11"));
         }
         baseTextField.setName("chanceforGTforBattleArmor");
         battlearmorPilotSkillsSpring.add(baseTextField);
@@ -1428,12 +1460,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        battlearmorPilotSkillsSpring.add(new JLabel("QS", SwingConstants.TRAILING));
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("qs"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Quick Study. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip27"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain Quick Study</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip12"));
         }
         baseTextField.setName("chanceforQSforBattleArmor");
         battlearmorPilotSkillsSpring.add(baseTextField);
@@ -1441,29 +1473,29 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        battlearmorPilotSkillsSpring.add(new JLabel("PS", SwingConstants.TRAILING));
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ps"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain the Pain Shunt skill. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip15"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain the Pain Shunt skill</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip15"));
         }
         baseTextField.setName("chanceforPSforBattleArmor");
         battlearmorPilotSkillsSpring.add(baseTextField);
 
-        aeroPilotSkillsSpring.add(new JLabel("Aero", SwingConstants.TRAILING));
-        aeroPilotSkillsSpring.add(new JLabel("Pilot Skills", SwingConstants.LEADING));
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("aero"), SwingConstants.TRAILING));
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("pilotSkills"), SwingConstants.LEADING));
 
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
         baseTextField.setMinimumSize(fieldSize);
-        aeroPilotSkillsSpring.add(new JLabel("MA", SwingConstants.TRAILING));
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ma"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain maneuvering ace. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip16"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain maneuvering ace</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip"));
         }
         baseTextField.setName("chanceforMAforAero");
         aeroPilotSkillsSpring.add(baseTextField);
@@ -1471,13 +1503,13 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        aeroPilotSkillsSpring.add(new JLabel("NAP", SwingConstants.TRAILING));
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nap"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Natural Aptitude Piloting. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip17"));
         } else {
             baseTextField.setToolTipText(
-                  "<html><body>Set Chance for a pilot to gain Natural Aptitude Piloting</body></html>");
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip2"));
         }
         baseTextField.setName("chanceforNAPforAero");
         aeroPilotSkillsSpring.add(baseTextField);
@@ -1485,13 +1517,13 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        aeroPilotSkillsSpring.add(new JLabel("NAG", SwingConstants.TRAILING));
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nag"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Natural Aptitude Gunnery. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip18"));
         } else {
             baseTextField.setToolTipText(
-                  "<html><body>Set Chance for a pilot to gain Natural Aptitude Gunnery</body></html>");
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip3"));
         }
         baseTextField.setName("chanceforNAGforAero");
         aeroPilotSkillsSpring.add(baseTextField);
@@ -1499,12 +1531,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        aeroPilotSkillsSpring.add(new JLabel("AT", SwingConstants.TRAILING));
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("at"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/missile. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip24"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/missile</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip4"));
         }
         baseTextField.setName("chanceforATforAero");
         aeroPilotSkillsSpring.add(baseTextField);
@@ -1512,12 +1544,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        aeroPilotSkillsSpring.add(new JLabel("TG", SwingConstants.TRAILING));
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("tg"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain tactical genius. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip20"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain tactical genius</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip5"));
         }
         baseTextField.setName("chanceforTGforAero");
         aeroPilotSkillsSpring.add(baseTextField);
@@ -1525,12 +1557,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        aeroPilotSkillsSpring.add(new JLabel("WS", SwingConstants.TRAILING));
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ws"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain weapon specialist. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip21"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain weapon specialist</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip6"));
         }
         baseTextField.setName("chanceforWSforAero");
         aeroPilotSkillsSpring.add(baseTextField);
@@ -1541,9 +1573,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         aeroPilotSkillsSpring.add(new JLabel("G/B", SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/ballistic. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip22"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/ballistic</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip7"));
         }
         baseTextField.setName("chanceforGBforAero");
         aeroPilotSkillsSpring.add(baseTextField);
@@ -1554,9 +1586,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         aeroPilotSkillsSpring.add(new JLabel("G/L", SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/laser. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip23"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/laser</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip8"));
         }
         baseTextField.setName("chanceforGLforAero");
         aeroPilotSkillsSpring.add(baseTextField);
@@ -1567,9 +1599,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         aeroPilotSkillsSpring.add(new JLabel("G/M", SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/missile. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip24"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/missile</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip4"));
         }
         baseTextField.setName("chanceforGMforAero");
         aeroPilotSkillsSpring.add(baseTextField);
@@ -1577,11 +1609,11 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        aeroPilotSkillsSpring.add(new JLabel("Trait", SwingConstants.TRAILING));
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("trait"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
-            baseTextField.setToolTipText("<html><body>Set cost for a pilot to gain trait. Zero to disable</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setCostForAPilotTo.toolTip9"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain trait</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip9"));
         }
         baseTextField.setName("chanceforTNforAero");
         aeroPilotSkillsSpring.add(baseTextField);
@@ -1589,12 +1621,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        aeroPilotSkillsSpring.add(new JLabel("EI", SwingConstants.TRAILING));
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ei"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Enhanced Interface. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip10"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain Enhanced Interface</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip10"));
         }
         baseTextField.setName("chanceforEIforAero");
         aeroPilotSkillsSpring.add(baseTextField);
@@ -1602,12 +1634,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        aeroPilotSkillsSpring.add(new JLabel("GT", SwingConstants.TRAILING));
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("gt"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gifted. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip26"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gifted</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip11"));
         }
         baseTextField.setName("chanceforGTforAero");
         aeroPilotSkillsSpring.add(baseTextField);
@@ -1615,12 +1647,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        aeroPilotSkillsSpring.add(new JLabel("QS", SwingConstants.TRAILING));
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("qs"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Quick Study. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip27"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain Quick Study</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip12"));
         }
         baseTextField.setName("chanceforQSforAero");
         aeroPilotSkillsSpring.add(baseTextField);
@@ -1628,12 +1660,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        aeroPilotSkillsSpring.add(new JLabel("VDNI", SwingConstants.TRAILING));
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("vdni"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain the VDNI skill. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip13"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain the VDNI skill</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip13"));
         }
         baseTextField.setName("chanceforVDNIforAero");
         aeroPilotSkillsSpring.add(baseTextField);
@@ -1641,13 +1673,13 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        aeroPilotSkillsSpring.add(new JLabel("BVDNI", SwingConstants.TRAILING));
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("bvdni"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain the buffered VDNI skill. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip14"));
         } else {
             baseTextField.setToolTipText(
-                  "<html><body>Set Chance for a pilot to gain the buffered VDNI skill</body></html>");
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip14"));
         }
         baseTextField.setName("chanceforBVDNIforAero");
         aeroPilotSkillsSpring.add(baseTextField);
@@ -1655,12 +1687,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        aeroPilotSkillsSpring.add(new JLabel("PS", SwingConstants.TRAILING));
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ps"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain the Pain Shunt skill. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip15"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain the Pain Shunt skill</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip15"));
         }
         baseTextField.setName("chanceforPSforAero");
         aeroPilotSkillsSpring.add(baseTextField);
@@ -1668,12 +1700,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        aeroPilotSkillsSpring.add(new JLabel("MT", SwingConstants.TRAILING));
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("mt"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain the Med Tech skill. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip30"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain the Med Tech skill</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip20"));
         }
         baseTextField.setName("chanceforMTforAero");
         aeroPilotSkillsSpring.add(baseTextField);
@@ -1686,9 +1718,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         SpringLayoutHelper.setupSpringGrid(aeroPilotSkillsSpring, 2);
 
         baseTextField = new JTextField(5);
-        bannedWSWeaponsSpring.add(new JLabel("Banned WS Weapons:", SwingConstants.TRAILING));
+        bannedWSWeaponsSpring.add(new JLabel(MESSAGES.getString("bannedWsWeapons"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html><body>Add what Weapons you do not want pilots to get Weapon Specalist in/body></html>");
+              MESSAGES.getString("addWhatWeaponsYouDoNot.toolTip"));
         baseTextField.setName("BannedWSWeapons");
         bannedWSWeaponsSpring.add(baseTextField);
 
@@ -1718,19 +1750,19 @@ public final class FactionConfigurationDialog implements ActionListener {
         JPanel mekPilotSkillsSpring = new JPanel(new SpringLayout());
 
         mekPilotSkillsSpring.add(new JLabel(" ", SwingConstants.TRAILING));
-        mekPilotSkillsSpring.add(new JLabel("Mek", SwingConstants.TRAILING));
-        mekPilotSkillsSpring.add(new JLabel("Pilot Skills", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("mek"), SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("pilotSkills"), SwingConstants.TRAILING));
         mekPilotSkillsSpring.add(new JLabel(" ", SwingConstants.TRAILING));
 
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("DM", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("dm"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain dodge maneuver. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip31"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain dodge maneuver</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip21"));
         }
         baseTextField.setName("chanceforDMforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1738,12 +1770,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("MS", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ms"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain melee specialist. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip32"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain melee specialist</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip22"));
         }
         baseTextField.setName("chanceforMSforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1751,12 +1783,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("PR", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("pr"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain pain resistance. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip33"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain pain resistance</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip23"));
         }
         baseTextField.setName("chanceforPRforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1764,12 +1796,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("SV", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("sv"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain survivalist. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip34"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain survivalist</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip24"));
         }
         baseTextField.setName("chanceforSVforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1777,12 +1809,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("IM", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("im"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain iron man. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip35"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain iron man</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip25"));
         }
         baseTextField.setName("chanceforIMforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1790,12 +1822,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("MA", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ma"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain maneuvering ace. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip16"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain maneuvering ace</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip"));
         }
         baseTextField.setName("chanceforMAforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1803,13 +1835,13 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("NAP", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nap"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Natural Aptitude Piloting. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip17"));
         } else {
             baseTextField.setToolTipText(
-                  "<html><body>Set Chance for a pilot to gain Natural Aptitude Piloting</body></html>");
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip2"));
         }
         baseTextField.setName("chanceforNAPforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1817,13 +1849,13 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("NAG", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nag"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Natural Aptitude Gunnery. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip18"));
         } else {
             baseTextField.setToolTipText(
-                  "<html><body>Set Chance for a pilot to gain Natural Aptitude Gunnery</body></html>");
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip3"));
         }
         baseTextField.setName("chanceforNAGforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1831,12 +1863,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("AT", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("at"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Astech. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip36"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain Astech</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip26"));
         }
         baseTextField.setName("chanceforATforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1844,12 +1876,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("TG", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("tg"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain tactical genius. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip20"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain tactical genius</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip5"));
         }
         baseTextField.setName("chanceforTGforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1857,12 +1889,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("WS", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ws"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain weapon specialist. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip21"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain weapon specialist</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip6"));
         }
         baseTextField.setName("chanceforWSforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1873,9 +1905,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         mekPilotSkillsSpring.add(new JLabel("G/B", SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/Ballistic. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip37"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/Ballistic</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip27"));
         }
         baseTextField.setName("chanceforGBforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1886,9 +1918,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         mekPilotSkillsSpring.add(new JLabel("G/L", SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/laser. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip23"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/laser</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip8"));
         }
         baseTextField.setName("chanceforGLforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1899,9 +1931,9 @@ public final class FactionConfigurationDialog implements ActionListener {
         mekPilotSkillsSpring.add(new JLabel("G/M", SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gunnery/missile. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip24"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gunnery/missile</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip4"));
         }
         baseTextField.setName("chanceforGMforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1909,12 +1941,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("Trait", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("trait"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain a trait. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip25"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain a trait</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip17"));
         }
         baseTextField.setName("chanceforTNforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1922,12 +1954,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("EI", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ei"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Enhanced Interface. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip10"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain Enhanced Interface</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip10"));
         }
         baseTextField.setName("chanceforEIforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1935,12 +1967,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("GT", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("gt"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain gifted. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip26"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain gifted</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip11"));
         }
         baseTextField.setName("chanceforGTforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1948,12 +1980,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("QS", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("qs"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain Quick Study. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip27"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain Quick Study</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip12"));
         }
         baseTextField.setName("chanceforQSforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1961,12 +1993,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("MT", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("mt"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain the Med Tech skill. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip30"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain the Med Tech skill</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip20"));
         }
         baseTextField.setName("chanceforMTforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1974,12 +2006,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("Edge", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("edge"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain the Edge skill. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip38"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain the Edge skill</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip28"));
         }
         baseTextField.setName("chanceforEDforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -1987,12 +2019,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("VDNI", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("vdni"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain the VDNI skill. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip13"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain the VDNI skill</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip13"));
         }
         baseTextField.setName("chanceforVDNIforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -2000,13 +2032,13 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("BVDNI", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("bvdni"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain the buffered VDNI skill. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip14"));
         } else {
             baseTextField.setToolTipText(
-                  "<html><body>Set Chance for a pilot to gain the buffered VDNI skill</body></html>");
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip14"));
         }
         baseTextField.setName("chanceforBVDNIforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -2014,12 +2046,12 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField = new JTextField(3);
         baseTextField.setMaximumSize(fieldSize);
         baseTextField.setPreferredSize(fieldSize);
-        mekPilotSkillsSpring.add(new JLabel("PS", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ps"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Set cost for a pilot to gain the Pain Shunt skill. Zero to disable</body></html>");
+                  MESSAGES.getString("setCostForAPilotTo.toolTip15"));
         } else {
-            baseTextField.setToolTipText("<html><body>Set Chance for a pilot to gain the Pain Shunt skill</body></html>");
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip15"));
         }
         baseTextField.setName("chanceforPSforMek");
         mekPilotSkillsSpring.add(baseTextField);
@@ -2037,92 +2069,92 @@ public final class FactionConfigurationDialog implements ActionListener {
 
 
         baseTextField = new JTextField(5);
-        SkillModSpring.add(new JLabel("Dodge Maneuver Mod", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Flat BV Mod for Dodge Maneuver");
+        SkillModSpring.add(new JLabel(MESSAGES.getString("dodgeManeuverMod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("flatBvModForDodgeManeuver.toolTip"));
         baseTextField.setName("DodgeManeuverBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        SkillModSpring.add(new JLabel("Melee Specialist Mod", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base BV Mod for Melee Specialist");
+        SkillModSpring.add(new JLabel(MESSAGES.getString("meleeSpecialistMod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseBvModForMeleeSpecialist.toolTip"));
         baseTextField.setName("MeleeSpecialistBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        SkillModSpring.add(new JLabel("Hatchet Mod", SwingConstants.TRAILING));
+        SkillModSpring.add(new JLabel(MESSAGES.getString("hatchetMod"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>Base BV Mod per Hatchet/Sword<br> [(Base Increase)(unit tonage/10)]<br>+(hatchet mod * number of physical weapons)</html>");
+              MESSAGES.getString("baseBvModPerHatchetSword.toolTip"));
         baseTextField.setName("HatchetRating");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        SkillModSpring.add(new JLabel("Pain Resistance BV Mod", SwingConstants.TRAILING));
+        SkillModSpring.add(new JLabel(MESSAGES.getString("painResistanceBvMod"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Base BV % multiplier for Pain Resistance. Use integer value.<br>Example: Use 5 to add 5% base bv to modified bv. Doubles if unit has CASE/CASE II.");
+              MESSAGES.getString("baseBvMultiplierForPainResistance.toolTip"));
         baseTextField.setName("PainResistanceBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        SkillModSpring.add(new JLabel("Iron Man BV Mod", SwingConstants.TRAILING));
+        SkillModSpring.add(new JLabel(MESSAGES.getString("ironManBvMod"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Base BV % multiplier for Iron Man. Use integer value.<br>Example: Use 5 to add 5% base bv to modified bv. Only adds BV if unit has CASE/CASE II. No cost if pilot has PR.");
+              MESSAGES.getString("baseBvMultiplierForIronMan.toolTip"));
         baseTextField.setName("IronManBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        SkillModSpring.add(new JLabel("MA BV Mod", SwingConstants.TRAILING));
+        SkillModSpring.add(new JLabel(MESSAGES.getString("maBvMod"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Maneuvering Ace Base BV mod<br>(\"Base Increase\")(\"Unit's top speed\"/\"Speed rating\")</html>");
+              MESSAGES.getString("maneuveringAceBaseBvModBase.toolTip"));
         baseTextField.setName("ManeuveringAceBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        SkillModSpring.add(new JLabel("MA Speed Rating", SwingConstants.TRAILING));
+        SkillModSpring.add(new JLabel(MESSAGES.getString("maSpeedRating"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Maneuvering Ace Base BV mod<br>(\"Base Increase\")(\"Unit's top speed\"/\"Speed rating\")</html>");
+              MESSAGES.getString("maneuveringAceBaseBvModBase.toolTip"));
         baseTextField.setName("ManeuveringAceSpeedRating");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        SkillModSpring.add(new JLabel("Tactical Genius BV", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>Flat BV amount added for Tactical Genius</html>");
+        SkillModSpring.add(new JLabel(MESSAGES.getString("tacticalGeniusBv"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("flatBvAmountAddedForTactical.toolTip"));
         baseTextField.setName("TacticalGeniusBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        SkillModSpring.add(new JLabel("EI bv mod", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>BV mod added to the unit due to EI</html>");
+        SkillModSpring.add(new JLabel(MESSAGES.getString("eiBvMod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("bvModAddedToTheUnit.toolTip"));
         baseTextField.setName("EnhancedInterfaceBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        SkillModSpring.add(new JLabel("Edge bv mod", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>BV mod added to the unit due to Edge Skill</html>");
+        SkillModSpring.add(new JLabel(MESSAGES.getString("edgeBvMod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("bvModAddedToTheUnit.toolTip2"));
         baseTextField.setName("EdgeBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        SkillModSpring.add(new JLabel("Max Edge", SwingConstants.TRAILING));
+        SkillModSpring.add(new JLabel(MESSAGES.getString("maxEdge"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Max number of edges a pilot can have per game<br>This is akin to levels.</html>");
+              MESSAGES.getString("maxNumberOfEdgesAPilot.toolTip"));
         baseTextField.setName("MaxEdgeChanges");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        SkillModSpring.add(new JLabel("VDNI", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>BV mod added to the unit due to VDNI.</html>");
+        SkillModSpring.add(new JLabel(MESSAGES.getString("vdni"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("bvModAddedToTheUnit.toolTip3"));
         baseTextField.setName("VDNIBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        SkillModSpring.add(new JLabel("BVDNI", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>BV mod added to the unit due to Buffered VDNI.</html>");
+        SkillModSpring.add(new JLabel(MESSAGES.getString("bvdni"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("bvModAddedToTheUnit.toolTip4"));
         baseTextField.setName("BufferedVDNIBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        SkillModSpring.add(new JLabel("Pain Shunt", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>BV mod added to the unit due to Pain Shunt.</html>");
+        SkillModSpring.add(new JLabel(MESSAGES.getString("painShunt"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("bvModAddedToTheUnit.toolTip5"));
         baseTextField.setName("PainShuntBaseBVMod");
         SkillModSpring.add(baseTextField);
 
@@ -2140,81 +2172,79 @@ public final class FactionConfigurationDialog implements ActionListener {
 
         //pilotSpring1, 7 elements
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Skill Change:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("% chance for a new pilot to have a maxtech skill");
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("skillChange"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("chanceForANewPilotTo.toolTip"));
         baseTextField.setName("BornSkillChance");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Skill Gain:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("% chance for a pilot to get a skill instead of a gunnery/piloting upgrade");
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("skillGain"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("chanceForAPilotToGet.toolTip"));
         baseTextField.setName("SkillLevelChance");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("XP Loss:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("% chance for a pilot to lose accumulated XP in the Queue");
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("xpLoss"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("chanceForAPilotToLose.toolTip"));
         baseTextField.setName("ClearXPInQue");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Cost For Mek Pilot:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Cost to buy a new Mek pilot from the faction pools<HTML>");
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("costForMekPilot"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToBuyANewMek.toolTip"));
         baseTextField.setName("CostToBuyNewPilot");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Max Pilots From House:", SwingConstants.TRAILING));
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("maxPilotsFromHouse"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cap for pilots in a players personal queue<br>if they have less they can purchase<br>from the faction pools<br>if Allow Players to Buy<br>with full Queues is checked");
+              MESSAGES.getString("capForPilotsInAPlayers.toolTip"));
         baseTextField.setName("MaxAllowedPilotsInQueueToBuyFromHouse");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Base Pilot Survival:", SwingConstants.TRAILING));
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("basePilotSurvival"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Base Survival Rate for an ejected pilot<br>If the %planet control is less then this this<br>amount is used.</html>");
+              MESSAGES.getString("baseSurvivalRateForAnEjected.toolTip"));
         baseTextField.setName("BasePilotSurvival");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Trapped In Mek Survival:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>Unique to in-Mek pilots (engine kills). Penalty"
-                                           + "<br>for being in a stationary unit when the capture"
-                                           + "<br>crews come around and sweep the field.</html>");
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("trappedInMekSurvival"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("uniqueToInMekPilotsEngine.toolTip"));
         baseTextField.setName("TrappedInMechSurvivalMod");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Convert Pilots:", SwingConstants.TRAILING));
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("convertPilots"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>% Chance that captured pilots are converted<br>and sent to faction/player pools</html>");
+              MESSAGES.getString("chanceThatCapturedPilotsAreConverted.toolTip"));
         baseTextField.setName("ChanceToConvertCapturedPilots");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Damage Per Hit:", SwingConstants.TRAILING));
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("damagePerHit"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Amount of damage the pilot will take per hit they receive in game<br>NOTE: This amount will be translated back into CBT hits<br>When sent back to the clients.</html>");
+              MESSAGES.getString("amountOfDamageThePilotWill.toolTip"));
         baseTextField.setName("AmountOfDamagePerPilotHit");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Cost For Proto Pilot:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Cost to buy a new Proto pilot from the faction pools<HTML>");
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("costForProtoPilot"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToBuyANewProto.toolTip"));
         baseTextField.setName("CostToBuyNewProtoPilot");
         pilotOptionsSpring1.add(baseTextField);
 
         //PilotSpring2 - 7 elements
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Total Skill to Retire:", SwingConstants.TRAILING));
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("totalSkillToRetire"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Total skill (Piloting + Gunnery) of pilot must be equal to or less than this number in order to retire for free.</html>");
+              MESSAGES.getString("totalSkillPilotingGunneryOfPilot.toolTip"));
         baseTextField.setName("TotalSkillForFreeRetirement");
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Early Retire Cost:", SwingConstants.TRAILING));
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("earlyRetireCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("<html>" +
                                            client.moneyOrFluMessage(true, true, -1) +
                                            " cost PER LEVEL to retire a pilot before free. For<br>" +
@@ -2227,51 +2257,46 @@ public final class FactionConfigurationDialog implements ActionListener {
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Best Gunnery:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Best Gunnery Skill allowed.");
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("bestGunnery"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("bestGunnerySkillAllowed.toolTip"));
         baseTextField.setName("BestGunnerySkill");
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Best Piloting", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Best Piloting skill allowed.");
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("bestPiloting"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("bestPilotingSkillAllowed.toolTip"));
         baseTextField.setName("BestPilotingSkill");
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Best Total Pilot", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Lowest skill total (Gunnery + Piloting = Total) allowed.");
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("bestTotalPilot"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("lowestSkillTotalGunneryPilotingTotal.toolTip"));
         baseTextField.setName("BestTotalPilot");
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Base level Up Roll", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Basic 1dX required used for level up. If roll" +
-                                           "is less than pilot XP, pilot gains a level.</html>");
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("baseLevelUpRoll"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("basic1dxRequiredUsedForLevel.toolTip"));
         baseTextField.setName("BaseRollToLevel");
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Roll Multiplier", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Base * Multiplier * (10 - total skill). If Base is 1000, and<br>" +
-                                           "multiplier is 2, and skill is 3/4 (7), pilot will need to roll<br>" +
-                                           "lower than his XP on 1d6000 (1000Base * 2Multi * 3Levels = 6000).</html>");
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("rollMultiplier"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseMultiplier10TotalSkillIf.toolTip"));
         baseTextField.setName("MultiplierPerPreviousLevel");
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Health per Tick", SwingConstants.TRAILING));
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("healthPerTick"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>The number of points a pilot will heal in one tick<br>NOTE: with PPQ on pilots must be in the queue to heal<br>With PPQ off pilots will heal while in their units.</html>");
+              MESSAGES.getString("theNumberOfPointsAPilot.toolTip"));
         baseTextField.setName("PilotAmountHealedPerTick");
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("MedTech per Tick", SwingConstants.TRAILING));
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("medtechPerTick"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>The number of points a pilot will heal in one tick if they have the medtech skill<br>NOTE: with PPQ on pilots must be in the queue to heal<br>With PPQ off pilots will heal while in their units.</html>");
+              MESSAGES.getString("theNumberOfPointsAPilot.toolTip2"));
         baseTextField.setName("MedTechAmountHealedPerTick");
         pilotOptionsSpring2.add(baseTextField);
 
@@ -2279,85 +2304,78 @@ public final class FactionConfigurationDialog implements ActionListener {
         SpringLayoutHelper.setupSpringGrid(pilotOptionsSpring2, 2);
 
         //pilot cboxes
-        baseCheckBox = new JCheckBox("Elite BV Mod");
-        baseCheckBox.setToolTipText("Increase BV of units which are <2/X or X/<2 above FASA levels.");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("eliteBvMod"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("increaseBvOfUnitsWhichAre.toolTip"));
         baseCheckBox.setName("ElitePilotsBVMod");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("MaxTech Skills");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("maxtechSkills"));
         baseCheckBox.setName("PilotSkills");
-        baseCheckBox.setToolTipText("Allow MaxTech pilot skills (Manuv. Ace, Pain Resist, etc)");
+        baseCheckBox.setToolTipText(MESSAGES.getString("allowMaxtechPilotSkillsManuvAce.toolTip"));
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Unlevel@Queue");
-        baseCheckBox.setToolTipText("<HTML>" +
-                                          "Unchecking allows Pilots to keep skills and XP in queue" +
-                                          "after their rides die. Disabling this is discouraged.</HTML>");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("unlevelQueue"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("uncheckingAllowsPilotsToKeepSkills.toolTip"));
         baseCheckBox.setName("ReduceSkillsInQue");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Green Pilots");
-        baseCheckBox.setToolTipText("Check in order to allow green pilots. 4/6, 5/5, etc.");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowGreenPilots"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkInOrderToAllowGreen.toolTip"));
         baseCheckBox.setName("AllowGreenPilots");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Vet Pilots");
-        baseCheckBox.setToolTipText("Check in order to allow vet pilots. 3/5, 4/4, etc.");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowVetPilots"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkInOrderToAllowVet.toolTip"));
         baseCheckBox.setName("AllowVetPilots");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow PPQ");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowPpq"));
         baseCheckBox.setToolTipText(
-              "<HTML>Allow Personal Pilot Queues<br>Players are allowed to keep their own pilots instead of them going to the faction pools</HTML>");
+              MESSAGES.getString("allowPersonalPilotQueuesPlayersAre.toolTip"));
         baseCheckBox.setName("AllowPersonalPilotQueues");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Extra Pilots");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowExtraPilots"));
         baseCheckBox.setToolTipText(
-              "<HTML>When checked the players can buy<br>pilots from the faction pool<br>even if they already have pilots of that<br>type/class in their pools</HTML>");
+              MESSAGES.getString("whenCheckedThePlayersCanBuy.toolTip"));
         baseCheckBox.setName("AllowPlayerToBuyPilotsFromHouseWhenPoolIsFull");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Downed Pilots Roll");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("downedPilotsRoll"));
         baseCheckBox.setToolTipText(
-              "<HTML>When checked a downed pilot must make a survival roll<br>to see if they make it home<br>or are captured</HTML>");
+              MESSAGES.getString("whenCheckedADownedPilotMust.toolTip"));
         baseCheckBox.setName("DownPilotsMustRollForSurvival");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Retirement");
-        baseCheckBox.setToolTipText("Allow players to retire their pilots.");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowRetirement"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("allowPlayersToRetireTheirPilots.toolTip"));
         baseCheckBox.setName("PilotRetirementAllowed");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Early Retirement");
-        baseCheckBox.setToolTipText("Allow players to pay a fee in order to retire their pilots earlier than normal.");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("earlyRetirement"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("allowPlayersToPayAFee.toolTip"));
         baseCheckBox.setName("EarlyRetirementAllowed");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Elite Retirements");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("eliteRetirements"));
         baseCheckBox.setToolTipText(
-              "<html>Randomly retire elite pilots who can't level any more. Rolls to retire are<br>" +
-                    "against the same target as their final level up. This automated retirement is separate<br>" +
-                    "from player-initiated retirement and will work even if \"Allow Retirement\" is disabled.</html>");
+              MESSAGES.getString("randomlyRetireElitePilotsWhoCan.toolTip"));
         baseCheckBox.setName("RandomRetirementOfElites");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Common Names Only");
-        baseCheckBox.setToolTipText("Pilot names are only pulled from the Pilotnames.txt. Has no effect with MegaMek Pilot Names.");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("commonNamesOnly"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("pilotNamesAreOnlyPulledFrom.toolTip"));
         baseCheckBox.setName("UseCommonPilotNameFileOnly");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Random Pilot Levels");
-        baseCheckBox.setToolTipText("<html>" +
-                                          "Disable to use RPG style pilot levelling. Pilots must gain<br>" +
-                                          "Base * Multiplier * (10-Skill) XP to reach next level.<br>" +
-                                          "Random roll to level up is removed - only raw XP is used.</html>");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("randomPilotLevels"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("disableToUseRpgStylePilot.toolTip"));
         baseCheckBox.setName("UseRandomPilotLevelups");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Pilot Damage Transfers");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("pilotDamageTransfers"));
         baseCheckBox.setToolTipText(
-              "<html>If a pilot takes damage in a game it'll transfer back to the campaign<br>and the pilot will need to heal up.</html>");
+              MESSAGES.getString("ifAPilotTakesDamageIn.toolTip"));
         baseCheckBox.setName("AllowPilotDamageToTransfer");
         pilotCBoxGrid.add(baseCheckBox);
 
@@ -2405,25 +2423,25 @@ public final class FactionConfigurationDialog implements ActionListener {
 
         //MEKs
         baseTextField = new JTextField(5);
-        mekCbillsSpring.add(new JLabel("Light Mek Cost:", SwingConstants.TRAILING));
+        mekCbillsSpring.add(new JLabel(MESSAGES.getString("lightMekCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for a light mek.");
         baseTextField.setName("LightPrice");
         mekCbillsSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        mekCbillsSpring.add(new JLabel("Medium Mek Cost:", SwingConstants.TRAILING));
+        mekCbillsSpring.add(new JLabel(MESSAGES.getString("mediumMekCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for a medium mek.");
         baseTextField.setName("MediumPrice");
         mekCbillsSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        mekCbillsSpring.add(new JLabel("Heavy Mek Cost:", SwingConstants.TRAILING));
+        mekCbillsSpring.add(new JLabel(MESSAGES.getString("heavyMekCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for a heavy mek.");
         baseTextField.setName("HeavyPrice");
         mekCbillsSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        mekCbillsSpring.add(new JLabel("Assault Mek Cost:", SwingConstants.TRAILING));
+        mekCbillsSpring.add(new JLabel(MESSAGES.getString("assaultMekCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for an assault mek.");
         baseTextField.setName("AssaultPrice");
         mekCbillsSpring.add(baseTextField);
@@ -2431,52 +2449,52 @@ public final class FactionConfigurationDialog implements ActionListener {
         SpringLayoutHelper.setupSpringGrid(mekCbillsSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        mekFluSpring.add(new JLabel("Light Mek Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for a light mek.");
+        mekFluSpring.add(new JLabel(MESSAGES.getString("lightMekFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForALightMek.toolTip"));
         baseTextField.setName("LightInf");
         mekFluSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        mekFluSpring.add(new JLabel("Medium Mek Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for a medium mek.");
+        mekFluSpring.add(new JLabel(MESSAGES.getString("mediumMekFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForAMediumMek.toolTip"));
         baseTextField.setName("MediumInf");
         mekFluSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        mekFluSpring.add(new JLabel("Heavy Mek Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for a heavy mek.");
+        mekFluSpring.add(new JLabel(MESSAGES.getString("heavyMekFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForAHeavyMek.toolTip"));
         baseTextField.setName("HeavyInf");
         mekFluSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        mekFluSpring.add(new JLabel("Assault Mek Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for an assault mek.");
+        mekFluSpring.add(new JLabel(MESSAGES.getString("assaultMekFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForAnAssaultMek.toolTip"));
         baseTextField.setName("AssaultInf");
         mekFluSpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(mekFluSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        mekComponentSpring.add(new JLabel("Light Mek PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to construct a light mek.");
+        mekComponentSpring.add(new JLabel(MESSAGES.getString("lightMekPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToConstructALight.toolTip"));
         baseTextField.setName("LightPP");
         mekComponentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        mekComponentSpring.add(new JLabel("Medium Mek PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to construct a medium mek.");
+        mekComponentSpring.add(new JLabel(MESSAGES.getString("mediumMekPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToConstructAMedium.toolTip"));
         baseTextField.setName("MediumPP");
         mekComponentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        mekComponentSpring.add(new JLabel("Heavy Mek PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to construct a heavy mek.");
+        mekComponentSpring.add(new JLabel(MESSAGES.getString("heavyMekPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToConstructAHeavy.toolTip"));
         baseTextField.setName("HeavyPP");
         mekComponentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        mekComponentSpring.add(new JLabel("Assault Mek PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to construct an assault mek.");
+        mekComponentSpring.add(new JLabel(MESSAGES.getString("assaultMekPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToConstructAnAssault.toolTip"));
         baseTextField.setName("AssaultPP");
         mekComponentSpring.add(baseTextField);
 
@@ -2484,25 +2502,25 @@ public final class FactionConfigurationDialog implements ActionListener {
 
         //VEHICLES
         baseTextField = new JTextField(5);
-        vehCbillsSpring.add(new JLabel("Light Veh Cost:", SwingConstants.TRAILING));
+        vehCbillsSpring.add(new JLabel(MESSAGES.getString("lightVehCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for a light veh.");
         baseTextField.setName("LightVehiclePrice");
         vehCbillsSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        vehCbillsSpring.add(new JLabel("Medium Veh Cost:", SwingConstants.TRAILING));
+        vehCbillsSpring.add(new JLabel(MESSAGES.getString("mediumVehCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for a medium veh.");
         baseTextField.setName("MediumVehiclePrice");
         vehCbillsSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        vehCbillsSpring.add(new JLabel("Heavy Veh Cost:", SwingConstants.TRAILING));
+        vehCbillsSpring.add(new JLabel(MESSAGES.getString("heavyVehCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for a heavy veh.");
         baseTextField.setName("HeavyVehiclePrice");
         vehCbillsSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        vehCbillsSpring.add(new JLabel("Assault Veh Cost:", SwingConstants.TRAILING));
+        vehCbillsSpring.add(new JLabel(MESSAGES.getString("assaultVehCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for an assault veh.");
         baseTextField.setName("AssaultVehiclePrice");
         vehCbillsSpring.add(baseTextField);
@@ -2510,52 +2528,52 @@ public final class FactionConfigurationDialog implements ActionListener {
         SpringLayoutHelper.setupSpringGrid(vehCbillsSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        vehFluSpring.add(new JLabel("Light Veh Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for a light veh.");
+        vehFluSpring.add(new JLabel(MESSAGES.getString("lightVehFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForALightVeh.toolTip"));
         baseTextField.setName("LightVehicleInf");
         vehFluSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        vehFluSpring.add(new JLabel("Medium Veh Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for a medium veh.");
+        vehFluSpring.add(new JLabel(MESSAGES.getString("mediumVehFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForAMediumVeh.toolTip"));
         baseTextField.setName("MediumVehicleInf");
         vehFluSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        vehFluSpring.add(new JLabel("Heavy Veh Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for a heavy veh.");
+        vehFluSpring.add(new JLabel(MESSAGES.getString("heavyVehFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForAHeavyVeh.toolTip"));
         baseTextField.setName("HeavyVehicleInf");
         vehFluSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        vehFluSpring.add(new JLabel("Assault Veh Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for an assault veh.");
+        vehFluSpring.add(new JLabel(MESSAGES.getString("assaultVehFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForAnAssaultVeh.toolTip"));
         baseTextField.setName("AssaultVehicleInf");
         vehFluSpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(vehFluSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        vehComponentSpring.add(new JLabel("Light Veh PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to construct a light veh.");
+        vehComponentSpring.add(new JLabel(MESSAGES.getString("lightVehPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToConstructALight.toolTip2"));
         baseTextField.setName("LightVehiclePP");
         vehComponentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        vehComponentSpring.add(new JLabel("Medium Veh PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to construct a medium veh.");
+        vehComponentSpring.add(new JLabel(MESSAGES.getString("mediumVehPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToConstructAMedium.toolTip2"));
         baseTextField.setName("MediumVehiclePP");
         vehComponentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        vehComponentSpring.add(new JLabel("Heavy Veh PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to construct a heavy veh.");
+        vehComponentSpring.add(new JLabel(MESSAGES.getString("heavyVehPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToConstructAHeavy.toolTip2"));
         baseTextField.setName("HeavyVehiclePP");
         vehComponentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        vehComponentSpring.add(new JLabel("Assault Veh PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to construct an assault veh.");
+        vehComponentSpring.add(new JLabel(MESSAGES.getString("assaultVehPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToConstructAnAssault.toolTip2"));
         baseTextField.setName("AssaultVehiclePP");
         vehComponentSpring.add(baseTextField);
 
@@ -2563,25 +2581,25 @@ public final class FactionConfigurationDialog implements ActionListener {
 
         //INFANTRY
         baseTextField = new JTextField(5);
-        infCbillsSpring.add(new JLabel("Light Inf Cost:", SwingConstants.TRAILING));
+        infCbillsSpring.add(new JLabel(MESSAGES.getString("lightInfCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for light infantry.");
         baseTextField.setName("LightInfantryPrice");
         infCbillsSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        infCbillsSpring.add(new JLabel("Medium Inf Cost:", SwingConstants.TRAILING));
+        infCbillsSpring.add(new JLabel(MESSAGES.getString("mediumInfCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for medium infantry.");
         baseTextField.setName("MediumInfantryPrice");
         infCbillsSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        infCbillsSpring.add(new JLabel("Heavy Inf Cost:", SwingConstants.TRAILING));
+        infCbillsSpring.add(new JLabel(MESSAGES.getString("heavyInfCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for heavy infantry.");
         baseTextField.setName("HeavyInfantryPrice");
         infCbillsSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        infCbillsSpring.add(new JLabel("Assault Inf Cost:", SwingConstants.TRAILING));
+        infCbillsSpring.add(new JLabel(MESSAGES.getString("assaultInfCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for assault infantry.");
         baseTextField.setName("AssaultInfantryPrice");
         infCbillsSpring.add(baseTextField);
@@ -2589,52 +2607,52 @@ public final class FactionConfigurationDialog implements ActionListener {
         SpringLayoutHelper.setupSpringGrid(infCbillsSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        infFluSpring.add(new JLabel("Light Inf Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for light infantry.");
+        infFluSpring.add(new JLabel(MESSAGES.getString("lightInfFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForLightInfantry.toolTip"));
         baseTextField.setName("LightInfantryInf");
         infFluSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        infFluSpring.add(new JLabel("Medium Inf Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for medium infantry.");
+        infFluSpring.add(new JLabel(MESSAGES.getString("mediumInfFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForMediumInfantry.toolTip"));
         baseTextField.setName("MediumInfantryInf");
         infFluSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        infFluSpring.add(new JLabel("Heavy Inf Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for heavy infantry.");
+        infFluSpring.add(new JLabel(MESSAGES.getString("heavyInfFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForHeavyInfantry.toolTip"));
         baseTextField.setName("HeavyInfantryInf");
         infFluSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        infFluSpring.add(new JLabel("Assault Inf Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for assault infantry.");
+        infFluSpring.add(new JLabel(MESSAGES.getString("assaultInfFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForAssaultInfantry.toolTip"));
         baseTextField.setName("AssaultInfantryInf");
         infFluSpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(infFluSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        infComponentSpring.add(new JLabel("Light Inf PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to make light infantry.");
+        infComponentSpring.add(new JLabel(MESSAGES.getString("lightInfPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToMakeLightInfantry.toolTip"));
         baseTextField.setName("LightInfantryPP");
         infComponentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        infComponentSpring.add(new JLabel("Medium Inf PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to make medium infantry.");
+        infComponentSpring.add(new JLabel(MESSAGES.getString("mediumInfPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToMakeMediumInfantry.toolTip"));
         baseTextField.setName("MediumInfantryPP");
         infComponentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        infComponentSpring.add(new JLabel("Heavy Inf PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to make heavy infantry.");
+        infComponentSpring.add(new JLabel(MESSAGES.getString("heavyInfPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToMakeHeavyInfantry.toolTip"));
         baseTextField.setName("HeavyInfantryPP");
         infComponentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        infComponentSpring.add(new JLabel("Assault Inf PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to make assault infantry.");
+        infComponentSpring.add(new JLabel(MESSAGES.getString("assaultInfPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToMakeAssaultInfantry.toolTip"));
         baseTextField.setName("AssaultInfantryPP");
         infComponentSpring.add(baseTextField);
 
@@ -2642,73 +2660,73 @@ public final class FactionConfigurationDialog implements ActionListener {
 
         //set up the Misc. spring
         baseTextField = new JTextField(5);
-        unitsMiscSpring.add(new JLabel("Max Armies:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Max # of armies a unit can join");
+        unitsMiscSpring.add(new JLabel(MESSAGES.getString("maxArmies"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("maxOfArmiesAUnitCan.toolTip"));
         baseTextField.setName("UnitsInMultipleArmiesAmount");
         unitsMiscSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        unitsMiscSpring.add(new JLabel("Base Army Weight:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("How much each army counts for while figuring production");
+        unitsMiscSpring.add(new JLabel(MESSAGES.getString("baseArmyWeight"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("howMuchEachArmyCountsFor.toolTip"));
         baseTextField.setName("BaseCountForProduction");
         unitsMiscSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        unitsMiscSpring.add(new JLabel("Cost Multiplier:", SwingConstants.TRAILING));
+        unitsMiscSpring.add(new JLabel(MESSAGES.getString("costMultiplier"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>This is set to lower or raise the calculated cost.<br>i.e. cost is 10 mil for a unit .1(10%) will set it to 1 mil.</html>");
+              MESSAGES.getString("thisIsSetToLowerOr.toolTip"));
         baseTextField.setName("CostModifier");
         unitsMiscSpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(unitsMiscSpring, 4);
 
         //unit cboxes
-        baseCheckBox = new JCheckBox("Use Vehs");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useVehs"));
 
-        baseCheckBox.setToolTipText("Uncheck to disable Vehs.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("uncheckToDisableVehs.toolTip"));
         baseCheckBox.setName("UseVehicle");
         unitCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Use Inf");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useInf"));
 
-        baseCheckBox.setToolTipText("Uncheck to disable Infantry.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("uncheckToDisableInfantry.toolTip"));
         baseCheckBox.setName("UseInfantry");
         unitCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Light Inf");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("lightInf"));
 
-        baseCheckBox.setToolTipText("Check to have all inf count as light.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToHaveAllInfCount.toolTip"));
         baseCheckBox.setName("UseOnlyLightInfantry");
         unitCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Light Vehs");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("lightVehs"));
 
-        baseCheckBox.setToolTipText("Check to have all vehs count as light.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToHaveAllVehsCount.toolTip"));
         baseCheckBox.setName("UseOnlyOneVehicleSize");
         unitCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Free Foot");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("freeFoot"));
 
-        baseCheckBox.setToolTipText("Check to have Foot Inf take 0 techs/bays");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToHaveFootInfTake.toolTip"));
         baseCheckBox.setName("FootInfTakeNoBays");
         unitCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Use BA");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useBa"));
 
-        baseCheckBox.setToolTipText("Uncheck to disable BattleArmor.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("uncheckToDisableBattlearmor.toolTip"));
         baseCheckBox.setName("UseBattleArmor");
         unitCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Use Proto");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useProto"));
 
-        baseCheckBox.setToolTipText("Uncheck to disable ProtoMeks.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("uncheckToDisableProtomeks.toolTip"));
         baseCheckBox.setName("UseProtoMek");
         unitCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Real Cost");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("realCost"));
 
         baseCheckBox.setToolTipText(
-              "<html>Check to use MM/FASA calculated costs for each unit.<br>Requires a reboot of the server.<br>Note MM does not calculate costs for some infantry and all protos.</html>");
+              MESSAGES.getString("checkToUseMmFasaCalculated.toolTip"));
         baseCheckBox.setEnabled(false);
         baseCheckBox.setName("UseCalculatedCosts");
         unitCBoxGrid.add(baseCheckBox);
@@ -2751,25 +2769,25 @@ public final class FactionConfigurationDialog implements ActionListener {
         unit2SpringGrid.add(aeroComponentSpring);
 
         baseTextField = new JTextField(5);
-        protoCbillsSpring.add(new JLabel("Light Proto Cost:", SwingConstants.TRAILING));
+        protoCbillsSpring.add(new JLabel(MESSAGES.getString("lightProtoCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for light proto.");
         baseTextField.setName("LightProtoMekPrice");
         protoCbillsSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        protoCbillsSpring.add(new JLabel("Medium Proto Cost:", SwingConstants.TRAILING));
+        protoCbillsSpring.add(new JLabel(MESSAGES.getString("mediumProtoCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for medium proto.");
         baseTextField.setName("MediumProtoMekPrice");
         protoCbillsSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        protoCbillsSpring.add(new JLabel("Heavy Proto Cost:", SwingConstants.TRAILING));
+        protoCbillsSpring.add(new JLabel(MESSAGES.getString("heavyProtoCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for heavy proto.");
         baseTextField.setName("HeavyProtoMekPrice");
         protoCbillsSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        protoCbillsSpring.add(new JLabel("Assault Proto Cost:", SwingConstants.TRAILING));
+        protoCbillsSpring.add(new JLabel(MESSAGES.getString("assaultProtoCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for assault proto.");
         baseTextField.setName("AssaultProtoMekPrice");
         protoCbillsSpring.add(baseTextField);
@@ -2777,77 +2795,77 @@ public final class FactionConfigurationDialog implements ActionListener {
         SpringLayoutHelper.setupSpringGrid(protoCbillsSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        protoFluSpring.add(new JLabel("Light Proto Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for light proto.");
+        protoFluSpring.add(new JLabel(MESSAGES.getString("lightProtoFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForLightProto.toolTip"));
         baseTextField.setName("LightProtoMekInf");
         protoFluSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        protoFluSpring.add(new JLabel("Medium Proto Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for medium proto.");
+        protoFluSpring.add(new JLabel(MESSAGES.getString("mediumProtoFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForMediumProto.toolTip"));
         baseTextField.setName("MediumProtoMekInf");
         protoFluSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        protoFluSpring.add(new JLabel("Heavy Proto Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for heavy proto.");
+        protoFluSpring.add(new JLabel(MESSAGES.getString("heavyProtoFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForHeavyProto.toolTip"));
         baseTextField.setName("HeavyProtoMekInf");
         protoFluSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        protoFluSpring.add(new JLabel("Assault Proto Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for assault proto.");
+        protoFluSpring.add(new JLabel(MESSAGES.getString("assaultProtoFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForAssaultProto.toolTip"));
         baseTextField.setName("AssaultProtoMekInf");
         protoFluSpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(protoFluSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        protoComponentSpring.add(new JLabel("Light Proto PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to make light proto.");
+        protoComponentSpring.add(new JLabel(MESSAGES.getString("lightProtoPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToMakeLightProto.toolTip"));
         baseTextField.setName("LightProtoMekPP");
         protoComponentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        protoComponentSpring.add(new JLabel("Medium Proto PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to make medium proto.");
+        protoComponentSpring.add(new JLabel(MESSAGES.getString("mediumProtoPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToMakeMediumProto.toolTip"));
         baseTextField.setName("MediumProtoMekPP");
         protoComponentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        protoComponentSpring.add(new JLabel("Heavy Proto PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to make heavy proto.");
+        protoComponentSpring.add(new JLabel(MESSAGES.getString("heavyProtoPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToMakeHeavyProto.toolTip"));
         baseTextField.setName("HeavyProtoMekPP");
         protoComponentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        protoComponentSpring.add(new JLabel("Assault Proto PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to make assault proto.");
+        protoComponentSpring.add(new JLabel(MESSAGES.getString("assaultProtoPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToMakeAssaultProto.toolTip"));
         baseTextField.setName("AssaultProtoMekPP");
         protoComponentSpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(protoComponentSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        baCbillsSpring.add(new JLabel("Light BA Cost:", SwingConstants.TRAILING));
+        baCbillsSpring.add(new JLabel(MESSAGES.getString("lightBaCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for light ba.");
         baseTextField.setName("LightBattleArmorPrice");
         baCbillsSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        baCbillsSpring.add(new JLabel("Medium BA Cost:", SwingConstants.TRAILING));
+        baCbillsSpring.add(new JLabel(MESSAGES.getString("mediumBaCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for medium ba.");
         baseTextField.setName("MediumBattleArmorPrice");
         baCbillsSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        baCbillsSpring.add(new JLabel("Heavy BA Cost:", SwingConstants.TRAILING));
+        baCbillsSpring.add(new JLabel(MESSAGES.getString("heavyBaCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for heavy ba.");
         baseTextField.setName("HeavyBattleArmorPrice");
         baCbillsSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        baCbillsSpring.add(new JLabel("Assault BA Cost:", SwingConstants.TRAILING));
+        baCbillsSpring.add(new JLabel(MESSAGES.getString("assaultBaCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for assault ba.");
         baseTextField.setName("AssaultBattleArmorPrice");
         baCbillsSpring.add(baseTextField);
@@ -2855,77 +2873,77 @@ public final class FactionConfigurationDialog implements ActionListener {
         SpringLayoutHelper.setupSpringGrid(baCbillsSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        baFluSpring.add(new JLabel("Light BA Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for light battlearmor.");
+        baFluSpring.add(new JLabel(MESSAGES.getString("lightBaFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForLightBattlearmor.toolTip"));
         baseTextField.setName("LightBattleArmorInf");
         baFluSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        baFluSpring.add(new JLabel("Medium BA Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for medium battlearmor.");
+        baFluSpring.add(new JLabel(MESSAGES.getString("mediumBaFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForMediumBattlearmor.toolTip"));
         baseTextField.setName("MediumBattleArmorInf");
         baFluSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        baFluSpring.add(new JLabel("Heavy BA Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for heavy battlearmor.");
+        baFluSpring.add(new JLabel(MESSAGES.getString("heavyBaFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForHeavyBattlearmor.toolTip"));
         baseTextField.setName("HeavyBattleArmorInf");
         baFluSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        baFluSpring.add(new JLabel("Assault BA Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for assault battlearmor.");
+        baFluSpring.add(new JLabel(MESSAGES.getString("assaultBaFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForAssaultBattlearmor.toolTip"));
         baseTextField.setName("AssaultBattleArmorInf");
         baFluSpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(baFluSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        baComponentSpring.add(new JLabel("Light BA PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to make light battlearmor.");
+        baComponentSpring.add(new JLabel(MESSAGES.getString("lightBaPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToMakeLightBattlearmor.toolTip"));
         baseTextField.setName("LightBattleArmorPP");
         baComponentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        baComponentSpring.add(new JLabel("Medium BA PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to make medium battlearmor.");
+        baComponentSpring.add(new JLabel(MESSAGES.getString("mediumBaPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToMakeMediumBattlearmor.toolTip"));
         baseTextField.setName("MediumBattleArmorPP");
         baComponentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        baComponentSpring.add(new JLabel("Heavy BA PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to make heavy battlearmor.");
+        baComponentSpring.add(new JLabel(MESSAGES.getString("heavyBaPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToMakeHeavyBattlearmor.toolTip"));
         baseTextField.setName("HeavyBattleArmorPP");
         baComponentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        baComponentSpring.add(new JLabel("Assault BA PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to make assault battlearmor.");
+        baComponentSpring.add(new JLabel(MESSAGES.getString("assaultBaPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToMakeAssaultBattlearmor.toolTip"));
         baseTextField.setName("AssaultBattleArmorPP");
         baComponentSpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(baComponentSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        aeroCbillsSpring.add(new JLabel("Light Aero Cost:", SwingConstants.TRAILING));
+        aeroCbillsSpring.add(new JLabel(MESSAGES.getString("lightAeroCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for light aero.");
         baseTextField.setName("LightAeroPrice");
         aeroCbillsSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        aeroCbillsSpring.add(new JLabel("Medium Aero Cost:", SwingConstants.TRAILING));
+        aeroCbillsSpring.add(new JLabel(MESSAGES.getString("mediumAeroCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for medium aero.");
         baseTextField.setName("MediumAeroPrice");
         aeroCbillsSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        aeroCbillsSpring.add(new JLabel("Heavy Aero Cost:", SwingConstants.TRAILING));
+        aeroCbillsSpring.add(new JLabel(MESSAGES.getString("heavyAeroCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for heavy aero.");
         baseTextField.setName("HeavyAeroPrice");
         aeroCbillsSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        aeroCbillsSpring.add(new JLabel("Assault Aero Cost:", SwingConstants.TRAILING));
+        aeroCbillsSpring.add(new JLabel(MESSAGES.getString("assaultAeroCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Base " + client.moneyOrFluMessage(true, true, -1) + " for assault aero.");
         baseTextField.setName("AssaultAeroPrice");
         aeroCbillsSpring.add(baseTextField);
@@ -2933,52 +2951,52 @@ public final class FactionConfigurationDialog implements ActionListener {
         SpringLayoutHelper.setupSpringGrid(aeroCbillsSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        aeroFluSpring.add(new JLabel("Light Aero Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for light aero.");
+        aeroFluSpring.add(new JLabel(MESSAGES.getString("lightAeroFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForLightAero.toolTip"));
         baseTextField.setName("LightAeroInf");
         aeroFluSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        aeroFluSpring.add(new JLabel("Medium Aero Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for medium aero.");
+        aeroFluSpring.add(new JLabel(MESSAGES.getString("mediumAeroFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForMediumAero.toolTip"));
         baseTextField.setName("MediumAeroInf");
         aeroFluSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        aeroFluSpring.add(new JLabel("Heavy Aero Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for heavy aero.");
+        aeroFluSpring.add(new JLabel(MESSAGES.getString("heavyAeroFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForHeavyAero.toolTip"));
         baseTextField.setName("HeavyAeroInf");
         aeroFluSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        aeroFluSpring.add(new JLabel("Assault Aero Flu:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base flu for assault aero.");
+        aeroFluSpring.add(new JLabel(MESSAGES.getString("assaultAeroFlu"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseFluForAssaultAero.toolTip"));
         baseTextField.setName("AssaultAeroInf");
         aeroFluSpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(aeroFluSpring, 2);
 
         baseTextField = new JTextField(5);
-        aeroComponentSpring.add(new JLabel("Light Aero PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to make light aero.");
+        aeroComponentSpring.add(new JLabel(MESSAGES.getString("lightAeroPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToMakeLightAero.toolTip"));
         baseTextField.setName("LightAeroPP");
         aeroComponentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        aeroComponentSpring.add(new JLabel("Medium Aero PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to make medium aero.");
+        aeroComponentSpring.add(new JLabel(MESSAGES.getString("mediumAeroPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToMakeMediumAero.toolTip"));
         baseTextField.setName("MediumAeroPP");
         aeroComponentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        aeroComponentSpring.add(new JLabel("Heavy Aero PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to make heavy aero.");
+        aeroComponentSpring.add(new JLabel(MESSAGES.getString("heavyAeroPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToMakeHeavyAero.toolTip"));
         baseTextField.setName("HeavyAeroPP");
         aeroComponentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        aeroComponentSpring.add(new JLabel("Assault Aero PP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base components to make assault aero.");
+        aeroComponentSpring.add(new JLabel(MESSAGES.getString("assaultAeroPp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseComponentsToMakeAssaultAero.toolTip"));
         baseTextField.setName("AssaultAeroPP");
         aeroComponentSpring.add(baseTextField);
 
@@ -2988,153 +3006,144 @@ public final class FactionConfigurationDialog implements ActionListener {
         JPanel unit2TextFlow = new JPanel();
 
         baseTextField = new JTextField(5);
-        unit2TextFlow.add(new JLabel("NonOrig Money Multi:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Cost multiplier for units purchased from a factory not originally<br>" +
-                                           "owned by purchasing player's faction. Examples:<br>" +
-                                           "1: 80 CBill Faction Base * 1.15 CBillMultiplier = 92 CBill final cost.<br>" +
-                                           "2: 80 CBill Faction Base * 1.00 CBillMultiplier = 80 CBill final cost.<br>" +
-                                           "3: 80 CBill Faction Base * 0.75 CBillMultiplier = 60 CBill final cost.</html>");
+        unit2TextFlow.add(new JLabel(MESSAGES.getString("nonorigMoneyMulti"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costMultiplierForUnitsPurchasedFrom.toolTip"));
         baseTextField.setName("NonOriginalCBillMultiplier");
         unit2TextFlow.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        unit2TextFlow.add(new JLabel("NonOrig Flu Multi:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Flu price multiplier for units purchased from a factory not originally<br>" +
-                                           "owned by purchasing player's faction. See Money Multi for examples.</html>");
+        unit2TextFlow.add(new JLabel(MESSAGES.getString("nonorigFluMulti"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("fluPriceMultiplierForUnitsPurchased.toolTip"));
         baseTextField.setName("NonOriginalInfluenceMultiplier");
         unit2TextFlow.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        unit2TextFlow.add(new JLabel("NonOrig PP Multi:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Component use multiplier for units purchased from a factory not originally<br>" +
-                                           "owned by purchasing player's faction. See Money Multi for examples.</html>");
+        unit2TextFlow.add(new JLabel(MESSAGES.getString("nonorigPpMulti"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("componentUseMultiplierForUnitsPurchased.toolTip"));
         baseTextField.setName("NonOriginalComponentMultiplier");
         unit2TextFlow.add(baseTextField);
 
         JPanel unit3TextFlow = new JPanel();
 
         baseTextField = new JTextField(5);
-        unit3TextFlow.add(new JLabel("Light Type:", SwingConstants.TRAILING));
+        unit3TextFlow.add(new JLabel(MESSAGES.getString("lightType"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Title to be displayed of light factories<br>in the client House Bays Tab</html>");
+              MESSAGES.getString("titleToBeDisplayedOfLight.toolTip"));
         baseTextField.setName("LightFactoryTypeTitle");
         unit3TextFlow.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        unit3TextFlow.add(new JLabel("Medium Type:", SwingConstants.TRAILING));
+        unit3TextFlow.add(new JLabel(MESSAGES.getString("mediumType"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Title to be displayed of medium factories<br>in the client House Bays Tab</html>");
+              MESSAGES.getString("titleToBeDisplayedOfMedium.toolTip"));
         baseTextField.setName("MediumFactoryTypeTitle");
         unit3TextFlow.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        unit3TextFlow.add(new JLabel("Heavy Type:", SwingConstants.TRAILING));
+        unit3TextFlow.add(new JLabel(MESSAGES.getString("heavyType"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Title to be displayed of heavy factories<br>in the client House Bays Tab</html>");
+              MESSAGES.getString("titleToBeDisplayedOfHeavy.toolTip"));
         baseTextField.setName("HeavyFactoryTypeTitle");
         unit3TextFlow.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        unit3TextFlow.add(new JLabel("Assault Type:", SwingConstants.TRAILING));
+        unit3TextFlow.add(new JLabel(MESSAGES.getString("assaultType"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Title to be displayed of assault factories<br>in the client House Bays Tab</html>");
+              MESSAGES.getString("titleToBeDisplayedOfAssault.toolTip"));
         baseTextField.setName("AssaultFactoryTypeTitle");
         unit3TextFlow.add(baseTextField);
 
         JPanel unit4TextFlow = new JPanel(new SpringLayout());
 
         baseTextField = new JTextField(5);
-        unit4TextFlow.add(new JLabel("Mek Class:", SwingConstants.TRAILING));
+        unit4TextFlow.add(new JLabel(MESSAGES.getString("mekClass"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Title to be displayed of mek factories<br>in the client House Bays Tab</html>");
+              MESSAGES.getString("titleToBeDisplayedOfMek.toolTip"));
         baseTextField.setName("MekFactoryClassTitle");
         unit4TextFlow.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        unit4TextFlow.add(new JLabel("Vee Class:", SwingConstants.TRAILING));
+        unit4TextFlow.add(new JLabel(MESSAGES.getString("veeClass"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Title to be displayed of vee factories<br>in the client House Bays Tab</html>");
+              MESSAGES.getString("titleToBeDisplayedOfVee.toolTip"));
         baseTextField.setName("VehicleFactoryClassTitle");
         unit4TextFlow.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        unit4TextFlow.add(new JLabel("Inf Class:", SwingConstants.TRAILING));
+        unit4TextFlow.add(new JLabel(MESSAGES.getString("infClass"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Title to be displayed of infantry factories<br>in the client House Bays Tab</html>");
+              MESSAGES.getString("titleToBeDisplayedOfInfantry.toolTip"));
         baseTextField.setName("InfantryFactoryClassTitle");
         unit4TextFlow.add(baseTextField);
 
         baseTextField = new JTextField(7);
-        unit4TextFlow.add(new JLabel("Proto Class:", SwingConstants.TRAILING));
+        unit4TextFlow.add(new JLabel(MESSAGES.getString("protoClass"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Title to be displayed of ProtoMek factories<br>in the client House Bays Tab</html>");
+              MESSAGES.getString("titleToBeDisplayedOfProtomek.toolTip"));
         baseTextField.setName("ProtoMekFactoryClassTitle");
         unit4TextFlow.add(baseTextField);
 
         baseTextField = new JTextField(11);
-        unit4TextFlow.add(new JLabel("BA Class:", SwingConstants.TRAILING));
+        unit4TextFlow.add(new JLabel(MESSAGES.getString("baClass"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Title to be displayed of battlearmor factories<br>in the client House Bays Tab</html>");
+              MESSAGES.getString("titleToBeDisplayedOfBattlearmor.toolTip"));
         baseTextField.setName("BattleArmorFactoryClassTitle");
         unit4TextFlow.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        unit4TextFlow.add(new JLabel("Aero Class:", SwingConstants.TRAILING));
+        unit4TextFlow.add(new JLabel(MESSAGES.getString("aeroClass"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Title to be displayed of aero factories<br>in the client House Bays Tab</html>");
+              MESSAGES.getString("titleToBeDisplayedOfAero.toolTip"));
         baseTextField.setName("AeroFactoryClassTitle");
         unit4TextFlow.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(unit4TextFlow, 6);
 
-        baseCheckBox = new JCheckBox("Allow Mek Commanders");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowMekCommanders"));
         baseCheckBox.setToolTipText(
-              "<html>Allow meks to be set as unit commanders<br>for the kill all unit commanders operation victory condition</html>");
+              MESSAGES.getString("allowMeksToBeSetAs.toolTip"));
         baseCheckBox.setName("allowUnitCommanderMek");
         unitCommanderSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Vee Commanders");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowVeeCommanders"));
         baseCheckBox.setToolTipText(
-              "<html>Allow vehicles to be set as unit commanders<br>for the kill all unit commanders operation victory condition</html>");
+              MESSAGES.getString("allowVehiclesToBeSetAs.toolTip"));
         baseCheckBox.setName("allowUnitCommanderVehicle");
         unitCommanderSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Inf Commanders");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowInfCommanders"));
         baseCheckBox.setToolTipText(
-              "<html>Allow infantry to be set as unit commanders<br>for the kill all unit commanders operation victory condition</html>");
+              MESSAGES.getString("allowInfantryToBeSetAs.toolTip"));
         baseCheckBox.setName("allowUnitCommanderInfantry");
         unitCommanderSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Proto Commanders");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowProtoCommanders"));
         baseCheckBox.setToolTipText(
-              "<html>Allow protomeks to be set as unit commanders<br>for the kill all unit commanders operation victory condition</html>");
+              MESSAGES.getString("allowProtomeksToBeSetAs.toolTip"));
         baseCheckBox.setName("allowUnitCommanderProtoMek");
         unitCommanderSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow BA Commanders");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowBaCommanders"));
         baseCheckBox.setToolTipText(
-              "<html>Allow battlearmor to be set as unit commanders<br>for the kill all unit commanders operation victory condition</html>");
+              MESSAGES.getString("allowBattlearmorToBeSetAs.toolTip"));
         baseCheckBox.setName("allowUnitCommanderBattleArmor");
         unitCommanderSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow VTOL Commanders");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowVtolCommanders"));
         baseCheckBox.setToolTipText(
-              "<html>Allow VTOL to be set as unit commanders<br>for the kill all unit commanders operation victory condition</html>");
+              MESSAGES.getString("allowVtolToBeSetAs.toolTip"));
         baseCheckBox.setName("allowUnitCommanderVTOL");
         unitCommanderSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Aero Commanders");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowAeroCommanders"));
         baseCheckBox.setToolTipText(
-              "<html>Allow Aero to be set as unit commanders<br>for the kill all unit commanders operation victory condition</html>");
+              MESSAGES.getString("allowAeroToBeSetAs.toolTip"));
         baseCheckBox.setName("allowUnitCommanderAero");
         unitCommanderSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Fighting Without Commanders");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowFightingWithoutCommanders"));
         baseCheckBox.setToolTipText(
-              "<html>Allow players to go active without any unit commanders set in their armies<br>for the kill all unit commanders operation victory condition</html>");
+              MESSAGES.getString("allowPlayersToGoActiveWithout.toolTip"));
         baseCheckBox.setName("allowGoingActiveWithoutUnitCommanders");
         unitCommanderSpring.add(baseCheckBox);
         SpringLayoutHelper.setupSpringGrid(unitCommanderSpring, 3);
@@ -3163,156 +3172,156 @@ public final class FactionConfigurationDialog implements ActionListener {
         JPanel buySellSpring = new JPanel(new SpringLayout());
 
         baseTextField = new JTextField(5);
-        MekSpring.add(new JLabel("Light Mek Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a Mek.");
+        MekSpring.add(new JLabel(MESSAGES.getString("lightMekPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip"));
         baseTextField.setName("SellDirectLightMekPrice");
         MekSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        MekSpring.add(new JLabel("Medium Mek Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a Mek.");
+        MekSpring.add(new JLabel(MESSAGES.getString("mediumMekPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip"));
         baseTextField.setName("SellDirectMediumMekPrice");
         MekSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        MekSpring.add(new JLabel("Heavy Mek Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a Mek.");
+        MekSpring.add(new JLabel(MESSAGES.getString("heavyMekPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip"));
         baseTextField.setName("SellDirectHeavyMekPrice");
         MekSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        MekSpring.add(new JLabel("Assault Mek Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a Mek.");
+        MekSpring.add(new JLabel(MESSAGES.getString("assaultMekPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip"));
         baseTextField.setName("SellDirectAssaultMekPrice");
         MekSpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(MekSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        VehicleSpring.add(new JLabel("Light Vehicle Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a Vehicle.");
+        VehicleSpring.add(new JLabel(MESSAGES.getString("lightVehiclePricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip2"));
         baseTextField.setName("SellDirectLightVehiclePrice");
         VehicleSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        VehicleSpring.add(new JLabel("Medium Vehicle Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a Vehicle.");
+        VehicleSpring.add(new JLabel(MESSAGES.getString("mediumVehiclePricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip2"));
         baseTextField.setName("SellDirectMediumVehiclePrice");
         VehicleSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        VehicleSpring.add(new JLabel("Heavy Vehicle Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a Vehicle.");
+        VehicleSpring.add(new JLabel(MESSAGES.getString("heavyVehiclePricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip2"));
         baseTextField.setName("SellDirectHeavyVehiclePrice");
         VehicleSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        VehicleSpring.add(new JLabel("Assault Vehicle Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a Vehicle.");
+        VehicleSpring.add(new JLabel(MESSAGES.getString("assaultVehiclePricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip2"));
         baseTextField.setName("SellDirectAssaultVehiclePrice");
         VehicleSpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(VehicleSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        InfantrySpring.add(new JLabel("Light Infantry Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a Infantry.");
+        InfantrySpring.add(new JLabel(MESSAGES.getString("lightInfantryPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip3"));
         baseTextField.setName("SellDirectLightInfantryPrice");
         InfantrySpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        InfantrySpring.add(new JLabel("Medium Infantry Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a Infantry.");
+        InfantrySpring.add(new JLabel(MESSAGES.getString("mediumInfantryPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip3"));
         baseTextField.setName("SellDirectMediumInfantryPrice");
         InfantrySpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        InfantrySpring.add(new JLabel("Heavy Infantry Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a Infantry.");
+        InfantrySpring.add(new JLabel(MESSAGES.getString("heavyInfantryPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip3"));
         baseTextField.setName("SellDirectHeavyInfantryPrice");
         InfantrySpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        InfantrySpring.add(new JLabel("Assault Infantry Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a Infantry.");
+        InfantrySpring.add(new JLabel(MESSAGES.getString("assaultInfantryPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip3"));
         baseTextField.setName("SellDirectAssaultInfantryPrice");
         InfantrySpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(InfantrySpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        BattleArmorSpring.add(new JLabel("Light BattleArmor Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a BattleArmor.");
+        BattleArmorSpring.add(new JLabel(MESSAGES.getString("lightBattlearmorPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip4"));
         baseTextField.setName("SellDirectLightBattleArmorPrice");
         BattleArmorSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        BattleArmorSpring.add(new JLabel("Medium BattleArmor Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a BattleArmor.");
+        BattleArmorSpring.add(new JLabel(MESSAGES.getString("mediumBattlearmorPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip4"));
         baseTextField.setName("SellDirectMediumBattleArmorPrice");
         BattleArmorSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        BattleArmorSpring.add(new JLabel("Heavy BattleArmor Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a BattleArmor.");
+        BattleArmorSpring.add(new JLabel(MESSAGES.getString("heavyBattlearmorPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip4"));
         baseTextField.setName("SellDirectHeavyBattleArmorPrice");
         BattleArmorSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        BattleArmorSpring.add(new JLabel("Assault BattleArmor Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a BattleArmor.");
+        BattleArmorSpring.add(new JLabel(MESSAGES.getString("assaultBattlearmorPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip4"));
         baseTextField.setName("SellDirectAssaultBattleArmorPrice");
         BattleArmorSpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(BattleArmorSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        ProtoMekSpring.add(new JLabel("Light ProtoMek Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a ProtoMek.");
+        ProtoMekSpring.add(new JLabel(MESSAGES.getString("lightProtomekPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip5"));
         baseTextField.setName("SellDirectLightProtoMekPrice");
         ProtoMekSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        ProtoMekSpring.add(new JLabel("Medium ProtoMek Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a ProtoMek.");
+        ProtoMekSpring.add(new JLabel(MESSAGES.getString("mediumProtomekPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip5"));
         baseTextField.setName("SellDirectMediumProtoMekPrice");
         ProtoMekSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        ProtoMekSpring.add(new JLabel("Heavy ProtoMek Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a ProtoMek.");
+        ProtoMekSpring.add(new JLabel(MESSAGES.getString("heavyProtomekPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip5"));
         baseTextField.setName("SellDirectHeavyProtoMekPrice");
         ProtoMekSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        ProtoMekSpring.add(new JLabel("Assault ProtoMek Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a ProtoMek.");
+        ProtoMekSpring.add(new JLabel(MESSAGES.getString("assaultProtomekPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip5"));
         baseTextField.setName("SellDirectAssaultProtoMekPrice");
         ProtoMekSpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(ProtoMekSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        AeroSpring.add(new JLabel("Light Aero Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a Aero.");
+        AeroSpring.add(new JLabel(MESSAGES.getString("lightAeroPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip6"));
         baseTextField.setName("SellDirectLightAeroPrice");
         AeroSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        AeroSpring.add(new JLabel("Medium Aero Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a Aero.");
+        AeroSpring.add(new JLabel(MESSAGES.getString("mediumAeroPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip6"));
         baseTextField.setName("SellDirectMediumAeroPrice");
         AeroSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        AeroSpring.add(new JLabel("Heavy Aero Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a Aero.");
+        AeroSpring.add(new JLabel(MESSAGES.getString("heavyAeroPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip6"));
         baseTextField.setName("SellDirectHeavyAeroPrice");
         AeroSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        AeroSpring.add(new JLabel("Assault Aero Pricemod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to pricemod to direct sell a Aero.");
+        AeroSpring.add(new JLabel(MESSAGES.getString("assaultAeroPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip6"));
         baseTextField.setName("SellDirectAssaultAeroPrice");
         AeroSpring.add(baseTextField);
 
@@ -3331,7 +3340,7 @@ public final class FactionConfigurationDialog implements ActionListener {
         buySellSpring2.setLayout(new BoxLayout(buySellSpring2, BoxLayout.Y_AXIS));
 
         //finalize layout
-        baseCheckBox = new JCheckBox("Use Direct Sell");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useDirectSell"));
         baseCheckBox.setName("UseDirectSell");
 
         buySellSpring2.add(baseCheckBox);
@@ -3347,64 +3356,62 @@ public final class FactionConfigurationDialog implements ActionListener {
         JPanel factionSpring2 = new JPanel(new SpringLayout());
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("Light XP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("XP required to buy light units");
+        factionSpring1.add(new JLabel(MESSAGES.getString("lightXp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("xpRequiredToBuyLightUnits.toolTip"));
         baseTextField.setName("MinEXPforLight");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("Medium XP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("XP required to buy medium units");
+        factionSpring1.add(new JLabel(MESSAGES.getString("mediumXp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("xpRequiredToBuyMediumUnits.toolTip"));
         baseTextField.setName("MinEXPforMedium");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("Heavy XP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("XP required to buy heavy units");
+        factionSpring1.add(new JLabel(MESSAGES.getString("heavyXp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("xpRequiredToBuyHeavyUnits.toolTip"));
         baseTextField.setName("MinEXPforHeavy");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("Assault XP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("XP required to buy assault units");
+        factionSpring1.add(new JLabel(MESSAGES.getString("assaultXp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("xpRequiredToBuyAssaultUnits.toolTip"));
         baseTextField.setName("MinEXPforAssault");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("Min House Techs:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>" +
-                                           "Minimum number of faction techs. Assigned to player<br>" +
-                                           "*if* faction supplied bays are lower than the min.");
+        factionSpring1.add(new JLabel(MESSAGES.getString("minHouseTechs"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("minimumNumberOfFactionTechsAssigned.toolTip"));
         baseTextField.setName("MinimumHouseBays");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("EXP for Bay:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount of experience a player needs to gain 1 bay.");
+        factionSpring1.add(new JLabel(MESSAGES.getString("expForBay"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountOfExperienceAPlayerNeeds.toolTip"));
         baseTextField.setName("ExperienceForBay");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("Max Bays from EXP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Maximum number of bays a player may get from experience.");
+        factionSpring1.add(new JLabel(MESSAGES.getString("maxBaysFromExp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("maximumNumberOfBaysAPlayer.toolTip"));
         baseTextField.setName("MaxBaysFromEXP");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("Donations Allowed:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Number of donations players are allowed each tick.");
+        factionSpring1.add(new JLabel(MESSAGES.getString("donationsAllowed"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfDonationsPlayersAreAllowed.toolTip"));
         baseTextField.setName("DonationsAllowed");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("Scraps Allowed:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Number of scraps players are allowed each tick.");
+        factionSpring1.add(new JLabel(MESSAGES.getString("scrapsAllowed"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfScrapsPlayersAreAllowed.toolTip"));
         baseTextField.setName("ScrapsAllowed");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("Max MOTD Length:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Max number of characters allowed in the MOTD.");
+        factionSpring1.add(new JLabel(MESSAGES.getString("maxMotdLength"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("maxNumberOfCharactersAllowedIn.toolTip"));
         baseTextField.setName("MaxMOTDLength");
         factionSpring1.add(baseTextField);
 
@@ -3412,75 +3419,60 @@ public final class FactionConfigurationDialog implements ActionListener {
 
         //faction spring #2
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Welfare Ceiling:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Max # of Cbills a player can have to collect welfare");
+        factionSpring2.add(new JLabel(MESSAGES.getString("welfareCeiling"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("maxOfCbillsAPlayerCan.toolTip"));
         baseTextField.setName("WelfareCeiling");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Total Hangar BV for Welfare:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("The Max BV a player can have to collect welfare.");
+        factionSpring2.add(new JLabel(MESSAGES.getString("totalHangarBvForWelfare"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("theMaxBvAPlayerCan.toolTip"));
         baseTextField.setName("WelfareTotalUnitBVCeiling");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Cost Multi @ Donate:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Cost to donate a unit is determined by multiplying the faction's base purchase<br>" +
-                                           "cost by this value. Negative numbers will pay the player.<br>" +
-                                           "Example: Purchase cost of 100 CBills * Multi of .25 = Pay 25 CB to donate.<br>" +
-                                           "Example: Purchase cost of 50 CBills * Multi of 0 = Free to donate.<br>" +
-                                           "Example: Purchase cost of 80 CBills * Multi of -.10 = Get paid 8 CB.</html>");
+        factionSpring2.add(new JLabel(MESSAGES.getString("costMultiDonate"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToDonateAUnitIs.toolTip"));
         baseTextField.setName("DonationCostMultiplier");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Cost Multi to Buy Used:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Cost to purchase a used unit, determined by multiplying a unit's new purchase<br>" +
-                                           "cost by this value. Final cost cannot be negative.<br>" +
-                                           "Example: New cost of 100 CBills * Multi of .50 = Costs 50 to buy used.<br>" +
-                                           "Example: Purchase cost of 50 CBills * Multi of 0 = Free to buy used.</html>");
+        factionSpring2.add(new JLabel(MESSAGES.getString("costMultiToBuyUsed"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToPurchaseAUsedUnit.toolTip"));
         baseTextField.setName("UsedPurchaseCostMulti");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Cost Multi @ Scrap:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Cost to scrap a unit is determined by multiplying the faction's base purchase<br>" +
-                                           "cost by this value. Negative numbers will pay the player. This value is used for<br>" +
-                                           "all units if AR is off, and for fully repaired meks if AR is on." +
-                                           "Example: Purchase cost of 100 CBills * Multi of .50 = Pay 50 CB to scrap.<br>" +
-                                           "Example: Purchase cost of 75 CBills * Multi of 0.0 = Free to scrap.<br>" +
-                                           "Example: Purchase cost of 80 CBills * Multi of -.25 = Get paid 20 CB.</html>");
+        factionSpring2.add(new JLabel(MESSAGES.getString("costMultiScrap"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToScrapAUnitIs.toolTip"));
         baseTextField.setName("ScrapCostMultiplier");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Armor Scrap Cost:", SwingConstants.TRAILING));
+        factionSpring2.add(new JLabel(MESSAGES.getString("armorScrapCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Float field, AR Only<br>Percent of a unit's buy price to charge someone for scrapping a unit with minor armor damage<br>Negative number will give money to the player<br>.1 = 10%</html>");
+              MESSAGES.getString("floatFieldArOnlyPercentOf.toolTip"));
         baseTextField.setName("CostToScrapOnlArmorDamage");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Critical Scrap Cost:", SwingConstants.TRAILING));
+        factionSpring2.add(new JLabel(MESSAGES.getString("criticalScrapCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Float field, AR Only<br>Percent of a unit's buy price to charge someone for scrapping a unit with damaged criticals<br>Negative number will give money to the player<br>.1 = 10%</html>");
+              MESSAGES.getString("floatFieldArOnlyPercentOf.toolTip2"));
         baseTextField.setName("CostToScrapCriticallyDamaged");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Engined:", SwingConstants.TRAILING));
+        factionSpring2.add(new JLabel(MESSAGES.getString("engined"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Float field, AR Only<br>Percent of a unit's buy price to charge someone for scrapping an engined unit<br>Negative number will give money to the player<br>.1 = 10%</html>");
+              MESSAGES.getString("floatFieldArOnlyPercentOf.toolTip3"));
         baseTextField.setName("CostToScrapEngined");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Days Between Promotions:", SwingConstants.TRAILING));
+        factionSpring2.add(new JLabel(MESSAGES.getString("daysBetweenPromotions"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Integer Field, How many days a player has to wait before they can be promoted again<br>after their last promotion/demotion.</html>");
+              MESSAGES.getString("integerFieldHowManyDaysA.toolTip"));
         baseTextField.setName("daysbetweenpromotions");
         factionSpring2.add(baseTextField);
 
@@ -3490,27 +3482,27 @@ public final class FactionConfigurationDialog implements ActionListener {
         //setup CBoxes
         JPanel factionCBoxSpring = new JPanel(new SpringLayout());
 
-        baseCheckBox = new JCheckBox("Donate @ Unenroll");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("donateUnenroll"));
         baseCheckBox.setToolTipText(
-              "<html>If checked, players that unenroll will donate<br>all their units to the house bays.</html>");
+              MESSAGES.getString("ifCheckedPlayersThatUnenrollWill.toolTip"));
         baseCheckBox.setName("DonateUnitsUponUnenrollment");
         factionCBoxSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Faction Names on Games");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("factionNamesOnGames"));
         baseCheckBox.setToolTipText(
-              "<html>If checked, faction names will replace player names in<br>completed game descriptions.</html>");
+              MESSAGES.getString("ifCheckedFactionNamesWillReplace.toolTip"));
         baseCheckBox.setName("ShowCompleteGameInfoOnTick");
         factionCBoxSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Faction Names in News");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("factionNamesInNews"));
         baseCheckBox.setToolTipText(
-              "<html>If checked, faction names will replace player names in<br>news feed description of games.</html>");
+              MESSAGES.getString("ifCheckedFactionNamesWillReplace.toolTip2"));
         baseCheckBox.setName("ShowCompleteGameInfoInNews");
         factionCBoxSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Auto Promote Sub Factions");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("autoPromoteSubFactions"));
         baseCheckBox.setToolTipText(
-              "<html>If checked, a player will be automatically promoted<br>to the next higher sub faction,<br>if they are qualified.</html>");
+              MESSAGES.getString("ifCheckedAPlayerWillBe.toolTip"));
         baseCheckBox.setName("autoPromoteSubFaction");
         factionCBoxSpring.add(baseCheckBox);
 
@@ -3537,51 +3529,51 @@ public final class FactionConfigurationDialog implements ActionListener {
 
         //refresh spring
         baseTextField = new JTextField(5);
-        refreshSpringPanel.add(new JLabel("Light Refresh:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Miniticks to refresh a light factory");
+        refreshSpringPanel.add(new JLabel(MESSAGES.getString("lightRefresh"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("miniticksToRefreshALightFactory.toolTip"));
         baseTextField.setName("LightRefresh");
         refreshSpringPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        refreshSpringPanel.add(new JLabel("Medium Refresh:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Miniticks to refresh a medium factory");
+        refreshSpringPanel.add(new JLabel(MESSAGES.getString("mediumRefresh"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("miniticksToRefreshAMediumFactory.toolTip"));
         baseTextField.setName("MediumRefresh");
         refreshSpringPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        refreshSpringPanel.add(new JLabel("Heavy Refresh:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Miniticks to refresh a heavy factory");
+        refreshSpringPanel.add(new JLabel(MESSAGES.getString("heavyRefresh"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("miniticksToRefreshAHeavyFactory.toolTip"));
         baseTextField.setName("HeavyRefresh");
         refreshSpringPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        refreshSpringPanel.add(new JLabel("Assault Refresh:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Miniticks to refresh a assault factory");
+        refreshSpringPanel.add(new JLabel(MESSAGES.getString("assaultRefresh"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("miniticksToRefreshAAssaultFactory.toolTip"));
         baseTextField.setName("AssaultRefresh");
         refreshSpringPanel.add(baseTextField);
 
         //sales spring
         baseTextField = new JTextField(5);
-        salesSpringPanel.add(new JLabel("Light Sale Time:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Length of faction bm sale of light unit, in ticks");
+        salesSpringPanel.add(new JLabel(MESSAGES.getString("lightSaleTime"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("lengthOfFactionBmSaleOf.toolTip"));
         baseTextField.setName("LightSaleTicks");
         salesSpringPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        salesSpringPanel.add(new JLabel("Medium Sale Time:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Length of faction bm sale of medium unit, in ticks");
+        salesSpringPanel.add(new JLabel(MESSAGES.getString("mediumSaleTime"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("lengthOfFactionBmSaleOf.toolTip2"));
         baseTextField.setName("MediumSaleTicks");
         salesSpringPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        salesSpringPanel.add(new JLabel("Heavy Sale Time:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Length of faction bm sale of heavy unit, in ticks");
+        salesSpringPanel.add(new JLabel(MESSAGES.getString("heavySaleTime"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("lengthOfFactionBmSaleOf.toolTip3"));
         baseTextField.setName("HeavySaleTicks");
         salesSpringPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        salesSpringPanel.add(new JLabel("Assault Sale Time:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Length of faction bm sale of assault unit, in ticks");
+        salesSpringPanel.add(new JLabel(MESSAGES.getString("assaultSaleTime"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("lengthOfFactionBmSaleOf.toolTip4"));
         baseTextField.setName("AssaultSaleTicks");
         salesSpringPanel.add(baseTextField);
 
@@ -3620,54 +3612,52 @@ public final class FactionConfigurationDialog implements ActionListener {
 
         //factory misc spring
         baseTextField = new JTextField(5);
-        prodMiscPanel.add(new JLabel("Max Light Units:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Max num. of light units, of each type, in factionbays.");
+        prodMiscPanel.add(new JLabel(MESSAGES.getString("maxLightUnits"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("maxNumOfLightUnitsOf.toolTip"));
         baseTextField.setName("MaxLightUnits");
         prodMiscPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        prodMiscPanel.add(new JLabel("Max Other Units:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Max num. of non-light units, of each type, in factionbays.");
+        prodMiscPanel.add(new JLabel(MESSAGES.getString("maxOtherUnits"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("maxNumOfNonLightUnits.toolTip"));
         baseTextField.setName("MaxOtherUnits");
         prodMiscPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        prodMiscPanel.add(new JLabel("Comp Gain Every:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>" +
-                                           "Number of ticks which should pass before component gains<br>" +
-                                           "are aggregated and displayed to a faction. Recommended: 4</HTML>");
+        prodMiscPanel.add(new JLabel(MESSAGES.getString("compGainEvery"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTicksWhichShouldPass.toolTip"));
         baseTextField.setName("ShowComponentGainEvery");
         prodMiscPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        prodMiscPanel.add(new JLabel("Disputed Planet Color:", SwingConstants.TRAILING));
+        prodMiscPanel.add(new JLabel(MESSAGES.getString("disputedPlanetColor"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Hex color a planet will show up as<br>When no single faction owns more<br>then the minimum amount of land.</html");
+              MESSAGES.getString("hexColorAPlanetWillShow.toolTip"));
         baseTextField.setName("DisputedPlanetColor");
         prodMiscPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        prodMiscPanel.add(new JLabel("Min Planet OwnerShip:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>The Least amount of land a Faction own on a planet to control it");
+        prodMiscPanel.add(new JLabel(MESSAGES.getString("minPlanetOwnership"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("theLeastAmountOfLandA.toolTip"));
         baseTextField.setName("MinPlanetOwnerShip");
         prodMiscPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        prodMiscPanel.add(new JLabel("Auto Factory Refresh:", SwingConstants.TRAILING));
+        prodMiscPanel.add(new JLabel(MESSAGES.getString("autoFactoryRefresh"), SwingConstants.TRAILING));
         baseTextField.setName("FactoryRefreshPoints");
         prodMiscPanel.add(baseTextField);
 
         //Check Box Spring
         baseCheckBox = new JCheckBox();
-        prodCBoxSpring.add(new JLabel("Produce w/o factory:", SwingConstants.TRAILING));
+        prodCBoxSpring.add(new JLabel(MESSAGES.getString("produceWOFactory"), SwingConstants.TRAILING));
         baseCheckBox.setToolTipText(
-              "If checked, components will be produced even if no factory of a type/weightclass is owned");
+              MESSAGES.getString("ifCheckedComponentsWillBeProduced.toolTip"));
         baseCheckBox.setName("ProduceComponentsWithNoFactory");
         prodCBoxSpring.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
-        prodCBoxSpring.add(new JLabel("Output Multipliers:", SwingConstants.TRAILING));
-        baseCheckBox.setToolTipText("If checked, personal production multipliers will be shown on ticks");
+        prodCBoxSpring.add(new JLabel(MESSAGES.getString("outputMultipliers"), SwingConstants.TRAILING));
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedPersonalProductionMultipliersWill.toolTip"));
         baseCheckBox.setName("ShowOutputMultiplierOnTick");
         prodCBoxSpring.add(baseCheckBox);
 
@@ -3697,13 +3687,13 @@ public final class FactionConfigurationDialog implements ActionListener {
 
         // Choose Classic or New
         ButtonGroup autoProdType = new ButtonGroup();
-        JRadioButton apTypeClassic = new JRadioButton("Use Classic Autoproduction");
-        apTypeClassic.setToolTipText("Autoproduction is controlled only by weight");
+        JRadioButton apTypeClassic = new JRadioButton(MESSAGES.getString("useClassicAutoproduction"));
+        apTypeClassic.setToolTipText(MESSAGES.getString("autoproductionIsControlledOnlyByWeight.toolTip"));
         apTypeClassic.setName("UseAutoProdClassic");
         autoProdType.add(apTypeClassic);
 
-        JRadioButton apTypeNew = new JRadioButton("Use New Autoproduction");
-        apTypeNew.setToolTipText("Autoproduction done by type and weight");
+        JRadioButton apTypeNew = new JRadioButton(MESSAGES.getString("useNewAutoproduction"));
+        apTypeNew.setToolTipText(MESSAGES.getString("autoproductionDoneByTypeAndWeight.toolTip"));
         apTypeNew.setName("UseAutoProdNew");
         autoProdType.add(apTypeNew);
 
@@ -3728,36 +3718,36 @@ public final class FactionConfigurationDialog implements ActionListener {
         JPanel apClassicPanel = new JPanel();
         apClassicPanel.setBorder(BorderFactory.createEtchedBorder(EtchedBorder.RAISED));
         apClassicPanel.setLayout(new BoxLayout(apClassicPanel, BoxLayout.Y_AXIS));
-        JLabel l = new JLabel("Classic AP");
+        JLabel l = new JLabel(MESSAGES.getString("classicAp"));
         apClassicPanel.add(l);
         JPanel apClassicBoxPanel = new JPanel();
         //apClassicBoxPanel.setLayout(new BoxLayout(apClassicBoxPanel, BoxLayout.X_AXIS));
 
         baseTextField = new JTextField(5);
-        apClassicBoxPanel.add(new JLabel("Lights to AP:", SwingConstants.TRAILING));
+        apClassicBoxPanel.add(new JLabel(MESSAGES.getString("lightsToAp"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "Number of units worth of stored components to trigger an AP attempt for light units");
+              MESSAGES.getString("numberOfUnitsWorthOfStored.toolTip"));
         baseTextField.setName("APAtMaxLightUnits");
         apClassicBoxPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        apClassicBoxPanel.add(new JLabel("Mediums to AP:", SwingConstants.TRAILING));
+        apClassicBoxPanel.add(new JLabel(MESSAGES.getString("mediumsToAp"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "Number of units worth of stored components to trigger an AP attempt for medium units");
+              MESSAGES.getString("numberOfUnitsWorthOfStored.toolTip2"));
         baseTextField.setName("APAtMaxMediumUnits");
         apClassicBoxPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        apClassicBoxPanel.add(new JLabel("Heavies to AP:", SwingConstants.TRAILING));
+        apClassicBoxPanel.add(new JLabel(MESSAGES.getString("heaviesToAp"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "Number of units worth of stored components to trigger an AP attempt for heavy units");
+              MESSAGES.getString("numberOfUnitsWorthOfStored.toolTip3"));
         baseTextField.setName("APAtMaxHeavyUnits");
         apClassicBoxPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        apClassicBoxPanel.add(new JLabel("Assaults to AP:", SwingConstants.TRAILING));
+        apClassicBoxPanel.add(new JLabel(MESSAGES.getString("assaultsToAp"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "Number of units worth of stored components to trigger an AP attempt for assault units");
+              MESSAGES.getString("numberOfUnitsWorthOfStored.toolTip4"));
         baseTextField.setName("APAtMaxAssaultUnits");
         apClassicBoxPanel.add(baseTextField);
 
@@ -3766,8 +3756,8 @@ public final class FactionConfigurationDialog implements ActionListener {
         JPanel failureRatePanel = new JPanel();
 
         baseTextField = new JTextField(5);
-        failureRatePanel.add(new JLabel("AP Failure Rate:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("% of autoproduction attempts which fail and destroy components");
+        failureRatePanel.add(new JLabel(MESSAGES.getString("apFailureRate"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("ofAutoproductionAttemptsWhichFailAnd.toolTip"));
         baseTextField.setName("AutoProductionFailureRate");
         failureRatePanel.add(baseTextField);
         apClassicPanel.add(failureRatePanel);
@@ -3779,29 +3769,29 @@ public final class FactionConfigurationDialog implements ActionListener {
         JPanel apNewPanel = new JPanel();
         apNewPanel.setLayout(new VerticalLayout());
         apNewPanel.setBorder(BorderFactory.createEtchedBorder(EtchedBorder.RAISED));
-        apNewPanel.add(new JLabel("New Autoproduction Model"));
+        apNewPanel.add(new JLabel(MESSAGES.getString("newAutoproductionModel")));
 
         JPanel apNewBoxPanel = new JPanel();
         apNewBoxPanel.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 5));
         apNewBoxPanel.setLayout(new GridLayout(0, 9));
         apNewBoxPanel.add(new JLabel(" "));
-        apNewBoxPanel.add(new JLabel("Light"));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("light")));
         apNewBoxPanel.add(new JLabel(" "));
-        apNewBoxPanel.add(new JLabel("Medium"));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("medium")));
         apNewBoxPanel.add(new JLabel(" "));
-        apNewBoxPanel.add(new JLabel("Heavy"));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("heavy")));
         apNewBoxPanel.add(new JLabel(" "));
-        apNewBoxPanel.add(new JLabel("Assault"));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("assault")));
         apNewBoxPanel.add(new JLabel(" "));
         apNewBoxPanel.add(new JLabel(" "));
-        apNewBoxPanel.add(new JLabel("Units"));
-        apNewBoxPanel.add(new JLabel("Failure"));
-        apNewBoxPanel.add(new JLabel("Units"));
-        apNewBoxPanel.add(new JLabel("Failure"));
-        apNewBoxPanel.add(new JLabel("Units"));
-        apNewBoxPanel.add(new JLabel("Failure"));
-        apNewBoxPanel.add(new JLabel("Units"));
-        apNewBoxPanel.add(new JLabel("Failure"));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("units")));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("failure")));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("units")));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("failure")));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("units")));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("failure")));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("units")));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("failure")));
 
         for (int i = 0; i < Unit.MAX_BUILD; i++) {
             for (int j = 0; j <= Unit.ASSAULT; j++) {
@@ -3847,67 +3837,67 @@ public final class FactionConfigurationDialog implements ActionListener {
         JPanel rewardSpring1 = new JPanel(new SpringLayout());
         JPanel rewardSpring2 = new JPanel(new SpringLayout());
 
-        JLabel rewardAllowHeader = new JLabel("Allow rewards to be used for:");
+        JLabel rewardAllowHeader = new JLabel(MESSAGES.getString("allowRewardsToBeUsedFor"));
         rewardAllowHeader.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        baseCheckBox = new JCheckBox("DISPLAY");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("display"));
 
-        baseCheckBox.setToolTipText("If checked, reward levels are shown to players. RECOMMENDED.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedRewardLevelsAreShown.toolTip"));
         baseCheckBox.setName("ShowReward");
         rewardCBoxGrid.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox(client.moneyOrFluMessage(false, true, -1));
 
-        baseCheckBox.setToolTipText("Check to allow players to exchange RP for flu");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayersToExchange.toolTip"));
         baseCheckBox.setName("AllowInfluenceForRewards");
         rewardCBoxGrid.add(baseCheckBox);
 
         // @Author Salient (mwosux@gmail.com) , Add RP for CBills
         baseCheckBox = new JCheckBox(client.moneyOrFluMessage(true, true, -1));
 
-        baseCheckBox.setToolTipText("Check to allow players to exchange RP for CBills");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayersToExchange.toolTip2"));
         baseCheckBox.setName("AllowCBillsForRewards");
         rewardCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Techs");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("techs"));
 
-        baseCheckBox.setToolTipText("Check to allow players to exchange RP for techs");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayersToExchange.toolTip3"));
         baseCheckBox.setName("AllowTechsForRewards");
         rewardCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Units");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("units"));
 
-        baseCheckBox.setToolTipText("Check to allow players to exchange RP for units");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayersToExchange.toolTip4"));
         baseCheckBox.setName("AllowUnitsForRewards");
         rewardCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Rares");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("rares"));
 
-        baseCheckBox.setToolTipText("Check to allow players to get RARE units with RP");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayersToGet.toolTip"));
         baseCheckBox.setName("AllowRareUnitsForRewards");
         rewardCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Repods");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("repods"));
 
         baseCheckBox.setToolTipText(
-              "<html>Check to allow players to repod units with RP<br>This allows a player to repod a unit<br>even if its not on their build table<br>Random repod options based<br>on the random repod settings</html>");
+              MESSAGES.getString("checkToAllowPlayersToRepod.toolTip"));
         baseCheckBox.setName("GlobalRepodAllowed");
         rewardCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Refresh");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("refresh"));
 
-        baseCheckBox.setToolTipText("Check to allow players to refresh factories with RP");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayersToRefresh.toolTip"));
         baseCheckBox.setName("AllowFactoryRefreshForRewards");
         rewardCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Repairs");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("repairs"));
 
-        baseCheckBox.setToolTipText("Check to allow players to repair units with RP");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayersToRepair.toolTip"));
         baseCheckBox.setName("AllowRepairsForRewards");
         rewardCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Crit Repairs");
-        baseCheckBox.setToolTipText("Check to allow players to individual crits with RP");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("critRepairs"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayersToIndividual.toolTip"));
         baseCheckBox.setName("AllowCritRepairsForRewards");
         rewardCBoxGrid.add(baseCheckBox);
 
@@ -3915,59 +3905,59 @@ public final class FactionConfigurationDialog implements ActionListener {
 
         //set up spring1
         baseTextField = new JTextField(5);
-        rewardSpring1.add(new JLabel("Max Reward Points:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("RP Cap");
+        rewardSpring1.add(new JLabel(MESSAGES.getString("maxRewardPoints"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("rpCap.toolTip"));
         baseTextField.setName("XPRewardCap");
         rewardSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        rewardSpring1.add(new JLabel("XP Rollover:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount of XP that will trigger 1 RP to be given to player");
+        rewardSpring1.add(new JLabel(MESSAGES.getString("xpRollover"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountOfXpThatWillTrigger.toolTip2"));
         baseTextField.setName("XPRollOverCap");
         rewardSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
         rewardSpring1.add(new JLabel("Techs per " + client.getServerConfigs("RPShortName"), SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Number of techs hired with 1 RP");
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsHiredWith1.toolTip"));
         baseTextField.setName("TechsForARewardPoint");
         rewardSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        rewardSpring1.add(new JLabel("Rare Multiplier:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Rares units cost [Normal RP]*[Rare Multiplier]");
+        rewardSpring1.add(new JLabel(MESSAGES.getString("rareMultiplier"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("raresUnitsCostNormalRpRare.toolTip"));
         baseTextField.setName("RewardPointMultiplierForRare");
         rewardSpring1.add(baseTextField);
 
         if (Boolean.parseBoolean(client.getServerConfigs("UseAdvanceRepair"))) {
             baseTextField = new JTextField(5);
-            rewardSpring1.add(new JLabel("RP to buy Green Tech:", SwingConstants.TRAILING));
-            baseTextField.setToolTipText("RP to buy 1 green tech.");
+            rewardSpring1.add(new JLabel(MESSAGES.getString("rpToBuyGreenTech"), SwingConstants.TRAILING));
+            baseTextField.setToolTipText(MESSAGES.getString("rpToBuy1GreenTech.toolTip"));
             baseTextField.setName("RewardPointsForGreen");
             rewardSpring1.add(baseTextField);
 
             baseTextField = new JTextField(5);
-            rewardSpring1.add(new JLabel("RP to Buy Vet Tech:", SwingConstants.TRAILING));
-            baseTextField.setToolTipText("RP to buy 1 vet tech.");
+            rewardSpring1.add(new JLabel(MESSAGES.getString("rpToBuyVetTech"), SwingConstants.TRAILING));
+            baseTextField.setToolTipText(MESSAGES.getString("rpToBuy1VetTech.toolTip"));
             baseTextField.setName("RewardPointsForVet");
             rewardSpring1.add(baseTextField);
 
             baseTextField = new JTextField(5);
-            rewardSpring1.add(new JLabel("RP to Repair a crit:", SwingConstants.TRAILING));
-            baseTextField.setToolTipText("<html>RP to repair 1 crit.<br>NOTE: this is a double field!</html>");
+            rewardSpring1.add(new JLabel(MESSAGES.getString("rpToRepairACrit"), SwingConstants.TRAILING));
+            baseTextField.setToolTipText(MESSAGES.getString("rpToRepair1CritNote.toolTip"));
             baseTextField.setName("RewardPointsForCritRepair");
             rewardSpring1.add(baseTextField);
 
         }
 
         baseTextField = new JTextField(5);
-        rewardSpring1.add(new JLabel("Repod Cost:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>How much should the repod cost<br>Random repods cost 1/2 this</htlm>");
+        rewardSpring1.add(new JLabel(MESSAGES.getString("repodCost"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("howMuchShouldTheRepodCost.toolTip"));
         baseTextField.setName("GlobalRepodWithRPCost");
         rewardSpring1.add(baseTextField);
 
         baseTextField = new JTextField(7);
-        rewardSpring1.add(new JLabel("Rewards Repod Folder:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Folder to pull repod data from for use with rewards");
+        rewardSpring1.add(new JLabel(MESSAGES.getString("rewardsRepodFolder"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("folderToPullRepodDataFrom.toolTip"));
         baseTextField.setName("RewardsRepodFolder");
         rewardSpring1.add(baseTextField);
 
@@ -3977,13 +3967,13 @@ public final class FactionConfigurationDialog implements ActionListener {
         rewardSpring2.add(new JLabel(client.moneyOrFluMessage(false, true, -1) +
                                            " per " +
                                            client.getServerConfigs("RPShortName"), SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount of flu given in exhcange for 1 RP");
+        baseTextField.setToolTipText(MESSAGES.getString("amountOfFluGivenInExhcange.toolTip"));
         baseTextField.setName("InfluenceForARewardPoint");
         rewardSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        rewardSpring2.add(new JLabel("RP to refresh:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("RP to refresh a factions factory.");
+        rewardSpring2.add(new JLabel(MESSAGES.getString("rpToRefresh"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("rpToRefreshAFactionsFactory.toolTip"));
         baseTextField.setName("RewardPointToRefreshFactory");
         rewardSpring2.add(baseTextField);
 
@@ -3992,41 +3982,41 @@ public final class FactionConfigurationDialog implements ActionListener {
         rewardSpring2.add(new JLabel(client.moneyOrFluMessage(true, true, -1) +
                                            " per " +
                                            client.getServerConfigs("RPShortName"), SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount of CBills given in exhcange for 1 RP");
+        baseTextField.setToolTipText(MESSAGES.getString("amountOfCbillsGivenInExhcange.toolTip"));
         baseTextField.setName("CBillsForARewardPoint");
         rewardSpring2.add(baseTextField);
 
 
         if (Boolean.parseBoolean(client.getServerConfigs("UseAdvanceRepair"))) {
             baseTextField = new JTextField(5);
-            rewardSpring2.add(new JLabel("RP to buy Reg Tech:", SwingConstants.TRAILING));
-            baseTextField.setToolTipText("RP to buy 1 reg tech.");
+            rewardSpring2.add(new JLabel(MESSAGES.getString("rpToBuyRegTech"), SwingConstants.TRAILING));
+            baseTextField.setToolTipText(MESSAGES.getString("rpToBuy1RegTech.toolTip"));
             baseTextField.setName("RewardPointsForReg");
             rewardSpring2.add(baseTextField);
 
             baseTextField = new JTextField(5);
-            rewardSpring2.add(new JLabel("RP to Buy Elite Tech:", SwingConstants.TRAILING));
-            baseTextField.setToolTipText("RP to buy 1 elite tech.");
+            rewardSpring2.add(new JLabel(MESSAGES.getString("rpToBuyEliteTech"), SwingConstants.TRAILING));
+            baseTextField.setToolTipText(MESSAGES.getString("rpToBuy1EliteTech.toolTip"));
             baseTextField.setName("RewardPointsForElite");
             rewardSpring2.add(baseTextField);
 
             baseTextField = new JTextField(5);
-            rewardSpring2.add(new JLabel("RP to Repair a unit:", SwingConstants.TRAILING));
-            baseTextField.setToolTipText("RP to repair 1 unit.");
+            rewardSpring2.add(new JLabel(MESSAGES.getString("rpToRepairAUnit"), SwingConstants.TRAILING));
+            baseTextField.setToolTipText(MESSAGES.getString("rpToRepair1Unit.toolTip"));
             baseTextField.setName("RewardPointsForRepair");
             rewardSpring2.add(baseTextField);
 
         }
 
         baseTextField = new JTextField(5);
-        rewardSpring2.add(new JLabel("NonHouse Multiplier:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("How much should the unit cost be multiplied by if not using faction build tables");
+        rewardSpring2.add(new JLabel(MESSAGES.getString("nonhouseMultiplier"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("howMuchShouldTheUnitCost.toolTip"));
         baseTextField.setName("RewardPointNonHouseMultiplier");
         rewardSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        rewardSpring2.add(new JLabel("Rewards Rare Build Table:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Build table that will be used in the rewards folder");
+        rewardSpring2.add(new JLabel(MESSAGES.getString("rewardsRareBuildTable"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("buildTableThatWillBeUsed.toolTip"));
         baseTextField.setName("RewardsRareBuildTable");
         rewardSpring2.add(baseTextField);
 
@@ -4061,67 +4051,67 @@ public final class FactionConfigurationDialog implements ActionListener {
         //freeBuildBoxPanel.add(miniCampaign);
 
         baseTextField = new JTextField(5);
-        freeBuildSpring1.add(new JLabel("Build Limit", SwingConstants.TRAILING));
+        freeBuildSpring1.add(new JLabel(MESSAGES.getString("buildLimit"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>How many units are players allowed to build. Zero or less disables limit.</html>");
+              MESSAGES.getString("howManyUnitsArePlayersAllowed.toolTip"));
         baseTextField.setName("FreeBuild_Limit");
         freeBuildSpring1.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(freeBuildSpring1, 2);
 
-        fbdPanel3.setBorder(BorderFactory.createTitledBorder("Misc Options"));
+        fbdPanel3.setBorder(BorderFactory.createTitledBorder(MESSAGES.getString("miscOptions.title")));
         fbdPanel3.setLayout(new VerticalLayout(5, VerticalLayout.CENTER, VerticalLayout.TOP));
 
-        baseCheckBox = new JCheckBox("Enforce token usage before going Active");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("enforceTokenUsageBeforeGoingActive"));
         baseCheckBox.setToolTipText(
-              "<HTML>Set this if you want to disable going active if player has free meks remaining</HTML>");
+              MESSAGES.getString("setThisIfYouWantTo.toolTip"));
         baseCheckBox.setName("FreeBuild_LimitGoActive");
         fbdPanel3a.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Dupes");
-        baseCheckBox.setToolTipText("<HTML>Can only create 1 of each variant</HTML>");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowDupes"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("canOnlyCreate1OfEach.toolTip"));
         baseCheckBox.setName("FreeBuild_AllowDuplicates");
         fbdPanel3a.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Use Dupe Limits");
-        baseCheckBox.setToolTipText("<HTML>Set how many dupes are allowed</HTML>");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useDupeLimits"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("setHowManyDupesAreAllowed.toolTip"));
         baseCheckBox.setName("FreeBuild_DupeLimits");
         fbdPanel3a.add(baseCheckBox);
 
-        fbdPanel3b.add(new JLabel("Dupe Limits -> ", SwingConstants.TRAILING));
+        fbdPanel3b.add(new JLabel(MESSAGES.getString("dupeLimits"), SwingConstants.TRAILING));
 
         baseTextField = new JTextField(5);
-        fbdPanel3b.add(new JLabel("Meks", SwingConstants.TRAILING));
+        fbdPanel3b.add(new JLabel(MESSAGES.getString("meks"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>(-1 for no limit) number of duplicate mek models that can be chosen using freebuild mektokens </HTML>");
+              MESSAGES.getString("1ForNoLimitNumberOf.toolTip"));
         baseTextField.setName("FreeBuild_NumOfDuplicateMeks");
         fbdPanel3b.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        fbdPanel3b.add(new JLabel("Vees", SwingConstants.TRAILING));
+        fbdPanel3b.add(new JLabel(MESSAGES.getString("vees"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>(-1 for no limit) number of duplicate vee models that can be chosen using freebuild mektokens </HTML>");
+              MESSAGES.getString("1ForNoLimitNumberOf.toolTip2"));
         baseTextField.setName("FreeBuild_NumOfDuplicateVees");
         fbdPanel3b.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        fbdPanel3b.add(new JLabel("Inf", SwingConstants.TRAILING));
+        fbdPanel3b.add(new JLabel(MESSAGES.getString("inf"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>(-1 for no limit) number of duplicate inf models that can be chosen using freebuild mektokens </HTML>");
+              MESSAGES.getString("1ForNoLimitNumberOf.toolTip3"));
         baseTextField.setName("FreeBuild_NumOfDuplicateInf");
         fbdPanel3b.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        fbdPanel3b.add(new JLabel("BA", SwingConstants.TRAILING));
+        fbdPanel3b.add(new JLabel(MESSAGES.getString("ba"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>(-1 for no limit) number of duplicate BA models that can be chosen using freebuild mektokens </HTML>");
+              MESSAGES.getString("1ForNoLimitNumberOf.toolTip4"));
         baseTextField.setName("FreeBuild_NumOfDuplicateBA");
         fbdPanel3b.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        fbdPanel3b.add(new JLabel("Aero", SwingConstants.TRAILING));
+        fbdPanel3b.add(new JLabel(MESSAGES.getString("aero"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>(-1 for no limit) number of duplicate Aero models that can be chosen using freebuild mektokens </HTML>");
+              MESSAGES.getString("1ForNoLimitNumberOf.toolTip5"));
         baseTextField.setName("FreeBuild_NumOfDuplicateAero");
         fbdPanel3b.add(baseTextField);
 
@@ -4137,14 +4127,14 @@ public final class FactionConfigurationDialog implements ActionListener {
         JPanel ulTopPanel = new JPanel();
         JPanel ulBottomPanel = new JPanel();
 
-        ulTopPanel.add(new JLabel("Hangar Limits"));
+        ulTopPanel.add(new JLabel(MESSAGES.getString("hangarLimits")));
 
         ulBottomPanel.setLayout(new GridLayout(7, 5));
         ulBottomPanel.add(new JLabel(" "));
-        ulBottomPanel.add(new JLabel("Light"));
-        ulBottomPanel.add(new JLabel("Medium"));
-        ulBottomPanel.add(new JLabel("Heavy"));
-        ulBottomPanel.add(new JLabel("Assault"));
+        ulBottomPanel.add(new JLabel(MESSAGES.getString("light")));
+        ulBottomPanel.add(new JLabel(MESSAGES.getString("medium")));
+        ulBottomPanel.add(new JLabel(MESSAGES.getString("heavy")));
+        ulBottomPanel.add(new JLabel(MESSAGES.getString("assault")));
 
         for (int type = Unit.MEK; type < Unit.MAX_BUILD; type++) {
             ulBottomPanel.add(new JLabel(Unit.getTypeClassDesc(type)));
@@ -4174,35 +4164,35 @@ public final class FactionConfigurationDialog implements ActionListener {
         ulAPTop.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 5));
         ulAPBottom.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 5));
 
-        baseCheckBox = new JCheckBox("Disable Activation");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("disableActivation"));
         baseCheckBox.setName("DisableActivationIfOverHangarLimits");
-        baseCheckBox.setToolTipText("Players over the limits cannot go active.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersOverTheLimitsCannotGo.toolTip"));
         ulAPTop.add(baseCheckBox);
-        baseCheckBox = new JCheckBox("Disable AFR");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("disableAfr"));
         baseCheckBox.setName("DisableAFRIfOverHangarLimits");
-        baseCheckBox.setToolTipText("Players over the limits cannot initiate or defend Attack From Reserve.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersOverTheLimitsCannotInitiate.toolTip"));
         ulAPTop.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Use Sliding Hangar Limits");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useSlidingHangarLimits"));
         baseCheckBox.setName("UseSlidingHangarLimits");
         baseCheckBox.setToolTipText(
-              "<html>Checking this box enables modified limits that increase in cost as more units are purchased.<br>See 'Using Sliding Hangar Limits.pdf'<br><br>Please note that at this time, this is an on/off switch - the per fight and on purchase options do nothing.</html>");
+              MESSAGES.getString("checkingThisBoxEnablesModifiedLimits.toolTip"));
         ulAPBottom.add(baseCheckBox);
 
-        ulAPBottom.add(new JLabel("Multiplier:"));
+        ulAPBottom.add(new JLabel(MESSAGES.getString("multiplier")));
         baseTextField = new JTextField(5);
         baseTextField.setName("SlidingHangarLimitModifier");
-        baseTextField.setToolTipText("Multiplier for sliding hangar limits");
+        baseTextField.setToolTipText(MESSAGES.getString("multiplierForSlidingHangarLimits.toolTip"));
         ulAPBottom.add(baseTextField);
 
-        baseCheckBox = new JCheckBox("Apply to Purchase");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("applyToPurchase"));
         baseCheckBox.setName("SlidingHangarLimitsAffectPurchase");
-        baseCheckBox.setToolTipText("The over-limit penalty will be applied to purchase price");
+        baseCheckBox.setToolTipText(MESSAGES.getString("theOverLimitPenaltyWillBe.toolTip"));
         ulAPBottom.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Apply to Payout");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("applyToPayout"));
         baseCheckBox.setName("SlidingHangarLimitsAffectPayout");
-        baseCheckBox.setToolTipText("The over-limit penalty will be applied to game payout");
+        baseCheckBox.setToolTipText(MESSAGES.getString("theOverLimitPenaltyWillBe.toolTip2"));
         ulAPBottom.add(baseCheckBox);
 
         ulActionsPanel.setLayout(new VerticalLayout());
@@ -4218,141 +4208,141 @@ public final class FactionConfigurationDialog implements ActionListener {
         JPanel bmLimitsPanel = new JPanel();
         bmLimitsPanel.setLayout(new GridLayout(7, 5));
         bmLimitsPanel.add(new JLabel(" "));
-        bmLimitsPanel.add(new JLabel("Light"));
-        bmLimitsPanel.add(new JLabel("Medium"));
-        bmLimitsPanel.add(new JLabel("Heavy"));
-        bmLimitsPanel.add(new JLabel("Assault"));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("light")));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("medium")));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("heavy")));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("assault")));
 
-        bmLimitsPanel.add(new JLabel("Meks: "));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("meks2")));
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMLightMeks");
-        baseCheckBox.setToolTipText("Players can buy Light Meks from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyLightMeksFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMMediumMeks");
-        baseCheckBox.setToolTipText("Players can buy Medium Meks from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyMediumMeksFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMHeavyMeks");
-        baseCheckBox.setToolTipText("Players can buy Heavy Meks from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyHeavyMeksFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMAssaultMeks");
-        baseCheckBox.setToolTipText("Players can buy Assault Meks from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyAssaultMeksFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
-        bmLimitsPanel.add(new JLabel("Vehicles: "));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("vehicles")));
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMLightVehicles");
-        baseCheckBox.setToolTipText("Players can buy Light Vehicles from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyLightVehiclesFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMMediumVehicles");
-        baseCheckBox.setToolTipText("Players can buy Medium Vehicles from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyMediumVehiclesFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMHeavyVehicles");
-        baseCheckBox.setToolTipText("Players can buy Heavy Vehicles from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyHeavyVehiclesFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMAssaultVehicles");
-        baseCheckBox.setToolTipText("Players can buy Assault Vehicles from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyAssaultVehiclesFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
-        bmLimitsPanel.add(new JLabel("Infantry: "));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("infantry")));
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMLightInfantry");
-        baseCheckBox.setToolTipText("Players can buy Light Infantry from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyLightInfantryFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMMediumInfantry");
-        baseCheckBox.setToolTipText("Players can buy Medium Infantry from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyMediumInfantryFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMHeavyInfantry");
-        baseCheckBox.setToolTipText("Players can buy Heavy Infantry from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyHeavyInfantryFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMAssaultInfantry");
-        baseCheckBox.setToolTipText("Players can buy Assault Infantry from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyAssaultInfantryFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
-        bmLimitsPanel.add(new JLabel("BattleArmor: "));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("battlearmor")));
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMLightBA");
-        baseCheckBox.setToolTipText("Players can buy Light BA from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyLightBaFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMMediumBA");
-        baseCheckBox.setToolTipText("Players can buy Medium BA from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyMediumBaFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMHeavyBA");
-        baseCheckBox.setToolTipText("Players can buy Heavy BA from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyHeavyBaFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMAssaultBA");
-        baseCheckBox.setToolTipText("Players can buy Assault BA from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyAssaultBaFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
-        bmLimitsPanel.add(new JLabel("Protomeks: "));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("protomeks")));
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMLightProtomeks");
-        baseCheckBox.setToolTipText("Players can buy Light Protomeks from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyLightProtomeksFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMMediumProtomeks");
-        baseCheckBox.setToolTipText("Players can buy Medium Protomeks from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyMediumProtomeksFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMHeavyProtomeks");
-        baseCheckBox.setToolTipText("Players can buy Heavy Protomeks from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyHeavyProtomeksFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMAssaultProtomeks");
-        baseCheckBox.setToolTipText("Players can buy Assault Protomeks from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyAssaultProtomeksFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
-        bmLimitsPanel.add(new JLabel("Aero: "));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("aero2")));
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMLightAero");
-        baseCheckBox.setToolTipText("Players can buy Light Aero from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyLightAeroFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMMediumAero");
-        baseCheckBox.setToolTipText("Players can buy Medium Aero from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyMediumAeroFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMHeavyAero");
-        baseCheckBox.setToolTipText("Players can buy Heavy Aero from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyHeavyAeroFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMAssaultAero");
-        baseCheckBox.setToolTipText("Players can buy Assault Aero from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyAssaultAeroFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         JPanel bmLimitsBox = new JPanel();
@@ -4360,7 +4350,7 @@ public final class FactionConfigurationDialog implements ActionListener {
         bmLimitsBox.setBorder(BorderFactory.createEtchedBorder());
         bmLimitsPanel.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 5));
         JPanel titlePanel = new JPanel();
-        titlePanel.add(new JLabel("Black Market Limits"));
+        titlePanel.add(new JLabel(MESSAGES.getString("blackMarketLimits")));
         bmLimitsBox.add(titlePanel);
         bmLimitsBox.add(bmLimitsPanel);
 
@@ -4380,25 +4370,25 @@ public final class FactionConfigurationDialog implements ActionListener {
          */
 
         // Set tool tips (balloon help)
-        okayButton.setToolTipText("Save Options");
-        cancelButton.setToolTipText("Exit without saving options");
+        okayButton.setToolTipText(MESSAGES.getString("saveOptions.toolTip"));
+        cancelButton.setToolTipText(MESSAGES.getString("exitWithoutSavingOptions.toolTip"));
 
-        ConfigPane.addTab("Direct Sales", null, directSellPanel, "Units the lifeblood of the game");
-        ConfigPane.addTab("Faction", null, factionPanel, "House Stuff");
-        ConfigPane.addTab("Factory Options", null, productionPanel, "Factory Options");
-        ConfigPane.addTab("Free Build", null, freeBuildPanel, "Free Build Options");
-        ConfigPane.addTab("Influence", null, influencePanel, "Influence");
-        ConfigPane.addTab("Pilots", null, pilotsPanel, "Pilot Options");
-        ConfigPane.addTab("Pilot Skills(Mek)", null, mekPilotSkillsPanel, "Server Configurable Pilot Skills (Mek)");
-        ConfigPane.addTab("Pilot Skills", null, pilotSkillsPanel, "Server Configurable Pilot Skills");
-        ConfigPane.addTab("Pilot Skill Mods", null, pilotSkillsModPanel, "Server Configurable Pilot Skills Modifiers");
-        ConfigPane.addTab("Repodding", null, repodPanel, "Repod");
-        ConfigPane.addTab("Rewards", null, rewardPanel, "Reward Points");
-        ConfigPane.addTab("Techs", null, technicianPanel, "Techs");
-        ConfigPane.addTab("Units", null, unitPanel, "Care and Feeding of Your Units");
-        ConfigPane.addTab("Units 2", null, unit2Panel, "More Care and Feeding of Your Units");
-        ConfigPane.addTab("Unit Limits", null, unitLimitsPanel, "Limits to unit ownership based on unit weightclass");
-        ConfigPane.addTab("Autoproduction", null, autoProdPanel, "Control Autoproduction");
+        ConfigPane.addTab(MESSAGES.getString("directSales"), null, directSellPanel, MESSAGES.getString("unitsTheLifebloodOfTheGame"));
+        ConfigPane.addTab(MESSAGES.getString("faction"), null, factionPanel, MESSAGES.getString("houseStuff"));
+        ConfigPane.addTab(MESSAGES.getString("factoryOptions"), null, productionPanel, MESSAGES.getString("factoryOptions"));
+        ConfigPane.addTab(MESSAGES.getString("freeBuild"), null, freeBuildPanel, MESSAGES.getString("freeBuildOptions"));
+        ConfigPane.addTab(MESSAGES.getString("influence"), null, influencePanel, MESSAGES.getString("influence"));
+        ConfigPane.addTab(MESSAGES.getString("pilots"), null, pilotsPanel, MESSAGES.getString("pilotOptions"));
+        ConfigPane.addTab(MESSAGES.getString("pilotSkillsMek"), null, mekPilotSkillsPanel, MESSAGES.getString("serverConfigurablePilotSkillsMek"));
+        ConfigPane.addTab(MESSAGES.getString("pilotSkills"), null, pilotSkillsPanel, MESSAGES.getString("serverConfigurablePilotSkills"));
+        ConfigPane.addTab(MESSAGES.getString("pilotSkillMods"), null, pilotSkillsModPanel, MESSAGES.getString("serverConfigurablePilotSkillsModifiers"));
+        ConfigPane.addTab(MESSAGES.getString("repodding"), null, repodPanel, MESSAGES.getString("repod"));
+        ConfigPane.addTab(MESSAGES.getString("rewards"), null, rewardPanel, MESSAGES.getString("rewardPoints"));
+        ConfigPane.addTab(MESSAGES.getString("techs"), null, technicianPanel, MESSAGES.getString("techs"));
+        ConfigPane.addTab(MESSAGES.getString("units"), null, unitPanel, MESSAGES.getString("careAndFeedingOfYourUnits"));
+        ConfigPane.addTab(MESSAGES.getString("units2"), null, unit2Panel, MESSAGES.getString("moreCareAndFeedingOfYour"));
+        ConfigPane.addTab(MESSAGES.getString("unitLimits"), null, unitLimitsPanel, MESSAGES.getString("limitsToUnitOwnershipBasedOn"));
+        ConfigPane.addTab(MESSAGES.getString("autoproduction"), null, autoProdPanel, MESSAGES.getString("controlAutoproduction"));
 
         //Create the panel that will hold the entire UI
         JPanel mainConfigPanel = new JPanel();

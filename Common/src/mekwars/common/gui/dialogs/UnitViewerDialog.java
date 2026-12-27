@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004, 2005
  *
  * This program is free software; you can redistribute it and/or modify it
@@ -53,8 +86,8 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Enumeration;
+import java.util.ResourceBundle;
 import java.util.Vector;
-
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
@@ -114,6 +147,8 @@ import mekwars.common.util.UnitUtils;
  */
 public class UnitViewerDialog extends JFrame
       implements ActionListener, KeyListener, ListSelectionListener, Runnable, WindowListener, ItemListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.dialogs.UnitViewerDialog");
 
     public static final MMLogger LOGGER = MMLogger.create(UnitViewerDialog.class);
 
@@ -159,9 +194,9 @@ public class UnitViewerDialog extends JFrame
     private final JPanel springHolder = new JPanel(new SpringLayout());
     /** SpringLayout container for the fluff pane, shown only when fluff is being displayed. */
     private final JPanel fluffBoxSpring = new JPanel(new SpringLayout());
-    private final JButton bCancel = new JButton("Close");
+    private final JButton bCancel = new JButton(MESSAGES.getString("close"));
     /** "Select" button; only shown when {@link #viewerType} != {@link #UNIT_VIEWER} (see {@link #paintScreen(boolean)}). */
-    private final JButton bSelect = new JButton("Select");
+    private final JButton bSelect = new JButton(MESSAGES.getString("select"));
     /** HTML pane intended to show the unit's basic readout; population is currently disabled (see {@link #previewMech(Entity)}), so this pane is effectively always blank. */
     private final JTextPane mekViewLeft;
     /** HTML pane intended to show the unit's loadout readout; population is currently disabled (see {@link #previewMech(Entity)}), so this pane is effectively always blank. */
@@ -178,7 +213,7 @@ public class UnitViewerDialog extends JFrame
     /** Small panel holding just {@link #m_bToggleAdvanced}. */
     private final JPanel m_pOpenAdvanced = new JPanel();
     /** Button toggling the advanced search panel's visibility; its own label text doubles as the collapsed/expanded state flag (see {@link #toggleAdvanced()}). */
-    private final JButton m_bToggleAdvanced = new JButton("< Show Advanced Search >");
+    private final JButton m_bToggleAdvanced = new JButton(MESSAGES.getString("text"));
     /** Comparison mode ("At Least"/"Equal To"/"No More Than") for the walk MP advanced-search filter. */
     private final JComboBox<String> m_cWalk = new JComboBox<>();
     /** Walk MP value for the advanced-search filter. */
@@ -205,8 +240,8 @@ public class UnitViewerDialog extends JFrame
     private final JCheckBox m_chkEquipment = new JCheckBox();
     /** Equipment choice for the "must carry equipment X" advanced-search filter. */
     private final JComboBox<String> m_cEquipment = new JComboBox<>();
-    private final JButton m_bSearch = new JButton("Search");
-    private final JButton m_bReset = new JButton("Reset");
+    private final JButton m_bSearch = new JButton(MESSAGES.getString("search"));
+    private final JButton m_bReset = new JButton(MESSAGES.getString("reset"));
     /** Shows "filtered/total" unit counts after a basic or advanced search. */
     private final JLabel m_lCount = new JLabel();
     /** Backing model for {@link #mekList}; one formatted line (see {@link #formatMek(MekSummary)}) per unit currently passing the active filters. */
@@ -324,16 +359,16 @@ public class UnitViewerDialog extends JFrame
 
         // lay out the combo boxes
         pParams.setLayout(new GridLayout(4, 2));
-        JLabel labelWeightClass = new JLabel("Class: ", SwingConstants.RIGHT);
+        JLabel labelWeightClass = new JLabel(MESSAGES.getString("class"), SwingConstants.RIGHT);
         pParams.add(labelWeightClass);
         pParams.add(chWeightClass);
-        JLabel labelType = new JLabel("Tech: ", SwingConstants.RIGHT);
+        JLabel labelType = new JLabel(MESSAGES.getString("tech"), SwingConstants.RIGHT);
         pParams.add(labelType);
         pParams.add(chType);
-        JLabel labelUnitType = new JLabel("Type: ", SwingConstants.RIGHT);
+        JLabel labelUnitType = new JLabel(MESSAGES.getString("type"), SwingConstants.RIGHT);
         pParams.add(labelUnitType);
         pParams.add(chUnitType);
-        JLabel labelSort = new JLabel("Sort: ", SwingConstants.RIGHT);
+        JLabel labelSort = new JLabel(MESSAGES.getString("sort"), SwingConstants.RIGHT);
         pParams.add(labelSort);
         pParams.add(chSort);
         pParams.doLayout();
@@ -446,31 +481,31 @@ public class UnitViewerDialog extends JFrame
 
             JPanel row1 = new JPanel();
             row1.setLayout(new FlowLayout(FlowLayout.CENTER));
-            row1.add(new JLabel("Walk"));
+            row1.add(new JLabel(MESSAGES.getString("walk")));
             row1.add(m_cWalk);
             row1.add(m_tWalk);
-            row1.add(new JLabel("Jump"));
+            row1.add(new JLabel(MESSAGES.getString("jump")));
             row1.add(m_cJump);
             row1.add(m_tJump);
-            row1.add(new JLabel("Armor"));
+            row1.add(new JLabel(MESSAGES.getString("armor")));
             row1.add(m_cArmor);
             m_pSouthParams.add(row1);
 
             JPanel row2 = new JPanel();
             row2.setLayout(new FlowLayout(FlowLayout.LEFT));
-            row2.add(new JLabel("Weapons:"));
-            row2.add(new JLabel("At least"));
+            row2.add(new JLabel(MESSAGES.getString("weapons")));
+            row2.add(new JLabel(MESSAGES.getString("atLeast")));
             row2.add(m_tWeapons1);
             row2.add(m_cWeapons1);
             row2.add(m_cOrAnd);
-            row2.add(new JLabel("At least"));
+            row2.add(new JLabel(MESSAGES.getString("atLeast")));
             row2.add(m_tWeapons2);
             row2.add(m_cWeapons2);
             m_pSouthParams.add(row2);
 
             JPanel row3 = new JPanel();
             row3.setLayout(new FlowLayout(FlowLayout.CENTER));
-            row3.add(new JLabel("Equipment"));
+            row3.add(new JLabel(MESSAGES.getString("equipment")));
             row3.add(m_chkEquipment);
             row3.add(m_cEquipment);
             m_pSouthParams.add(row3);

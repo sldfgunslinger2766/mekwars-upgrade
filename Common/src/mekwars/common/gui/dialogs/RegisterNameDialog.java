@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2006
  *
  * Original author: nmorris (urgru@users.sourceforge.net)
@@ -15,6 +48,8 @@
  */
 
 package mekwars.common.gui.dialogs;
+
+import java.util.ResourceBundle;
 
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.StringUtils;
@@ -33,6 +68,8 @@ import mekwars.common.util.StringUtils;
  * Note the on-screen disclaimer: the password is transmitted and stored in plain text, not hashed or encrypted.
  */
 public final class RegisterNameDialog implements java.awt.event.ActionListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.dialogs.RegisterNameDialog");
 
     private final String okayCommand = "okay";
     private final String cancelCommand = "cancel";
@@ -77,9 +114,9 @@ public final class RegisterNameDialog implements java.awt.event.ActionListener {
         cancelButton.addActionListener(this);
 
         // set tool tips (balloon help)
-        usernameField.setToolTipText("Username to register");
-        passwordField1.setToolTipText("Password to set.");
-        passwordField2.setToolTipText("Confirm password.");
+        usernameField.setToolTipText(MESSAGES.getString("usernameToRegister.toolTip"));
+        passwordField1.setToolTipText(MESSAGES.getString("passwordToSet.toolTip"));
+        passwordField2.setToolTipText(MESSAGES.getString("confirmPassword.toolTip"));
 
         // Create the panel holding the labels and text fields
         int panelRows = 3;

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2011
  *
  *
@@ -12,6 +45,7 @@
 package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.JCheckBox;
@@ -29,6 +63,8 @@ import mekwars.common.util.SpringLayoutHelper;
  * @author Spork
  */
 public class AdvancedRepairPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.AdvancedRepairPanel");
 
     @Serial
     private static final long serialVersionUID = -8614798115843988091L;
@@ -46,64 +82,64 @@ public class AdvancedRepairPanel extends JPanel {
 
         ButtonGroup repairTypes = new ButtonGroup();
 
-        JRadioButton baseRadioButton = new JRadioButton("Use Techs");
+        JRadioButton baseRadioButton = new JRadioButton(MESSAGES.getString("useTechs"));
 
         baseRadioButton.setToolTipText(
-              "<html>Use Techs as bays<br>NOTE: Save all player files and reboot<br>When turning on or off.</html>");
+              MESSAGES.getString("useTechsAsBaysNoteSave.toolTip"));
         baseRadioButton.setName("UseTechRepair");
         repairTypes.add(baseRadioButton);
         repairSpring.add(baseRadioButton);
 
-        baseRadioButton = new JRadioButton("Use Statistical Repair");
+        baseRadioButton = new JRadioButton(MESSAGES.getString("useStatisticalRepair"));
 
         baseRadioButton.setToolTipText(
-              "<html>Units Get damaged but they are repair all at once if the player chooses so.<br>NOTE: Save all player files and reboot<br>When turning on or off.</html>");
+              MESSAGES.getString("unitsGetDamagedButTheyAre.toolTip"));
         baseRadioButton.setName("UseSimpleRepair");
         baseRadioButton.setSelected(true);
         repairTypes.add(baseRadioButton);
         repairSpring.add(baseRadioButton);
 
-        baseRadioButton = new JRadioButton("Use Advanced Repair");
+        baseRadioButton = new JRadioButton(MESSAGES.getString("useAdvancedRepair"));
 
         baseRadioButton.setToolTipText(
-              "<html>Use Advanced Repair?<br>NOTE: Save all player files and reboot<br>When turning on or off.</html>");
+              MESSAGES.getString("useAdvancedRepairNoteSaveAll.toolTip"));
         baseRadioButton.setName("UseAdvanceRepair");
         repairTypes.add(baseRadioButton);
         repairSpring.add(baseRadioButton);
 
-        JCheckBox baseCheckBox = new JCheckBox("Allow Reg Techs To Be Hired");
+        JCheckBox baseCheckBox = new JCheckBox(MESSAGES.getString("allowRegTechsToBeHired"));
 
-        baseCheckBox.setToolTipText("Allow players to hire reg techs");
+        baseCheckBox.setToolTipText(MESSAGES.getString("allowPlayersToHireRegTechs.toolTip"));
         baseCheckBox.setName("AllowRegTechsToBeHired");
         repairSpring.add(baseCheckBox);
 
         // Allow players to donate and sell damaged units.
-        baseCheckBox = new JCheckBox("Allow Selling Of Damaged Units");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowSellingOfDamagedUnits"));
 
-        baseCheckBox.setToolTipText("Allow players to sell damaged units on the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("allowPlayersToSellDamagedUnits.toolTip"));
         baseCheckBox.setEnabled(false);
         baseCheckBox.setName("AllowSellingOfDamagedUnits");
         repairSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Donating Of Damaged Units");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowDonatingOfDamagedUnits"));
 
-        baseCheckBox.setToolTipText("Allow players to donate damaged units to their factions");
+        baseCheckBox.setToolTipText(MESSAGES.getString("allowPlayersToDonateDamagedUnits.toolTip"));
         baseCheckBox.setName("AllowDonatingOfDamagedUnits");
         repairSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Use Parts For Repairs");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("usePartsForRepairs"));
 
-        baseCheckBox.setToolTipText("Parts are pulled from the players cache to use for repairs.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("partsArePulledFromThePlayers.toolTip"));
         baseCheckBox.setName("UsePartsRepair");
         repairSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Non-Faction Units cost extra techs");
-        baseCheckBox.setToolTipText("Only used with Tech Repairs.  Increases the tech cost of non-faction units.");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("nonFactionUnitsCostExtraTechs"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("onlyUsedWithTechRepairsIncreases.toolTip"));
         baseCheckBox.setName("UseNonFactionUnitsIncreasedTechs");
         repairSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Do not allow salvage of undamaged units");
-        baseCheckBox.setToolTipText("Only used with Tech Repairs.  Players may not salvage undamaged units");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("doNotAllowSalvageOfUndamaged"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("onlyUsedWithTechRepairsPlayers.toolTip"));
         baseCheckBox.setName("DisallowFreshUnitSalvage");
         repairSpring.add(baseCheckBox);
 
@@ -112,77 +148,77 @@ public class AdvancedRepairPanel extends JPanel {
         // The base cost to hire a tech.
 
         JTextField baseTextField = new JTextField(5);
-        repairSpring2.add(new JLabel("Green Tech Hire Cost:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Cost to hire 1 green tech");
+        repairSpring2.add(new JLabel(MESSAGES.getString("greenTechHireCost"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToHire1GreenTech.toolTip"));
         baseTextField.setName("GreenTechHireCost");
         repairSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        repairSpring2.add(new JLabel("Reg Tech Hire Cost:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Cost to hire 1 reg tech");
+        repairSpring2.add(new JLabel(MESSAGES.getString("regTechHireCost"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToHire1RegTech.toolTip"));
         baseTextField.setName("RegTechHireCost");
         repairSpring2.add(baseTextField);
 
         // The base cost for each of these techs to do a job.
         baseTextField = new JTextField(5);
-        repairSpring2.add(new JLabel("Green Tech Pay:", SwingConstants.TRAILING));
+        repairSpring2.add(new JLabel(MESSAGES.getString("greenTechPay"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>The base cost for a green tech to do a repair per crit.<br>Cost is doubled for the first crit.<br>i.e. if set to 1 it would cost 4 for 3 crits.</html>");
+              MESSAGES.getString("theBaseCostForAGreen.toolTip"));
         baseTextField.setName("GreenTechRepairCost");
         repairSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        repairSpring2.add(new JLabel("Reg Tech Pay:", SwingConstants.TRAILING));
+        repairSpring2.add(new JLabel(MESSAGES.getString("regTechPay"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>The base cost for a reg tech to do a repair per crit.<br>Cost is doubled for the first crit.<br>i.e. if set to 1 it would cost 4 for 3 crits.</html>");
+              MESSAGES.getString("theBaseCostForAReg.toolTip"));
         baseTextField.setName("RegTechRepairCost");
         repairSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        repairSpring2.add(new JLabel("Vet Tech Pay:", SwingConstants.TRAILING));
+        repairSpring2.add(new JLabel(MESSAGES.getString("vetTechPay"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>The base cost for a vet tech to do a repair per crit.<br>Cost is doubled for the first crit.<br>i.e. if set to 1 it would cost 4 for 3 crits.</html>");
+              MESSAGES.getString("theBaseCostForAVet.toolTip"));
         baseTextField.setName("VetTechRepairCost");
         repairSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        repairSpring2.add(new JLabel("Elite Tech Pay:", SwingConstants.TRAILING));
+        repairSpring2.add(new JLabel(MESSAGES.getString("eliteTechPay"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>The base cost for a elite tech to do a repair per crit.<br>Cost is doubled for the first crit.<br>i.e. if set to 1 it would cost 4 for 3 crits.</html>");
+              MESSAGES.getString("theBaseCostForAElite.toolTip"));
         baseTextField.setName("EliteTechRepairCost");
         repairSpring2.add(baseTextField);
 
         // Hanger buy and sell back costs.
         baseTextField = new JTextField(5);
-        repairSpring2.add(new JLabel("Bay Lease Cost:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Security deposit for a new bay");
+        repairSpring2.add(new JLabel(MESSAGES.getString("bayLeaseCost"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("securityDepositForANewBay.toolTip"));
         baseTextField.setName("CostToBuyNewBay");
         repairSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        repairSpring2.add(new JLabel("Bay Deposit Return:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount of the Deposit a player gets back when returning a bay");
+        repairSpring2.add(new JLabel(MESSAGES.getString("bayDepositReturn"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountOfTheDepositAPlayer.toolTip"));
         baseTextField.setName("BaySellBackPrice");
         repairSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        repairSpring2.add(new JLabel("Max Bays to Lease:", SwingConstants.TRAILING));
+        repairSpring2.add(new JLabel(MESSAGES.getString("maxBaysToLease"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>The Maximum number of bays a player can buy<br>Set to -1 for unlimited.<br>A player with more then the max will lose all the bays above the max.</html>");
+              MESSAGES.getString("theMaximumNumberOfBaysA.toolTip"));
         baseTextField.setName("MaxBaysToBuy");
         repairSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        repairSpring2.add(new JLabel("Time for Each Repair:", SwingConstants.TRAILING));
+        repairSpring2.add(new JLabel(MESSAGES.getString("timeForEachRepair"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>amount of time, in seconds, that it takes to repair each damaged crit<br>Note:When repairing engines all crits are counted<br>no matter how many are damaged</html>");
+              MESSAGES.getString("amountOfTimeInSecondsThat.toolTip"));
         baseTextField.setName("TimeForEachRepairPoint");
         repairSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        repairSpring2.add(new JLabel("Chance Tech Dies:", SwingConstants.TRAILING));
+        repairSpring2.add(new JLabel(MESSAGES.getString("chanceTechDies"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>The chance out of 100 that a tech dies when a 2 is rolled on a repair roll</html>");
+              MESSAGES.getString("theChanceOutOf100That.toolTip"));
         baseTextField.setName("ChanceTechDiesOnFailedRepair");
         repairSpring2.add(baseTextField);
 
@@ -201,118 +237,118 @@ public class AdvancedRepairPanel extends JPanel {
         masterInternalPanel.setLayout(new BoxLayout(masterInternalPanel, BoxLayout.Y_AXIS));
 
         baseTextField = new JTextField(5);
-        armorPanel.add(new JLabel("Standard:", SwingConstants.TRAILING));
+        armorPanel.add(new JLabel(MESSAGES.getString("standard"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost to repair 1 point of standard armor.<br>Note This is a double field!</html>");
+              MESSAGES.getString("costToRepair1PointOf.toolTip"));
         baseTextField.setName("CostPointStandard");
         armorPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        armorPanel.add(new JLabel("FF:", SwingConstants.TRAILING));
+        armorPanel.add(new JLabel(MESSAGES.getString("ff"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost to repair 1 point of Ferro-Fibrous armor..<br>Note This is a double field!</html>");
+              MESSAGES.getString("costToRepair1PointOf.toolTip2"));
         baseTextField.setName("CostPointFF");
         armorPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        armorPanel.add(new JLabel("Reactive:", SwingConstants.TRAILING));
+        armorPanel.add(new JLabel(MESSAGES.getString("reactive"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost to repair 1 point of reactive armor..<br>Note This is a double field!</html>");
+              MESSAGES.getString("costToRepair1PointOf.toolTip3"));
         baseTextField.setName("CostPointReactive");
         armorPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        armorPanel.add(new JLabel("Reflective:", SwingConstants.TRAILING));
+        armorPanel.add(new JLabel(MESSAGES.getString("reflective"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost to repair 1 point of reflective armor..<br>Note This is a double field!</html>");
+              MESSAGES.getString("costToRepair1PointOf.toolTip4"));
         baseTextField.setName("CostPointReflective");
         armorPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        armorPanel.add(new JLabel("Hardened:", SwingConstants.TRAILING));
+        armorPanel.add(new JLabel(MESSAGES.getString("hardened"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost to repair 1 point of hardened armor..<br>Note This is a double field!</html>");
+              MESSAGES.getString("costToRepair1PointOf.toolTip5"));
         baseTextField.setName("CostPointHardened");
         armorPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        armorPanel.add(new JLabel("Light FF:", SwingConstants.TRAILING));
+        armorPanel.add(new JLabel(MESSAGES.getString("lightFf"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost to repair 1 point of light FF armor..<br>Note This is a double field!</html>");
+              MESSAGES.getString("costToRepair1PointOf.toolTip6"));
         baseTextField.setName("CostPointLFF");
         armorPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        armorPanel.add(new JLabel("Heavy FF:", SwingConstants.TRAILING));
+        armorPanel.add(new JLabel(MESSAGES.getString("heavyFf"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost to repair 1 point of heavy FF armor..<br>Note This is a double field!</html>");
+              MESSAGES.getString("costToRepair1PointOf.toolTip7"));
         baseTextField.setName("CostPointHFF");
         armorPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        armorPanel.add(new JLabel("Patchwork:", SwingConstants.TRAILING));
+        armorPanel.add(new JLabel(MESSAGES.getString("patchwork"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost to repair 1 point of patchwork armor..<br>Note This is a double field!</html>");
+              MESSAGES.getString("costToRepair1PointOf.toolTip8"));
         baseTextField.setName("CostPointPatchwork");
         armorPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        armorPanel.add(new JLabel("Stealth:", SwingConstants.TRAILING));
+        armorPanel.add(new JLabel(MESSAGES.getString("stealth"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost to repair 1 point of stealth armor..<br>Note This is a double field!</html>");
+              MESSAGES.getString("costToRepair1PointOf.toolTip9"));
         baseTextField.setName("CostPointStealth");
         armorPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        armorPanel.add(new JLabel("FF Proto:", SwingConstants.TRAILING));
+        armorPanel.add(new JLabel(MESSAGES.getString("ffProto"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost to repair 1 point of Ferro-Fibrous Prototype armor..<br>Note This is a double field!</html>");
+              MESSAGES.getString("costToRepair1PointOf.toolTip10"));
         baseTextField.setName("CostPointFFProto");
         armorPanel.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(armorPanel, 6);
 
-        masterArmorPanel.add(new JLabel("Armor"));
+        masterArmorPanel.add(new JLabel(MESSAGES.getString("armor")));
         masterArmorPanel.add(armorPanel);
 
         baseTextField = new JTextField(5);
-        internalPanel.add(new JLabel("Standard:", SwingConstants.TRAILING));
+        internalPanel.add(new JLabel(MESSAGES.getString("standard"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost to repair 1 point of standard internal..<br>Note This is a double field!</html>");
+              MESSAGES.getString("costToRepair1PointOf.toolTip11"));
         baseTextField.setName("CostPointStandardIS");
         internalPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        internalPanel.add(new JLabel("Endo:", SwingConstants.TRAILING));
+        internalPanel.add(new JLabel(MESSAGES.getString("endo"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost to repair 1 point of endo internal..<br>Note This is a double field!</html>");
+              MESSAGES.getString("costToRepair1PointOf.toolTip12"));
         baseTextField.setName("CostPointEndoIS");
         internalPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        internalPanel.add(new JLabel("Endo Proto:", SwingConstants.TRAILING));
+        internalPanel.add(new JLabel(MESSAGES.getString("endoProto"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost to repair 1 point of endo prototype internal.<br>Note This is a double field!</html>");
+              MESSAGES.getString("costToRepair1PointOf.toolTip13"));
         baseTextField.setName("CostPointEndoProtoIS");
         internalPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        internalPanel.add(new JLabel("Reinforced:", SwingConstants.TRAILING));
+        internalPanel.add(new JLabel(MESSAGES.getString("reinforced"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost to repair 1 point of reinforced internal.<br>Note This is a double field!</html>");
+              MESSAGES.getString("costToRepair1PointOf.toolTip14"));
         baseTextField.setName("CostPointReinforcedIS");
         internalPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        internalPanel.add(new JLabel("Composite:", SwingConstants.TRAILING));
+        internalPanel.add(new JLabel(MESSAGES.getString("composite"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost to repair 1 point of composite internal.<br>Note This is a double field!</html>");
+              MESSAGES.getString("costToRepair1PointOf.toolTip15"));
         baseTextField.setName("CostPointCompositeIS");
         internalPanel.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(internalPanel, 4);
 
-        masterInternalPanel.add(new JLabel("Internal"));
+        masterInternalPanel.add(new JLabel(MESSAGES.getString("internal")));
         masterInternalPanel.add(internalPanel);
 
         masterPanel.add(masterArmorPanel);
@@ -326,77 +362,77 @@ public class AdvancedRepairPanel extends JPanel {
 
         masterEquipmentPanel.setLayout(new BoxLayout(masterEquipmentPanel, BoxLayout.Y_AXIS));
 
-        equipmentTextPanel.add(new JLabel("Critical Slot Repair Costs"));
+        equipmentTextPanel.add(new JLabel(MESSAGES.getString("criticalSlotRepairCosts")));
 
         baseTextField = new JTextField(5);
-        equipmentPanel.add(new JLabel("System:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<Html>Cost to repair each system crit.<br>Note Double Field</html>");
+        equipmentPanel.add(new JLabel(MESSAGES.getString("system"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToRepairEachSystemCrit.toolTip"));
         baseTextField.setName("SystemCritRepairCost");
         equipmentPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        equipmentPanel.add(new JLabel("Equipment:", SwingConstants.TRAILING));
+        equipmentPanel.add(new JLabel(MESSAGES.getString("equipment"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost to repair each misc equipment crit, i.e. heat sinks, actuators, ammo bins<br>Note Double Field</html>");
+              MESSAGES.getString("costToRepairEachMiscEquipment.toolTip"));
         baseTextField.setName("EquipmentCritRepairCost");
         equipmentPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        equipmentPanel.add(new JLabel("Engine:", SwingConstants.TRAILING));
+        equipmentPanel.add(new JLabel(MESSAGES.getString("engine"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost to repair each engine crit.<br>Note when repairing engines all crits are counted<br>I.E. XL engines will be more expensive then Standard<br>Note Double Field</html>");
+              MESSAGES.getString("costToRepairEachEngineCrit.toolTip"));
         baseTextField.setName("EngineCritRepairCost");
         equipmentPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        equipmentPanel.add(new JLabel("Ballistic:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>Cost to repair each ballistic weapon crit.<br>Note Double Field</html>");
+        equipmentPanel.add(new JLabel(MESSAGES.getString("ballistic"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToRepairEachBallisticWeapon.toolTip"));
         baseTextField.setName("BallisticCritRepairCost");
         equipmentPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        equipmentPanel.add(new JLabel("Energy:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>Cost to repair each energy weapon crit.<br>Note Double Field</html>");
+        equipmentPanel.add(new JLabel(MESSAGES.getString("energy"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToRepairEachEnergyWeapon.toolTip"));
         baseTextField.setName("EnergyWeaponCritRepairCost");
         equipmentPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        equipmentPanel.add(new JLabel("Missile:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>Cost to repair each missile weapon crit.<br>Note Double Field</html>");
+        equipmentPanel.add(new JLabel(MESSAGES.getString("missile"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToRepairEachMissileWeapon.toolTip"));
         baseTextField.setName("MissileCritRepairCost");
         equipmentPanel.add(baseTextField);
         SpringLayoutHelper.setupSpringGrid(equipmentPanel, 6);
 
-        replacementTextPanel.add(new JLabel("Critical Slot Replacement Costs"));
+        replacementTextPanel.add(new JLabel(MESSAGES.getString("criticalSlotReplacementCosts")));
 
         baseTextField = new JTextField(5);
-        replacementPanel.add(new JLabel("System:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<Html>Cost to replace each system crit.<br>Note Double Field</html>");
+        replacementPanel.add(new JLabel(MESSAGES.getString("system"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToReplaceEachSystemCrit.toolTip"));
         baseTextField.setName("SystemCritReplaceCost");
         replacementPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        replacementPanel.add(new JLabel("Equipment:", SwingConstants.TRAILING));
+        replacementPanel.add(new JLabel(MESSAGES.getString("equipment"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost to replace each misc replacement crit, i.e. heat sinks, actuators, ammo bins<br>Note Double Field</html>");
+              MESSAGES.getString("costToReplaceEachMiscReplacement.toolTip"));
         baseTextField.setName("EquipmentCritReplaceCost");
         replacementPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        replacementPanel.add(new JLabel("Ballistic:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>Cost to replace each ballistic weapon crit.<br>Note Double Field</html>");
+        replacementPanel.add(new JLabel(MESSAGES.getString("ballistic"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToReplaceEachBallisticWeapon.toolTip"));
         baseTextField.setName("BallisticCritReplaceCost");
         replacementPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        replacementPanel.add(new JLabel("Energy:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>Cost to replace each energy weapon crit.<br>Note Double Field</html>");
+        replacementPanel.add(new JLabel(MESSAGES.getString("energy"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToReplaceEachEnergyWeapon.toolTip"));
         baseTextField.setName("EnergyWeaponCritReplaceCost");
         replacementPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        replacementPanel.add(new JLabel("Missile:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>Cost to replace each missile weapon crit.<br>Note Double Field</html>");
+        replacementPanel.add(new JLabel(MESSAGES.getString("missile"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToReplaceEachMissileWeapon.toolTip"));
         baseTextField.setName("MissileCritReplaceCost");
         replacementPanel.add(baseTextField);
         SpringLayoutHelper.setupSpringGrid(replacementPanel, 6);
@@ -412,26 +448,26 @@ public class AdvancedRepairPanel extends JPanel {
 
         masterCostModPanel.setLayout(new BoxLayout(masterCostModPanel, BoxLayout.Y_AXIS));
 
-        CostModTextPanel.add(new JLabel("Cost Mods For Buying Damaged Unit"));
+        CostModTextPanel.add(new JLabel(MESSAGES.getString("costModsForBuyingDamagedUnit")));
 
         baseTextField = new JTextField(5);
-        CostModPanel.add(new JLabel("Armor:", SwingConstants.TRAILING));
+        CostModPanel.add(new JLabel(MESSAGES.getString("armor2"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<Html>Cost Modifier to buy a used unit with armor damage<br>Note Double Field</html>");
+              MESSAGES.getString("costModifierToBuyAUsed.toolTip"));
         baseTextField.setName("CostModifierToBuyArmorDamagedUnit");
         CostModPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        CostModPanel.add(new JLabel("Crit:", SwingConstants.TRAILING));
+        CostModPanel.add(new JLabel(MESSAGES.getString("crit"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost Modifier to buy a used unit with damaged crits<br>Note Double Field</html>");
+              MESSAGES.getString("costModifierToBuyAUsed.toolTip2"));
         baseTextField.setName("CostModifierToBuyCritDamagedUnit");
         CostModPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        CostModPanel.add(new JLabel("Engined:", SwingConstants.TRAILING));
+        CostModPanel.add(new JLabel(MESSAGES.getString("engined"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cost Modifier to buy a used unit that has been engined.<br>Note Double Field</html>");
+              MESSAGES.getString("costModifierToBuyAUsed.toolTip3"));
         baseTextField.setName("CostModifierToBuyEnginedUnit");
         CostModPanel.add(baseTextField);
 

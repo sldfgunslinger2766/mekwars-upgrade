@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2008
  *
  *
@@ -22,6 +55,7 @@
 package mekwars.common.gui.dialogs;
 
 import java.util.Objects;
+import java.util.ResourceBundle;
 
 import megamek.common.TechConstants;
 import mekwars.common.BMEquipment;
@@ -51,6 +85,8 @@ import mekwars.common.util.ComponentToCritsConverter;
  * commands and requests the updated table; clicking Cancel simply closes the dialog.
  */
 public final class ComponentConverterDialog implements java.awt.event.ActionListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.dialogs.ComponentConverterDialog");
 
     /** Action command used by the OK button; confirms and pushes edited configs to the server. */
     private final static String okayCommand = "okay";
@@ -397,7 +433,7 @@ public final class ComponentConverterDialog implements java.awt.event.ActionList
             critPanel.add(baseTextField);
 
             mainPanel.add(critPanel);
-            modeButton.setText("Advanced");
+            modeButton.setText(MESSAGES.getString("advanced"));
         } else {
             findAndBasicConfigs(mainPanel);
             mainPanel.removeAll();
@@ -452,7 +488,7 @@ public final class ComponentConverterDialog implements java.awt.event.ActionList
             dialog.setSize(500, 500);
             dialog.setPreferredSize(dialog.getSize());
             dialog.setMinimumSize(dialog.getSize());
-            modeButton.setText("Basic");
+            modeButton.setText(MESSAGES.getString("basic"));
         }
         isAdvanced = !isAdvanced;
         masterPanel.setVisible(false);

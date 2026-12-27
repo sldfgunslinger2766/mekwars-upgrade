@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * original author - nmorris (urgru@users.sourceforge.net)
@@ -28,6 +61,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.ResourceBundle;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 import javax.swing.*;
@@ -61,6 +95,8 @@ import mekwars.common.util.UnitUtils;
  * changes applied.
  */
 public class CamoSelectionDialog extends JDialog implements ListSelectionListener, ActionListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.dialogs.CamoSelectionDialog");
     private final static MMLogger LOGGER = MMLogger.create(CamoSelectionDialog.class);
 
     /**
@@ -136,11 +172,11 @@ public class CamoSelectionDialog extends JDialog implements ListSelectionListene
         }
 
         // set up the buttons
-        JButton okayButton = new JButton("OK");
+        JButton okayButton = new JButton(MESSAGES.getString("ok"));
         okayButton.setActionCommand(okayCommand);
         okayButton.addActionListener(this);
 
-        JButton cancelButton = new JButton("Cancel");
+        JButton cancelButton = new JButton(MESSAGES.getString("cancel"));
         cancelButton.addActionListener(this);
 
         // Create a list model and add NO CAMO
@@ -158,7 +194,7 @@ public class CamoSelectionDialog extends JDialog implements ListSelectionListene
         JPanel oldPanel = new JPanel();
         oldPanel.setLayout(new BoxLayout(oldPanel, BoxLayout.Y_AXIS));
 
-        JLabel oldHeader = new JLabel("Old Camo", SwingConstants.CENTER);
+        JLabel oldHeader = new JLabel(MESSAGES.getString("oldCamo"), SwingConstants.CENTER);
         oldHeader.setAlignmentX(Component.CENTER_ALIGNMENT);
         oldPanel.add(oldHeader);
 
@@ -180,7 +216,7 @@ public class CamoSelectionDialog extends JDialog implements ListSelectionListene
         // Create the "new camo" icon.
         JPanel newPanel = new JPanel();
         newPanel.setLayout(new BoxLayout(newPanel, BoxLayout.Y_AXIS));
-        JLabel newHeader = new JLabel("New Camo", SwingConstants.CENTER);
+        JLabel newHeader = new JLabel(MESSAGES.getString("newCamo"), SwingConstants.CENTER);
         newHeader.setAlignmentX(Component.CENTER_ALIGNMENT);
         newPanel.add(newHeader);
 

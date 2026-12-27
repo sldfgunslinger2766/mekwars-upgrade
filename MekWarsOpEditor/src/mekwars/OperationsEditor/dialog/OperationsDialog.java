@@ -146,13 +146,13 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         JMenu createMenu = new JMenu();
         JMenu loadMenu = new JMenu();
 
-        fileMenu.setText("File");
+        fileMenu.setText(MESSAGES.getString("file"));
         fileMenu.setMnemonic('F');
 
-        createMenu.setText("New");
+        createMenu.setText(MESSAGES.getString("new"));
         createMenu.setMnemonic('N');
 
-        loadMenu.setText("Load");
+        loadMenu.setText(MESSAGES.getString("load"));
         loadMenu.setMnemonic('L');
 
         fileMenu.add(createMenu);
@@ -161,42 +161,42 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         menuBar.add(fileMenu);
         menuBar.setVisible(true);
 
-        JMenuItem item = new JMenuItem("Short Operation");
+        JMenuItem item = new JMenuItem(MESSAGES.getString("shortOperation"));
         item.setMnemonic('S');
         item.addActionListener(this::jMenuLoadShortOp_actionPerformed);
         loadMenu.add(item);
 
-        item = new JMenuItem("Long Operation");
+        item = new JMenuItem(MESSAGES.getString("longOperation"));
         item.setMnemonic('L');
         item.setEnabled(false);
         item.addActionListener(this::jMenuLoadLongOp_actionPerformed);
         loadMenu.add(item);
 
-        item = new JMenuItem("Special Operation");
+        item = new JMenuItem(MESSAGES.getString("specialOperation"));
         item.setMnemonic('p');
         item.setEnabled(false);
         item.addActionListener(this::jMenuLoadSpecialOp_actionPerformed);
         loadMenu.add(item);
 
-        item = new JMenuItem("Short Operation");
+        item = new JMenuItem(MESSAGES.getString("shortOperation"));
         item.setMnemonic('S');
         item.setEnabled(true);
         item.addActionListener(this::jMenuCreateShortOp_actionPerformed);
         createMenu.add(item);
 
-        item = new JMenuItem("Long Operation");
+        item = new JMenuItem(MESSAGES.getString("longOperation"));
         item.setMnemonic('L');
         item.setEnabled(false);
         item.addActionListener(this::jMenuCreateLongOp_actionPerformed);
         createMenu.add(item);
 
-        item = new JMenuItem("Special Operation");
+        item = new JMenuItem(MESSAGES.getString("specialOperation"));
         item.setMnemonic('p');
         item.setEnabled(false);
         item.addActionListener(this::jMenuCreateSpecialOp_actionPerformed);
         createMenu.add(item);
 
-        item = new JMenuItem("Save");
+        item = new JMenuItem(MESSAGES.getString("save"));
         item.setMnemonic('S');
         item.addActionListener(event -> {
             if (currentOpType == OperationsDialog.SHORT_OP) {
@@ -205,19 +205,19 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         });
         fileMenu.add(item);
 
-        item = new JMenuItem("Save as");
+        item = new JMenuItem(MESSAGES.getString("saveAs"));
         item.setMnemonic('A');
         item.addActionListener(this::jMenuSaveAsOp_actionPerformed);
         fileMenu.add(item);
 
         fileMenu.addSeparator();
-        item = new JMenuItem("Exit");
+        item = new JMenuItem(MESSAGES.getString("exit"));
         item.setMnemonic('X');
         item.addActionListener(event -> {
             if (changesMade) {
                 int result = JOptionPane.showConfirmDialog(null,
-                      "Changes have been made\n\rDo you want to exit without saving?",
-                      "Exit Without Saving",
+                      MESSAGES.getString("changesHaveBeenMadeDoYou"),
+                      MESSAGES.getString("exitWithoutSaving"),
                       JOptionPane.YES_NO_OPTION);
                 if (result == JOptionPane.YES_OPTION) {
                     if (mwclient == null) {
@@ -296,8 +296,8 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
 
                 if (changesMade) {
                     int result = JOptionPane.showConfirmDialog(null,
-                          "Changes were been made!\n\rDo you want to exit without saving?",
-                          "Exit Without Saving",
+                          MESSAGES.getString("changesWereBeenMadeDoYou"),
+                          MESSAGES.getString("exitWithoutSaving"),
                           JOptionPane.YES_NO_OPTION);
                     closeit = result == JOptionPane.YES_OPTION;
                 }
@@ -344,8 +344,8 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
 
     public void jMenuCreateShortOp_actionPerformed(ActionEvent e) {
         taskName = JOptionPane.showInputDialog(null,
-              "Operation Name",
-              "New Operation Name",
+              MESSAGES.getString("operationName"),
+              MESSAGES.getString("newOperationName"),
               JOptionPane.WARNING_MESSAGE);
 
         if ((taskName == null) || (taskName.isEmpty())) {
@@ -432,182 +432,182 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         rangesMasterBox.setLayout(new BoxLayout(rangesMasterBox, BoxLayout.Y_AXIS));
 
         BaseTextField = new JTextField(5);
-        rangesBox.add(new JLabel("Operation Color:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("html or hex color for an op");
+        rangesBox.add(new JLabel(MESSAGES.getString("operationColor"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("htmlOrHexColorForAn.toolTip"));
         BaseTextField.setName("OperationColor");
         rangesBox.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        rangesBox.add(new JLabel("Operation Range:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("One Jump");
+        rangesBox.add(new JLabel(MESSAGES.getString("operationRange"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("oneJump.toolTip"));
         BaseTextField.setName("OperationRange");
         rangesBox.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        rangesBox.add(new JLabel("% To Attack On World:", SwingConstants.TRAILING));
+        rangesBox.add(new JLabel(MESSAGES.getString("toAttackOnWorld"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<Html>Min Percent needed by a faction to launch this operation against<br>this world from on the world itself.</html>");
+              MESSAGES.getString("minPercentNeededByAFaction.toolTip"));
         BaseTextField.setName("PercentageToAttackOnWorld");
         rangesBox.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        rangesBox.add(new JLabel("% to Attack Off World:", SwingConstants.TRAILING));
+        rangesBox.add(new JLabel(MESSAGES.getString("toAttackOffWorld"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<Html>Min Percent needed by a faction to launch this operation against<br>another world from this world.</html>");
+              MESSAGES.getString("minPercentNeededByAFaction.toolTip2"));
         BaseTextField.setName("PercentageToAttackOffWorld");
         rangesBox.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        rangesBox.add(new JLabel("Min % Owned:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min % owned to use attack on a world.");
+        rangesBox.add(new JLabel(MESSAGES.getString("minOwned"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minOwnedToUseAttackOn.toolTip"));
         BaseTextField.setName("MinPlanetOwnership");
         rangesBox.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        rangesBox.add(new JLabel("Max % Owned:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max % owned to use attack on a world.");
+        rangesBox.add(new JLabel(MESSAGES.getString("maxOwned"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxOwnedToUseAttackOn.toolTip"));
         BaseTextField.setName("MaxPlanetOwnership");
         rangesBox.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        rangesBox.add(new JLabel("Allowed Planet Flags:", SwingConstants.TRAILING));
+        rangesBox.add(new JLabel(MESSAGES.getString("allowedPlanetFlags"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Flags the planet must have to allow this op.<br>Delimit/Sperate with ^ Example AA^BB^CC</html>");
+              MESSAGES.getString("flagsThePlanetMustHaveTo.toolTip"));
         BaseTextField.setName("AllowPlanetFlags");
         rangesBox.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        rangesBox.add(new JLabel("Disallowed Planet Flags:", SwingConstants.TRAILING));
+        rangesBox.add(new JLabel(MESSAGES.getString("disallowedPlanetFlags"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Flags the planet cannot have for this op to be allowed.<br>Delimit/Sperate with ^ Example AA^BB^CC</html>");
+              MESSAGES.getString("flagsThePlanetCannotHaveFor.toolTip"));
         BaseTextField.setName("DisallowPlanetFlags");
         rangesBox.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        rangesBox.add(new JLabel("Max ELO Difference:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>The Max Difference in ELO between the attacker and the defender</html>");
+        rangesBox.add(new JLabel(MESSAGES.getString("maxEloDifference"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("theMaxDifferenceInEloBetween.toolTip"));
         BaseTextField.setName("MaxELODifference");
         rangesBox.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        rangesBox.add(new JLabel("Min SubFaction Access Level:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Your SubFactionAccessLevel must be this high to ride.<br>Default 0</html>");
+        rangesBox.add(new JLabel(MESSAGES.getString("minSubfactionAccessLevel"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("yourSubfactionaccesslevelMustBeThisHigh.toolTip"));
         BaseTextField.setName("MinSubFactionAccessLevel");
         rangesBox.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        rangesBox.add(new JLabel("Max BV Difference:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Max BV difference between attacker and defender.<br>Default 150</html>");
+        rangesBox.add(new JLabel(MESSAGES.getString("maxBvDifference"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxBvDifferenceBetweenAttackerAnd.toolTip"));
         BaseTextField.setName("MaxBVDifference");
         rangesBox.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        rangesBox.add(new JLabel("Max % BV Difference:", SwingConstants.TRAILING));
+        rangesBox.add(new JLabel(MESSAGES.getString("maxBvDifference2"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Double Field. Max % BV difference between Attacker and defneder.<br>Example .05 = 5% 1.5 = 150%. Default = 0%</html>");
+              MESSAGES.getString("doubleFieldMaxBvDifferenceBetween.toolTip"));
         BaseTextField.setName("MaxBVPercent");
         rangesBox.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        rangesBox.add(new JLabel("Night Chance:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>% chance operation will occur at night. Default 0</html>");
+        rangesBox.add(new JLabel(MESSAGES.getString("nightChance"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chanceOperationWillOccurAtNight.toolTip"));
         BaseTextField.setName("NightChance");
         rangesBox.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        rangesBox.add(new JLabel("Dusk Chance:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>% Chance operation will occur at dusk.  Default 0%</html>");
+        rangesBox.add(new JLabel(MESSAGES.getString("duskChance"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chanceOperationWillOccurAtDusk.toolTip"));
         BaseTextField.setName("DuskChance");
         rangesBox.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        rangesBox.add(new JLabel("Attacker Briefing", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Message Attacker receives after launching</html>");
+        rangesBox.add(new JLabel(MESSAGES.getString("attackerBriefing"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("messageAttackerReceivesAfterLaunching.toolTip"));
         BaseTextField.setName("AttackerBriefing");
         rangesBox.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        rangesBox.add(new JLabel("Defender Briefing", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Message Defender receives after launching</html>");
+        rangesBox.add(new JLabel(MESSAGES.getString("defenderBriefing"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("messageDefenderReceivesAfterLaunching.toolTip"));
         BaseTextField.setName("DefenderBriefing");
         rangesBox.add(BaseTextField);
 
-        BaseCheckBox = new JCheckBox("Must Have Fac");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("mustHaveFac"));
         BaseCheckBox.setToolTipText(
-              "<html>If checked, attack type may only be used against<br>a world which has a production facility.</html>");
+              MESSAGES.getString("ifCheckedAttackTypeMayOnly.toolTip"));
         BaseCheckBox.setName("OnlyAgainstFactoryWorlds");
         rangesBox2.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("May Not Have Fac");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("mayNotHaveFac"));
         BaseCheckBox.setToolTipText(
-              "<html>If checked, attack type may only be used against<br>a world which has NO production facilities.</html>");
+              MESSAGES.getString("ifCheckedAttackTypeMayOnly.toolTip2"));
         BaseCheckBox.setName("OnlyAgainstNonFactoryWorlds");
         rangesBox2.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Must Have Home");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("mustHaveHome"));
         BaseCheckBox.setToolTipText(
-              "<html>If checked, attack type may only be used against<br>a world that is set as a homeworld.</html>");
+              MESSAGES.getString("ifCheckedAttackTypeMayOnly.toolTip3"));
         BaseCheckBox.setName("OnlyAgainstHomeWorlds");
         rangesBox2.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("May Not Have Home");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("mayNotHaveHome"));
         BaseCheckBox.setToolTipText(
-              "<html>If checked, attack type may only be used against<br>a world which has not been labeled as a homeworld.</html>");
+              MESSAGES.getString("ifCheckedAttackTypeMayOnly.toolTip4"));
         BaseCheckBox.setName("OnlyAgainstNonHomeWorlds");
         rangesBox2.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Real Blind Drop");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("realBlindDrop"));
         BaseCheckBox.setToolTipText(
-              "<html>If checked the operation will play in<br>real blind drop and double blind mode</html>");
+              MESSAGES.getString("ifCheckedTheOperationWillPlay.toolTip"));
         BaseCheckBox.setName("RealBlindDrop");
         rangesBox2.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Report Op To News Feed");
-        BaseCheckBox.setToolTipText("<html>This will send the op info to the servers newsfeed file.</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("reportOpToNewsFeed"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("thisWillSendTheOpInfo.toolTip"));
         BaseCheckBox.setName("ReportOpToNewsFeed");
         rangesBox2.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Doesn't Count Toward PP");
-        BaseCheckBox.setToolTipText("<html>Armies that are only legal for this op will not produce components.</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("doesnTCountTowardPp"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("armiesThatAreOnlyLegalFor.toolTip"));
         BaseCheckBox.setName("DoesNotCountForPP");
         rangesBox2.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Forbid Counterattacks");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("forbidCounterattacks"));
         BaseCheckBox.setToolTipText(
-              "<html>Check to stop players from using this attack if under attack themselves.</html>");
+              MESSAGES.getString("checkToStopPlayersFromUsing.toolTip"));
         BaseCheckBox.setName("ForbidCounterAttacks");
         rangesBox2.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("AFR Only");
-        BaseCheckBox.setToolTipText("Check to stop players on active duty from using this attack (AFR only).");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("afrOnly"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("checkToStopPlayersOnActive.toolTip"));
         BaseCheckBox.setName("OnlyAllowedFromReserve");
         rangesBox2.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Active Only");
-        BaseCheckBox.setToolTipText("Check to stop players on reserve duty from using this attack (No AFR).");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("activeOnly"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("checkToStopPlayersOnReserve.toolTip"));
         BaseCheckBox.setName("OnlyAllowedFromActive");
         rangesBox2.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Debug Op");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("debugOp"));
         BaseCheckBox.setToolTipText(
-              "<html>This will help send debug message to the Error logs for ops to debug ops.</html>");
+              MESSAGES.getString("thisWillHelpSendDebugMessage.toolTip"));
         BaseCheckBox.setName("DebugOp");
         rangesBox2.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Individual Initiative");
-        BaseCheckBox.setToolTipText("<html>Set Individual Initiative for MegaMek Games</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("individualInitiative"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("setIndividualInitiativeForMegamekGames.toolTip"));
         BaseCheckBox.setName("IndividualInit");
         rangesBox2.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Auto resolve Battles");
-        BaseCheckBox.setToolTipText("<html>If set, the battles will be auto resolved</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("autoResolveBattles"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifSetTheBattlesWillBe.toolTip"));
         BaseCheckBox.setName("AutoResolveBattle");
         rangesBox2.add(BaseCheckBox);
 
         //Baruk Khazad! - 20151003 - a new checkbox
-        BaseCheckBox = new JCheckBox("Defender ignores Min % Owned");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("defenderIgnoresMinOwned"));
         BaseCheckBox.setToolTipText(
-              "<html>If defender owns some of the planet but less than the Min%Owned, defender is eligible to be attacked.</html>");
+              MESSAGES.getString("ifDefenderOwnsSomeOfThe.toolTip"));
         BaseCheckBox.setName("MinPlanetOwnershipIgnoredByDefender");
         rangesBox2.add(BaseCheckBox);
 
@@ -632,30 +632,30 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         factionsMasterBox.setLayout(new BoxLayout(factionsMasterBox, BoxLayout.Y_AXIS));
 
         BaseTextField = new JTextField(5);
-        factionsBox.add(new JLabel("Legal Attack Factions:", SwingConstants.TRAILING));
+        factionsBox.add(new JLabel(MESSAGES.getString("legalAttackFactions"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Factions which may use this attack. Separate with $'s<br>Example: Liao$Davion$<br>Only add $ if you have more then one faction listed.</html>");
+              MESSAGES.getString("factionsWhichMayUseThisAttack.toolTip"));
         BaseTextField.setName("LegalAttackFactions");
         factionsBox.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        factionsBox.add(new JLabel("Illegal Attack Factions:", SwingConstants.TRAILING));
+        factionsBox.add(new JLabel(MESSAGES.getString("illegalAttackFactions"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Factions which may NOT use this attack. Separate with $'s.<br>Only used if Legal is blank.<br>Example: Pirates$Bandits<br>Only add $ if you have more then one faction listed.</html>");
+              MESSAGES.getString("factionsWhichMayNotUseThis.toolTip"));
         BaseTextField.setName("IllegalAttackFactions");
         factionsBox.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        factionsBox.add(new JLabel("Legal Defense Factions:", SwingConstants.TRAILING));
+        factionsBox.add(new JLabel(MESSAGES.getString("legalDefenseFactions"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Factions which may defend against this attack. Separate with $'s<br>Example: Marik$Kurita$Steiner<br>Only add $ if you have more then one faction listed.</html>");
+              MESSAGES.getString("factionsWhichMayDefendAgainstThis.toolTip"));
         BaseTextField.setName("LegalDefendFactions");
         factionsBox.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        factionsBox.add(new JLabel("Illegal Defense Factions:", SwingConstants.TRAILING));
+        factionsBox.add(new JLabel(MESSAGES.getString("illegalDefenseFactions"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Factions which may NOT defend this attack. Separate with $'s.<br>Only used if Legal is blank.<br>Example: Solaris Training Company$Periphery<br>Only add $ if you have more then one faction listed.</html>");
+              MESSAGES.getString("factionsWhichMayNotDefendThis.toolTip"));
         BaseTextField.setName("IllegalDefendFactions");
         factionsBox.add(BaseTextField);
 
@@ -695,58 +695,57 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         JPanel defenderCBoxPanel = new JPanel(new SpringLayout());
 
         // universal options
-        BaseCheckBox = new JCheckBox("Proto Grouping");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("protoGrouping"));
         BaseCheckBox.setToolTipText(
-              "<html>If enabled, ProtoMeks must be moved in movement groups. For example, an<br> army w/ 4 ProtoMeks " +
-                    "will be illegal if they move in groups of 5</html>");
+              MESSAGES.getString("ifEnabledProtomeksMustBeMoved.toolTip"));
         BaseCheckBox.setName("ProtoMeksMustBeGrouped");
         spreadPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Mul Armies Only");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("mulArmiesOnly"));
         BaseCheckBox.setToolTipText(
-              "<html>If enabled players can go active without armies as they will be provided with MULs.</html>");
+              MESSAGES.getString("ifEnabledPlayersCanGoActive.toolTip"));
         BaseCheckBox.setName("MULArmiesOnly");
         spreadPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Count Vehicles in Spread");
-        BaseCheckBox.setToolTipText("If true, vehicles are included when checking BV spreads between high/low units.");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("countVehiclesInSpread"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifTrueVehiclesAreIncludedWhen.toolTip"));
         BaseCheckBox.setName("CountVehiclesForSpread");
         spreadPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Count Aerospace in Spread");
-        BaseCheckBox.setToolTipText("If true, aerospace are included when checking BV spreads between high/low units.");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("countAerospaceInSpread"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifTrueAerospaceAreIncludedWhen.toolTip"));
         BaseCheckBox.setName("CountAerospaceForSpread");
         spreadPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Count ProtoMeks in Spread");
-        BaseCheckBox.setToolTipText("If true, ProtoMeks are included when checking BV spreads between high/low units.");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("countProtomeksInSpread"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifTrueProtomeksAreIncludedWhen.toolTip"));
         BaseCheckBox.setName("CountProtoMeksForSpread");
         spreadPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Count Inf in Spread");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("countInfInSpread"));
         BaseCheckBox.setToolTipText(
-              "If true, infantry and BA are included when checking BV spreads between high/low units.");
+              MESSAGES.getString("ifTrueInfantryAndBaAre.toolTip"));
         BaseCheckBox.setName("CountInfForSpread");
         spreadPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Ignore pilot for BV Spread");
-        BaseCheckBox.setToolTipText("If true, pilot levels will be ignored for the purposes of spread-checking");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("ignorePilotForBvSpread"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifTruePilotLevelsWillBe.toolTip"));
         BaseCheckBox.setName("IgnorePilotsForBVSpread");
         spreadPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Enforce Tech Base Ratios");
-        BaseCheckBox.setToolTipText("If true, limited clan tech per army will be enforced.");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("enforceTechBaseRatios"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifTrueLimitedClanTechPer.toolTip"));
         BaseCheckBox.setName("UseClanEquipmentRatios");
         spreadPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Ignore Support Unit Designation");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("ignoreSupportUnitDesignation"));
         BaseCheckBox.setToolTipText(
-              "<html>If true, support units will be counted as normal units for purposes of unit count.<br>If false, a support unit will not count towards it unit type count.</html>");
+              MESSAGES.getString("ifTrueSupportUnitsWillBe.toolTip"));
         BaseCheckBox.setName("CountSupportUnits");
         spreadPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Count support units in Spread");
-        BaseCheckBox.setToolTipText("If true, ProtoMeks are included when checking BV spreads between high/low units.");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("countSupportUnitsInSpread"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifTrueProtomeksAreIncludedWhen.toolTip"));
         BaseCheckBox.setName("CountSupportUnitsForSpread");
         spreadPanel.add(BaseCheckBox);
 
@@ -754,136 +753,134 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
 
 
         BaseTextField = new JTextField(5);
-        spreadPanel.add(new JLabel("Re-Pod Omni to Base:", SwingConstants.TRAILING));
+        spreadPanel.add(new JLabel(MESSAGES.getString("rePodOmniToBase"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<HTML>String. Omni's that where used in this op are re-podded<br>back to this base configuration" +
-                    ".<br>Leave blank to disable this option </HTML>");
+              MESSAGES.getString("stringOmniSThatWhereUsed.toolTip"));
         BaseTextField.setName("RePodOmniUnitsToBase");
         spreadPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(spreadPanel, 2);
 
         // attacker box stuff
-        BaseCheckBox = new JCheckBox("Allow Meks");
-        BaseCheckBox.setToolTipText("Allow meks in this operation for the attacker");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("allowMeks"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("allowMeksInThisOperationFor.toolTip"));
         BaseCheckBox.setName("AttackerAllowedMeks");
         attackerCBoxPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Allow Vehicles");
-        BaseCheckBox.setToolTipText("Allow Vehicles in this operation for the attacker");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("allowVehicles"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("allowVehiclesInThisOperationFor.toolTip"));
         BaseCheckBox.setName("AttackerAllowedVehicles");
         attackerCBoxPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Allow Aero");
-        BaseCheckBox.setToolTipText("Allow Aerospace in this operation for the attacker");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("allowAero"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("allowAerospaceInThisOperationFor.toolTip"));
         BaseCheckBox.setName("AttackerAllowedAerospace");
         attackerCBoxPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Allow Inf");
-        BaseCheckBox.setToolTipText("Allow Infantry in this operation for the attacker");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("allowInf"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("allowInfantryInThisOperationFor.toolTip"));
         BaseCheckBox.setName("AttackerAllowedInf");
         attackerCBoxPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Powered Inf");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("poweredInf"));
         BaseCheckBox.setToolTipText(
-              "<html>Overrides Allow Infantry and allows BA and ProtoMeks.<br>Set inf allowed to False and this to " +
-                    "True to ban<br>foot/jump/moto inf but allow BA and ProtoMeks.</html>");
+              MESSAGES.getString("overridesAllowInfantryAndAllowsBa.toolTip"));
         BaseCheckBox.setName("AttackerPoweredInfAllowed");
         attackerCBoxPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Standard Inf");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("standardInf"));
         BaseCheckBox.setToolTipText(
-              "<html>Overrides Allow Infantry and allows foot/moto/jump units.<br>Set inf allowed to False and this to True to BA/Protos<br>but allow foot/jump/moto inf.</html>");
+              MESSAGES.getString("overridesAllowInfantryAndAllowsFoot.toolTip"));
         BaseCheckBox.setName("AttackerStandardInfAllowed");
         attackerCBoxPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("OmniMeks Only");
-        BaseCheckBox.setToolTipText("Attackers meks must be OmniMeks");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("omnimeksOnly"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("attackersMeksMustBeOmnimeks.toolTip"));
         BaseCheckBox.setName("AttackerOmniMeksOnly");
         attackerCBoxPanel.add(BaseCheckBox);
 
         SpringLayoutHelper.setupSpringGrid(attackerCBoxPanel, 2);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max BV:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max BV for the Attackers Army");
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxBv"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxBvForTheAttackersArmy.toolTip"));
         BaseTextField.setName("MaxAttackerBV");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min BV:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min BV for the Attackers Army");
+        attackerPanel.add(new JLabel(MESSAGES.getString("minBv"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minBvForTheAttackersArmy.toolTip"));
         BaseTextField.setName("MinAttackerBV");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max Meks:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max number of Meks in the attackers army");
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxMeks"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfMeksInThe.toolTip"));
         BaseTextField.setName("MaxAttackerMeks");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min Meks:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min number of Meks in the attackers army");
+        attackerPanel.add(new JLabel(MESSAGES.getString("minMeks"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfMeksInThe.toolTip"));
         BaseTextField.setName("MinAttackerMeks");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max Vehicles:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max number of Vehicles in the attackers army");
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxVehicles"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfVehiclesInThe.toolTip"));
         BaseTextField.setName("MaxAttackerVehicles");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min Vehicles:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min number of Vehicles in the attackers army");
+        attackerPanel.add(new JLabel(MESSAGES.getString("minVehicles"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfVehiclesInThe.toolTip"));
         BaseTextField.setName("MinAttackerVehicles");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max Aero:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max number of Aero in the attackers army");
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxAero"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfAeroInThe.toolTip"));
         BaseTextField.setName("MaxAttackerAero");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min Aero:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min number of Aero in the attackers army");
+        attackerPanel.add(new JLabel(MESSAGES.getString("minAero"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfAeroInThe.toolTip"));
         BaseTextField.setName("MinAttackerAero");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max Non-Infantry:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxNonInfantry"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Max number of Non-Infantry in the attackers army<br>Includes Meks and Vehicles</html>");
+              MESSAGES.getString("maxNumberOfNonInfantryIn.toolTip"));
         BaseTextField.setName("MaxAttackerNonInfantry");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min Non-Infantry:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("minNonInfantry"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Min number of Non-Infantry in the attackers army<br>Includes Meks and Vehicles</html>");
+              MESSAGES.getString("minNumberOfNonInfantryIn.toolTip"));
         BaseTextField.setName("MinAttackerNonInfantry");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max Infantry:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxInfantry"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Max number of Infantry in the attackers army<br>Includes non-Powered, BA, and ProtoMeks</html>");
+              MESSAGES.getString("maxNumberOfInfantryInThe.toolTip"));
         BaseTextField.setName("MaxAttackerInfantry");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min Infantry:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("minInfantry"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Min number of Infantry in the attackers army<br>Includes non-Powered, BA, and ProtoMeks</html>");
+              MESSAGES.getString("minNumberOfInfantryInThe.toolTip"));
         BaseTextField.setName("MinAttackerInfantry");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min Walk:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("minWalk"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Min number of movement points, i.e. Walking,<br>that any unit in the attackers army can have<br>to participate in this operation</html>");
+              MESSAGES.getString("minNumberOfMovementPointsI.toolTip"));
         BaseTextField.setName("MinAttackerWalk");
         attackerPanel.add(BaseTextField);
 
@@ -892,294 +889,293 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         attackerPanel.add(new JLabel(" "));
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min Jump:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("minJump"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Min number of jump points<br>that any unit in the attackers army can have<br>to participate in this operation</html>");
+              MESSAGES.getString("minNumberOfJumpPointsThat.toolTip"));
         BaseTextField.setName("MinAttackerJump");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max Jump:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxJump"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Max number of jump points<br>that any unit in the attackers army can have<br>to participate in this operation</html>");
+              MESSAGES.getString("maxNumberOfJumpPointsThat.toolTip"));
         BaseTextField.setName("MaxAttackerJump");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max Unit Tons:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max Tons any unit in the attackers army can have for this op");
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxUnitTons"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxTonsAnyUnitInThe.toolTip"));
         BaseTextField.setName("MaxAttackerUnitTonnage");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min Unit Tons:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min Tons any unit in the attackers army maybe for this op");
+        attackerPanel.add(new JLabel(MESSAGES.getString("minUnitTons"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minTonsAnyUnitInThe.toolTip"));
         BaseTextField.setName("MinAttackerUnitTonnage");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max Total Tons:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max Total Tonnage for an army to run this op");
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxTotalTons"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxTotalTonnageForAnArmy.toolTip"));
         BaseTextField.setName("MaxTotalAttackerTonnage");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min Total Tons:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min Total Tonnage for an army to run this op");
+        attackerPanel.add(new JLabel(MESSAGES.getString("minTotalTons"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minTotalTonnageForAnArmy.toolTip"));
         BaseTextField.setName("MinTotalAttackerTonnage");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max Unit BV:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min Tons any unit in the attackers army maybe for this op");
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxUnitBv"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minTonsAnyUnitInThe.toolTip"));
         BaseTextField.setName("MaxAttackerUnitBV");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min Unit BV:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min Tons any unit in the attackers army maybe for this op");
+        attackerPanel.add(new JLabel(MESSAGES.getString("minUnitBv"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minTonsAnyUnitInThe.toolTip"));
         BaseTextField.setName("MinAttackerUnitBV");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max BV Spread:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxBvSpread"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Max BV difference between the highest and lowest counted units.<br>If % BV spread is used, this will be an added value to the calculated percent</html>");
+              MESSAGES.getString("maxBvDifferenceBetweenTheHighest.toolTip"));
         BaseTextField.setName("MaxAttackerUnitBVSpread");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min BV Spread:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Min BV difference between the highest and lowest counted units.</html>");
+        attackerPanel.add(new JLabel(MESSAGES.getString("minBvSpread"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minBvDifferenceBetweenTheHighest.toolTip"));
         BaseTextField.setName("MinAttackerUnitBVSpread");
         attackerPanel.add(BaseTextField);
 
-        attackerPanel.add(new JLabel("Use % BV Spread", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("useBvSpread"), SwingConstants.TRAILING));
         BaseCheckBox = new JCheckBox();
-        BaseCheckBox.setToolTipText("<html>BV Spread will be a % of the army's BV.<br>Float value, so 0.2 = 20%</html>");
+        BaseCheckBox.setToolTipText(MESSAGES.getString("bvSpreadWillBeAOf.toolTip"));
         BaseCheckBox.setName("AttackerUsePercentageBVSpread");
         attackerPanel.add(BaseCheckBox);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("BV Spread %", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("% of army's BV allowed");
+        attackerPanel.add(new JLabel(MESSAGES.getString("bvSpread"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("ofArmySBvAllowed.toolTip"));
         BaseTextField.setName("AttackerBVSpreadPercent");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Highest Pilot Skill:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("highestPilotSkill"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Highest total skill, Gunnery + Piloting, that an<br>attacking Units pilot can have<br>NOTE: Units will not be checked if they<br>are not counted for the BV Spread</html>");
+              MESSAGES.getString("highestTotalSkillGunneryPilotingThat.toolTip"));
         BaseTextField.setName("HighestAttackerPilotSkillTotal");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Lowest Pilot Skill:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("lowestPilotSkill"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Lowest total skill, Gunnery + Piloting, that an<br>attacking Units pilot can have<br>NOTE: Units will not be checked if they<br>are not counted for the BV Spread</html>");
+              MESSAGES.getString("lowestTotalSkillGunneryPilotingThat.toolTip"));
         BaseTextField.setName("LowestAttackerPilotSkillTotal");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Highest Piloting:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("highestPiloting"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Highest Piloting that an<br>attacking Units pilot can have<br>NOTE: Units will not be checked if they<br>are not counted for the BV Spread</html>");
+              MESSAGES.getString("highestPilotingThatAnAttackingUnits.toolTip"));
         BaseTextField.setName("HighestAttackerPiloting");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Lowest Piloting:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("lowestPiloting"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Lowest Piloting that an<br>attacking Units pilot can have<br>NOTE: Units will not be checked if they<br>are not counted for the BV Spread</html>");
+              MESSAGES.getString("lowestPilotingThatAnAttackingUnits.toolTip"));
         BaseTextField.setName("LowestAttackerPiloting");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Highest Gunnery:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("highestGunnery"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Highest Gunnery that an<br>attacking Units pilot can have<br>NOTE: Units will not be checked if they<br>are not counted for the BV Spread</html>");
+              MESSAGES.getString("highestGunneryThatAnAttackingUnits.toolTip"));
         BaseTextField.setName("HighestAttackerGunnery");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Lowest Gunnery:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("lowestGunnery"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Lowest Gunnery that an<br>attacking Units pilot can have<br>NOTE: Units will not be checked if they<br>are not counted for the BV Spread</html>");
+              MESSAGES.getString("lowestGunneryThatAnAttackingUnits.toolTip"));
         BaseTextField.setName("LowestAttackerGunnery");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Average Army Skill Max:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("averageArmySkillMax"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Max Average piloting skills a attacking army can have<br>NOTE: Units will not be checked if they<br>are not counted for the BV Spread</html>");
+              MESSAGES.getString("maxAveragePilotingSkillsAAttacking.toolTip"));
         BaseTextField.setName("AttackerAverageArmySkillMax");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Average Army Skill Min:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("averageArmySkillMin"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Min Average piloting skills a attacking army can have<br>NOTE: Units will not be checked if they<br>are not counted for the BV Spread</html>");
+              MESSAGES.getString("minAveragePilotingSkillsAAttacking.toolTip"));
         BaseTextField.setName("AttackerAverageArmySkillMin");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min Clan tech Percent:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Minimum percent of an army that may be Clan tech</html>");
+        attackerPanel.add(new JLabel(MESSAGES.getString("minClanTechPercent"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minimumPercentOfAnArmyThat.toolTip"));
         BaseTextField.setName("AttackerMinClanEquipmentPercent");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max Clan tech Percent:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Maximum percent of an army that may be Clan tech</html>");
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxClanTechPercent"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maximumPercentOfAnArmyThat.toolTip"));
         BaseTextField.setName("AttackerMaxClanEquipmentPercent");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min Support Units:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Minimum number of support units");
+        attackerPanel.add(new JLabel(MESSAGES.getString("minSupportUnits"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minimumNumberOfSupportUnits.toolTip"));
         BaseTextField.setName("MinAttackerSupportUnits");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max Support Units:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Maximum number of support units");
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxSupportUnits"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maximumNumberOfSupportUnits.toolTip"));
         BaseTextField.setName("MaxAttackerSupportUnits");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min Non-Support Units:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Minimum number of non-support units");
+        attackerPanel.add(new JLabel(MESSAGES.getString("minNonSupportUnits"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minimumNumberOfNonSupportUnits.toolTip"));
         BaseTextField.setName("MinAttackerNonSupportUnits");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max Non-Support Units:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Maximum number of non-support units");
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxNonSupportUnits"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maximumNumberOfNonSupportUnits.toolTip"));
         BaseTextField.setName("MaxAttackerNonSupportUnits");
         attackerPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(attackerPanel, 4);
 
-        BaseCheckBox = new JCheckBox("Allow Meks");
-        BaseCheckBox.setToolTipText("Allow Defender to use Meks in this op");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("allowMeks"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("allowDefenderToUseMeksIn.toolTip"));
         BaseCheckBox.setName("DefenderAllowedMeks");
         defenderCBoxPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Allow Vehicles");
-        BaseCheckBox.setToolTipText("Allow Defender to use Vehicles in this Op");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("allowVehicles"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("allowDefenderToUseVehiclesIn.toolTip"));
         BaseCheckBox.setName("DefenderAllowedVehicles");
         defenderCBoxPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Allow Aero");
-        BaseCheckBox.setToolTipText("Allow Defender to use Aerospace in this Op");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("allowAero"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("allowDefenderToUseAerospaceIn.toolTip"));
         BaseCheckBox.setName("DefenderAllowedAerospace");
         defenderCBoxPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Allow Inf");
-        BaseCheckBox.setToolTipText("Allow Defender to use infantry in this Op");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("allowInf"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("allowDefenderToUseInfantryIn.toolTip"));
         BaseCheckBox.setName("DefenderAllowedInf");
         defenderCBoxPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Powered Inf");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("poweredInf"));
         BaseCheckBox.setToolTipText(
-              "<html>Overrides Allow Infantry and allows BA and ProtoMeks.<br>Set inf allowed to False and this to " +
-                    "True to ban<br>foot/jump/moto inf but allow BA and ProtoMeks.</html>");
+              MESSAGES.getString("overridesAllowInfantryAndAllowsBa.toolTip"));
         BaseCheckBox.setName("DefenderPoweredInfAllowed");
         defenderCBoxPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Standard Inf");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("standardInf"));
         BaseCheckBox.setToolTipText(
-              "<html>Overrides Allow Infantry and allows foot/moto/jump units.<br>Set inf allowed to False and this to True to BA/Protos<br>but allow foot/jump/moto inf.</html>");
+              MESSAGES.getString("overridesAllowInfantryAndAllowsFoot.toolTip"));
         BaseCheckBox.setName("DefenderStandardInfAllowed");
         defenderCBoxPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("OmniMeks Only");
-        BaseCheckBox.setToolTipText("Defenders Meks must be OmniMeks");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("omnimeksOnly"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("defendersMeksMustBeOmnimeks.toolTip"));
         BaseCheckBox.setName("DefenderOmniMeksOnly");
         defenderCBoxPanel.add(BaseCheckBox);
 
         SpringLayoutHelper.setupSpringGrid(defenderCBoxPanel, 2);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Max BV:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max BV the defenders army can be for this Op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("maxBv"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxBvTheDefendersArmyCan.toolTip"));
         BaseTextField.setName("MaxDefenderBV");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min BV:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min BV the defenders army can be for this Op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("minBv"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minBvTheDefendersArmyCan.toolTip"));
         BaseTextField.setName("MinDefenderBV");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Max Meks:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max Number of Meks a Defender my use in this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("maxMeks"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfMeksADefender.toolTip"));
         BaseTextField.setName("MaxDefenderMeks");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min Meks:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min number of Meks a defender must use in this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("minMeks"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfMeksADefender.toolTip"));
         BaseTextField.setName("MinDefenderMeks");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Max Vehicles:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max Number of Vehicles a Defender my use in this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("maxVehicles"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfVehiclesADefender.toolTip"));
         BaseTextField.setName("MaxDefenderVehicles");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min Vehicles:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min number of Vehicles a defender must use in this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("minVehicles"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfVehiclesADefender.toolTip"));
         BaseTextField.setName("MinDefenderVehicles");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Max Aero:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max Number of Aero a Defender my use in this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("maxAero"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfAeroADefender.toolTip"));
         BaseTextField.setName("MaxDefenderAero");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min Aero:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min number of Aero a defender must use in this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("minAero"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfAeroADefender.toolTip"));
         BaseTextField.setName("MinDefenderAero");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Max Non-Infantry:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("maxNonInfantry"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Max Number of Non-Infantry a Defender my use in this op<br>This includes Meks and Vehicles</html>");
+              MESSAGES.getString("maxNumberOfNonInfantryA.toolTip"));
         BaseTextField.setName("MaxDefenderNonInfantry");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min Non-Infantry:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("minNonInfantry"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Min number of Non-Infantry a defender must use in this op<br>This includes Meks and Vehicles</html>");
+              MESSAGES.getString("minNumberOfNonInfantryA.toolTip"));
         BaseTextField.setName("MinDefenderNonInfantry");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Max Infantry:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("maxInfantry"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Max Number of Infantry a Defender my use in this op<br>This includes non-Powered Infantry, BA, and ProtoMeks</html>");
+              MESSAGES.getString("maxNumberOfInfantryADefender.toolTip"));
         BaseTextField.setName("MaxDefenderInfantry");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min Infantry:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("minInfantry"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Min number of Infantry a defender must use in this op<br>This includes non-Powered Infantry, BA, and ProtoMeks</html>");
+              MESSAGES.getString("minNumberOfInfantryADefender.toolTip"));
         BaseTextField.setName("MinDefenderInfantry");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min Walk:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("minWalk"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Min number of movement points, i.e. Walking,<br>that any unit in the defenders army can have<br>to participate in this operation</html>");
+              MESSAGES.getString("minNumberOfMovementPointsI.toolTip2"));
         BaseTextField.setName("MinDefenderWalk");
         defenderPanel.add(BaseTextField);
 
@@ -1188,181 +1184,181 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         defenderPanel.add(new JLabel(" "));
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min Jump:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("minJump"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Min number of jump points<br>that any unit in the defenders army can have<br>to participate in this operation</html>");
+              MESSAGES.getString("minNumberOfJumpPointsThat.toolTip2"));
         BaseTextField.setName("MinDefenderJump");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Max Jump:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("maxJump"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Max number of jump points<br>that any unit in the defenders army can have<br>to participate in this operation</html>");
+              MESSAGES.getString("maxNumberOfJumpPointsThat.toolTip2"));
         BaseTextField.setName("MaxDefenderJump");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Max Unit Tons:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max Tonnage any unit in the defenders army may have for this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("maxUnitTons"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxTonnageAnyUnitInThe.toolTip"));
         BaseTextField.setName("MaxDefenderUnitTonnage");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min Unit Tons", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min tonnage any unit in the defenders army may have for this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("minUnitTons2"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minTonnageAnyUnitInThe.toolTip"));
         BaseTextField.setName("MinDefenderUnitTonnage");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Max Total Tons", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max Tonnage for the defenders army for this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("maxTotalTons2"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxTonnageForTheDefendersArmy.toolTip"));
         BaseTextField.setName("MaxTotalDefenderTonnage");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min Total Tons", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min Total the defenders army may have for this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("minTotalTons2"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minTotalTheDefendersArmyMay.toolTip"));
         BaseTextField.setName("MinTotalDefenderTonnage");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Max Unit BV:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min Tons any unit in the attackers army maybe for this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("maxUnitBv"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minTonsAnyUnitInThe.toolTip"));
         BaseTextField.setName("MaxDefenderUnitBV");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min Unit BV:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min Tons any unit in the attackers army maybe for this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("minUnitBv"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minTonsAnyUnitInThe.toolTip"));
         BaseTextField.setName("MinDefenderUnitBV");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Max BV Spread:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("maxBvSpread"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Max BV difference between the highest and lowest counted units.<br>If % BV spread is used, this will be an added value to the calculated percent</html>");
+              MESSAGES.getString("maxBvDifferenceBetweenTheHighest.toolTip"));
         BaseTextField.setName("MaxDefenderUnitBVSpread");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min BV Spread:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Min BV difference between the highest and lowest counted units.</html>");
+        defenderPanel.add(new JLabel(MESSAGES.getString("minBvSpread"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minBvDifferenceBetweenTheHighest.toolTip"));
         BaseTextField.setName("MinDefenderUnitBVSpread");
         defenderPanel.add(BaseTextField);
 
-        defenderPanel.add(new JLabel("Use % BV Spread", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("useBvSpread"), SwingConstants.TRAILING));
         BaseCheckBox = new JCheckBox();
-        BaseCheckBox.setToolTipText("BV Spread will be a % of the army's BV");
+        BaseCheckBox.setToolTipText(MESSAGES.getString("bvSpreadWillBeAOf.toolTip2"));
         BaseCheckBox.setName("DefenderUsePercentBVSpread");
         defenderPanel.add(BaseCheckBox);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("BV Spread %", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("% of army's BV allowed.  Float value, so 0.20 = 20%");
+        defenderPanel.add(new JLabel(MESSAGES.getString("bvSpread"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("ofArmySBvAllowedFloat.toolTip"));
         BaseTextField.setName("DefenderBVSpreadPercent");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Highest Pilot Skill:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("highestPilotSkill"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Highest total skill, Gunnery + Piloting, that a<br>defending Units pilot can have<br>NOTE: Units will not be checked if they<br>are not counted for the BV Spread</html>");
+              MESSAGES.getString("highestTotalSkillGunneryPilotingThat.toolTip2"));
         BaseTextField.setName("HighestDefenderPilotSkillTotal");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Lowest Pilot Skill:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("lowestPilotSkill"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Lowest total skill, Gunnery + Piloting, that a<br>defending Units pilot can have<br>NOTE: Units will not be checked if they<br>are not counted for the BV Spread</html>");
+              MESSAGES.getString("lowestTotalSkillGunneryPilotingThat.toolTip2"));
         BaseTextField.setName("LowestDefenderPilotSkillTotal");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Highest Piloting:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("highestPiloting"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Highest Piloting that a<br>defending Units pilot can have<br>NOTE: Units will not be checked if they<br>are not counted for the BV Spread</html>");
+              MESSAGES.getString("highestPilotingThatADefendingUnits.toolTip"));
         BaseTextField.setName("HighestDefenderPiloting");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Lowest Piloting:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("lowestPiloting"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Lowest Piloting that a<br>defending Units pilot can have<br>NOTE: Units will not be checked if they<br>are not counted for the BV Spread</html>");
+              MESSAGES.getString("lowestPilotingThatADefendingUnits.toolTip"));
         BaseTextField.setName("LowestDefenderPiloting");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Highest Gunnery:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("highestGunnery"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Highest Gunnery that a<br>defending Units pilot can have<br>NOTE: Units will not be checked if they<br>are not counted for the BV Spread</html>");
+              MESSAGES.getString("highestGunneryThatADefendingUnits.toolTip"));
         BaseTextField.setName("HighestDefenderGunnery");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Lowest Gunnery:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("lowestGunnery"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Lowest Gunnery that a<br>defending Units pilot can have<br>NOTE: Units will not be checked if they<br>are not counted for the BV Spread</html>");
+              MESSAGES.getString("lowestGunneryThatADefendingUnits.toolTip"));
         BaseTextField.setName("LowestDefenderGunnery");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Average Army Skill Max:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("averageArmySkillMax"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Max Average piloting skills a defending army can have<br>NOTE: Units will not be checked if they<br>are not counted for the BV Spread</html>");
+              MESSAGES.getString("maxAveragePilotingSkillsADefending.toolTip"));
         BaseTextField.setName("DefenderAverageArmySkillMax");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Average Army Skill Min:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("averageArmySkillMin"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Min Average piloting skills a defending army can have<br>NOTE: Units will not be checked if they<br>are not counted for the BV Spread</html>");
+              MESSAGES.getString("minAveragePilotingSkillsADefending.toolTip"));
         BaseTextField.setName("DefenderAverageArmySkillMin");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min Clan tech Percent:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Minimum percent of an army that may be Clan tech</html>");
+        defenderPanel.add(new JLabel(MESSAGES.getString("minClanTechPercent"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minimumPercentOfAnArmyThat.toolTip"));
         BaseTextField.setName("DefenderMinClanEquipmentPercent");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Max Clan tech Percent:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Maximum percent of an army that may be Clan tech</html>");
+        defenderPanel.add(new JLabel(MESSAGES.getString("maxClanTechPercent"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maximumPercentOfAnArmyThat.toolTip"));
         BaseTextField.setName("DefenderMaxClanEquipmentPercent");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min Support Units:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Minimum number of support units");
+        defenderPanel.add(new JLabel(MESSAGES.getString("minSupportUnits"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minimumNumberOfSupportUnits.toolTip"));
         BaseTextField.setName("MinDefenderSupportUnits");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Max Support Units:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Maximum number of support units");
+        defenderPanel.add(new JLabel(MESSAGES.getString("maxSupportUnits"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maximumNumberOfSupportUnits.toolTip"));
         BaseTextField.setName("MaxDefenderSupportUnits");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min Non-Support Units:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Minimum number of non-support units");
+        defenderPanel.add(new JLabel(MESSAGES.getString("minNonSupportUnits"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minimumNumberOfNonSupportUnits.toolTip"));
         BaseTextField.setName("MinDefenderNonSupportUnits");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Max Non-Support Units:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Maximum number of non-support units");
+        defenderPanel.add(new JLabel(MESSAGES.getString("maxNonSupportUnits"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maximumNumberOfNonSupportUnits.toolTip"));
         BaseTextField.setName("MaxDefenderNonSupportUnits");
         defenderPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(defenderPanel, 4);
 
-        attackerBox.add(new JLabel("Attacker"));
+        attackerBox.add(new JLabel(MESSAGES.getString("attacker")));
         attackerBox.add(attackerCBoxPanel);
         attackerBox.add(attackerPanel);
 
         attackerBox.setBorder(ClientTheme.createLineBorder());
 
-        defenderBox.add(new JLabel("Defender"));
+        defenderBox.add(new JLabel(MESSAGES.getString("defender")));
         defenderBox.add(defenderCBoxPanel);
         defenderBox.add(defenderPanel);
 
@@ -1396,51 +1392,51 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         defenderPanel = new JPanel(new SpringLayout());
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Cost Money:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("What it costs the attacker, in money, to preform this op");
+        attackerPanel.add(new JLabel(MESSAGES.getString("costMoney"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("whatItCostsTheAttackerIn.toolTip"));
         BaseTextField.setName("AttackerCostMoney");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Cost Flu:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("What it costs the attacker, in flu, to preform this op");
+        attackerPanel.add(new JLabel(MESSAGES.getString("costFlu"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("whatItCostsTheAttackerIn.toolTip2"));
         BaseTextField.setName("AttackerCostInfluence");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Cost Rewards:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("What it costs the attacker, in reward points, to preform this op");
+        attackerPanel.add(new JLabel(MESSAGES.getString("costRewards"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("whatItCostsTheAttackerIn.toolTip3"));
         BaseTextField.setName("AttackerCostReward");
         attackerPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(attackerPanel, 3, 2);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Cost Money:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("What it costs the defender, in money, to preform this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("costMoney"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("whatItCostsTheDefenderIn.toolTip"));
         BaseTextField.setName("DefenderCostMoney");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Cost Flu:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("What it costs the defender, in flu, to preform this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("costFlu"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("whatItCostsTheDefenderIn.toolTip2"));
         BaseTextField.setName("DefenderCostInfluence");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Cost Rewards:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("What it costs the defender, in reward points, to preform this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("costRewards"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("whatItCostsTheDefenderIn.toolTip3"));
         BaseTextField.setName("DefenderCostReward");
         defenderPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(defenderPanel, 3, 2);
 
-        attackerBox.add(new JLabel("Attacker"));
+        attackerBox.add(new JLabel(MESSAGES.getString("attacker")));
         attackerBox.add(attackerPanel);
 
         attackerBox.setBorder(ClientTheme.createLineBorder());
 
-        defenderBox.add(new JLabel("Defender"));
+        defenderBox.add(new JLabel(MESSAGES.getString("defender")));
         defenderBox.add(defenderPanel);
 
         defenderBox.setBorder(ClientTheme.createLineBorder());
@@ -1470,87 +1466,87 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         defenderPanel = new JPanel(new SpringLayout());
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min Rating:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min Rating Attacker must have for this op");
+        attackerPanel.add(new JLabel(MESSAGES.getString("minRating"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minRatingAttackerMustHaveFor.toolTip"));
         BaseTextField.setName("MinAttackerRating");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max Rating:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max Rating Attacker must have for this op");
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxRating"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxRatingAttackerMustHaveFor.toolTip"));
         BaseTextField.setName("MaxAttackerRating");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min Exp:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min Exp Attacker must have for this op");
+        attackerPanel.add(new JLabel(MESSAGES.getString("minExp"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minExpAttackerMustHaveFor.toolTip"));
         BaseTextField.setName("MinAttackerXP");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max Exp:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max Exp Attacker must have for this op");
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxExp"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxExpAttackerMustHaveFor.toolTip"));
         BaseTextField.setName("MaxAttackerXP");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min Games:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min Games Attacker must have played for this op");
+        attackerPanel.add(new JLabel(MESSAGES.getString("minGames"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minGamesAttackerMustHavePlayed.toolTip"));
         BaseTextField.setName("MinAttackerGamesPlayed");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max Games:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max Games Attacker must have played for this op");
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxGames"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxGamesAttackerMustHavePlayed.toolTip"));
         BaseTextField.setName("MaxAttackerGamesPlayed");
         attackerPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(attackerPanel, 6, 2);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min Rating:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min Rating Defender must have for this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("minRating"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minRatingDefenderMustHaveFor.toolTip"));
         BaseTextField.setName("MinDefenderRating");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Max Rating:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max Rating Defender must have for this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("maxRating"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxRatingDefenderMustHaveFor.toolTip"));
         BaseTextField.setName("MaxDefenderRating");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min Exp:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min Exp Defender must have for this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("minExp"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minExpDefenderMustHaveFor.toolTip"));
         BaseTextField.setName("MinDefenderXP");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Max Exp:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max Exp Defender must have for this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("maxExp"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxExpDefenderMustHaveFor.toolTip"));
         BaseTextField.setName("MaxDefenderXP");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min Games:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Min Games Defender must have played for this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("minGames"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minGamesDefenderMustHavePlayed.toolTip"));
         BaseTextField.setName("MinDefenderGamesPlayed");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Max Games:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max Games Defender must have played for this op");
+        defenderPanel.add(new JLabel(MESSAGES.getString("maxGames"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxGamesDefenderMustHavePlayed.toolTip"));
         BaseTextField.setName("MaxDefenderGamesPlayed");
         defenderPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(defenderPanel, 6, 2);
 
-        attackerBox.add(new JLabel("Attacker"));
+        attackerBox.add(new JLabel(MESSAGES.getString("attacker")));
         attackerBox.add(attackerPanel);
 
         attackerBox.setBorder(ClientTheme.createLineBorder());
 
-        defenderBox.add(new JLabel("Defender"));
+        defenderBox.add(new JLabel(MESSAGES.getString("defender")));
         defenderBox.add(defenderPanel);
 
         defenderBox.setBorder(ClientTheme.createLineBorder());
@@ -1644,82 +1640,78 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         JPanel defenderMULPanel = new JPanel(new SpringLayout());
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Flat Artillery:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Amount of BV to shift attacker");
+        attackerPanel.add(new JLabel(MESSAGES.getString("flatArtillery"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("amountOfBvToShiftAttacker.toolTip"));
         BaseTextField.setName("AttackerFlatArtilleryModifier");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Percent Artillery:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("percentArtillery"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>% adjustment to relative assignment BV<br>NOTE: this is a double field and percent<br>1 would be normal bv .75 would be 75% of normal<br>1.15 would be a 15% increase of normal bv</html>");
+              MESSAGES.getString("adjustmentToRelativeAssignmentBvNote.toolTip"));
         BaseTextField.setName("AttackerPercentArtilleryModifier");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min BV Artillery:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("minBvArtillery"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Min BV to be presumed for attack/defender player<br>hen assigning auto artillery. Floor for " +
-                    "modifiers.</html>");
+              MESSAGES.getString("minBvToBePresumedFor.toolTip"));
         BaseTextField.setName("MinAttackerArtilleryBV");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max BV Artillery:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxBvArtillery"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Max BV to be presumed for attack/def player when<br>assigning artillery. Ceiling for modifiers.</html>");
+              MESSAGES.getString("maxBvToBePresumedFor.toolTip"));
         BaseTextField.setName("MaxAttackerArtilleryBV");
         attackerPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(attackerPanel, 4, 2);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Flat Artillery:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Amount of BV to shift defender");
+        defenderPanel.add(new JLabel(MESSAGES.getString("flatArtillery"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("amountOfBvToShiftDefender.toolTip"));
         BaseTextField.setName("DefenderFlatArtilleryModifier");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Percent Artillery:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("% adjustment to relative assignment BV");
+        defenderPanel.add(new JLabel(MESSAGES.getString("percentArtillery"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("adjustmentToRelativeAssignmentBv.toolTip"));
         BaseTextField.setName("DefenderPercentArtilleryModifier");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Min BV Artillery:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("minBvArtillery"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Min BV to be presumed for defend/defender player<br>hen assigning auto artillery. Floor for " +
-                    "modifiers.</html>");
+              MESSAGES.getString("minBvToBePresumedFor.toolTip2"));
         BaseTextField.setName("MinDefenderArtilleryBV");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Max BV Artillery:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("maxBvArtillery"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Max BV to be presumed for defend/def player when<br>assigning artillery. Ceiling for modifiers.</html>");
+              MESSAGES.getString("maxBvToBePresumedFor.toolTip2"));
         BaseTextField.setName("MaxDefenderArtilleryBV");
         defenderPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(defenderPanel, 4, 2);
 
-        attackerBox.add(new JLabel("Attacker"));
+        attackerBox.add(new JLabel(MESSAGES.getString("attacker")));
 
-        BaseCheckBox = new JCheckBox("Artillery");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("artillery"));
         BaseCheckBox.setToolTipText(
-              "<html>If true, attack players will receive<br>normal auto artillery. Set false to make the<br>grant " +
-                    "lopsided.</html>");
+              MESSAGES.getString("ifTrueAttackPlayersWillReceive.toolTip"));
         BaseCheckBox.setName("AttackerReceivesAutoArtillery");
         attackerBox.add(BaseCheckBox);
         attackerBox.add(attackerPanel);
 
         attackerBox.setBorder(ClientTheme.createLineBorder());
 
-        defenderBox.add(new JLabel("Defender"));
+        defenderBox.add(new JLabel(MESSAGES.getString("defender")));
 
-        BaseCheckBox = new JCheckBox("Artillery");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("artillery"));
         BaseCheckBox.setToolTipText(
-              "<html>If true, defend players will receive<br>normal auto artillery. Set false to make the<br>grant " +
-                    "lopsided.</html>");
+              MESSAGES.getString("ifTrueDefendPlayersWillReceive.toolTip"));
         BaseCheckBox.setName("DefenderReceivesAutoArtillery");
         defenderBox.add(BaseCheckBox);
         defenderBox.add(defenderPanel);
@@ -1730,78 +1722,78 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         scenarioBox.add(defenderBox);
 
         BaseTextField = new JTextField(5);
-        attackerTurretPanel.add(new JLabel("Flat Turret:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Amount of BV to shift attacker");
+        attackerTurretPanel.add(new JLabel(MESSAGES.getString("flatTurret"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("amountOfBvToShiftAttacker.toolTip"));
         BaseTextField.setName("AttackerFlatGunEmplacementModifier");
         attackerTurretPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerTurretPanel.add(new JLabel("Percent Turret:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("% adjustment to relative assignment BV");
+        attackerTurretPanel.add(new JLabel(MESSAGES.getString("percentTurret"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("adjustmentToRelativeAssignmentBv.toolTip"));
         BaseTextField.setName("AttackerPercentGunEmplacementModifier");
         attackerTurretPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerTurretPanel.add(new JLabel("Min BV Turret:", SwingConstants.TRAILING));
+        attackerTurretPanel.add(new JLabel(MESSAGES.getString("minBvTurret"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Min BV to be presumed for attack/defender player<br>when assigning gun emplacements. Floor for modifiers.</html>");
+              MESSAGES.getString("minBvToBePresumedFor.toolTip3"));
         BaseTextField.setName("MinAttackerGunEmplacementBV");
         attackerTurretPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerTurretPanel.add(new JLabel("Max BV Turret:", SwingConstants.TRAILING));
+        attackerTurretPanel.add(new JLabel(MESSAGES.getString("maxBvTurret"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Max BV to be presumed for attack/def player when<br>assigning gun emplacements. Ceiling for modifiers.</html>");
+              MESSAGES.getString("maxBvToBePresumedFor.toolTip3"));
         BaseTextField.setName("MaxAttackerGunEmplacementBV");
         attackerTurretPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(attackerTurretPanel, 4, 2);
 
         BaseTextField = new JTextField(5);
-        defenderTurretPanel.add(new JLabel("Flat Turret:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Amount of BV to shift defender");
+        defenderTurretPanel.add(new JLabel(MESSAGES.getString("flatTurret"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("amountOfBvToShiftDefender.toolTip"));
         BaseTextField.setName("DefenderFlatGunEmplacementModifier");
         defenderTurretPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderTurretPanel.add(new JLabel("Percent Turret:", SwingConstants.TRAILING));
+        defenderTurretPanel.add(new JLabel(MESSAGES.getString("percentTurret"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>% adjustment to relative assignment BV<br>NOTE: this is a double field and percent<br>1 would be normal bv .75 would be 75% of normal<br>1.15 would be a 15% increase of normal bv</html>");
+              MESSAGES.getString("adjustmentToRelativeAssignmentBvNote.toolTip"));
         BaseTextField.setName("DefenderPercentGunEmplacementModifier");
         defenderTurretPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderTurretPanel.add(new JLabel("Min BV Turret:", SwingConstants.TRAILING));
+        defenderTurretPanel.add(new JLabel(MESSAGES.getString("minBvTurret"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Min BV to be presumed for defend/defender player<br>when assigning gun emplacements. Floor for modifiers.</html>");
+              MESSAGES.getString("minBvToBePresumedFor.toolTip4"));
         BaseTextField.setName("MinDefenderGunEmplacementBV");
         defenderTurretPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderTurretPanel.add(new JLabel("Max BV Turret:", SwingConstants.TRAILING));
+        defenderTurretPanel.add(new JLabel(MESSAGES.getString("maxBvTurret"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Max BV to be presumed for defend/def player when<br>assigning gun emplacements. Ceiling for modifiers.</html>");
+              MESSAGES.getString("maxBvToBePresumedFor.toolTip4"));
         BaseTextField.setName("MaxDefenderGunEmplacementBV");
         defenderTurretPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(defenderTurretPanel, 4, 2);
 
-        attackerTurretBox.add(new JLabel("Attacker"));
+        attackerTurretBox.add(new JLabel(MESSAGES.getString("attacker")));
 
-        BaseCheckBox = new JCheckBox("Turret");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("turret"));
         BaseCheckBox.setToolTipText(
-              "<html>If true, attack players will receive<br>normal gun emplacements. Set false to make the<br>grant lopsided.</html>");
+              MESSAGES.getString("ifTrueAttackPlayersWillReceive.toolTip2"));
         BaseCheckBox.setName("AttackerReceivesGunEmplacement");
         attackerTurretBox.add(BaseCheckBox);
         attackerTurretBox.add(attackerTurretPanel);
 
         attackerTurretBox.setBorder(ClientTheme.createLineBorder());
 
-        defenderTurretBox.add(new JLabel("Defender"));
+        defenderTurretBox.add(new JLabel(MESSAGES.getString("defender")));
 
-        BaseCheckBox = new JCheckBox("Turret");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("turret"));
         BaseCheckBox.setToolTipText(
-              "<html>If true, defend players will receive<br>normal gun emplacements. Set false to make the<br>grant lopsided.</html>");
+              MESSAGES.getString("ifTrueDefendPlayersWillReceive.toolTip2"));
         BaseCheckBox.setName("DefenderReceivesGunEmplacement");
         defenderTurretBox.add(BaseCheckBox);
         defenderTurretBox.add(defenderTurretPanel);
@@ -1812,85 +1804,81 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         scenarioBox2.add(defenderTurretBox);
 
         BaseTextField = new JTextField(5);
-        attackerMinePanel.add(new JLabel("BV Per Conventional:", SwingConstants.TRAILING));
+        attackerMinePanel.add(new JLabel(MESSAGES.getString("bvPerConventional"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Set the BV amount for 1 conventional mine i.e set to 100<br>and the total of both armies bv is 10k you get 100 mines</html>");
+              MESSAGES.getString("setTheBvAmountFor1.toolTip"));
         BaseTextField.setName("AttackerBVPerConventional");
         attackerMinePanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMinePanel.add(new JLabel("Ton Per Conventional:", SwingConstants.TRAILING));
+        attackerMinePanel.add(new JLabel(MESSAGES.getString("tonPerConventional"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Set the Ton amount for 1 conventional mine i.e set to 100<br>and the total of both armies ton is 500 you get 5 mines</html>");
+              MESSAGES.getString("setTheTonAmountFor1.toolTip"));
         BaseTextField.setName("AttackerTonPerConventional");
         attackerMinePanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMinePanel.add(new JLabel("BV Per Vibra:", SwingConstants.TRAILING));
+        attackerMinePanel.add(new JLabel(MESSAGES.getString("bvPerVibra"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Set the BV amount for 1 vibra-mine i.e set to 100<br>and the total of both armies bv is 10k you " +
-                    "get 100 mines</html>");
+              MESSAGES.getString("setTheBvAmountFor1.toolTip2"));
         BaseTextField.setName("AttackerBVPerVibra");
         attackerMinePanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMinePanel.add(new JLabel("Ton Per Vibra:", SwingConstants.TRAILING));
+        attackerMinePanel.add(new JLabel(MESSAGES.getString("tonPerVibra"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Set the Ton amount for 1 vibra-mine i.e set to 100<br>and the total of both armies ton is 500 " +
-                    "you get 5 mines</html>");
+              MESSAGES.getString("setTheTonAmountFor1.toolTip2"));
         BaseTextField.setName("AttackerTonPerVibra");
         attackerMinePanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(attackerMinePanel, 4, 2);
 
         BaseTextField = new JTextField(5);
-        defenderMinePanel.add(new JLabel("BV Per Conventional:", SwingConstants.TRAILING));
+        defenderMinePanel.add(new JLabel(MESSAGES.getString("bvPerConventional"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Set the BV amount for 1 conventional mine i.e set to 100<br>and the total of both armies bv is 10k you get 100 mines</html>");
+              MESSAGES.getString("setTheBvAmountFor1.toolTip"));
         BaseTextField.setName("DefenderBVPerConventional");
         defenderMinePanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMinePanel.add(new JLabel("Ton Per Conventional:", SwingConstants.TRAILING));
+        defenderMinePanel.add(new JLabel(MESSAGES.getString("tonPerConventional"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Set the Ton amount for 1 conventional mine i.e set to 100<br>and the total of both armies ton is 500 you get 5 mines</html>");
+              MESSAGES.getString("setTheTonAmountFor1.toolTip"));
         BaseTextField.setName("DefenderTonPerConventional");
         defenderMinePanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMinePanel.add(new JLabel("BV Per Vibra:", SwingConstants.TRAILING));
+        defenderMinePanel.add(new JLabel(MESSAGES.getString("bvPerVibra"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Set the BV amount for 1 vibra-mine i.e set to 100<br>and the total of both armies bv is 10k you " +
-                    "get 100 mines</html>");
+              MESSAGES.getString("setTheBvAmountFor1.toolTip2"));
         BaseTextField.setName("DefenderBVPerVibra");
         defenderMinePanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMinePanel.add(new JLabel("Ton Per Vibra:", SwingConstants.TRAILING));
+        defenderMinePanel.add(new JLabel(MESSAGES.getString("tonPerVibra"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Set the Ton amount for 1 vibra-mine i.e set to 100<br>and the total of both armies ton is 500 " +
-                    "you get 5 mines</html>");
+              MESSAGES.getString("setTheTonAmountFor1.toolTip2"));
         BaseTextField.setName("DefenderTonPerVibra");
         defenderMinePanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(defenderMinePanel, 4, 2);
 
-        attackerMineBox.add(new JLabel("Attacker"));
+        attackerMineBox.add(new JLabel(MESSAGES.getString("attacker")));
 
-        BaseCheckBox = new JCheckBox("Mine");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("mine"));
         BaseCheckBox.setToolTipText(
-              "<html>If true, attacking players will receive mines.<br>Set false to make the grant lopsided.</html>");
+              MESSAGES.getString("ifTrueAttackingPlayersWillReceive.toolTip"));
         BaseCheckBox.setName("AttackerReceivesMines");
         attackerMineBox.add(BaseCheckBox);
         attackerMineBox.add(attackerMinePanel);
 
         attackerMineBox.setBorder(ClientTheme.createLineBorder());
 
-        defenderMineBox.add(new JLabel("Defender"));
+        defenderMineBox.add(new JLabel(MESSAGES.getString("defender")));
 
-        BaseCheckBox = new JCheckBox("Mine");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("mine"));
         BaseCheckBox.setToolTipText(
-              "<html>If true, defending players will receive mines.<br>Set false to make the grant lopsided.</html>");
+              MESSAGES.getString("ifTrueDefendingPlayersWillReceive.toolTip"));
         BaseCheckBox.setName("DefenderReceivesMines");
         defenderMineBox.add(BaseCheckBox);
         defenderMineBox.add(defenderMinePanel);
@@ -1900,25 +1888,16 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         scenarioBox3.add(attackerMineBox);
         scenarioBox3.add(defenderMineBox);
 
-        BotsBox.add(new JLabel("Bots"));
+        BotsBox.add(new JLabel(MESSAGES.getString("bots")));
         BotsBox.setBorder(ClientTheme.createLineBorder());
 
-        BaseCheckBox = new JCheckBox("Bots Control all Support Units");
-        BaseCheckBox.setToolTipText("<html>If true any support units giving to the task" +
-                                          "<br>are given to a bot to be controlled by instead." +
-                                          "<br>this includes arty gun emplacements and mines" +
-                                          "<br>all players will be given a bot and any support" +
-                                          "<br>that would have gone to that player will goto the bot" +
-                                          "<br>instead." +
-                                          "<br>NOTE: bots will fire upon all players and other bots" +
-                                          "<br>if not on the same team!</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("botsControlAllSupportUnits"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifTrueAnySupportUnitsGiving.toolTip"));
         BaseCheckBox.setName("BotControlsAll");
         BotsPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Bots are all on the same team.");
-        BaseCheckBox.setToolTipText("<html>If set all bots will be added to the same team" +
-                                          "<br>This way all bots will attack the players and not" +
-                                          "<br>other bots. Bots unite!</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("botsAreAllOnTheSame"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifSetAllBotsWillBe.toolTip"));
         BaseCheckBox.setName("BotsAllOnSameTeam");
         BotsPanel.add(BaseCheckBox);
 
@@ -1929,300 +1908,289 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         scenarioBox4.add(BotsBox);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Min Armies:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Min number of MUL armies a Defender can receive</html>");
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("minArmies"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfMulArmiesA.toolTip"));
         BaseTextField.setName("MinDefenderMulArmies");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Max Armies:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Max number of MUL armies a Defender can receive</html>");
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("maxArmies"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfMulArmiesA.toolTip"));
         BaseTextField.setName("MaxDefenderMulArmies");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Mul Army List:", SwingConstants.TRAILING));
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("mulArmyList"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>List of the MUL files to choose from separated by ; <br>These files exist in the servers data\\armies folder</html>");
+              MESSAGES.getString("listOfTheMulFilesTo.toolTip"));
         BaseTextField.setName("DefenderMulArmyList");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Min Meks:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Min number of MUL Meks a Defender can receive</html>");
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("minMeks"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfMulMeksA.toolTip"));
         BaseTextField.setName("MinDefenderMulMeks");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Max Meks:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Max number of MUL Meks a Defender can receive</html>");
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("maxMeks"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfMulMeksA.toolTip"));
         BaseTextField.setName("MaxDefenderMulMeks");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Mul Mek List:", SwingConstants.TRAILING));
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("mulMekList"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>List of the MUL files to choose from separated by ; <br>These files exist in the servers data\\armies folder</html>");
+              MESSAGES.getString("listOfTheMulFilesTo.toolTip"));
         BaseTextField.setName("DefenderMulMekList");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Min Vee:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Min number of MUL Vee a Defender can receive</html>");
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("minVee"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfMulVeeA.toolTip"));
         BaseTextField.setName("MinDefenderMulVehicles");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Max Vee:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Max number of MUL vee a Defender can receive</html>");
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("maxVee"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfMulVeeA.toolTip"));
         BaseTextField.setName("MaxDefenderMulVehicles");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Mul Vee List:", SwingConstants.TRAILING));
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("mulVeeList"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>List of the MUL files to choose from separated by ; <br>These files exist in the servers data\\armies folder</html>");
+              MESSAGES.getString("listOfTheMulFilesTo.toolTip"));
         BaseTextField.setName("DefenderMulVehicleList");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Min Inf:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Min number of MUL Infantry a Defender can receive</html>");
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("minInf"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfMulInfantryA.toolTip"));
         BaseTextField.setName("MinDefenderMulInf");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Max Inf:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Max number of MUL Infantry a Defender can receive</html>");
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("maxInf"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfMulInfantryA.toolTip"));
         BaseTextField.setName("MaxDefenderMulInf");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Mul Inf List:", SwingConstants.TRAILING));
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("mulInfList"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>List of the MUL files to choose from separated by ; <br>These files exist in the servers " +
-                    "data/armies folder</html>");
+              MESSAGES.getString("listOfTheMulFilesTo.toolTip2"));
         BaseTextField.setName("DefenderMulInfList");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Min BA:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Min number of MUL BA a Defender can receive</html>");
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("minBa"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfMulBaA.toolTip"));
         BaseTextField.setName("MinDefenderMulBA");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Max BA:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Max number of MUL BA a Defender can receive</html>");
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("maxBa"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfMulBaA.toolTip"));
         BaseTextField.setName("MaxDefenderMulBA");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Mul BA List:", SwingConstants.TRAILING));
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("mulBaList"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>List of the MUL files to choose from separated by ; <br>These files exist in the servers " +
-                    "data/armies folder</html>");
+              MESSAGES.getString("listOfTheMulFilesTo.toolTip2"));
         BaseTextField.setName("DefenderMulBAList");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Min Aero:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Min number of MUL Aero a Defender can receive</html>");
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("minAero"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfMulAeroA.toolTip"));
         BaseTextField.setName("MinDefenderMulAero");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Max Aero:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Max number of MUL Aero a Defender can receive</html>");
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("maxAero"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfMulAeroA.toolTip"));
         BaseTextField.setName("MaxDefenderMulAero");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Mul Army List:", SwingConstants.TRAILING));
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("mulArmyList"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>List of the MUL files to choose from separated by ; <br>These files exist in the servers " +
-                    "data/armies folder</html>");
+              MESSAGES.getString("listOfTheMulFilesTo.toolTip2"));
         BaseTextField.setName("DefenderMulAeroList");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Min Proto:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Min number of MUL Proto a Defender can receive</html>");
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("minProto"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfMulProtoA.toolTip"));
         BaseTextField.setName("MinDefenderMulProto");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Max Proto:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Max number of MUL Proto a Defender can receive</html>");
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("maxProto"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfMulProtoA.toolTip"));
         BaseTextField.setName("MaxDefenderMulProto");
         defenderMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderMULPanel.add(new JLabel("Mul Proto List:", SwingConstants.TRAILING));
+        defenderMULPanel.add(new JLabel(MESSAGES.getString("mulProtoList"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>List of the MUL files to choose from separated by ; <br>These files exist in the servers " +
-                    "data/armies folder</html>");
+              MESSAGES.getString("listOfTheMulFilesTo.toolTip2"));
         BaseTextField.setName("DefenderMulProtoList");
         defenderMULPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(defenderMULPanel, 6);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Min Armies:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Min number of MUL armies a Attacker can receive</html>");
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("minArmies"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfMulArmiesA.toolTip2"));
         BaseTextField.setName("MinAttackerMulArmies");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Max Armies:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Max number of MUL armies a Attacker can receive</html>");
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("maxArmies"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfMulArmiesA.toolTip2"));
         BaseTextField.setName("MaxAttackerMulArmies");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Mul Army List:", SwingConstants.TRAILING));
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("mulArmyList"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>List of the MUL files to choose from separated by ; <br>These files exist in the servers " +
-                    "data/armies folder</html>");
+              MESSAGES.getString("listOfTheMulFilesTo.toolTip2"));
         BaseTextField.setName("AttackerMulArmyList");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Min Meks:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Min number of MUL Meks a Attacker can receive</html>");
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("minMeks"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfMulMeksA.toolTip2"));
         BaseTextField.setName("MinAttackerMulMeks");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Max Meks:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Max number of MUL Meks a Attacker can receive</html>");
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("maxMeks"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfMulMeksA.toolTip2"));
         BaseTextField.setName("MaxAttackerMulMeks");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Mul Mek List:", SwingConstants.TRAILING));
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("mulMekList"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>List of the MUL files to choose from separated by ; <br>These files exist in the servers " +
-                    "data/armies folder</html>");
+              MESSAGES.getString("listOfTheMulFilesTo.toolTip2"));
         BaseTextField.setName("AttackerMulMekList");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Min Vee:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Min number of MUL Vee a Attacker can receive</html>");
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("minVee"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfMulVeeA.toolTip2"));
         BaseTextField.setName("MinAttackerMulVehicles");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Max Vee:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Max number of MUL vee a Attacker can receive</html>");
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("maxVee"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfMulVeeA.toolTip2"));
         BaseTextField.setName("MaxAttackerMulVehicles");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Mul Vee List:", SwingConstants.TRAILING));
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("mulVeeList"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>List of the MUL files to choose from separated by ; <br>These files exist in the servers " +
-                    "data/armies folder</html>");
+              MESSAGES.getString("listOfTheMulFilesTo.toolTip2"));
         BaseTextField.setName("AttackerMulVehicleList");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Min Inf:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Min number of MUL Infantry a Attacker can receive</html>");
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("minInf"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfMulInfantryA.toolTip2"));
         BaseTextField.setName("MinAttackerMulInf");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Max Inf:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Max number of MUL Infantry a Attacker can receive</html>");
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("maxInf"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfMulInfantryA.toolTip2"));
         BaseTextField.setName("MaxAttackerMulInf");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Mul Inf List:", SwingConstants.TRAILING));
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("mulInfList"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>List of the MUL files to choose from separated by ; <br>These files exist in the servers " +
-                    "data/armies folder</html>");
+              MESSAGES.getString("listOfTheMulFilesTo.toolTip2"));
         BaseTextField.setName("AttackerMulInfList");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Min BA:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Min number of MUL BA a Attacker can receive</html>");
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("minBa"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfMulBaA.toolTip2"));
         BaseTextField.setName("MinAttackerMulBA");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Max BA:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Max number of MUL BA a Attacker can receive</html>");
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("maxBa"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfMulBaA.toolTip2"));
         BaseTextField.setName("MaxAttackerMulBA");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Mul BA List:", SwingConstants.TRAILING));
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("mulBaList"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>List of the MUL files to choose from separated by ; <br>These files exist in the servers " +
-                    "data/armies folder</html>");
+              MESSAGES.getString("listOfTheMulFilesTo.toolTip2"));
         BaseTextField.setName("AttackerMulBAList");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Min Aero:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Min number of MUL Aero a Attacker can receive</html>");
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("minAero"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfMulAeroA.toolTip2"));
         BaseTextField.setName("MinAttackerMulAero");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Max Aero:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Max number of MUL Aero a Attacker can receive</html>");
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("maxAero"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfMulAeroA.toolTip2"));
         BaseTextField.setName("MaxAttackerMulAero");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Mul Army List:", SwingConstants.TRAILING));
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("mulArmyList"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>List of the MUL files to choose from separated by ; <br>These files exist in the servers " +
-                    "data/armies folder</html>");
+              MESSAGES.getString("listOfTheMulFilesTo.toolTip2"));
         BaseTextField.setName("AttackerMulAeroList");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Min Proto:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Min number of MUL Proto a Attacker can receive</html>");
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("minProto"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minNumberOfMulProtoA.toolTip2"));
         BaseTextField.setName("MinAttackerMulProto");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Max Proto:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Max number of MUL Proto a Attacker can receive</html>");
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("maxProto"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxNumberOfMulProtoA.toolTip2"));
         BaseTextField.setName("MaxAttackerMulProto");
         attackerMULPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerMULPanel.add(new JLabel("Mul Proto List:", SwingConstants.TRAILING));
+        attackerMULPanel.add(new JLabel(MESSAGES.getString("mulProtoList"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>List of the MUL files to choose from separated by ; <br>These files exist in the servers " +
-                    "data/armies folder</html>");
+              MESSAGES.getString("listOfTheMulFilesTo.toolTip2"));
         BaseTextField.setName("AttackerMulProtoList");
         attackerMULPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(attackerMULPanel, 6);
 
-        attackerMULBox.add(new JLabel("Attacker"));
+        attackerMULBox.add(new JLabel(MESSAGES.getString("attacker")));
 
-        BaseCheckBox = new JCheckBox("MUL Armies");
-        BaseCheckBox.setToolTipText("<html>If true, attacking players will receive Mul Armies.</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("mulArmies"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifTrueAttackingPlayersWillReceive.toolTip2"));
         BaseCheckBox.setName("AttackerReceivesMULArmy");
         attackerMULBox.add(BaseCheckBox);
         attackerMULBox.add(attackerMULPanel);
 
         attackerMULBox.setBorder(ClientTheme.createLineBorder());
 
-        defenderMULBox.add(new JLabel("Defender"));
+        defenderMULBox.add(new JLabel(MESSAGES.getString("defender")));
 
-        BaseCheckBox = new JCheckBox("MUL Armies");
-        BaseCheckBox.setToolTipText("<html>If true, defending players will receive Mul Armies.</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("mulArmies"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifTrueDefendingPlayersWillReceive.toolTip2"));
         BaseCheckBox.setName("DefenderReceivesMULArmy");
         defenderMULBox.add(BaseCheckBox);
         defenderMULBox.add(defenderMULPanel);
@@ -2297,289 +2265,287 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         JPanel fleeingPanel = new JPanel(new SpringLayout());
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Money Paid:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("flat amount attacker is paid for participating");
+        attackerPanel.add(new JLabel(MESSAGES.getString("moneyPaid"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("flatAmountAttackerIsPaidFor.toolTip"));
         BaseTextField.setName("BaseAttackerPayCBills");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Flu Paid:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("flat amount attacker is paid for participating");
+        attackerPanel.add(new JLabel(MESSAGES.getString("fluPaid"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("flatAmountAttackerIsPaidFor.toolTip"));
         BaseTextField.setName("BaseAttackerPayInfluence");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Exp Paid:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("flat amount attacker is paid for participating");
+        attackerPanel.add(new JLabel(MESSAGES.getString("expPaid"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("flatAmountAttackerIsPaidFor.toolTip"));
         BaseTextField.setName("BaseAttackerPayExperience");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Money per BV:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("moneyPerBv"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>1 CBill added to Base pay for every complete<br>increment. ie - if 2, will add BV/2 C-Bills to " +
-                    "pay</html>");
+              MESSAGES.getString("1CbillAddedToBasePay.toolTip"));
         BaseTextField.setName("AttackerPayBVforCBill");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Flu per BV:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("fluPerBv"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>1 flu added to Base pay for every complete<br>increment. ie - if 2, will add BV/2 flu to pay</html>");
+              MESSAGES.getString("1FluAddedToBasePay.toolTip"));
         BaseTextField.setName("AttackerPayBVforInfluence");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Exp per BV:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("expPerBv"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>1 Exp added to Base pay for every complete<br>increment. ie - if 2, will add BV/2 Exp to pay</html>");
+              MESSAGES.getString("1ExpAddedToBasePay.toolTip"));
         BaseTextField.setName("AttackerPayBVforExperience");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("RP per BV:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("rpPerBv"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>1 RP added to Base pay for every complete<br>increment. ie - if 2, will add BV/2 RP to pay</html>");
+              MESSAGES.getString("1RpAddedToBasePay.toolTip"));
         BaseTextField.setName("AttackerPayBVforRP");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Win Money:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("flat boost to pay for winning attack");
+        attackerPanel.add(new JLabel(MESSAGES.getString("winMoney"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("flatBoostToPayForWinning.toolTip"));
         BaseTextField.setName("AttackerWinModifierCBillsFlat");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Loss Money:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("flat drop in pay for losing attack");
+        attackerPanel.add(new JLabel(MESSAGES.getString("lossMoney"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("flatDropInPayForLosing.toolTip"));
         BaseTextField.setName("AttackerLossModifierCBillsFlat");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Win %Mod Money:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("winModMoney"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Double value. The base amounts + bv adjustments +<br>flat adjustments are modified upward by this percent.</html>");
+              MESSAGES.getString("doubleValueTheBaseAmountsBv.toolTip"));
         BaseTextField.setName("AttackerWinModifierCBillsPercent");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Loss %Mod Money:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("lossModMoney"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Double value. The base amounts + bv adjustments +<br>flat adjustments are modified downward by this percent.</html>");
+              MESSAGES.getString("doubleValueTheBaseAmountsBv.toolTip2"));
         BaseTextField.setName("AttackerLossModifierCBillsPercent");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Win Flu:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("flat boost to pay for winning attack");
+        attackerPanel.add(new JLabel(MESSAGES.getString("winFlu"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("flatBoostToPayForWinning.toolTip"));
         BaseTextField.setName("AttackerWinModifierInfluenceFlat");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Loss Flu:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("flat drop in pay for losing attack");
+        attackerPanel.add(new JLabel(MESSAGES.getString("lossFlu"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("flatDropInPayForLosing.toolTip"));
         BaseTextField.setName("AttackerLossModifierInfluenceFlat");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Win %Mod Flu:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("winModFlu"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Double value. The base amounts + bv adjustments +<br>flat adjustments are modified upward by this percent.</html>");
+              MESSAGES.getString("doubleValueTheBaseAmountsBv.toolTip"));
         BaseTextField.setName("AttackerWinModifierInfluencePercent");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Loss %Mod Flu:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("lossModFlu"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Double value. The base amounts + bv adjustments +<br>flat adjustments are modified downward by this percent.</html>");
+              MESSAGES.getString("doubleValueTheBaseAmountsBv.toolTip2"));
         BaseTextField.setName("AttackerLossModifierInfluencePercent");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Win Exp:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("flat boost to pay for winning attack");
+        attackerPanel.add(new JLabel(MESSAGES.getString("winExp"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("flatBoostToPayForWinning.toolTip"));
         BaseTextField.setName("AttackerWinModifierExperienceFlat");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Loss Exp:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("flat drop in pay for losing attack");
+        attackerPanel.add(new JLabel(MESSAGES.getString("lossExp"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("flatDropInPayForLosing.toolTip"));
         BaseTextField.setName("AttackerLossModifierExperienceFlat");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Win %Mod Exp:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("winModExp"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Double value. The base amounts + bv adjustments +<br>flat adjustments are modified upward by this percent.</html>");
+              MESSAGES.getString("doubleValueTheBaseAmountsBv.toolTip"));
         BaseTextField.setName("AttackerWinModifierExperiencePercent");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Loss %Mod Exp:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("lossModExp"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Double value. The base amounts + bv adjustments +<br>flat adjustments are modified downward by this percent.</html>");
+              MESSAGES.getString("doubleValueTheBaseAmountsBv.toolTip2"));
         BaseTextField.setName("AttackerLossModifierExperiencePercent");
         attackerPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(attackerPanel, 10, 4);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Money Paid:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("flat amount defender is paid for participating");
+        defenderPanel.add(new JLabel(MESSAGES.getString("moneyPaid"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("flatAmountDefenderIsPaidFor.toolTip"));
         BaseTextField.setName("BaseDefenderPayCBills");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Flu Paid:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("flat amount defender is paid for participating");
+        defenderPanel.add(new JLabel(MESSAGES.getString("fluPaid"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("flatAmountDefenderIsPaidFor.toolTip"));
         BaseTextField.setName("BaseDefenderPayInfluence");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Exp Paid:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("flat amount defender is paid for participating");
+        defenderPanel.add(new JLabel(MESSAGES.getString("expPaid"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("flatAmountDefenderIsPaidFor.toolTip"));
         BaseTextField.setName("BaseDefenderPayExperience");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Money per BV:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("moneyPerBv"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>1 CBill added to Base pay for every complete<br>increment. ie - if 2, will add BV/2 C-Bills to " +
-                    "pay</html>");
+              MESSAGES.getString("1CbillAddedToBasePay.toolTip"));
         BaseTextField.setName("DefenderPayBVforCBill");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Flu per BV:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("fluPerBv"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>1 flu added to Base pay for every complete<br>increment. ie - if 2, will add BV/2 flu to pay</html>");
+              MESSAGES.getString("1FluAddedToBasePay.toolTip"));
         BaseTextField.setName("DefenderPayBVforInfluence");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Exp per BV:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("expPerBv"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>1 Exp added to Base pay for every complete<br>increment. ie - if 2, will add BV/2 Exp to pay</html>");
+              MESSAGES.getString("1ExpAddedToBasePay.toolTip"));
         BaseTextField.setName("DefenderPayBVforExperience");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("RP per BV:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("rpPerBv"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>1 RP added to Base pay for every complete<br>increment. ie - if 2, will add BV/2 RP to pay</html>");
+              MESSAGES.getString("1RpAddedToBasePay.toolTip"));
         BaseTextField.setName("DefenderPayBVforRP");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Win Money:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("flat boost to pay for winning defend");
+        defenderPanel.add(new JLabel(MESSAGES.getString("winMoney"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("flatBoostToPayForWinning.toolTip2"));
         BaseTextField.setName("DefenderWinModifierCBillsFlat");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Loss Money:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("flat drop in pay for losing defend");
+        defenderPanel.add(new JLabel(MESSAGES.getString("lossMoney"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("flatDropInPayForLosing.toolTip2"));
         BaseTextField.setName("DefenderLossModifierCBillsFlat");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Win %Mod Money:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("winModMoney"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Double value. The base amounts + bv adjustments +<br>flat adjustments are modified upward by this percent.</html>");
+              MESSAGES.getString("doubleValueTheBaseAmountsBv.toolTip"));
         BaseTextField.setName("DefenderWinModifierCBillsPercent");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Loss %Mod Money:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("lossModMoney"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Double value. The base amounts + bv adjustments +<br>flat adjustments are modified downward by this percent.</html>");
+              MESSAGES.getString("doubleValueTheBaseAmountsBv.toolTip2"));
         BaseTextField.setName("DefenderLossModifierCBillsPercent");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Win Flu:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("flat boost to pay for winning defend");
+        defenderPanel.add(new JLabel(MESSAGES.getString("winFlu"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("flatBoostToPayForWinning.toolTip2"));
         BaseTextField.setName("DefenderWinModifierInfluenceFlat");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Loss Flu:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("flat drop in pay for losing defend");
+        defenderPanel.add(new JLabel(MESSAGES.getString("lossFlu"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("flatDropInPayForLosing.toolTip2"));
         BaseTextField.setName("DefenderLossModifierInfluenceFlat");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Win %Mod Flu:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("winModFlu"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Double value. The base amounts + bv adjustments +<br>flat adjustments are modified upward by this percent.</html>");
+              MESSAGES.getString("doubleValueTheBaseAmountsBv.toolTip"));
         BaseTextField.setName("DefenderWinModifierInfluencePercent");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Loss %Mod Flu:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("lossModFlu"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Double value. The base amounts + bv adjustments +<br>flat adjustments are modified downward by this percent.</html>");
+              MESSAGES.getString("doubleValueTheBaseAmountsBv.toolTip2"));
         BaseTextField.setName("DefenderLossModifierInfluencePercent");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Win Exp:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("flat boost to pay for winning defend");
+        defenderPanel.add(new JLabel(MESSAGES.getString("winExp"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("flatBoostToPayForWinning.toolTip2"));
         BaseTextField.setName("DefenderWinModifierExperienceFlat");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Loss Exp:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("flat drop in pay for losing defend");
+        defenderPanel.add(new JLabel(MESSAGES.getString("lossExp"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("flatDropInPayForLosing.toolTip2"));
         BaseTextField.setName("DefenderLossModifierExperienceFlat");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Win %Mod Exp:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("winModExp"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Double value. The base amounts + bv adjustments +<br>flat adjustments are modified upward by this percent.</html>");
+              MESSAGES.getString("doubleValueTheBaseAmountsBv.toolTip"));
         BaseTextField.setName("DefenderWinModifierExperiencePercent");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Loss %Mod Exp:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("lossModExp"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Double value. The base amounts + bv adjustments +<br>flat adjustments are modified downward by this percent.</html>");
+              MESSAGES.getString("doubleValueTheBaseAmountsBv.toolTip2"));
         BaseTextField.setName("DefenderLossModifierExperiencePercent");
         defenderPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(defenderPanel, 10, 4);
 
         BaseTextField = new JTextField(5);
-        outcomePanel.add(new JLabel("Attacker RP:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("number of RP to give Attacker(s)");
+        outcomePanel.add(new JLabel(MESSAGES.getString("attackerRp"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("numberOfRpToGiveAttacker.toolTip"));
         BaseTextField.setName("RPForAttacker");
         outcomePanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        outcomePanel.add(new JLabel("Defender RP:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("num RP to give Defender(s)");
+        outcomePanel.add(new JLabel(MESSAGES.getString("defenderRp"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("numRpToGiveDefenderS.toolTip"));
         BaseTextField.setName("RPForDefender");
         outcomePanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        outcomePanel.add(new JLabel("Winner RP:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("num RP to give Winner");
+        outcomePanel.add(new JLabel(MESSAGES.getString("winnerRp"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("numRpToGiveWinner.toolTip"));
         BaseTextField.setName("RPForWinner");
         outcomePanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        outcomePanel.add(new JLabel("Loser RP:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("num RP to give Loser");
+        outcomePanel.add(new JLabel(MESSAGES.getString("loserRp"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("numRpToGiveLoser.toolTip"));
         BaseTextField.setName("RPForLoser");
         outcomePanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(outcomePanel, 2, 4);
 
-        outcomeBox.add(new JLabel("Reward Points"));
+        outcomeBox.add(new JLabel(MESSAGES.getString("rewardPoints")));
 
-        BaseCheckBox = new JCheckBox("Winner Only Gets RP");
-        BaseCheckBox.setToolTipText("use to restrict attack/def RP to winning players");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("winnerOnlyGetsRp"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("useToRestrictAttackDefRp.toolTip"));
         BaseCheckBox.setName("OnlyGiveRPtoWinners");
         outcomeBox.add(BaseCheckBox);
 
@@ -2587,63 +2553,63 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         outcomeBox.setBorder(ClientTheme.createLineBorder());
 
         BaseTextField = new JTextField(5);
-        penaltyPanel.add(new JLabel("Min BV Difference:", SwingConstants.TRAILING));
+        penaltyPanel.add(new JLabel(MESSAGES.getString("minBvDifference"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html><b>NOTE:</b>This is a double field. 0.25 = 25%<br>This is the min difference between the starting BV of the losers army<br>and his ending BV. if the difference is less then this<br>the player will not get a full payout</html>");
+              MESSAGES.getString("noteThisIsADoubleField.toolTip"));
         BaseTextField.setName("MinBVDifferenceForFullPay");
         penaltyPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        penaltyPanel.add(new JLabel("BV Failure Payment Mod:", SwingConstants.TRAILING));
+        penaltyPanel.add(new JLabel(MESSAGES.getString("bvFailurePaymentMod"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html><b>NOTE:</b>This is an Integer Field. 25 = 25%<br>This is percentage the payment is reduced to when players<br>fail to meet the min BV difference</html>");
+              MESSAGES.getString("noteThisIsAnIntegerField.toolTip"));
         BaseTextField.setName("BVFailurePaymentModifier");
         penaltyPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(penaltyPanel, 4);
-        penaltyBox.add(new JLabel("BV Payment Penalties"));
+        penaltyBox.add(new JLabel(MESSAGES.getString("bvPaymentPenalties")));
         penaltyBox.add(penaltyPanel);
         penaltyBox.setBorder(ClientTheme.createLineBorder());
 
         BaseTextField = new JTextField(5);
-        fleeingPanel.add(new JLabel("Fled Salvage Chance:", SwingConstants.TRAILING));
+        fleeingPanel.add(new JLabel(MESSAGES.getString("fledSalvageChance"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html><b>NOTE:</b>This is an Integer Field. 25 = 25%<br>Chance that a unit that flees the field is put into the salvage pool. Default 0</html>");
+              MESSAGES.getString("noteThisIsAnIntegerField.toolTip2"));
         BaseTextField.setName("FledUnitSalvageChance");
         fleeingPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        fleeingPanel.add(new JLabel("Fled Scrapped Chance:", SwingConstants.TRAILING));
+        fleeingPanel.add(new JLabel(MESSAGES.getString("fledScrappedChance"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html><b>NOTE:</b>This is an Integer Field. 25 = 25%<br>Chance, out of 100, that a unit that flees the field is scrapped. Default 0.</html>");
+              MESSAGES.getString("noteThisIsAnIntegerField.toolTip3"));
         BaseTextField.setName("FledUnitScrappedChance");
         fleeingPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        fleeingPanel.add(new JLabel("Pushed Salvage Chance:", SwingConstants.TRAILING));
+        fleeingPanel.add(new JLabel(MESSAGES.getString("pushedSalvageChance"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html><b>NOTE:</b>This is an Integer Field. 25 = 25%<br>Chance that a unit that is pushed off the field is put into the salvage pool. Default 0</html>");
+              MESSAGES.getString("noteThisIsAnIntegerField.toolTip4"));
         BaseTextField.setName("PushedUnitSalvageChance");
         fleeingPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        fleeingPanel.add(new JLabel("Pushed Scrapped Chance:", SwingConstants.TRAILING));
+        fleeingPanel.add(new JLabel(MESSAGES.getString("pushedScrappedChance"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html><b>NOTE:</b>This is an Integer Field. 25 = 25%<br>Chance, out of 100, that a unit that is pushed off the field is scrapped. Default 0.</html>");
+              MESSAGES.getString("noteThisIsAnIntegerField.toolTip5"));
         BaseTextField.setName("PushedUnitScrappedChance");
         fleeingPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        fleeingPanel.add(new JLabel("Engined Units Scrapped:", SwingConstants.TRAILING));
+        fleeingPanel.add(new JLabel(MESSAGES.getString("enginedUnitsScrapped"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html><b>NOTE:</b>This is an Integer Field. 25 = 25%<br>Chance, out of 100, that an engined unit is utterly<br>destroyed while trying to be salvaged. Default 0</html>");
+              MESSAGES.getString("noteThisIsAnIntegerField.toolTip6"));
         BaseTextField.setName("EnginedUnitsScrappedChance");
         fleeingPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        fleeingPanel.add(new JLabel("Forced Salvaged Units Scrapped:", SwingConstants.TRAILING));
+        fleeingPanel.add(new JLabel(MESSAGES.getString("forcedSalvagedUnitsScrapped"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html><html><b>NOTE:</b>This is an Integer Field. 25 = 25%<br>Chance, out of 100, that a legged/gyroed unit is utterly destroyed while trying to be salvaged. Default 0</html>");
+              MESSAGES.getString("noteThisIsAnIntegerField.toolTip7"));
         BaseTextField.setName("ForcedSalvageUnitsScrappedChance");
         fleeingPanel.add(BaseTextField);
 
@@ -2652,23 +2618,23 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         JPanel checkBoxPanel = new JPanel();
         JPanel salvageOptionsPanel = new JPanel();
 
-        BaseCheckBox = new JCheckBox("Use Separate Legged/Gyroed Salvage Chance");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("useSeparateLeggedGyroedSalvageChance"));
         BaseCheckBox.setName("UseSeparateLegAndGyroScrappedChance");
         checkBoxPanel.add(BaseCheckBox);
 
         BaseTextField = new JTextField(5);
-        salvageOptionsPanel.add(new JLabel("Gyro'd Units Scrapped:", SwingConstants.TRAILING));
+        salvageOptionsPanel.add(new JLabel(MESSAGES.getString("gyroDUnitsScrapped"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html><b>NOTE:</b>This is an Integer Field. 25 = 25%<br> Chance, out of 100, that a gyro'd unit is utterly destroyed while trying to be salvaged.  Default 0</html>");
+              MESSAGES.getString("noteThisIsAnIntegerField.toolTip8"));
         BaseTextField.setName("GyroedUnitsScrappedChance");
         salvageOptionsPanel.add(BaseTextField);
 
         salvageOptionsPanel.add(new JLabel("    "));
 
         BaseTextField = new JTextField(5);
-        salvageOptionsPanel.add(new JLabel("Legged Units Scrapped:", SwingConstants.TRAILING));
+        salvageOptionsPanel.add(new JLabel(MESSAGES.getString("leggedUnitsScrapped"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html><b>NOTE:</b>This is an Integer Field. 25 = 25%<br> Chance, out of 100, that a legged unit is utterly destroyed while trying to be salvaged.  Default 0</html>");
+              MESSAGES.getString("noteThisIsAnIntegerField.toolTip9"));
         BaseTextField.setName("LeggedUnitsScrappedChance");
         salvageOptionsPanel.add(BaseTextField);
 
@@ -2676,17 +2642,17 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         separateSalvagePanel.add(salvageOptionsPanel);
 
         SpringLayoutHelper.setupSpringGrid(fleeingPanel, 4);
-        fleeingBox.add(new JLabel("Fleeing Penalties"));
+        fleeingBox.add(new JLabel(MESSAGES.getString("fleeingPenalties")));
         fleeingBox.add(fleeingPanel);
         fleeingBox.add(separateSalvagePanel);
         fleeingBox.setBorder(ClientTheme.createLineBorder());
 
-        attackerBox.add(new JLabel("Attacker"));
+        attackerBox.add(new JLabel(MESSAGES.getString("attacker")));
         attackerBox.add(attackerPanel);
 
         attackerBox.setBorder(ClientTheme.createLineBorder());
 
-        defenderBox.add(new JLabel("Defender"));
+        defenderBox.add(new JLabel(MESSAGES.getString("defender")));
         defenderBox.add(defenderPanel);
 
         defenderBox.setBorder(ClientTheme.createLineBorder());
@@ -2722,69 +2688,69 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         defenderPanel = new JPanel(new SpringLayout());
 
         BaseTextField = new JTextField();
-        attackerPanel.add(new JLabel("Base Salvage%:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText(" attacker starting salvage rate if he wins");
+        attackerPanel.add(new JLabel(MESSAGES.getString("baseSalvage"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("attackerStartingSalvageRateIfHe.toolTip"));
         BaseTextField.setName("BaseAttackerSalvagePercent");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField();
-        attackerPanel.add(new JLabel("Salvage Adjustment:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("salvageAdjustment"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Adjustment after each salvage attempt. IE - if base<br>is 50, and adjust is 20, 2nd attempt will be 30 or 70<br>30 if salvage attempt was successful 70 if not.</html>");
+              MESSAGES.getString("adjustmentAfterEachSalvageAttemptIe.toolTip"));
         BaseTextField.setName("AttackerSalvageAdjustment");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField();
-        attackerPanel.add(new JLabel("BV To Boost Salvage:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("bvToBoostSalvage"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>UnitBV/BVToBoost is the starting cost of salvage. If<br>set to 0, salvage will be *FREE*. IMPORTANT!</html>");
+              MESSAGES.getString("unitbvBvtoboostIsTheStartingCost.toolTip"));
         BaseTextField.setName("BVToBoostAttackerSalvageCost");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField();
-        attackerPanel.add(new JLabel("Salvage Cost Mod:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("salvageCostMod"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>salvage cost multiplier. is a double. entry of .75 will<br>reduce cost by 25%, entry of 2.00 will double the cost<br>to salvage a unit.</html>");
+              MESSAGES.getString("salvageCostMultiplierIsADouble.toolTip"));
         BaseTextField.setName("AttackerSalvageCostModifier");
         attackerPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(attackerPanel, 4, 2);
 
         BaseTextField = new JTextField();
-        defenderPanel.add(new JLabel("Base Salvage%:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText(" defender starting salvage rate if he wins");
+        defenderPanel.add(new JLabel(MESSAGES.getString("baseSalvage"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("defenderStartingSalvageRateIfHe.toolTip"));
         BaseTextField.setName("BaseDefenderSalvagePercent");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField();
-        defenderPanel.add(new JLabel("Salvage Adjustment:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("salvageAdjustment"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Adjustment after each salvage attempt. IE - if base<br>is 50, and adjust is 20, 2nd attempt will be 30 or 70<br>30 if salvage attempt was successful 70 if not.</html>");
+              MESSAGES.getString("adjustmentAfterEachSalvageAttemptIe.toolTip"));
         BaseTextField.setName("DefenderSalvageAdjustment");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField();
-        defenderPanel.add(new JLabel("BV To Boost Salvage:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("bvToBoostSalvage"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>UnitBV/BVToBoost is the starting cost of salvage. If<br>set to 0, salvage will be *FREE*. IMPORTANT!</html>");
+              MESSAGES.getString("unitbvBvtoboostIsTheStartingCost.toolTip"));
         BaseTextField.setName("BVToBoostDefenderSalvageCost");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField();
-        defenderPanel.add(new JLabel("Salvage Cost Mod:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("salvageCostMod"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>salvage cost multiplier. is a double. entry of .75 will<br>reduce cost by 25%, entry of 2.00 will double the cost<br>to salvage a unit.</html>");
+              MESSAGES.getString("salvageCostMultiplierIsADouble.toolTip"));
         BaseTextField.setName("DefenderSalvageCostModifier");
         defenderPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(defenderPanel, 4, 2);
 
-        attackerBox.add(new JLabel("Attacker"));
+        attackerBox.add(new JLabel(MESSAGES.getString("attacker")));
         attackerBox.add(attackerPanel);
 
         attackerBox.setBorder(ClientTheme.createLineBorder());
 
-        defenderBox.add(new JLabel("Defender"));
+        defenderBox.add(new JLabel(MESSAGES.getString("defender")));
         defenderBox.add(defenderPanel);
 
         defenderBox.setBorder(ClientTheme.createLineBorder());
@@ -2793,34 +2759,34 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         salvageBox.add(defenderBox);
         //masterBox.add(salvageBox);
 
-        BaseCheckBox = new JCheckBox("Attacker Salvages Own Units");
-        BaseCheckBox.setToolTipText("if true attacker gets all his salvageable");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("attackerSalvagesOwnUnits"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifTrueAttackerGetsAllHis.toolTip"));
         BaseCheckBox.setName("AttackerAlwaysSalvagesOwnUnits");
         masterBox.add(BaseCheckBox);
 
 
-        BaseCheckBox = new JCheckBox("Winner Salvages Own Units");
-        BaseCheckBox.setToolTipText("if true winner gets all his salvageable");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("winnerSalvagesOwnUnits"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifTrueWinnerGetsAllHis.toolTip"));
         BaseCheckBox.setName("WinnerAlwaysSalvagesOwnUnits");
         masterBox.add(BaseCheckBox);
         //masterBox.add(salvageBox);
 
-        BaseCheckBox = new JCheckBox("Defender Salvages Own Units");
-        BaseCheckBox.setToolTipText("if true defender gets all his salvageable");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("defenderSalvagesOwnUnits"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifTrueDefenderGetsAllHis.toolTip"));
         BaseCheckBox.setName("DefenderAlwaysSalvagesOwnUnits");
         masterBox.add(BaseCheckBox);
         //masterBox.add(salvageBox);
 
-        BaseCheckBox = new JCheckBox("Support Units Go To Salvage Pool");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("supportUnitsGoToSalvagePool"));
         BaseCheckBox.setToolTipText(
-              "if true support units, arty, mul armies, and others go to the salvage pool instead of going away");
+              MESSAGES.getString("ifTrueSupportUnitsArtyMul.toolTip"));
         BaseCheckBox.setName("SupportUnitsAreSalvageable");
         masterBox.add(BaseCheckBox);
         //masterBox.add(salvageBox);
 
-        BaseCheckBox = new JCheckBox("Destroy All Salvage");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("destroyAllSalvage"));
         BaseCheckBox.setToolTipText(
-              "move salvage list to the destroyed list, effectively causing all salvage to be destroyed");
+              MESSAGES.getString("moveSalvageListToTheDestroyed.toolTip"));
         BaseCheckBox.setName("DestroyAllSalvage");
         masterBox.add(BaseCheckBox);
         //masterBox.add(salvageBox);
@@ -2845,91 +2811,91 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         JPanel newbiePanel3 = new JPanel(new SpringLayout());
         JPanel newbiePanel4 = new JPanel(new SpringLayout());
 
-        BaseCheckBox = new JCheckBox("Allow SOL To Use");
-        BaseCheckBox.setToolTipText("set true to allow a newbie to initiate");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("allowSolToUse"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("setTrueToAllowANewbie.toolTip"));
         BaseCheckBox.setName("AllowSOLToUse");
         newbiePanel1.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Allow Against SOL");
-        BaseCheckBox.setToolTipText("set true to allow a player to launch this task against SOL");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("allowAgainstSol"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("setTrueToAllowAPlayer.toolTip"));
         BaseCheckBox.setName("AllowAgainstSOL");
         newbiePanel1.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Allow For NonConquer");
-        BaseCheckBox.setToolTipText("set false to forbid non-conquer players from using this attack");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("allowForNonconquer"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("setFalseToForbidNonConquer.toolTip"));
         BaseCheckBox.setName("AllowNonConquerToUse");
         newbiePanel1.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Allow Against NonConquer");
-        BaseCheckBox.setToolTipText("set false to forbid players from using this attack against a non-conq player");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("allowAgainstNonconquer"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("setFalseToForbidPlayersFrom.toolTip"));
         BaseCheckBox.setName("AllowAgainstNonConquer");
         newbiePanel1.add(BaseCheckBox);
 
         SpringLayoutHelper.setupSpringGrid(newbiePanel1, 1, 4);
 
-        BaseCheckBox = new JCheckBox("SOL Pilots Gain XP");
-        BaseCheckBox.setToolTipText("set true to allow SOL player's units to gain XP");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("solPilotsGainXp"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("setTrueToAllowSolPlayer.toolTip"));
         BaseCheckBox.setName("SOLPilotsGainXP");
         newbiePanel2.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("House Pilots Gain XP");
-        BaseCheckBox.setToolTipText("set true to allow faction units to gain XP vs SOL");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("housePilotsGainXp"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("setTrueToAllowFactionUnits.toolTip"));
         BaseCheckBox.setName("HousePilotsGainXP");
         newbiePanel2.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("SOL Pilots Can Level");
-        BaseCheckBox.setToolTipText("set true to allow SOL player's units to level after game");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("solPilotsCanLevel"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("setTrueToAllowSolPlayer.toolTip2"));
         BaseCheckBox.setName("SOLPilotsCheckLevelUp");
         newbiePanel2.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("House Pilots Can Level");
-        BaseCheckBox.setToolTipText("set true to allow faction units to level after game vs SOL");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("housePilotsCanLevel"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("setTrueToAllowFactionUnits.toolTip2"));
         BaseCheckBox.setName("HousePilotsCheckLevelUp");
         newbiePanel2.add(BaseCheckBox);
 
         SpringLayoutHelper.setupSpringGrid(newbiePanel2, 1, 4);
 
-        BaseCheckBox = new JCheckBox("Pay all As Winners");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("payAllAsWinners"));
         BaseCheckBox.setToolTipText(
-              "<html>enable to play all players in a task involving a SOL as game <br> winners, regardless of outcome. <br><br> NOTEs: for a training task, AllowSOLtoUse and AllowAgainstSOL should be <br> set true simultaneously, otherwise player would be able to LAUNCH <br> attack, but other SOLs would not be able to defend. <br> It is NOT recommended that PayAllAsWinners be used unless NoStats <br> and NoDestruction are also enabled.</html>");
+              MESSAGES.getString("enableToPlayAllPlayersIn.toolTip"));
         BaseCheckBox.setName("PayAllAsWinners");
         newbiePanel3.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Count Game For Ranking");
-        BaseCheckBox.setToolTipText("<html>set to true in order to stop ELO changes.</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("countGameForRanking"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("setToTrueInOrderTo.toolTip"));
         BaseCheckBox.setName("CountGameForRanking");
         newbiePanel3.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("No Statistics Mode");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("noStatisticsMode"));
         BaseCheckBox.setToolTipText(
-              "<html>if enabled, stats will not be kept in games involving SOLs. <br> Pilot/Unit kills will not be counted or published.</html>");
+              MESSAGES.getString("ifEnabledStatsWillNotBe.toolTip"));
         BaseCheckBox.setName("NoStatisticsMode");
         newbiePanel3.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("No Destruction Mode");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("noDestructionMode"));
         BaseCheckBox.setToolTipText(
-              "<html>if enabled, no units will be destroyed and no units will<br>be salvaged (essentially sets up a sim-task).</html>");
+              MESSAGES.getString("ifEnabledNoUnitsWillBe.toolTip"));
         BaseCheckBox.setName("NoDestructionMode");
         newbiePanel3.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Pay Techs");
-        BaseCheckBox.setToolTipText("set false to turn off technician payments.");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("payTechs"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("setFalseToTurnOffTechnician.toolTip"));
         BaseCheckBox.setName("PayTechsForGame");
         newbiePanel3.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Allow In Faction");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("allowInFaction"));
         BaseCheckBox.setToolTipText(
-              "<html>If enabled then players in the same faction<br>will be able to attack each other.</html>");
+              MESSAGES.getString("ifEnabledThenPlayersInThe.toolTip"));
         BaseCheckBox.setName("AllowInFaction");
         newbiePanel3.add(BaseCheckBox);
 
         SpringLayoutHelper.setupSpringGrid(newbiePanel3, 4);
 
-        newbiePanel4.add(new JLabel("Count Game For Production:", SwingConstants.TRAILING));
+        newbiePanel4.add(new JLabel(MESSAGES.getString("countGameForProduction"), SwingConstants.TRAILING));
 
         BaseTextField = new JTextField(5);
         BaseTextField.setToolTipText(
-              "<html>Double. Controls amount of production players generate<br>Set to 0 to disable production. Defaults to 1.0, the<br>same amount that a solitary army would generate.</html>");
+              MESSAGES.getString("doubleControlsAmountOfProductionPlayers.toolTip"));
         BaseTextField.setName("CountGameForProduction");
         newbiePanel4.add(BaseTextField);
         SpringLayoutHelper.setupSpringGrid(newbiePanel4, 1, 2);
@@ -2979,121 +2945,121 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         defenderPanel = new JPanel(new SpringLayout());
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Base Conquer:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Base points of a planet taken for winning attacker");
+        attackerPanel.add(new JLabel(MESSAGES.getString("baseConquer"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("basePointsOfAPlanetTaken.toolTip"));
         BaseTextField.setName("AttackerBaseConquestAmount");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Conquer BV Mod:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Amount of BV needed for extra points");
+        attackerPanel.add(new JLabel(MESSAGES.getString("conquerBvMod"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("amountOfBvNeededForExtra.toolTip"));
         BaseTextField.setName("AttackerConquestBVAdjustment");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Conquer Unit Mod:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Number of units needed for extra points");
+        attackerPanel.add(new JLabel(MESSAGES.getString("conquerUnitMod"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("numberOfUnitsNeededForExtra.toolTip"));
         BaseTextField.setName("AttackerConquestUnitAdjustment");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Base Delay Amount:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Base mini ticks delay caused by winning attacker");
+        attackerPanel.add(new JLabel(MESSAGES.getString("baseDelayAmount"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("baseMiniTicksDelayCausedBy.toolTip"));
         BaseTextField.setName("AttackerBaseDelayAmount");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Delay BV Mod:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Amount of BV needed for extra mini tick of delay");
+        attackerPanel.add(new JLabel(MESSAGES.getString("delayBvMod"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("amountOfBvNeededForExtra.toolTip2"));
         BaseTextField.setName("AttackerDelayBVAdjustment");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Delay Unit Mod:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Number of units needed for extra mini tick of delay");
+        attackerPanel.add(new JLabel(MESSAGES.getString("delayUnitMod"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("numberOfUnitsNeededForExtra.toolTip2"));
         BaseTextField.setName("AttackerDelayUnitAdjustment");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Base Components:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Base components taken by winning attacker");
+        attackerPanel.add(new JLabel(MESSAGES.getString("baseComponents"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("baseComponentsTakenByWinningAttacker.toolTip"));
         BaseTextField.setName("AttackerBasePPAmount");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Component BV Mod:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Amount of BV needed for extra batch of components");
+        attackerPanel.add(new JLabel(MESSAGES.getString("componentBvMod"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("amountOfBvNeededForExtra.toolTip3"));
         BaseTextField.setName("AttackerPPBVAdjustment");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Component Unit Mod:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Number of units needed for extra batch of components");
+        attackerPanel.add(new JLabel(MESSAGES.getString("componentUnitMod"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("numberOfUnitsNeededForExtra.toolTip3"));
         BaseTextField.setName("AttackerPPUnitAdjustment");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Units Taken:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("base number of units taken by winning attacker");
+        attackerPanel.add(new JLabel(MESSAGES.getString("unitsTaken"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("baseNumberOfUnitsTakenBy.toolTip"));
         BaseTextField.setName("AttackerBaseUnitsTaken");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Units BV Mod:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("BV to take an additional unit");
+        attackerPanel.add(new JLabel(MESSAGES.getString("unitsBvMod"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("bvToTakeAnAdditionalUnit.toolTip"));
         BaseTextField.setName("AttackerUnitsBVAdjustment");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Units Unit Mod:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Units to take an additional unit (confusing!)");
+        attackerPanel.add(new JLabel(MESSAGES.getString("unitsUnitMod"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("unitsToTakeAnAdditionalUnit.toolTip"));
         BaseTextField.setName("AttackerUnitsUnitAdjustment");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Factory Units Taken:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("factoryUnitsTaken"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Base number of units taken by winning attacker<br>from factories on the planet</html>");
+              MESSAGES.getString("baseNumberOfUnitsTakenBy.toolTip2"));
         BaseTextField.setName("AttackerBaseFactoryUnitsTaken");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Factory Units BV Mod:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("BV to take an additional factory unit");
+        attackerPanel.add(new JLabel(MESSAGES.getString("factoryUnitsBvMod"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("bvToTakeAnAdditionalFactory.toolTip"));
         BaseTextField.setName("AttackerFactoryUnitsBVAdjustment");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Factory Units Unit Mod:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("units to take an additional factory unit (confusing!)");
+        attackerPanel.add(new JLabel(MESSAGES.getString("factoryUnitsUnitMod"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("unitsToTakeAnAdditionalFactory.toolTip"));
         BaseTextField.setName("AttackerFactoryUnitsUnitAdjustment");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Target Op Mod:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("targetOpMod"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Op Adjustments are used to increase or decrease victory THRESHOLDS for<br>targeted long-ops. Not recommended for individual games. Generally, better<br>for use as a long-op (w/ fewer games than target) set up as a counter-assault<br>or spoling attack.</html>");
+              MESSAGES.getString("opAdjustmentsAreUsedToIncrease.toolTip"));
         BaseTextField.setName("AttackerTargetOpAdjustment");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Factory Units to Player Max:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("factoryUnitsToPlayerMax"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Maximum number of units to award to a player<br>instead of the faction</html>");
+              MESSAGES.getString("maximumNumberOfUnitsToAward.toolTip"));
         BaseTextField.setName("AttackerAwardFactoryUnitsTakenToPlayerMax");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max award BV percent:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxAwardBvPercent"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Maximum BV of single unit to award to a player<br>based on a percentage of the BV of<br>their initial force.<br><br>This stops players from recovering a WarShip<br>with a single ASF.</html>");
+              MESSAGES.getString("maximumBvOfSingleUnitTo.toolTip"));
         BaseTextField.setName("AttackerAwardFactoryUnitsTakenToPlayerBVPercent");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Max total award BV percent:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("maxTotalAwardBvPercent"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Maximum total BV of units to award to a player<br>based on a percentage of the BV of<br>their initial force.</html>");
+              MESSAGES.getString("maximumTotalBvOfUnitsTo.toolTip"));
         BaseTextField.setName("AttackerAwardFactoryUnitsTakenToPlayerMaxBVPercent");
         attackerPanel.add(BaseTextField);
 
@@ -3101,34 +3067,34 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         // *** START new valid factory panel
         JPanel validAttackerFactoryPanel = new JPanel(new SpringLayout());
 
-        validAttackerFactoryPanel.add(new JLabel("Valid factory types to capture from:"));
-        BaseCheckBox = new JCheckBox("Mek Factories");
-        BaseCheckBox.setToolTipText("<html>Only capture components and force produce units from Mek factories</html>");
+        validAttackerFactoryPanel.add(new JLabel(MESSAGES.getString("validFactoryTypesToCaptureFrom")));
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("mekFactories"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("onlyCaptureComponentsAndForceProduce.toolTip"));
         BaseCheckBox.setName("ForceProduceAndCaptureMeks");
         validAttackerFactoryPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Vee Factories");
-        BaseCheckBox.setToolTipText("<html>Only capture components and force produce units from Vee factories</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("veeFactories"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("onlyCaptureComponentsAndForceProduce.toolTip2"));
         BaseCheckBox.setName("ForceProduceAndCaptureVees");
         validAttackerFactoryPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Inf Factories");
-        BaseCheckBox.setToolTipText("<html>Only capture components and force produce units from Inf factories</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("infFactories"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("onlyCaptureComponentsAndForceProduce.toolTip3"));
         BaseCheckBox.setName("ForceProduceAndCaptureInfs");
         validAttackerFactoryPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("BA Factories");
-        BaseCheckBox.setToolTipText("<html>Only capture components and force produce units from BA factories</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("baFactories"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("onlyCaptureComponentsAndForceProduce.toolTip4"));
         BaseCheckBox.setName("ForceProduceAndCaptureBAs");
         validAttackerFactoryPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Aero Factories");
-        BaseCheckBox.setToolTipText("<html>Only capture components and force produce units from Aero factories</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("aeroFactories"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("onlyCaptureComponentsAndForceProduce.toolTip5"));
         BaseCheckBox.setName("ForceProduceAndCaptureAeros");
         validAttackerFactoryPanel.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Proto Factories");
-        BaseCheckBox.setToolTipText("<html>Only capture components and force produce units from Proto factories</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("protoFactories"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("onlyCaptureComponentsAndForceProduce.toolTip6"));
         BaseCheckBox.setName("ForceProduceAndCaptureProtos");
         validAttackerFactoryPanel.add(BaseCheckBox);
 
@@ -3136,160 +3102,160 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         // *** END new valid factory panel
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Base Conquer:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Base points of a planet taken for winning defender");
+        defenderPanel.add(new JLabel(MESSAGES.getString("baseConquer"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("basePointsOfAPlanetTaken.toolTip2"));
         BaseTextField.setName("DefenderBaseConquestAmount");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Conquer BV Mod:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Amount of BV needed for extra points");
+        defenderPanel.add(new JLabel(MESSAGES.getString("conquerBvMod"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("amountOfBvNeededForExtra.toolTip"));
         BaseTextField.setName("DefenderConquestBVAdjustment");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Conquer Unit Mod:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Number of units needed for extra points");
+        defenderPanel.add(new JLabel(MESSAGES.getString("conquerUnitMod"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("numberOfUnitsNeededForExtra.toolTip"));
         BaseTextField.setName("DefenderConquestUnitAdjustment");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Base Delay Amount:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Base mini ticks REPAIR caused by winning defender");
+        defenderPanel.add(new JLabel(MESSAGES.getString("baseDelayAmount"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("baseMiniTicksRepairCausedBy.toolTip"));
         BaseTextField.setName("DefenderBaseDelayAmount");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Delay BV Mod:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Amount of BV needed for extra mini tick of REPAIR");
+        defenderPanel.add(new JLabel(MESSAGES.getString("delayBvMod"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("amountOfBvNeededForExtra.toolTip4"));
         BaseTextField.setName("DefenderDelayBVAdjustment");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Delay Unit Mod:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Number of units needed for extra mini tick of REPAIR");
+        defenderPanel.add(new JLabel(MESSAGES.getString("delayUnitMod"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("numberOfUnitsNeededForExtra.toolTip4"));
         BaseTextField.setName("DefenderDelayUnitAdjustment");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Base Components:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Base components taken by winning defender");
+        defenderPanel.add(new JLabel(MESSAGES.getString("baseComponents"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("baseComponentsTakenByWinningDefender.toolTip"));
         BaseTextField.setName("DefenderBasePPAmount");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Component BV Mod:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Amount of BV needed for extra batch of components");
+        defenderPanel.add(new JLabel(MESSAGES.getString("componentBvMod"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("amountOfBvNeededForExtra.toolTip3"));
         BaseTextField.setName("DefenderPPBVAdjustment");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Component Unit Mod:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Number of units needed for extra batch of components");
+        defenderPanel.add(new JLabel(MESSAGES.getString("componentUnitMod"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("numberOfUnitsNeededForExtra.toolTip3"));
         BaseTextField.setName("DefenderPPUnitAdjustment");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Target Op Mod:", SwingConstants.TRAILING));
+        defenderPanel.add(new JLabel(MESSAGES.getString("targetOpMod"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Op Adjustments are used to increase or decrease victory THRESHOLDS for<br>targeted long-ops. Not recommended for individual games. Generlly, better<br>for use as a long-op (w/ fewer games than target) set up as a counter-assault<br>or spoling defend.</html>");
+              MESSAGES.getString("opAdjustmentsAreUsedToIncrease.toolTip2"));
         BaseTextField.setName("DefenderTargetOpAdjustment");
         defenderPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(defenderPanel, 4);
 
         BaseTextField = new JTextField(5);
-        capsPanel.add(new JLabel("Conquer Cap:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max amount of % to take, regardless of BV/units involved.");
+        capsPanel.add(new JLabel(MESSAGES.getString("conquerCap"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxAmountOfToTakeRegardless.toolTip"));
         BaseTextField.setName("ConquestAmountCap");
         capsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        capsPanel.add(new JLabel("Delay Cap:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max amount of delay to apply, regardless of BV/units involved.");
+        capsPanel.add(new JLabel(MESSAGES.getString("delayCap"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxAmountOfDelayToApply.toolTip"));
         BaseTextField.setName("DelayAmountCap");
         capsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        capsPanel.add(new JLabel("Component Cap:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Max # of PP to take/generate");
+        capsPanel.add(new JLabel(MESSAGES.getString("componentCap"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maxOfPpToTakeGenerate.toolTip"));
         BaseTextField.setName("PPCapptureCap");
         capsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        capsPanel.add(new JLabel("Unit Cap:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Ceiling on number of units which may be raided");
+        capsPanel.add(new JLabel(MESSAGES.getString("unitCap"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("ceilingOnNumberOfUnitsWhich.toolTip"));
         BaseTextField.setName("UnitCaptureCap");
         capsPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(capsPanel, 1, 8);
 
         BaseTextField = new JTextField(5);
-        destructionCapPanel.add(new JLabel("Component Cap:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Ceiling on number of components which may be destroyed");
+        destructionCapPanel.add(new JLabel(MESSAGES.getString("componentCap"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("ceilingOnNumberOfComponentsWhich.toolTip"));
         BaseTextField.setName("PPDestructionCap");
         destructionCapPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        destructionCapPanel.add(new JLabel("Unit Cap:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Ceiling on number of Units which may be destroyed");
+        destructionCapPanel.add(new JLabel(MESSAGES.getString("unitCap"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("ceilingOnNumberOfUnitsWhich.toolTip2"));
         BaseTextField.setName("UnitDestructionCap");
         destructionCapPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        destructionPanel.add(new JLabel("Base Units:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Base number of units to destroy");
+        destructionPanel.add(new JLabel(MESSAGES.getString("baseUnits"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("baseNumberOfUnitsToDestroy.toolTip"));
         BaseTextField.setName("BaseUnitsDestroyed");
         destructionPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        destructionPanel.add(new JLabel("Units BV adjust:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Number of units to destroy based on BV");
+        destructionPanel.add(new JLabel(MESSAGES.getString("unitsBvAdjust"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("numberOfUnitsToDestroyBased.toolTip"));
         BaseTextField.setName("DestroyedUnitsBVAdjustment");
         destructionPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        destructionPanel.add(new JLabel("Unit Unit adjust:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Number of units to destroy based on units used in the op.");
+        destructionPanel.add(new JLabel(MESSAGES.getString("unitUnitAdjust"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("numberOfUnitsToDestroyBased.toolTip2"));
         BaseTextField.setName("DestroyedUnitsUnitAdjustment");
         destructionPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        destructionPanel.add(new JLabel("Base Components:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Base number of components to destroy");
+        destructionPanel.add(new JLabel(MESSAGES.getString("baseComponents"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("baseNumberOfComponentsToDestroy.toolTip"));
         BaseTextField.setName("BasePPDestroyed");
         destructionPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        destructionPanel.add(new JLabel("Component BV adjust:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Number of components to destroy based on BV");
+        destructionPanel.add(new JLabel(MESSAGES.getString("componentBvAdjust"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("numberOfComponentsToDestroyBased.toolTip"));
         BaseTextField.setName("DestroyedPPBVAdjustment");
         destructionPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        destructionPanel.add(new JLabel("Unit Component Adjust:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Number of components to destroy based on units used in the op");
+        destructionPanel.add(new JLabel(MESSAGES.getString("unitComponentAdjust"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("numberOfComponentsToDestroyBased.toolTip2"));
         BaseTextField.setName("DestroyedPPUnitAdjustment");
         destructionPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(destructionPanel, 6);
         SpringLayoutHelper.setupSpringGrid(destructionCapPanel, 4);
 
-        destructionBox.add(new JLabel("Destruction"));
+        destructionBox.add(new JLabel(MESSAGES.getString("destruction")));
         destructionBox.add(destructionCapPanel);
         destructionBox.add(destructionPanel);
         destructionBox.setBorder(ClientTheme.createLineBorder());
 
-        attackerBox.add(new JLabel("Attacker"));
-        BaseCheckBox = new JCheckBox("Units Taken First");
+        attackerBox.add(new JLabel(MESSAGES.getString("attacker")));
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("unitsTakenFirst"));
         BaseCheckBox.setToolTipText(
-              "<html>If enabled then the attacker will start the game with<br>the stolen units and must get them off the battle field.</html>");
+              MESSAGES.getString("ifEnabledThenTheAttackerWill.toolTip"));
         BaseCheckBox.setName("AttackerUnitsTakenBeforeFightStarts");
         attackerBox.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Unclaimed Land");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("unclaimedLand"));
         BaseCheckBox.setToolTipText(
-              "<html>If enabled then the attacker can target a planet without claimed land and will automatically capture CP.</html>");
+              MESSAGES.getString("ifEnabledThenTheAttackerCan.toolTip"));
         BaseCheckBox.setName("AttackerAllowAgainstUnclaimedLand");
         attackerBox.add(BaseCheckBox);
 
@@ -3297,12 +3263,12 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
 
         attackerBox.setBorder(ClientTheme.createLineBorder());
 
-        defenderBox.add(new JLabel("Defender"));
+        defenderBox.add(new JLabel(MESSAGES.getString("defender")));
         defenderBox.add(defenderPanel);
 
         defenderBox.setBorder(ClientTheme.createLineBorder());
 
-        capsBox.add(new JLabel("Max Operation Winnings"));
+        capsBox.add(new JLabel(MESSAGES.getString("maxOperationWinnings")));
         capsBox.add(capsPanel);
 
         attackerBox.add(validAttackerFactoryPanel);
@@ -3336,99 +3302,99 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         JPanel leechPanel4 = new JPanel(new SpringLayout());
 
         BaseTextField = new JTextField(5);
-        leechPanel1.add(new JLabel("Chicken Time:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("time, in SECONDS, from attack init to penalty.");
+        leechPanel1.add(new JLabel(MESSAGES.getString("chickenTime"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("timeInSecondsFromAttackInit.toolTip"));
         BaseTextField.setName("TimeToNondefensePenalty");
         leechPanel1.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        leechPanel1.add(new JLabel("Total Allowed Leeches:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("num leeches before a player is moved into reserve.");
+        leechPanel1.add(new JLabel(MESSAGES.getString("totalAllowedLeeches"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("numLeechesBeforeAPlayerIs.toolTip"));
         BaseTextField.setName("LeechesToDeactivate");
         leechPanel1.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(leechPanel1, 1, 4);
 
         BaseTextField = new JTextField(5);
-        leechPanel2.add(new JLabel("RP Penalty:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("# of RP to take.");
+        leechPanel2.add(new JLabel(MESSAGES.getString("rpPenalty"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("ofRpToTake.toolTip"));
         BaseTextField.setName("FlatRPChickenPenalty");
         leechPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        leechPanel2.add(new JLabel("Exp Penalty:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("# of EXP to take.");
+        leechPanel2.add(new JLabel(MESSAGES.getString("expPenalty"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("ofExpToTake.toolTip"));
         BaseTextField.setName("FlatExpChickenPenalty");
         leechPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        leechPanel2.add(new JLabel("Flu Penalty:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("# of Inf to take.");
+        leechPanel2.add(new JLabel(MESSAGES.getString("fluPenalty"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("ofInfToTake.toolTip"));
         BaseTextField.setName("FlatInfluenceChickenPenalty");
         leechPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        leechPanel2.add(new JLabel("Money Penalty:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("# of CBills to take.");
+        leechPanel2.add(new JLabel(MESSAGES.getString("moneyPenalty"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("ofCbillsToTake.toolTip"));
         BaseTextField.setName("FlatCBillChickenPenalty");
         leechPanel2.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(leechPanel2, 2, 4);
 
         BaseTextField = new JTextField(5);
-        leechPanel3.add(new JLabel("% RP Penalty:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("% of RP to take. i.e. .10 for 10%");
+        leechPanel3.add(new JLabel(MESSAGES.getString("rpPenalty2"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("ofRpToTakeIE.toolTip"));
         BaseTextField.setName("PercentRPChickenPenalty");
         leechPanel3.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        leechPanel3.add(new JLabel("% Exp Penalty:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("% of EXP to take. i.e. .10 for 10%");
+        leechPanel3.add(new JLabel(MESSAGES.getString("expPenalty2"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("ofExpToTakeIE.toolTip"));
         BaseTextField.setName("PercentExpChickenPenalty");
         leechPanel3.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        leechPanel3.add(new JLabel("% Flu Penalty:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("% of Flu to take. i.e. .10 for 10%");
+        leechPanel3.add(new JLabel(MESSAGES.getString("fluPenalty2"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("ofFluToTakeIE.toolTip"));
         BaseTextField.setName("PercentInfluenceChickenPenalty");
         leechPanel3.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        leechPanel3.add(new JLabel("% Money Penalty:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("% of Money to take. i.e. .10 for 10%");
+        leechPanel3.add(new JLabel(MESSAGES.getString("moneyPenalty2"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("ofMoneyToTakeIE.toolTip"));
         BaseTextField.setName("PercentCBillChickenPenalty");
         leechPanel3.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(leechPanel3, 2, 4);
 
         BaseTextField = new JTextField(5);
-        leechPanel4.add(new JLabel("Land Taken:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("% control transferred on each leech");
+        leechPanel4.add(new JLabel(MESSAGES.getString("landTaken"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("controlTransferredOnEachLeech.toolTip"));
         BaseTextField.setName("ConquestPerLeech");
         leechPanel4.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        leechPanel4.add(new JLabel("Factory Delays (Ticks):", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("delay to on-target facilities w/ each leech");
+        leechPanel4.add(new JLabel(MESSAGES.getString("factoryDelaysTicks"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("delayToOnTargetFacilitiesW.toolTip"));
         BaseTextField.setName("DelayPerLeech");
         leechPanel4.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        leechPanel4.add(new JLabel("Components Taken:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Components taken with each leech");
+        leechPanel4.add(new JLabel(MESSAGES.getString("componentsTaken"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("componentsTakenWithEachLeech.toolTip"));
         BaseTextField.setName("ProdPointsPerLeech");
         leechPanel4.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        leechPanel4.add(new JLabel("Units Taken:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Units taken with each leech");
+        leechPanel4.add(new JLabel(MESSAGES.getString("unitsTaken"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("unitsTakenWithEachLeech.toolTip"));
         BaseTextField.setName("UnitsPerLeech");
         leechPanel4.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        leechPanel4.add(new JLabel("Failure Penalty:", SwingConstants.TRAILING));
+        leechPanel4.add(new JLabel(MESSAGES.getString("failurePenalty"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Components taken if no other penalty is applied. Use it<br>to ensure that a penalty is always given, even<br>if there is no % to yield or factory to delay.</html>");
+              MESSAGES.getString("componentsTakenIfNoOtherPenalty.toolTip"));
         BaseTextField.setName("FailurePenalty");
         leechPanel4.add(BaseTextField);
 
@@ -3454,48 +3420,48 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         JPanel pilotPanel = new JPanel(new SpringLayout());
 
         BaseTextField = new JTextField(5);
-        pilotPanel.add(new JLabel("Base Unit Exp:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("XP earned by all surviving units for playing the game");
+        pilotPanel.add(new JLabel(MESSAGES.getString("baseUnitExp"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("xpEarnedByAllSurvivingUnits.toolTip"));
         BaseTextField.setName("BaseUnitXP");
         pilotPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        pilotPanel.add(new JLabel("Surviving Unit Adjustment:", SwingConstants.TRAILING));
+        pilotPanel.add(new JLabel(MESSAGES.getString("survivingUnitAdjustment"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>bonus XP given to all surviving units, based on the starting size of the game<br>if there are 10 units in game, and Adjust is set to 10, all units will get +1<br>XP. if there are 10 in game and Adjust is 5, all units will get +2 XP, etc.</html>");
+              MESSAGES.getString("bonusXpGivenToAllSurviving.toolTip"));
         BaseTextField.setName("UnitXPUnitsAdjustment");
         pilotPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        pilotPanel.add(new JLabel("BV Adjustment:", SwingConstants.TRAILING));
+        pilotPanel.add(new JLabel(MESSAGES.getString("bvAdjustment"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>bonus XP given to all surviving units, based on the starting size of the game. if<br>total BV in game is 30,000 and Adjust is 10,000, all units will get +3 XP.</html>");
+              MESSAGES.getString("bonusXpGivenToAllSurviving.toolTip2"));
         BaseTextField.setName("UnitXPBVAdjustment");
         pilotPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        pilotPanel.add(new JLabel("Winner Bonus:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>bonux XP given to all surviving units owned by a winning player</html>");
+        pilotPanel.add(new JLabel(MESSAGES.getString("winnerBonus"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("bonuxXpGivenToAllSurviving.toolTip"));
         BaseTextField.setName("WinnerBonusUnitXP");
         pilotPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        pilotPanel.add(new JLabel("Defender Bonus:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("bonus XP given to all surviving units owned by a defending player");
+        pilotPanel.add(new JLabel(MESSAGES.getString("defenderBonus"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("bonusXpGivenToAllSurviving.toolTip3"));
         BaseTextField.setName("DefenderBonusUnitXP");
         pilotPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        pilotPanel.add(new JLabel("Units Killed Bonus:", SwingConstants.TRAILING));
+        pilotPanel.add(new JLabel(MESSAGES.getString("unitsKilledBonus"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>flat amount of XP given to a unit for each kill it earned. this is granted only<br>to the killing unit, and only if it survives or is salvaged by original owner<br>with original pilot.</html>");
+              MESSAGES.getString("flatAmountOfXpGivenTo.toolTip"));
         BaseTextField.setName("KillBonusUnitXP");
         pilotPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        pilotPanel.add(new JLabel("BV Killed Bonus:", SwingConstants.TRAILING));
+        pilotPanel.add(new JLabel(MESSAGES.getString("bvKilledBonus"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>KilledUnitsBV/KillBonusXPforBV. bonus XP based on the BV of units killed. added<br>only to the killing unit, and only if the unit survives or is salvaged by its<br>original owner with original pilot.</html>");
+              MESSAGES.getString("killedunitsbvKillbonusxpforbvBonusXpBasedOn.toolTip"));
         BaseTextField.setName("KillBonusXPforBV");
         pilotPanel.add(BaseTextField);
 
@@ -3534,98 +3500,97 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         defenderPanel = new JPanel(new SpringLayout());
 
         BaseTextField = new JTextField(5);
-        constructionPanel.add(new JLabel("Total Buildings:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Total number of buildings to place on the map");
+        constructionPanel.add(new JLabel(MESSAGES.getString("totalBuildings"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("totalNumberOfBuildingsToPlace.toolTip"));
         BaseTextField.setName("TotalBuildings");
         constructionPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        constructionPanel.add(new JLabel("Min Buildings:", SwingConstants.TRAILING));
+        constructionPanel.add(new JLabel(MESSAGES.getString("minBuildings"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Minimum number of buildings the Attack needs to destroy for the op to be a success<br>I.E. 10 buildings 5 min. if the attacker kills only 4 they don't get any of the b</html>");
+              MESSAGES.getString("minimumNumberOfBuildingsTheAttack.toolTip"));
         BaseTextField.setName("MinBuildingsForOp");
         constructionPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        constructionPanel.add(new JLabel("Min Floors:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Minimum number of floors in each building.");
+        constructionPanel.add(new JLabel(MESSAGES.getString("minFloors"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minimumNumberOfFloorsInEach.toolTip"));
         BaseTextField.setName("MinFloors");
         constructionPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        constructionPanel.add(new JLabel("Max Floors:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Maximum number of floors in each building.");
+        constructionPanel.add(new JLabel(MESSAGES.getString("maxFloors"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maximumNumberOfFloorsInEach.toolTip"));
         BaseTextField.setName("MaxFloors");
         constructionPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        constructionPanel.add(new JLabel("Min CF:", SwingConstants.TRAILING));
+        constructionPanel.add(new JLabel(MESSAGES.getString("minCf"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "Minimum Construction Factor each building can have (How many points of damage it'll take)");
+              MESSAGES.getString("minimumConstructionFactorEachBuildingCan.toolTip"));
         BaseTextField.setName("MinCF");
         constructionPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        constructionPanel.add(new JLabel("Max CF:", SwingConstants.TRAILING));
+        constructionPanel.add(new JLabel(MESSAGES.getString("maxCf"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "Maximum Construction Factor each building can have (How many points of damage it'll take)");
+              MESSAGES.getString("maximumConstructionFactorEachBuildingCan.toolTip"));
         BaseTextField.setName("MaxCF");
         constructionPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        constructionPanel.add(new JLabel("Building Type:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("1: Light, 2: Medium, 3: Heavy, 4: Hardened");
+        constructionPanel.add(new JLabel(MESSAGES.getString("buildingType"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("1Light2Medium3Heavy.toolTip"));
         BaseTextField.setName("BuildingType");
         constructionPanel.add(BaseTextField);
 
-        BaseCheckBox = new JCheckBox("Buildings Start on map edge");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("buildingsStartOnMapEdge"));
         BaseCheckBox.setToolTipText(
-              "<html>defaults to true.<br>If selected a random edge is selected<br>and the defender is set to that<br>and the attacker to the opposite edge.<br>If not selected the buildings<br>will be placed randomly around the map.</html>");
+              MESSAGES.getString("defaultsToTrueIfSelectedA.toolTip"));
         BaseCheckBox.setName("BuildingsStartOnMapEdge");
         constructionPanel.add(BaseCheckBox);
 
         SpringLayoutHelper.setupSpringGrid(constructionPanel, 4);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Min Buildings if Attacker wins:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("minBuildingsIfAttackerWins"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>If The attacker wins the ops and the number of buildings destroyed is blow this it gets set to " +
-                    "this.<br>I.E. Keep the defender from screwing the Attacker by quiting early.</html>");
+              MESSAGES.getString("ifTheAttackerWinsTheOps.toolTip"));
         BaseTextField.setName("AttackerMinBuildingsIfAttackerWins");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Delay Per Building:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("delayPerBuilding"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Number of Delay ticks set to the planet factories for each building destroyed,<br>if they meet the min amount of buildings destroyed.</html>");
+              MESSAGES.getString("numberOfDelayTicksSetTo.toolTip"));
         BaseTextField.setName("DelayPerBuilding");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Money Per Building:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("moneyPerBuilding"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Amount of Money the attacker gets for each building destroyed,<br>if they meet the min amount of buildings destroyed.</html>");
+              MESSAGES.getString("amountOfMoneyTheAttackerGets.toolTip"));
         BaseTextField.setName("AttackerMoneyPerBuilding");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Exp Per Building:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("expPerBuilding"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Amount of Exp the attacker gets for each building destroyed,<br>if they meet the min amount of buildings destroyed.</html>");
+              MESSAGES.getString("amountOfExpTheAttackerGets.toolTip"));
         BaseTextField.setName("AttackerExpPerBuilding");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("Flu Per Building:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("fluPerBuilding"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Amount of Flu the attacker gets for each building destroyed,<br>if they meet the min amount of buildings destroyed.</html>");
+              MESSAGES.getString("amountOfFluTheAttackerGets.toolTip"));
         BaseTextField.setName("AttackerFluPerBuilding");
         attackerPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        attackerPanel.add(new JLabel("RP Per Building:", SwingConstants.TRAILING));
+        attackerPanel.add(new JLabel(MESSAGES.getString("rpPerBuilding"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Amount of RP the attacker gets for each building destroyed,<br>if they meet the min amount of buildings destroyed.</html>");
+              MESSAGES.getString("amountOfRpTheAttackerGets.toolTip"));
         BaseTextField.setName("AttackerRPPerBuilding");
         attackerPanel.add(BaseTextField);
 
@@ -3638,37 +3603,37 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         defenderPanel.add(new JLabel("  ", SwingConstants.TRAILING));
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Money Per Building:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Amount of Money the defender gets for each building left standing.");
+        defenderPanel.add(new JLabel(MESSAGES.getString("moneyPerBuilding"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("amountOfMoneyTheDefenderGets.toolTip"));
         BaseTextField.setName("DefenderMoneyPerBuilding");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Exp Per Building:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Amount of Exp the defender gets for each building left standing.");
+        defenderPanel.add(new JLabel(MESSAGES.getString("expPerBuilding"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("amountOfExpTheDefenderGets.toolTip"));
         BaseTextField.setName("DefenderExpPerBuilding");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("Flu Per Building:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Amount of Flu the defender gets for each building left standing.");
+        defenderPanel.add(new JLabel(MESSAGES.getString("fluPerBuilding"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("amountOfFluTheDefenderGets.toolTip"));
         BaseTextField.setName("DefenderFluPerBuilding");
         defenderPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        defenderPanel.add(new JLabel("RP Per Building:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Amount of RP the defender gets for each building left standing.");
+        defenderPanel.add(new JLabel(MESSAGES.getString("rpPerBuilding"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("amountOfRpTheDefenderGets.toolTip"));
         BaseTextField.setName("DefenderRPPerBuilding");
         defenderPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(defenderPanel, 6, 2);
 
-        attackerBox.add(new JLabel("Attacker"));
+        attackerBox.add(new JLabel(MESSAGES.getString("attacker")));
         attackerBox.add(attackerPanel);
 
         attackerBox.setBorder(ClientTheme.createLineBorder());
 
-        defenderBox.add(new JLabel("Defender"));
+        defenderBox.add(new JLabel(MESSAGES.getString("defender")));
         defenderBox.add(defenderPanel);
 
         defenderBox.setBorder(ClientTheme.createLineBorder());
@@ -3690,56 +3655,56 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
 
         JPanel cityParamsPanel = new JPanel(new SpringLayout());
 
-        BaseCheckBox = new JCheckBox("Use City Generator for this Op?");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("useCityGeneratorForThisOp"));
         BaseCheckBox.setToolTipText(
-              "<html>Check if you want MM to generate a city for this op<br>Using the settings below</html>");
+              MESSAGES.getString("checkIfYouWantMmTo.toolTip"));
         BaseCheckBox.setName("RCGUseCityGenerator");
         checkBoxBox.add(BaseCheckBox);
 
         SpringLayoutHelper.setupSpringGrid(checkBoxBox, 1);
 
         BaseTextField = new JTextField(5);
-        cityParamsPanel.add(new JLabel("City Type:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Set a city type<br>GRID, METRO, HUB</html>");
+        cityParamsPanel.add(new JLabel(MESSAGES.getString("cityType"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("setACityTypeGridMetro.toolTip"));
         BaseTextField.setName("RCGCityType");
         cityParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        cityParamsPanel.add(new JLabel("City Blocks:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Number of city blocks for this city. This goes west to east and north to south");
+        cityParamsPanel.add(new JLabel(MESSAGES.getString("cityBlocks"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("numberOfCityBlocksForThis.toolTip"));
         BaseTextField.setName("RCGCityBlocks");
         cityParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        cityParamsPanel.add(new JLabel("Min CF:", SwingConstants.TRAILING));
+        cityParamsPanel.add(new JLabel(MESSAGES.getString("minCf"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "Minimum Construction Factor each building can have (How many points of damage it'll take)");
+              MESSAGES.getString("minimumConstructionFactorEachBuildingCan.toolTip"));
         BaseTextField.setName("RCGMinCF");
         cityParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        cityParamsPanel.add(new JLabel("Max CF:", SwingConstants.TRAILING));
+        cityParamsPanel.add(new JLabel(MESSAGES.getString("maxCf"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "Maximum Construction Factor each building can have (How many points of damage it'll take)");
+              MESSAGES.getString("maximumConstructionFactorEachBuildingCan.toolTip"));
         BaseTextField.setName("RCGMaxCF");
         cityParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        cityParamsPanel.add(new JLabel("Min Floors:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Minimum number of floors in each building.");
+        cityParamsPanel.add(new JLabel(MESSAGES.getString("minFloors"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minimumNumberOfFloorsInEach.toolTip"));
         BaseTextField.setName("RCGMinFloors");
         cityParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        cityParamsPanel.add(new JLabel("Max Floors:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("Maximum number of floors in each building.");
+        cityParamsPanel.add(new JLabel(MESSAGES.getString("maxFloors"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maximumNumberOfFloorsInEach.toolTip"));
         BaseTextField.setName("RCGMaxFloors");
         cityParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        cityParamsPanel.add(new JLabel("City Density:", SwingConstants.TRAILING));
+        cityParamsPanel.add(new JLabel(MESSAGES.getString("cityDensity"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>1-100 This is the % chance that a hex will contain a building the higher the number<br>the more buildings will be generated.</html>");
+              MESSAGES.getString("1100ThisIsTheChance.toolTip"));
         BaseTextField.setName("RCGCityDensity");
         cityParamsPanel.add(BaseTextField);
 
@@ -3763,76 +3728,76 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         masterBox = new JPanel();
         masterBox.setLayout(new BoxLayout(masterBox, BoxLayout.Y_AXIS));
 
-        BaseCheckBox = new JCheckBox("Use Destroy Enemy BV?");
-        BaseCheckBox.setToolTipText("<html>If this is turned on DestroyEnemyBV field well be sent to MM</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("useDestroyEnemyBv"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifThisIsTurnedOnDestroyenemybv.toolTip"));
         BaseCheckBox.setName("UseDestroyEnemyBV");
         checkBoxBox.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Use BV Ratio Percent?");
-        BaseCheckBox.setToolTipText("<html>If this is turned on UseBVRatioPercent field will be sent to MM.</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("useBvRatioPercent"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifThisIsTurnedOnUsebvratiopercent.toolTip"));
         BaseCheckBox.setName("UseBVRatioPercent");
         checkBoxBox.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Use Game Turn Limit?");
-        BaseCheckBox.setToolTipText("<html>If this is turned on UseGameTurnLimit field will be sent to MM.</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("useGameTurnLimit"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifThisIsTurnedOnUsegameturnlimit.toolTip"));
         BaseCheckBox.setName("UseGameTurnLimit");
         checkBoxBox.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Use Kill Count?");
-        BaseCheckBox.setToolTipText("<html>If this is turned on UseKillCount field will be sent to MM.</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("useKillCount"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifThisIsTurnedOnUsekillcount.toolTip"));
         BaseCheckBox.setName("UseKillCount");
         checkBoxBox.add(BaseCheckBox);
 
 
-        BaseCheckBox = new JCheckBox("Use Unit Commanders?");
-        BaseCheckBox.setToolTipText("<html>If this is turned on UseUnitCommanders field will be sent to MM.</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("useUnitCommanders"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifThisIsTurnedOnUseunitcommanders.toolTip"));
         BaseCheckBox.setName("UseUnitCommander");
         checkBoxBox.add(BaseCheckBox);
 
         BaseTextField = new JTextField(5);
-        victoryParamsPanel.add(new JLabel("Victory Conditions:", SwingConstants.TRAILING));
+        victoryParamsPanel.add(new JLabel(MESSAGES.getString("victoryConditions"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>The number of victory conditions that must<br>be achieved by the winning team.<br>Default 0 (off)</html>");
+              MESSAGES.getString("theNumberOfVictoryConditionsThat.toolTip"));
         BaseTextField.setName("NumberOfVictoryConditions");
         victoryParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        victoryParamsPanel.add(new JLabel("Destroy Enemy BV:", SwingConstants.TRAILING));
+        victoryParamsPanel.add(new JLabel(MESSAGES.getString("destroyEnemyBv"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Destroy/damage a certain percentage<br>of the enemy force to win,<br>measured by current BV / original BV</html>");
+              MESSAGES.getString("destroyDamageACertainPercentageOf.toolTip"));
         BaseTextField.setName("DestroyEnemyBV");
         victoryParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        victoryParamsPanel.add(new JLabel("BV Ratio Percent:", SwingConstants.TRAILING));
+        victoryParamsPanel.add(new JLabel(MESSAGES.getString("bvRatioPercent"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Friendly forces outnumber enemy forces by a percentage ratio.<br>Measured by current BV.<br>E.G. 300 means you have 3x the surviving BV of the enemy.</html>");
+              MESSAGES.getString("friendlyForcesOutnumberEnemyForcesBy.toolTip"));
         BaseTextField.setName("BVRatioPercent");
         victoryParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        victoryParamsPanel.add(new JLabel("Game Turn Limit:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Limit of game turns.</html>");
+        victoryParamsPanel.add(new JLabel(MESSAGES.getString("gameTurnLimit"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("limitOfGameTurns.toolTip"));
         BaseTextField.setName("GameTurnLimit");
         victoryParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        victoryParamsPanel.add(new JLabel("Game Kill Count:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Number of kills needed to achieve victory.</html>");
+        victoryParamsPanel.add(new JLabel(MESSAGES.getString("gameKillCount"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("numberOfKillsNeededToAchieve.toolTip"));
         BaseTextField.setName("KillCount");
         victoryParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        victoryParamsPanel.add(new JLabel("Minimum Commanders:", SwingConstants.TRAILING));
+        victoryParamsPanel.add(new JLabel(MESSAGES.getString("minimumCommanders"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Minimum number of unit commanders this op needs for players to launch/defend it.</html>");
+              MESSAGES.getString("minimumNumberOfUnitCommandersThis.toolTip"));
         BaseTextField.setName("MinimumUnitCommanders");
         victoryParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        victoryParamsPanel.add(new JLabel("Maximum Commanders:", SwingConstants.TRAILING));
+        victoryParamsPanel.add(new JLabel(MESSAGES.getString("maximumCommanders"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
-              "<html>Maximum number of unit commanders this op needs for players to launch/defend it.</html>");
+              MESSAGES.getString("maximumNumberOfUnitCommandersThis.toolTip"));
         BaseTextField.setName("MaximumUnitCommanders");
         victoryParamsPanel.add(BaseTextField);
 
@@ -3857,44 +3822,44 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         masterBox = new JPanel();
         masterBox.setLayout(new BoxLayout(masterBox, BoxLayout.Y_AXIS));
 
-        BaseCheckBox = new JCheckBox("Free For All Op");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("freeForAllOp"));
         BaseCheckBox.setToolTipText(
-              "<html>If checked this op become a free for all.<br>Unlimited number of defenders can join<br>The op will start when the attacker clicks on the commence link<br>or the leech time has timed out<br>This of note you will want to set Min planet ownership to 0<br>This way any player can join no matter what planet is hosting</html>");
+              MESSAGES.getString("ifCheckedThisOpBecomeA.toolTip"));
         BaseCheckBox.setName("FreeForAllOperation");
         checkBoxBox.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Team Operation");
-        BaseCheckBox.setToolTipText("<html>If checked this operation is set up for teams</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("teamOperation"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedThisOperationIsSet.toolTip"));
         BaseCheckBox.setName("TeamOperation");
         checkBoxBox.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Random Teams");
-        BaseCheckBox.setToolTipText("<html>If checked Players are randomly placed on teams</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("randomTeams"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedPlayersAreRandomlyPlaced.toolTip"));
         BaseCheckBox.setName("RandomTeamDetermination");
         checkBoxBox.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox("Same Factions");
-        BaseCheckBox.setToolTipText("<html>If checked players are divided up based on factions</html>");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("sameFactions"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedPlayersAreDividedUp.toolTip"));
         BaseCheckBox.setName("TeamsMustBeSameFaction");
         checkBoxBox.add(BaseCheckBox);
 
         SpringLayoutHelper.setupSpringGrid(checkBoxBox, 3);
 
         BaseTextField = new JTextField(5);
-        teamParamsPanel.add(new JLabel("Min Number Of Players:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Minimum number of players needed for<br>the Free For All to launch.</html>");
+        teamParamsPanel.add(new JLabel(MESSAGES.getString("minNumberOfPlayers"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("minimumNumberOfPlayersNeededFor.toolTip"));
         BaseTextField.setName("MinNumberOfPlayers");
         teamParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        teamParamsPanel.add(new JLabel("Team Size:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Maximum number of players per team.</html>");
+        teamParamsPanel.add(new JLabel(MESSAGES.getString("teamSize"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maximumNumberOfPlayersPerTeam.toolTip"));
         BaseTextField.setName("TeamSize");
         teamParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        teamParamsPanel.add(new JLabel("Team Numbers:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Maximum number teams.</html>");
+        teamParamsPanel.add(new JLabel(MESSAGES.getString("teamNumbers"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("maximumNumberTeams.toolTip"));
         BaseTextField.setName("NumberOfTeams");
         teamParamsPanel.add(BaseTextField);
 
@@ -3920,121 +3885,121 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         JPanel deploymentBox = new JPanel();
         deploymentBox.setLayout(new BoxLayout(deploymentBox, BoxLayout.X_AXIS));
 
-        BaseCheckBox = new JCheckBox("Random Deployment");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("randomDeployment"));
         BaseCheckBox.setToolTipText(
-              "<html>If checked the operation picks what sides<br>the attacker and defender start on.</html>");
+              MESSAGES.getString("ifCheckedTheOperationPicksWhat.toolTip"));
         BaseCheckBox.setName("RandomDeployment");
         checkBoxBox.add(BaseCheckBox);
 
         SpringLayoutHelper.setupSpringGrid(checkBoxBox, 3);
 
         BaseTextField = new JTextField(5);
-        deploymentParamsPanel.add(new JLabel("Northwest:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Chances for the attacker to deploy Northwest</html>");
+        deploymentParamsPanel.add(new JLabel(MESSAGES.getString("northwest"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip"));
         BaseTextField.setName("DeployNorthwest");
         deploymentParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        deploymentParamsPanel.add(new JLabel("North:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Chances for the attacker to deploy North</html>");
+        deploymentParamsPanel.add(new JLabel(MESSAGES.getString("north"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip2"));
         BaseTextField.setName("DeployNorth");
         deploymentParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        deploymentParamsPanel.add(new JLabel("Northeast:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Chances for the attacker to deploy Northeast</html>");
+        deploymentParamsPanel.add(new JLabel(MESSAGES.getString("northeast"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip3"));
         BaseTextField.setName("DeployNortheast");
         deploymentParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        deploymentParamsPanel.add(new JLabel("East:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Chances for the attacker to deploy East</html>");
+        deploymentParamsPanel.add(new JLabel(MESSAGES.getString("east"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip4"));
         BaseTextField.setName("DeployEast");
         deploymentParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        deploymentParamsPanel.add(new JLabel("Southeast:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Chances for the attacker to deploy Southeast</html>");
+        deploymentParamsPanel.add(new JLabel(MESSAGES.getString("southeast"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip5"));
         BaseTextField.setName("DeploySoutheast");
         deploymentParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        deploymentParamsPanel.add(new JLabel("South:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Chances for the attacker to deploy South</html>");
+        deploymentParamsPanel.add(new JLabel(MESSAGES.getString("south"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip6"));
         BaseTextField.setName("DeploySouth");
         deploymentParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        deploymentParamsPanel.add(new JLabel("Southwest:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Chances for the attacker to deploy Southwest</html>");
+        deploymentParamsPanel.add(new JLabel(MESSAGES.getString("southwest"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip7"));
         BaseTextField.setName("DeploySouthwest");
         deploymentParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        deploymentParamsPanel.add(new JLabel("West:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Chances for the attacker to deploy West</html>");
+        deploymentParamsPanel.add(new JLabel(MESSAGES.getString("west"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip8"));
         BaseTextField.setName("DeployWest");
         deploymentParamsPanel.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        deploymentParamsPanel.add(new JLabel("Edge:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Chances for the attacker to deploy Edge</html>");
+        deploymentParamsPanel.add(new JLabel(MESSAGES.getString("edge"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip9"));
         BaseTextField.setName("DeployEdge");
         deploymentParamsPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(deploymentParamsPanel, 2);
 
         BaseTextField = new JTextField(5);
-        deploymentParamsPanel2.add(new JLabel("Northwest (Deep):", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Chances for the attacker to deploy Northwest (Deep)</html>");
+        deploymentParamsPanel2.add(new JLabel(MESSAGES.getString("northwestDeep"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip10"));
         BaseTextField.setName("DeployNorthWestDeep");
         deploymentParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        deploymentParamsPanel2.add(new JLabel("North (Deep):", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Chances for the attacker to deploy North (Deep)</html>");
+        deploymentParamsPanel2.add(new JLabel(MESSAGES.getString("northDeep"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip11"));
         BaseTextField.setName("DeployNorthDeep");
         deploymentParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        deploymentParamsPanel2.add(new JLabel("Northeast (Deep):", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Chances for the attacker to deploy Northeast (Deep)</html>");
+        deploymentParamsPanel2.add(new JLabel(MESSAGES.getString("northeastDeep"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip12"));
         BaseTextField.setName("DeployNorthEastDeep");
         deploymentParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        deploymentParamsPanel2.add(new JLabel("East (Deep):", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Chances for the attacker to deploy East (Deep)</html>");
+        deploymentParamsPanel2.add(new JLabel(MESSAGES.getString("eastDeep"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip13"));
         BaseTextField.setName("DeployEastDeep");
         deploymentParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        deploymentParamsPanel2.add(new JLabel("Southeast (Deep):", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Chances for the attacker to deploy Southeast (Deep)</html>");
+        deploymentParamsPanel2.add(new JLabel(MESSAGES.getString("southeastDeep"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip14"));
         BaseTextField.setName("DeploySouthEastDeep");
         deploymentParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        deploymentParamsPanel2.add(new JLabel("South (Deep):", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Chances for the attacker to deploy South (Deep)</html>");
+        deploymentParamsPanel2.add(new JLabel(MESSAGES.getString("southDeep"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip15"));
         BaseTextField.setName("DeploySouthDeep");
         deploymentParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        deploymentParamsPanel2.add(new JLabel("Southwest (Deep):", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Chances for the attacker to deploy Southwest (Deep)</html>");
+        deploymentParamsPanel2.add(new JLabel(MESSAGES.getString("southwestDeep"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip16"));
         BaseTextField.setName("DeploySouthWestDeep");
         deploymentParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        deploymentParamsPanel2.add(new JLabel("West (deep):", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Chances for the attacker to deploy West (Deep)</html>");
+        deploymentParamsPanel2.add(new JLabel(MESSAGES.getString("westDeep"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip17"));
         BaseTextField.setName("DeployWestDeep");
         deploymentParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        deploymentParamsPanel2.add(new JLabel("Center:", SwingConstants.TRAILING));
-        BaseTextField.setToolTipText("<html>Chances for the attacker to deploy Center</html>");
+        deploymentParamsPanel2.add(new JLabel(MESSAGES.getString("center"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip18"));
         BaseTextField.setName("DeployCenter");
         deploymentParamsPanel2.add(BaseTextField);
 
@@ -4056,7 +4021,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         JPanel mapParamsPanel2 = new JPanel(new SpringLayout());
         checkBoxBox = new JPanel(new SpringLayout());
 
-        BaseCheckBox = new JCheckBox("Use Operation Map");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("useOperationMap"));
         BaseCheckBox.setToolTipText(MESSAGES.getString("UseOperationMap.toolTipText"));
         BaseCheckBox.setName("UseOperationMap");
         checkBoxBox.add(BaseCheckBox);
@@ -4064,7 +4029,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         SpringLayoutHelper.setupSpringGrid(checkBoxBox, 1);
 
         BaseTextField = new JTextField(5);
-        mapParamsPanel.add(new JLabel("Map Name:", SwingConstants.TRAILING));
+        mapParamsPanel.add(new JLabel(MESSAGES.getString("mapName"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(MESSAGES.getString("MapName.toolTipText"));
         BaseTextField.setName("MapName");
         // All text fields get the same small size when an operation is loaded, but the names of boards are long
@@ -4077,33 +4042,33 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         SpringLayoutHelper.setupSpringGrid(mapParamsPanel, 3);
 
         BaseTextField = new JTextField(5);
-        mapParamsPanel2.add(new JLabel("Board Size X:", SwingConstants.TRAILING));
+        mapParamsPanel2.add(new JLabel(MESSAGES.getString("boardSizeX"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(MESSAGES.getString("BoardSizeX.toolTipText"));
         BaseTextField.setName("BoardSizeX");
         mapParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        mapParamsPanel2.add(new JLabel("Board Size Y:", SwingConstants.TRAILING));
+        mapParamsPanel2.add(new JLabel(MESSAGES.getString("boardSizeY"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(MESSAGES.getString("BoardSizeY.toolTipText"));
         BaseTextField.setName("BoardSizeY");
         mapParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        mapParamsPanel2.add(new JLabel("Map Size X:", SwingConstants.TRAILING));
+        mapParamsPanel2.add(new JLabel(MESSAGES.getString("mapSizeX"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(MESSAGES.getString("MapSizeX.toolTipText"));
         BaseTextField.setName("MapSizeX");
         mapParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
-        mapParamsPanel2.add(new JLabel("Map Size Y:", SwingConstants.TRAILING));
+        mapParamsPanel2.add(new JLabel(MESSAGES.getString("mapSizeY"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(MESSAGES.getString("MapSizeY.toolTipText"));
         BaseTextField.setName("MapSizeY");
         mapParamsPanel2.add(BaseTextField);
 
         String[] mediumNames = { "Ground", "Atmosphere", "Space" };
         BaseComboBox = new JComboBox<>(mediumNames);
-        mapParamsPanel2.add(new JLabel("Map Medium:", SwingConstants.TRAILING));
-        BaseComboBox.setToolTipText("<html>Ground, Space, Atmosphere</html>");
+        mapParamsPanel2.add(new JLabel(MESSAGES.getString("mapMedium"), SwingConstants.TRAILING));
+        BaseComboBox.setToolTipText(MESSAGES.getString("groundSpaceAtmosphere.toolTip"));
         BaseComboBox.setName("MapMedium");
         mapParamsPanel2.add(BaseComboBox);
 
@@ -4134,16 +4099,16 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         lfTable = new FlagTable(this, FlagSet.FLAG_TYPE_RESULTS);
         lfTable.setName("LoserFlags");
 
-        afPanel.add(new JLabel("Required Attacker Flags"));
+        afPanel.add(new JLabel(MESSAGES.getString("requiredAttackerFlags")));
         afPanel.add(afTable.getTableHeader());
         afPanel.add(afTable);
-        dfPanel.add(new JLabel("Required Defender Flags"));
+        dfPanel.add(new JLabel(MESSAGES.getString("requiredDefenderFlags")));
         dfPanel.add(dfTable.getTableHeader());
         dfPanel.add(dfTable);
-        wfPanel.add(new JLabel("Winner Flags to Set"));
+        wfPanel.add(new JLabel(MESSAGES.getString("winnerFlagsToSet")));
         wfPanel.add(wfTable.getTableHeader());
         wfPanel.add(wfTable);
-        lfPanel.add(new JLabel("Loser Flags to Set"));
+        lfPanel.add(new JLabel(MESSAGES.getString("loserFlagsToSet")));
         lfPanel.add(lfTable.getTableHeader());
         lfPanel.add(lfTable);
 
@@ -4167,47 +4132,47 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         JPanel attackerRatioPanel = new JPanel();
         JPanel defenderRatioPanel = new JPanel();
 
-        BaseCheckBox = new JCheckBox("Count Support Aero");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("countSupportAero"));
         BaseCheckBox.setName("CountSupportUnitsInAeroRatio");
         BaseCheckBox.setToolTipText(
-              "<html>If checked, support Aero will count as normal aero for purposes of the ratio<br>If unchecked, support aero will not count toward the ratio</html>");
+              MESSAGES.getString("ifCheckedSupportAeroWillCount.toolTip"));
         supportRatioPanel.add(BaseCheckBox);
 
         attackerRatioPanel.setLayout(new VerticalLayout());
         attackerRatioPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), "Attacker"));
-        BaseCheckBox = new JCheckBox("Enforce Attacker Ratio");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("enforceAttackerRatio"));
         BaseCheckBox.setName("EnforceAttackerAeroRatio");
-        BaseCheckBox.setToolTipText("If checked, ratios will be enforced for the attacker");
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedRatiosWillBeEnforced.toolTip"));
         attackerRatioPanel.add(BaseCheckBox);
         BaseTextField = new JTextField(5);
         BaseTextField.setName("MaxAttackerAeroPercent");
         JPanel maxPanel = new JPanel();
-        maxPanel.add(new JLabel("Max aero percent:"));
+        maxPanel.add(new JLabel(MESSAGES.getString("maxAeroPercent")));
         maxPanel.add(BaseTextField);
         attackerRatioPanel.add(maxPanel);
         BaseTextField = new JTextField(5);
         BaseTextField.setName("MinAttackerAeroPercent");
         JPanel minPanel = new JPanel();
-        minPanel.add(new JLabel("Min aero percent:"));
+        minPanel.add(new JLabel(MESSAGES.getString("minAeroPercent")));
         minPanel.add(BaseTextField);
         attackerRatioPanel.add(minPanel);
 
         defenderRatioPanel.setLayout(new VerticalLayout());
         defenderRatioPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), "Defender"));
-        BaseCheckBox = new JCheckBox("Enforce Defender Ratio");
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("enforceDefenderRatio"));
         BaseCheckBox.setName("EnforceDefenderAeroRatio");
-        BaseCheckBox.setToolTipText("If checked, ratios will be enforced for the Defender");
+        BaseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedRatiosWillBeEnforced.toolTip2"));
         defenderRatioPanel.add(BaseCheckBox);
         BaseTextField = new JTextField(5);
         BaseTextField.setName("MaxDefenderAeroPercent");
         maxPanel = new JPanel();
-        maxPanel.add(new JLabel("Max aero percent:"));
+        maxPanel.add(new JLabel(MESSAGES.getString("maxAeroPercent")));
         maxPanel.add(BaseTextField);
         defenderRatioPanel.add(maxPanel);
         BaseTextField = new JTextField(5);
         BaseTextField.setName("MinDefenderAeroPercent");
         minPanel = new JPanel();
-        minPanel.add(new JLabel("Min aero percent:"));
+        minPanel.add(new JLabel(MESSAGES.getString("minAeroPercent")));
         minPanel.add(BaseTextField);
         defenderRatioPanel.add(minPanel);
 
@@ -4220,40 +4185,40 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
 
         unitRatiosPanel.add(aeroRatioPanel);
 
-        ConfigPane.addTab("Buildings", null, buildingsPanel, "Set up buildings for operations.");
-        ConfigPane.addTab("Chicken/Leech",
+        ConfigPane.addTab(MESSAGES.getString("buildings"), null, buildingsPanel, MESSAGES.getString("setUpBuildingsForOperations"));
+        ConfigPane.addTab(MESSAGES.getString("chickenLeech"),
               null,
               chickenLeechPanel,
-              "<html>Set up what happens to those that flee and<br>those that don't pay attention to an attack.</html>");
-        ConfigPane.addTab("Deployment", null, deploymentPanel, "Set Army Deployment Chances.");
-        ConfigPane.addTab("Faction Limits", null, factionPanel, "Exclude factions from using or defending the op.");
-        ConfigPane.addTab("Meta Awards",
+              MESSAGES.getString("setUpWhatHappensToThose"));
+        ConfigPane.addTab(MESSAGES.getString("deployment"), null, deploymentPanel, MESSAGES.getString("setArmyDeploymentChances"));
+        ConfigPane.addTab(MESSAGES.getString("factionLimits"), null, factionPanel, MESSAGES.getString("excludeFactionsFromUsingOrDefending"));
+        ConfigPane.addTab(MESSAGES.getString("metaAwards"),
               null,
               metaSetupPanel,
-              "<html>Set what your faction gets for this op.<br>Land, Units, Components</html>");
-        ConfigPane.addTab("Newbie Ops", null, newbieOpsPanel, "how to treat the new player in your life");
-        ConfigPane.addTab("Operation Costs", null, costsPanel, "Cost to attack or defend an op");
-        ConfigPane.addTab("Operation Results", null, opResultsPanel, "who gets payed what and how much");
-        ConfigPane.addTab("Player Properties",
+              MESSAGES.getString("setWhatYourFactionGetsFor"));
+        ConfigPane.addTab(MESSAGES.getString("newbieOps"), null, newbieOpsPanel, MESSAGES.getString("howToTreatTheNewPlayer"));
+        ConfigPane.addTab(MESSAGES.getString("operationCosts"), null, costsPanel, MESSAGES.getString("costToAttackOrDefendAn"));
+        ConfigPane.addTab(MESSAGES.getString("operationResults"), null, opResultsPanel, MESSAGES.getString("whoGetsPayedWhatAndHow"));
+        ConfigPane.addTab(MESSAGES.getString("playerProperties"),
               null,
               playerPropertiesPanel,
-              "<html>mins/maxes for players if<br>they can attack/defend an op</html>");
-        ConfigPane.addTab("Pilot Exp", null, pilotExpPanel, "Set up how unit pilots will be reward for surviving.");
-        ConfigPane.addTab("Ranges & Misc",
+              MESSAGES.getString("minsMaxesForPlayersIfThey"));
+        ConfigPane.addTab(MESSAGES.getString("pilotExp"), null, pilotExpPanel, MESSAGES.getString("setUpHowUnitPilotsWill"));
+        ConfigPane.addTab(MESSAGES.getString("rangesMisc"),
               null,
               rangePanel,
-              "Ranges & Targets for the Op. Includes some Misc. values.");
-        ConfigPane.addTab("Salvage", null, salvagePanel, "how the units are divide up");
-        ConfigPane.addTab("Scenario Addons",
+              MESSAGES.getString("rangesTargetsForTheOpIncludes"));
+        ConfigPane.addTab(MESSAGES.getString("salvage"), null, salvagePanel, MESSAGES.getString("howTheUnitsAreDivideUp"));
+        ConfigPane.addTab(MESSAGES.getString("scenarioAddons"),
               null,
               scenarioPanel,
-              "<html>Arty/mines anything given to an attacker/<br>defender besides their own units</HTML>");
-        ConfigPane.addTab("Teams", null, teamPanel, "Team Settings For MegaMek");
+              MESSAGES.getString("artyMinesAnythingGivenToAn"));
+        ConfigPane.addTab(MESSAGES.getString("teams"), null, teamPanel, MESSAGES.getString("teamSettingsForMegamek"));
         ConfigPane.addTab(TurnTimerPanel.getTitle(), null, new TurnTimerPanel(), TurnTimerPanel.getDescription());
-        ConfigPane.addTab("Units", null, unitsPanel, "Unit mins and maxes for the op");
-        ConfigPane.addTab("Victory Conditions", null, victoryPanel, "Victory Conditions For MegaMek");
-        ConfigPane.addTab("Player Flags", null, flagsPanel, "Player Flag settings");
-        ConfigPane.addTab("Unit Ratios", null, unitRatiosPanel, "Limit access to op by unit ratios");
+        ConfigPane.addTab(MESSAGES.getString("units"), null, unitsPanel, MESSAGES.getString("unitMinsAndMaxesForThe"));
+        ConfigPane.addTab(MESSAGES.getString("victoryConditions2"), null, victoryPanel, MESSAGES.getString("victoryConditionsForMegamek"));
+        ConfigPane.addTab(MESSAGES.getString("playerFlags"), null, flagsPanel, MESSAGES.getString("playerFlagSettings"));
+        ConfigPane.addTab(MESSAGES.getString("unitRatios"), null, unitRatiosPanel, MESSAGES.getString("limitAccessToOpByUnit"));
 
 
         // Remove the old config pane and add the newly created one!
@@ -4290,7 +4255,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
 
             JOptionPane.showMessageDialog(null,
                   String.format("%s saved to %s", taskName, filePathName),
-                  "File Saved",
+                  MESSAGES.getString("fileSaved"),
                   JOptionPane.INFORMATION_MESSAGE);
             changesMade = false;
             setTitle(String.format("%s (%s)", windowName, taskName));
@@ -4569,7 +4534,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
     private JMenu createEditMenu() {
         JMenu jMenuOperations = new JMenu();
 
-        jMenuOperations.setText("Edit");
+        jMenuOperations.setText(MESSAGES.getString("edit"));
 
         JMenuItem jMenuSendCurrentOperationFile = new JMenuItem();
         JMenuItem jMenuRetrieveOperationFile = new JMenuItem();
@@ -4578,26 +4543,26 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         JMenuItem jMenuSendAllOperationFiles = new JMenuItem();
         JMenuItem jMenuUpdateOperations = new JMenuItem();
 
-        jMenuSendCurrentOperationFile.setText("Send Current File");
+        jMenuSendCurrentOperationFile.setText(MESSAGES.getString("sendCurrentFile"));
         jMenuSendCurrentOperationFile.addActionListener(this::jMenuSendCurrentFile_actionPerformed);
 
-        jMenuRetrieveOperationFile.setText("Retrieve Operation File");
+        jMenuRetrieveOperationFile.setText(MESSAGES.getString("retrieveOperationFile"));
         jMenuRetrieveOperationFile.addActionListener(e -> mwclient.getMainFrame()
                                                                 .jMenuRetrieveOperationFile_actionPerformed(e));
 
-        jMenuSetOperationFile.setText("Set Operation File");
+        jMenuSetOperationFile.setText(MESSAGES.getString("setOperationFile"));
         jMenuSetOperationFile.addActionListener(e -> mwclient.getMainFrame().jMenuSetOperationFile_actionPerformed(e));
 
-        jMenuSetNewOperationFile.setText("Set New Operation File");
+        jMenuSetNewOperationFile.setText(MESSAGES.getString("setNewOperationFile"));
         jMenuSetNewOperationFile.addActionListener(e -> mwclient.getMainFrame()
                                                               .jMenuSetNewOperationFile_actionPerformed(e));
 
-        jMenuSendAllOperationFiles.setText("Send All Local Op Files");
+        jMenuSendAllOperationFiles.setText(MESSAGES.getString("sendAllLocalOpFiles"));
         jMenuSendAllOperationFiles.addActionListener(actionEvent -> mwclient.getMainFrame()
                                                                           .jMenuSendAllOperationFiles_actionPerformed(
                                                                                 actionEvent));
 
-        jMenuUpdateOperations.setText("Update Operations");
+        jMenuUpdateOperations.setText(MESSAGES.getString("updateOperations"));
         jMenuUpdateOperations.addActionListener(e -> mwclient.getMainFrame().jMenuUpdateOperations_actionPerformed(e));
 
         int userLevel = mwclient.getUser(mwclient.getUsername()).getUserLevel();

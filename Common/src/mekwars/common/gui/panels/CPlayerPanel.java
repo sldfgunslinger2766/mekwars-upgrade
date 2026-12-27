@@ -42,6 +42,7 @@ import java.io.Serial;
 import java.io.StringReader;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
+import java.util.ResourceBundle;
 import javax.swing.BoxLayout;
 import javax.swing.JEditorPane;
 import javax.swing.JLabel;
@@ -66,6 +67,7 @@ import mekwars.common.util.UnitUtils;
  */
 
 public class CPlayerPanel extends JScrollPane {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.panels.CPlayerPanel");
     private static final MMLogger LOGGER = MMLogger.create(CPlayerPanel.class);
 
     @Serial
@@ -191,7 +193,7 @@ public class CPlayerPanel extends JScrollPane {
 
         lblRewardPoints.setText(tag + PP_REWARD + endTag);
         lblFreeMeks.setText(tag + PP_FREE_UNITS + endTag); //@Salient for free build
-        lblNextTick.setText("Next Tick: N/A");
+        lblNextTick.setText(MESSAGES.getString("nextTickNA"));
         InfoPanel.add(lblName);
 
         InfoPanel.add(lblStatus);

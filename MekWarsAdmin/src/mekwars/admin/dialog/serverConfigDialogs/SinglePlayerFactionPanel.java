@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2011
  *
  *
@@ -12,6 +45,7 @@
 package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -28,6 +62,8 @@ import mekwars.common.util.SpringLayoutHelper;
  * @author Spork
  */
 public class SinglePlayerFactionPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.SinglePlayerFactionPanel");
 
     @Serial
     private static final long serialVersionUID = -6458150681823841221L;
@@ -44,47 +80,47 @@ public class SinglePlayerFactionPanel extends JPanel {
         JPanel masterPanel = new JPanel();
         masterPanel.setLayout(new BoxLayout(masterPanel, BoxLayout.Y_AXIS));
 
-        JCheckBox baseCheckBox = new JCheckBox("Single Player Factions");
-        baseCheckBox.setToolTipText("If this is checked then each player will have their own faction");
+        JCheckBox baseCheckBox = new JCheckBox(MESSAGES.getString("singlePlayerFactions"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifThisIsCheckedThenEach.toolTip"));
         baseCheckBox.setName("AllowSinglePlayerFactions");
         checkBoxPanel.add(baseCheckBox);
 
         SpringLayoutHelper.setupSpringGrid(checkBoxPanel, 1);
 
         JTextField baseTextField = new JTextField(5);
-        playerFactionPanel.add(new JLabel("Max Faction Name:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Max Length for a faction name.");
+        playerFactionPanel.add(new JLabel(MESSAGES.getString("maxFactionName"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("maxLengthForAFactionName.toolTip"));
         baseTextField.setName("MaxFactionName");
         playerFactionPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        playerFactionPanel.add(new JLabel("Max Short Name:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Max Length for a factions short name");
+        playerFactionPanel.add(new JLabel(MESSAGES.getString("maxShortName"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("maxLengthForAFactionsShort.toolTip"));
         baseTextField.setName("MaxFactionShortName");
         playerFactionPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        playerFactionPanel.add(new JLabel("Base Factory Refresh:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base Refresh Rate for New Factories");
+        playerFactionPanel.add(new JLabel(MESSAGES.getString("baseFactoryRefresh"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseRefreshRateForNewFactories.toolTip"));
         baseTextField.setName("BaseFactoryRefreshRate");
         playerFactionPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        playerFactionPanel.add(new JLabel("Base Components:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("How many components the new faction starts with for each type/class");
+        playerFactionPanel.add(new JLabel(MESSAGES.getString("baseComponents"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("howManyComponentsTheNewFaction.toolTip"));
         baseTextField.setName("BaseFactoryComponents");
         playerFactionPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        playerFactionPanel.add(new JLabel("Base Common Table Chances:", SwingConstants.TRAILING));
+        playerFactionPanel.add(new JLabel(MESSAGES.getString("baseCommonTableChances"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>Base number of shares for the common build table<br>in all of the starting factions build tables.</html>");
+              MESSAGES.getString("baseNumberOfSharesForThe.toolTip"));
         baseTextField.setName("BaseCommonBuildTableShares");
         playerFactionPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        playerFactionPanel.add(new JLabel("Starting Bays:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of bays the players starting planet gets.</html>");
+        playerFactionPanel.add(new JLabel(MESSAGES.getString("startingBays"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfBaysThePlayersStarting.toolTip"));
         baseTextField.setName("StartingPlanetBays");
         playerFactionPanel.add(baseTextField);
 

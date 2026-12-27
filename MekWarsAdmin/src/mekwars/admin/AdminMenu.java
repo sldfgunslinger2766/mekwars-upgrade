@@ -57,6 +57,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Serial;
+import java.util.ResourceBundle;
 import java.util.TreeSet;
 import java.util.stream.IntStream;
 import javax.swing.JComboBox;
@@ -90,6 +91,7 @@ import mekwars.common.gui.dialogs.PlanetNameDialog;
 import mekwars.common.gui.dialogs.TraitDialog;
 
 public class AdminMenu extends JMenu {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.admin.AdminMenu");
     private static final MMLogger LOGGER = MMLogger.create(AdminMenu.class);
     @Serial
     private static final long serialVersionUID = -4734543796361026030L;
@@ -101,10 +103,10 @@ public class AdminMenu extends JMenu {
     JMenu jMenuAdminSubSet = new JMenu();
     JMenu jMenuAdminSubCreate = new JMenu();
     JMenu jMenuAdminSubDestroy = new JMenu();
-    JMenu jMenuAdminBlackMarketSettings = new JMenu("Black Market Settings");
-    JMenu jMenuAdminOperations = new JMenu("Operations");
-    JMenu jMenuAdminBuildTables = new JMenu("Build Tables");
-    JMenu jMenuAdminMuls = new JMenu("Muls");
+    JMenu jMenuAdminBlackMarketSettings = new JMenu(MESSAGES.getString("blackMarketSettings"));
+    JMenu jMenuAdminOperations = new JMenu(MESSAGES.getString("operations"));
+    JMenu jMenuAdminBuildTables = new JMenu(MESSAGES.getString("buildTables"));
+    JMenu jMenuAdminMuls = new JMenu(MESSAGES.getString("muls"));
 
     JMenuItem jMenuAdminServerConfig = new JMenuItem();
     JMenuItem jMenuAdminFactionConfig = new JMenuItem();
@@ -177,40 +179,40 @@ public class AdminMenu extends JMenu {
          * Code to create the actual menu, add action listeners, etc. This is
          * extracted from CMainFrame and could be improved dramatically ...
          */
-        jMenuAdminSubSave.setText("Save");
-        jMenuAdminSubSet.setText("Set");
-        jMenuAdminSubCreate.setText("Create");
-        jMenuAdminSubDestroy.setText("Destroy");
+        jMenuAdminSubSave.setText(MESSAGES.getString("save"));
+        jMenuAdminSubSet.setText(MESSAGES.getString("set"));
+        jMenuAdminSubCreate.setText(MESSAGES.getString("create"));
+        jMenuAdminSubDestroy.setText(MESSAGES.getString("destroy"));
 
-        jMenuAdminCreatePlanet.setText("Create Planet");
+        jMenuAdminCreatePlanet.setText(MESSAGES.getString("createPlanet"));
         jMenuAdminCreatePlanet.addActionListener(this::jMenuAdminCreatePlanet_actionPerformed);
 
-        jMenuAdminDestroyPlanet.setText("Destroy Planet");
+        jMenuAdminDestroyPlanet.setText(MESSAGES.getString("destroyPlanet"));
         jMenuAdminDestroyPlanet.addActionListener(this::jMenuAdminDestroyPlanet_actionPerformed);
-        jMenuAdminCreateFactory.setText("Create Factory");
+        jMenuAdminCreateFactory.setText(MESSAGES.getString("createFactory"));
         jMenuAdminCreateFactory.addActionListener(this::jMenuAdminCreateFactory_actionPerformed);
-        jMenuAdminDestroyFactory.setText("Destroy Factory");
+        jMenuAdminDestroyFactory.setText(MESSAGES.getString("destroyFactory"));
         jMenuAdminDestroyFactory.addActionListener(this::jMenuAdminDestroyFactory_actionPerformed);
 
-        jMenuAdminCreateTerrain.setText("Create Terrain");
+        jMenuAdminCreateTerrain.setText(MESSAGES.getString("createTerrain"));
         jMenuAdminCreateTerrain.addActionListener(this::jMenuAdminCreateTerrain_actionPerformed);
 
-        jMenuAdminDestroyTerrain.setText("Destroy Terrain");
+        jMenuAdminDestroyTerrain.setText(MESSAGES.getString("destroyTerrain"));
         jMenuAdminDestroyTerrain.addActionListener(this::jMenuAdminDestroyTerrain_actionPerformed);
 
-        jMenuAdminHouseAmmoBan.setText("Set Banned Ammo");
+        jMenuAdminHouseAmmoBan.setText(MESSAGES.getString("setBannedAmmo"));
         jMenuAdminHouseAmmoBan.addActionListener(this::jMenuAdminHouseAmmoBan_actionPerformed);
 
-        jMenuAdminChangePlanetOwner.setText("Change Planet Owner");
+        jMenuAdminChangePlanetOwner.setText(MESSAGES.getString("changePlanetOwner"));
         jMenuAdminChangePlanetOwner.addActionListener(this::jMenuAdminChangePlanetOwner_actionPerformed);
 
-        jMenuAdminServerConfig.setText("Server Configuration");
+        jMenuAdminServerConfig.setText(MESSAGES.getString("serverConfiguration"));
         jMenuAdminServerConfig.addActionListener(e -> {
             this.client.getServerConfigData();
             new ServerConfigurationDialog(this.client);
         });
 
-        jMenuAdminFactionConfig.setText("Faction Configuration");
+        jMenuAdminFactionConfig.setText(MESSAGES.getString("factionConfiguration"));
         jMenuAdminFactionConfig.addActionListener(e -> {
             HouseNameDialog factionDialog = new HouseNameDialog(
                   AdminMenu.this.client,
@@ -242,21 +244,21 @@ public class AdminMenu extends JMenu {
             new FactionConfigurationDialog(AdminMenu.this.client, faction);
         });
 
-        jMenuAdminTerminateAll.setText("Terminate All Games");
+        jMenuAdminTerminateAll.setText(MESSAGES.getString("terminateAllGames"));
         jMenuAdminTerminateAll.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 jMenuAdminTerminateAll_actionPerformed(e);
             }
         });
 
-        jMenuAdminSetFactionToFactionRewardPointMultiplier.setText("Inter-Faction Reward Points");
+        jMenuAdminSetFactionToFactionRewardPointMultiplier.setText(MESSAGES.getString("interFactionRewardPoints"));
         jMenuAdminSetFactionToFactionRewardPointMultiplier.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 new FactionToFactionRewardPointMultiplierDialog(AdminMenu.this.client);
             }
         });
 
-        jMenuAdminSetSubFactionConfigs.setText("Sub Faction Configs");
+        jMenuAdminSetSubFactionConfigs.setText(MESSAGES.getString("subFactionConfigs"));
         jMenuAdminSetSubFactionConfigs.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 HouseNameDialog factionDialog = new HouseNameDialog(
@@ -291,152 +293,152 @@ public class AdminMenu extends JMenu {
             }
         });
 
-        jMenuAdminSetFactionTraits.setText("Faction Traits");
+        jMenuAdminSetFactionTraits.setText(MESSAGES.getString("factionTraits"));
         jMenuAdminSetFactionTraits.addActionListener(e -> new TraitDialog(AdminMenu.this.client, false));
 
-        jMenuAdminSetFactionTechPoints.setText("Grant Faction Tech Points");
+        jMenuAdminSetFactionTechPoints.setText(MESSAGES.getString("grantFactionTechPoints"));
         jMenuAdminSetFactionTechPoints.addActionListener(this::jMenuAdminSetFactionTechPoints_actionPerformed);
 
-        jMenuAdminSetHouseFluFile.setText("Set House Flu File");
+        jMenuAdminSetHouseFluFile.setText(MESSAGES.getString("setHouseFluFile"));
         jMenuAdminSetHouseFluFile.addActionListener(this::jMenuAdminSetHouseFluFile_actionPerformed);
 
-        jMenuAdminSetHouseTechLevel.setText("Set House Tech Level");
+        jMenuAdminSetHouseTechLevel.setText(MESSAGES.getString("setHouseTechLevel"));
         jMenuAdminSetHouseTechLevel.addActionListener(this::jMenuAdminSetHouseTechLevel_actionPerformed);
 
-        jMenuAdminSaveTheUniverse.setText("Save The Universe");
+        jMenuAdminSaveTheUniverse.setText(MESSAGES.getString("saveTheUniverse"));
         jMenuAdminSaveTheUniverse.addActionListener(this::jMenuAdminSaveTheUniverse_actionPerformed);
 
-        jMenuAdminSaveBlackMaketSettings.setText("Save Black Market Settings");
+        jMenuAdminSaveBlackMaketSettings.setText(MESSAGES.getString("saveBlackMarketSettings"));
         jMenuAdminSaveBlackMaketSettings.addActionListener(this::jMenuAdminSaveBlackMarketSettings_actionPerformed);
 
-        jMenuAdminSavePlanetsToXML.setText("Save Planets to XML");
+        jMenuAdminSavePlanetsToXML.setText(MESSAGES.getString("savePlanetsToXml"));
         jMenuAdminSavePlanetsToXML.addActionListener(this::jMenuAdminSavePlanetsToXML_actionPerformed);
 
-        jMenuAdminRemoveOMG.setText("List and Remove OMG Units");
+        jMenuAdminRemoveOMG.setText(MESSAGES.getString("listAndRemoveOmgUnits"));
         jMenuAdminRemoveOMG.addActionListener(e -> AdminMenu.this.client.sendChat(String.format("%sc adminlistandremoveomg", IClient.CAMPAIGN_PREFIX)));
 
-        jMenuAdminGrantComponents.setText("Grant Components");
+        jMenuAdminGrantComponents.setText(MESSAGES.getString("grantComponents"));
         jMenuAdminGrantComponents.addActionListener(this::jMenuAdminGrantComponents_actionPerformed);
 
-        jMenuAdminExchangePlanetOwnership.setText("Exchange Planet Ownership");
+        jMenuAdminExchangePlanetOwnership.setText(MESSAGES.getString("exchangePlanetOwnership"));
         jMenuAdminExchangePlanetOwnership.addActionListener(this::jMenuAdminExchangePlanetOwnership_actionPerformed);
 
-        jMenuAdminLockFactory.setText("Lock Factory");
+        jMenuAdminLockFactory.setText(MESSAGES.getString("lockFactory"));
         jMenuAdminLockFactory.addActionListener(this::jMenuAdminLockFactory_actionPerformed);
 
-        jMenuAdminSaveServerConfigs.setText("Save Server Configuration");
+        jMenuAdminSaveServerConfigs.setText(MESSAGES.getString("saveServerConfiguration"));
         jMenuAdminSaveServerConfigs.addActionListener(e -> {
             AdminMenu.this.client.sendChat(String.format("%sc AdminSaveServerConfigs", IClient.CAMPAIGN_PREFIX));
             AdminMenu.this.client.reloadData();
         });
 
-        jMenuAdminSaveCommandLevels.setText("Save Command Levels");
+        jMenuAdminSaveCommandLevels.setText(MESSAGES.getString("saveCommandLevels"));
         jMenuAdminSaveCommandLevels.addActionListener(e -> AdminMenu.this.client.sendChat(String.format("%sc AdminSaveCommandLevels", IClient.CAMPAIGN_PREFIX)));
 
-        jMenuAdminSetPlanetMapSize.setText("Set Planet Map Size");
+        jMenuAdminSetPlanetMapSize.setText(MESSAGES.getString("setPlanetMapSize"));
         jMenuAdminSetPlanetMapSize.addActionListener(this::jMenuAdminSetPlanetMapSize_actionPerformed);
 
-        jMenuAdminSetPlanetBoardSize.setText("Set Planet Board Size");
+        jMenuAdminSetPlanetBoardSize.setText(MESSAGES.getString("setPlanetBoardSize"));
         jMenuAdminSetPlanetBoardSize.addActionListener(this::jMenuAdminSetPlanetBoardSize_actionPerformed);
 
-        jMenuAdminSetPlanetTemperature.setText("Set Planet Temperature");
+        jMenuAdminSetPlanetTemperature.setText(MESSAGES.getString("setPlanetTemperature"));
         jMenuAdminSetPlanetTemperature.addActionListener(this::jMenuAdminSetPlanetTemperature_actionPerformed);
 
-        jMenuAdminSetPlanetGravity.setText("Set Planet Gravity");
+        jMenuAdminSetPlanetGravity.setText(MESSAGES.getString("setPlanetGravity"));
         jMenuAdminSetPlanetGravity.addActionListener(this::jMenuAdminSetPlanetGravity_actionPerformed);
 
-        jMenuAdminSetPlanetVacuum.setText("Set Planet Vacuum");
+        jMenuAdminSetPlanetVacuum.setText(MESSAGES.getString("setPlanetVacuum"));
         jMenuAdminSetPlanetVacuum.addActionListener(e -> {
             AdminMenu.this.client.sendChat(String.format("%sc AdminSetPlanetVacuum", IClient.CAMPAIGN_PREFIX));
             AdminMenu.this.client.reloadData();
         });
 
-        jMenuAdminSetPlanetHomeWorld.setText("Set Planet Home World");
+        jMenuAdminSetPlanetHomeWorld.setText(MESSAGES.getString("setPlanetHomeWorld"));
         jMenuAdminSetPlanetHomeWorld.addActionListener(this::jMenuAdminSetPlanetHomeWorld_actionPerformed);
 
-        jMenuAdminSetPlanetOriginalOwner.setText("Set Planet Original Owner");
+        jMenuAdminSetPlanetOriginalOwner.setText(MESSAGES.getString("setPlanetOriginalOwner"));
         jMenuAdminSetPlanetOriginalOwner.addActionListener(this::jMenuAdminSetPlanetOriginalOwner_actionPerformed);
 
-        jMenuAdminSetServerAmmoBan.setText("Set Server Ammo Ban");
+        jMenuAdminSetServerAmmoBan.setText(MESSAGES.getString("setServerAmmoBan"));
         jMenuAdminSetServerAmmoBan.addActionListener(this::jMenuAdminServerAmmoBan_actionPerformed);
 
-        jMenuAdminSetServerTargetBan.setText("Set Server Target System Ban");
+        jMenuAdminSetServerTargetBan.setText(MESSAGES.getString("setServerTargetSystemBan"));
         jMenuAdminSetServerTargetBan.addActionListener(this::jMenuAdminServerTargetBan_actionPerformed);
 
-        jMenuAdminReloadSupportUnits.setText("Reload supportunits.txt");
+        jMenuAdminReloadSupportUnits.setText(MESSAGES.getString("reloadSupportunitsTxt"));
         jMenuAdminReloadSupportUnits.addActionListener(this::jMenuAdminReloadSupportUnits_actionPerformed);
 
-        jMenuAdminReloadSanitizerConfigs.setText("Reload HTML Sanitizer");
+        jMenuAdminReloadSanitizerConfigs.setText(MESSAGES.getString("reloadHtmlSanitizer"));
         jMenuAdminReloadSanitizerConfigs.addActionListener(this::jMenuAdminReloadSanitizer_actionPerformed);
 
-        jMenuAdminUploadBuildTable.setText("Upload a build table");
+        jMenuAdminUploadBuildTable.setText(MESSAGES.getString("uploadABuildTable"));
         jMenuAdminUploadBuildTable.addActionListener(this::jMenuAdminUploadBuildTable_actionPerformed);
 
-        jMenuAdminSynchBuildTables.setText("Sync local build tables");
+        jMenuAdminSynchBuildTables.setText(MESSAGES.getString("syncLocalBuildTables"));
         jMenuAdminSynchBuildTables.addActionListener(this::jMenuAdminRequestBuildTable_actionPerformed);
 
-        jMenuAdminPruneBuildTables.setText("Prune server backups");
+        jMenuAdminPruneBuildTables.setText(MESSAGES.getString("pruneServerBackups"));
         jMenuAdminPruneBuildTables.addActionListener(this::jMenuAdminPruneBuildTable_actionPerformed);
 
-        jMenuAdminUploadMul.setText("Upload a Mul File");
+        jMenuAdminUploadMul.setText(MESSAGES.getString("uploadAMulFile"));
         jMenuAdminUploadMul.addActionListener(this::jMenuAdminUploadMul_actionPerformed);
 
-        jMenuAdminListMuls.setText("List Muls");
+        jMenuAdminListMuls.setText(MESSAGES.getString("listMuls"));
         jMenuAdminListMuls.addActionListener(this::jMenuAdminListMuls_actionPerformed);
 
-        jMenuAdminRetrieveMul.setText("Retrieve Mul File");
+        jMenuAdminRetrieveMul.setText(MESSAGES.getString("retrieveMulFile"));
         jMenuAdminRetrieveMul.addActionListener(this::jMenuAdminRetrieveMul_actionPerformed);
 
-        jMenuAdminRetrieveAllMuls.setText("Retrieve All Muls");
+        jMenuAdminRetrieveAllMuls.setText(MESSAGES.getString("retrieveAllMuls"));
         jMenuAdminRetrieveAllMuls.addActionListener(this::jMenuAdminRetrieveAllMuls_actionPerformed);
 
-        jMenuAdminCreateMulArmy.setText("Create Mul Army");
+        jMenuAdminCreateMulArmy.setText(MESSAGES.getString("createMulArmy"));
         jMenuAdminCreateMulArmy.addActionListener(this::jMenuAdminCreateMulArmy_actionPerformed);
 
-        jMenuAdminSetAmmoCost.setText("Set Ammo Cost");
+        jMenuAdminSetAmmoCost.setText(MESSAGES.getString("setAmmoCost"));
         jMenuAdminSetAmmoCost.addActionListener(event -> {
             event.setSource(ComponentDisplayDialog.AMMO_COSTS_TYPE);
             jMenuAdminComponentList_actionPerformed(event);
         });
 
-        jMenuAdminOmniVariantMod.setText("Set Omni Variant Mod");
+        jMenuAdminOmniVariantMod.setText(MESSAGES.getString("setOmniVariantMod"));
         jMenuAdminOmniVariantMod.addActionListener(this::jMenuAdminOmniVariantMod_actionPerformed);
 
-        jMenuAdminSetCommandLevel.setText("Set Command Level");
+        jMenuAdminSetCommandLevel.setText(MESSAGES.getString("setCommandLevel"));
         jMenuAdminSetCommandLevel.addActionListener(this::jMenuAdminSetCommandLevel_actionPerformed);
 
-        jMenuAdminSetHouseBasePilotSkill.setText("Set House Base Pilot Skills");
+        jMenuAdminSetHouseBasePilotSkill.setText(MESSAGES.getString("setHouseBasePilotSkills"));
         jMenuAdminSetHouseBasePilotSkill.addActionListener(this::jMenuAdminSetHouseBasePilotSkills_actionPerformed);
 
-        jMenuAdminCommandLists.setText("List Commands");
+        jMenuAdminCommandLists.setText(MESSAGES.getString("listCommands"));
         jMenuAdminCommandLists.setMnemonic('L');
         jMenuAdminCommandLists.addActionListener(this::jMenuAdminCommandLists_actionPerformed);
 
-        jMenuAdminComponentWeaponList.setText("List Weapon Components");
+        jMenuAdminComponentWeaponList.setText(MESSAGES.getString("listWeaponComponents"));
         jMenuAdminComponentWeaponList.setMnemonic('W');
         jMenuAdminComponentWeaponList.addActionListener(event -> {
             event.setSource(ComponentDisplayDialog.WEAPON_TYPE);
             jMenuAdminComponentList_actionPerformed(event);
         });
 
-        jMenuAdminComponentAmmoList.setText("List Ammo Components");
+        jMenuAdminComponentAmmoList.setText(MESSAGES.getString("listAmmoComponents"));
         jMenuAdminComponentAmmoList.setMnemonic('A');
         jMenuAdminComponentAmmoList.addActionListener(event -> {
             event.setSource(ComponentDisplayDialog.AMMO_TYPE);
             jMenuAdminComponentList_actionPerformed(event);
         });
 
-        jMenuAdminComponentMiscList.setText("List Misc Components");
+        jMenuAdminComponentMiscList.setText(MESSAGES.getString("listMiscComponents"));
         jMenuAdminComponentMiscList.setMnemonic('M');
         jMenuAdminComponentMiscList.addActionListener(e -> {
             e.setSource(ComponentDisplayDialog.MISC_TYPE);
             jMenuAdminComponentList_actionPerformed(e);
         });
 
-        jMenuAdminSetMegaMekGameOptions.setText("Set MegaMek Game Options");
+        jMenuAdminSetMegaMekGameOptions.setText(MESSAGES.getString("setMegamekGameOptions"));
         jMenuAdminSetMegaMekGameOptions.addActionListener(e -> AdminMenu.this.client.loadMegaMekClient());
 
-        jMenuAdminPlayerFlags.setText("Player Flags");
+        jMenuAdminPlayerFlags.setText(MESSAGES.getString("playerFlags"));
         jMenuAdminPlayerFlags.addActionListener(e -> new DefaultPlayerFlagListDialog(AdminMenu.this.client));
 
         // clear the entire menu, in case this is a reconstruction call
@@ -528,7 +530,7 @@ public class AdminMenu extends JMenu {
             jMenuAdminSubSetHouse.add(jMenuAdminSetFactionToFactionRewardPointMultiplier);
         }
 
-        jMenuAdminSubSetHouse.setText("Factions");
+        jMenuAdminSubSetHouse.setText(MESSAGES.getString("factions"));
         if (jMenuAdminSubSetHouse.getItemCount() > 0) {
             jMenuAdminSubSet.add(jMenuAdminSubSetHouse);
         }
@@ -558,7 +560,7 @@ public class AdminMenu extends JMenu {
             jMenuAdminSubSetPlanet.add(jMenuAdminSetPlanetOriginalOwner);
         }
 
-        jMenuAdminSubSetPlanet.setText("Planets");
+        jMenuAdminSubSetPlanet.setText(MESSAGES.getString("planets"));
         if (jMenuAdminSubSetPlanet.getItemCount() > 0) {
             jMenuAdminSubSet.add(jMenuAdminSubSetPlanet);
         }
@@ -667,17 +669,17 @@ public class AdminMenu extends JMenu {
      */
 
     public void jMenuAdminCreatePlanet_actionPerformed(ActionEvent e) {
-        String planetName = JOptionPane.showInputDialog(client.getMainFrame(), "Planet Name?");
+        String planetName = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("planetName"));
         if ((planetName == null) || (planetName.isEmpty())) {
             return;
         }
 
-        String xCord = JOptionPane.showInputDialog(client.getMainFrame(), "Planet x coord");
+        String xCord = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("planetXCoord"));
         if ((xCord == null) || (xCord.isEmpty())) {
             return;
         }
 
-        String yCord = JOptionPane.showInputDialog(client.getMainFrame(), "Planet y coord?");
+        String yCord = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("planetYCoord"));
         if ((yCord == null) || (yCord.isEmpty())) {
             return;
         }
@@ -730,7 +732,7 @@ public class AdminMenu extends JMenu {
             return;
         }
 
-        String factoryName = JOptionPane.showInputDialog(client.getMainFrame(), "Factory Name");
+        String factoryName = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("factoryName"));
 
         if ((factoryName == null) || (factoryName.isEmpty())) {
             return;
@@ -746,8 +748,8 @@ public class AdminMenu extends JMenu {
         }
 
         String factoryType = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-              "Select factory production",
-              "Factory Production",
+              MESSAGES.getString("selectFactoryProduction"),
+              MESSAGES.getString("factoryProduction"),
               JOptionPane.INFORMATION_MESSAGE,
               null,
               factoryTypes,
@@ -766,8 +768,8 @@ public class AdminMenu extends JMenu {
         int factoryTypeId = i;
 
         String factorySizestr = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-              "Select a factory size",
-              "FactorySize",
+              MESSAGES.getString("selectAFactorySize"),
+              MESSAGES.getString("factorysize"),
               JOptionPane.INFORMATION_MESSAGE,
               null,
               factorySize,
@@ -777,13 +779,13 @@ public class AdminMenu extends JMenu {
             return;
         }
 
-        String factoryBuildTable = JOptionPane.showInputDialog(client.getMainFrame(), "Factory Build Table");
+        String factoryBuildTable = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("factoryBuildTable"));
 
         if (factoryBuildTable == null) {
             return;
         }
 
-        String factoryAccessLevel = JOptionPane.showInputDialog(client.getMainFrame(), "Factory Access Level", 0);
+        String factoryAccessLevel = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("factoryAccessLevel"), 0);
 
         if ((factoryAccessLevel == null) || (factoryAccessLevel.isEmpty())) {
             return;
@@ -879,7 +881,7 @@ public class AdminMenu extends JMenu {
             return;
         }
 
-        String terrainChance = JOptionPane.showInputDialog(client.getMainFrame(), "Terrain Chance", 100);
+        String terrainChance = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("terrainChance"), 100);
 
         if ((terrainChance == null) || (terrainChance.isEmpty())) {
             return;
@@ -901,7 +903,7 @@ public class AdminMenu extends JMenu {
         }
 
         String terrainType = JOptionPane.showInputDialog(client.getMainFrame(),
-              "Select the Terrain position: start with 0 for the top most terrain in the information box");
+              MESSAGES.getString("selectTheTerrainPositionStartWith"));
 
         if ((terrainType == null) || (terrainType.isEmpty())) {
             return;
@@ -954,7 +956,7 @@ public class AdminMenu extends JMenu {
 
     public void jMenuAdminTerminateAll_actionPerformed(ActionEvent e) {
         int confirm = JOptionPane.showConfirmDialog(client.getMainFrame(),
-              "Are you sure you want to terminate all waiting/running games?");
+              MESSAGES.getString("areYouSureYouWantTo"));
         if (confirm != JOptionPane.YES_OPTION) {
             return;
         }
@@ -972,7 +974,7 @@ public class AdminMenu extends JMenu {
         }
 
         String points = JOptionPane.showInputDialog(client.getMainFrame(),
-              "Number of Points(Negative to remove Points)",
+              MESSAGES.getString("numberOfPointsNegativeToRemove"),
               "0");
 
         if ((points == null) || (points.isEmpty())) {
@@ -1068,8 +1070,8 @@ public class AdminMenu extends JMenu {
         }
 
         String Typestr = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-              "Select component type",
-              "Component Type",
+              MESSAGES.getString("selectComponentType"),
+              MESSAGES.getString("componentType"),
               JOptionPane.INFORMATION_MESSAGE,
               null,
               Types,
@@ -1080,8 +1082,8 @@ public class AdminMenu extends JMenu {
         }
 
         String Sizestr = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-              "Select a component size",
-              "Component Size",
+              MESSAGES.getString("selectAComponentSize"),
+              MESSAGES.getString("componentSize"),
               JOptionPane.INFORMATION_MESSAGE,
               null,
               Size,
@@ -1091,7 +1093,7 @@ public class AdminMenu extends JMenu {
         }
 
         String components = JOptionPane.showInputDialog(client.getMainFrame(),
-              "Amount of Components to add(negative number to subtract)");
+              MESSAGES.getString("amountOfComponentsToAddNegative"));
         if ((components == null) || (components.isEmpty())) {
             return;
         }
@@ -1131,7 +1133,7 @@ public class AdminMenu extends JMenu {
             return;
         }
 
-        String amount = JOptionPane.showInputDialog(client.getMainFrame(), "Amount");
+        String amount = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("amount"));
         if ((amount == null) || (amount.isEmpty())) {
             return;
         }
@@ -1194,13 +1196,13 @@ public class AdminMenu extends JMenu {
             return;
         }
 
-        String xSize = JOptionPane.showInputDialog(client.getMainFrame(), "X size");
+        String xSize = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("xSize"));
 
         if ((xSize == null) || (xSize.isEmpty())) {
             return;
         }
 
-        String ySize = JOptionPane.showInputDialog(client.getMainFrame(), "Y Size");
+        String ySize = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("ySize"));
 
         if ((ySize == null) || (ySize.isEmpty())) {
             return;
@@ -1223,13 +1225,13 @@ public class AdminMenu extends JMenu {
             return;
         }
 
-        String xSize = JOptionPane.showInputDialog(client.getMainFrame(), "X size");
+        String xSize = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("xSize"));
 
         if ((xSize == null) || (xSize.isEmpty())) {
             return;
         }
 
-        String ySize = JOptionPane.showInputDialog(client.getMainFrame(), "Y Size");
+        String ySize = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("ySize"));
 
         if ((ySize == null) || (ySize.isEmpty())) {
             return;
@@ -1252,13 +1254,13 @@ public class AdminMenu extends JMenu {
             return;
         }
 
-        String lowTemp = JOptionPane.showInputDialog(client.getMainFrame(), "Low Temp");
+        String lowTemp = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("lowTemp"));
 
         if ((lowTemp == null) || (lowTemp.isEmpty())) {
             return;
         }
 
-        String hiTemp = JOptionPane.showInputDialog(client.getMainFrame(), "Hi Temp");
+        String hiTemp = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("hiTemp"));
 
         if ((hiTemp == null) || (hiTemp.isEmpty())) {
             return;
@@ -1281,7 +1283,7 @@ public class AdminMenu extends JMenu {
             return;
         }
 
-        String grav = JOptionPane.showInputDialog(client.getMainFrame(), "Gravity");
+        String grav = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("gravity"));
 
         if ((grav == null) || (grav.isEmpty())) {
             return;
@@ -1305,8 +1307,8 @@ public class AdminMenu extends JMenu {
         }
 
         int result = JOptionPane.showConfirmDialog(null,
-              "Set as HomeWorld?",
-              "Set HomeWorld",
+              MESSAGES.getString("setAsHomeworld"),
+              MESSAGES.getString("setHomeworld"),
               JOptionPane.YES_NO_CANCEL_OPTION);
 
         if (result == JOptionPane.CANCEL_OPTION) {
@@ -1504,7 +1506,7 @@ public class AdminMenu extends JMenu {
             return;
         }
 
-        String level = JOptionPane.showInputDialog(client.getMainFrame(), "Level");
+        String level = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("level"));
 
         if ((level == null) || (level.isEmpty())) {
             return;
@@ -1529,8 +1531,8 @@ public class AdminMenu extends JMenu {
         Object[] unitTypes = { "Mek", "Vehicles", "Infantry", "ProtoMeks", "BattleArmor", "Aero" };
 
         String unitTypestr = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-              "Select Unit Type",
-              "Unit Type",
+              MESSAGES.getString("selectUnitType"),
+              MESSAGES.getString("unitType"),
               JOptionPane.INFORMATION_MESSAGE,
               null,
               unitTypes,
@@ -1542,13 +1544,13 @@ public class AdminMenu extends JMenu {
 
         int unitTypeint = Unit.getTypeIDForName(unitTypestr);
 
-        String gunnery = JOptionPane.showInputDialog(client.getMainFrame(), "Base Gunnery");
+        String gunnery = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("baseGunnery"));
 
         if ((gunnery == null) || (gunnery.isEmpty())) {
             return;
         }
 
-        String piloting = JOptionPane.showInputDialog(client.getMainFrame(), "Base Piloting");
+        String piloting = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("basePiloting"));
 
         if ((piloting == null) || (piloting.isEmpty())) {
             return;
@@ -1589,8 +1591,8 @@ public class AdminMenu extends JMenu {
         }
 
         String unitTypestr = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-              "Select Unit Type",
-              "Unit Type",
+              MESSAGES.getString("selectUnitType"),
+              MESSAGES.getString("unitType"),
               JOptionPane.INFORMATION_MESSAGE,
               null,
               unitTypes,
@@ -1601,8 +1603,8 @@ public class AdminMenu extends JMenu {
         }
 
         String unitClassstr = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-              "Select Unit Class",
-              "Unit Class",
+              MESSAGES.getString("selectUnitClass"),
+              MESSAGES.getString("unitClass"),
               JOptionPane.INFORMATION_MESSAGE,
               null,
               unitClass,
@@ -1612,7 +1614,7 @@ public class AdminMenu extends JMenu {
             return;
         }
 
-        String priceMod = JOptionPane.showInputDialog(client.getMainFrame(), "Price Modifier:");
+        String priceMod = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("priceModifier"));
 
         if ((priceMod == null) || (priceMod.isEmpty())) {
             return;
@@ -1638,8 +1640,8 @@ public class AdminMenu extends JMenu {
         }
 
         String unitTypestr = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-              "Select Unit Type",
-              "Unit Type",
+              MESSAGES.getString("selectUnitType"),
+              MESSAGES.getString("unitType"),
               JOptionPane.INFORMATION_MESSAGE,
               null,
               unitTypes,
@@ -1650,8 +1652,8 @@ public class AdminMenu extends JMenu {
         }
 
         String unitClassstr = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-              "Select Unit Class",
-              "Unit Class",
+              MESSAGES.getString("selectUnitClass"),
+              MESSAGES.getString("unitClass"),
               JOptionPane.INFORMATION_MESSAGE,
               null,
               unitClass,
@@ -1661,7 +1663,7 @@ public class AdminMenu extends JMenu {
             return;
         }
 
-        String fluMod = JOptionPane.showInputDialog(client.getMainFrame(), "Price Modifier:");
+        String fluMod = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("priceModifier"));
 
         if ((fluMod == null) || (fluMod.isEmpty())) {
             return;

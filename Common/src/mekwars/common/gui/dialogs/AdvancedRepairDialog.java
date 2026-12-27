@@ -59,6 +59,7 @@ import java.awt.event.MouseListener;
 import java.io.Serial;
 import java.util.EnumSet;
 import java.util.Objects;
+import java.util.ResourceBundle;
 import java.util.Vector;
 import javax.swing.*;
 import javax.swing.event.ChangeEvent;
@@ -107,6 +108,8 @@ import mekwars.common.util.UnitUtils;
  * refreshed unit snapshot after server-side unit state changes (e.g. a previous repair job completing).
  */
 public class AdvancedRepairDialog extends JFrame implements ActionListener, MouseListener, KeyListener, ChangeListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.dialogs.AdvancedRepairDialog");
 
     /** Serialization id for this {@link JFrame} subclass. */
     @Serial
@@ -237,11 +240,11 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
         }
 
         String windowName;
-        JButton okayButton = new JButton("Repair");
+        JButton okayButton = new JButton(MESSAGES.getString("repair"));
 
         if (this.salvage) {
             windowName = String.format("%s Salvage Dialog", unit.getShortNameRaw());
-            okayButton.setText("Salvage");
+            okayButton.setText(MESSAGES.getString("salvage"));
         } else {
             windowName = String.format("%s Repair Dialog", unit.getShortNameRaw());
         }
@@ -252,15 +255,15 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
 
         // Set the tooltips and actions for dialogue buttons
         okayButton.setActionCommand(okayCommand);
-        JButton cancelButton = new JButton("Close");
+        JButton cancelButton = new JButton(MESSAGES.getString("close"));
         cancelButton.setActionCommand(cancelCommand);
 
         okayButton.addActionListener(this);
         cancelButton.addActionListener(this);
-        okayButton.setToolTipText("Set a tech to repair the selected location.");
+        okayButton.setToolTipText(MESSAGES.getString("setATechToRepairThe.toolTip"));
         okayButton.setMnemonic('R');
         cancelButton.setMnemonic(KeyEvent.VK_ESCAPE);
-        cancelButton.setToolTipText("Close the repair dialog");
+        cancelButton.setToolTipText(MESSAGES.getString("closeTheRepairDialog.toolTip"));
 
         configPane = new JTabbedPane();
         configPane.addMouseListener(this);
@@ -715,7 +718,7 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
         legPanel.add(rlPanel);
         mainPanel.add(legPanel);
 
-        configPane.addTab("Crits", mainPanel);
+        configPane.addTab(MESSAGES.getString("crits"), mainPanel);
 
         torsoPanel = new JPanel();
         legPanel = new JPanel();
@@ -735,7 +738,7 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
         legPanel.add(rlArmorPanel);
         armorPanel.add(legPanel);
 
-        configPane.addTab("Armor", armorPanel);
+        configPane.addTab(MESSAGES.getString("armor"), armorPanel);
         // Restore whichever tab (Crits=0, Armor=1) the player had selected before, so re-selecting an item
         // after loadPanel() is rebuilt (e.g. after queuing a work order) doesn't jump back to the first tab.
         configPane.setSelectedIndex(tabLocation);
@@ -796,16 +799,16 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
         } catch (Exception ex) {
         }
 
-        techPanel.add(new JLabel("Techs: ", SwingConstants.TRAILING));
+        techPanel.add(new JLabel(MESSAGES.getString("techs"), SwingConstants.TRAILING));
         techPanel.add(techComboBox);
 
-        techPanel.add(new JLabel("Hours: ", SwingConstants.TRAILING));
-        workHoursField.setToolTipText("One work hour equals 1 RL second");
+        techPanel.add(new JLabel(MESSAGES.getString("hours"), SwingConstants.TRAILING));
+        workHoursField.setToolTipText(MESSAGES.getString("oneWorkHourEquals1Rl.toolTip"));
         workHoursField.addChangeListener(this);
         workHoursField.addKeyListener(this);
         techPanel.add(workHoursField);
 
-        techPanel.add(new JLabel("Cost/Roll ", SwingConstants.TRAILING));
+        techPanel.add(new JLabel(MESSAGES.getString("costRoll"), SwingConstants.TRAILING));
         costField.setText("0");
         costField.setEditable(false);
         techPanel.add(costField);
@@ -816,7 +819,7 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
         // Salvage jobs don't support retry limits (a salvage attempt is one-shot), so this control - and the
         // work-hours field below - are only shown/enabled for ordinary repairs.
         if (!salvage) {
-            techPanel.add(new JLabel("Attempts: ", SwingConstants.TRAILING));
+            techPanel.add(new JLabel(MESSAGES.getString("attempts"), SwingConstants.TRAILING));
             numberOfRetriesEditor.setMaximum(100);
             numberOfRetriesEditor.setMinimum(-1);
             numberOfRetriesEditor.setStepSize(1);
@@ -828,7 +831,7 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
                 numberOfRetriesField.setValue(0);
             }
             numberOfRetriesField.setToolTipText(
-                  "<html>Number of times the assigned tech will try to finish the repair<br>will stop when repair is successful or you run out of money or tries<br>Set to -1 or infinite retries</html>");
+                  MESSAGES.getString("numberOfTimesTheAssignedTech.toolTip"));
             numberOfRetriesField.addKeyListener(this);
             techPanel.add(numberOfRetriesField);
             SpringLayoutHelper.setupSpringGrid(techPanel, 9);
@@ -875,7 +878,7 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
             case okayCommand -> {
 
                 if ((critLocation < 0) || (critSlot < 0)) {
-                    JOptionPane.showMessageDialog(null, "Invalid location/Slot please try again");
+                    JOptionPane.showMessageDialog(null, MESSAGES.getString("invalidLocationSlotPleaseTryAgain"));
                     return;
                 }
 
@@ -1485,7 +1488,7 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
         JPopupMenu popup = new JPopupMenu();
 
         if (!((Mek) unit).isAutoEject()) {
-            JMenuItem info = new JMenuItem("Enable AutoEject");
+            JMenuItem info = new JMenuItem(MESSAGES.getString("enableAutoeject"));
             info.addActionListener(e -> {
                 client.sendChat(
                       String.format("%sc setautoeject#%s#true", IClient.CAMPAIGN_PREFIX, unit.getExternalId()));
@@ -1493,7 +1496,7 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
             });
             popup.add(info);
         } else {
-            JMenuItem info = new JMenuItem("Disable AutoEject");
+            JMenuItem info = new JMenuItem(MESSAGES.getString("disableAutoeject"));
             info.addActionListener(e -> {
                 client.sendChat(
                       String.format("%sc setautoeject#%s#false", IClient.CAMPAIGN_PREFIX, unit.getExternalId()));

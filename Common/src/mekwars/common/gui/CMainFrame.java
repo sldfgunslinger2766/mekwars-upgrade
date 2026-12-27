@@ -49,6 +49,7 @@ import java.io.Serial;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Objects;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import javax.swing.*;
@@ -113,6 +114,7 @@ import mekwars.common.util.StringUtils;
  * non-obvious state/caches/listeners are individually documented.
  */
 public class CMainFrame extends JFrame {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.CMainFrame");
     private static final MMLogger LOGGER = MMLogger.create(CMainFrame.class);
 
     @Serial
@@ -147,8 +149,8 @@ public class CMainFrame extends JFrame {
     JMenu jMenuCampaignSubAttack = new JMenu();
     JMenu jMenuCampaignSubMerc = new JMenu();
     JMenu jMenuCampaignSubOther = new JMenu();
-    JMenu jMenuCampaignPersonnelTechSubMenu = new JMenu("Techs");
-    JMenu jMenuCampaignPersonnelPilotsSubMenu = new JMenu("Pilots");
+    JMenu jMenuCampaignPersonnelTechSubMenu = new JMenu(MESSAGES.getString("techs"));
+    JMenu jMenuCampaignPersonnelPilotsSubMenu = new JMenu(MESSAGES.getString("pilots"));
     JMenuItem jMenuCampaignMyStatus = new JMenuItem();
     JMenuItem jMenuCampaignLogin = new JMenuItem();
     JMenuItem jMenuCampaignActivate = new JMenuItem();
@@ -331,8 +333,8 @@ public class CMainFrame extends JFrame {
             public void windowClosing(java.awt.event.WindowEvent evt) {
                 if (client.isServerRunning()) {
                     int result = JOptionPane.showConfirmDialog(client.getMainFrame(),
-                          "Are you sure you want to exit?",
-                          "You are hosting a game!",
+                          MESSAGES.getString("areYouSureYouWantTo"),
+                          MESSAGES.getString("youAreHostingAGame"),
                           JOptionPane.YES_NO_OPTION);
                     if (result == JOptionPane.YES_OPTION) {
                         client.goodbye();
@@ -501,7 +503,7 @@ public class CMainFrame extends JFrame {
 
             if (new java.io.File("./MekWarsOpEditor.jar").exists()) {
                 jMenuBar1.remove(jMenuOperations);
-                jMenuOperations.setText("Operations");
+                jMenuOperations.setText(MESSAGES.getString("operations"));
                 JMenuItem item = getJMenuItem();
                 jMenuOperations.add(item);
                 JMenuItem jMenuRetrieveOperationFile = new JMenuItem();
@@ -510,19 +512,19 @@ public class CMainFrame extends JFrame {
                 JMenuItem jMenuSendAllOperationFiles = new JMenuItem();
                 JMenuItem jMenuUpdateOperations = new JMenuItem();
 
-                jMenuRetrieveOperationFile.setText("Retrieve Operation File");
+                jMenuRetrieveOperationFile.setText(MESSAGES.getString("retrieveOperationFile"));
                 jMenuRetrieveOperationFile.addActionListener(this::jMenuRetrieveOperationFile_actionPerformed);
 
-                jMenuSetOperationFile.setText("Set Operation File");
+                jMenuSetOperationFile.setText(MESSAGES.getString("setOperationFile"));
                 jMenuSetOperationFile.addActionListener(this::jMenuSetOperationFile_actionPerformed);
 
-                jMenuSetNewOperationFile.setText("Set New Operation File");
+                jMenuSetNewOperationFile.setText(MESSAGES.getString("setNewOperationFile"));
                 jMenuSetNewOperationFile.addActionListener(this::jMenuSetNewOperationFile_actionPerformed);
 
-                jMenuSendAllOperationFiles.setText("Send All Local Op Files");
+                jMenuSendAllOperationFiles.setText(MESSAGES.getString("sendAllLocalOpFiles"));
                 jMenuSendAllOperationFiles.addActionListener(this::jMenuSendAllOperationFiles_actionPerformed);
 
-                jMenuUpdateOperations.setText("Update Operations");
+                jMenuUpdateOperations.setText(MESSAGES.getString("updateOperations"));
                 jMenuUpdateOperations.addActionListener(this::jMenuUpdateOperations_actionPerformed);
 
                 int userLevel = client.getUserLevel();
@@ -605,7 +607,7 @@ public class CMainFrame extends JFrame {
      * @return a ready-to-add "Op Editor" menu item with its action listener attached
      */
     private @Nonnull JMenuItem getJMenuItem() {
-        JMenuItem item = new JMenuItem("Op Editor");
+        JMenuItem item = new JMenuItem(MESSAGES.getString("opEditor"));
         item.addActionListener(actionEvent -> {
             try {
                 ClassLoader loader = PluginJarLoader.getLoader(new File("./MekWarsOpEditor.jar"));
@@ -638,106 +640,106 @@ public class CMainFrame extends JFrame {
      */
     protected void createMenu() throws Exception {
 
-        jMenuFile.setText("File");
+        jMenuFile.setText(MESSAGES.getString("file"));
         jMenuFile.setMnemonic('F');
 
-        jMenuFileConnect.setText("Connect");
+        jMenuFileConnect.setText(MESSAGES.getString("connect"));
         jMenuFileConnect.setMnemonic('o');
         jMenuFileConnect.addActionListener(actionEvent -> jMenuFileConnect_actionPerformed());
 
-        jMenuFileDisconnect.setText("Disconnect");
+        jMenuFileDisconnect.setText(MESSAGES.getString("disconnect"));
         jMenuFileDisconnect.setMnemonic('D');
         jMenuFileDisconnect.addActionListener(actionEvent -> client.getConnector().closeConnection());
 
-        jMenuFileRegister.setText("Register Nickname");
+        jMenuFileRegister.setText(MESSAGES.getString("registerNickname"));
         jMenuFileRegister.setMnemonic('R');
         jMenuFileRegister.addActionListener(actionEvent -> jMenuFileRegister_actionPerformed());
 
-        jMenuFileMail.setText("Mail User");
+        jMenuFileMail.setText(MESSAGES.getString("mailUser"));
         jMenuFileMail.setMnemonic('M');
         jMenuFileMail.addActionListener(actionEvent -> jMenuFileMail_actionPerformed(null));
 
-        jMenuFileLastOnline.setText("Last Online");
+        jMenuFileLastOnline.setText(MESSAGES.getString("lastOnline"));
         jMenuFileLastOnline.setMnemonic('L');
         jMenuFileLastOnline.addActionListener(actionEvent -> jMenuFileLastOnline_actionPerformed());
 
-        jMenuFileConfig.setText("Configuration");
+        jMenuFileConfig.setText(MESSAGES.getString("configuration"));
         jMenuFileConfig.setMnemonic('C');
         jMenuFileConfig.addActionListener(actionEvent -> new ConfigurationDialog(client));
 
-        jMenuFileExit.setText("Exit");
+        jMenuFileExit.setText(MESSAGES.getString("exit"));
         jMenuFileExit.setMnemonic('X');
         jMenuFileExit.addActionListener(actionEvent -> jMenuFileExit_actionPerformed());
 
-        jMenuCampaign.setText("Campaign");
+        jMenuCampaign.setText(MESSAGES.getString("campaign"));
         jMenuCampaign.setMnemonic('C');
 
-        jMenuCampaignLogin.setText("Log in!");
+        jMenuCampaignLogin.setText(MESSAGES.getString("logIn"));
         jMenuCampaignLogin.setMnemonic('I');
         jMenuCampaignLogin.addActionListener(actionEvent -> client.sendChat(String.format("%sc login", IClient.CAMPAIGN_PREFIX)));
 
-        jMenuCampaignActivate.setText("Activate");
+        jMenuCampaignActivate.setText(MESSAGES.getString("activate"));
         jMenuCampaignActivate.addActionListener(actionEvent -> client.sendChat(String.format("%sc activate#%s", IClient.CAMPAIGN_PREFIX, IClient.CLIENT_VERSION)));
 
-        jMenuCampaignDeactivate.setText("Deactivate");
+        jMenuCampaignDeactivate.setText(MESSAGES.getString("deactivate"));
         jMenuCampaignDeactivate.addActionListener(actionEvent -> client.sendChat(String.format("%sc deactivate", IClient.CAMPAIGN_PREFIX)));
 
-        jMenuCampaignLogout.setText("Log Out");
+        jMenuCampaignLogout.setText(MESSAGES.getString("logOut"));
         jMenuCampaignLogout.addActionListener(actionEvent -> client.sendChat(String.format("%sc logout", IClient.CAMPAIGN_PREFIX)));
 
-        jMenuCampaignPlayers.setText("Players Status");
+        jMenuCampaignPlayers.setText(MESSAGES.getString("playersStatus"));
         jMenuCampaignPlayers.setMnemonic('P');
         jMenuCampaignPlayers.addActionListener(actionEvent -> client.sendChat(String.format("%sc players", IClient.CAMPAIGN_PREFIX)));
 
-        jMenuCampaignISStatus.setText("Planetary Control");
+        jMenuCampaignISStatus.setText(MESSAGES.getString("planetaryControl"));
         jMenuCampaignISStatus.setMnemonic('C');
         jMenuCampaignISStatus.addActionListener(actionEvent -> jMenuCampaignISStatus_actionPerformed());
 
-        jMenuCampaignFactionStatus.setText("Faction Status");
+        jMenuCampaignFactionStatus.setText(MESSAGES.getString("factionStatus"));
         jMenuCampaignFactionStatus.setMnemonic('F');
         jMenuCampaignFactionStatus.addActionListener(actionEvent -> jMenuCampaignFactionStatus_actionPerformed());
 
-        jMenuCampaignHouses.setText("Factions List");
+        jMenuCampaignHouses.setText(MESSAGES.getString("factionsList"));
         jMenuCampaignHouses.setMnemonic('L');
         jMenuCampaignHouses.addActionListener(actionEvent -> client.sendChat(String.format("%sc housestatus", IClient.CAMPAIGN_PREFIX)));
 
         if (useAdvanceRepairs) {
-            jMenuCampaignSubBays.setText("Bays");
+            jMenuCampaignSubBays.setText(MESSAGES.getString("bays"));
             jMenuCampaignSubBays.setMnemonic('B');
         }
 
-        jMenuCampaignSubTechs.setText("Personnel");
+        jMenuCampaignSubTechs.setText(MESSAGES.getString("personnel"));
         jMenuCampaignSubTechs.setMnemonic('E');
 
-        jMenuCampaignSubTransfer.setText("Transfer");
+        jMenuCampaignSubTransfer.setText(MESSAGES.getString("transfer"));
         jMenuCampaignSubTransfer.setMnemonic('T');
 
-        jMenuCampaignSubAttack.setText("Front Line");
+        jMenuCampaignSubAttack.setText(MESSAGES.getString("frontLine"));
         jMenuCampaignSubAttack.setMnemonic('F');
 
-        jMenuCampaignSubStatus.setText("Status");
+        jMenuCampaignSubStatus.setText(MESSAGES.getString("status"));
         jMenuCampaignSubStatus.setMnemonic('U');
 
-        jMenuCampaignSubOther.setText("Other");
+        jMenuCampaignSubOther.setText(MESSAGES.getString("other"));
         jMenuCampaignSubOther.setMnemonic('O');
 
-        jMenuCampaignMyStatus.setText("My Status");
+        jMenuCampaignMyStatus.setText(MESSAGES.getString("myStatus"));
         jMenuCampaignMyStatus.setMnemonic('M');
         jMenuCampaignMyStatus.addActionListener(actionEvent -> client.sendChat(String.format("%sc mystatus", IClient.CAMPAIGN_PREFIX)));
 
-        jMenuCampaignCheckAttack.setText("Attack Options");
+        jMenuCampaignCheckAttack.setText(MESSAGES.getString("attackOptions"));
         jMenuCampaignCheckAttack.setMnemonic('A');
         jMenuCampaignCheckAttack.addActionListener(actionEvent -> jMenuCommanderCheckAttack_actionPerformed(-1));
 
-        jMenuCampaignRange.setText("Range Calculator");
+        jMenuCampaignRange.setText(MESSAGES.getString("rangeCalculator"));
         jMenuCampaignRange.setMnemonic('R');
         jMenuCampaignRange.addActionListener(actionEvent -> jMenuCommanderRange_actionPerformed());
 
-        jMenuFindContestedPlanets.setText("Find Contested Planets");
+        jMenuFindContestedPlanets.setText(MESSAGES.getString("findContestedPlanets"));
         jMenuFindContestedPlanets.setMnemonic('Z');
         jMenuFindContestedPlanets.addActionListener(actionEvent -> jMenuFindContestedPlanets_actionPerformed());  //BarukKhazad 20151129 - end 1
 
-        jMenuCampaignTransferUnit.setText("Transfer Unit");
+        jMenuCampaignTransferUnit.setText(MESSAGES.getString("transferUnit"));
         jMenuCampaignTransferUnit.setMnemonic('U');
         jMenuCampaignTransferUnit.addActionListener(actionEvent -> jMenuCommanderTransferUnit_actionPerformed(null, -1));
 
@@ -745,34 +747,34 @@ public class CMainFrame extends JFrame {
         jMenuCampaignTransferMoney.setMnemonic('C');
         jMenuCampaignTransferMoney.addActionListener(actionEvent -> jMenuCommanderTransferMoney_actionPerformed(null));
 
-        jMenuCampaignLogo.setText("Set Logo");
+        jMenuCampaignLogo.setText(MESSAGES.getString("setLogo"));
         jMenuCampaignLogo.setMnemonic('L');
         jMenuCampaignLogo.addActionListener(actionEvent -> jMenuCommanderLogo_actionPerformed());
 
-        jMenuCampaignPersonalPilotQueue.setText("View Pilot Queue");
+        jMenuCampaignPersonalPilotQueue.setText(MESSAGES.getString("viewPilotQueue"));
         jMenuCampaignPersonalPilotQueue.setMnemonic('Q');
         jMenuCampaignPersonalPilotQueue.addActionListener(actionEvent -> jMenuCommanderPersonalPilotQueue_actionPerformed());
 
-        jMenuCampaignDonatePersonalPilot.setText("Fire Pilot");
+        jMenuCampaignDonatePersonalPilot.setText(MESSAGES.getString("firePilot"));
         jMenuCampaignDonatePersonalPilot.setMnemonic('o');
         jMenuCampaignDonatePersonalPilot.addActionListener(actionEvent -> jMenuCommanderDonatePersonalPilot_actionPerformed());
 
-        jMenuCampaignDirectSell.setText("Direct Sell Unit");
+        jMenuCampaignDirectSell.setText(MESSAGES.getString("directSellUnit"));
         jMenuCampaignDirectSell.setMnemonic('S');
         jMenuCampaignDirectSell.addActionListener(actionEvent -> jMenuCommanderDirectSell_actionPerformed(null, null));
 
-        jMenuCampaignTransferPilot.setText("Transfer Pilot");
+        jMenuCampaignTransferPilot.setText(MESSAGES.getString("transferPilot"));
         jMenuCampaignTransferPilot.setMnemonic('T');
         jMenuCampaignTransferPilot.addActionListener(actionEvent -> jMenuCommanderTransferPilot_actionPerformed(null));
 
-        jMenuCampaignDefect.setText("Defect");
+        jMenuCampaignDefect.setText(MESSAGES.getString("defect"));
         jMenuCampaignDefect.setMnemonic('D');
         jMenuCampaignDefect.addActionListener(actionEvent -> jMenuCommanderDefect_actionPerformed());
 
-        jMenuCampaignSelfPromote.setText("Self Promote"); //@salient
+        jMenuCampaignSelfPromote.setText(MESSAGES.getString("selfPromote")); //@salient
         jMenuCampaignSelfPromote.addActionListener(actionEvent -> jMenuCommanderSelfPromote_actionPerformed());
 
-        jMenuCampaignReportStatusMC.setText("Check MiniCampaign Status"); //@salient for mini campaign
+        jMenuCampaignReportStatusMC.setText(MESSAGES.getString("checkMinicampaignStatus")); //@salient for mini campaign
         jMenuCampaignReportStatusMC.addActionListener(actionEvent -> jMenuCommanderReportStatusMC_actionPerformed());
 
         jMenuCampaignRewardPoints.setText(String.format("Use %s", client.getServerConfigs("RPLongName")));
@@ -783,64 +785,64 @@ public class CMainFrame extends JFrame {
         jMenuCampaignInfluencePoints.setText(String.format("Use %s", client.getServerConfigs("FluLongName")));
         jMenuCampaignInfluencePoints.addActionListener(actionEvent -> client.influencePointsDialog());
 
-        jMenuCampaignPartsCache.setText("View Parts");
+        jMenuCampaignPartsCache.setText(MESSAGES.getString("viewParts"));
         jMenuCampaignPartsCache.setMnemonic('V');
         jMenuCampaignPartsCache.addActionListener(actionEvent -> jMenuCampaignPartsCache_actionPerformed());
 
         if (useAdvanceRepairs) {
-            jMenuSubCampaignBuyBays.setText("Lease Bays");
+            jMenuSubCampaignBuyBays.setText(MESSAGES.getString("leaseBays"));
             jMenuSubCampaignBuyBays.setMnemonic('L');
             jMenuSubCampaignBuyBays.addActionListener(actionEvent -> jMenuCommanderBuyBays_actionPerformed());
 
-            jMenuSubCampaignSellBays.setText("Return Bays");
+            jMenuSubCampaignSellBays.setText(MESSAGES.getString("returnBays"));
             jMenuSubCampaignSellBays.setMnemonic('R');
             jMenuSubCampaignSellBays.addActionListener(actionEvent -> jMenuCommanderSellBays_actionPerformed());
         }
 
         if (usePersonalPilotQueues) {
-            jMenuCampaignBuyPilots.setText("Hire Pilots");
+            jMenuCampaignBuyPilots.setText(MESSAGES.getString("hirePilots"));
             jMenuCampaignBuyPilots.setMnemonic('P');
             jMenuCampaignBuyPilots.addActionListener(actionEvent -> jMenuCampaignSubOtherBuyPilots_actionPerformed());
         }
 
-        jMenuSubCampaignHireTechs.setText("Hire Techs");
+        jMenuSubCampaignHireTechs.setText(MESSAGES.getString("hireTechs"));
         jMenuSubCampaignHireTechs.setMnemonic('H');
         jMenuSubCampaignHireTechs.addActionListener(actionEvent -> jMenuCommanderHireTechs_actionPerformed());
 
-        jMenuSubCampaignFireTechs.setText("Fire Techs");
+        jMenuSubCampaignFireTechs.setText(MESSAGES.getString("fireTechs"));
         jMenuSubCampaignFireTechs.setMnemonic('F');
         jMenuSubCampaignFireTechs.addActionListener(actionEvent -> jMenuCommanderFireTechs_actionPerformed());
 
-        jMenuCampaignSubMerc.setText("Mercenaries");
+        jMenuCampaignSubMerc.setText(MESSAGES.getString("mercenaries"));
         jMenuCampaignSubMerc.setMnemonic('r');
 
-        jMenuMercOfferContract.setText("Offer a Mercenary Contract");
+        jMenuMercOfferContract.setText(MESSAGES.getString("offerAMercenaryContract"));
         jMenuMercOfferContract.setMnemonic('O');
         jMenuMercOfferContract.addActionListener(actionEvent -> jMenuMercOfferContract_actionPerformed());
 
-        jMenuMercStatus.setText("Mercenary Status");
+        jMenuMercStatus.setText(MESSAGES.getString("mercenaryStatus"));
         jMenuMercStatus.setMnemonic('M');
         jMenuMercStatus.addActionListener(actionEvent -> jMenuMercStatus_actionPerformed());
 
-        jMenuMercUnemployed.setText("Unemployed Mercs");
+        jMenuMercUnemployed.setText(MESSAGES.getString("unemployedMercs"));
         jMenuMercUnemployed.setMnemonic('U');
         jMenuMercUnemployed.addActionListener(actionEvent -> client.sendChat(String.format("%sc unemployedmercs", IClient.CAMPAIGN_PREFIX)));
 
-        jMenuMercContracted.setText("Contracted Mercs");
+        jMenuMercContracted.setText(MESSAGES.getString("contractedMercs"));
         jMenuMercContracted.setMnemonic('C');
         jMenuMercContracted.addActionListener(actionEvent -> client.sendChat(String.format("%sc housecontracts", IClient.CAMPAIGN_PREFIX)));
 
-        jMenuHost.setText("Host");
+        jMenuHost.setText(MESSAGES.getString("host"));
         jMenuHost.setMnemonic('S');
 
-        jMenuCSHostAndJoin.setText("Start Hosting (and Join)");
+        jMenuCSHostAndJoin.setText(MESSAGES.getString("startHostingAndJoin"));
         jMenuCSHostAndJoin.setMnemonic('H');
         jMenuCSHostAndJoin.addActionListener(actionEvent -> {
             startHost();
             client.startHost(false, true, false);
         });
 
-        jMenuCSHostDedicated.setText("Start Dedicated Host");
+        jMenuCSHostDedicated.setText(MESSAGES.getString("startDedicatedHost"));
         jMenuCSHostDedicated.setMnemonic('D');
         jMenuCSHostDedicated.setEnabled(false);
         jMenuCSHostDedicated.setVisible(false);
@@ -849,7 +851,7 @@ public class CMainFrame extends JFrame {
             client.startHost(true, false, false);
         });
 
-        jMenuCSHostLoad.setText("Start Dedicated Host (Load Savegame)");
+        jMenuCSHostLoad.setText(MESSAGES.getString("startDedicatedHostLoadSavegame"));
         jMenuCSHostLoad.setMnemonic('L');
         jMenuCSHostLoad.setEnabled(false);
         jMenuCSHostLoad.setVisible(false);
@@ -858,14 +860,14 @@ public class CMainFrame extends JFrame {
             client.startHost(true, false, true);
         });
 
-        jMenuCSHostLoadAndJoin.setText("Start Hosting (Load Savegame and Join)");
+        jMenuCSHostLoadAndJoin.setText(MESSAGES.getString("startHostingLoadSavegameAndJoin"));
         jMenuCSHostLoadAndJoin.setMnemonic('S');
         jMenuCSHostLoadAndJoin.addActionListener(actionEvent -> {
             startHost();
             client.startHost(false, false, true);
         });
 
-        jMenuCSHostStop.setText("Stop Hosting");
+        jMenuCSHostStop.setText(MESSAGES.getString("stopHosting"));
         jMenuCSHostStop.setMnemonic('S');
         jMenuCSHostStop.setEnabled(false);
         jMenuCSHostStop.setVisible(false);
@@ -874,10 +876,10 @@ public class CMainFrame extends JFrame {
             client.stopHost();
         });
 
-        jMenuOptions.setText("Options");
+        jMenuOptions.setText(MESSAGES.getString("options"));
         jMenuOptions.setMnemonic('I');
 
-        jMenuOptionsAutoScroll.setText("Auto Scroll");
+        jMenuOptionsAutoScroll.setText(MESSAGES.getString("autoScroll"));
         jMenuOptionsAutoScroll.setMnemonic('A');
         jMenuOptionsAutoScroll.setState(MainPanel.getCommPanel().getAutoTextUpdate());
         jMenuOptionsAutoScroll.addActionListener(actionEvent -> {
@@ -889,42 +891,42 @@ public class CMainFrame extends JFrame {
             client.getConfig().saveConfig();
         });
 
-        jMenuOptionsMute.setText("Mute");
+        jMenuOptionsMute.setText(MESSAGES.getString("mute"));
         jMenuOptionsMute.setMnemonic('M');
         jMenuOptionsMute.addActionListener(actionEvent -> client.setSoundMuted(jMenuOptionsMute.getState()));
 
-        jMenuOptionsReloadAllData.setText("Reload Data");
+        jMenuOptionsReloadAllData.setText(MESSAGES.getString("reloadData"));
         jMenuOptionsReloadAllData.setMnemonic('D');
         jMenuOptionsReloadAllData.addActionListener(actionEvent -> client.reloadData());
 
-        jMenuLeaderShip.setText("Leadership");
+        jMenuLeaderShip.setText(MESSAGES.getString("leadership"));
 
-        jMenuLeaderPromote.setText("Promote Player");
+        jMenuLeaderPromote.setText(MESSAGES.getString("promotePlayer"));
         jMenuLeaderPromote.addActionListener(actionEvent -> jMenuLeaderPromote_actionPerformed());
 
-        jMenuLeaderDemote.setText("Demote Player");
+        jMenuLeaderDemote.setText(MESSAGES.getString("demotePlayer"));
         jMenuLeaderDemote.addActionListener(actionEvent -> jMenuLeaderDemote_actionPerformed());
 
-        jMenuLeaderFluff.setText("Fluff Player");
+        jMenuLeaderFluff.setText(MESSAGES.getString("fluffPlayer"));
         jMenuLeaderFluff.addActionListener(actionEvent -> jMenuLeaderFluff_actionPerformed());
 
-        jMenuLeaderMute.setText("Mute Player");
+        jMenuLeaderMute.setText(MESSAGES.getString("mutePlayer"));
         jMenuLeaderMute.addActionListener(actionEvent -> jMenuLeaderMute_actionPerformed());
 
-        jMenuLeaderFactionColor.setText("Faction Color");
+        jMenuLeaderFactionColor.setText(MESSAGES.getString("factionColor"));
         jMenuLeaderFactionColor.addActionListener(actionEvent -> jMenuLeaderFactionColor_actionPerformed());
 
-        jMenuLeaderPlayerColor.setText("Player Color");
+        jMenuLeaderPlayerColor.setText(MESSAGES.getString("playerColor"));
         jMenuLeaderPlayerColor.addActionListener(actionEvent -> jMenuLeaderPlayerColor_actionPerformed());
 
-        jMenuLeaderResearchUnit.setText("Research Unit");
+        jMenuLeaderResearchUnit.setText(MESSAGES.getString("researchUnit"));
         jMenuLeaderResearchUnit.addActionListener(actionEvent -> jMenuLeaderResearchUnit_actionPerformed());
 
-        jMenuLeaderResearchTech.setText("Research Tech");
+        jMenuLeaderResearchTech.setText(MESSAGES.getString("researchTech"));
         jMenuLeaderResearchTech.addActionListener(actionEvent -> {
             int option = JOptionPane.showConfirmDialog(client.getMainFrame(),
-                  "Do you wish to research tech?",
-                  "Research?",
+                  MESSAGES.getString("doYouWishToResearchTech"),
+                  MESSAGES.getString("research"),
                   JOptionPane.YES_NO_OPTION);
 
             if (option == JOptionPane.NO_OPTION) {
@@ -934,46 +936,46 @@ public class CMainFrame extends JFrame {
             client.sendChat(String.format("%sc researchtechlevel", IClient.CAMPAIGN_PREFIX));
         });
 
-        jMenuLeaderPurchaseFactory.setText("Purchase Factory");
+        jMenuLeaderPurchaseFactory.setText(MESSAGES.getString("purchaseFactory"));
         jMenuLeaderPurchaseFactory.addActionListener(actionEvent -> jMenuLeaderPurchaseFactory_actionPerformed(null));
 
-        jMenuLeaderSetComponentConversion.setText("Set Component Conversion");
+        jMenuLeaderSetComponentConversion.setText(MESSAGES.getString("setComponentConversion"));
         jMenuLeaderSetComponentConversion.addActionListener(actionEvent -> jMenuLeaderSetComponentConversion_actionPerformed());
 
-        jMenuLeaderViewFactionPartsCache.setText("View Faction Cache");
+        jMenuLeaderViewFactionPartsCache.setText(MESSAGES.getString("viewFactionCache"));
         jMenuLeaderViewFactionPartsCache.addActionListener(actionEvent -> client.sendChat(String.format("%sc viewfactionpartscache", IClient.CAMPAIGN_PREFIX)));
 
-        jMenuHelp.setText("Help");
+        jMenuHelp.setText(MESSAGES.getString("help"));
         jMenuHelp.setMnemonic('E');
 
-        jMenuHelpAbout.setText("About");
+        jMenuHelpAbout.setText(MESSAGES.getString("about"));
         jMenuHelpAbout.setMnemonic('A');
         jMenuHelpAbout.addActionListener(actionEvent -> jMenuHelpAbout_actionPerformed());
 
-        jMenuHelpMemory.setText("Memory");
+        jMenuHelpMemory.setText(MESSAGES.getString("memory"));
         jMenuHelpMemory.setMnemonic('M');
         jMenuHelpMemory.addActionListener(actionEvent -> jMenuHelpMemory_actionPerformed());
 
-        jMenuHelpHelp.setText("Online Help");
+        jMenuHelpHelp.setText(MESSAGES.getString("onlineHelp"));
         jMenuHelpHelp.setMnemonic('H');
         jMenuHelpHelp.addActionListener(actionEvent -> jMenuHelpHelp_actionPerformed());
 
-        jMenuHelpViewUnit.setText("Unit Viewer");
+        jMenuHelpViewUnit.setText(MESSAGES.getString("unitViewer"));
         jMenuHelpViewUnit.setMnemonic('U');
         jMenuHelpViewUnit.addActionListener(actionEvent -> jMenuHelpViewUnit_actionPerformed());
 
-        jMenuHelpViewBuildTables.setText("Build Table Viewer");
+        jMenuHelpViewBuildTables.setText(MESSAGES.getString("buildTableViewer"));
         jMenuHelpViewBuildTables.setMnemonic('B');
         jMenuHelpViewBuildTables.addActionListener(actionEvent -> jMenuHelpViewBuildTables_actionPerformed());
 
-        jMenuHelpViewTraits.setText("View Faction Traits");
+        jMenuHelpViewTraits.setText(MESSAGES.getString("viewFactionTraits"));
         jMenuHelpViewTraits.addActionListener(actionEvent -> new TraitDialog(client, true));
 
-        jMenuHelpPilotSkills.setText("Pilot Skill Descriptions");
+        jMenuHelpPilotSkills.setText(MESSAGES.getString("pilotSkillDescriptions"));
         jMenuHelpPilotSkills.setMnemonic('P');
         jMenuHelpPilotSkills.addActionListener(actionEvent -> jMenuHelpPilotSkills_actionPerformed());
 
-        jMenuHelpOpViewer.setText("Operation Viewer");
+        jMenuHelpOpViewer.setText(MESSAGES.getString("operationViewer"));
         jMenuHelpOpViewer.addActionListener(actionEvent -> client.sendChat(String.format("%s getops md5", IClient.CAMPAIGN_PREFIX)));
 
         /*
@@ -981,8 +983,8 @@ public class CMainFrame extends JFrame {
          * options, with browsers calls, here to add them to the menu in the formatting blocks that follow. These are
          * hardcoded. Server ops can add their own links with the links.txt detailed above. @urgru 12.5.04
          */
-        JMenuItem jMenuMekWarsBug = new JMenuItem("Report Bug/RFE (MekWars)");
-        JMenuItem jMenuMegaMekBug = new JMenuItem("Report Bug/REF (MegaMek)");
+        JMenuItem jMenuMekWarsBug = new JMenuItem(MESSAGES.getString("reportBugRfeMekwars"));
+        JMenuItem jMenuMegaMekBug = new JMenuItem(MESSAGES.getString("reportBugRefMegamek"));
         ActionListener mekWarsListener = actionEvent -> {
             if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
                 try {
@@ -1011,7 +1013,7 @@ public class CMainFrame extends JFrame {
 
         //@sal emojis
 
-        jMenuEmoji.setText("Emojis");
+        jMenuEmoji.setText(MESSAGES.getString("emojis"));
 
         if (Boolean.parseBoolean(client.getServerConfigs("AllowEmoji"))) {
             jMenuEmojiFlip.setText("(╯°□°)╯︵ ┻━┻");
@@ -1239,15 +1241,15 @@ public class CMainFrame extends JFrame {
         String message;
         if (Nickname == null) {
             Nickname = JOptionPane.showInputDialog(getContentPane(),
-                  "Nickname",
-                  "Send mail to whom?",
+                  MESSAGES.getString("nickname"),
+                  MESSAGES.getString("sendMailToWhom"),
                   JOptionPane.PLAIN_MESSAGE);
             if (Nickname == null) {
                 return;
             }
         }
         message = JOptionPane.showInputDialog(getContentPane(),
-              "message",
+              MESSAGES.getString("message"),
               String.format("Send mail to %s", Nickname),
               JOptionPane.PLAIN_MESSAGE);
         if (message == null) {
@@ -1259,7 +1261,7 @@ public class CMainFrame extends JFrame {
     /** Handles File &gt; Last Online: prompts for a player name and asks the server when they were last online. */
     public void jMenuFileLastOnline_actionPerformed() {
         String Nickname;
-        Nickname = JOptionPane.showInputDialog(getContentPane(), "Player name?");
+        Nickname = JOptionPane.showInputDialog(getContentPane(), MESSAGES.getString("playerName"));
         if (Nickname == null) {
             return;
         }
@@ -1363,7 +1365,7 @@ public class CMainFrame extends JFrame {
         String range;
         String faction;
 
-        range = JOptionPane.showInputDialog(getContentPane(), "Max distance in Light years?");
+        range = JOptionPane.showInputDialog(getContentPane(), MESSAGES.getString("maxDistanceInLightYears"));
 
         if ((range == null) || (range.isEmpty())) {
             return;
@@ -1393,7 +1395,7 @@ public class CMainFrame extends JFrame {
         String h2;
         String Perc = "20";
         Perc = (String) JOptionPane.showInputDialog(getContentPane(),
-              "Minimum Attacker Planet Percentage? (1 to 100)",
+              MESSAGES.getString("minimumAttackerPlanetPercentage1To"),
               "",
               JOptionPane.PLAIN_MESSAGE,
               null,
@@ -1448,7 +1450,7 @@ public class CMainFrame extends JFrame {
         }
 
         Amount = JOptionPane.showInputDialog(getContentPane(),
-              "Amount",
+              MESSAGES.getString("amount"),
               String.format("Send %s to %s", client.moneyOrFluMessage(true, true, -2), targetPlayer),
               JOptionPane.PLAIN_MESSAGE);
 
@@ -1485,7 +1487,7 @@ public class CMainFrame extends JFrame {
         }
 
         Amount = JOptionPane.showInputDialog(getContentPane(),
-              "Amount",
+              MESSAGES.getString("amount"),
               String.format("Send %s to %s", client.getServerConfigs("RPShortName"), targetPlayer),
               JOptionPane.PLAIN_MESSAGE);
 
@@ -1522,7 +1524,7 @@ public class CMainFrame extends JFrame {
         }
 
         Amount = JOptionPane.showInputDialog(getContentPane(),
-              "Amount",
+              MESSAGES.getString("amount"),
               String.format("Send %s to %s", client.getServerConfigs("FluShortName"), targetPlayer),
               JOptionPane.PLAIN_MESSAGE);
 
@@ -1598,7 +1600,7 @@ public class CMainFrame extends JFrame {
     public void jMenuCommanderRemoveLance_actionPerformed(int lid) {
         String LanceID;
         if (lid == -1) {
-            LanceID = JOptionPane.showInputDialog(getContentPane(), "Army ID?");
+            LanceID = JOptionPane.showInputDialog(getContentPane(), MESSAGES.getString("armyId"));
             if (LanceID == null) {
                 return;
             }
@@ -1617,7 +1619,7 @@ public class CMainFrame extends JFrame {
      * @param uid the id of the unit whose pilot is being renamed
      */
     public void jMenuCommanderNamePilot_actionPerformed(int uid) {
-        String newName = JOptionPane.showInputDialog(getContentPane(), "Pilot's Name?");
+        String newName = JOptionPane.showInputDialog(getContentPane(), MESSAGES.getString("pilotSName"));
         if (newName == null) {
             return;
         }
@@ -1643,7 +1645,7 @@ public class CMainFrame extends JFrame {
         }
 
         String newName = JOptionPane.showInputDialog(getContentPane(),
-              "New army name? [Leave blank to clear]",
+              MESSAGES.getString("newArmyNameLeaveBlankTo"),
               selectedArmy.getName());
         if (newName == null) {
             return;
@@ -1817,7 +1819,7 @@ public class CMainFrame extends JFrame {
     public void jMenuCommanderLogo_actionPerformed() {
         String LogoURL;
         LogoURL = JOptionPane.showInputDialog(getContentPane(),
-              "URL? (i.e. https://www.mysite.com/mypic.jpg)",
+              MESSAGES.getString("urlIEHttpsWwwMysite"),
               client.getPlayer().getMyLogo());
         if (LogoURL == null) {
             return;
@@ -1869,8 +1871,8 @@ public class CMainFrame extends JFrame {
 
         // determine the unit type to use
         String pUnitTypeString = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-              "Select a pilot unit type",
-              "Unit Type Selection",
+              MESSAGES.getString("selectAPilotUnitType"),
+              MESSAGES.getString("unitTypeSelection"),
               JOptionPane.INFORMATION_MESSAGE,
               null,
               pUnitType,
@@ -1888,8 +1890,8 @@ public class CMainFrame extends JFrame {
 
         // determine the weight class to use
         String pWeightClassString = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-              "Select a pilot unit size",
-              "Weight Class Selection",
+              MESSAGES.getString("selectAPilotUnitSize"),
+              MESSAGES.getString("weightClassSelection"),
               JOptionPane.INFORMATION_MESSAGE,
               null,
               pWeightClass,
@@ -1905,7 +1907,7 @@ public class CMainFrame extends JFrame {
             JOptionPane.showMessageDialog(null,
                   String.format("You do not have any pilots for %s %s", StringUtils.aOrAn(pWeightClassString,
                         true), pUnitTypeString),
-                  "No Pilots!",
+                  MESSAGES.getString("noPilots"),
                   JOptionPane.PLAIN_MESSAGE);
             return;
         }
@@ -1968,8 +1970,8 @@ public class CMainFrame extends JFrame {
 
         // determine the unit type to use
         String pUnitTypeString = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-              "Select a pilot unit type",
-              "Unit Type Selection",
+              MESSAGES.getString("selectAPilotUnitType"),
+              MESSAGES.getString("unitTypeSelection"),
               JOptionPane.INFORMATION_MESSAGE,
               null,
               pUnitType,
@@ -1987,8 +1989,8 @@ public class CMainFrame extends JFrame {
 
         // determine the weight class to use
         String pWeightClassString = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-              "Select a pilot unit size",
-              "Weight Class Selection",
+              MESSAGES.getString("selectAPilotUnitSize"),
+              MESSAGES.getString("weightClassSelection"),
               JOptionPane.INFORMATION_MESSAGE,
               null,
               pWeightClass,
@@ -2004,7 +2006,7 @@ public class CMainFrame extends JFrame {
             JOptionPane.showMessageDialog(null,
                   String.format("You do not have any pilots for %s %s.", StringUtils.aOrAn(pWeightClassString,
                         true), pUnitTypeString),
-                  "No Pilots!",
+                  MESSAGES.getString("noPilots"),
                   JOptionPane.PLAIN_MESSAGE);
             return;
         }
@@ -2144,7 +2146,7 @@ How much do you wish to offer? (%s)
             return;
         }
 
-        Duration = JOptionPane.showInputDialog(getContentPane(), "Duration of the contract?");
+        Duration = JOptionPane.showInputDialog(getContentPane(), MESSAGES.getString("durationOfTheContract"));
         if (Duration == null) {
             return;
         }
@@ -2167,15 +2169,15 @@ How much do you wish to offer? (%s)
 
         if (Boolean.parseBoolean(client.getServerConfigs("AllowSinglePlayerFactions"))) {
             House = JOptionPane.showInputDialog(getContentPane(),
-                  "Name of your new Faction?",
-                  "New Faction Name?",
+                  MESSAGES.getString("nameOfYourNewFaction"),
+                  MESSAGES.getString("newFactionName"),
                   JOptionPane.QUESTION_MESSAGE);
             if (House == null) {
                 return;
             }
             String shortName = JOptionPane.showInputDialog(getContentPane(),
                   String.format("%s's short name?", House),
-                  "Short Name?",
+                  MESSAGES.getString("shortName"),
                   JOptionPane.QUESTION_MESSAGE);
             if (shortName == null) {
                 return;
@@ -2234,7 +2236,7 @@ How much do you wish to offer? (%s)
     public void jMenuCommanderFireTechs_actionPerformed() {
 
         String techsToFire = JOptionPane.showInputDialog(getContentPane(),
-              "How many techs do you want to fire?");
+              MESSAGES.getString("howManyTechsDoYouWant"));
         if ((techsToFire == null) || (techsToFire.trim().isEmpty())) {
             return;
         }
@@ -2307,7 +2309,7 @@ How much do you wish to offer? (%s)
                         "GreenTechHireCost")), client.moneyOrFluMessage(true, true, -2)));
         } else {
             techsToHire = JOptionPane.showInputDialog(getContentPane(),
-                  "How many techs do you want to hire?");
+                  MESSAGES.getString("howManyTechsDoYouWant2"));
         }
 
         if ((techsToHire == null) || (techsToHire.isEmpty())) {
@@ -2385,8 +2387,8 @@ How much do you wish to offer? (%s)
 
         // determine the unit type to use
         String pUnitTypeString = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-              "Select unit type",
-              "Unit Type Selection",
+              MESSAGES.getString("selectUnitType"),
+              MESSAGES.getString("unitTypeSelection"),
               JOptionPane.INFORMATION_MESSAGE,
               null,
               pUnitType,
@@ -2400,8 +2402,8 @@ How much do you wish to offer? (%s)
 
         // determine the weight class to use
         String pWeightClassString = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-              "Select unit size",
-              "Weight Class Selection",
+              MESSAGES.getString("selectUnitSize"),
+              MESSAGES.getString("weightClassSelection"),
               JOptionPane.INFORMATION_MESSAGE,
               null,
               pWeightClass,
@@ -2414,7 +2416,7 @@ How much do you wish to offer? (%s)
         unitClass = Unit.getWeightIDForName(pWeightClassString);
 
         String numberOfPilots = JOptionPane.showInputDialog(getContentPane(),
-              "How many pilots do you want to hire?",
+              MESSAGES.getString("howManyPilotsDoYouWant"),
               1);
 
         if ((numberOfPilots == null) || (numberOfPilots.isEmpty())) {
@@ -2431,7 +2433,7 @@ How much do you wish to offer? (%s)
      */
     public void jMenuCommanderSellBays_actionPerformed() {
         String baysToFire = JOptionPane.showInputDialog(getContentPane(),
-              "How many bays do you want to return??");
+              MESSAGES.getString("howManyBaysDoYouWant"));
 
         if ((baysToFire == null) || (baysToFire.isEmpty())) {
             return;
@@ -2618,7 +2620,7 @@ How much do you wish to offer? (%s)
         CUser user = (CUser) client.getUser(targetPlayer);
 
         String newFluff = JOptionPane.showInputDialog(this,
-              "Fluff? (Leave blank to remove)",
+              MESSAGES.getString("fluffLeaveBlankToRemove"),
               user.getFluff());
 
         if (newFluff != null) {
@@ -2654,8 +2656,8 @@ How much do you wish to offer? (%s)
      */
     public void jMenuLeaderFactionColor_actionPerformed() {
         String newColor = JOptionPane.showInputDialog(this,
-              "Faction Color?",
-              "Faction Color?",
+              MESSAGES.getString("factionColor2"),
+              MESSAGES.getString("factionColor2"),
               JOptionPane.QUESTION_MESSAGE);
 
         if (newColor != null) {
@@ -2671,8 +2673,8 @@ How much do you wish to offer? (%s)
      */
     public void jMenuLeaderPlayerColor_actionPerformed() {
         String newColor = JOptionPane.showInputDialog(this,
-              "Player Color?",
-              "Player Color?",
+              MESSAGES.getString("playerColor2"),
+              MESSAGES.getString("playerColor2"),
               JOptionPane.QUESTION_MESSAGE);
 
         if (newColor != null) {
@@ -2723,8 +2725,8 @@ How much do you wish to offer? (%s)
                             Unit.getWeightClassDesc(Unit.HEAVY), Unit.getWeightClassDesc(Unit.ASSAULT) };
 
         String factoryName = JOptionPane.showInputDialog(this,
-              "Factory Name?",
-              "Factory Name?",
+              MESSAGES.getString("factoryName"),
+              MESSAGES.getString("factoryName"),
               JOptionPane.QUESTION_MESSAGE);
 
         if (factoryName == null) {
@@ -2814,13 +2816,13 @@ How much do you wish to offer? (%s)
         // set the text up.
         JLabel mekwars = new JLabel(String.format("MekWars client Version: %s", IClient.CLIENT_VERSION));
         JLabel version = new JLabel(String.format("MegaMek Version: %s", SuiteConstants.VERSION));
-        JLabel license1 = new JLabel("MekWars client software is under GPL. See");
-        JLabel license2 = new JLabel("LICENSE in the root for details.");
-        JLabel license3 = new JLabel("Project Info and Server Packages:");
-        JLabel license4 = new JLabel("       https://github.com/megamek/MekWars       ");
-        JLabel data1 = new JLabel("       Datasets are prepared by server operators.       ");
-        JLabel data2 = new JLabel("       Contact a server administrator for information       ");
-        JLabel data3 = new JLabel("       regarding data use and redistribution.       ");
+        JLabel license1 = new JLabel(MESSAGES.getString("mekwarsClientSoftwareIsUnderGpl"));
+        JLabel license2 = new JLabel(MESSAGES.getString("licenseInTheRootForDetails"));
+        JLabel license3 = new JLabel(MESSAGES.getString("projectInfoAndServerPackages"));
+        JLabel license4 = new JLabel(MESSAGES.getString("httpsGithubComMegamekMekwars"));
+        JLabel data1 = new JLabel(MESSAGES.getString("datasetsArePreparedByServerOperators"));
+        JLabel data2 = new JLabel(MESSAGES.getString("contactAServerAdministratorForInformation"));
+        JLabel data3 = new JLabel(MESSAGES.getString("regardingDataUseAndRedistribution"));
 
         // center everything
         mekwars.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
@@ -3543,7 +3545,7 @@ How much do you wish to offer? (%s)
         }
         String selectedMul = list.elementAt(combo.getSelectedIndex());
 
-        String fluff = JOptionPane.showInputDialog(getContentPane(), "Army Name.");
+        String fluff = JOptionPane.showInputDialog(getContentPane(), MESSAGES.getString("armyName"));
         if ((fluff == null) || (fluff.isEmpty())) {
             return;
         }
@@ -3566,8 +3568,8 @@ How much do you wish to offer? (%s)
     public void jMenuSendAllOperationFiles_actionPerformed(ActionEvent actionEvent) {
 
         int result = JOptionPane.showConfirmDialog(null,
-              "Upload All local OpFiles?",
-              "Upload Ops",
+              MESSAGES.getString("uploadAllLocalOpfiles"),
+              MESSAGES.getString("uploadOps"),
               JOptionPane.YES_NO_OPTION);
 
         if (result == JOptionPane.NO_OPTION) {
@@ -3623,7 +3625,7 @@ How much do you wish to offer? (%s)
      */
     public void jMenuSetNewOperationFile_actionPerformed(ActionEvent e) {
 
-        String opName = JOptionPane.showInputDialog(client.getMainFrame().getContentPane(), "New Op Name?");
+        String opName = JOptionPane.showInputDialog(client.getMainFrame().getContentPane(), MESSAGES.getString("newOpName"));
 
         if ((opName == null) || (opName.trim().isEmpty())) {
             return;

@@ -58,9 +58,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
-import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
+import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.Vector;
@@ -100,8 +100,8 @@ import mekwars.common.campaign.clientutils.SerializeEntity;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.commands.AcknowledgeSignOnPlayerCommand;
-import mekwars.common.commands.CommPCmd;
 import mekwars.common.commands.ClientCommandFactory;
+import mekwars.common.commands.CommPCmd;
 import mekwars.common.commands.Command;
 import mekwars.common.commands.IProtCommand;
 import mekwars.common.commands.PingPlayerCommand;
@@ -126,6 +126,7 @@ import mekwars.common.util.UnitUtils;
 import mekwars.common.util.UpdaterLauncher;
 
 public final class MWClient extends GameHost implements IClient {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.client.MWClient");
     private static final MMLogger LOGGER = MMLogger.create(MWClient.class);
 
     /** How often to look if MegaMek has read all unit files. */
@@ -317,8 +318,8 @@ public final class MWClient extends GameHost implements IClient {
             } catch (IOException e) {
                 Object[] options = { "Exit", "Continue" };
                 int selectedValue = JOptionPane.showOptionDialog(null,
-                      "No OpList. This usually means that you were unable to connect to the server to fetch a copy. Do you wish to exit?",
-                      "Startup " + "error!",
+                      MESSAGES.getString("noOplistThisUsuallyMeansThat"),
+                      MESSAGES.getString("startupError"),
                       JOptionPane.DEFAULT_OPTION,
                       JOptionPane.ERROR_MESSAGE,
                       null,
@@ -942,7 +943,7 @@ public final class MWClient extends GameHost implements IClient {
                 if (incoming.equalsIgnoreCase("denied	/denied")) {
                     // let them know it's a wrong password
                     javax.swing.JOptionPane.showMessageDialog(getMainFrame(),
-                          "Unknown Username/Password combination.");
+                          MESSAGES.getString("unknownUsernamePasswordCombination"));
                 }
                 return;
             }
@@ -2047,8 +2048,8 @@ public final class MWClient extends GameHost implements IClient {
                     LOGGER.error(getCacheDir());
                     Object[] options = { "Exit", "Continue" };
                     int selectedValue = javax.swing.JOptionPane.showOptionDialog(null,
-                          "Could not connect to server to fetch map data.",
-                          "Connection error!", javax.swing.JOptionPane.DEFAULT_OPTION,
+                          MESSAGES.getString("couldNotConnectToServerTo"),
+                          MESSAGES.getString("connectionError"), javax.swing.JOptionPane.DEFAULT_OPTION,
                           javax.swing.JOptionPane.ERROR_MESSAGE, null, options,
                           options[0]);
                     if (selectedValue == 0) {
@@ -2061,7 +2062,7 @@ public final class MWClient extends GameHost implements IClient {
                     LOGGER.error(e1, "");
                     javax.swing.JOptionPane
                           .showMessageDialog(null,
-                                "Server is busy while fetching planet data.\nTry again later.");
+                                MESSAGES.getString("serverIsBusyWhileFetchingPlanet"));
                 } catch (Throwable e1) {
                     if (splash != null) {
                         splash.setStatus(splash.STATUS_DATA_ERROR);
@@ -2071,9 +2072,8 @@ public final class MWClient extends GameHost implements IClient {
                     int selectedValue = javax.swing.JOptionPane
                                               .showOptionDialog(
                                                     null,
-                                                    "Unknown error while fetching map data. Please\n"
-                                                          + "report this bug, and keep your error logs handy.",
-                                                    "Unknown error!",
+                                                    MESSAGES.getString("unknownErrorWhileFetchingMapData"),
+                                                    MESSAGES.getString("unknownError"),
                                                     javax.swing.JOptionPane.DEFAULT_OPTION,
                                                     javax.swing.JOptionPane.ERROR_MESSAGE, null, options,
                                                     options[0]);
@@ -3718,4 +3718,3 @@ public final class MWClient extends GameHost implements IClient {
 
 
 }
-

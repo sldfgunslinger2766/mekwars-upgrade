@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2011
  *
  *
@@ -13,6 +46,7 @@ package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.awt.GridLayout;
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.*;
 
 import jakarta.annotation.Nonnull;
@@ -27,6 +61,8 @@ import mekwars.common.util.SpringLayoutHelper;
  * @author Spork
  */
 public class BlackMarketPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.BlackMarketPanel");
 
     @Serial
     private static final long serialVersionUID = 9055477134344550739L;
@@ -48,38 +84,38 @@ public class BlackMarketPanel extends JPanel {
 
         // small text spring
         JTextField baseTextField = new JTextField(10);
-        bmTextSpring.add(new JLabel("Min BM Sale Length:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Minimum sale time, in ticks.");
+        bmTextSpring.add(new JLabel(MESSAGES.getString("minBmSaleLength"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("minimumSaleTimeInTicks.toolTip"));
         baseTextField.setName("MinBMSalesTicks");
         bmTextSpring.add(baseTextField);
 
         baseTextField = new JTextField(10);
-        bmTextSpring.add(new JLabel("Min BM Sale Price:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Minimum asking price.");
+        bmTextSpring.add(new JLabel(MESSAGES.getString("minBmSalePrice"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("minimumAskingPrice.toolTip"));
         baseTextField.setName("MinBMSalesPrice");
         bmTextSpring.add(baseTextField);
 
         baseTextField = new JTextField(10);
-        bmTextSpring.add(new JLabel("Max BM Sale Length:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Maximum sale time, in ticks.");
+        bmTextSpring.add(new JLabel(MESSAGES.getString("maxBmSaleLength"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("maximumSaleTimeInTicks.toolTip"));
         baseTextField.setName("MaxBMSalesTicks");
         bmTextSpring.add(baseTextField);
 
         baseTextField = new JTextField(10);
-        bmTextSpring.add(new JLabel("Max BM Sale Price:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Maximum asking price. Bids CAN be higher.");
+        bmTextSpring.add(new JLabel(MESSAGES.getString("maxBmSalePrice"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("maximumAskingPriceBidsCanBe.toolTip"));
         baseTextField.setName("MaxBMSalesPrice");
         bmTextSpring.add(baseTextField);
 
         baseTextField = new JTextField(10);
-        bmTextSpring.add(new JLabel("Min XP to Buy:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("XP required to buy units from the BM");
+        bmTextSpring.add(new JLabel(MESSAGES.getString("minXpToBuy"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("xpRequiredToBuyUnitsFrom.toolTip"));
         baseTextField.setName("MinEXPforBMBuying");
         bmTextSpring.add(baseTextField);
 
         baseTextField = new JTextField(10);
-        bmTextSpring.add(new JLabel("Min XP to Sell:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("XP required to sell units on the BM");
+        bmTextSpring.add(new JLabel(MESSAGES.getString("minXpToSell"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("xpRequiredToSellUnitsOn.toolTip"));
         baseTextField.setName("MinEXPforBMSelling");
         bmTextSpring.add(baseTextField);
 
@@ -113,113 +149,103 @@ public class BlackMarketPanel extends JPanel {
         bmTextSpring.add(baseTextField);
 
         baseTextField = new JTextField(10);
-        bmTextSpring.add(new JLabel("Auction Fee:", SwingConstants.TRAILING));
+        bmTextSpring.add(new JLabel(MESSAGES.getString("auctionFee"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Auction fee charged to the seller after a successful sale<br>This is a double number i.e. 0.15 is 15%</html>");
+              MESSAGES.getString("auctionFeeChargedToTheSeller.toolTip"));
         baseTextField.setName("AuctionFee");
         bmTextSpring.add(baseTextField);
 
         baseTextField = new JTextField(10);
-        bmTextSpring.add(new JLabel("Rare Chance:", SwingConstants.TRAILING));
+        bmTextSpring.add(new JLabel(MESSAGES.getString("rareChance"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Percent chance of producing a rare unit and sending it to the Market.<br>This is a double Var 1.0 = 1%</html>");
+              MESSAGES.getString("percentChanceOfProducingARare.toolTip"));
         baseTextField.setName("RareChance");
         bmTextSpring.add(baseTextField);
 
         baseTextField = new JTextField(10);
-        bmTextSpring.add(new JLabel("Rare Sale Time:", SwingConstants.TRAILING));
+        bmTextSpring.add(new JLabel(MESSAGES.getString("rareSaleTime"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>This is the minimum amount of ticks<br>a rare unit will be listed on the black marked.</html>");
+              MESSAGES.getString("thisIsTheMinimumAmountOf.toolTip"));
         baseTextField.setName("RareMinSaleTime");
         bmTextSpring.add(baseTextField);
 
         baseTextField = new JTextField(10);
-        bmTextSpring.add(new JLabel("Chance unit goes to BM:", SwingConstants.TRAILING));
+        bmTextSpring.add(new JLabel(MESSAGES.getString("chanceUnitGoesToBm"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>This is the chance that over flow units from house bays<br>goto the BM instead of being scrapped.</html>");
+              MESSAGES.getString("thisIsTheChanceThatOver.toolTip"));
         baseTextField.setName("ChanceToSendUnitToBM");
         bmTextSpring.add(baseTextField);
 
         baseTextField = new JTextField();
-        bmTextSpring.add(new JLabel("No Sales:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "List of factions that cannot sell on BM. $ delimited and<br>" +
-                                           "case sensitive. This stops all players in the faction from<br>" +
-                                           "selling on the market as well as all sales from the faction<br>" +
-                                           "when hangars/bays are full. Example: Liao$Davion$Marik$</html>");
+        bmTextSpring.add(new JLabel(MESSAGES.getString("noSales"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("listOfFactionsThatCannotSell.toolTip"));
         baseTextField.setName("BMNoSell");
         bmTextSpring.add(baseTextField);
 
         baseTextField = new JTextField();
-        bmTextSpring.add(new JLabel("No Bids:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "List of factions that cannot buy from BM. $ delimited and<br>" +
-                                           "case sensitive. This stops players from placing bids on units.<br>" +
-                                           "Example: Trinity Alliance$Lyran Alliance$Word of Blake$</html>");
+        bmTextSpring.add(new JLabel(MESSAGES.getString("noBids"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("listOfFactionsThatCannotBuy.toolTip"));
         baseTextField.setName("BMNoBuy");
         bmTextSpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(bmTextSpring, 8);
 
         // cbox spring - 5 elements in a 3*2 arrangement
-        JCheckBox baseCheckBox = new JCheckBox("Infantry Allowed");
+        JCheckBox baseCheckBox = new JCheckBox(MESSAGES.getString("infantryAllowed"));
 
-        baseCheckBox.setToolTipText("Check to allow player&houses to sell Infantry on the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayerHousesTo.toolTip"));
         baseCheckBox.setName("InfantryMayBeSoldOnBM");
         bmCBoxSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("BA Allowed");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("baAllowed"));
 
-        baseCheckBox.setToolTipText("Check to allow player&houses to sell BA on the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayerHousesTo.toolTip2"));
         baseCheckBox.setName("BAMayBeSoldOnBM");
         bmCBoxSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Protos Allowed");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("protosAllowed"));
 
-        baseCheckBox.setToolTipText("Check to allow player&houses to sell Protos on the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayerHousesTo.toolTip3"));
         baseCheckBox.setName("ProtosMayBeSoldOnBM");
         bmCBoxSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Vehs Allowed");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("vehsAllowed"));
 
-        baseCheckBox.setToolTipText("Check to allow player&houses to sell Vehs on the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayerHousesTo.toolTip4"));
         baseCheckBox.setName("VehsMayBeSoldOnBM");
         bmCBoxSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Meks Allowed");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("meksAllowed"));
 
-        baseCheckBox.setToolTipText("Check to allow player&houses to sell Meks on the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayerHousesTo.toolTip5"));
         baseCheckBox.setName("MeksMayBeSoldOnBM");
         bmCBoxSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Aeros Allowed");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("aerosAllowed"));
 
-        baseCheckBox.setToolTipText("Check to allow player&houses to sell Aeros on the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayerHousesTo.toolTip6"));
         baseCheckBox.setName("AerosMayBeSoldOnBM");
         bmCBoxSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Clan Unit Ban");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("clanUnitBan"));
 
-        baseCheckBox.setToolTipText("<html>" +
-                                          "Check to stop players from selling clan units on the<br>" +
-                                          "BM. Faction overflow and random rares can include clan<br>" +
-                                          "tech. Block faction sales entirely to stop overflow.</html>");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToStopPlayersFromSelling.toolTip"));
         baseCheckBox.setName("BMNoClan");
         bmCBoxSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Use Parts Market");
-        baseCheckBox.setToolTipText("Use the parts black market this coincides with using parts to repair");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("usePartsMarket"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("useThePartsBlackMarketThis.toolTip"));
         baseCheckBox.setName("UsePartsBlackMarket");
         bmCBoxSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Tech Cross Over");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowTechCrossOver"));
 
-        baseCheckBox.setToolTipText("If checked IS Player are allowed to buy clan tech on the BM and visa versa.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedIsPlayerAreAllowed.toolTip"));
         baseCheckBox.setName("AllowCrossOverTech");
         bmCBoxSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Hide BM Units");
-        baseCheckBox.setToolTipText("If checked, unit models and BVs are hidden from the players");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("hideBmUnits"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedUnitModelsAndBvs.toolTip"));
         baseCheckBox.setName("HiddenBMUnits");
         bmCBoxSpring.add(baseCheckBox);
 
@@ -233,7 +259,7 @@ public class BlackMarketPanel extends JPanel {
         BMWeightPanel.setLayout(new BoxLayout(BMWeightPanel, BoxLayout.Y_AXIS));
         BMWeightPanel.setBorder(BorderFactory.createEtchedBorder());
 
-        baseCheckBox = new JCheckBox("Use BM Weighting Tables");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useBmWeightingTables"));
         baseCheckBox.setName("UseBMWeightingTables");
         BMWeightPanel.add(baseCheckBox);
 
@@ -241,22 +267,22 @@ public class BlackMarketPanel extends JPanel {
 
         baseTextField = new JTextField(5);
         baseTextField.setName("BMLightMekWeight");
-        MekWeightPanel.add(new JLabel("Light Mek:", SwingConstants.TRAILING));
+        MekWeightPanel.add(new JLabel(MESSAGES.getString("lightMek"), SwingConstants.TRAILING));
         MekWeightPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
         baseTextField.setName("BMMediumMekWeight");
-        MekWeightPanel.add(new JLabel("Medium Mek:", SwingConstants.TRAILING));
+        MekWeightPanel.add(new JLabel(MESSAGES.getString("mediumMek"), SwingConstants.TRAILING));
         MekWeightPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
         baseTextField.setName("BMHeavyMekWeight");
-        MekWeightPanel.add(new JLabel("Heavy Mek:", SwingConstants.TRAILING));
+        MekWeightPanel.add(new JLabel(MESSAGES.getString("heavyMek"), SwingConstants.TRAILING));
         MekWeightPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
         baseTextField.setName("BMAssaultMekWeight");
-        MekWeightPanel.add(new JLabel("Assault Mek:", SwingConstants.TRAILING));
+        MekWeightPanel.add(new JLabel(MESSAGES.getString("assaultMek"), SwingConstants.TRAILING));
         MekWeightPanel.add(baseTextField);
 
         BMWeightPanel.add(MekWeightPanel);
@@ -265,8 +291,8 @@ public class BlackMarketPanel extends JPanel {
         BMBayLimitPanel.setBorder(BorderFactory.createEtchedBorder());
         baseTextField = new JTextField(5);
         baseTextField.setName("MaximumNegativeBaysFromBM");
-        baseTextField.setToolTipText("-1 to disable check for negative bays.");
-        BMBayLimitPanel.add(new JLabel("Maximum Negative Bays From BM:", SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("1ToDisableCheckForNegative.toolTip"));
+        BMBayLimitPanel.add(new JLabel(MESSAGES.getString("maximumNegativeBaysFromBm"), SwingConstants.TRAILING));
         BMBayLimitPanel.add(baseTextField);
 
         JPanel BMPriceModPanel = new JPanel();
@@ -275,10 +301,10 @@ public class BlackMarketPanel extends JPanel {
         BMPriceModPanel.setBorder(BorderFactory.createEtchedBorder());
         BMPMPanel.setLayout(new GridLayout(7, 5));
         BMPMPanel.add(new JLabel(" "));
-        BMPMPanel.add(new JLabel("Light"));
-        BMPMPanel.add(new JLabel("Medium"));
-        BMPMPanel.add(new JLabel("Heavy"));
-        BMPMPanel.add(new JLabel("Assault"));
+        BMPMPanel.add(new JLabel(MESSAGES.getString("light")));
+        BMPMPanel.add(new JLabel(MESSAGES.getString("medium")));
+        BMPMPanel.add(new JLabel(MESSAGES.getString("heavy")));
+        BMPMPanel.add(new JLabel(MESSAGES.getString("assault")));
 
         for (int type = Unit.MEK; type < Unit.MAX_BUILD; type++) {
             BMPMPanel.add(new JLabel(Unit.getTypeClassDesc(type)));
@@ -310,26 +336,18 @@ public class BlackMarketPanel extends JPanel {
 
         ButtonGroup auctionTypes = new ButtonGroup();
 
-        JRadioButton baseRadioButton = new JRadioButton("Vickery");
+        JRadioButton baseRadioButton = new JRadioButton(MESSAGES.getString("vickery"));
 
         baseRadioButton.setName("UseVickeryAuctionType");
-        baseRadioButton.setToolTipText("<html>Victory auction is a modified highest sealed bid auction. Winner<br>" +
-                                             "determination is the same (highest bid, earliest placement in the<br>" +
-                                             "event of a tie), but the winner pays 2nd highest bid, plus one, in<br>" +
-                                             "lieu of the amount he offered.<br>" +
-                                             "NOTE: you must restart the server for this to take effect!</html");
+        baseRadioButton.setToolTipText(MESSAGES.getString("victoryAuctionIsAModifiedHighest.toolTip"));
 
         auctionTypes.add(baseRadioButton);
         bmButtonSpring.add(baseRadioButton);
 
-        baseRadioButton = new JRadioButton("Highest Sealed Bid");
+        baseRadioButton = new JRadioButton(MESSAGES.getString("highestSealedBid"));
 
         baseRadioButton.setName("UseHighestSealedBidAuctionType");
-        baseRadioButton.setToolTipText("<html>Winner is simply the highest offering person who can<br>" +
-                                             "afford to pay. This, codewise, is a truncated Victory<br>" +
-                                             "Auction. Same mechanism to find highest bidder, but no<br>" +
-                                             "downward adjustment.<br>" +
-                                             "NOTE: You must restart the server for this to take effect!</html>");
+        baseRadioButton.setToolTipText(MESSAGES.getString("winnerIsSimplyTheHighestOffering.toolTip"));
 
         auctionTypes.add(baseRadioButton);
         bmButtonSpring.add(baseRadioButton);

@@ -43,6 +43,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.Map;
+import java.util.ResourceBundle;
 import javax.swing.JOptionPane;
 
 import megamek.logging.MMLogger;
@@ -63,6 +64,8 @@ import mekwars.dedicatedhost.MWDedHost;
  */
 
 public class DataFetchClient {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.dedicatedhost.protocol.DataFetchClient");
     private static final MMLogger LOGGER = MMLogger.create(DataFetchClient.class);
 
     private String hostAddr;
@@ -195,10 +198,8 @@ public class DataFetchClient {
                     Object[] options = { "Exit", "Continue" };
                     int selectedValue = JOptionPane.showOptionDialog(
                           null,
-                          "No campaignconfig.txt. This usually means that you were unable to\n\r" +
-                                "connect to the server to fetch a copy. Do you wish to exit?",
-                          "Startup\n\r" +
-                                "error!",
+                          MESSAGES.getString("noCampaignconfigTxtThisUsuallyMeans"),
+                          MESSAGES.getString("startupError"),
                           JOptionPane.DEFAULT_OPTION,
                           JOptionPane.ERROR_MESSAGE,
                           null,
@@ -248,8 +249,8 @@ public class DataFetchClient {
             int update = JOptionPane.NO_OPTION;
             if (!dedHost.isDedicated()) {
                 update = JOptionPane.showConfirmDialog(null,
-                      "You have an invalid version\n\rof the MekWars client\n\rWould you like to update now?",
-                      "Invalid client update now!",
+                      MESSAGES.getString("youHaveAnInvalidVersionOf"),
+                      MESSAGES.getString("invalidClientUpdateNow"),
                       JOptionPane.YES_NO_OPTION);
 
                 if (update == JOptionPane.YES_OPTION) {
