@@ -114,7 +114,7 @@ public class HireTechsCommand implements Command {
         techCost = p.getTechHiringFee();
 
         //get the total cost to hire these techs (cost for each * number to hire)
-        techCost = techCost * numtohire;
+        techCost = Math.clamp((long) techCost * numtohire, 0, Integer.MAX_VALUE);
 
         //send a message is the techs
         if (techCost > p.getMoney()) {
@@ -136,7 +136,7 @@ public class HireTechsCommand implements Command {
 
 
         int maxTechs = Integer.parseInt(p.getMyHouse().getConfig("MaxTechsToHire"));
-        if (maxTechs != -1 && (p.getTechnicians() + numtohire > maxTechs)) {
+        if (maxTechs != -1 && (numtohire > maxTechs - p.getTechnicians())) {
             CampaignMain.campaignMain.toUser("AM:Sorry but the max number of technicians you can hire is " +
                                                    maxTechs +
                                                    ".", Username, true);
@@ -185,7 +185,12 @@ public class HireTechsCommand implements Command {
 
         if (command.hasMoreElements()) {techType = Integer.parseInt(command.nextToken());}
 
-        if (techType > maxLevelTechHire) {
+        if (numberToHire < 1) {
+            CampaignMain.campaignMain.toUser("AM:The number of technicians must be positive.", Username, true);
+            return;
+        }
+
+        if ((techType < UnitUtils.TECH_GREEN) || (techType > maxLevelTechHire)) {
             CampaignMain.campaignMain.toUser("AM:Sorry there are no techs of that skill level on the market.",
                   Username,
                   true);
@@ -194,7 +199,7 @@ public class HireTechsCommand implements Command {
 
         int hireCost = Integer.parseInt(house.getConfig(UnitUtils.techDescription(techType) + "TechHireCost"));
 
-        hireCost *= numberToHire;
+        hireCost = Math.clamp((long) hireCost * numberToHire, 0, Integer.MAX_VALUE);
 
         if (player.getMoney() < hireCost) {
             CampaignMain.campaignMain.toUser("AM:Hiring " +

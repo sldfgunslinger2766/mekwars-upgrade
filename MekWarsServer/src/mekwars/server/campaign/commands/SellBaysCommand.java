@@ -93,6 +93,11 @@ public class SellBaysCommand implements Command {
             return;
         }//end catch
 
+        if (numtosell < 1) {
+            CampaignMain.campaignMain.toUser("AM:The number of bays must be positive.", Username, true);
+            return;
+        }
+
         //Check to see if the player is selling too many bays
         if (p.getBaysOwned() < numtosell) {
             CampaignMain.campaignMain.toUser("AM:You tried to return " +

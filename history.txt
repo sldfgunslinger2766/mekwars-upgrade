@@ -4,6 +4,8 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Players cannot hire, fire, lease or return negative numbers of technicians and bays any more, which gave them money or
+  technicians for nothing. A mercenary contract only begins if the employer still has the money.
 + Direct sales: only the owner can offer a unit, and only the buyer to whom it was offered can accept it, once and for
   the price of the offer. Before, units and money could be taken from other players.
 + Security: nobody can log out another player any more by signing on with their name and a wrong password. The end of

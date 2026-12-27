@@ -13,7 +13,6 @@ Line numbers are those of commit 1948151. In the first sections, the files are i
 MekWarsServer/src/mekwars/server/campaign/operations; "campaign/..." is in MekWarsServer/src/mekwars/server.
 
 CORRECT THESE FIRST, because players or strangers can use them against others:
-   68, 69  money, technicians, bays, reward points and influence for nothing
    72, 74  pilots and ammunition can be multiplied
    87, 89  one bad line stops the web page of the tracker; foreign scripts in the public pages
    98, 99  battles from reserve: anybody can accept, also twice
@@ -308,23 +307,6 @@ CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
     Test:  wreckIsPaidToAPoorPlayer in TradeCommandsTest
 
 
-68. IMPORTANT: money and technicians for nothing (negative numbers)
-    File:  campaign/commands/HireTechsCommand, FireTechsCommand, BuyBaysCommand, SellBaysCommand
-    Wrong: Numbers below 1 are accepted. "hiretechs#-100" pays the price of 100 technicians to the player,
-           "firetechs#-100" gives 100 technicians without payment or limit. The same works with bays: buybays#-100
-           pays money, sellbays#-100 gives bays for less than their price.
-    Fix:   refuse numbers below 1, as TransferMoneyCommand does. The same commands are used by the "hireand..."
-           commands.
-    Test:  negativeNumberOf... (three tests) in SupportCommandsTest
-
-69. IMPORTANT: reward points and influence for nothing
-    File:  campaign/commands/TransferRewardPointsCommand, TransferInfluenceCommand
-    Wrong: It is not checked that the sender has the amount. A player with 0 can send 500 to another one: the sender
-           stays at 0, the receiver has 500 more. The transfer of reward points is allowed by default
-           (AllowRPTransfer), that of influence is not (AllowFluTransfer).
-    Fix:   compare the amount with getReward() or getInfluence().
-    Test:  onlyOwnRewardPointsAreSent and onlyOwnInfluenceIsSent in SupportCommandsTest
-
 71. Length of the password
     File:  campaign/commands/RegisterCommand
     Wrong: "length < 3 && length > 11" is never true, so passwords of any length are accepted. The message says 4 to
@@ -384,13 +366,6 @@ CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
     Fix:   target.getPersonalPilotQueue()
     Test:  newPilotNeedsRoomWithTheReceiver in StaffCommandsTest
 
-
-81. Contract without money
-    File:  MekWarsServer: campaign/commands/AcceptContractCommand.java
-    Wrong: The money of the employer is only checked with the offer. If it is spent before the contract is accepted,
-           the mercenary gets money that does not exist (was 80 c).
-    Fix:   check it again when the contract is accepted.
-    Test:  employerStillNeedsTheMoney in MercenaryCommandsTest
 
 82. Ticks of the factions at slices
     File:  MekWarsServer: campaign/SliceThread.java:80
@@ -759,7 +734,7 @@ READ, WITHOUT A TEST
     a) CodeTestCommand can be used by everybody: its level is always shown as 200, but the check uses 0. With "start"
        it sends a test message to Discord.
     b) GetServerMegaMekGameOptionsCommand and GetFactionConfigsCommand ignore the level that the operator sets.
-    c) (now number 81)
+    c) (corrected)
     d) RepodCommand: the extra costs of a variant are shown by file name, but charged by model name, so they can be
        missing in the payment.
     e) (corrected)
@@ -785,7 +760,7 @@ READ, WITHOUT A TEST
        given. It reports success in both cases.
     d) UseInfluenceCommand is almost a copy of UseRewardPointsCommand; one of them could go.
     e) SetUnitAmmoByCritCommand stores unloaded rounds twice, as in number 74.
-    f) DonatePilotCommand can bring the influence of a player with fewer than 4 units below 0.
+    f) (corrected)
     g) SingASongCommand waits one second per line in the thread that handles the message of the administrator.
     h) PlayersCommand breaks the HTML of a faction whose players are all invisible, and so shows that they are there.
     i) SetUnitAmmoByCritCommand stores unloaded rounds twice, like number 74.
