@@ -424,7 +424,7 @@ public class DataFetchClient {
      *
      * @return the SHA-256 as lowercase hexadecimal
      */
-    private static String getSha256(File file) throws IOException, NoSuchAlgorithmException {
+    static String getSha256(File file) throws IOException, NoSuchAlgorithmException {
         byte[] digest = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file.toPath()));
         return HexFormat.of().formatHex(digest);
     }
