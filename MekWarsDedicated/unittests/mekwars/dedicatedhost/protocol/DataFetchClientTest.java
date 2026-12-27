@@ -1,0 +1,165 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+package mekwars.dedicatedhost.protocol;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintStream;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import mekwars.dedicatedhost.MWDedHost;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Tests the connection of the host to the data port, with a small local server. */
+class DataFetchClientTest {
+    private static final Path OPTIONS = Path.of("mmconf", "gameoptions.xml");
+
+    @TempDir
+    private Path cache;
+
+    private final List<String> requests = new CopyOnWriteArrayList<>();
+    private final Map<String, List<String>> answers = new ConcurrentHashMap<>();
+    private ServerSocket server;
+    private DataFetchClient fetcher;
+
+    @BeforeEach
+    void startServer() throws IOException {
+        server = new ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"));
+        Thread thread = new Thread(this::serve);
+        thread.setDaemon(true);
+        thread.start();
+        fetcher = new DataFetchClient(server.getLocalPort(), 5_000);
+        fetcher.setData("127.0.0.1", cache.toString());
+    }
+
+    @AfterEach
+    void stopServer() throws IOException {
+        fetcher.closeDataConnection();
+        server.close();
+    }
+
+    private void serve() {
+        while (!server.isClosed()) {
+            try (Socket socket = server.accept()) {
+                BufferedReader in = new BufferedReader(
+                      new InputStreamReader(socket.getInputStream(), Charset.defaultCharset()));
+                String command = in.readLine();
+                in.readLine();
+                if (command == null) {
+                    continue;
+                }
+                String name = command.substring("cmd=".length());
+                requests.add(name);
+                PrintStream out = new PrintStream(socket.getOutputStream(), false, Charset.defaultCharset());
+                List<String> answer = answers.get(name);
+                if (answer != null) {
+                    out.println("lasttimestamp=20260101000000");
+                    answer.forEach(out::println);
+                }
+                out.flush();
+            } catch (IOException ex) {
+                // the test is over, or the client has hung up
+            }
+        }
+    }
+
+    @Test
+    void theOperationListIsOnlyFetchedIfItChanged() throws IOException {
+        answers.put("OpList", List.of("ListLine=#Timestamp=1", "ListLine=Raid"));
+        fetcher.checkForMostRecentOpList();
+        assertEquals(List.of("#Timestamp=1", "Raid"), Files.readAllLines(cache.resolve("OpList.txt")));
+
+        requests.clear();
+        answers.put("OpListTimestamp", List.of("OpListTimestamp=1"));
+        fetcher.checkForMostRecentOpList();
+
+        assertEquals(List.of("OpListTimestamp"), requests);
+    }
+
+    @Test
+    void gameOptionsAreDownloadedOnlyIfTheyDiffer() throws IOException {
+        answers.put("ServerMegaMekGameOptions", List.of("GameOption=<options/>"));
+        Files.deleteIfExists(OPTIONS);
+        try {
+            fetcher.getServerMegaMekGameOptions();
+            assertEquals(List.of("<options/>"), Files.readAllLines(OPTIONS));
+
+            // the MD5 sum of the file that was written
+            byte[] digest = MessageDigest.getInstance("MD5").digest(Files.readAllBytes(OPTIONS));
+            answers.put("ServerMegaMekGameOptionsMD5",
+                  List.of("ServerMegaMekGameOptionsMD5=" + HexFormat.of().formatHex(digest)));
+            requests.clear();
+            fetcher.getServerMegaMekGameOptions();
+
+            assertEquals(List.of("ServerMegaMekGameOptionsMD5"), requests);
+        } catch (NoSuchAlgorithmException ex) {
+            throw new AssertionError(ex);
+        } finally {
+            Files.deleteIfExists(OPTIONS);
+        }
+    }
+
+    @Test
+    void theSameVersionNeedsNoUpdate() throws IOException {
+        MWDedHost host = mock(MWDedHost.class);
+        answers.put("ServerVersion", List.of("ServerVersion=" + MWDedHost.CLIENT_VERSION));
+        answers.put("ForceUpdateKey", List.of("ForceUpdateKey="));
+
+        fetcher.checkServerVersion(host);
+
+        verify(host, never()).goodbye();
+        assertEquals(List.of("ServerVersion", "ForceUpdateKey"), requests);
+    }
+}

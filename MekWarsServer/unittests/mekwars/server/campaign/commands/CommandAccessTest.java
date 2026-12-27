@@ -124,12 +124,12 @@ class CommandAccessTest extends CommandTestBase {
         assertEquals(List.of(), fixed.stream().filter(name -> !FIXED_LEVELS.contains(name)).toList());
     }
 
-    private static Command create(Class<? extends Command> type) throws ReflectiveOperationException {
+    static Command create(Class<? extends Command> type) throws ReflectiveOperationException {
         return type.getDeclaredConstructor().newInstance();
     }
 
     /** Finds all classes of commands, also those that are not registered in the campaign. */
-    private static List<Class<? extends Command>> findCommands() throws IOException, URISyntaxException {
+    static List<Class<? extends Command>> findCommands() throws IOException, URISyntaxException {
         Path classes = Path.of(Command.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         assertFalse(classes.toString().endsWith(".jar"), "the test needs the folder with the classes: " + classes);
         List<Class<? extends Command>> commands = new ArrayList<>();

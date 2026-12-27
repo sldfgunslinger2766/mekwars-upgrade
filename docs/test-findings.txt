@@ -9,7 +9,17 @@ All such tests:  search for  @Disabled("Bug  in the folders "unittests".
 
 READ means that the error was seen in the code, but no test shows it yet. Check it before you change anything.
 
-Line numbers are those of commit 1948151. The files are in MekWarsServer/src/mekwars/server/campaign/operations.
+Line numbers are those of commit 1948151. In the first sections, the files are in
+MekWarsServer/src/mekwars/server/campaign/operations; "campaign/..." is in MekWarsServer/src/mekwars/server.
+
+CORRECT THESE FIRST, because players or strangers can use them against others:
+   38      anybody can log out another player
+   70      anybody can set the password of a player who has not registered yet
+   53, 54  units and money can be taken from other players with the direct sale (setting UseDirectSell, off by default)
+   68, 69  money, technicians, bays, reward points and influence for nothing
+   72, 74  pilots and ammunition can be multiplied
+   87, 89  one bad line stops the web page of the tracker; foreign scripts in the public pages
+   83      a server can write files outside of the folder of the client
 
 
 CONFIRMED: ShortValidator (tests in ShortValidatorTest)
@@ -415,6 +425,23 @@ CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
     Test:  newPilotNeedsRoomWithTheReceiver in StaffCommandsTest
 
 
+81. Contract without money
+    File:  MekWarsServer: campaign/commands/AcceptContractCommand.java
+    Wrong: The money of the employer is only checked with the offer. If it is spent before the contract is accepted,
+           the mercenary gets money that does not exist (was 80 c).
+    Fix:   check it again when the contract is accepted.
+    Test:  employerStillNeedsTheMoney in MercenaryCommandsTest
+
+82. Ticks of the factions at slices
+    File:  MekWarsServer: campaign/SliceThread.java:80
+    Wrong: With the setting ProcessHouseTicksAtSlice (off by default), the loop begins again with the first faction
+           and gives tick after tick for half of the slice time. Factions with players online get far too much
+           production.
+    Fix:   end the loop when every faction had its turn, and go on with the next one in the next slice if the time
+           is over.
+    Test:  factionGetsOneTickPerSlice in CampaignThreadsTest
+
+
 CONFIRMED: Common (files in Common/src/mekwars/common)
 ------------------------------------------------------
 
@@ -470,6 +497,100 @@ CONFIRMED: Common (files in Common/src/mekwars/common)
     Test:  soldOutPartsLeaveTheTable in BlackMarketPartsModelTest
 
 
+CONFIRMED: client and dedicated host
+------------------------------------
+
+83. Files from the server leave their folder
+    File:  MekWarsClient/src/mekwars/client/MWClient.java:2898 and 3009; MekWarsDedicated/.../MWDedHost.java:2143
+           and 2207
+    Wrong: retrieveOpData and retrieveMul use the name that the server sends without a check. A server can write any
+           file on the computer of the player with "../".
+    Fix:   SafeFileName.of(name), also for the type.
+    Test:  armyFilesStayInTheirFolder and operationFilesStayInTheirFolder in MWClientFilesTest;
+           armyFilesStayInTheirFolder in MWDedHostFilesTest
+
+84. Costs of a damaged engine
+    File:  MekWarsClient/src/mekwars/client/MWClient.java:3183
+    Wrong: "totalCrits = +..." instead of "+=": the other damages are forgotten and the estimate is too low.
+    Fix:   +=
+    Test:  laborCostsOfADamagedEngineAddToTheOtherCrits in MWClientCampaignTest
+
+85. Costs of rear armor
+    File:  MekWarsClient/src/mekwars/client/MWClient.java:3212
+    Wrong: The missing points of the rear armor are taken from the front armor.
+    Fix:   getOArmor(location, true) - getArmor(location, true)
+    Test:  repairCostsChargeEachMissingPointOfRearArmor in MWClientCampaignTest
+
+86. Loading the last automatic save
+    File:  MekWarsClient/src/mekwars/client/MWClient.java:3468
+    Wrong: Only files that begin with "autosave" are found, but MegaMek names them "Round-N-autosave...".
+    Fix:   the filter of MWDedHost, which knows both names.
+    Test:  theAutoSaveOfTheLastRoundIsChosen in MWClientFilesTest
+
+
+CONFIRMED: tracker, HPGNet and administration
+---------------------------------------------
+
+87. IMPORTANT: one bad report stops the tracker
+    File:  MekWarsTracker/src/mekwars/tracker/MWTracker.java:355 and after
+    Wrong: A report that is too short throws an exception before the thread is taken off the list of running ones.
+           The thread for the web page waits for this list, so the page is never written again. Anybody can send
+           such a line.
+    Fix:   remove the thread in a "finally" block.
+    Test:  anIncompleteReportDoesNotStayInProgress in MWTrackerTest
+
+88. Same error in HPGNet
+    File:  HPGNet/src/mekwars/hpgnet/HPGProcessingThread.java:101 and after
+    Wrong: As 87: the thread stays in getProcessingThreads().
+    Fix:   "finally" block
+    Test:  anIncompleteReportDoesNotStayInProgress in HPGThreadTest
+
+89. Foreign HTML in the public pages
+    File:  MekWarsTracker/src/mekwars/tracker/MWTracker.java:641; HPGNet/src/mekwars/hpgnet/HPGSubscriber.java:341
+    Wrong: Name, address and description of a server are written into the page as they are. Anybody can bring
+           scripts into it.
+    Fix:   escape them for HTML.
+    Test:  textOfServersIsEscaped in MWTrackerTest and HPGSubscriberTest
+
+90. Saved servers are not loaded
+    File:  HPGNet/src/mekwars/hpgnet/HPGSubscriberDeserializer.java:113
+    Wrong: Gson saves the date in another format than this class reads. The date becomes null, and loading ends with
+           a NullPointerException: after a restart, a tracker with saved servers has none.
+    Fix:   set the same date format with setDateFormat for saving and loading.
+    Test:  savedServersAreLoadedAgain in HPGNetTest
+
+91. Number of finished games
+    File:  HPGNet/src/mekwars/hpgnet/HPGSubscriberDeserializer.java:80
+    Wrong: historicalCompletedGames is saved but not loaded, so the total is lost with the next report.
+    Fix:   load it like the other two lists.
+    Test:  theTotalOfFinishedGamesSurvivesARestart in HPGNetTest
+
+92. Days until a server is removed
+    File:  HPGNet/src/mekwars/hpgnet/HPGSubscriber.java:535
+    Wrong: period.getDays() leaves out whole months: 40 days are shown as about 10.
+    Fix:   ChronoUnit.DAYS.between
+    Test:  theRowTellsTheDaysUntilRemoval in HPGSubscriberTest
+
+93. New information does not reach the page
+    File:  HPGNet/src/mekwars/hpgnet/HPGProcessingThread.java:152
+    Wrong: "UI" saves the new data, but does not make the line of the page again, as "SS" does.
+    Fix:   calculateThreatLevel() and generateHTMLString()
+    Test:  updatedInformationReachesThePage in HPGThreadTest
+
+94. Old servers are only removed once
+    File:  HPGNet/src/mekwars/hpgnet/HPGPurgeThread.java:36
+    Wrong: run() has no loop and ends after the first time.
+    Fix:   a loop with the configured time
+    Test:  purgingIsRepeated in HPGThreadTest
+
+95. Unchanged settings are sent
+    File:  MekWarsAdmin/src/mekwars/admin/dialog/ServerConfigurationDialog.java:454
+    Wrong: The text of a field with lines is compared before its line ends are replaced by "$", so it always counts
+           as changed.
+    Fix:   replace first, then compare.
+    Test:  anUnchangedTextAreaIsNotSent in ServerConfigurationDialogTest
+
+
 READ, WITHOUT A TEST
 --------------------
 
@@ -517,8 +638,7 @@ READ, WITHOUT A TEST
     a) CodeTestCommand can be used by everybody: its level is always shown as 200, but the check uses 0. With "start"
        it sends a test message to Discord.
     b) GetServerMegaMekGameOptionsCommand and GetFactionConfigsCommand ignore the level that the operator sets.
-    c) AcceptContractCommand: the money of the employer is only checked with the offer. If it is spent before the
-       contract is accepted, the mercenary is paid with money that does not exist.
+    c) (now number 81)
     d) RepodCommand: the extra costs of a variant are shown by file name, but charged by model name, so they can be
        missing in the payment.
     e) admin/AdminViewLogCommand refuses only names that begin with "../"; "logs/../../" leaves the folder. Only for
@@ -528,3 +648,11 @@ READ, WITHOUT A TEST
     g) mod/BanIPCommand without a time, or with a wrong one, shows an error, but bans for a year.
     h) DonateCommand and ScrapCommand: units with a scrap value need the money for the normal costs (see 57).
     i) TerminateContractCommand tells the mercenary, not the employer, that the money was returned.
+
+96. Smaller observations in the other programs; check first
+    a) DataFetchClient (client and dedicated host) deletes the saved campaignconfig.txt before it loads the new one.
+       If the server cannot be reached then, the old one is lost.
+    b) Client: "/mail name" without a comma ends with an exception.
+    c) Dedicated host: "port 70000" reports a change although the port stays; "players abc" is stored unchecked.
+    d) MWTracker reads "UI" as name, link, description; HPGNet as name, address, version, description.
+    e) HPGNet does not count the numbers in the first "PH" of an unknown server.
