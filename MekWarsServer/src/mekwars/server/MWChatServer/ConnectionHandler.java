@@ -61,8 +61,9 @@
 package mekwars.server.MWChatServer;
 
 import java.io.IOException;
-import mekwars.common.threads.ThreadManager;
+
 import megamek.logging.MMLogger;
+import mekwars.common.threads.ThreadManager;
 
 /**
  * The keeper of the Socket on the server side. Spawns a thread for reading from the socket.

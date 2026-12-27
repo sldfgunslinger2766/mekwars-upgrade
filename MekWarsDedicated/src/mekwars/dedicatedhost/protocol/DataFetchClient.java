@@ -49,7 +49,6 @@ import javax.swing.JOptionPane;
 import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
 import mekwars.common.Influences;
-import mekwars.common.gui.CMainFrame;
 import mekwars.common.persistence.BinReader;
 import mekwars.common.persistence.BinWriter;
 import mekwars.common.util.SafeFileName;

@@ -47,7 +47,6 @@
 
 package mekwars.server.dataProvider.commands;
 
-import java.util.Date;
 
 import mekwars.common.CampaignData;
 import mekwars.common.persistence.BinWriter;

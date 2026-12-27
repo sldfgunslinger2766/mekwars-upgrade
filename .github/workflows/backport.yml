@@ -298,7 +298,7 @@ jobs:
         timeout-minutes: 30
         env: &backport_env
           BACKPORT_TARGETS: ${{ steps.fetched.outputs.branches }}
-        uses: korthout/backport-action@v5
+        uses: korthout/backport-action@9dce6d167545b056008566103faa694b173d3b3f # v5.1.0
         with: &backport_inputs
           github_token: ${{ steps.app.outputs.token || github.token }}
           pull_title: ${{ steps.title.outputs.patch_title }}
@@ -359,7 +359,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 20
         env: *backport_env
-        uses: korthout/backport-action@v5
+        uses: korthout/backport-action@9dce6d167545b056008566103faa694b173d3b3f # v5.1.0
         with: *backport_inputs
 
       # The action's step can be green when it opened nothing, and can stop halfway after opening some.

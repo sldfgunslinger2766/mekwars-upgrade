@@ -49,10 +49,10 @@
 
 package mekwars.server.campaign.operations;
 
-import mekwars.common.Unit;
 import megamek.common.interfaces.IEntityRemovalConditions;
 import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
+import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
 

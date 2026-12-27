@@ -58,10 +58,10 @@
  *
  */
 package mekwars.server.MWChatServer;
+import megamek.logging.MMLogger;
 import mekwars.server.MWChatServer.commands.ICommandProcessorRemote;
 import mekwars.server.MWChatServer.commands.ICommands;
 import mekwars.server.MWChatServer.commands.UnknownCommand;
-import megamek.logging.MMLogger;
 
 /**
  * When messages come in on the socket from the client, they have to be processed.  This class does that, by invoking
