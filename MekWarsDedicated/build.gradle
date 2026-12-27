@@ -17,12 +17,15 @@ dependencies {
     implementation 'jakarta.annotation:jakarta.annotation-api:3.0.0'
 }
 
-apply from: "${rootDir}/gradle/runnable-jar.gradle"
-
-ext.unitTestData = ['mekfiles/meks/3039u/**', 'mekfiles/*.xml', 'mekfiles/*.txt', 'names/**', 'universe/**']
-apply from: "${rootDir}/gradle/unit-tests.gradle"
-
 jar {
     // the name that the client and the updater start
     archiveFileName = 'MekWarsDed.jar'
 }
+
+apply from: "${rootDir}/gradle/runnable-jar.gradle"
+
+ext.windowsProgram = [name: 'MekWarsDedicated', title: 'MekWars dedicated host', header: 'console', memory: 1024, options: ['-Djava.awt.headless=true']]
+apply from: "${rootDir}/gradle/windows-executable.gradle"
+
+ext.unitTestData = ['mekfiles/meks/3039u/**', 'mekfiles/*.xml', 'mekfiles/*.txt', 'names/**', 'universe/**']
+apply from: "${rootDir}/gradle/unit-tests.gradle"

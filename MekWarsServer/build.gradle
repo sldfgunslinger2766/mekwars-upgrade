@@ -49,4 +49,7 @@ test {
 
 apply from: "${rootDir}/gradle/runnable-jar.gradle"
 
+ext.windowsProgram = [name: 'MekWarsServer', title: 'MekWars campaign server', header: 'console', memory: 2048, options: []]
+apply from: "${rootDir}/gradle/windows-executable.gradle"
+
 apply from: "${rootDir}/gradle/map-generator.gradle"

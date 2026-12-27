@@ -21,4 +21,7 @@ apply from: "${rootDir}/gradle/suite-libraries.gradle"
 
 apply from: "${rootDir}/gradle/runnable-jar.gradle"
 
+ext.windowsProgram = [name: 'MekWarsClient', title: 'MekWars', header: 'gui', memory: 4096, options: ['-Dsun.awt.disablegrab=true']]
+apply from: "${rootDir}/gradle/windows-executable.gradle"
+
 apply from: "${rootDir}/gradle/unit-tests.gradle"

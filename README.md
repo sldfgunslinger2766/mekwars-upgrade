@@ -110,6 +110,9 @@ start the program in its folder:
 | Dedicated host | `startDedicatedHost.bat` | `./startDedicatedHost.sh` |
 | Server | `startserver.bat` | `./startserver.sh` |
 
+Windows also has `MekWarsClient.exe`, `MekWarsDedicated.exe` and `MekWarsServer.exe`. They start the same programs with the
+same settings. Players should prefer `startClient.bat`: only the scripts look for updates of the client before every start.
+
 The folder `runtime` holds Java 21 ([Eclipse Temurin](https://adoptium.net)) for Windows, Linux (x64) and macOS (Intel and
 Apple processors). The start scripts always use it, even if another Java is installed. You can delete the folders of the
 other systems. Only on a system without a folder of its own, such as Linux on ARM, install Java 21 yourself.
@@ -157,7 +160,8 @@ page "Bot Player", and open the ports 2360 to 2369.
 
 ## License
 
-The source code is under the GNU General Public License, version 3 or later; see `LICENSE`. MekWars is derived from
+The source code is under the GNU General Public License, version 3 or later. Data of the MegaMek project is under
+CC-BY-NC-SA-4.0. `LICENSE` explains which license applies to what. MekWars is derived from
 MegaMekNET. `contributors.txt` lists the people who worked on it.
 
 MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks of The Topps Company, Inc. All Rights Reserved.

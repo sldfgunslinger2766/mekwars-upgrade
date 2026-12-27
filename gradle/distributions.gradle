@@ -19,6 +19,9 @@
 //   gradlew dedicatedDistribution  a dedicated host
 //   gradlew serverDistribution     a campaign server
 //
+// distTar, packagePrepWork and stageFiles are the names that MegaMek, MegaMekLab and MekHQ use for all archives, for
+// everything that they need, and for that without the Windows programs.
+//
 // The archives are made from the sources and never from the installed folders, so that no campaign, password, log or
 // changed setting gets into them. Their version is mekwarsVersion in gradle.properties.
 //
@@ -74,6 +77,13 @@ def addPrograms = { CopySpec spec, List<String> programs ->
     }
 }
 
+/** Adds the program for Windows that starts the jar; see windows-executable.gradle. */
+def addWindowsProgram = { CopySpec spec, String program ->
+    spec.from(tasks.getByPath(":${program}:createExe")) {
+        include '*.exe'
+    }
+}
+
 /** Adds everything that players start or load as a program, for their own folder or for the updates from a server. */
 def addClientPrograms = { CopySpec spec ->
     addPrograms(spec, ['MekWarsClient', 'MekWarsAdmin', 'MekWarsOpEditor'])
@@ -120,14 +130,16 @@ def addTemplate = { CopySpec spec, File installed, File template, Closure filter
 def contents = [
         client   : { CopySpec spec, File installed ->
             addClientPrograms(spec)
+            addWindowsProgram(spec, 'MekWarsClient')
             addMegaMekData(spec, installed) {}
             addTemplate(spec, installed, clientTemplate) {
-                // old libraries, and old MegaMek data that mm-data replaces
-                exclude '*.jar', 'data/mechfiles/**', 'data/forcegenerator/**', 'data/images/units/**'
+                // old MegaMek data that mm-data replaces
+                exclude 'data/forcegenerator/**', 'data/images/units/**'
             }
         },
         dedicated: { CopySpec spec, File installed ->
             addPrograms(spec, ['MekWarsDedicated'])
+            addWindowsProgram(spec, 'MekWarsDedicated')
             addMegaMekData(spec, installed) {
                 // a dedicated host has no window
                 exclude 'images/**', 'fonts/**', 'sounds/**', 'strat*/**', 'storyarcs/**', 'sourcebooks/**'
@@ -140,6 +152,7 @@ def contents = [
         server   : { CopySpec spec, File installed ->
             // the server starts dedicated hosts for battles with bots
             addPrograms(spec, ['MekWarsServer', 'MekWarsDedicated'])
+            addWindowsProgram(spec, 'MekWarsServer')
             // the server offers these to the updater of its clients
             spec.into('client-files') {
                 addClientPrograms(delegate)
@@ -161,6 +174,9 @@ def addContents = { CopySpec spec, String folderName, File installed ->
     spec.duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     spec.from(megaMekSettingsDirectory) {
         into 'mmconf'
+    }
+    spec.from(rootDir) {
+        include 'LICENSE', 'LICENSE.code', 'LICENSE.assets'
     }
     contents[folderName].call(spec, installed)
     addJavaRuntimes(spec, installed)
@@ -242,7 +258,8 @@ def emptyFolders = tasks.register('emptyFolders') {
     }
 }
 
-// The memory and options are the same as in the start scripts of the templates; change them in both places.
+// The memory and options are the same as in the start scripts of the templates and in windowsProgram
+// of the modules; change them everywhere.
 def programs = [
         Client   : [folder: 'client', jar: 'MekWarsClient.jar', title: 'client', memory: '4096m',
                     options: ['-Dsun.awt.disablegrab=true']],
@@ -286,6 +303,28 @@ tasks.register('distributions') {
     group = 'distribution'
     description = 'Makes archives of the client, the dedicated host and the campaign server'
     dependsOn programs.values().collect { "${it.folder}Distribution" }
+}
+
+tasks.register('stageFiles') {
+    group = 'build'
+    description = 'Collects the programs, their libraries and Java for the distributions'
+    dependsOn 'emptyFolders', 'checkJavaRuntimes', 'checkVersion', ':MekWarsAutoUpdate:jar'
+    dependsOn(['MekWarsClient', 'MekWarsAdmin', 'MekWarsOpEditor', 'MekWarsDedicated', 'MekWarsServer'].collect {
+        ":${it}:programFiles"
+    })
+}
+
+tasks.register('packagePrepWork') {
+    group = 'distribution'
+    description = 'Prepares everything that the distributions need'
+    dependsOn 'stageFiles'
+    dependsOn(['MekWarsClient', 'MekWarsDedicated', 'MekWarsServer'].collect { ":${it}:createAllExecutables" })
+}
+
+tasks.register('distTar') {
+    group = 'distribution'
+    description = 'Makes all archives, like the task with this name in MegaMek, MegaMekLab and MekHQ'
+    dependsOn 'packagePrepWork', 'distributions'
 }
 
 programs.each { name, program ->
