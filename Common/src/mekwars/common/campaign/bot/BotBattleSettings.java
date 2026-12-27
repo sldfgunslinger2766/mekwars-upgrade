@@ -38,7 +38,11 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.nio.file.attribute.PosixFilePermission;
+import java.util.EnumSet;
 import java.util.Properties;
+import java.util.Set;
 
 /**
  * What a dedicated host has to know to play one battle with a bot. The campaign server writes it to a file, and starts
@@ -67,6 +71,8 @@ public record BotBattleSettings(String hostName, String password, String serverA
     public static final String OPTION = "--bot-battle";
     /** The name of the settings file in the folder of a battle */
     public static final String FILE_NAME = "battle.properties";
+    /** The name of the file that holds the host's temporary password */
+    public static final String PASSWORD_FILE_NAME = "battle.password";
     /** The name of the unit list of the bot, next to the settings */
     public static final String GARRISON_FILE_NAME = "garrison.mul";
     /** The start of the names of all hosts that a server starts for bots; players cannot sign on with it */
@@ -104,7 +110,6 @@ public record BotBattleSettings(String hostName, String password, String serverA
     public void save(Path file) throws IOException {
         Properties properties = new Properties();
         properties.setProperty(HOST_NAME, hostName);
-        properties.setProperty(PASSWORD, password);
         properties.setProperty(SERVER_ADDRESS, serverAddress);
         properties.setProperty(SERVER_PORT, Integer.toString(serverPort));
         properties.setProperty(DATA_PORT, Integer.toString(dataPort));
@@ -117,6 +122,15 @@ public record BotBattleSettings(String hostName, String password, String serverA
         properties.setProperty(VIBRA_MINES, Integer.toString(vibraMines));
         properties.setProperty(HIDDEN_PERCENT, Integer.toString(hiddenPercent));
         properties.setProperty(JOIN_TIMEOUT, Integer.toString(joinTimeout));
+        Path passwordFile = file.resolveSibling(PASSWORD_FILE_NAME);
+        if (file.getFileSystem().supportedFileAttributeViews().contains("posix")) {
+            Set<PosixFilePermission> permissions =
+                  EnumSet.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE);
+            Files.createFile(passwordFile, PosixFilePermissions.asFileAttribute(permissions));
+        } else {
+            Files.createFile(passwordFile);
+        }
+        Files.writeString(passwordFile, password);
         try (OutputStream output = Files.newOutputStream(file)) {
             properties.store(output, null);
         }
@@ -134,8 +148,10 @@ public record BotBattleSettings(String hostName, String password, String serverA
         try (InputStream input = Files.newInputStream(file)) {
             properties.load(input);
         }
+        Path passwordFile = file.resolveSibling(PASSWORD_FILE_NAME);
+        String password = Files.exists(passwordFile) ? Files.readString(passwordFile) : getText(properties, PASSWORD);
         return new BotBattleSettings(getText(properties, HOST_NAME),
-              getText(properties, PASSWORD),
+              password,
               getText(properties, SERVER_ADDRESS),
               getNumber(properties, SERVER_PORT),
               getNumber(properties, DATA_PORT),
