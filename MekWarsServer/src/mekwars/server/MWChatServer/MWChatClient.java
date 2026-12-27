@@ -77,6 +77,7 @@ public class MWChatClient implements IConnectionListener, ICommands {
     protected MWChatServer _server;
     protected String _userId;
     private int _accessLevel = IAuthenticator.NONE;
+    private boolean authenticated;
     private String _clientVersion;
     private String _key = "";
 
@@ -118,11 +119,17 @@ public class MWChatClient implements IConnectionListener, ICommands {
         return _accessLevel;
     }
 
+    /** @return whether this connection has passed password authentication */
+    public boolean isAuthenticated() {
+        return authenticated;
+    }
+
     /**
      * Set the access level for this user
      */
     public void setAccessLevel(int level) {
         _accessLevel = level;
+        authenticated = level != IAuthenticator.NONE;
     }
 
     /**
@@ -162,12 +169,12 @@ public class MWChatClient implements IConnectionListener, ICommands {
      * Set the user's id
      */
     public void setUserId(String userId) {
-        if (userId == null || userId.equalsIgnoreCase("null")) {
-            try {
-                throw new NullPointerException();
-            } catch (Exception ex) {
-                LOGGER.error(ex, "Null user in setUserId report the following error to Torren");
-            }
+        if ((userId == null) || userId.equalsIgnoreCase("null")) {
+            _userId = null;
+            _key = null;
+            authenticated = false;
+            _accessLevel = IAuthenticator.NONE;
+            return;
         }
         // it's possible for this to be called multiple times
         // w/ same userId thanks to the way MWChatServer & auth work.

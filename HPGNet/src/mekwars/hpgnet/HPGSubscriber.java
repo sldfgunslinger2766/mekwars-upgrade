@@ -27,6 +27,7 @@ import java.util.Date;
 
 import com.google.common.collect.EvictingQueue;
 import com.google.gson.annotations.Expose;
+import mekwars.common.util.HtmlUtil;
 
 /**
  * A container for information about the client servers
@@ -337,13 +338,14 @@ public class HPGSubscriber implements Comparable<HPGSubscriber>, Serializable {
         }
 
         sb.append("'>");
-        sb.append("<td><a href=\"").append(getUrl()).append("\">").append(getName()).append("</a></td>");
+        sb.append("<td><a href=\"").append(HtmlUtil.safeUrl(getUrl())).append("\">")
+              .append(HtmlUtil.text(getName())).append("</a></td>");
         sb.append(buildColumn(getMWVersion()));
         sb.append(buildColumn(Integer.toString(getCurrentPlayers())));
         sb.append(buildColumn(Integer.toString(getCurrentGames())));
         sb.append(buildColumn(Integer.toString(getMaxPlayers())));
         sb.append(buildColumn(Integer.toString(getTotalGames())));
-        sb.append(buildColumn(getDescription()));
+        sb.append(buildColumn(HtmlUtil.text(getDescription())));
         sb.append(buildDateColumn(getLastUpdated().toString()));
         sb.append("</tr>\n");
         setTrackerEntry(sb.toString());

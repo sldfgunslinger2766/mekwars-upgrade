@@ -46,6 +46,7 @@ import megamek.logging.MMLogger;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.dialogs.buildtableviewer.BuildTable;
 import mekwars.common.gui.panels.CCommPanel;
+import mekwars.common.util.SafePath;
 
 /**
  * Handles the {@code "BT"}-prefixed protocol messages used to distribute admin/moderator "build
@@ -182,18 +183,14 @@ public class BuildTableCommand extends Command {
                 file.mkdir();
             }
 
-            file = new File(String.format("./data/buildtables/%s", folder));
-
-            if (!file.exists()) {
-                file.mkdir();
-            }
-
-            file = new File(String.format("./data/buildtables/%s/%s", folder, table));
-
             try {
+                file = SafePath.resolveChild(new File("./data/buildtables").toPath(),
+                      folder + "/" + table).toFile();
+                file.getParentFile().mkdirs();
                 file.createNewFile();
-            } catch (IOException e1) {
-                LOGGER.error(e1, "Unable to create build table file");
+            } catch (IOException ex) {
+                LOGGER.error(ex, "Unable to create build table file");
+                return;
             }
 
             FileOutputStream out;

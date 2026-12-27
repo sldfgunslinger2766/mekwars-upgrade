@@ -92,6 +92,14 @@ public class RegisterCommand implements Command {
                 return;
             }
 
+            if (!regname.equalsIgnoreCase(Username)) {
+                CampaignMain.campaignMain.toUser(
+                      "AM:You may only register your own nickname.",
+                      Username,
+                      true);
+                return;
+            }
+
 
             //Check to see if the Username is already registered
             boolean regged = false;
