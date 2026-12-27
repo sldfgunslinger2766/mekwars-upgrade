@@ -74,7 +74,7 @@ import mekwars.common.util.SpringLayoutHelper;
  * like "Active Operations" and "Contested Worlds," w/ appropriate fields
  * for selection input.
  *
- * @urgru 5.2.05
+ * urgru 5.2.05
  * used code that urgru started to make cookie cut dialog boxes for command
  * and planets for commands requiring that input.
  *
