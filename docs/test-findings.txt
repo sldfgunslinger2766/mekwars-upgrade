@@ -331,6 +331,90 @@ CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
     Test:  wreckIsPaidToAPoorPlayer in TradeCommandsTest
 
 
+68. IMPORTANT: money and technicians for nothing (negative numbers)
+    File:  campaign/commands/HireTechsCommand, FireTechsCommand, BuyBaysCommand, SellBaysCommand
+    Wrong: Numbers below 1 are accepted. "hiretechs#-100" pays the price of 100 technicians to the player,
+           "firetechs#-100" gives 100 technicians without payment or limit. The same works with bays: buybays#-100
+           pays money, sellbays#-100 gives bays for less than their price.
+    Fix:   refuse numbers below 1, as TransferMoneyCommand does. The same commands are used by the "hireand..."
+           commands.
+    Test:  negativeNumberOf... (three tests) in SupportCommandsTest
+
+69. IMPORTANT: reward points and influence for nothing
+    File:  campaign/commands/TransferRewardPointsCommand, TransferInfluenceCommand
+    Wrong: It is not checked that the sender has the amount. A player with 0 can send 500 to another one: the sender
+           stays at 0, the receiver has 500 more. The transfer of reward points is allowed by default
+           (AllowRPTransfer), that of influence is not (AllowFluTransfer).
+    Fix:   compare the amount with getReward() or getInfluence().
+    Test:  onlyOwnRewardPointsAreSent and onlyOwnInfluenceIsSent in SupportCommandsTest
+
+70. IMPORTANT: password for the name of another player
+    File:  campaign/commands/RegisterCommand
+    Wrong: The name to register comes from the text and is not compared with the sender. As long as a player has not
+           registered, anybody can set a password for the name and take the account.
+    Fix:   only administrators may register another name.
+    Test:  nobodyRegistersTheNameOfAnotherPlayer in AccountCommandsTest
+
+71. Length of the password
+    File:  campaign/commands/RegisterCommand
+    Wrong: "length < 3 && length > 11" is never true, so passwords of any length are accepted. The message says 4 to
+           10.
+    Fix:   length < 4 || length > 10
+    Test:  passwordHasALength in AccountCommandsTest
+
+72. Pilots are duplicated
+    File:  campaign/commands/ExchangePilotInUnitCommand
+    Wrong: The old pilot goes to the barracks before the new one is looked up. If the number of the new pilot is
+           wrong, the command stops, and the old pilot is in the barracks and in the unit. This can be repeated.
+    Fix:   look up the new pilot first.
+    Test:  pilotIsNotDuplicated in SupportCommandsTest
+
+73. Used units disappear
+    File:  campaign/commands/RequestDonatedCommand:163
+    Wrong: The unit is taken out of the faction bay first. If the subfaction of the player may not buy it, it is not
+           put back.
+    Fix:   check the subfaction before getEntity, or call house.addUnit as the other refusals do.
+    Test:  refusedUnitStaysInTheFaction in SupportCommandsTest
+
+74. Ammunition with repair by parts
+    File:  campaign/commands/SetUnitAmmoCommand:233
+    Wrong: (a) The unloaded rounds are stored twice, so every change creates rounds. (b) If a half-empty bin is
+           refilled with the same type, it only gets the missing rounds: 5 of 10 become 5 again.
+    Fix:   remove one of the two additions, and set the full number of rounds.
+    Test:  roundsAreNotMultiplied in AmmoCommandTest
+
+75. Joining an attack
+    File:  campaign/commands/JoinAttackCommand
+    Wrong: The army is looked up with the attacker ("ap") instead of the joining player ("jp"). The ally fights with
+           the army of the attacker, or gets an error.
+    Fix:   jp.getArmy(armyID)
+    Test:  alliesJoinWithTheirOwnArmy in BattleCommandsTest
+
+76. Repairs of others can be stopped
+    File:  campaign/commands/StopRepairJobCommand
+    Wrong: The command does not check that the unit belongs to the sender.
+    Fix:   stop if player.getUnit(unitID) is null.
+    Test:  repairsOfOthersAreNotStopped in SupportCommandsTest
+
+77. New rank does not reach the client
+    File:  campaign/commands/SelfPromoteCommand, leader/PromotePlayerCommand
+    Wrong: "PL|SSN|" is sent to user.toString() instead of user.getName(), so nobody gets it.
+    Fix:   getName(), as in DemotePlayerCommand
+    Test:  clientLearnsTheNewRank in AccountCommandsTest
+
+78. One vote too many
+    File:  campaign/commands/VoteCommand
+    Wrong: "votes > allowed" lets a player with all votes used vote once more.
+    Fix:   >=
+    Test:  votesAreLimited in AccountCommandsTest
+
+79. New pilot without room
+    File:  campaign/commands/admin/CreatePilotCommand
+    Wrong: The barracks of the administrator are checked instead of those of the receiver.
+    Fix:   target.getPersonalPilotQueue()
+    Test:  newPilotNeedsRoomWithTheReceiver in StaffCommandsTest
+
+
 CONFIRMED: Common (files in Common/src/mekwars/common)
 ------------------------------------------------------
 
@@ -428,3 +512,19 @@ READ, WITHOUT A TEST
 67. Commands before the login                                           campaign/CampaignMain.java, fromUser
     Players who are not logged in may send any command whose text contains "login", "enroll" and so on anywhere, not
     only these commands. Other checks still apply.
+
+80. Smaller observations in the server commands; not tested            campaign/commands
+    a) CodeTestCommand can be used by everybody: its level is always shown as 200, but the check uses 0. With "start"
+       it sends a test message to Discord.
+    b) GetServerMegaMekGameOptionsCommand and GetFactionConfigsCommand ignore the level that the operator sets.
+    c) AcceptContractCommand: the money of the employer is only checked with the offer. If it is spent before the
+       contract is accepted, the mercenary is paid with money that does not exist.
+    d) RepodCommand: the extra costs of a variant are shown by file name, but charged by model name, so they can be
+       missing in the payment.
+    e) admin/AdminViewLogCommand refuses only names that begin with "../"; "logs/../../" leaves the folder. Only for
+       administrators.
+    f) admin/AdminReturnPlanetsToOriginalOwnersCommand first removes all planets, and stops with an error at the first
+       planet whose original owner does not exist any more.
+    g) mod/BanIPCommand without a time, or with a wrong one, shows an error, but bans for a year.
+    h) DonateCommand and ScrapCommand: units with a scrap value need the money for the normal costs (see 57).
+    i) TerminateContractCommand tells the mercenary, not the employer, that the money was returned.
