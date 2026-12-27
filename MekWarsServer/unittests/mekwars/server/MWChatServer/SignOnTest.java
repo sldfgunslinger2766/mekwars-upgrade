@@ -239,6 +239,36 @@ class SignOnTest {
     }
 
     @Test
+    void oldConnectionDoesNotLogOutTheNewOne() throws IOException {
+        MWChatClient first = signOn("Hanse", "secret");
+        MWChatClient second = signOn("Hanse", "secret");
+        verify(server).clientLogout("Hanse");
+
+        first.socketClosed();
+
+        assertSame(second, communicator.getClient("Hanse"));
+        verify(server).clientLogout("Hanse");
+    }
+
+    @Test
+    void closedConnectionLogsThePlayerOut() throws IOException {
+        signOn("Hanse", "secret").socketClosed();
+
+        assertFalse(communicator.userExists("Hanse"));
+        verify(server).clientLogout("Hanse");
+    }
+
+    @Test
+    void removedConnectionSendsNoMoreCommands() throws IOException {
+        MWChatClient first = signOn("Hanse", "secret");
+        signOn("Hanse", "secret");
+
+        first.incomingMessage("/comm\t" + CConnector.encode("/c scrap#5"));
+
+        verify(server, never()).clientRecieve(anyString(), any());
+    }
+
+    @Test
     void wrongPasswordLeadsToAGuestName() throws IOException {
         MWChatClient client = signOn("Hanse", "wrong");
 

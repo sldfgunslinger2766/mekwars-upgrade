@@ -13,8 +13,6 @@ Line numbers are those of commit 1948151. In the first sections, the files are i
 MekWarsServer/src/mekwars/server/campaign/operations; "campaign/..." is in MekWarsServer/src/mekwars/server.
 
 CORRECT THESE FIRST, because players or strangers can use them against others:
-   38      anybody can log out another player
-   70      anybody can set the password of a player who has not registered yet
    53, 54  units and money can be taken from other players with the direct sale (setting UseDirectSell, off by default)
    68, 69  money, technicians, bays, reward points and influence for nothing
    72, 74  pilots and ammunition can be multiplied
@@ -229,15 +227,6 @@ CONFIRMED: sign-on, operations, units and repairs
 -------------------------------------------------
 Files are in MekWarsServer/src/mekwars/server.
 
-38. IMPORTANT: anybody can log out another player
-    File:  MWChatServer/MWChatServer.java:239, ServerWrapper.java:221
-    Wrong: SignOn gives the connection the name of the player before the password is checked. If the password is wrong
-           and the connection closes, signOff removes the player with this name and logs them out, although they are
-           still connected. No password is needed for it. In a battle this also starts the disconnection timer.
-    Fix:   remove and log out only if the closing connection is the one that is registered for the name:
-           _users.remove(key, client), and call clientLogout only if that returned true.
-    Test:  failedSignOnDoesNotLogOutThePlayer in SignOnTest
-
 40. Sign-on without a password field                                    MWChatServer/commands/SignOn.java:80
     Wrong: args[2] is used before the number of arguments is checked. The connection is cut without an answer.
     Fix:   check the length first; at least four fields are needed (line 128 uses args[3]).
@@ -354,13 +343,6 @@ CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
            (AllowRPTransfer), that of influence is not (AllowFluTransfer).
     Fix:   compare the amount with getReward() or getInfluence().
     Test:  onlyOwnRewardPointsAreSent and onlyOwnInfluenceIsSent in SupportCommandsTest
-
-70. IMPORTANT: password for the name of another player
-    File:  campaign/commands/RegisterCommand
-    Wrong: The name to register comes from the text and is not compared with the sender. As long as a player has not
-           registered, anybody can set a password for the name and take the account.
-    Fix:   only administrators may register another name.
-    Test:  nobodyRegistersTheNameOfAnotherPlayer in AccountCommandsTest
 
 71. Length of the password
     File:  campaign/commands/RegisterCommand

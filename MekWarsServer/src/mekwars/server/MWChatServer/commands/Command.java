@@ -64,7 +64,9 @@ public class Command extends CommandBase implements ICommands {
      * @return true if this message should be distributed to other clients
      */
     public boolean process(mekwars.server.MWChatServer.MWChatClient client, String[] args) {
-        if (!client.isAuthenticated()) {
+        boolean isSignedOn = client.isAuthenticated()
+                                   && (client.getServer().getClient(client.getUserId()) == client);
+        if (!isSignedOn) {
             client.generalError("You must sign on before using campaign commands.");
             return false;
         }

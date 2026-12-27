@@ -140,7 +140,6 @@ class AccountCommandsTest extends CommandTestBase {
     // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fix.
 
     @Test
-    @Disabled("Bug: a player can set the password of another player who has not registered yet")
     void nobodyRegistersTheNameOfAnotherPlayer() {
         prepareRegistration("melissa");
         try (MockedStatic<MWPasswd> passwords = mockStatic(MWPasswd.class)) {

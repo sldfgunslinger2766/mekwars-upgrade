@@ -218,10 +218,13 @@ public class ServerWrapper extends MWChatServer {
     }
 
     @Override
-    public void signOff(MWChatClient client) {
-        super.signOff(client);
+    protected void userSignedOff(String userId) {
+        if (getClient(userId) != null) {
+            // signed on again in the meantime
+            return;
+        }
         try {
-            this.myServer.clientLogout(client.getUserId());
+            this.myServer.clientLogout(userId);
         } catch (Exception e) {
             LOGGER.error(e, "");
         }
