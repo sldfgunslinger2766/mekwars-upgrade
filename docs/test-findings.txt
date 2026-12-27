@@ -1,0 +1,91 @@
+ERRORS FOUND WHILE WRITING THE UNIT TESTS
+=========================================
+
+This list is for later corrections. The program code has not been changed.
+
+CONFIRMED means that a test shows the error. The test expects the right behavior and has the annotation @Disabled with
+the word "Bug". To correct an error: change the code, remove @Disabled from the test, run it, and delete the entry here.
+All such tests:  search for  @Disabled("Bug  in the folders "unittests".
+
+READ means that the error was seen in the code, but no test shows it yet. Check it before you change anything.
+
+Line numbers are those of commit 1948151. The files are in MekWarsServer/src/mekwars/server/campaign/operations.
+
+
+CONFIRMED: ShortValidator (tests in ShortValidatorTest)
+-------------------------------------------------------
+
+1. Clan units of a defender                                             ShortValidator.java:2445
+   Wrong:  numClanUnits / numTotalUnits divides whole numbers and is not in percent. The result is 0, or 1 if all
+           units are Clan units. With a minimum percentage no army can defend; a maximum of 1 or more never applies.
+   Fix:    calculate as for the attacker: ((double) numClanUnits / (double) numTotalUnits) * 100.0
+   Test:   defenderHasEnoughClanUnits
+
+2. Maximum of units of a defender that are no support units             ShortValidator.java:2224
+   Wrong:  compares with MaxDefenderSupportUnits. MaxDefenderNonSupportUnits has no effect.
+   Fix:    use MaxDefenderNonSupportUnits.
+   Test:   defenderHasTooManyUnitsThatAreNoSupportUnits
+
+3. Percentage of Aero units of a defender                               ShortValidator.java:2178
+   Wrong:  uses MinAttackerAeroPercent and MaxAttackerAeroPercent. The settings for defenders have no effect.
+   Fix:    use MinDefenderAeroPercent and MaxDefenderAeroPercent.
+   Test:   defenderHasTooFewAeroUnits
+
+4. Operations without infantry                                          ShortValidator.java:1265 and 2377
+   Wrong:  if infantry is forbidden and neither powered nor standard infantry is allowed, all infantry is accepted.
+           The condition (!normInf && !powerInf) is never true for an army with infantry.
+   Fix:    report SFAIL_ATTACK_NOINF if neither exception is set. For the defender, report SFAIL_DEFEND_NOINF; the code
+           there has the constant of the attacker.
+   Test:   infantryIsForbidden
+
+
+CONFIRMED: ShortResolver (tests in ShortResolverTest)
+-----------------------------------------------------
+
+5. Salvage of a winning attacker                                        ShortResolver.java:1772
+   Wrong:  after a normal report, the salvage is divided before attackersWon is set (line 2449). So
+           BaseDefenderSalvagePercent and DefenderSalvageAdjustment count, even if the attacker has won.
+   Fix:    determine the winning side before assembleSalvageStrings.
+   Test:   winningAttackerSalvagesWithTheChanceOfAttackers
+
+6. Cost of several salvaged units                                       ShortResolver.java:2326
+   Wrong:  "cost += costToRepair" changes only a local variable. A player pays only for the first unit.
+   Fix:    unitCosts.put(nameKey, cost + costToRepair)
+   Note:   players will pay more after the correction; tell the server operators.
+   Test:   repairOfEveryUnitCostsMoney
+
+7. Experience for a kill                                                ShortResolver.java:5088
+   Wrong:  killedUnit is the unit that made the kill. KillBonusXPforBV therefore uses the BV of the killer.
+   Fix:    look up the unit of the entity "killed". A salvaged or destroyed unit may already have left its owner.
+   Test:   bonusForAKillDependsOnTheVictim
+
+8. Flags for defeated defenders                                         ShortResolver.java:425
+   Wrong:  (appliesTo % 2 > 1) is never true. LoserFlags that are only for defenders are never set.
+   Fix:    (appliesTo > 1), as for the winners in line 405.
+   Test:   defeatedDefenderGetsFlags
+
+9. All units that were stolen before a battle are lost                  ShortResolver.java:5218
+   Wrong:  if the defender wins but none of the stolen units is left, the code shortens an empty text and fails. The
+           players have been paid by then, but the battle does not end: armies stay locked and players stay in battle.
+   Fix:    return after the message "You did not manage to recover any of the stolen units!".
+   Test:   battleEndsIfAllStolenUnitsAreLost
+
+10. Overrun of artillery off the map                                    ShortResolver.java:4104
+    Wrong: livingUnits.remove(currO) uses the unit as key, but the keys are numbers. This fails with an exception that
+           is only logged. No unit is ever overrun, and the check ends with the first one.
+    Fix:   use an iterator and its remove method. Removing by number in this loop would fail as well.
+    Test:  artilleryOfTheLoserOffTheMapIsOverrun
+
+
+READ, WITHOUT A TEST
+--------------------
+
+11. Name of the new pilot                                               ShortResolver.java:2180
+    If a player recovers a unit whose pilot has died, the text about the new pilot is put together, but never used.
+
+12. Chance of 0 percent                                                 ShortResolver.java:3983
+    "getRandomNumber(100) <= enginedScrappedChance" is true for the number 0. A unit with three engine hits is destroyed
+    in 1 of 100 cases even if EnginedUnitsScrappedChance is 0. Other chances here are compared with "<".
+
+13. Report about buildings                                              ShortResolver.java, assemblePaymentStrings
+    Players who get no pay at all do not see the "Mission Report" about the destroyed buildings.
