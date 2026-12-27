@@ -46,6 +46,7 @@ import static org.mockito.Mockito.when;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.MWChatServer.auth.PasswdAuthenticator;
 import mekwars.server.MWChatServer.commands.ICommands;
+import mekwars.server.MWChatServer.translator.jcrypt;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.TestCampaign;
@@ -94,6 +95,30 @@ class PasswordTest {
         assertThrows(Exception.class, () -> MWPasswd.getRecord("Hanse", ""));
         assertThrows(Exception.class, () -> MWPasswd.getRecord("Hanse", null));
         assertNull(MWPasswd.getRecord("Theodore", "secret"));
+    }
+
+    @Test
+    void passwordInTheOldFormatIsConverted() throws Exception {
+        MWPasswdRecord record = MWPasswd.getRecord("Hanse");
+        String old = jcrypt.crypt("ab", "secret");
+        record.setPasswd(old);
+
+        assertThrows(Exception.class, () -> MWPasswd.getRecord("Hanse", "wrong"));
+        assertEquals(old, record.getPasswd());
+        assertEquals(LEVEL, MWPasswd.getRecord("Hanse", "secret").getAccess());
+        assertNotEquals(old, record.getPasswd());
+        assertEquals(LEVEL, MWPasswd.getRecord("Hanse", "secret").getAccess());
+    }
+
+    @Test
+    void damagedPasswordOpensNothing() {
+        MWPasswdRecord record = MWPasswd.getRecord("Hanse");
+        PasswdAuthenticator open = new PasswdAuthenticator(server, true, false);
+
+        for (String damaged : new String[] { null, "", "x", "$pbkdf2-sha256$", "$pbkdf2-sha256$120000$?$?" }) {
+            record.setPasswd(damaged);
+            assertThrows(Exception.class, () -> open.authenticate(client("Hanse"), "secret"), damaged);
+        }
     }
 
     @Test

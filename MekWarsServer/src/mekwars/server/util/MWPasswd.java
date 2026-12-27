@@ -90,8 +90,10 @@ public class MWPasswd implements ICommands {
      * @param userId   the user Id
      * @param password the password in plaintext
      *
-     * @return the PasswdRecord or null if the user was not found
+     * @return the PasswdRecord, or {@code null} only if there is no account with this name. The caller can let such a
+     *       user in as a guest.
      *
+     * @throws Exception if the password is wrong or cannot be checked
      */
     public static MWPasswdRecord getRecord(String userId, String password) throws Exception {
         MWPasswdRecord mwPasswdRecord;
@@ -110,27 +112,34 @@ public class MWPasswd implements ICommands {
             throw new Exception(userId);
         }
 
-        try {
-            if (mwPasswdRecord.passwd.startsWith("$pbkdf2-sha256$")) {
-                if (verifyPbkdf2Password(password, mwPasswdRecord.passwd)) {
-                    return mwPasswdRecord;
-                }
-                LOGGER.debug("Access denied: {}", userId);
-                throw new Exception(ACCESS_DENIED);
-            }
-
-            String salt = mwPasswdRecord.passwd.substring(0, 2);
-            if (jcrypt.crypt(salt, password).equals(mwPasswdRecord.passwd)) {
-                mwPasswdRecord.passwd = hashPbkdf2Password(password);
-                return mwPasswdRecord;
-            }
-        } catch (Exception ex) {
-            return null;
+        if (!isRightPassword(mwPasswdRecord, password)) {
+            LOGGER.debug("Access denied: {}", userId);
+            throw new Exception(ACCESS_DENIED);
         }
+        return mwPasswdRecord;
+    }
 
-        //else
-        LOGGER.debug("Access denied: {}", userId);
-        throw new Exception(ACCESS_DENIED);
+    /**
+     * Compares a password with the stored one. A password in the old format is stored in the current one if it is right.
+     */
+    private static boolean isRightPassword(MWPasswdRecord mwPasswdRecord, String password) {
+        String stored = mwPasswdRecord.passwd;
+        if (stored == null) {
+            return false;
+        }
+        if (stored.startsWith("$pbkdf2-sha256$")) {
+            return verifyPbkdf2Password(password, stored);
+        }
+        try {
+            if (!jcrypt.crypt(stored.substring(0, 2), password).equals(stored)) {
+                return false;
+            }
+        } catch (RuntimeException ex) {
+            LOGGER.error(ex, "The stored password of {} is damaged. Set a new one.", mwPasswdRecord.userId);
+            return false;
+        }
+        mwPasswdRecord.passwd = hashPbkdf2Password(password);
+        return true;
     }
 
     public static MWPasswdRecord getRecord(String userId) {

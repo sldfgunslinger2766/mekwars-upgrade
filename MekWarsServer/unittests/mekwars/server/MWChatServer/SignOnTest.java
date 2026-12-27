@@ -36,6 +36,7 @@ package mekwars.server.MWChatServer;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -128,7 +129,7 @@ class SignOnTest {
 
     @Test
     void someNamesAreRefused() throws IOException {
-        for (String name : new String[] { "Server", "moderator", "[Dedicated]", "X", "a#b", "<a|b>", "[Bot] Davion" }) {
+        for (String name : new String[] { "Server", "moderator", "[Dedicated]", "X", "a#b", "<a|b>" }) {
             MWChatClient client = connect();
             client.incomingMessage("/signon\t" + name + "\tnothing\t4\tblue");
             assertEquals(IAuthenticator.NONE, client.getAccessLevel(), name);
@@ -138,14 +139,24 @@ class SignOnTest {
     }
 
     @Test
+    void nobodySignsOnAsABot() throws IOException {
+        signOn("[Bot] Davion", "nothing");
+
+        assertFalse(communicator.userExists("[Bot] Davion"));
+        verify(server, never()).clientLogin("[Bot] Davion");
+    }
+
+    @Test
     void wrongPasswordOpensNothing() throws IOException {
         MWChatClient client = connect();
 
         client.incomingMessage("/signon\tHanse\twrong\t4\tblue");
 
         assertFalse(communicator.userExists("Hanse"));
-        assertEquals(IAuthenticator.NONE, client.getAccessLevel());
+        assertTrue(client.getAccessLevel() < IAuthenticator.REGISTERED);
+        assertNotEquals("Hanse", client.getUserId());
         verify(server, never()).clientLogin("Hanse");
+        verify(campaign.main(), never()).doLoginPlayer("Hanse");
     }
 
     @Test
@@ -217,7 +228,6 @@ class SignOnTest {
     // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fix.
 
     @Test
-    @Disabled("Bug: when a connection with a wrong password closes, the real player with this name is logged out")
     void failedSignOnDoesNotLogOutThePlayer() throws IOException {
         signOn("Hanse", "secret");
         MWChatClient stranger = signOn("Hanse", "wrong");
@@ -229,7 +239,6 @@ class SignOnTest {
     }
 
     @Test
-    @Disabled("Bug: the second sign-on as \"Nobody\" is refused, because the connection still has the first name")
     void wrongPasswordLeadsToAGuestName() throws IOException {
         MWChatClient client = signOn("Hanse", "wrong");
 

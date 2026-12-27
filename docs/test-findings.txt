@@ -240,12 +240,6 @@ Files are in MekWarsServer/src/mekwars/server.
            _users.remove(key, client), and call clientLogout only if that returned true.
     Test:  failedSignOnDoesNotLogOutThePlayer in SignOnTest
 
-39. Sign-on as "Nobody" after a wrong password                          MWChatServer/commands/SignOn.java:86
-    Wrong: the second attempt is refused, because the connection already has a name. The player never sees the
-           explanation about the wrong password.
-    Fix:   set the new name before the second attempt, and check the first name only from the client.
-    Test:  wrongPasswordLeadsToAGuestName in SignOnTest
-
 40. Sign-on without a password field                                    MWChatServer/commands/SignOn.java:80
     Wrong: args[2] is used before the number of arguments is checked. The connection is cut without an answer.
     Fix:   check the length first; at least four fields are needed (line 128 uses args[3]).
