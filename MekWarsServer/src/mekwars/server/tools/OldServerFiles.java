@@ -50,7 +50,7 @@ import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-import org.jspecify.annotations.Nullable;
+import jakarta.annotation.Nullable;
 
 /**
  * Finds the files of an old server. They are in the folder of the server, or in a backup set. A server makes such a set
@@ -262,7 +262,7 @@ final class OldServerFiles {
         return matcher.matches() && matcher.group(1).equalsIgnoreCase(part);
     }
 
-    private static byte @Nullable [] read(String part, Path path, String name) throws IOException {
+    private static @Nullable byte[] read(String part, Path path, String name) throws IOException {
         if (Files.isDirectory(path)) {
             Path file = findContent(part, path).resolve(name);
             return Files.isRegularFile(file) ? Files.readAllBytes(file) : null;

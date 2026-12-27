@@ -1,5 +1,5 @@
 // Makes the jar of a module start with "java -jar", next to MegaMek.jar and a lib folder with the other libraries.
-// Apply this after the plugins, and set runnableMainClass first for programs that players or operators start.
+// Apply this after setting application.mainClass. A module without one, like the admin tools, is a plugin of a program.
 
 jar {
     def runtimeLibraries = configurations.runtimeClasspath
@@ -8,8 +8,8 @@ jar {
     manifest {
         // MegaMek needs these to save games
         attributes 'Add-Opens': 'java.base/java.util java.base/java.util.concurrent'
-        if (project.hasProperty('runnableMainClass')) {
-            attributes 'Main-Class': project.property('runnableMainClass')
+        if (plugins.hasPlugin('application')) {
+            attributes 'Main-Class': application.mainClass
         }
     }
 

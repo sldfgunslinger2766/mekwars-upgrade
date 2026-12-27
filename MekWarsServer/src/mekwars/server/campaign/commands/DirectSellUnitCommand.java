@@ -167,7 +167,7 @@ public class DirectSellUnitCommand implements Command {
                                                    Unit.getTypeClassDesc(m.getType()), Username, true);
             return;
         } else if (m.getStatus() == Unit.STATUS_UNMAINTAINED) {
-            CampaignMain.campaignMain.toUser("AM:You may not sell unmaintained mechs.", Username, true);
+            CampaignMain.campaignMain.toUser("AM:You may not sell unmaintained Meks.", Username, true);
             return;
         } else if (pSeller.getAmountOfTimesUnitExistsInArmies(m.getId()) > 0 &&
                          pSeller.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {

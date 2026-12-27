@@ -1,6 +1,5 @@
 # Reports the libraries of all modules to GitHub's dependency graph, so that Dependabot can warn about
-# vulnerable ones. GitHub cannot read them from the Gradle files itself. Code scanning needs no workflow:
-# it uses the default setup of CodeQL in the settings of the repository, which rejects results of others.
+# vulnerable ones. GitHub cannot read them from the Gradle files itself.
 name: Dependency Submission
 
 on:
@@ -67,5 +66,10 @@ jobs:
 
       - name: Submit the dependencies
         uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        env:
+          # Leaves out the modules of the sibling checkouts, because their build tools (such as Checkstyle) can only
+          # be updated in their own repositories. Their libraries that MekWars uses are still reported, as
+          # dependencies of the MekWars modules.
+          DEPENDENCY_GRAPH_EXCLUDE_PROJECTS: ":(mm-data|megamek|megameklab|mekhq)(:.*)?"
         with:
           build-root-directory: mekwars

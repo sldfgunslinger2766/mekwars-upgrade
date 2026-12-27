@@ -1,44 +1,22 @@
 plugins {
     id 'application'
-    id 'checkstyle'
-    id "io.sentry.jvm.gradle" version '6.30.0'
-    id 'java'
+    id 'io.sentry.jvm.gradle'
 }
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
-}
+apply from: "${rootDir}/gradle/java-module.gradle"
 
-sourceSets {
-    main {
-        java {
-            srcDirs = ['src']
-        }
-        resources {
-            srcDirs = ['resources']
-        }
-    }
-    test {
-        java {
-            srcDirs = ['unittests']
-        }
-        resources {
-            srcDirs = ['testresources']
-        }
-    }
+application {
+    mainClass = 'mekwars.dedicatedhost.MWDedHost'
 }
 
 dependencies {
     implementation project(":Common")
     implementation "org.megamek:megamek"
-    implementation 'org.apache.logging.log4j:log4j-api:2.26.1'
-    implementation 'org.apache.logging.log4j:log4j-core:2.26.1'
+    implementation 'org.apache.logging.log4j:log4j-api:2.25.5'
+    implementation 'org.apache.logging.log4j:log4j-core:2.25.5'
     implementation 'jakarta.annotation:jakarta.annotation-api:3.0.0'
 }
 
-ext.runnableMainClass = 'mekwars.dedicatedhost.MWDedHost'
 apply from: "${rootDir}/gradle/runnable-jar.gradle"
 
 ext.unitTestData = ['mekfiles/meks/3039u/**', 'mekfiles/*.xml', 'mekfiles/*.txt', 'names/**', 'universe/**']
@@ -47,19 +25,4 @@ apply from: "${rootDir}/gradle/unit-tests.gradle"
 jar {
     // the name that the client and the updater start
     archiveFileName = 'MekWarsDed.jar'
-}
-
-checkstyle {
-    toolVersion = '13.4.0'
-    configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")
-    configProperties = [
-            'suppressionFile': file("${rootDir}/config/checkstyle/checkstyle-suppressions.xml")
-    ]
-    maxWarnings = 0  // Fail on any warning
-    maxErrors = 0    // Fail on any error
-}
-
-tasks.withType(Checkstyle).configureEach {
-    minHeapSize = "1g"
-    maxHeapSize = "4g"
 }

@@ -1,0 +1,42 @@
+name: MekWars CI with Code Coverage
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  code_coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out MekWars
+        uses: actions/checkout@v7
+        with:
+          path: mekwars
+          persist-credentials: false
+
+      - name: Set up the MegaMek suite
+        uses: ./mekwars/.github/actions/suite-setup
+
+      - name: Build with Gradle
+        working-directory: mekwars
+        run: ./gradlew test --continue
+
+      - name: Upload Test Logs on Failure
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: ci-failure-logs
+          path: ./mekwars/*/build/reports/
+
+      - name: CodeCov.io Coverage Report
+        uses: codecov/codecov-action@v7
+        with:
+          directory: ./mekwars
+          fail_ci_if_error: false
+          verbose: true

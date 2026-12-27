@@ -4,14 +4,14 @@
 // run in build/test-data, which holds MegaMek's settings and the files from ../mm-data/data that the module lists in
 // unitTestData. Set unitTestData before applying this script. A module that needs no such files can leave it out.
 //
-// "gradlew :<module>:jacocoTestReport" runs the tests and writes which lines they cover to
-// <module>/build/reports/jacoco/test/html/index.html.
+// After the tests, <module>/build/reports/jacoco/test/html/index.html shows which lines they cover. The XML file next to
+// that folder is for codecov.io.
 
 apply plugin: 'jacoco'
 
 dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter:6.0.3'
-    testImplementation 'org.mockito:mockito-core:5.25.0'
+    testImplementation 'org.mockito:mockito-core:5.23.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:6.0.3'
 }
 
@@ -37,7 +37,13 @@ tasks.register('testData', Sync) {
 
 test {
     useJUnitPlatform()
-    dependsOn 'testData'
+    dependsOn 'checkstyleMain', 'testData'
+    // the build cache must not give an old result when these files change
+    inputs.dir("${rootDir}/../megamek/megamek/mmconf").withPropertyName('megaMekSettings')
+    if (!unitTestFiles.isEmpty()) {
+        inputs.files(fileTree("${rootDir}/../mm-data/data") { include unitTestFiles }).withPropertyName('megaMekData')
+    }
+    finalizedBy jacocoTestReport
     workingDir = testDataDirectory
     maxHeapSize = '2g'
     systemProperty 'java.awt.headless', 'true'
@@ -61,4 +67,8 @@ test {
 
 jacocoTestReport {
     dependsOn test
+    reports {
+        xml.required = true
+        html.required = true
+    }
 }

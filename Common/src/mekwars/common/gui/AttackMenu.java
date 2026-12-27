@@ -161,7 +161,7 @@ public class AttackMenu extends JMenu implements ActionListener {
      *
      * @return a new, unwired {@link JMenuItem} (the caller is responsible for attaching an action listener/command)
      */
-    private static @org.jspecify.annotations.NonNull JMenuItem getJMenuItem(boolean fullMenu,
+    private static @jakarta.annotation.Nonnull JMenuItem getJMenuItem(boolean fullMenu,
           String currName, String settings) {
         String color = ClientTheme.readableHtml(settings, "MenuItem.background");
 

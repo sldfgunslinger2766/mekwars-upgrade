@@ -15,11 +15,11 @@ import java.awt.GridLayout;
 import java.io.Serial;
 import javax.swing.*;
 
+import jakarta.annotation.Nonnull;
 import mekwars.common.Unit;
 import mekwars.common.VerticalLayout;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.SpringLayoutHelper;
-import org.jspecify.annotations.NonNull;
 
 
 /**
@@ -304,7 +304,7 @@ public class BlackMarketPanel extends JPanel {
         add(bmBox);
     }
 
-    private static @NonNull JPanel getBmButtonSpring() {
+    private static @Nonnull JPanel getBmButtonSpring() {
         JPanel bmButtonSpring = new JPanel(new SpringLayout());
         bmButtonSpring.setBorder(BorderFactory.createEtchedBorder());
 

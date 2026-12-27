@@ -46,8 +46,8 @@ import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import jakarta.annotation.Nullable;
 import megamek.common.universe.Faction2;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Selects the factions of a campaign from the Master Unit List. The list decides which factions exist in the game year

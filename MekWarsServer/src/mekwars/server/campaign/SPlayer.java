@@ -1643,7 +1643,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     /**
-     * @return if the player is eligible for welfare light meks from faction bays. due to lack of mechs in bay and they
+     * @return if the player is eligible for welfare light meks from faction bays. due to lack of Meks in bay and they
      *       are all light
      *
      * @author Jason Tighe aka Torren

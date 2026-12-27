@@ -56,12 +56,12 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipException;
 import java.util.zip.ZipFile;
 
+import jakarta.annotation.Nullable;
 import megamek.common.loaders.EntityLoadingException;
 import megamek.common.loaders.MekFileParser;
 import megamek.common.units.Entity;
 import megamek.common.units.Mek;
 import megameklab.util.UnitUtil;
-import org.jspecify.annotations.Nullable;
 import mekwars.common.util.SafeFileName;
 
 /**
@@ -338,7 +338,7 @@ final class UnitImport {
      *
      * @return the new content of the file, or {@code null} if the old one has to stay
      */
-    private static byte @Nullable [] convert(String fileName, Entity unit) {
+    private static @Nullable byte[] convert(String fileName, Entity unit) {
         String format = (unit instanceof Mek) ? MEK_FORMAT : BLOCK_FORMAT;
         if (!hasExtension(fileName, List.of(format))) {
             // the file would need another name, and then players and build tables do not find it

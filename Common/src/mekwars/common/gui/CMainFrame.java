@@ -378,7 +378,7 @@ public class CMainFrame extends JFrame {
      *                 changes the formatting (adds the piloting skill)
      * @return a populated, non-editable combo box ready to embed in a {@link JOptionPane}
      */
-    private static @org.jspecify.annotations.NonNull JComboBox<String> getStringJComboBox(Object[] pilots,
+    private static @jakarta.annotation.Nonnull JComboBox<String> getStringJComboBox(Object[] pilots,
           int unitType) {
         JComboBox<String> combo = new JComboBox<>();
 
@@ -3804,4 +3804,3 @@ How much do you wish to offer? (%s)
 
     }
 }
-

@@ -56,8 +56,8 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingWorker;
 import javax.swing.WindowConstants;
 
+import jakarta.annotation.Nullable;
 import megamek.logging.MMLogger;
-import org.jspecify.annotations.Nullable;
 
 /**
  * The window of the factory creator. It asks for the year and the files, and shows the report.

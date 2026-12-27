@@ -41,7 +41,6 @@
 package mekwars.OperationsEditor.dialog;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FileDialog;
 import java.awt.Frame;
@@ -1095,7 +1094,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         defenderCBoxPanel.add(BaseCheckBox);
 
         BaseCheckBox = new JCheckBox("OmniMeks Only");
-        BaseCheckBox.setToolTipText("Defenders mechs must be OmniMeks");
+        BaseCheckBox.setToolTipText("Defenders Meks must be OmniMeks");
         BaseCheckBox.setName("DefenderOmniMeksOnly");
         defenderCBoxPanel.add(BaseCheckBox);
 

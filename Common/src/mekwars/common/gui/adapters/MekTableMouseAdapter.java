@@ -58,6 +58,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
 import javax.swing.event.MouseInputAdapter;
 
+import jakarta.annotation.Nonnull;
 import megamek.codeUtilities.MathUtility;
 import megamek.common.units.Entity;
 import megamek.common.units.Infantry;
@@ -70,8 +71,8 @@ import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.gui.AttackMenu;
-import mekwars.common.gui.UnitDetails;
 import mekwars.common.gui.MekInfo;
+import mekwars.common.gui.UnitDetails;
 import mekwars.common.gui.dialogs.AdvancedRepairDialog;
 import mekwars.common.gui.dialogs.BulkRepairDialog;
 import mekwars.common.gui.dialogs.CustomUnitDialog;
@@ -79,7 +80,6 @@ import mekwars.common.gui.dialogs.PromotePilotDialog;
 import mekwars.common.gui.filters.AlphaFilter;
 import mekwars.common.gui.panels.CHQPanel;
 import mekwars.common.util.UnitUtils;
-import org.jspecify.annotations.NonNull;
 
 /**
  * Mouse/action handler attached to the unit ("Mek") table shown on the {@link CHQPanel} (the player's
@@ -1778,7 +1778,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
      * @param j zero-based page index within the category; displayed as {@code j + 1}
      * @return a new, empty {@link JMenu} with the appropriate numbered label
      */
-    private static @NonNull JMenu getMenuX(int i, int j) {
+    private static @Nonnull JMenu getMenuX(int i, int j) {
         JMenu menuX;
         if (i < 4) {
             menuX = new JMenu(String.format("%s %s", Unit.getWeightClassDesc(i), j + 1));
@@ -1823,7 +1823,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
      * @return a formatted label such as {@code "Jenny Doe (4/5, Small Arms) Hits: 1"} for a Mek pilot, or
      *         {@code "Jenny Doe (4)"} for non-Mek crew
      */
-    private static @NonNull String getPilotString(CUnit cm, Pilot pilot) {
+    private static @Nonnull String getPilotString(CUnit cm, Pilot pilot) {
         String pilotString;
         String skills = pilot.getSkillString(true);
         if (cm.getType() == Unit.MEK) {

@@ -62,19 +62,18 @@ import java.io.Serial;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeMap;
-
 import javax.swing.JLabel;
 import javax.swing.JTable;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableColumn;
 
+import jakarta.annotation.Nonnull;
 import mekwars.common.Unit;
 import mekwars.common.campaign.CBMUnit;
 import mekwars.common.campaign.CCampaign;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.ClientTheme;
-import org.jspecify.annotations.NonNull;
 
 /**
  * Table model backing the black-market unit auction JTable. Each row represents one
@@ -362,7 +361,7 @@ public class BlackMarketModel extends AbstractTableModel {
          * @param mm the unit to describe
          * @return HTML tooltip markup, or {@code ""} if units are currently hidden
          */
-        private @NonNull String getDescription(CBMUnit mm) {
+        private @Nonnull String getDescription(CBMUnit mm) {
             String description = "";
             if (!hiddenUnits) {
                 description = String.format("<html><body>#%s %s (%s)<br>", mm.getAuctionID(), mm.getEmbeddedUnit()

@@ -1,0 +1,104 @@
+// The settings that all modules share: Java version, source folders, archives, Checkstyle and Spotless. They are the
+// same as in the build files of MegaMek, MegaMekLab and MekHQ; keep them that way. Every module applies this first.
+
+apply plugin: 'java'
+apply plugin: 'checkstyle'
+apply plugin: 'com.diffplug.spotless'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src']
+        }
+        resources {
+            srcDirs = ['resources']
+        }
+    }
+    test {
+        java {
+            srcDirs = ['unittests']
+        }
+        resources {
+            srcDirs = ['testresources']
+        }
+    }
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = true
+    reproducibleFileOrder = true
+}
+
+jar {
+    // Programs, start scripts and the updater look for the jars by these names, without a version.
+    archiveFileName = "${project.name}.jar"
+    manifest {
+        attributes 'Sealed': true
+    }
+}
+
+// "gradlew build" must not make archives of single modules: gradle/distributions.gradle makes those of the programs.
+plugins.withId('application') {
+    ['distZip', 'distTar', 'startScripts'].each { name ->
+        tasks.named(name) {
+            enabled = false
+        }
+    }
+}
+
+checkstyle {
+    toolVersion = '13.4.0'
+    configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")
+    configProperties = [
+            'suppressionFile': file("${rootDir}/config/checkstyle/checkstyle-suppressions.xml")
+    ]
+    maxWarnings = 0  // Fail on any warning
+    maxErrors = 0    // Fail on any error
+}
+
+dependencies {
+    constraints {
+        // Checkstyle 13.4.0 asks for versions of these libraries that have security problems. They are only used while
+        // building. Remove this when the MegaMek projects use a Checkstyle that no longer needs them.
+        checkstyle 'com.google.guava:guava:33.8.0-jre'
+        checkstyle 'org.apache.commons:commons-lang3:3.21.0'
+        checkstyle 'org.codehaus.plexus:plexus-utils:3.6.1'
+    }
+}
+
+tasks.withType(Checkstyle).configureEach {
+    minHeapSize = "1g"
+    maxHeapSize = "4g"
+}
+
+// Source hygiene checks that do not depend on which editor wrote the code: import order, unused imports, trailing
+// whitespace, final newline. "gradlew spotlessCheck" reports every violation in one run; "gradlew spotlessApply" fixes
+// them all. The Checkstyle workflow runs the check on every pull request.
+spotless {
+    // Not part of "build", so that a build also works in a checkout without origin/main.
+    enforceCheck = false
+
+    // Only files that differ from origin/main, or from -PspotlessRatchetFrom=<ref>. -PspotlessFullTree checks all.
+    if (!project.hasProperty('spotlessFullTree')) {
+        ratchetFrom project.findProperty('spotlessRatchetFrom') ?: 'origin/main'
+    }
+
+    java {
+        target 'src/**/*.java', 'unittests/**/*.java'
+
+        // Matches ij_java_imports_layout in .editorconfig: static imports, then java/javax, then everything else.
+        importOrder('\\#', 'java|javax', '')
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        endWithNewline()
+
+        // Same fence .editorconfig configures for IntelliJ.
+        toggleOffOn('@formatter:off', '@formatter:on')
+    }
+}

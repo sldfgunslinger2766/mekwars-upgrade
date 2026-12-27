@@ -83,10 +83,10 @@ import javax.swing.SwingWorker;
 import javax.swing.UIManager;
 import javax.swing.WindowConstants;
 
+import jakarta.annotation.Nullable;
 import megamek.common.preference.PreferenceManager;
 import megamek.logging.MMLogger;
 import mekwars.common.Unit;
-import org.jspecify.annotations.Nullable;
 
 /**
  * The window of the server creation wizard. It asks for the settings of a new server page by page, and shows what
@@ -506,7 +506,7 @@ class ServerWizardFrame extends JFrame {
      *
      * @throws IllegalArgumentException if the folder is missing or wrong, with a message for the operator
      */
-    private ServerWizard.@Nullable CustomUnits getUnits() {
+    private @Nullable ServerWizard.CustomUnits getUnits() {
         if (!unitsCheckBox.isSelected()) {
             return null;
         }
@@ -544,7 +544,7 @@ class ServerWizardFrame extends JFrame {
         }
     }
 
-    private String describe(ServerWizard.Start start, ServerWizard.@Nullable CustomUnits units) throws IOException {
+    private String describe(ServerWizard.Start start, @Nullable ServerWizard.CustomUnits units) throws IOException {
         ServerWizard.Settings settings = getSettings();
         List<String> lines = new ArrayList<>();
         if (start instanceof ServerWizard.OldServer old) {

@@ -22,10 +22,10 @@ import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.UUID;
 
+import jakarta.annotation.Nonnull;
 import megamek.logging.MMLogger;
 import mekwars.server.MWServ;
 import mekwars.server.campaign.CampaignMain;
-import org.jspecify.annotations.NonNull;
 
 /**
  *
@@ -155,7 +155,7 @@ public class TrackerThread extends Thread {
         }
     }
 
-    private @NonNull String getToSend(String name, int playersOnline) {
+    private @Nonnull String getToSend(String name, int playersOnline) {
         int gamesInProgress = 0;
         int gamesCompleted = 0;
 

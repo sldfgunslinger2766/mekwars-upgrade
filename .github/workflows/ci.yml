@@ -1,0 +1,44 @@
+name: MekWars CI with Gradle
+
+on:
+  pull_request:
+    branches: [ main, 'releases/**' ]
+
+permissions:
+  contents: read
+
+jobs:
+  pr_ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out MekWars
+        uses: actions/checkout@v7
+        with:
+          path: mekwars
+          persist-credentials: false
+
+      - name: Set up the MegaMek suite
+        uses: ./mekwars/.github/actions/suite-setup
+
+      # Checkstyle has a workflow of its own.
+      - name: Test and Build
+        working-directory: mekwars
+        env:
+          PULL_REQUEST: ${{ github.event.number }}
+        run: ./gradlew build --stacktrace --continue -x checkstyleMain -x checkstyleTest "-PextraVersion=PR-${PULL_REQUEST}"
+
+      - name: Upload Test Logs on Failure
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: ci-failure-logs
+          path: ./mekwars/*/build/reports/
+
+      - name: CodeCov.io Coverage Report
+        uses: codecov/codecov-action@v7
+        with:
+          directory: ./mekwars
+          fail_ci_if_error: false
+          verbose: true

@@ -1481,7 +1481,7 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
      *
      * @return a new {@link JPopupMenu} containing the single AutoEject toggle menu item.
      */
-    private @org.jspecify.annotations.NonNull JPopupMenu getPopupMenuForCockpit() {
+    private @jakarta.annotation.Nonnull JPopupMenu getPopupMenuForCockpit() {
         JPopupMenu popup = new JPopupMenu();
 
         if (!((Mek) unit).isAutoEject()) {

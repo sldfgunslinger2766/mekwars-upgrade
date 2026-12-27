@@ -13,7 +13,6 @@ package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.awt.GridLayout;
 import java.io.Serial;
-
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
@@ -130,7 +129,7 @@ public class UnitLimitsPanel extends JPanel {
         bmLimitsPanel.add(new JLabel("Heavy"));
         bmLimitsPanel.add(new JLabel("Assault"));
 
-        bmLimitsPanel.add(new JLabel("Mechs: "));
+        bmLimitsPanel.add(new JLabel("Meks: "));
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMLightMeks");

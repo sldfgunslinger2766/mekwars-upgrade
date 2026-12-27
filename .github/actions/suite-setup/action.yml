@@ -1,0 +1,77 @@
+# Checks out MegaMek, MegaMekLab, MekHQ and mm-data next to MekWars, and sets up Java and Gradle. The build needs them as
+# sibling folders. If the author of a pull request has a branch with the same name in their fork of one of these
+# repositories, that branch is used, so that a change across repositories can be tested together.
+name: Set up the MegaMek suite
+description: Checks out the sibling repositories and sets up Java and Gradle
+
+inputs:
+  java-version:
+    description: The version of Java that runs Gradle
+    default: "21"
+
+runs:
+  using: composite
+  steps:
+    - name: Find the right branches
+      id: find
+      shell: bash
+      env:
+        FORK_OWNER: ${{ github.event.pull_request.head.repo.owner.login }}
+        HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      run: |
+        for repository in mm-data megamek megameklab mekhq; do
+          source="MegaMek/${repository}"
+          branch=main
+          # a branch called main is not meant for this pull request
+          if [[ -n "$HEAD_REF" && "$HEAD_REF" != main ]] && GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code --heads \
+              "https://github.com/${FORK_OWNER}/${repository}.git" "refs/heads/${HEAD_REF}" > /dev/null 2>&1; then
+            source="${FORK_OWNER}/${repository}"
+            branch="$HEAD_REF"
+          fi
+          echo "${repository}: ${source}, ${branch}"
+          {
+            echo "${repository}-repository=${source}"
+            echo "${repository}-branch=${branch}"
+          } >> "$GITHUB_OUTPUT"
+        done
+
+    - name: Check out mm-data
+      uses: actions/checkout@v7
+      with:
+        repository: ${{ steps.find.outputs.mm-data-repository }}
+        ref: ${{ steps.find.outputs.mm-data-branch }}
+        path: mm-data
+        persist-credentials: false
+
+    - name: Check out MegaMek
+      uses: actions/checkout@v7
+      with:
+        repository: ${{ steps.find.outputs.megamek-repository }}
+        ref: ${{ steps.find.outputs.megamek-branch }}
+        path: megamek
+        persist-credentials: false
+
+    - name: Check out MegaMekLab
+      uses: actions/checkout@v7
+      with:
+        repository: ${{ steps.find.outputs.megameklab-repository }}
+        ref: ${{ steps.find.outputs.megameklab-branch }}
+        path: megameklab
+        persist-credentials: false
+
+    - name: Check out MekHQ
+      uses: actions/checkout@v7
+      with:
+        repository: ${{ steps.find.outputs.mekhq-repository }}
+        ref: ${{ steps.find.outputs.mekhq-branch }}
+        path: mekhq
+        persist-credentials: false
+
+    - name: Set up Java
+      uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: ${{ inputs.java-version }}
+
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0

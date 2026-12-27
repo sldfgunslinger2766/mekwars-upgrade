@@ -3198,7 +3198,7 @@ public class ShortOperation implements Comparable<Object> {
         /*
          * Try every factory on the world, at random, until we've taken what we
          * can. This may mean getting inf or vehs on a planet than can produce
-         * assault mechs.
+         * assault Meks.
          */
         java.util.ArrayList<UnitFactory> factoriesSearched = new java.util.ArrayList<UnitFactory>(target.getUnitFactories());
         java.util.ArrayList<mekwars.server.campaign.SUnit> capturedUnits = new java.util.ArrayList<mekwars.server.campaign.SUnit>();

@@ -4223,7 +4223,7 @@ public final class FactionConfigurationDialog implements ActionListener {
         bmLimitsPanel.add(new JLabel("Heavy"));
         bmLimitsPanel.add(new JLabel("Assault"));
 
-        bmLimitsPanel.add(new JLabel("Mechs: "));
+        bmLimitsPanel.add(new JLabel("Meks: "));
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMLightMeks");
