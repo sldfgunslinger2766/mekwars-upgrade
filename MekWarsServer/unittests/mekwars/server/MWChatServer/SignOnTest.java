@@ -37,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -278,10 +279,11 @@ class SignOnTest {
             return null;
         }).when(server).clientLogout("Hanse");
 
-        ExecutorService executor = Executors.newFixedThreadPool(2);
+        ExecutorService executor = Executors.newFixedThreadPool(3);
         try {
             Future<?> logout = executor.submit(first::socketClosed);
             assertTrue(logoutStarted.await(5, TimeUnit.SECONDS));
+            assertNull(executor.submit(() -> communicator.getClient("Hanse")).get(5, TimeUnit.SECONDS));
             Future<?> reconnect = executor.submit(() -> {
                 reconnectStarted.countDown();
                 second.incomingMessage("/signon\tHanse\tsecret\t4\tblue");
@@ -292,6 +294,57 @@ class SignOnTest {
             logout.get(5, TimeUnit.SECONDS);
             reconnect.get(5, TimeUnit.SECONDS);
             assertSame(second, communicator.getClient("Hanse"));
+        } finally {
+            finishLogout.countDown();
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void replacingAConnectionDoesNotBlockClientLookupsDuringLogout() throws Exception {
+        signOn("Hanse", "secret");
+        MWChatClient second = connect();
+        CountDownLatch logoutStarted = new CountDownLatch(1);
+        CountDownLatch finishLogout = new CountDownLatch(1);
+        doAnswer(call -> {
+            logoutStarted.countDown();
+            assertTrue(finishLogout.await(5, TimeUnit.SECONDS));
+            return null;
+        }).when(server).clientLogout("Hanse");
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try {
+            Future<?> reconnect = executor.submit(() -> second.incomingMessage("/signon\tHanse\tsecret\t4\tblue"));
+            assertTrue(logoutStarted.await(5, TimeUnit.SECONDS));
+            assertNull(executor.submit(() -> communicator.getClient("Hanse")).get(5, TimeUnit.SECONDS));
+            finishLogout.countDown();
+            reconnect.get(5, TimeUnit.SECONDS);
+            assertSame(second, communicator.getClient("Hanse"));
+        } finally {
+            finishLogout.countDown();
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void timeoutSweepDoesNotBlockClientLookupsDuringLogout() throws Exception {
+        MWChatClient client = signOn("Hanse", "secret");
+        client._connectionHandler._lastReceived = 0;
+        CountDownLatch logoutStarted = new CountDownLatch(1);
+        CountDownLatch finishLogout = new CountDownLatch(1);
+        doAnswer(call -> {
+            logoutStarted.countDown();
+            assertTrue(finishLogout.await(5, TimeUnit.SECONDS));
+            return null;
+        }).when(server).clientLogout("Hanse");
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try {
+            Future<?> sweep = executor.submit(communicator::checkForPongs);
+            assertTrue(logoutStarted.await(5, TimeUnit.SECONDS));
+            assertNull(executor.submit(() -> communicator.getClient("Hanse")).get(5, TimeUnit.SECONDS));
+            finishLogout.countDown();
+            sweep.get(5, TimeUnit.SECONDS);
         } finally {
             finishLogout.countDown();
             executor.shutdownNow();
@@ -310,10 +363,11 @@ class SignOnTest {
             return true;
         });
 
-        ExecutorService executor = Executors.newFixedThreadPool(2);
+        ExecutorService executor = Executors.newFixedThreadPool(3);
         try {
             Future<?> login = executor.submit(() -> client.incomingMessage("/signon\tHanse\tsecret\t4\tblue"));
             assertTrue(loginStarted.await(5, TimeUnit.SECONDS));
+            assertSame(client, executor.submit(() -> communicator.getClient("Hanse")).get(5, TimeUnit.SECONDS));
             Future<?> logout = executor.submit(() -> {
                 logoutStarted.countDown();
                 client.socketClosed();

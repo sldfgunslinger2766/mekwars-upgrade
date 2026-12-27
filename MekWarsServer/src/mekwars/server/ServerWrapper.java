@@ -60,6 +60,7 @@ import mekwars.server.campaign.bot.BotPlayers;
 public class ServerWrapper extends MWChatServer {
     private final static MMLogger LOGGER = MMLogger.create(ServerWrapper.class);
     private final MWServ myServer;
+    private final Object sessionLock = new Object();
 
     public ServerWrapper(MWServ server) throws Exception {
         super(server.getConfigParam("SERVER_IP"), MathUtility.parseInt(server.getConfigParam("SERVER_PORT"), 2350));
@@ -177,7 +178,7 @@ public class ServerWrapper extends MWChatServer {
         auth = _authenticator.authenticate(client, password);
 
         client.setUserId(auth.getUserId());
-        synchronized (_users) {
+        synchronized (sessionLock) {
             if (userExists(clientKey(client))) {
                 if (auth.getAccess() >= IAuthenticator.REGISTERED ||
                           (auth.getAccess() < IAuthenticator.REGISTERED &&
@@ -189,17 +190,26 @@ public class ServerWrapper extends MWChatServer {
                     throw new Exception(ACCESS_DENIED);
                 }
             }
-            int access = auth.getAccess();
-            client.setAccessLevel(access);
-            _users.put(clientKey(client), client);
-            LOGGER.info(client.getUserId() +
-                                   " is authenticated.  Access = " +
-                                   access +
-                                   (client.getTunneling() ? " (tunneling)" : ""));
-            _cumulativeLogins++;
+            synchronized (_users) {
+                int access = auth.getAccess();
+                client.setAccessLevel(access);
+                _users.put(clientKey(client), client);
+                LOGGER.info(client.getUserId() +
+                                       " is authenticated.  Access = " +
+                                       access +
+                                       (client.getTunneling() ? " (tunneling)" : ""));
+                _cumulativeLogins++;
+            }
 
             client.ackSignOn(auth.getUserId());
             return this.myServer.clientLogin(client.getUserId());
+        }
+    }
+
+    @Override
+    public void signOff(MWChatClient client) {
+        synchronized (sessionLock) {
+            super.signOff(client);
         }
     }
 
@@ -219,7 +229,7 @@ public class ServerWrapper extends MWChatServer {
 
     @Override
     protected void userSignedOff(String userId) {
-        synchronized (_users) {
+        synchronized (sessionLock) {
             if (getClient(userId) != null) {
                 // signed on again in the meantime
                 return;
