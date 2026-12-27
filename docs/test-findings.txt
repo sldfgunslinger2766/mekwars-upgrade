@@ -70,12 +70,6 @@ CONFIRMED: ShortResolver (tests in ShortResolverTest)
    Fix:    (appliesTo > 1), as for the winners in line 405.
    Test:   defeatedDefenderGetsFlags
 
-9. All units that were stolen before a battle are lost                  ShortResolver.java:5218
-   Wrong:  if the defender wins but none of the stolen units is left, the code shortens an empty text and fails. The
-           players have been paid by then, but the battle does not end: armies stay locked and players stay in battle.
-   Fix:    return after the message "You did not manage to recover any of the stolen units!".
-   Test:   battleEndsIfAllStolenUnitsAreLost
-
 10. Overrun of artillery off the map                                    ShortResolver.java:4104
     Wrong: livingUnits.remove(currO) uses the unit as key, but the keys are numbers. This fails with an exception that
            is only logged. No unit is ever overrun, and the check ends with the first one.
@@ -495,14 +489,6 @@ CONFIRMED: more commands of the server
     Fix:   equalsIgnoreCase
     Test:  nobodyExcludesThemselves in NoPlayCommandTest
 
-112. Research of units overwrites the table of rewards
-    File:  campaign/commands/leader/ResearchUnitCommand
-    Wrong: The new standard table is also written over the table of rewards, whose own units are lost. If the faction
-           has no table of its own, BuildTable.getFileName gives the Common one, so the research changes the table of
-           all factions (this part was only read).
-    Fix:   load the table of rewards and add the unit to it; make a table for the faction if there is none.
-    Test:  rewardTableKeepsItsUnits in ResearchUnitCommandTest
-
 113. Factories of others are refreshed
     File:  campaign/commands/RefreshFactoryCommand
     Wrong: The command does not check that the factory belongs to the faction, and charges the player also if the
@@ -529,13 +515,6 @@ CONFIRMED: more commands of the server
            ammunition that belongs to another unit.
     Fix:   call changeAmmoType on the ammunition of the unit.
     Test:  fixedAmmunitionIsInTheSlot in RequestCommandsTest
-
-119. Player gets the name of another one
-    File:  campaign/commands/admin/ChangeNameCommand
-    Wrong: It does not check whether the new name is taken or allowed. The saved file of the other player is
-           overwritten.
-    Fix:   refuse names of existing players, and those that EnrollCommand refuses.
-    Test:  namesOfOthersCannotBeTaken in StaffChangeCommandsTest
 
 120. Removing all pilots of a faction
     File:  campaign/commands/admin/RemoveFactionPilotCommand

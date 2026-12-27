@@ -472,7 +472,6 @@ class ShortResolverTest {
     }
 
     @Test
-    @Disabled("Bug: the resolver fails after it has paid the players if no stolen unit is left, and both stay in battle")
     void battleEndsIfAllStolenUnitsAreLost() {
         battle.preCapturedUnits.add(unit(9));
 

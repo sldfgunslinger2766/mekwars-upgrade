@@ -241,6 +241,20 @@ public class BuildTable {
     }
 
     /**
+     * @param faction     the name of the faction
+     * @param weightClass the weight class, for example "Light"
+     * @param folder      the folder, for example {@link #STANDARD}
+     * @param type        the type of the units, for example {@link Unit#MEK}
+     *
+     * @return the file for the faction's own table. Unlike {@link #getFileName}, it is never the table for all factions,
+     *       and it may not exist
+     */
+    public static File getFactionFile(String faction, String weightClass, String folder, int type) {
+        String suffix = (type == Unit.MEK) ? "" : Unit.getTypeClassDesc(type);
+        return new File("./data/buildtables/" + folder + "/" + faction + "_" + weightClass + suffix + ".txt");
+    }
+
+    /**
      * Method which randomly selects a unit to build (filename), given only a filename. This is used only to produce
      * welfare units.
      *
