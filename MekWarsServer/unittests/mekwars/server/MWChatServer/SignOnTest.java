@@ -41,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
@@ -242,6 +243,16 @@ class SignOnTest {
         MWChatClient client = connect();
 
         assertDoesNotThrow(() -> client.incomingMessage("/signon\tHanse"));
+    }
+
+    @Test
+    void wrongPasswordGivesNoAccessToThePlayer() throws IOException {
+        signOn("Hanse", "secret");
+        MWChatClient stranger = signOn("Hanse", "wrong");
+
+        stranger.incomingMessage("/comm\t" + CConnector.encode("/c scrap#5"));
+
+        verify(server, never()).clientRecieve(anyString(), eq("Hanse"));
     }
 
     private MWChatClient signOn(String name, String password) throws IOException {
