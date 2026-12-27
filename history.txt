@@ -4,6 +4,8 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Security: client sound files must be inside data/sounds. Move custom sounds there and update
+  their paths in the client configuration.
 + Security: the tracker, HPGNet, the client and the dedicated host no longer use names that come from other
   computers as file names without a check. A name with "../" could write or delete files outside of their
   folders. Unsafe characters in such names are now replaced by "_" in the names of the files.

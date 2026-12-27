@@ -33,6 +33,11 @@
 
 package mekwars.client;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+
 import megamek.logging.MMLogger;
 
 /**
@@ -59,9 +64,8 @@ class AePlayWave extends Thread {
 
     public static void AePlayWaveNonThreaded(String filename) {
 
-        java.io.File soundFile = new java.io.File(filename);
-        if (!soundFile.exists()) {
-            LOGGER.error("Wave file not found: " + filename);
+        File soundFile = soundFile(filename);
+        if (soundFile == null) {
             return;
         }
 
@@ -115,9 +119,8 @@ class AePlayWave extends Thread {
     @Override
     public synchronized void run() {
 
-        java.io.File soundFile = new java.io.File(filename);
-        if (!soundFile.exists()) {
-            LOGGER.error("Wave file not found: " + filename);
+        File soundFile = soundFile(filename);
+        if (soundFile == null) {
             return;
         }
 
@@ -176,6 +179,22 @@ class AePlayWave extends Thread {
             auline.drain();
             auline.close();
         }
+    }
+
+    /** Resolves a configured sound path only when its target is inside the sound directory. */
+    private static File soundFile(String filename) {
+        try {
+            Path soundDirectory = Path.of("data", "sounds").toRealPath();
+            Path soundPath = Path.of(filename).toRealPath();
+            if ((soundPath.startsWith(soundDirectory)) && (!soundPath.equals(soundDirectory))) {
+                return soundPath.toFile();
+            }
+        } catch (IOException | InvalidPathException e) {
+            LOGGER.warn("Invalid or inaccessible sound file.");
+            return null;
+        }
+        LOGGER.warn("Sound file is outside the sound directory.");
+        return null;
     }
 
     private enum Position {
