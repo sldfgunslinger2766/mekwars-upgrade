@@ -245,8 +245,9 @@ public class Unit {
      * Converts a MegaMek {@link Entity}'s weight class into the MekWars {@code Unit} weight-class constant.
      *
      * @param ent the MegaMek entity to classify.
-     * @return one of {@link #LIGHT}/{@link #MEDIUM}/{@link #HEAVY}/{@link #ASSAULT}; defaults to {@link #LIGHT}
-     *         if the entity's weight class doesn't match any of MegaMek's standard weight tiers (e.g. superheavy).
+     * @return one of {@link #LIGHT}/{@link #MEDIUM}/{@link #HEAVY}/{@link #ASSAULT}. Super heavy units count as
+     *         {@link #ASSAULT}; other classes that MekWars does not have, such as spacecraft and support vehicles,
+     *         as {@link #LIGHT}.
      */
     public static int getEntityWeight(Entity ent) {
         int weight = ent.getWeightClass();
@@ -263,7 +264,7 @@ public class Unit {
             return Unit.HEAVY;
         }
 
-        if (weight == EntityWeightClass.WEIGHT_ASSAULT) {
+        if ((weight == EntityWeightClass.WEIGHT_ASSAULT) || (weight == EntityWeightClass.WEIGHT_SUPER_HEAVY)) {
             return Unit.ASSAULT;
         }
 

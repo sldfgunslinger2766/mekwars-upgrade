@@ -36,12 +36,12 @@ package mekwars.server.campaign.market;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doReturn;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.Map;
 import java.util.Random;
@@ -166,5 +166,36 @@ class PartsMarketTest {
         Files.writeString(FILE, PART + "#500#5#Other Part#not a number#1#");
 
         assertEquals(Map.of(PART, 5).keySet(), new PartsMarket().getEquipmentList().keySet());
+    }
+
+    @Test
+    void stockGrowsByUpToHalfOfWhatIsMissing() throws IOException {
+        doReturn(5).when(campaign.main()).getRandomNumber(anyInt());
+        PartsMarket market = stocked(2, 500);
+
+        market.tick();
+
+        assertEquals(6, market.getEquipmentList().get(PART).getAmount());
+    }
+
+    @Test
+    void stockAlsoGrowsAfterPartsWereBought() throws IOException {
+        doReturn(3).when(campaign.main()).getRandomNumber(anyInt());
+        PartsMarket market = stocked(8, 500);
+        market.getEquipmentList().get(PART).setAmount(2);
+
+        market.tick();
+
+        assertEquals(5, market.getEquipmentList().get(PART).getAmount());
+    }
+
+    @Test
+    void stockReachesTheMaximumAndStaysThere() throws IOException {
+        PartsMarket market = stocked(9, 500);
+
+        market.tick();
+        market.tick();
+
+        assertEquals(10, market.getEquipmentList().get(PART).getAmount());
     }
 }

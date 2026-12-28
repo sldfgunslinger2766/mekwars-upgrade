@@ -70,28 +70,11 @@ Paths from here on start in MekWarsServer/src/mekwars/server.
     Fix:   write the files with a JSON library.
     Test:  playerWithQuotationMarksIsWrittenAsJson in PublishedFilesTest
 
-24. Equal bids                                                          campaign/market/MarketBid.java:51 and 95
-    Wrong: a) the later of two equal bids wins; the Javadoc of VickreyAuction says that the earlier one wins.
-           b) equals compares the time with the amount of the other bid.
-    Fix:   a) swap -1 and 1 in the comparison of the times.  b) compare with getTime().
-    Test:  earlierOfTwoEqualBidsComesFirst and bidsWithSameAmountAndTimeAreEqual in MarketBidTest
-
-25. Hidden market and full hangars (check the intention first)          campaign/market/HighestSealedBidAuction.java:187
-    Wrong: with HiddenBMUnits, nobody checks whether the winner has room for the unit. The same in
-           VickreyAuction.java:138. This may be deliberate, because bidders do not know what they bid for.
-    Fix:   if it is not deliberate, let hiddenBM suppress only the message.
-    Test:  bidderWithoutRoomIsPassedOverOnHiddenMarket in AuctionTest
-
-26. List of a player's bids                                             campaign/market/Market.java:373
-    Wrong: fails with a NullPointerException if the player has not bid in every auction.
-    Fix:   check the bid for null before getAmount().
-    Test:  bidListLeavesOutAuctionsWithoutABid in MarketTest
-
-27. Status of an unsold unit                                            campaign/market/Market.java:485
-    Wrong: PL|SUS| gets the number of the auction instead of the unit. The client may show a wrong status for another
-           unit. removeListing already sends the right message.
-    Fix:   remove this message.
-    Test:  unsoldUnitIsTheOnlyOneWhoseStatusChanges in MarketTest
+25. Hidden market and full hangars (deliberate, not an error)           campaign/market/HighestSealedBidAuction.java:187
+    With HiddenBMUnits, the winner gets the unit even without room for it (hasRoomForUnit). The same in
+    VickreyAuction.java:138. This stays as it is, because bidders do not know what they bid for. The limit
+    MaximumNegativeBaysFromBM (with advanced repairs) is also checked on the hidden market, but without a message.
+    Status: decided to leave it; the switched-off test was removed
 
 33. Maximum of the no-play list                                         campaign/util/ExclusionList.java:201
     Wrong: if the entries of administrators count, the list is still only shortened when the player's own entries alone
@@ -103,12 +86,6 @@ Paths from here on start in MekWarsServer/src/mekwars/server.
     Wrong: "j > 0" leaves out the player with the least experience.
     Fix:   "j >= 0"
     Test:  experiencePageListsEveryPlayer in StatisticsTest
-
-35. Costs of super heavy units                                          campaign/UnitCosts.java:129
-    Wrong: super heavy units count as light and raise the highest price of light units. Unit.getEntityWeight in Common
-           does the same.
-    Fix:   count them as assault units in both places.
-    Test:  superHeavyUnitDoesNotCountAsLight in UnitCostsTest
 
 
 CONFIRMED: sign-on, operations, units and repairs
@@ -212,12 +189,6 @@ CONFIRMED: Common (files in Common/src/mekwars/common)
     Wrong: Counts linked units, not networks. Nothing outside of Army uses it now.
     Fix:   count the different masters.
     Test:  threeSlavesOfOneMasterAreOneNetwork in UnitAndArmyTest
-
-65. Sold-out parts in the market window
-    File:  gui/models/BlackMarketPartsModel.java:145
-    Wrong: The list is only renewed if parts of the type are left; otherwise the old ones stay visible.
-    Fix:   always clear the list.
-    Test:  soldOutPartsLeaveTheTable in BlackMarketPartsModelTest
 
 
 
@@ -337,10 +308,6 @@ READ, WITHOUT A TEST
     a) (corrected)
     b) Enhanced Interface, VDNI and Buffered VDNI have settings for unit types whose pilots never gain them by chance.
        Deliberate: the same settings are the prices for which players buy these skills.
-
-37. Parts on the market                                                 campaign/market/PartsMarket.java:146, 157
-    The stock grows by one part per tick at most, and never reaches the maximum: min(1, min(difference / 2, random)) is
-    0 for a difference of 1. Probably the first min should be max.
 
 50. Kicked players                                                      ServerWrapper.java, signOn
     MWChatServer.signOn refuses players for two hours after "kill". ServerWrapper replaces that method without this

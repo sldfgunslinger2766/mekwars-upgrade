@@ -48,7 +48,6 @@ import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.TestCampaign;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -132,17 +131,6 @@ class AuctionTest {
         bidder("other", 1000, 150);
 
         assertEquals("other", kind.auction.getWinner(listing, false).getBidderName());
-    }
-
-    @ParameterizedTest
-    @EnumSource(Kind.class)
-    @Disabled("Bug: with hidden units on the market, a bidder without room for the unit still wins")
-    void bidderWithoutRoomIsPassedOverOnHiddenMarket(Kind kind) {
-        SPlayer full = bidder("full", 1000, 300);
-        when(full.hasRoomForUnit(Unit.MEK, Unit.LIGHT)).thenReturn(false);
-        bidder("other", 1000, 150);
-
-        assertEquals("other", kind.auction.getWinner(listing, true).getBidderName());
     }
 
     @ParameterizedTest

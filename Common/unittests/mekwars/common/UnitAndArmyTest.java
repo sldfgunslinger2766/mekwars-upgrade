@@ -36,7 +36,11 @@ package mekwars.common;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import megamek.common.units.Entity;
+import megamek.common.units.EntityWeightClass;
 import mekwars.common.campaign.pilot.Pilot;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -179,5 +183,16 @@ class UnitAndArmyTest {
         unit.setC3Level(level);
         army.addUnit(unit);
         return unit;
+    }
+
+    @ParameterizedTest
+    @CsvSource({ EntityWeightClass.WEIGHT_LIGHT + ", " + Unit.LIGHT, EntityWeightClass.WEIGHT_MEDIUM + ", " + Unit.MEDIUM,
+          EntityWeightClass.WEIGHT_HEAVY + ", " + Unit.HEAVY, EntityWeightClass.WEIGHT_ASSAULT + ", " + Unit.ASSAULT,
+          EntityWeightClass.WEIGHT_SUPER_HEAVY + ", " + Unit.ASSAULT })
+    void weightClassesOfMegaMekAreTranslated(int megaMekClass, int weight) {
+        Entity entity = mock(Entity.class);
+        when(entity.getWeightClass()).thenReturn(megaMekClass);
+
+        assertEquals(weight, Unit.getEntityWeight(entity));
     }
 }

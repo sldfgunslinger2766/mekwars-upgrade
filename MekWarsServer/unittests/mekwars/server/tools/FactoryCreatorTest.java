@@ -177,9 +177,9 @@ class FactoryCreatorTest {
             }
             Entity entity = new MekFileParser(files.get(index).toFile()).getEntity();
             assertEquals(Unit.getEntityType(entity), unit.unitType(), files.get(index).toString());
-            // Unit.getEntityWeight calls superheavy units, spacecraft and all support vehicles light
+            // Unit.getEntityWeight calls spacecraft and all support vehicles light
             boolean isSpacecraft = entity.isLargeCraft() || (entity instanceof SmallCraft);
-            if (!isSpacecraft && !entity.isSupportVehicle() && !entity.isSuperHeavy()) {
+            if (!isSpacecraft && !entity.isSupportVehicle()) {
                 assertEquals(Unit.getEntityWeight(entity), unit.weightClass(), files.get(index).toString());
             }
             types.add(unit.unitType());

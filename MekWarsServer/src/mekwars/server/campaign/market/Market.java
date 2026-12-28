@@ -370,12 +370,14 @@ public class Market {
         String result = "Current Bids:<br> ";
         for (Integer currListID : currentAuctions.keySet()) {
             MarketListing currList = currentAuctions.get(currListID);
-            Integer currBid = currList.getAllBids().get(playerName.toLowerCase()).getAmount();
-            if (currBid != null && currBid > 0) {
+            int currBid = getPlayerBidOnAuction(playerName, currListID);
+            if (currBid > 0) {
                 result += "You bid " +
                                 currBid +
                                 " for " +
-                                currList.getListedModelName() +
+                                (CampaignMain.campaignMain.getBooleanConfig("HiddenBMUnits") ?
+                                       currList.getListedHiddenModelName() :
+                                       currList.getListedModelName()) +
                                 " (Auction #" +
                                 currListID +
                                 ")<br>";
@@ -482,9 +484,6 @@ public class Market {
                                                                    currList.getListedModelName() +
                                                                    ".", currList.getSellerName(), true);
                             mekwars.server.campaign.SPlayer p = (mekwars.server.campaign.SPlayer) sellingActor;
-                            CampaignMain.campaignMain.toUser("PL|SUS|" + currAuctionID + "#" + Unit.STATUS_OK,
-                                  p.getName(),
-                                  false);
                             p.setSave();
                         }
                         listingsToRemove.add(currAuctionID);
