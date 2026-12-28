@@ -340,7 +340,19 @@ public class InnerStellarMap extends JComponent
      */
     private void parseOverlayFile() throws Exception {
         File file = new File("data/mapoverlay.txt");
-        BufferedReader bufferedReader = new BufferedReader(new FileReader(file));
+        try (BufferedReader bufferedReader = new BufferedReader(new FileReader(file))) {
+            parseOverlay(bufferedReader);
+        }
+    }
+
+    /**
+     * Adds the lines of an overlay to {@link #overlayLines}; see {@link #parseOverlayFile()} for the format.
+     *
+     * @param bufferedReader the text of the overlay
+     *
+     * @throws IOException if it cannot be read
+     */
+    private void parseOverlay(BufferedReader bufferedReader) throws IOException {
         StreamTokenizer streamTokenizer = new StreamTokenizer(bufferedReader);
         streamTokenizer.eolIsSignificant(true);
         streamTokenizer.commentChar('#');

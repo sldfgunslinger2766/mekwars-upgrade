@@ -171,7 +171,7 @@ public class FlagTable extends JTable implements ActionListener {
             String el = st.nextToken();
             StringTokenizer element = new StringTokenizer(el, "#");
             String flagName = element.nextToken();
-            Boolean value = Boolean.parseBoolean(element.nextToken());
+            boolean value = Boolean.parseBoolean(element.nextToken());
             boolean appliesToDefender = false;
             boolean appliesToAttacker = false;
             if (element.hasMoreTokens()) {
@@ -298,7 +298,7 @@ public class FlagTable extends JTable implements ActionListener {
         }
     }
 
-    private class PFTableModel extends DefaultTableModel {
+    private static class PFTableModel extends DefaultTableModel {
 
         /**
          *

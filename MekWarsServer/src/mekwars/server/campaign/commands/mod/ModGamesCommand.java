@@ -88,7 +88,7 @@ public class ModGamesCommand implements mekwars.server.campaign.commands.Command
         if (command.hasMoreElements()) {
             try {
                 factionName = command.nextToken().toLowerCase();
-                if (!factionName.equals("") && !factionName.startsWith(" ")) {factionSort = true;}
+                if (!factionName.isEmpty() && !factionName.startsWith(" ")) {factionSort = true;}
             } catch (Exception ex) {
                 CampaignMain.campaignMain.toUser("Games command failed. Check your input. It should be:" +
                                                        "/c modames (to get all games) or /c modgames#faction (for a filtered list)",

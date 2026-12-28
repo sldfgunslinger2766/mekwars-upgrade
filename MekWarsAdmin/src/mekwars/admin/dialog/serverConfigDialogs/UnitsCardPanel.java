@@ -153,12 +153,7 @@ public class UnitsCardPanel extends JPanel {
 
         for (int unitType = Unit.PROTOMEK; unitType <= Unit.AERO; unitType++) {
             for (int unitWeight = Unit.LIGHT; unitWeight <= Unit.ASSAULT; unitWeight++) {
-                String baseName;
-                if (unitType == Unit.MEK) {
-                    baseName = Unit.getWeightClassDesc(unitWeight);
-                } else {
-                    baseName = Unit.getWeightClassDesc(unitWeight) + Unit.getTypeClassDesc(unitType);
-                }
+                String baseName = Unit.getWeightClassDesc(unitWeight) + Unit.getTypeClassDesc(unitType);
 
                 costGrid.add(new JLabel(Unit.getWeightClassDesc(unitWeight) + " " + Unit.getTypeClassDesc(unitType)));
                 baseTextField = new JTextField(5);

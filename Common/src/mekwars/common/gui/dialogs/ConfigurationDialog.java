@@ -1538,7 +1538,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
 
             // don't let people do stupid things with the Columns and crash the
             // client.
-            if (Integer.parseInt(hqColumnsField.getText()) < 1) {
+            if (MathUtility.parseInt(hqColumnsField.getText().trim(), 0) < 1) {
                 hqColumnsField.setText("8");// no negatives or 0's allowed
             }
 

@@ -208,7 +208,7 @@ public class HouseCommand implements Command {
             if (so.hasPlayerWhoseHouseBeginsWith(h.getName())) {gameStrings += "<br>" + so.getInfo(false, false);}
         }//end while(more elements)
 
-        if (gameStrings.trim().equals("")) {s += "none.<br>";} else {s += gameStrings + "<br>";}
+        if (gameStrings.trim().isEmpty()) {s += "none.<br>";} else {s += gameStrings + "<br>";}
 
         CampaignMain.campaignMain.toUser("SM|" + s, Username, false);
 

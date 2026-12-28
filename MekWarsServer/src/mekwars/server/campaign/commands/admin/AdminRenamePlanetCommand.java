@@ -65,7 +65,7 @@ public class AdminRenamePlanetCommand implements mekwars.server.campaign.command
         if (command.hasMoreElements()) {oldName = command.nextToken();}
         if (command.hasMoreElements()) {newName = command.nextToken();}
 
-        if (pID == -1 || oldName.equals("") || newName.equals("")) {
+        if (pID == -1 || oldName.isEmpty() || newName.isEmpty()) {
             // Incorrect command format
             CampaignMain.campaignMain.toUser("Improper command. Try: /adminrenameplanet planetID#oldName#newName",
                   Username,

@@ -1071,7 +1071,7 @@ public class ShortResolver {
                 String modString = "";
                 if (discoPayPercent <= 0) {
                     modString = "You received no pay for the game because you disconnected.";
-                } else if (discoPayPercent > 0) {
+                } else {
                     modString = "You received reduced pay for the game because you disconnected.";
                 }
 
@@ -2810,13 +2810,13 @@ public class ShortResolver {
                 // save the planet
                 mekwars.server.campaign.SPlanet target = so.getTargetWorld();
 
-                Double ratingMultiplier = 1.0;
+                double ratingMultiplier = 1.0;
                 boolean modifyBasedOnPosition = false;
                 boolean alwaysReduceLand = CampaignMain.campaignMain.getBooleanConfig("AlwaysReduceLandTransfer");
                 if (CampaignMain.campaignMain.getBooleanConfig("ModifyOpPayoutByELO") &&
                           so.getAllPlayerNames().size() <= 2) { // This will really only work for 2-player games
-                    Double myRating;
-                    Double hisRating;
+                    double myRating;
+                    double hisRating;
 
                     myRating = so.getWinners().get(so.getWinners().keySet().iterator().next()).getRating();
                     hisRating = so.getLosers().get(so.getLosers().keySet().iterator().next()).getRating();
@@ -5172,7 +5172,7 @@ public class ShortResolver {
         }
 
         // if the unit failes to level, tell the owner about earned XP.
-        if (append.toString().trim().equals("")) {
+        if (append.toString().trim().isEmpty()) {
             append.append(". " + currU.getPilot().getName() + " gained " + totalXPforUnit + " XP");
         }
 
@@ -5232,10 +5232,8 @@ public class ShortResolver {
             unitList.replace(unitList.length() - 2, unitList.length(), ".");
             results.append(unitList.toString());
 
-            if (savedUnitCount > 0) {
-                for (String player : so.getDefenders().keySet()) {
-                    CampaignMain.campaignMain.toUser(results.toString(), player);
-                }
+            for (String player : so.getDefenders().keySet()) {
+                CampaignMain.campaignMain.toUser(results.toString(), player);
             }
         } else {
             for (mekwars.server.campaign.SUnit unit : so.preCapturedUnits) {

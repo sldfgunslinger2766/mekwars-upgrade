@@ -173,13 +173,9 @@ public class ConnectionHandler extends AbstractConnectionHandler {
      */
     @Override
     public void queuePriorityMessage(String message) {
-        synchronized (message) {
-            // MWLogger.warnLog("queuePriorityMessage client: "
-            // + _client.getUserId() + "Size: " + message.length()
-            // + " Host: " + _client.getHost());
-            _out.print(message + "\n");
-            _out.flush();
-        }
+        // the message is one call, which the writer does not mix with those of other threads
+        _out.print(message + "\n");
+        _out.flush();
     }
 
     /**

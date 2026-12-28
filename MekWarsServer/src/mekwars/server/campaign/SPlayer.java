@@ -50,6 +50,7 @@
 package mekwars.server.campaign;
 
 import java.util.LinkedList;
+import java.util.Objects;
 import java.util.Vector;
 
 import megamek.codeUtilities.MathUtility;
@@ -189,6 +190,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         }
 
         return false;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(name);
     }
 
     /**
@@ -1013,7 +1019,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
         // if sharing ratings, send to clients
         if (!Boolean.parseBoolean(getMyHouse().getConfig("HideELO"))) {
-            Double rounded = getRatingRounded();
+            double rounded = getRatingRounded();
             CampaignMain.campaignMain.toUser("PL|SR|" + rounded, name, false);
             CampaignMain.campaignMain.doSendToAllOnlinePlayers("PI|RA|" + name + "|" + rounded, false);
         }
@@ -1028,7 +1034,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      */
     public double getRatingRounded() {
         java.math.BigDecimal bd = new java.math.BigDecimal(rating);
-        bd = bd.setScale(2, java.math.BigDecimal.ROUND_HALF_UP);
+        bd = bd.setScale(2, java.math.RoundingMode.HALF_UP);
         return bd.doubleValue();
     }
 
@@ -2750,7 +2756,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
     //@salient
     public void setDiscordID(String _discordID) {
-        if (_discordID == null || _discordID == "") {
+        if ((_discordID == null) || _discordID.isEmpty()) {
             toSelf("AM:You must enter a discord ID to set!");
             return;
         }
@@ -3120,7 +3126,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             if (!Boolean.parseBoolean(getMyHouse().getConfig("AllowPilotDamageToTransfer"))) {
                 return;
             }
-            Long timeGone = System.currentTimeMillis() - lastOnline;// timeGone
+            long timeGone = System.currentTimeMillis() - lastOnline;// timeGone
             // /=60000;
             int tickTime = CampaignMain.campaignMain.getIntegerConfig("TickTime");
             if (timeGone > tickTime) {
@@ -4203,11 +4209,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             return true;
         }
 
-        if ((inHangar >= limit) && Boolean.parseBoolean(getMyHouse().getConfig("UseSlidingHangarLimits"))) {
-            return true;
-        }
-
-        return false;
+        return Boolean.parseBoolean(getMyHouse().getConfig("UseSlidingHangarLimits"));
     }
 
     /**

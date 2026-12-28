@@ -49,6 +49,7 @@ import java.io.Serial;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Objects;
+import java.util.OptionalInt;
 import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import java.util.Vector;
@@ -1723,7 +1724,11 @@ public class CMainFrame extends JFrame {
             return;
         }
 
-        newLimit = Integer.parseInt(limit);
+        OptionalInt number = readNumber(limit);
+        if (number.isEmpty()) {
+            return;
+        }
+        newLimit = number.getAsInt();
         client.sendChat(String.format("%sc all#%s#%s", IClient.CAMPAIGN_PREFIX, aid, newLimit));
     }
 
@@ -1731,14 +1736,6 @@ public class CMainFrame extends JFrame {
      * Sets an army's upper unit-count limiter: opponents fielding more units
      * than this limit will not be matched against this army. Prompts with an
      * explanatory example and a "current value" pre-filled in the dialog.
-     * <p>
-     * NOTE (pre-existing quirk): the dialog's pre-filled default is populated
-     * from {@code selectedArmy.getLowerLimiter()} rather than an upper-limit
-     * getter, so the value shown as the "current" upper limit is actually the
-     * army's lower limit. This looks like a copy/paste bug from
-     * {@link #jMenuCommanderSetLowerUnitLimit_actionPerformed(int)}; the value
-     * the user types in is still sent as the upper limit ("aul" command), so
-     * only the displayed default is affected, not the value ultimately applied.
      * <p>
      * Only called from HQ, via MechTableMouseAdapter. Will always have valid
      * army id.
@@ -1763,15 +1760,18 @@ public class CMainFrame extends JFrame {
 
         String limit = JOptionPane.showInputDialog(getContentPane(),
               String.format("<HTML>Upper Limit? [-1 to disable the limit]<i><br><br>%s<br></i></HTML>", example),
-              // NOTE: pre-fills with the LOWER limiter's value; see class-level note above (likely a copy/paste bug).
-              Integer.toString(selectedArmy.getLowerLimiter()),
+              Integer.toString(selectedArmy.getUpperLimiter()),
               JOptionPane.PLAIN_MESSAGE);
 
         if (limit == null) {
             return;
         }
 
-        newLimit = Integer.parseInt(limit);
+        OptionalInt number = readNumber(limit);
+        if (number.isEmpty()) {
+            return;
+        }
+        newLimit = number.getAsInt();
         client.sendChat(String.format("%sc aul#%s#%s", IClient.CAMPAIGN_PREFIX, aid, newLimit));
     }
 
@@ -2227,6 +2227,22 @@ How much do you wish to offer? (%s)
     }
 
     /**
+     * Reads a number that the player entered, and tells the player if it is none.
+     *
+     * @param text what the player entered
+     *
+     * @return the number, or nothing if the text is not a whole number
+     */
+    private OptionalInt readNumber(String text) {
+        try {
+            return OptionalInt.of(Integer.parseInt(text.trim()));
+        } catch (NumberFormatException ex) {
+            client.addToChat(MESSAGES.getString("enterWholeNumber"));
+            return OptionalInt.empty();
+        }
+    }
+
+    /**
      * Handles Campaign &gt; Personnel &gt; Techs &gt; Fire Techs: prompts for a
      * count of techs to fire, validating against the player's current tech
      * count when not using advance repairs. Under advance repairs, additionally
@@ -2241,7 +2257,11 @@ How much do you wish to offer? (%s)
             return;
         }
 
-        int techs = Integer.parseInt(techsToFire);
+        OptionalInt number = readNumber(techsToFire);
+        if (number.isEmpty()) {
+            return;
+        }
+        int techs = number.getAsInt();
         if (!useAdvanceRepairs && (thePlayer.getTechs() <= 0)) {
             client.addToChat("<b>You have no hired techs to fire.<b>");
             return;
@@ -2316,7 +2336,11 @@ How much do you wish to offer? (%s)
             return;
         }
 
-        int techs = Integer.parseInt(techsToHire);
+        OptionalInt number = readNumber(techsToHire);
+        if (number.isEmpty()) {
+            return;
+        }
+        int techs = number.getAsInt();
         if (techs < 1) {
             client.addToChat("Try picking a number greater then 0");
             return;
@@ -2439,7 +2463,11 @@ How much do you wish to offer? (%s)
             return;
         }
 
-        int bays = Integer.parseInt(baysToFire);
+        OptionalInt number = readNumber(baysToFire);
+        if (number.isEmpty()) {
+            return;
+        }
+        int bays = number.getAsInt();
         if (thePlayer.getFreeBays() <= 0) {
             client.addToChat("<b>You have no free bays to return.<b>");
             return;
@@ -2483,7 +2511,11 @@ How much do you wish to offer? (%s)
             return;
         }
 
-        int bays = Integer.parseInt(baysToHire);
+        OptionalInt number = readNumber(baysToHire);
+        if (number.isEmpty()) {
+            return;
+        }
+        int bays = number.getAsInt();
         if (bays < 1) {
             client.addToChat("Try picking a number greater then 0");
             return;

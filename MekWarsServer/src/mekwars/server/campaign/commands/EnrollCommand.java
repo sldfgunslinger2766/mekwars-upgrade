@@ -117,7 +117,7 @@ public class EnrollCommand implements Command {
         newPlayer.addReward(CampaignMain.campaignMain.getIntegerConfig("PlayerBaseRP"));  //@Salient adding option to give new player RP
         newPlayer.addInfluence(CampaignMain.campaignMain.getIntegerConfig("PlayerBaseFlu")); //@Salient adding option to give new player Flu
 
-        String result = new String("AM:<font color=\"navy\">WELCOME TO MEKWARS!</font>"
+        String result = ("AM:<font color=\"navy\">WELCOME TO MEKWARS!</font>"
                                          +
                                          "<br><br>You've been assigned to " +
                                          nh.getNameAsLink() +

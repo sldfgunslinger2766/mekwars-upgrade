@@ -142,7 +142,7 @@ public class BuyPilotsFromHouseCommand implements Command {
                                    pilot.getGunnery() +
                                    "/" +
                                    pilot.getPiloting();
-                    if (skills == null || skills.equals("")) {
+                    if (skills == null || skills.isEmpty()) {
                         toUser += ") from your faction for " +
                                         CampaignMain.campaignMain.moneyOrFluMessage(true, true, money) +
                                         ".";
@@ -155,7 +155,7 @@ public class BuyPilotsFromHouseCommand implements Command {
                     }
                 } else {
                     toUser = "AM:You have purchased " + pilot.getName() + " (" + pilot.getGunnery();
-                    if (skills == null || skills.equals("")) {
+                    if (skills == null || skills.isEmpty()) {
                         toUser += ") from your faction for " +
                                         CampaignMain.campaignMain.moneyOrFluMessage(true, true, money) +
                                         ".";

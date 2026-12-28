@@ -55,6 +55,7 @@ package mekwars.common.gui.dialogs;
 
 import java.util.ResourceBundle;
 
+import megamek.codeUtilities.MathUtility;
 import mekwars.common.House;
 import mekwars.common.Planet;
 import mekwars.common.UnitFactory;
@@ -276,16 +277,12 @@ public final class InfluencePointsDialog implements java.awt.event.ActionListene
 
     /**
      * Recomputes and displays the cost/result preview whenever the player edits {@link #amountText}.
-     * <p>
-     * QUIRK: {@code Integer.parseInt(amountText.getText())} is called unconditionally before checking the
-     * current selection; if the field is empty or non-numeric this throws a {@link NumberFormatException}
-     * that propagates out of the key listener (typically just logged/swallowed by the AWT event dispatcher,
-     * but the cost preview will not update).
+     * Anything that is not a number counts as 0.
      */
     @Override
     public void keyReleased(java.awt.event.KeyEvent e) {
         String selection = (String) rewardsComboBox.getSelectedItem();
-        cost = Integer.parseInt(amountText.getText());
+        cost = MathUtility.parseInt(amountText.getText().trim(), 0);
         if (selection != null) {
             if (selection.equals(refreshCommand)) {
                 cost = Integer.parseInt(client.getServerConfigs("FluToRefreshFactory"));

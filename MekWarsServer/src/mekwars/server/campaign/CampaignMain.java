@@ -42,6 +42,8 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.io.Serial;
 import java.io.Serializable;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Date;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -190,7 +192,7 @@ public final class CampaignMain implements Serializable {
         try {
             config.putAll(defaultServerOptions.getServerDefaults());// load all the defaults
             // into the config file before you load in the campaign stuff
-            config.load(new FileInputStream(this.serv.getConfigParam("CAMPAIGN_CONFIG")));
+            loadCampaignConfig();
 
 
             // Right here, we're going to try to prune old cruft from the configs. Over the course of many years, as
@@ -217,7 +219,7 @@ public final class CampaignMain implements Serializable {
             LOGGER.error(ex, "Problems with loading campaign config");
             defaultServerOptions.createConfig();
             try {
-                config.load(new FileInputStream(this.serv.getConfigParam("CAMPAIGN_CONFIG")));
+                loadCampaignConfig();
             } catch (Exception ex1) {
                 LOGGER.error(ex1, "Problems with loading camping config from defaults");
                 System.exit(1);
@@ -1850,7 +1852,7 @@ public final class CampaignMain implements Serializable {
 
     public void addPlanet(SPlanet p) {
 
-        if (p.getOriginalOwner().trim().equals("")) {
+        if (p.getOriginalOwner().trim().isEmpty()) {
             if (p.getOwner() == null) {
                 p.setOriginalOwner(campaignMain.getConfig("NewbieHouseName"));
             }
@@ -1929,7 +1931,7 @@ public final class CampaignMain implements Serializable {
                 diceBuffer.append(roll);
             }
         }
-        if (text != "") {
+        if (!text.isEmpty()) {
             this.doSendToAllOnlinePlayers("AM:" +
                                                 Username +
                                                 " rolled " +
@@ -3084,44 +3086,37 @@ public final class CampaignMain implements Serializable {
 
     }
 
+    /**
+     * Reads the configuration of the campaign over the values that are set so far.
+     *
+     * @throws IOException if the file cannot be read
+     */
+    private void loadCampaignConfig() throws IOException {
+        try (FileInputStream configFile = new FileInputStream(serv.getConfigParam("CAMPAIGN_CONFIG"))) {
+            config.load(configFile);
+        }
+    }
+
     public void updateISPLists(SPlayer player) {
-        java.io.BufferedReader buff = null;
+        Path providers = Path.of("data", "Providers");
         try {
-            java.io.File file = new java.io.File("./data/Providers");
-            if (!file.exists()) {
-                file.mkdir();
-            }
-
-            file = new java.io.File("./data/Providers/" + player.getLastISP() + ".prv");
-
-            if (!file.exists()) {
-                saveToISPLists(player);
-                return;
-            }
-
-            java.io.FileInputStream in = new java.io.FileInputStream(file);
-            buff = new java.io.BufferedReader(new java.io.InputStreamReader(in));
-
-            while (buff.ready()) {
-                String name = buff.readLine();
-
-                if (name.equalsIgnoreCase(player.getName())) {
-                    buff.close();
-                    in.close();
-                    return;
+            Files.createDirectories(providers);
+            Path file = providers.resolve(player.getLastISP() + ".prv");
+            if (Files.exists(file)) {
+                try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(file.toFile()))) {
+                    String name = reader.readLine();
+                    while (name != null) {
+                        if (name.equalsIgnoreCase(player.getName())) {
+                            return;
+                        }
+                        name = reader.readLine();
+                    }
                 }
             }
             saveToISPLists(player);
-
-        } catch (Exception ex) {
-        } finally {
-            try {
-                buff.close();
-            } catch (java.io.IOException e) {
-                LOGGER.error(e, "");
-            }
+        } catch (java.io.IOException | RuntimeException ex) {
+            LOGGER.warn("Could not note the internet provider of {}: {}", player.getName(), ex.getMessage());
         }
-
     }
 
     public void saveToISPLists(SPlayer player) {
@@ -3686,23 +3681,14 @@ public final class CampaignMain implements Serializable {
     }
 
     public void saveBannedTargetSystems() {
-        java.io.FileOutputStream out = null;
-        try {
-            out = new java.io.FileOutputStream("./campaign/bantarget.dat");
-        } catch (java.io.FileNotFoundException e) {
-            e.printStackTrace();
-        }
-        java.io.PrintStream p = new java.io.PrintStream(out);
-        for (int ban : getData().getBannedTargetingSystems()) {
-            p.print(ban);
-            p.print("#");
-        }
-        p.println();
-        p.close();
-        try {
-            out.close();
+        try (java.io.PrintStream p = new java.io.PrintStream(new java.io.FileOutputStream("./campaign/bantarget.dat"))) {
+            for (int ban : getData().getBannedTargetingSystems()) {
+                p.print(ban);
+                p.print("#");
+            }
+            p.println();
         } catch (java.io.IOException e) {
-            e.printStackTrace();
+            LOGGER.error(e, "The banned targeting systems could not be saved.");
         }
     }
 
@@ -4024,7 +4010,7 @@ public final class CampaignMain implements Serializable {
         result.append("#");
         result.append(Status);
         result.append("#");
-        if (p.getFluffText().equals("")) {
+        if (p.getFluffText().isEmpty()) {
             result.append(" #");
         } else {
             result.append(p.getFluffText());
@@ -4195,7 +4181,7 @@ public final class CampaignMain implements Serializable {
         handler.post(message);
     }
 
-    class datFileFilter implements java.io.FilenameFilter {
+    static class datFileFilter implements java.io.FilenameFilter {
         @Override
         public boolean accept(java.io.File dir, String name) {
             return (name.endsWith(".dat"));

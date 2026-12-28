@@ -114,9 +114,6 @@ public class ChatBotHelperCommand implements Command {
     private void captureAllChatForBot(String Username, String chatMsg) {
         if (!Boolean.parseBoolean(CampaignMain.campaignMain.getConfig("Enable_Bot_Chat"))) {return;}
 
-        java.io.File file = new java.io.File(CampaignMain.campaignMain.getConfig("Bot_Buffer_Location"));
-
-
         try (java.io.FileWriter fw = new java.io.FileWriter(CampaignMain.campaignMain.getConfig(
               "Bot_Buffer_Location"), true);
               java.io.BufferedWriter bw = new java.io.BufferedWriter(fw);

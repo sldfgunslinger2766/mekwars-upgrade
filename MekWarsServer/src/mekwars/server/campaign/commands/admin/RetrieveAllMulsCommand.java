@@ -83,39 +83,34 @@ public class RetrieveAllMulsCommand implements mekwars.server.campaign.commands.
             return;
         }
         String fileName = "./data/armies/";
-        java.io.BufferedReader br = null;
         try {
 
 
             java.io.File mulFolder = new java.io.File(fileName);
             if (!mulFolder.exists()) {
                 CampaignMain.campaignMain.toUser("Unable to find file " + fileName, Username);
+                return;
             }
             for (java.io.File mul : mulFolder.listFiles()) {
                 StringBuffer sendData = new StringBuffer("PL|RMF|");
-                java.io.FileInputStream fis = new java.io.FileInputStream(mul);
-                br = new java.io.BufferedReader(new java.io.InputStreamReader(fis));
 
                 sendData.append(mul.getName());
                 sendData.append("#");
-                while (br.ready()) {
-                    sendData.append(br.readLine());
+                try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(mul))) {
+                    while (br.ready()) {
+                        sendData.append(br.readLine());
 
-                    if (sendData.lastIndexOf("#") == sendData.length() - 1) {sendData.append(" ");}
-                    sendData.append("#");
+                        if (sendData.lastIndexOf("#") == sendData.length() - 1) {sendData.append(" ");}
+                        sendData.append("#");
+                    }
                 }
 
                 CampaignMain.campaignMain.toUser(sendData.toString(), Username, false);
             }
             CampaignMain.campaignMain.doSendModMail("NOTE", Username + " has retrived all mul files");
         } catch (Exception ex) {
+            LOGGER.error(ex, "The unit lists could not be read");
             CampaignMain.campaignMain.toUser("File Not found", Username, true);
-        } finally {
-            try {
-                br.close();
-            } catch (java.io.IOException e) {
-                LOGGER.error(e, "");
-            }
         }
     }
 

@@ -98,7 +98,7 @@ public class ActivationThread extends Thread {
      * {@link InterruptedException}) is silently swallowed.
      */
     @Override
-    public synchronized void run() {
+    public void run() {
         button.setRolloverIcon(null);
         for (int count = 0; count < 2; count++) {
             try {

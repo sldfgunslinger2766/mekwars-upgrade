@@ -74,7 +74,7 @@ public class RefreshFactoryCommand implements Command {
         mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(Username);
         String planetName;
         String factoryName;
-        Boolean useFlu = false; //@salient
+        boolean useFlu = false; //@salient
 
         try {
             planetName = command.nextToken();

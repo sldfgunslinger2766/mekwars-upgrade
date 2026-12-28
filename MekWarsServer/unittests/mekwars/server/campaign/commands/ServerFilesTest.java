@@ -40,6 +40,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -47,6 +49,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
+import java.util.Hashtable;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,12 +58,14 @@ import java.util.StringTokenizer;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.commands.admin.AdminRequestBuildTableCommand;
+import mekwars.server.campaign.commands.admin.AdminSaveCommandLevelsCommand;
 import mekwars.server.campaign.commands.admin.AdminUploadBuildTableCommand;
 import mekwars.server.campaign.commands.admin.AdminViewLogCommand;
 import mekwars.server.campaign.commands.admin.RetrieveAllOperationsCommand;
 import mekwars.server.campaign.commands.admin.RetrieveMulCommand;
 import mekwars.server.campaign.commands.admin.RetrieveOperationCommand;
 import mekwars.server.campaign.commands.admin.SetOperationCommand;
+import mekwars.server.campaign.commands.admin.SingASongCommand;
 import mekwars.server.campaign.commands.admin.UploadMulCommand;
 import mekwars.server.campaign.commands.mod.BuildTableValidatorCommand;
 import org.junit.jupiter.api.AfterEach;
@@ -222,5 +227,32 @@ class ServerFilesTest extends CommandTestBase {
 
         assertTrue(SUnit.createMULUnits("../../campaign/" + NAME + "/lance.mul").isEmpty());
         assertTrue(SUnit.createMULUnits(outside.resolve("lance.mul").toAbsolutePath().toString()).isEmpty());
+    }
+
+    @Test
+    void allCommandLevelsAreSaved() throws IOException {
+        Command first = mock(Command.class);
+        when(first.getExecutionLevel()).thenReturn(3);
+        Command last = mock(Command.class);
+        when(last.getExecutionLevel()).thenReturn(7);
+        doReturn(new Hashtable<>(Map.of("ACTIVATE", first, "WITHDRAW", last))).when(campaign.main()).getServerCommands();
+        Path file = Path.of("data", "commands", "commands.dat");
+        byte[] before = Files.exists(file) ? Files.readAllBytes(file) : null;
+        try {
+            run(new AdminSaveCommandLevelsCommand(), "");
+
+            assertEquals(List.of("ACTIVATE#3", "WITHDRAW#7"), Files.readAllLines(file));
+        } finally {
+            if (before == null) {
+                Files.delete(file);
+            } else {
+                Files.write(file, before);
+            }
+        }
+    }
+
+    @Test
+    void missingSongsAreNoError() {
+        assertTrue(run(new SingASongCommand(), "list").contains("teapot"));
     }
 }

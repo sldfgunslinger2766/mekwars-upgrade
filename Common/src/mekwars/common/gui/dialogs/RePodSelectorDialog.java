@@ -319,10 +319,9 @@ public class RePodSelectorDialog extends JFrame
             populateTextFields = false;
         }
 
-        ConfigurableMekViewPanel mekViewPanel = null;
-
         try {
-            mekViewPanel = new ConfigurableMekViewPanel(currEntity);
+            // only tests that the unit can be shown
+            new ConfigurableMekViewPanel(currEntity);
         } catch (Exception e) {
             // the error unit didn't load right. this is bad news.
             populateTextFields = false;

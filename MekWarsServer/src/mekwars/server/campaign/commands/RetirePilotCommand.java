@@ -219,7 +219,7 @@ public class RetirePilotCommand implements Command {
              */
 
             // Figure out if the pilot is going to take his unit with him
-            Boolean retireMechToo = false;
+            boolean retireMechToo = false;
             String unitName = m.getModelName();
             if (!CampaignMain.campaignMain.getBooleanConfig("AllowPersonalPilotQueues") && (
                   CampaignMain.campaignMain.getIntegerConfig("RetiredPilotTakesMechChance") > 0)) {

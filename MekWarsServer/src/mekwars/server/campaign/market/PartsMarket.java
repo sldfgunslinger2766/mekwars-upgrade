@@ -156,7 +156,6 @@ public class PartsMarket {
 
             if (bmEquipment != null && tickList != null) {
                 try {
-                    Thread.sleep(10);
                     //Remove from the list since it's no longer being produced.
                     if (masterEq.getMaxProduction() == 0) {
                         this.equipmentList.remove(key);

@@ -89,7 +89,7 @@ public class WhoToHTML {
         return;
     }
 
-    private class DataEntry {
+    private static class DataEntry {
         private String html;
 
         public DataEntry(mekwars.server.campaign.SPlayer p) {

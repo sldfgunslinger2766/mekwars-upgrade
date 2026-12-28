@@ -222,7 +222,10 @@ public class IOUtil {
     }
 
     public static void main(String[] args) throws Exception {
-        copy(new BufferedInputStream(java.net.URI.create(args[0]).toURL().openStream()), new FileOutputStream(args[1]));
+        try (InputStream source = new BufferedInputStream(java.net.URI.create(args[0]).toURL().openStream());
+              FileOutputStream target = new FileOutputStream(args[1])) {
+            copy(source, target);
+        }
     }
 
     /**

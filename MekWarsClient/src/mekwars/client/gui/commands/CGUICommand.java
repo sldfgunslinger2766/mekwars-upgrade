@@ -111,7 +111,7 @@ public abstract class CGUICommand extends javax.swing.AbstractAction implements 
 
     @Override
     public boolean isAlias() {
-        return (alias != null && !alias.equals(""));
+        return (alias != null && !alias.isEmpty());
     }
 
     // echo command in GUI

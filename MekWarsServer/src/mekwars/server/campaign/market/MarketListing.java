@@ -49,8 +49,8 @@
 
 package mekwars.server.campaign.market;
 
-import mekwars.common.Unit;
 import megamek.logging.MMLogger;
+import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -232,7 +232,7 @@ public final class MarketListing {
             currBid.setBidderName(lowerName);
             if (bidAmount > 0) {
                 bidsReceived.put(lowerName, currBid);
-            } else if (bidAmount < 1 && bidsReceived.containsKey(lowerName)) {
+            } else {
                 bidsReceived.remove(lowerName);
             }
         } catch (Exception ex) {

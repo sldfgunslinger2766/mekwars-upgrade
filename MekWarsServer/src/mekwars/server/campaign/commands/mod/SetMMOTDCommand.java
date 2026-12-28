@@ -97,7 +97,7 @@ public class SetMMOTDCommand implements mekwars.server.campaign.commands.Command
             return;
         }
 
-        if (motd.trim().equals("") || motd.equalsIgnoreCase("clear")) {
+        if (motd.trim().isEmpty() || motd.equalsIgnoreCase("clear")) {
             CampaignMain.campaignMain.getConfig().setProperty("MMOTD", "");
             CampaignMain.campaignMain.toUser("MMOTD cleared.", Username, true);
             return;

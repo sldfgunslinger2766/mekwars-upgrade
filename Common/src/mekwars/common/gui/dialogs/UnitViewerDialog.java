@@ -694,10 +694,9 @@ public class UnitViewerDialog extends JFrame
             populateTextFields = false;
         }
 
-        ConfigurableMekViewPanel mekView = null;
-
         try {
-            mekView = new ConfigurableMekViewPanel(currEntity);
+            // only tests that the unit can be shown
+            new ConfigurableMekViewPanel(currEntity);
         } catch (Exception e) {
             LOGGER.error(e, "Unit didn't load. {}", e.getLocalizedMessage());
             populateTextFields = false;

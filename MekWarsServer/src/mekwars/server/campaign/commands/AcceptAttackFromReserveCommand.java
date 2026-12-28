@@ -173,7 +173,7 @@ public class AcceptAttackFromReserveCommand implements Command {
         }
 
         //Ensure offer is still valid
-        Long launchTime = ap.getLastAttackFromReserve();
+        long launchTime = ap.getLastAttackFromReserve();
         if (launchTime +
                   (Long.parseLong(CampaignMain.campaignMain.getConfig("AttackFromReserveResponseTime")) * 60000) <
                   System.currentTimeMillis()) {

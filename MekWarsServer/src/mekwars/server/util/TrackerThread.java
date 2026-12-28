@@ -101,7 +101,7 @@ public class TrackerThread extends Thread {
     //METHODS
 
     @Override
-    public synchronized void run() {
+    public void run() {
 
         LOGGER.info("TrackerThread running.");
 

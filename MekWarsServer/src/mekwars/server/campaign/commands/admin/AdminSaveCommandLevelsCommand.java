@@ -75,32 +75,23 @@ public class AdminSaveCommandLevelsCommand implements mekwars.server.campaign.co
             return;
         }
 
-        java.util.TreeMap<String, mekwars.server.campaign.commands.Command> commandTable = new java.util.TreeMap<String, mekwars.server.campaign.commands.Command>(
+        java.util.TreeMap<String, mekwars.server.campaign.commands.Command> commandTable = new java.util.TreeMap<>(
               CampaignMain.campaignMain.getServerCommands());
-        java.io.PrintStream p = null;
+
+        java.nio.file.Path file = java.nio.file.Path.of("data", "commands", "commands.dat");
         try {
-
-            java.io.File fp = new java.io.File("./data/commands");
-            if (!fp.exists()) {fp.mkdir();}
-
-            java.io.FileOutputStream out = new java.io.FileOutputStream("./data/commands/commands.dat");
-            p = new java.io.PrintStream(out);
-
-            String commandName = "";
-            for (java.util.Iterator<String> i = commandTable.keySet().iterator();
-                  i.hasNext();
-                  commandName = (String) i.next()) {
-                mekwars.server.campaign.commands.Command commandMethod = CampaignMain.campaignMain.getServerCommands()
-                                                                       .get(commandName);
-                if (commandName == null || commandMethod == null) {continue;}
-                p.println(commandName.toUpperCase() + "#" + commandMethod.getExecutionLevel());
+            java.nio.file.Files.createDirectories(file.getParent());
+            try (java.io.PrintStream p = new java.io.PrintStream(new java.io.FileOutputStream(file.toFile()))) {
+                for (var entry : commandTable.entrySet()) {
+                    p.println(entry.getKey().toUpperCase() + "#" + entry.getValue().getExecutionLevel());
+                }
             }
-        } catch (Exception ex) {
-            LOGGER.error(ex, "");
-            LOGGER.error("Unable to save command levels");
-        } finally {
-            p.close();
+        } catch (java.io.IOException ex) {
+            LOGGER.error(ex, "Unable to save command levels");
+            CampaignMain.campaignMain.toUser("AM:The command levels could not be saved.", Username, true);
+            return;
         }
+
         CampaignMain.campaignMain.toUser("AM:Command levels saved!", Username, true);
         CampaignMain.campaignMain.doSendModMail("NOTE", Username + " has saved the command levels to file.");
 

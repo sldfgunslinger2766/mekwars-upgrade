@@ -415,7 +415,7 @@ public class ActivateCommand implements Command {
 
     private boolean hasCommanderlessUnits(java.util.Vector<mekwars.server.campaign.SArmy> armies) {
         // start Baruk Khazad!  20151108a
-        Boolean result = false;
+        boolean result = false;
         for (mekwars.server.campaign.SArmy army : armies) {
             if (army.getCommanders().size() == 0 && !army.isDisabled()) {
                 result = true;

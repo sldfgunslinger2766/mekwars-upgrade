@@ -147,7 +147,7 @@ public class SellCommand implements Command {
         }
         mekwars.server.campaign.SUnit unitToSell = p.getUnit(unitID);
         if (unitToSell == null) {
-            CampaignMain.campaignMain.toUser("AM:You do not have a unit with ID#" + unitToSell + ".",
+            CampaignMain.campaignMain.toUser("AM:You do not have a unit with ID#" + unitID + ".",
                   Username,
                   true);
             return;

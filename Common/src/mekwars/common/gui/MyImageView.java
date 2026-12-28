@@ -220,15 +220,12 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
                 if (src != null) {
                     Dictionary<URL, Image> cache = (Dictionary<URL, Image>) getDocument().getProperty(
                           IMAGE_CACHE_PROPERTY);
-                    if (cache != null) {
-                        fImage = cache.get(src);
-                    } else {
-                        try {
-                            fImage = Toolkit.getDefaultToolkit().getImage(src.toURL());
-                        } catch (IllegalArgumentException | MalformedURLException ex) {
-                            LOGGER.error(ex, "Illegal argument or malformed URL: {}", ex.getLocalizedMessage());
-                            return;
-                        }
+                    try {
+                        URL url = src.toURL();
+                        fImage = (cache == null) ? Toolkit.getDefaultToolkit().getImage(url) : cache.get(url);
+                    } catch (IllegalArgumentException | MalformedURLException ex) {
+                        LOGGER.error(ex, "Illegal argument or malformed URL: {}", ex.getLocalizedMessage());
+                        return;
                     }
                 }
             } else {
@@ -270,7 +267,7 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
             // Make sure the image starts loading:
             if (fImage != null) {
                 if (customWidth && customHeight) {
-                    Toolkit.getDefaultToolkit().prepareImage(fImage, height, width, this);
+                    Toolkit.getDefaultToolkit().prepareImage(fImage, width, height, this);
                 } else {
                     Toolkit.getDefaultToolkit().prepareImage(fImage, -1, -1, this);
                 }

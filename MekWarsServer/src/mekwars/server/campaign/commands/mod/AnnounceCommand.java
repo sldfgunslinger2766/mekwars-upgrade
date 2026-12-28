@@ -71,8 +71,7 @@ public class AnnounceCommand implements mekwars.server.campaign.commands.Command
                 CampaignMain.campaignMain.toUser("AM:nvalid Syntax: <br> " + getSyntax(), Username, true);
                 return;
             }
-            mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
-            if (announcement.trim().equals("") || announcement.trim().equalsIgnoreCase("clear")) {
+            if (announcement.trim().isEmpty() || announcement.trim().equalsIgnoreCase("clear")) {
                 announcement = "";
             }
             for (House h : CampaignData.cd.getAllHouses()) {
@@ -98,7 +97,7 @@ public class AnnounceCommand implements mekwars.server.campaign.commands.Command
                 return;
             }
             mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
-            if (announcement.trim().equals("") || announcement.trim().equalsIgnoreCase("clear")) {
+            if (announcement.trim().isEmpty() || announcement.trim().equalsIgnoreCase("clear")) {
                 p.getMyHouse().setAnnouncement("");
                 CampaignMain.campaignMain.toUser("AM:" + scope + " announcement cleared.", Username, true);
                 return;

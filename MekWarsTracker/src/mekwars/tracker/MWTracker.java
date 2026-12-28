@@ -62,9 +62,10 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.StringTokenizer;
 import java.util.Vector;
+
 import megamek.logging.MMLogger;
-import mekwars.common.util.SafeFileName;
 import mekwars.common.util.HtmlUtil;
+import mekwars.common.util.SafeFileName;
 
 /**
  * Starts a server which listens for information from running MekWarsServers and periodically generates informational
@@ -262,10 +263,8 @@ public final class MWTracker {
              * processing threads which handle communications
              * over discrete sockets.
              */
-            ServerSocket server = null;
-            try {
-                tracker.addToLog("attempt to open a serversocket on port " + listenPort);
-                server = new ServerSocket(listenPort, 0, InetAddress.getLocalHost());
+            tracker.addToLog("attempt to open a serversocket on port " + listenPort);
+            try (ServerSocket server = new ServerSocket(listenPort, 0, InetAddress.getLocalHost())) {
                 while (true) {//always listen for calls
                     Socket sock = server.accept();
                     tracker.addToLog("lthread: connection accepted from " +
@@ -275,13 +274,8 @@ public final class MWTracker {
                 }
             } catch (IOException e) {
                 tracker.addToLog("Server socket creation failed. Exiting.");
+                LOGGER.error(e, "Listening for servers failed");
                 System.exit(0);
-            } finally {
-                try {
-                    server.close();
-                } catch (IOException e) {
-                    LOGGER.error(e, "");
-                }
             }
 
         }//end run()
@@ -297,7 +291,7 @@ public final class MWTracker {
      * Sent by server on a schedule set by a server operator (eg - every 10 minutes). Contains information re: number of
      * players currently online, the number of running/recently completed games, and more. Uses PH% as lead.
      */
-    class ProcessingThread extends Thread {
+    static class ProcessingThread extends Thread {
 
         //VARIABLES
         Socket sock;
@@ -367,7 +361,7 @@ public final class MWTracker {
         /** Stores the content of one report. */
         private void processLine(String line) {
             //break out if there's no actual text in line
-            if (line == null || line.trim().equals("")) {
+            if (line == null || line.trim().isEmpty()) {
                 tracker.addToLog("- empty line. stop processing. unblock.");
                 return;
             }
@@ -785,7 +779,7 @@ public final class MWTracker {
                  * Add the footer (or, a "No Tracks" message)
                  * to the page.
                  */
-                if (superString.trim().equals("")) {superString = "No Tracked Servers At This Time.";} else {
+                if (superString.trim().isEmpty()) {superString = "No Tracked Servers At This Time.";} else {
 
                     superString +=
 
@@ -881,7 +875,7 @@ public final class MWTracker {
      * Inner thread which purges old lines from record files (ie - entries which are over 1 week old) to improve
      * HTMLGeneration times. Run infrequently.
      */
-    class PurgeThread extends Thread {
+    static class PurgeThread extends Thread {
 
         //VARIABLES
         String infoPath;

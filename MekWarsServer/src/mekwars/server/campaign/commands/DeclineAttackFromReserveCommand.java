@@ -83,7 +83,7 @@ public class DeclineAttackFromReserveCommand implements Command {
             return;
         }
 
-        Long launchTime = ap.getLastAttackFromReserve();
+        long launchTime = ap.getLastAttackFromReserve();
 
         if (launchTime +
                   (Long.parseLong(CampaignMain.campaignMain.getConfig("AttackFromReserveResponseTime")) * 60000) <

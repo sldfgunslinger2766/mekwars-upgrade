@@ -133,9 +133,8 @@ public class AdminPasswordCommand implements mekwars.server.campaign.commands.Co
                 CampaignMain.campaignMain.getServer().getUser(target).setLevel(level);
                 CampaignMain.campaignMain.getServer().sendRemoveUserToAll(target, false);
                 CampaignMain.campaignMain.getServer().sendNewUserToAll(target, false);
-                MWPasswd.writeRecord(p.getPassword(), target);
-
                 if (p != null) {
+                    MWPasswd.writeRecord(p.getPassword(), target);
                     CampaignMain.campaignMain.doSendToAllOnlinePlayers("PI|DA|" +
                                                                              CampaignMain.campaignMain.getPlayerUpdateString(
                                                                                    p), false);

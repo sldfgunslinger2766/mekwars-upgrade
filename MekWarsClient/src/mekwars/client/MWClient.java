@@ -1073,7 +1073,7 @@ public final class MWClient extends GameHost implements IClient {
 
         // reread the config to allow the user to change setting during runtime
         String ip = "127.0.0.1";
-        if (!getConfigParam("IP:").equals("")) {// IP Setting set, override IP
+        if (!getConfigParam("IP:").isEmpty()) {// IP Setting set, override IP
             // detection.
             try {
                 ip = getConfigParam("IP:");
@@ -1392,7 +1392,7 @@ public final class MWClient extends GameHost implements IClient {
          * Commands that can only be executed by owners, mods, or in the absence
          * of an owner list.
          */
-        while (myDedOwners.equals("") || own.hasMoreTokens()) {
+        while (myDedOwners.isEmpty() || own.hasMoreTokens()) {
 
             if (own.hasMoreTokens()) {
                 owner = own.nextToken();
@@ -1400,7 +1400,7 @@ public final class MWClient extends GameHost implements IClient {
                 owner = "";
             }
 
-            if (myDedOwners.equals("") || name.equals(owner)
+            if (myDedOwners.isEmpty() || name.equals(owner)
                       || (getUser(name).getUserLevel() >= 100)) { // if
                 // no
                 // owners
@@ -1523,7 +1523,7 @@ public final class MWClient extends GameHost implements IClient {
 
                     LOGGER.info("Owner command received from "
                                       + name);
-                    if (!myDedOwners.equals("")) {
+                    if (!myDedOwners.isEmpty()) {
                         myDedOwners = myDedOwners + "$";
                     }
 
@@ -1709,7 +1709,7 @@ public final class MWClient extends GameHost implements IClient {
                         filename = command.substring(("loadgame ").length())
                                          .trim();
                     }
-                    if (command.equals("loadgame") || filename.equals("")) {
+                    if (command.equals("loadgame") || filename.isEmpty()) {
                         filename = "autosave.sav";
                     }
                     if (myServer != null) {
@@ -1741,7 +1741,7 @@ public final class MWClient extends GameHost implements IClient {
                               ("loadgamewithfullpath ").length()).trim();
                     }
                     if (command.equals("loadgamewithfullpath")
-                              || filename.equals("")) {
+                              || filename.isEmpty()) {
                         filename = "autosave.sav";
                     }
                     if (myServer != null) {
@@ -2313,10 +2313,10 @@ public final class MWClient extends GameHost implements IClient {
         if (p.endsWith(":")) {
             p = p.substring(0, p.lastIndexOf(":"));
         }
-        if (p.equals("NAME") && !(myUsername.equals(""))) {
+        if (p.equals("NAME") && !(myUsername.isEmpty())) {
             return myUsername;
         }
-        if (p.equals("NAMEPASSWORD") && !password.equals("")) {
+        if (p.equals("NAMEPASSWORD") && !password.isEmpty()) {
             return password;
         }
 
@@ -2326,7 +2326,7 @@ public final class MWClient extends GameHost implements IClient {
             tparam = "";
         }
 
-        if (tparam.equals("") && p.equals("NAME") && isDedicated()) {
+        if (tparam.isEmpty() && p.equals("NAME") && isDedicated()) {
             LOGGER.info("Error: no dedicated name set.");
             System.exit(1);
         }
@@ -2830,7 +2830,7 @@ public final class MWClient extends GameHost implements IClient {
 
     @Override
     public void connectToServer(String ip, int port) {
-        if ((myUsername == null) || myUsername.equals("")) {
+        if ((myUsername == null) || myUsername.isEmpty()) {
             errorMessage("Username not set.");
             return;
         }
@@ -3444,7 +3444,7 @@ public final class MWClient extends GameHost implements IClient {
     }
 
     public boolean loadGame(String filename) {// load saved game
-        if ((myServer != null) && (filename != null) && !filename.equals("")) {
+        if ((myServer != null) && (filename != null) && !filename.isEmpty()) {
             boolean loaded = myServer.loadGame(new java.io.File("./savegames/",
                   filename));
             ((Game) myServer.getGame()).addGameListener(this);
@@ -3457,7 +3457,7 @@ public final class MWClient extends GameHost implements IClient {
         }
         if (filename == null) {
             LOGGER.info("Filename == NULL!");
-        } else if (filename.equals("")) {
+        } else if (filename.isEmpty()) {
             LOGGER.info("Filename == \"\"!");
         }
 
@@ -3465,7 +3465,7 @@ public final class MWClient extends GameHost implements IClient {
     }
 
     public boolean loadGameWithFullPath(String filename) {// load saved game
-        if ((myServer != null) && (filename != null) && !filename.equals("")) {
+        if ((myServer != null) && (filename != null) && !filename.isEmpty()) {
             boolean loaded = myServer.loadGame(new java.io.File(filename));
             ((Game) myServer.getGame()).addGameListener(this);
             return loaded;
@@ -3478,7 +3478,7 @@ public final class MWClient extends GameHost implements IClient {
         }
         if (filename == null) {
             LOGGER.info("Filename == NULL!");
-        } else if (filename.equals("")) {
+        } else if (filename.isEmpty()) {
             LOGGER.info("Filename == \"\"!");
         }
 

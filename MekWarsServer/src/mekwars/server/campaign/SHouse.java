@@ -38,6 +38,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Hashtable;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.Random;
 import java.util.StringTokenizer;
@@ -197,7 +198,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     }
 
     public java.util.Vector<java.util.Vector<SUnit>> getHangar(int Type_id) {
-        if (Hangar == null || Hangar.size() < Type_id) {
+        if (Hangar.size() < Type_id) {
             return null;
         }
         return Hangar.get(Type_id);
@@ -701,9 +702,9 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             return;
         }
 
-        try {
+        try (java.io.FileInputStream configStream = new java.io.FileInputStream(configFile)) {
             config = new java.util.Properties();
-            config.load(new java.io.FileInputStream(configFile));
+            config.load(configStream);
             populateUnitLimits();
         } catch (Exception ex) {
             LOGGER.error(ex, "");
@@ -2324,23 +2325,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
 
     @Override
     public boolean equals(Object o) {
-        mekwars.server.campaign.SHouse h = null;
+        return (o instanceof SHouse house) && house.getName().equals(getName());
+    }
 
-        try {
-            h = (mekwars.server.campaign.SHouse) o;
-        } catch (ClassCastException e) {
-            return false;
-        }
-
-        if (h == null) {
-            return false;
-        }
-
-        if (h.getName().equals(getName())) {
-            return true;
-        }
-
-        return false;
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getName());
     }
 
     @Override
@@ -2400,7 +2390,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             result.append(stripReturns(getLogo()));
         }
 
-        if (getAnnouncement().equals("")) {
+        if (getAnnouncement().isEmpty()) {
             result.append(" ");
         } else {
             result.append(stripReturns(getAnnouncement()));
@@ -2462,7 +2452,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         appendPilots(result, Unit.PROTOMEK);
 
         // Save faction MOTD
-        if (getMessageOfTheDay().equals("")) {
+        if (getMessageOfTheDay().isEmpty()) {
             result.append(" ");
         } else {
             result.append(stripReturns(getMessageOfTheDay()));

@@ -93,7 +93,6 @@ public class SignOn extends CommandBase implements ICommands {
 
         client.setUserId(args[1]);
         String username = client.getUserId();
-        String ProtocolVersion = "4";
         String UserColor = "black";
 
         //look for completely forbidden names.
@@ -118,16 +117,9 @@ public class SignOn extends CommandBase implements ICommands {
 
         try {
 
-            if (args.length < 3) {
-                if (!client.getServer().signOn(client, null)) {
-                    client.getServer().kill(client.getUserId(), "Bye Bye");
-                    return false;
-                }
-                //megamek.net stuff
-            } else {
-                ProtocolVersion = args[3];
-                client.setClientVersion(ProtocolVersion);
-                if (args.length > 4) {UserColor = args[4];}
+            client.setClientVersion(args[3]);
+            if (args.length > 4) {
+                UserColor = args[4];
             }
 
             if (!client.getServer().signOn(client, args[2])) {

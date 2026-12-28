@@ -100,7 +100,7 @@ public class VoteCommand implements Command {
         //break out if the player doesnt have enough votes to cast again
         int votesCast = CampaignMain.campaignMain.getVoteManager().getAllVotesBy(castingPlayer).size();
         if (votesCast >= castingPlayer.getNumberOfVotesAllowed()) {
-            CampaignMain.campaignMain.toUser("AM:You have no votes left to cast. Retract one of your current" +
+            CampaignMain.campaignMain.toUser("AM:You have no votes left to cast. Retract one of your current " +
                                                    "votes and try again.", Username, true);
             return;
         }

@@ -107,14 +107,14 @@ public class PayoutModifier {
         boolean modifyLower = CampaignMain.campaignMain.getBooleanConfig("ModifyOpPayoutByELO_Money_Lower");
 
         // Cut the ratings off at the min/max allowed for modification
-        Double maxELO = CampaignMain.campaignMain.getDoubleConfig("ModifyOpPayoutByELO_Money_MaxELO");
-        Double minELO = CampaignMain.campaignMain.getDoubleConfig("ModifyOpPayoutByELO_Money_MinELO");
+        double maxELO = CampaignMain.campaignMain.getDoubleConfig("ModifyOpPayoutByELO_Money_MaxELO");
+        double minELO = CampaignMain.campaignMain.getDoubleConfig("ModifyOpPayoutByELO_Money_MinELO");
         myRating = Math.max(myRating, minELO);
         myRating = Math.min(myRating, maxELO);
         hisRating = Math.max(hisRating, minELO);
         hisRating = Math.min(hisRating, maxELO);
 
-        Double ratingMultiplier = hisRating / myRating;
+        double ratingMultiplier = hisRating / myRating;
         boolean isHigher = ratingMultiplier < 1.0;
 
         if ((isHigher && !modifyHigher) || (!isHigher && !modifyLower)) {
@@ -134,14 +134,14 @@ public class PayoutModifier {
         boolean modifyLower = CampaignMain.campaignMain.getBooleanConfig("ModifyOpPayoutByELO_Exp_Lower");
 
         // Cut the ratings off at the min/max allowed for modification
-        Double maxELO = CampaignMain.campaignMain.getDoubleConfig("ModifyOpPayoutByELO_Exp_MaxELO");
-        Double minELO = CampaignMain.campaignMain.getDoubleConfig("ModifyOpPayoutByELO_Exp_MinELO");
+        double maxELO = CampaignMain.campaignMain.getDoubleConfig("ModifyOpPayoutByELO_Exp_MaxELO");
+        double minELO = CampaignMain.campaignMain.getDoubleConfig("ModifyOpPayoutByELO_Exp_MinELO");
         myRating = Math.max(myRating, minELO);
         myRating = Math.min(myRating, maxELO);
         hisRating = Math.max(hisRating, minELO);
         hisRating = Math.min(hisRating, maxELO);
 
-        Double ratingMultiplier = hisRating / myRating;
+        double ratingMultiplier = hisRating / myRating;
         boolean isHigher = ratingMultiplier < 1.0;
 
         if ((isHigher && !modifyHigher) || (!isHigher && !modifyLower)) {
@@ -161,14 +161,14 @@ public class PayoutModifier {
         boolean modifyLower = CampaignMain.campaignMain.getBooleanConfig("ModifyOpPayoutByELO_Influence_Lower");
 
         // Cut the ratings off at the min/max allowed for modification
-        Double maxELO = CampaignMain.campaignMain.getDoubleConfig("ModifyOpPayoutByELO_Influence_MaxELO");
-        Double minELO = CampaignMain.campaignMain.getDoubleConfig("ModifyOpPayoutByELO_Influence_MinELO");
+        double maxELO = CampaignMain.campaignMain.getDoubleConfig("ModifyOpPayoutByELO_Influence_MaxELO");
+        double minELO = CampaignMain.campaignMain.getDoubleConfig("ModifyOpPayoutByELO_Influence_MinELO");
         myRating = Math.max(myRating, minELO);
         myRating = Math.min(myRating, maxELO);
         hisRating = Math.max(hisRating, minELO);
         hisRating = Math.min(hisRating, maxELO);
 
-        Double ratingMultiplier = hisRating / myRating;
+        double ratingMultiplier = hisRating / myRating;
         boolean isHigher = ratingMultiplier < 1.0;
 
         if ((isHigher && !modifyHigher) || (!isHigher && !modifyLower)) {
@@ -188,14 +188,14 @@ public class PayoutModifier {
         boolean modifyLower = CampaignMain.campaignMain.getBooleanConfig("ModifyOpPayoutByELO_RP_Lower");
 
         // Cut the ratings off at the min/max allowed for modification
-        Double maxELO = CampaignMain.campaignMain.getDoubleConfig("ModifyOpPayoutByELO_RP_MaxELO");
-        Double minELO = CampaignMain.campaignMain.getDoubleConfig("ModifyOpPayoutByELO_RP_MinELO");
+        double maxELO = CampaignMain.campaignMain.getDoubleConfig("ModifyOpPayoutByELO_RP_MaxELO");
+        double minELO = CampaignMain.campaignMain.getDoubleConfig("ModifyOpPayoutByELO_RP_MinELO");
         myRating = Math.max(myRating, minELO);
         myRating = Math.min(myRating, maxELO);
         hisRating = Math.max(hisRating, minELO);
         hisRating = Math.min(hisRating, maxELO);
 
-        Double ratingMultiplier = hisRating / myRating;
+        double ratingMultiplier = hisRating / myRating;
         boolean isHigher = ratingMultiplier < 1.0;
 
         if ((isHigher && !modifyHigher) || (!isHigher && !modifyLower)) {

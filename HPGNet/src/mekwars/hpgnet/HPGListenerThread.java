@@ -89,12 +89,10 @@ public class HPGListenerThread extends Thread {
          * processing threads which handle communications
          * over discrete sockets.
          */
-        ServerSocket server = null;
         int listenPort = hpgnet.getPort();
 
-        try {
-            hpgnet.addToLog("attempt to open a server socket on port " + listenPort);
-            server = new ServerSocket(listenPort, 0, InetAddress.getLocalHost());
+        hpgnet.addToLog("attempt to open a server socket on port " + listenPort);
+        try (ServerSocket server = new ServerSocket(listenPort, 0, InetAddress.getLocalHost())) {
             while (true) {//always listen for calls
                 Socket sock = server.accept();
                 hpgnet.addToLog("lthread: connection accepted from " + sock.getInetAddress() + ", being processing.");
@@ -102,13 +100,8 @@ public class HPGListenerThread extends Thread {
             }
         } catch (IOException e) {
             hpgnet.addToLog("Server socket creation failed. Exiting.");
+            LOGGER.error(e, "Listening for servers failed");
             System.exit(0);
-        } finally {
-            try {
-                server.close();
-            } catch (IOException e) {
-                LOGGER.error(e, "");
-            }
         }
 
     }//end run()

@@ -180,7 +180,7 @@ public class MWChatClient implements IConnectionListener, ICommands {
         // w/ same userId thanks to the way MWChatServer & auth work.
         if (_userId == null || !_userId.equals(userId)) {
             _userId = userId;
-            _key = userId == null ? null : mekwars.server.MWChatServer.MWChatClient.getKey(userId);
+            _key = getKey(userId);
         }
     }
 

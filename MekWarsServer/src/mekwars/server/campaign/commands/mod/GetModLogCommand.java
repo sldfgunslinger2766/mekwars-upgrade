@@ -72,11 +72,7 @@ public class GetModLogCommand implements mekwars.server.campaign.commands.Comman
                                                    ".", Username, true);
             return;
         }
-        java.io.BufferedReader dis = null;
-        try {
-            java.io.File configFile = new java.io.File("./logs/modlog.0");
-            java.io.FileInputStream fis = new java.io.FileInputStream(configFile);
-            dis = new java.io.BufferedReader(new java.io.InputStreamReader(fis));
+        try (java.io.BufferedReader dis = new java.io.BufferedReader(new java.io.FileReader("./logs/modlog.0"))) {
             String total = "";
             while (dis.ready()) {
                 String line = dis.readLine();
@@ -86,12 +82,6 @@ public class GetModLogCommand implements mekwars.server.campaign.commands.Comman
             CampaignMain.campaignMain.doSendModMail("NOTE", Username + " read the modlog.");
         } catch (Exception ex) {
             LOGGER.error(ex, "");
-        } finally {
-            try {
-                dis.close();
-            } catch (java.io.IOException e) {
-                LOGGER.error(e, "");
-            }
         }
 
 

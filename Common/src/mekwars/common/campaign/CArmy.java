@@ -84,9 +84,7 @@ public class CArmy extends Army {
      * count followed by that many key/unit-ID pairs, the opposing-force BV size, a commander count followed by that
      * many commander unit IDs, a player-lock flag, and a disabled flag.
      * <p>
-     * Quirk/bug note: for each referenced unit ID, {@code player.getUnit(id)} is looked up and then
-     * {@code unit.getId()} is called unconditionally before the null-check comment below it — if the player does not
-     * have a unit with that ID, this will throw a {@link NullPointerException} rather than skipping gracefully.
+     * Units that the player does not have are left out.
      */
     public void fromString(String s, CPlayer player, String delimiter, IClient client) {
         this.client = client;
@@ -104,7 +102,7 @@ public class CArmy extends Army {
 
             // do not add units with id 0 as their id has already been replaced
             // --Torren
-            if (unit.getId() != 0) {
+            if ((unit != null) && (unit.getId() != 0)) {
                 addUnit(unit);
             }
         }

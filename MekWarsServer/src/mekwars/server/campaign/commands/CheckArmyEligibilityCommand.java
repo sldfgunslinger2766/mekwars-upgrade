@@ -102,7 +102,7 @@ public class CheckArmyEligibilityCommand implements Command {
         //breaks passed. check the op.
         String s = CampaignMain.campaignMain.getOpsManager()
                          .validateShortAttack(p, currA, currO, null, -1, false);
-        if (s != null && !s.trim().equals("")) {
+        if (s != null && !s.trim().isEmpty()) {
             CampaignMain.campaignMain.toUser("AM:" + opName + " is illegal for Army #" + armyid + " " + s,
                   Username,
                   true);

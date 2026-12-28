@@ -40,6 +40,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -52,6 +53,7 @@ import mekwars.common.Unit;
 import mekwars.common.util.UnitComponents;
 import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.SUnit;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedConstruction;
@@ -112,5 +114,33 @@ class RepodCostsTest extends CommandTestBase {
         verify(hanse).addMoney(-15);
         verify(hanse).addInfluence(-3);
         verify(davion).addPP(Unit.HEAVY, Unit.MEK, -7, false);
+    }
+
+    @Test
+    void clientLearnsWhichPartsAreLeft() {
+        campaign.set("RepodUsesFactory", false).set("UseCommonTableForRepod", false).set("RandomRepodOnly", false)
+              .set("UsePartsRepair", true).set("DoesRepodCost", false);
+        doReturn(new Hashtable<>()).when(campaign.main()).getOmniVariantMods();
+        SUnit unit = giveUnit(hanse);
+        BipedMek present = orion("A");
+        when(unit.getEntity()).thenReturn(present);
+        when(unit.isOmni()).thenReturn(true);
+        UnitComponents parts = spy(new UnitComponents());
+        parts.add("Heat Sink", 3);
+        doReturn("").when(parts).canRepoUnit(any(), any());
+        doReturn(true).when(parts).repoUnit(any(), any());
+        when(hanse.getUnitParts()).thenReturn(parts);
+
+        try (MockedStatic<BuildTable> tables = mockStatic(BuildTable.class);
+              MockedConstruction<SUnit> units = mockConstruction(SUnit.class,
+                    (variant, context) -> prepareVariant(variant))) {
+            tables.when(() -> BuildTable.getFileName(anyString(), anyString(), anyString(), anyInt()))
+                  .thenReturn("Davion_Heavy.txt");
+            tables.when(() -> BuildTable.readUnitFiles(any())).thenReturn(List.of(FILE));
+
+            send(new RepodCommand(), UNIT + "#" + FILE, hanse);
+        }
+
+        assertMessage("PL|RPPC|Heat Sink|3|");
     }
 }

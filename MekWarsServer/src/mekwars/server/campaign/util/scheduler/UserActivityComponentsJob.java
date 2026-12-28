@@ -107,7 +107,7 @@ public class UserActivityComponentsJob implements Job, MWRepeatingJob, JobIdenti
         Trigger trigger = newTrigger()
                                 .withIdentity(userName + "_compsTrigger", "ActivityGroup")
                                 .startAt(new java.util.Date(java.util.Calendar.getInstance().getTimeInMillis() +
-                                                                  frequency * 1000))
+                                                                  frequency * 1000L))
                                 .withSchedule(simpleSchedule()
                                                     .withIntervalInSeconds(frequency)
                                                     .repeatForever())
@@ -271,7 +271,7 @@ public class UserActivityComponentsJob implements Job, MWRepeatingJob, JobIdenti
         Trigger trigger = newTrigger()
                                 .withIdentity(userName + "_compsTrigger", "ActivityGroup")
                                 .startAt(new java.util.Date(java.util.Calendar.getInstance().getTimeInMillis() +
-                                                                  frequency * 1000))
+                                                                  frequency * 1000L))
                                 .withSchedule(simpleSchedule()
                                                     .withIntervalInSeconds(frequency)
                                                     .repeatForever())

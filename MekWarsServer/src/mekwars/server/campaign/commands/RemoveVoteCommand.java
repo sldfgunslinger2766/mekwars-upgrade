@@ -77,7 +77,7 @@ public class RemoveVoteCommand implements Command {
         String recipientName = "";//blank string
 
         try {
-            recipientName = new String(command.nextToken()).toString();
+            recipientName = command.nextToken();
         }//end try
         catch (NumberFormatException ex) {
             CampaignMain.campaignMain.toUser(

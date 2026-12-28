@@ -37,7 +37,6 @@ import java.io.Serial;
 import java.text.DecimalFormat;
 import java.util.Arrays;
 import java.util.TreeMap;
-
 import javax.swing.table.AbstractTableModel;
 
 import megamek.codeUtilities.MathUtility;
@@ -291,7 +290,7 @@ class TableViewerModel extends AbstractTableModel {
                 sortedUnits = currentUnits.values().toArray(sortedUnits);
                 Arrays.sort(sortedUnits,
                       (o1, o2) -> {
-                          Double d1 = 0.0;
+                          double d1 = 0.0;
                           double d2 = 0.0;
 
                           if (o1 != null) {
@@ -302,7 +301,7 @@ class TableViewerModel extends AbstractTableModel {
                               d2 = o2.getFrequency();
                           }
 
-                          return d1.compareTo(d2);
+                          return Double.compare(d1, d2);
                       });
                 return sortedUnits;
 

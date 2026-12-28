@@ -58,6 +58,8 @@
 //imports
 package mekwars.server.campaign;
 
+import java.util.Objects;
+
 public final class SmallPlayer implements Comparable<Object> {
 
     //VARIABLES
@@ -113,14 +115,13 @@ public final class SmallPlayer implements Comparable<Object> {
 
     @Override
     public boolean equals(Object o) {
-        try {
-            mekwars.server.campaign.SmallPlayer smallp = (mekwars.server.campaign.SmallPlayer) o;
-            if (smallp.getName().equals(this.getName())) {return true;}
-            return false;
-        } catch (Exception ex) {
-            return false;
-        }
-    }//end equals(Object o)
+        return (o instanceof SmallPlayer other) && Objects.equals(other.getName(), getName());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getName());
+    }
 
     public String getName() {
         return name;
@@ -153,7 +154,7 @@ public final class SmallPlayer implements Comparable<Object> {
     public double getRatingRounded() {
         double r = getRating();
         java.math.BigDecimal bd = new java.math.BigDecimal(r);
-        bd = bd.setScale(2, java.math.BigDecimal.ROUND_HALF_UP);
+        bd = bd.setScale(2, java.math.RoundingMode.HALF_UP);
         r = bd.doubleValue();
         return r;
     }

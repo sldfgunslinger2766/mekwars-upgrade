@@ -216,10 +216,11 @@ public class OperationViewerDialog extends JDialog implements Runnable {
                 if (!fileEntry.isDirectory() && fileEntry.getName().endsWith(".xml")) {
                     MMNetXStream xml = new MMNetXStream();
 
-                    try {
-                        properties = (Properties) xml.fromXML(new FileReader(fileEntry));
-                    } catch (FileNotFoundException e) {
-                        LOGGER.error(e, "File not found: {}", e.getLocalizedMessage());
+                    try (FileReader reader = new FileReader(fileEntry)) {
+                        properties = (Properties) xml.fromXML(reader);
+                    } catch (IOException e) {
+                        LOGGER.error(e, "Operation {} cannot be read", fileEntry.getName());
+                        continue;
                     }
 
                     operation = new Operation(fileEntry.getName().replace(".xml", ""),

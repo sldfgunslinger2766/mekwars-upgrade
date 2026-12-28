@@ -108,7 +108,7 @@ public class SetMOTDCommand implements Command {
             return;
         }
 
-        if (motd.trim().equals("") || motd.trim().equalsIgnoreCase("clear")) {
+        if (motd.trim().isEmpty() || motd.trim().equalsIgnoreCase("clear")) {
             p.getMyHouse().setMessageOfTheDay("");
             CampaignMain.campaignMain.toUser("AM:MOTD cleared.", Username, true);
             return;
@@ -127,7 +127,6 @@ public class SetMOTDCommand implements Command {
             return;
         }
 
-        boolean allowPlanets = CampaignMain.campaignMain.getBooleanConfig("AllowPlanetsInMOTD");
         motd = StringUtil.sanitize(motd);
 
         p.getMyHouse().setMessageOfTheDay(motd + "<p> -- Set by " + p.getName());

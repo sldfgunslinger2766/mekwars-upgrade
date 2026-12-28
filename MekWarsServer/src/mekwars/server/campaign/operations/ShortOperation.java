@@ -156,7 +156,6 @@ public class ShortOperation implements Comparable<Object> {
      * version of named ops/mods when game ends.
      */
     private final String opName;
-    private final TreeMap<String, String> playerModifyingOps;
     private final OperationReporter reporter = new OperationReporter();
     public Vector<SUnit> preCapturedUnits = null;
     // Starting values. Used in /c mod games and in ShortResolver. Increased by addAttacker/Defender.
@@ -233,7 +232,6 @@ public class ShortOperation implements Comparable<Object> {
         this.fromReserve = fromReserve;
 
         // construct the treemap
-        playerModifyingOps = new TreeMap<>();
         chickenThreads = new TreeMap<>();
         attackers = new TreeMap<>();
         defenders = new TreeMap<>();
@@ -301,10 +299,6 @@ public class ShortOperation implements Comparable<Object> {
 
         attackers.put(sPlayer.getName().toLowerCase(), sArmy.getID());
         reporter.addAttacker(sPlayer.getName(), sArmy.getID());
-
-        if (!modName.isEmpty()) {
-            playerModifyingOps.put(sPlayer.getName().toLowerCase(), modName);
-        }
 
         // also, lock the participating army and update the client GUI
         sPlayer.lockArmy(sArmy.getID());
@@ -385,7 +379,6 @@ public class ShortOperation implements Comparable<Object> {
                 startingUnits -= army.getAmountOfUnits();
             }
         }
-        playerModifyingOps.remove(pNameLower);
     }
 
     /**
@@ -438,10 +431,6 @@ public class ShortOperation implements Comparable<Object> {
         defenders.put(p.getName().toLowerCase(), a.getID());
         reporter.addDefender(p.getName(), a.getID());
 
-        if (!modName.isEmpty()) {
-            playerModifyingOps.put(p.getName().toLowerCase(), modName);
-        }
-
         // also, lock the participating army and update the client GUI
         p.lockArmy(a.getID());
 
@@ -493,7 +482,6 @@ public class ShortOperation implements Comparable<Object> {
                 startingUnits -= army.getAmountOfUnits();
             }
         }
-        playerModifyingOps.remove(pNameLower);
     }
 
     /**
@@ -1715,7 +1703,7 @@ public class ShortOperation implements Comparable<Object> {
                                  " [" +
                                  targetWorld.getName() +
                                  "] {" +
-                                 aTerrain.getHumanReadableWeather() +
+                                 ((aTerrain == null) ? "" : aTerrain.getHumanReadableWeather()) +
                                  "} Duration: " +
                                  StringUtil.readableTime(completionTime - startTime) +
                                  " / Players: ");
@@ -1781,7 +1769,6 @@ public class ShortOperation implements Comparable<Object> {
     }
 
     public void switchPlayerStatusToFighting() {
-        Operation o = CampaignMain.campaignMain.getOpsManager().getOperation(opName);
         for (String currN : getAllPlayerNames()) {
             mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
 
@@ -1905,10 +1892,10 @@ public class ShortOperation implements Comparable<Object> {
             defendIntel += "<br>" + defendArtDesc;
         }
 
-        if (!o.getValue("AttackerBriefing").equals("")) {
+        if (!o.getValue("AttackerBriefing").isEmpty()) {
             attackIntel += "<br><b>Briefing:</b> " + o.getValue("AttackerBriefing");
         }
-        if (!o.getValue("DefenderBriefing").equals("")) {
+        if (!o.getValue("DefenderBriefing").isEmpty()) {
             defendIntel += "<br><b>Briefing:</b> " + o.getValue("DefenderBriefing");
         }
 
@@ -2457,7 +2444,7 @@ public class ShortOperation implements Comparable<Object> {
 
         // if this is a mod request, append the duration to pre-built header
         if (mod) {
-            Long duration = System.currentTimeMillis() - startTime;
+            long duration = System.currentTimeMillis() - startTime;
             String readableDuration = StringUtil.readableTime(duration);
             resultString += modHeader + " / Duration: " + readableDuration + "]<br>";
         }
@@ -2560,7 +2547,7 @@ public class ShortOperation implements Comparable<Object> {
         }
 
         // now, if multiString actually exists ...
-        if (!multiPlayerString.equals("")) {
+        if (!multiPlayerString.isEmpty()) {
             resultString += "<br>" + multiPlayerString;
         }
 
@@ -2572,13 +2559,13 @@ public class ShortOperation implements Comparable<Object> {
      */
     private String getFinishedInfo(boolean complete, boolean mod) {
 
-        Long age = System.currentTimeMillis() - completionTime;
+        long age = System.currentTimeMillis() - completionTime;
         String toReturn = StringUtil.readableTime(age) + " ago: ";
 
         // determine how much to return (player or faction names)
         if (mod) {
 
-            Long duration = completionTime - startTime;
+            long duration = completionTime - startTime;
             String readableDuration = StringUtil.readableTime(duration);
             toReturn += modHeader + " / Duration: " + readableDuration + "]<br>";
             toReturn += completeFinishedString;

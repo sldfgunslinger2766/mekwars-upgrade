@@ -49,13 +49,10 @@
 
 package mekwars.server.campaign.commands.admin;
 
-import megamek.logging.MMLogger;
 import mekwars.common.House;
 import mekwars.server.campaign.CampaignMain;
 
 public class SingASongCommand implements mekwars.server.campaign.commands.Command {
-    private static final MMLogger LOGGER = MMLogger.create(SingASongCommand.class);
-
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Song Name";
 
@@ -96,7 +93,7 @@ public class SingASongCommand implements mekwars.server.campaign.commands.Comman
             return;
         }
 
-        if (!startHouse.equals("")) {
+        if (!startHouse.isEmpty()) {
             faction = CampaignMain.campaignMain.getHouseFromPartialString(startHouse, null);
         }
 
@@ -154,10 +151,7 @@ public class SingASongCommand implements mekwars.server.campaign.commands.Comman
         java.io.File songList = new java.io.File("./data/songs.txt");
         CampaignMain.campaignMain.toUser("SM|Current song List", user, false);
         CampaignMain.campaignMain.toUser("SM|teapot", user, false);
-        java.io.BufferedReader dis = null;
-        try {
-            java.io.FileInputStream fis = new java.io.FileInputStream(songList);
-            dis = new java.io.BufferedReader(new java.io.InputStreamReader(fis));
+        try (java.io.BufferedReader dis = new java.io.BufferedReader(new java.io.FileReader(songList))) {
             while (dis.ready()) {
                 java.util.StringTokenizer song = new java.util.StringTokenizer(dis.readLine(), "|");
                 CampaignMain.campaignMain.toUser("SM|" + song.nextToken(), user, false);
@@ -165,12 +159,6 @@ public class SingASongCommand implements mekwars.server.campaign.commands.Comman
         } catch (Exception ex) {
             //No song list found;
             return;
-        } finally {
-            try {
-                dis.close();
-            } catch (java.io.IOException e) {
-                LOGGER.error(e, "");
-            }
         }
 
     }
@@ -181,10 +169,7 @@ public class SingASongCommand implements mekwars.server.campaign.commands.Comman
         String Song = "I'm a little teapot!#Short and Stout#Here is my handle#Here is my Spout#When I get all steamed up#Hear me shout!#Tip me over#And pour me out!";
         if (songName.equalsIgnoreCase("teapot")) {return Song;}
         java.io.File songList = new java.io.File("./data/songs.txt");
-        java.io.BufferedReader dis = null;
-        try {
-            java.io.FileInputStream fis = new java.io.FileInputStream(songList);
-            dis = new java.io.BufferedReader(new java.io.InputStreamReader(fis));
+        try (java.io.BufferedReader dis = new java.io.BufferedReader(new java.io.FileReader(songList))) {
             while (dis.ready()) {
                 java.util.StringTokenizer song = new java.util.StringTokenizer(dis.readLine(), "|");
                 if (song.nextToken().equalsIgnoreCase(songName)) {
@@ -194,12 +179,6 @@ public class SingASongCommand implements mekwars.server.campaign.commands.Comman
             }
         } catch (Exception ex) {
             return null;
-        } finally {
-            try {
-                dis.close();
-            } catch (java.io.IOException e) {
-                LOGGER.error(e, "");
-            }
         }
 
         return null;

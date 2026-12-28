@@ -96,16 +96,7 @@ import megamek.logging.MMLogger;
                     try {
                         wNames.append(winners.get(name).getName());
                     } catch (Exception e) {
-                        if (wNames == null) {
-                            LOGGER.info("wNames is null");
-                        } else if (winners == null) {
-                            LOGGER.info("winners is null");
-                        } else {
-                            LOGGER.info("Winners must have returned a null object");
-                            LOGGER.info("looking for: " + name);
-                            LOGGER.info("size: " + winners.size());
-                            LOGGER.info("conents: " + winners.keySet().toString());
-                        }
+                        LOGGER.warn("The winner {} is missing in {}", name, winners.keySet());
                     }
                 }
                 count++;

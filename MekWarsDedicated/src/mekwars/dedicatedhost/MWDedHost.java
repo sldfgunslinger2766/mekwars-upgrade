@@ -162,8 +162,6 @@ public final class MWDedHost extends GameHost implements IClient {
     // can be done on a ded.
     int dedRestartAt = 50; // number of games played on a ded before auto
     // restart.
-    int savedGamesMaxDays = 30; // max number of days a save game can be before
-    // its deleted.
     long TimeOut = 120;
     long LastPing = 0;
     int Status = 0;
@@ -721,7 +719,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
         // reread the config to allow the user to change setting during runtime
         String ip = "127.0.0.1";
-        if (!getConfigParam("IP:").equals("")) {// IP Setting set, override IP
+        if (!getConfigParam("IP:").isEmpty()) {// IP Setting set, override IP
             // detection.
             try {
                 ip = getConfigParam("IP:");
@@ -934,7 +932,7 @@ public final class MWDedHost extends GameHost implements IClient {
          * Commands that can only be executed by owners, mods, or in the absence
          * of an owner list.
          */
-        while (myDedOwners.equals("") || own.hasMoreTokens()) {
+        while (myDedOwners.isEmpty() || own.hasMoreTokens()) {
 
             if (own.hasMoreTokens()) {
                 owner = own.nextToken();
@@ -942,7 +940,7 @@ public final class MWDedHost extends GameHost implements IClient {
                 owner = "";
             }
 
-            if (myDedOwners.equals("") || name.equals(owner) || (getUser(name).getUserLevel() >= 100)) {
+            if (myDedOwners.isEmpty() || name.equals(owner) || (getUser(name).getUserLevel() >= 100)) {
                 // if no owners set, anyone can send commands
 
                 if (command.equals("restart")) { // Restart the dedicated
@@ -1029,7 +1027,7 @@ public final class MWDedHost extends GameHost implements IClient {
                 } else if (command.startsWith("owner ")) { // add new owner(s)
 
                     LOGGER.info("Owner command received from " + name);
-                    if (!myDedOwners.equals("")) {
+                    if (!myDedOwners.isEmpty()) {
                         myDedOwners = myDedOwners + "$";
                     }
 
@@ -1210,7 +1208,7 @@ public final class MWDedHost extends GameHost implements IClient {
                     if (command.startsWith("loadgame ")) {
                         filename = command.substring(("loadgame ").length()).trim();
                     }
-                    if (command.equals("loadgame") || filename.equals("")) {
+                    if (command.equals("loadgame") || filename.isEmpty()) {
                         filename = "autosave.sav";
                     }
                     if (myServer != null) {
@@ -1236,7 +1234,7 @@ public final class MWDedHost extends GameHost implements IClient {
                     if (command.startsWith("loadgamewithfullpath ")) {
                         filename = command.substring(("loadgamewithfullpath ").length()).trim();
                     }
-                    if (command.equals("loadgamewithfullpath") || filename.equals("")) {
+                    if (command.equals("loadgamewithfullpath") || filename.isEmpty()) {
                         filename = "autosave.sav";
                     }
                     if (myServer != null) {
@@ -1687,10 +1685,10 @@ public final class MWDedHost extends GameHost implements IClient {
         if (p.endsWith(":")) {
             p = p.substring(0, p.lastIndexOf(":"));
         }
-        if (p.equals("NAME") && !(myUsername.equals(""))) {
+        if (p.equals("NAME") && !(myUsername.isEmpty())) {
             return myUsername;
         }
-        if (p.equals("NAMEPASSWORD") && !password.equals("")) {
+        if (p.equals("NAMEPASSWORD") && !password.isEmpty()) {
             return password;
         }
 
@@ -1699,7 +1697,7 @@ public final class MWDedHost extends GameHost implements IClient {
             tparam = "";
         }
 
-        if (tparam.equals("") && p.equals("NAME") && isDedicated()) {
+        if (tparam.isEmpty() && p.equals("NAME") && isDedicated()) {
             LOGGER.info("Error: no dedicated name set.");
             System.exit(1);
         }
@@ -2064,7 +2062,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
     @Override
     public void connectToServer(String ip, int port) {
-        if ((myUsername == null) || myUsername.equals("")) {
+        if ((myUsername == null) || myUsername.isEmpty()) {
             errorMessage("Username not set.");
             return;
         }

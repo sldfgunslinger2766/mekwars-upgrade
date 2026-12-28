@@ -92,7 +92,7 @@ public class SetHouseLogoCommand implements mekwars.server.campaign.commands.Com
             return;
         }
 
-        if (logo.equals("")) {
+        if (logo.isEmpty()) {
             CampaignMain.campaignMain.toUser("Can't use a blank logo name.", Username, true);
             return;
         }

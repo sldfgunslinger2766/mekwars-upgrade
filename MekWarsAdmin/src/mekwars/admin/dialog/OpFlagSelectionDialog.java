@@ -141,7 +141,7 @@ public class OpFlagSelectionDialog extends JDialog implements ActionListener {
                     @Override
                     public void run() {
                         String text = nameField.getText();
-                        if (text == null || text.equals("")) {
+                        if (text == null || text.isEmpty()) {
                             matchingCommandList.setListData(allCommandNames);
                             return;
                         }
@@ -273,7 +273,7 @@ public class OpFlagSelectionDialog extends JDialog implements ActionListener {
         if (command.equals(okayCommand)) {
             String selectedCommand = (String) matchingCommandList.getSelectedValue();
             if (selectedCommand == null) {selectedCommand = nameField.getText();}
-            if (selectedCommand == null || selectedCommand.equals("")) {return;}
+            if (selectedCommand == null || selectedCommand.isEmpty()) {return;}
             if (matchingCommandList.getModel().getSize() >= 1) {
                 // JList.getSelectedValues deprecated
                 //setCommandName(matchingCommandList.getSelectedValues());

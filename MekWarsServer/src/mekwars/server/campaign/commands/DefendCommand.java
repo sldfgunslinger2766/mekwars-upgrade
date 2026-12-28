@@ -201,7 +201,7 @@ public class DefendCommand implements Command {
 
             // is an opponent (BV wise), so check for an op match
             String s = CampaignMain.campaignMain.getOpsManager().validateShortDefense(dp, da, o, null);
-            if (s != null && !s.trim().equals("")) {
+            if (s != null && !s.trim().isEmpty()) {
                 CampaignMain.campaignMain.toUser("AM:Defend failed " + s, Username, true);
                 return;
             }

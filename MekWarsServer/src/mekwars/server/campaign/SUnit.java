@@ -1231,27 +1231,19 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
 
     @Override
     public boolean equals(Object o) {
+        return (o instanceof SUnit other) &&
+                     (other.getId() == getId()) &&
+                     other.getUnitFilename().equals(getUnitFilename()) &&
+                     (other.getPilot().getGunnery() == getPilot().getGunnery()) &&
+                     (other.getPilot().getPiloting() == getPilot().getPiloting());
+    }
 
-        mekwars.server.campaign.SUnit m = null;
-        try {
-            m = (mekwars.server.campaign.SUnit) o;
-        } catch (ClassCastException e) {
-            return false;
-        }
-
-        if (m == null) {
-            return false;
-        }
-
-        if ((m.getId() == getId()) &&
-                  m.getUnitFilename().equals(getUnitFilename()) &&
-                  (m.getPilot().getGunnery() == getPilot().getGunnery()) &&
-                  (m.getPilot().getPiloting() == getPilot().getPiloting())) {
-            return true;
-        }
-
-        // else
-        return false;
+    /**
+     * Uses only the ID, because the pilot of a unit changes.
+     */
+    @Override
+    public int hashCode() {
+        return Integer.hashCode(getId());
     }
 
     /**

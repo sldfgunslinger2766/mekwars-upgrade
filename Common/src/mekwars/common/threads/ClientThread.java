@@ -708,7 +708,6 @@ public class ClientThread extends Thread implements CloseClientListener {
      */
     private ArrayList<BuildingTemplate> generateRandomBuildings(MapSettings mapSettings, Buildings buildingTemplate) {
         ArrayList<BuildingTemplate> buildingList = new ArrayList<>();
-        ArrayList<BuildingType> buildingTypes = new ArrayList<>();
 
         int width = mapSettings.getBoardWidth();
         int height = mapSettings.getBoardHeight();

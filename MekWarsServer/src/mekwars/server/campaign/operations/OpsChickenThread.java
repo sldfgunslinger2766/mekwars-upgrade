@@ -49,11 +49,11 @@
 
 package mekwars.server.campaign.operations;
 
+import megamek.logging.MMLogger;
 import mekwars.common.Unit;
 import mekwars.common.UnitFactory;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.common.util.StringUtils;
-import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
 public class OpsChickenThread extends Thread {
@@ -131,7 +131,7 @@ public class OpsChickenThread extends Thread {
 
             // wait for the proscribed amount of time
             try {
-                this.wait(waittime * 1000);// time given in seconds
+                this.wait(waittime * 1000L);// time given in seconds
             } catch (Exception ex) {
                 LOGGER.error(ex, "");
             }

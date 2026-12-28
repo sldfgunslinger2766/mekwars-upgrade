@@ -74,9 +74,9 @@ public class CampaignConfigCommand implements mekwars.server.campaign.commands.C
             return;
         }
 
-        try {//Try to read the config file
-            CampaignMain.campaignMain.getConfig().load(new java.io.FileInputStream(
-                  CampaignMain.campaignMain.getServer().getConfigParam("CAMPAIGNCONFIG")));
+        try (java.io.FileInputStream configFile = new java.io.FileInputStream(
+              CampaignMain.campaignMain.getServer().getConfigParam("CAMPAIGN_CONFIG"))) {
+            CampaignMain.campaignMain.getConfig().load(configFile);
         } catch (Exception ex) {
             LOGGER.error(ex, "");
             CampaignMain.campaignMain.toUser("Failed to read campaign config.", Username, true);

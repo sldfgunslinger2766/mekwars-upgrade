@@ -902,7 +902,6 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
 
         planetTerrains.removeActionListener(this);
         planetTerrains.removeAllItems();
-        int indexer = 0;
         while (terrains.hasNext()) {
             Continent terrain = terrains.next();
             String displayName = terrain.getDropBoxName();
@@ -1223,10 +1222,8 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
 
         panel1.add(new JLabel(MESSAGES.getString("terrains"), JLabel.CENTER));
 
-        ArrayList<String> displayTerrainList = new ArrayList<String>();
         Iterator<Continent> terrains = selectedPlanet.getEnvironments().iterator();
         planetTerrains = new JComboBox();
-        int indexer = 0;
         while (terrains.hasNext()) {
             Continent terrain = terrains.next();
             String displayName = terrain.getDropBoxName();

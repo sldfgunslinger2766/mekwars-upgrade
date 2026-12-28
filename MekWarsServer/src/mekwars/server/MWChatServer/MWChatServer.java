@@ -284,8 +284,8 @@ public class MWChatServer implements ICommands {
                     if (_asciiRoomNames) {
                         for (int i = 0; i < roomName.length(); i++) {
                             int c = roomName.charAt(i);
-                            // don't include space or DEL
-                            if (c <= 32 && c >= 128) {
+                            // no control characters; the space is allowed, because "Main Chat" has one
+                            if ((c < 32) || (c >= 127)) {
                                 LOGGER.info(client.getUserId() + " room creation rejected: " + roomName);
                                 throw new Exception(ICommands.INVALID_CHARACTER);
                             }
