@@ -33,7 +33,6 @@
 
 package mekwars.server.MWChatServer;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -42,16 +41,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.Properties;
+import java.util.Map;
 
 import mekwars.server.MWChatServer.auth.IAuthenticator;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 /** Tests the rooms of the chat, its lists of users, and its texts. */
 class RoomServerTest {
@@ -60,13 +61,28 @@ class RoomServerTest {
     private final MWChatClient theodore = client("Theodore");
     private RoomServer room;
 
-    @BeforeAll
-    static void createTexts() {
-        Properties texts = new Properties();
-        texts.setProperty("op.add", "{0} makes {1} an operator");
-        texts.setProperty("op.denied", "denied");
-        texts.setProperty("op.remove.confirm", "no operator in {0}");
-        Translator.init(texts);
+    private static final Map<String, String> TEXTS = Map.of("op.add", "{0} makes {1} an operator",
+          "op.denied", "denied",
+          "op.remove.confirm", "no operator in {0}");
+
+    private MockedStatic<Translator> translator;
+
+    /** The real texts can be set only once for all tests that run in the same process. */
+    @BeforeEach
+    void setTexts() {
+        translator = mockStatic(Translator.class, call -> {
+            Object[] arguments = call.getRawArguments();
+            String text = TEXTS.get((String) arguments[0]);
+            for (int i = 1; i < arguments.length; i++) {
+                text = text.replace("{" + (i - 1) + "}", (String) arguments[i]);
+            }
+            return text;
+        });
+    }
+
+    @AfterEach
+    void restoreTexts() {
+        translator.close();
     }
 
     @BeforeEach
