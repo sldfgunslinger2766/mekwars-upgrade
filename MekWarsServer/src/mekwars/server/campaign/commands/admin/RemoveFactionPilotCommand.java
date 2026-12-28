@@ -62,7 +62,6 @@ public class RemoveFactionPilotCommand implements mekwars.server.campaign.comman
 
         String house = "";
         String type = "";
-        String weight = "";
         String position = "";
 
         try {
@@ -76,9 +75,7 @@ public class RemoveFactionPilotCommand implements mekwars.server.campaign.comman
 
         try {
             if (type.equalsIgnoreCase("all")) {
-                if (weight.equalsIgnoreCase("all")) {
-                    h.getPilotQueues().flushQueue();
-                }
+                h.getPilotQueues().flushQueue();
             } else {
                 position = command.nextToken();
                 if (position.equalsIgnoreCase("all")) {
@@ -108,4 +105,3 @@ public class RemoveFactionPilotCommand implements mekwars.server.campaign.comman
 
     public void setExecutionLevel(int i) {accessLevel = i;}
 }
-

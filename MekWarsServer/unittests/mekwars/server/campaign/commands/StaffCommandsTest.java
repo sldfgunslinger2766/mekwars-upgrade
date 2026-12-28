@@ -92,7 +92,6 @@ import mekwars.server.campaign.operations.OperationManager;
 import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.campaign.pilot.SPilot;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -321,7 +320,6 @@ class StaffCommandsTest extends CommandTestBase {
     // The next test shows an error in the program. It expects the right behavior and is to be enabled with the fix.
 
     @Test
-    @Disabled("Bug: the room in the barracks of the administrator is checked, not that of the player")
     void newPilotNeedsRoomWithTheReceiver() {
         campaign.set("AllowPersonalPilotQueues", true).set("AllowPlayerToBuyPilotsFromHouseWhenPoolIsFull", false);
         when(hanse.getPersonalPilotQueue().getPilotQueue(anyInt(), anyInt())).thenReturn(new LinkedList<>());

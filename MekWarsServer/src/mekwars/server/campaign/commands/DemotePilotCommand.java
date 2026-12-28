@@ -114,7 +114,21 @@ public class DemotePilotCommand implements Command {
             return;
         }
 
+        // the same check as in PromotePilotCommand
+        boolean isInArmy = player.getArmies().stream().anyMatch(army -> army.isUnitInArmy(unit));
+        if (isInArmy && (player.getDutyStatus() != mekwars.server.campaign.SPlayer.STATUS_RESERVE)) {
+            CampaignMain.campaignMain.toUser(
+                  "AM:Your pilot is on patrol or fighting and needs to return to base before losing a skill.",
+                  Username,
+                  true);
+            return;
+        }
+
         ps = SPilotSkills.getPilotSkill(skill);
+        if (ps == null) {
+            CampaignMain.campaignMain.toUser("AM:There is no skill " + skill + ".", Username, true);
+            return;
+        }
 
         if (!pilot.getSkills().has(ps)) {
             CampaignMain.campaignMain.toUser("AM:" + pilot.getName() + " does not have " + ps.getName() + ".",
@@ -172,8 +186,6 @@ public class DemotePilotCommand implements Command {
             (ps).removeFromPilot(pilot);
         }
 
-        (ps).modifyPilot(pilot);
-
         pilot.setExperience(pilot.getExperience() + (int) cost);
 
         unit.setPilot(pilot);
@@ -187,6 +199,14 @@ public class DemotePilotCommand implements Command {
                                                " exp.", Username);
         CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toString(true), Username, false);
 
+        // correct the BV of any army which contains the unit
+        for (mekwars.server.campaign.SArmy army : player.getArmies()) {
+            if (army.isUnitInArmy(unit)) {
+                army.setBV(0);
+                CampaignMain.campaignMain.toUser("PL|SAD|" + army.toString(true, "%"), player.getName(), false);
+                CampaignMain.campaignMain.getOpsManager().checkOperations(army, true);
+            }
+        }
     }// end process()
 
     public int getExecutionLevel() {

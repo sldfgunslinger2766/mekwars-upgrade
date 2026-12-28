@@ -53,10 +53,10 @@
  */
 package mekwars.server.campaign.pilot.skills;
 
+import megamek.common.units.Entity;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
-import megamek.common.units.Entity;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -121,6 +121,9 @@ public class ManeuveringAceSkill extends SPilotSkill {
 
             double topSpeed = unit.getRunMP();
             mekwars.server.campaign.SHouse house = CampaignMain.campaignMain.getHouseFromPartialString(p.getCurrentFaction());
+            if (house == null) {
+                return getBVMod(unit);
+            }
             double baseBVMod = house.getDoubleConfig("ManeuveringAceBaseBVMod");
             double speedRating = house.getDoubleConfig("ManeuveringAceSpeedRating");
             double total = topSpeed / speedRating;

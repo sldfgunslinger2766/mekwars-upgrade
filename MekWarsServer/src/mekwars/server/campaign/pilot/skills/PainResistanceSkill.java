@@ -122,7 +122,9 @@ public class PainResistanceSkill extends SPilotSkill {
     public int getBVMod(Entity unit, mekwars.server.campaign.pilot.SPilot p) {
         //BK repeat of comments in getBVMod(Entity unit)
         mekwars.server.campaign.SHouse house = CampaignMain.campaignMain.getHouseFromPartialString(p.getCurrentFaction());
-        int PainResistanceBVBaseMod = house.getIntegerConfig("PainResistanceBaseBVMod");
+        int PainResistanceBVBaseMod = (house == null)
+                                            ? CampaignMain.campaignMain.getIntegerConfig("PainResistanceBaseBVMod")
+                                            : house.getIntegerConfig("PainResistanceBaseBVMod");
         boolean b = false;
         if (unit instanceof Mek) {
             Mek m = (Mek) unit;

@@ -53,10 +53,10 @@
  */
 package mekwars.server.campaign.pilot.skills;
 
+import megamek.common.units.Entity;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
-import megamek.common.units.Entity;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -109,6 +109,10 @@ public class TacticalGeniusSkill extends SPilotSkill {
     @Override
     public int getBVMod(Entity unitl, mekwars.server.campaign.pilot.SPilot p) {
         mekwars.server.campaign.SHouse house = CampaignMain.campaignMain.getHouseFromPartialString(p.getCurrentFaction());
+
+        if (house == null) {
+            return CampaignMain.campaignMain.getIntegerConfig("TacticalGeniusBVMod");
+        }
         return house.getIntegerConfig("TacticalGeniusBVMod");
     }
 }

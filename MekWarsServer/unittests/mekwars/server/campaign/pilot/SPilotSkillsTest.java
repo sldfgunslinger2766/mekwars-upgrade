@@ -49,15 +49,14 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import megamek.common.units.Mek;
-import mekwars.common.Unit;
 import mekwars.common.MegaMekPilotOption;
+import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.TestCampaign;
 import mekwars.server.campaign.pilot.skills.SPilotSkill;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -173,6 +172,22 @@ class SPilotSkillsTest {
     }
 
     @Test
+    void traitHelpsToGainASkillThatHasNoChanceItself() {
+        SPilotSkill dodge = SPilotSkills.getPilotSkill("DM");
+        doReturn(new Vector<>(List.of("Agile*" + dodge.getId() + "*10"))).when(campaign.main()).getFactionTraits(any());
+        SPilotSkill trait = SPilotSkills.getPilotSkill(PilotSkill.TraitID);
+        pilot.setTraitName("Agile");
+        trait.addToPilot(pilot);
+        unitTypesOfSkills().forEach(
+              arguments -> chanceEverywhere(SPilotSkills.getPilotSkill((String) arguments.get()[0]), 0));
+
+        assertEquals(dodge.getId(), SPilotSkills.getRandomSkill(pilot, Unit.MEK).getId());
+
+        dodge.addToPilot(pilot);
+        assertNull(SPilotSkills.getRandomSkill(pilot, Unit.MEK), "the pilot has the skill already");
+    }
+
+    @Test
     void clanPilotTrainingCannotBeGained() {
         SPilotSkill skill = SPilotSkills.getPilotSkill("CPT");
 
@@ -211,7 +226,6 @@ class SPilotSkillsTest {
 
     @ParameterizedTest
     @CsvSource({"TG, TacticalGeniusBVMod", "VDNI, VDNIBaseBVMod", "PS, PainShuntBaseBVMod"})
-    @Disabled("Bug: the BV modifier fails with a NullPointerException for a pilot without a faction")
     void pilotWithoutFactionGetsTheCampaignModifierToo(String skill, String setting) {
         campaign.set(setting, 123);
 

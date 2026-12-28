@@ -53,13 +53,13 @@
  */
 package mekwars.server.campaign.pilot.skills;
 
+import megamek.common.battleValue.BVCalculator;
+import megamek.common.equipment.Mounted;
+import megamek.common.equipment.WeaponType;
+import megamek.common.units.Entity;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
-import megamek.common.units.Entity;
-import megamek.common.equipment.Mounted;
-import megamek.common.equipment.WeaponType;
-import megamek.common.battleValue.BVCalculator;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -137,7 +137,7 @@ public class GunneryLaserSkill extends SPilotSkill {
         int gunneryLaserBVBaseMod = CampaignMain.campaignMain.getIntegerConfig("GunneryLaserBaseBVMod");
 
         for (Mounted weapon : unit.getWeaponList()) {
-            if (weapon.getType().hasFlag(WeaponType.F_ENERGY)) {
+            if (weapon.getType().hasFlag(WeaponType.F_ENERGY) && !weapon.getType().hasFlag(WeaponType.F_AMS)) {
                 numberOfLasers++;
             }
         }

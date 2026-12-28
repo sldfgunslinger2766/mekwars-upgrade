@@ -50,7 +50,6 @@ import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.pilot.SPilotSkills;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests how players spend the experience of their pilots on skills and sell skills again. */
@@ -139,10 +138,7 @@ class PilotTrainingCommandsTest extends CommandTestBase {
         assertEquals(990, pilot.getExperience());
     }
 
-    // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fixes.
-
     @Test
-    @Disabled("Bug: a pilot can pay again for a skill that they already have")
     void skillIsOnlyBoughtOnce() {
         promote(DODGE);
         promote(DODGE);
@@ -151,7 +147,6 @@ class PilotTrainingCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: a skill that was sold still works in battles until the server starts again")
     void soldSkillHasNoEffect() {
         promote(DODGE);
         demote(DODGE);
@@ -160,7 +155,6 @@ class PilotTrainingCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: pilots who buy Edge share one level")
     void edgeOfOnePilotDoesNotChangeThatOfOthers() {
         SPilot other = new SPilot("Morgan", 4, 5);
         other.setExperience(1000);
@@ -175,7 +169,6 @@ class PilotTrainingCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: a pilot with gunnery 0 can go on to -1, which MegaMek does not know")
     void gunneryIsNeverNegative() {
         pilot.setGunnery(0);
         pilot.setPiloting(5);
@@ -186,7 +179,6 @@ class PilotTrainingCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: the skills of a pilot in a battle can be sold")
     void pilotInABattleKeepsTheSkills() {
         promote(DODGE);
         SArmy army = mock(SArmy.class);
@@ -197,5 +189,47 @@ class PilotTrainingCommandsTest extends CommandTestBase {
         demote(DODGE);
 
         assertTrue(pilot.getSkills().has(PilotSkill.DodgeManeuverSkillID));
+    }
+
+    @Test
+    void edgeIsBoughtAndSoldInLevels() {
+        campaign.set("MaxEdgeChanges", 2);
+        promote("Edge");
+        assertEquals(1, pilot.getSkills().getPilotSkill(PilotSkill.EdgeSkillID).getLevel());
+        promote("Edge");
+        assertEquals(2, pilot.getSkills().getPilotSkill(PilotSkill.EdgeSkillID).getLevel());
+        promote("Edge");
+        assertMessage("cannot raise your pilots Edge any higher");
+        assertEquals(1000 - 30 - 60, pilot.getExperience());
+
+        demote("Edge");
+        assertEquals(1, pilot.getSkills().getPilotSkill(PilotSkill.EdgeSkillID).getLevel());
+        assertEquals(1, pilot.getMegaMekOptions().size());
+        demote("Edge");
+        assertFalse(pilot.getSkills().has(PilotSkill.EdgeSkillID));
+        assertEquals(0, pilot.getMegaMekOptions().size());
+    }
+
+    @Test
+    void soldAstechNeedsTheOldNumberOfTechniciansAgain() {
+        campaign.set("chanceforATforMek", 10);
+        int bays = pilot.getBayModifier();
+        promote("Astech");
+        assertEquals(bays - 1, pilot.getBayModifier());
+
+        promote("Astech");
+        assertMessage("already has that skill");
+
+        demote("Astech");
+        assertEquals(bays, pilot.getBayModifier());
+        assertEquals(1000 - 10 + 5, pilot.getExperience());
+    }
+
+    @Test
+    void unknownSkillIsRefused() {
+        promote("Juggling");
+        assertMessage("There is no skill Juggling");
+        demote("Juggling");
+        assertEquals(1000, pilot.getExperience());
     }
 }

@@ -4,6 +4,14 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Corrections of the skills of pilots:
+  - Pilots who buy or gain Edge or Astech have a level of their own. Before, all of them shared one until a restart.
+  - A skill can be bought only once, and has no effect any more after it was sold. Skills cannot be sold in a battle.
+  - Gunnery and piloting cannot be bought below 0, and Edge cannot be gained above MaxEdgeChanges.
+  - The BV of the skills is also right for pilots without a faction, and the flat gunnery modifiers leave out anti-missile
+    systems.
+  - A trait helps to gain its skills even if the normal chances of all skills are 0.
++ CreatePilot checks the room of the player who gets the pilot, and RemoveFactionPilot with "all" removes all pilots.
 + Players leave their team when their battle is cancelled, and a new faction in a battle always gets a free team.
 + Units that were captured before a battle return only once if it is cancelled. Before, they were doubled for every
   additional defender.

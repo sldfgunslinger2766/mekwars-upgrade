@@ -57,7 +57,6 @@ import mekwars.server.campaign.TestCampaign;
 import mekwars.server.campaign.pilot.SPilot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -126,7 +125,6 @@ class SpecialPilotSkillsTest {
     }
 
     @Test
-    @Disabled("Bug: a pilot who has the maximum of Edge levels can still gain another one")
     void edgeCannotBeGainedAtTheMaximum() {
         EdgeSkill edge = new EdgeSkill(PilotSkill.EdgeSkillID);
         edge.setLevel(5);
@@ -217,7 +215,6 @@ class SpecialPilotSkillsTest {
 
     @ParameterizedTest
     @CsvSource({"GB, Ballistic", "GL, Laser"})
-    @Disabled("Bug: the flat gunnery modifier counts anti-missile systems, which the proportional one leaves out")
     void flatGunneryModifierLeavesOutAntiMissileSystems(String kind, String name) {
         campaign.set("USEFLATGUNNERY" + name.toUpperCase() + "MODIFIER", true)
               .set("Gunnery" + name + "BaseBVMod", 20);
@@ -298,7 +295,6 @@ class SpecialPilotSkillsTest {
     }
 
     @Test
-    @Disabled("Bug: without a faction, Maneuvering Ace gives 0 instead of using the campaign settings")
     void maneuveringAceUsesTheCampaignSettingsForAPilotWithoutFaction() {
         campaign.set("ManeuveringAceBaseBVMod", 50).set("ManeuveringAceSpeedRating", 5);
         Mek unit = unit(Mek.class);
@@ -308,7 +304,6 @@ class SpecialPilotSkillsTest {
     }
 
     @Test
-    @Disabled("Bug: the BV modifier of Pain Resistance fails with a NullPointerException without a faction")
     void painResistanceUsesTheCampaignSettingForAPilotWithoutFaction() {
         Mek unit = unit(Mek.class);
 

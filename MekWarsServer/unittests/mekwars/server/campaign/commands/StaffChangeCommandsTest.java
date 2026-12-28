@@ -244,7 +244,6 @@ class StaffChangeCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: the argument \"all\" for all pilots of a faction does nothing, but is reported as done")
     void allPilotsOfAFactionAreRemoved() {
         PilotQueues queues = mock(PilotQueues.class);
         when(davion.getPilotQueues()).thenReturn(queues);
