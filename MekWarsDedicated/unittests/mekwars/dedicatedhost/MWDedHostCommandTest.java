@@ -132,7 +132,16 @@ class MWDedHostCommandTest {
     void portsOutsideTheRangeAreNotUsed() {
         message("Owner", "port 70000");
 
-        verify(config).setParam("PORT", "2346");
+        verify(config, never()).setParam(anyString(), anyString());
+    }
+
+    @Test
+    void theNumberOfPlayersIsANumber() {
+        message("Owner", "players abc");
+        verify(config, never()).setParam(anyString(), anyString());
+
+        message("Owner", "players 6");
+        verify(config).setParam("MAXPLAYERS", "6");
     }
 
     @Test

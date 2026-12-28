@@ -4,6 +4,18 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Operation editor: 20 fields had names that the server does not know, so what was entered there had no effect.
+  They work now: vehicles, aerospace units and grouped ProtoMeks, which units count for the BV spread, the percentage
+  BV spread of the defender, players without conquest, repodding of omni units, and the depth of deep deployment.
+  Operators, please check these fields in your operations and save them again: old files hold the wrong names, which the
+  editor does not read, so it shows the defaults. Values that you wrote into the files by hand with the right names were
+  always used; the editor now shows and keeps them.
++ Client: the estimated repair costs count all damage of a unit with a damaged engine, and the missing points of the
+  rear armor. Loading the last automatic save also finds the saves of the rounds. "/mail name" without a comma shows
+  how to write it.
++ Client and dedicated host keep the saved settings and the list of operations if the server does not send new ones.
++ The commands "port" and "players" of a host ignore a port outside the range and a number of players that is no number.
++ The server configuration dialog no longer sends texts with several lines that were not changed.
 + Corrections of commands. Operators, please note:
   - Repod shows and charges the same extra costs of a variant (AddOmniVariantMod). Before, the offer left them out.
   - The access levels of GetServerMegaMekGameOptions and GetFactionConfigs in commands.dat work now. Before, everybody

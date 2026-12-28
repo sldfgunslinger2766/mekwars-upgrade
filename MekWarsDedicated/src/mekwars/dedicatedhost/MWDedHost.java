@@ -103,8 +103,8 @@ import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.commands.AcknowledgeSignOnPlayerCommand;
-import mekwars.common.commands.CommPCmd;
 import mekwars.common.commands.ClientCommandFactory;
+import mekwars.common.commands.CommPCmd;
 import mekwars.common.commands.Command;
 import mekwars.common.commands.IProtCommand;
 import mekwars.common.commands.PingPlayerCommand;
@@ -1069,6 +1069,7 @@ public final class MWDedHost extends GameHost implements IClient {
                     }// check for legal port range
                     else {
                         LOGGER.info("Command error: " + command + ": port out of valid range.");
+                        return;
                     }
                     String portString = Integer.toString(myPort);
                     getConfig().setParam("PORT", portString);
@@ -1295,8 +1296,8 @@ public final class MWDedHost extends GameHost implements IClient {
 
                     LOGGER.info("Prefix command received from " + name);
                     try {
-                        String numPlayers = command.substring(("players ").length()).trim();
-                        getConfig().setParam("MAXPLAYERS", numPlayers);
+                        int numPlayers = Integer.parseInt(command.substring(("players ").length()).trim());
+                        getConfig().setParam("MAXPLAYERS", Integer.toString(numPlayers));
                         getConfig().saveConfig();
                         setConfig();
                         sendChat(PROTOCOL_PREFIX +

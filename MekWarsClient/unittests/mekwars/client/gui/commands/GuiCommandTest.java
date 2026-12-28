@@ -37,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.matches;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -45,6 +46,7 @@ import static org.mockito.Mockito.when;
 
 import mekwars.client.MWClient;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
+import mekwars.common.gui.GUIClientConfig;
 import org.junit.jupiter.api.Test;
 
 /** Tests how commands typed in the chat line are recognized and sent. */
@@ -79,5 +81,16 @@ class GuiCommandTest {
         assertFalse(command.check("pin"));
         assertEquals("Alice", command.decompose("/ping  Alice"));
         assertEquals("Alice", command.decompose("ping Alice"));
+    }
+
+    @Test
+    void mailWithoutACommaShowsHowToWriteIt() {
+        when(client.getConnector()).thenReturn(connector);
+        when(client.getConfig()).thenReturn(mock(GUIClientConfig.class));
+
+        assertFalse(new MailGCmd(client).execute("mail Alice"));
+
+        verify(client).addToChat(contains("/mail name, message"));
+        verify(connector, never()).send(anyString());
     }
 }

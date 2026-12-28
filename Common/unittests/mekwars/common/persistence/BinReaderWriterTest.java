@@ -44,6 +44,7 @@ import java.io.PrintWriter;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.io.UncheckedIOException;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -92,5 +93,11 @@ class BinReaderWriterTest {
         StringWriter text = new StringWriter();
         new BinWriter(new PrintWriter(text, true)).println(value, "text");
         return text.toString();
+    }
+
+    @Test
+    void allLinesOfAnAnswerAreReadButNoneIsAnError() throws IOException {
+        assertEquals(List.of("a", "b"), read("text=a\ntext=b\n").readLines("text"));
+        assertThrows(IOException.class, () -> read("").readLines("text"));
     }
 }

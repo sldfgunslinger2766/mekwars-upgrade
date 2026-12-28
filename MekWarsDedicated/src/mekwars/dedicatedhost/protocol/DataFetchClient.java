@@ -35,6 +35,7 @@ package mekwars.dedicatedhost.protocol;
 import java.io.*;
 import java.net.Socket;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.text.ParseException;
@@ -157,38 +158,19 @@ public class DataFetchClient {
          */
         if (!timestampMatch || !localConfigExists) {
 
-            //delete the old file, if it exists
-            if (localConfigExists) {
-                File f = new File(cacheDir + "/campaignconfig.txt");
-                f.delete();
-            }
-
-            //open the connection to the server, and write out the config
+            // Get the new config first, so that the old file stays if the server does not answer.
             try {
-
                 BinReader in = openConnection("ServerConfig");
-                FileOutputStream fops = new FileOutputStream(cacheDir + "/campaignconfig.txt");
-                PrintStream out = new PrintStream(fops);
+                Files.write(Path.of(cacheDir, "campaignconfig.txt"), in.readLines("ConfigLine"));
 
-                //keep reading until there is an error.
+                // read in the "complete" config
                 try {
-                    while (true) {out.println(in.readLine("ConfigLine"));}
-                } catch (Exception e) {
-
-                    //close the streams
-                    //in.close();
-                    out.close();
-                    fops.close();
-
-                    //read in the "complete" config
-                    try {
-                        FileInputStream configFile = new FileInputStream(cacheDir + "/campaignconfig.txt");
-                        dedHost.serverConfigs.load(configFile);
-                        configFile.close();
-                    } catch (Exception ex) {
-                        LOGGER.error(ex, "");
-                    }
-                }//end catch for read-in
+                    FileInputStream configFile = new FileInputStream(cacheDir + "/campaignconfig.txt");
+                    dedHost.serverConfigs.load(configFile);
+                    configFile.close();
+                } catch (Exception ex) {
+                    LOGGER.error(ex, "");
+                }
             }
 
             //failed to open connection. try to load local defaults.
@@ -333,31 +315,10 @@ public class DataFetchClient {
          */
         if (!timestampMatch) {
 
-            //delete the old file, if it exists
-            File f = new File(cacheDir + "/OpList.txt");
-            if (f.exists()) {f.delete();}
-
-            //open the connection to the server, and write out the list
+            // Get the new list first, so that the old file stays if the server does not answer.
             try {
-
                 BinReader in = openConnection("OpList");
-                FileOutputStream fops = new FileOutputStream(cacheDir + "/OpList.txt");
-                PrintStream out = new PrintStream(fops);
-                try {
-
-                    //keep reading new lines until there is an error.
-                    while (true) {
-                        out.println(in.readLine("ListLine"));
-                    }
-
-                } catch (Exception e) {
-
-                    //close the streams
-                    ////in.close();
-                    out.close();
-                    fops.close();
-
-                }
+                Files.write(Path.of(cacheDir, "OpList.txt"), in.readLines("ListLine"));
             } catch (Exception exe) {
                 LOGGER.error(exe, "");
             }

@@ -454,15 +454,15 @@ public final class ServerConfigurationDialog implements ActionListener {
             } else if (field instanceof JScrollPane) {
                 JScrollPane pane = (JScrollPane) field;
                 JTextArea area = (JTextArea) pane.getViewport().getView();
-                value = area.getText();
+                // the server stores the lines in this way
+                value = area.getText().replace('\n', '$');
                 key = area.getName();
                 if (!client.getServerConfigs(key).equalsIgnoreCase(value)) {
-                    String toSend = value.replace('\n', '$');
                     client.sendChat(IClient.CAMPAIGN_PREFIX +
                                           "c AdminChangeServerConfig#" +
                                           key +
                                           "#" +
-                                          toSend +
+                                          value +
                                           "#CONFIRM");
                 }
             } // else continue

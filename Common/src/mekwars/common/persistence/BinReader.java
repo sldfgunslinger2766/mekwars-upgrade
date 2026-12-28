@@ -54,6 +54,8 @@ import java.io.EOFException;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.List;
 
 import megamek.codeUtilities.MathUtility;
 
@@ -134,6 +136,30 @@ public class BinReader {
         }
 
         return line.substring(prefix.length());
+    }
+
+    /**
+     * Reads all lines that the server sends for a request. It keeps the connection open and does not say how many lines
+     * there are, so the end is where reading fails or times out.
+     *
+     * @param debugName expected field name of every line
+     *
+     * @return the value portions of the lines, at least one
+     *
+     * @throws IOException if not even one line can be read
+     */
+    public List<String> readLines(String debugName) throws IOException {
+        List<String> lines = new ArrayList<>();
+        while (true) {
+            try {
+                lines.add(readLine(debugName));
+            } catch (IOException ex) {
+                if (lines.isEmpty()) {
+                    throw ex;
+                }
+                return lines;
+            }
+        }
     }
 
     /**

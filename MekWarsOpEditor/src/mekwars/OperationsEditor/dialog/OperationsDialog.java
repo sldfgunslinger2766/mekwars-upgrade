@@ -698,7 +698,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         BaseCheckBox = new JCheckBox(MESSAGES.getString("protoGrouping"));
         BaseCheckBox.setToolTipText(
               MESSAGES.getString("ifEnabledProtomeksMustBeMoved.toolTip"));
-        BaseCheckBox.setName("ProtoMeksMustBeGrouped");
+        BaseCheckBox.setName("ProtosMustbeGrouped");
         spreadPanel.add(BaseCheckBox);
 
         BaseCheckBox = new JCheckBox(MESSAGES.getString("mulArmiesOnly"));
@@ -709,17 +709,17 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
 
         BaseCheckBox = new JCheckBox(MESSAGES.getString("countVehiclesInSpread"));
         BaseCheckBox.setToolTipText(MESSAGES.getString("ifTrueVehiclesAreIncludedWhen.toolTip"));
-        BaseCheckBox.setName("CountVehiclesForSpread");
+        BaseCheckBox.setName("CountVehsForSpread");
         spreadPanel.add(BaseCheckBox);
 
         BaseCheckBox = new JCheckBox(MESSAGES.getString("countAerospaceInSpread"));
         BaseCheckBox.setToolTipText(MESSAGES.getString("ifTrueAerospaceAreIncludedWhen.toolTip"));
-        BaseCheckBox.setName("CountAerospaceForSpread");
+        BaseCheckBox.setName("CountAerosForSpread");
         spreadPanel.add(BaseCheckBox);
 
         BaseCheckBox = new JCheckBox(MESSAGES.getString("countProtomeksInSpread"));
         BaseCheckBox.setToolTipText(MESSAGES.getString("ifTrueProtomeksAreIncludedWhen.toolTip"));
-        BaseCheckBox.setName("CountProtoMeksForSpread");
+        BaseCheckBox.setName("CountProtosForSpread");
         spreadPanel.add(BaseCheckBox);
 
         BaseCheckBox = new JCheckBox(MESSAGES.getString("countInfInSpread"));
@@ -756,7 +756,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         spreadPanel.add(new JLabel(MESSAGES.getString("rePodOmniToBase"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(
               MESSAGES.getString("stringOmniSThatWhereUsed.toolTip"));
-        BaseTextField.setName("RePodOmniUnitsToBase");
+        BaseTextField.setName("RepodOmniUnitsToBase");
         spreadPanel.add(BaseTextField);
 
         SpringLayoutHelper.setupSpringGrid(spreadPanel, 2);
@@ -769,12 +769,12 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
 
         BaseCheckBox = new JCheckBox(MESSAGES.getString("allowVehicles"));
         BaseCheckBox.setToolTipText(MESSAGES.getString("allowVehiclesInThisOperationFor.toolTip"));
-        BaseCheckBox.setName("AttackerAllowedVehicles");
+        BaseCheckBox.setName("AttackerAllowedVehs");
         attackerCBoxPanel.add(BaseCheckBox);
 
         BaseCheckBox = new JCheckBox(MESSAGES.getString("allowAero"));
         BaseCheckBox.setToolTipText(MESSAGES.getString("allowAerospaceInThisOperationFor.toolTip"));
-        BaseCheckBox.setName("AttackerAllowedAerospace");
+        BaseCheckBox.setName("AttackerAllowedAeros");
         attackerCBoxPanel.add(BaseCheckBox);
 
         BaseCheckBox = new JCheckBox(MESSAGES.getString("allowInf"));
@@ -1064,12 +1064,12 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
 
         BaseCheckBox = new JCheckBox(MESSAGES.getString("allowVehicles"));
         BaseCheckBox.setToolTipText(MESSAGES.getString("allowDefenderToUseVehiclesIn.toolTip"));
-        BaseCheckBox.setName("DefenderAllowedVehicles");
+        BaseCheckBox.setName("DefenderAllowedVehs");
         defenderCBoxPanel.add(BaseCheckBox);
 
         BaseCheckBox = new JCheckBox(MESSAGES.getString("allowAero"));
         BaseCheckBox.setToolTipText(MESSAGES.getString("allowDefenderToUseAerospaceIn.toolTip"));
-        BaseCheckBox.setName("DefenderAllowedAerospace");
+        BaseCheckBox.setName("DefenderAllowedAeros");
         defenderCBoxPanel.add(BaseCheckBox);
 
         BaseCheckBox = new JCheckBox(MESSAGES.getString("allowInf"));
@@ -1249,7 +1249,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         defenderPanel.add(new JLabel(MESSAGES.getString("useBvSpread"), SwingConstants.TRAILING));
         BaseCheckBox = new JCheckBox();
         BaseCheckBox.setToolTipText(MESSAGES.getString("bvSpreadWillBeAOf.toolTip2"));
-        BaseCheckBox.setName("DefenderUsePercentBVSpread");
+        BaseCheckBox.setName("DefenderUsePercentageBVSpread");
         defenderPanel.add(BaseCheckBox);
 
         BaseTextField = new JTextField(5);
@@ -2823,12 +2823,12 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
 
         BaseCheckBox = new JCheckBox(MESSAGES.getString("allowForNonconquer"));
         BaseCheckBox.setToolTipText(MESSAGES.getString("setFalseToForbidNonConquer.toolTip"));
-        BaseCheckBox.setName("AllowNonConquerToUse");
+        BaseCheckBox.setName("AllowNonConqToUse");
         newbiePanel1.add(BaseCheckBox);
 
         BaseCheckBox = new JCheckBox(MESSAGES.getString("allowAgainstNonconquer"));
         BaseCheckBox.setToolTipText(MESSAGES.getString("setFalseToForbidPlayersFrom.toolTip"));
-        BaseCheckBox.setName("AllowAgainstNonConquer");
+        BaseCheckBox.setName("AllowAgainstNonConq");
         newbiePanel1.add(BaseCheckBox);
 
         SpringLayoutHelper.setupSpringGrid(newbiePanel1, 1, 4);
@@ -3952,49 +3952,49 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         BaseTextField = new JTextField(5);
         deploymentParamsPanel2.add(new JLabel(MESSAGES.getString("northwestDeep"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip10"));
-        BaseTextField.setName("DeployNorthWestDeep");
+        BaseTextField.setName("DeployNorthwestdeep");
         deploymentParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
         deploymentParamsPanel2.add(new JLabel(MESSAGES.getString("northDeep"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip11"));
-        BaseTextField.setName("DeployNorthDeep");
+        BaseTextField.setName("DeployNorthdeep");
         deploymentParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
         deploymentParamsPanel2.add(new JLabel(MESSAGES.getString("northeastDeep"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip12"));
-        BaseTextField.setName("DeployNorthEastDeep");
+        BaseTextField.setName("DeployNortheastdeep");
         deploymentParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
         deploymentParamsPanel2.add(new JLabel(MESSAGES.getString("eastDeep"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip13"));
-        BaseTextField.setName("DeployEastDeep");
+        BaseTextField.setName("DeployEastdeep");
         deploymentParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
         deploymentParamsPanel2.add(new JLabel(MESSAGES.getString("southeastDeep"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip14"));
-        BaseTextField.setName("DeploySouthEastDeep");
+        BaseTextField.setName("DeploySoutheastdeep");
         deploymentParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
         deploymentParamsPanel2.add(new JLabel(MESSAGES.getString("southDeep"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip15"));
-        BaseTextField.setName("DeploySouthDeep");
+        BaseTextField.setName("DeploySouthdeep");
         deploymentParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
         deploymentParamsPanel2.add(new JLabel(MESSAGES.getString("southwestDeep"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip16"));
-        BaseTextField.setName("DeploySouthWestDeep");
+        BaseTextField.setName("DeploySouthwestdeep");
         deploymentParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);
         deploymentParamsPanel2.add(new JLabel(MESSAGES.getString("westDeep"), SwingConstants.TRAILING));
         BaseTextField.setToolTipText(MESSAGES.getString("chancesForTheAttackerToDeploy.toolTip17"));
-        BaseTextField.setName("DeployWestDeep");
+        BaseTextField.setName("DeployWestdeep");
         deploymentParamsPanel2.add(BaseTextField);
 
         BaseTextField = new JTextField(5);

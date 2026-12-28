@@ -294,24 +294,6 @@ CONFIRMED: more commands of the server
 CONFIRMED: client and dedicated host
 ------------------------------------
 
-84. Costs of a damaged engine
-    File:  MekWarsClient/src/mekwars/client/MWClient.java:3183
-    Wrong: "totalCrits = +..." instead of "+=": the other damages are forgotten and the estimate is too low.
-    Fix:   +=
-    Test:  laborCostsOfADamagedEngineAddToTheOtherCrits in MWClientCampaignTest
-
-85. Costs of rear armor
-    File:  MekWarsClient/src/mekwars/client/MWClient.java:3212
-    Wrong: The missing points of the rear armor are taken from the front armor.
-    Fix:   getOArmor(location, true) - getArmor(location, true)
-    Test:  repairCostsChargeEachMissingPointOfRearArmor in MWClientCampaignTest
-
-86. Loading the last automatic save
-    File:  MekWarsClient/src/mekwars/client/MWClient.java:3468
-    Wrong: Only files that begin with "autosave" are found, but MegaMek names them "Round-N-autosave...".
-    Fix:   the filter of MWDedHost, which knows both names.
-    Test:  theAutoSaveOfTheLastRoundIsChosen in MWClientFilesTest
-
 
 CONFIRMED: tracker, HPGNet and administration
 ---------------------------------------------
@@ -346,13 +328,6 @@ CONFIRMED: tracker, HPGNet and administration
     Wrong: run() has no loop and ends after the first time.
     Fix:   a loop with the configured time
     Test:  purgingIsRepeated in HPGThreadTest
-
-95. Unchanged settings are sent
-    File:  MekWarsAdmin/src/mekwars/admin/dialog/ServerConfigurationDialog.java:454
-    Wrong: The text of a field with lines is compared before its line ends are replaced by "$", so it always counts
-           as changed.
-    Fix:   replace first, then compare.
-    Test:  anUnchangedTextAreaIsNotSent in ServerConfigurationDialogTest
 
 
 READ, WITHOUT A TEST
@@ -398,10 +373,9 @@ READ, WITHOUT A TEST
     i) (corrected)
 
 96. Smaller observations in the other programs; check first
-    a) DataFetchClient (client and dedicated host) deletes the saved campaignconfig.txt before it loads the new one.
-       If the server cannot be reached then, the old one is lost.
-    b) Client: "/mail name" without a comma ends with an exception.
-    c) Dedicated host: "port 70000" reports a change although the port stays; "players abc" is stored unchecked.
+    a) (corrected)
+    b) (corrected)
+    c) (corrected)
     d) MWTracker reads "UI" as name, link, description; HPGNet as name, address, version, description.
     e) HPGNet does not count the numbers in the first "PH" of an unknown server.
 
@@ -420,9 +394,3 @@ READ, WITHOUT A TEST
     k) (corrected)
     l) (corrected)
 
-123. Fields of the operation editor without effect
-    File:  MekWarsOpEditor: OperationsEditor/dialog/OperationsDialog.java
-    Wrong: 20 fields have names that DefaultOperation and the server do not know, probably since a renaming, for
-           example AttackerAllowedVehicles instead of AttackerAllowedVehs, and DeployNorthDeep instead of
-           DeployNorthdeep. The server ignores what the operator enters there.
-    Fix:   use the names of DefaultOperation.

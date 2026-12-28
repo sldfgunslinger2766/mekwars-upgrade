@@ -51,6 +51,7 @@
 package mekwars.client.gui.commands;
 
 import java.io.Serial;
+import java.util.ResourceBundle;
 
 import mekwars.client.MWClient;
 import mekwars.common.campaign.CUser;
@@ -64,6 +65,8 @@ import mekwars.common.gui.panels.CCommPanel;
  * Mail command
  */
 public class MailGCmd extends CGUICommand {
+
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.client.gui.commands.MailGCmd");
 
     @Serial
     private static final long serialVersionUID = 4728122923982632944L;
@@ -85,6 +88,10 @@ public class MailGCmd extends CGUICommand {
 
         if (check(ST.nextToken())) {
             input = decompose(input);
+            if (!input.contains(",")) {
+                mwclient.addToChat(MESSAGES.getString("commaIsMissing"));
+                return false;
+            }
             String receiver = input.substring(0, input.indexOf(","));
 
             if (mwclient.getConfig().isParam("USEMULTIPLEPM")) {
