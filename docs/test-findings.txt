@@ -135,36 +135,6 @@ CONFIRMED: sign-on, operations, units and repairs
 -------------------------------------------------
 Files are in MekWarsServer/src/mekwars/server.
 
-41. Team after a cancelled battle
-    File:  campaign/operations/OperationManager.java:370, 415
-    Wrong: "PL|STN|-1" is sent to a player whose name is the text of the message before, so nobody gets it.
-    Fix:   send it to currName.
-    Test:  cancelledBattleClearsTheTeam in OperationManagerTest
-
-42. Units captured before the battle                                    campaign/operations/OperationManager.java:407
-    Wrong: when the attack is cancelled, the faction gets the units back once for every defender.
-    Fix:   move this out of the loop over the defenders.
-    Test:  capturedUnitsReturnOnce in OperationManagerTest
-
-44. Free team for a new faction                                         campaign/operations/ShortOperation.java:3048
-    Wrong: the search goes through the players once, in the order of their names. If team 2 comes before team 1, the
-           result is a team that is taken.
-    Fix:   collect the numbers of all teams, then take the first free one.
-    Test:  newFactionGetsAFreeTeam in ShortOperationTest
-
-45. Payment for scrap after a battle                                    campaign/operations/OpsScrapThread.java:162
-    Wrong: the rest is the maximum minus the last unit. Units scrapped before are forgotten (paymentsToDate is
-           counted, but not used), so that a player can get more than the maximum.
-    Fix:   maxTotalPayment - paymentsToDate
-    Test:  allScrapTogetherIsWorthNoMoreThanTheMaximum in OperationThreadsTest
-
-46. Long operations                                                     campaign/operations/LongValidator.java:175,
-                                                                        LongOperation.java:163
-    Wrong: with several reasons for a refusal the text is empty; the list of battles is never created, so that adding
-           one fails. Long operations are not finished and cannot be started now.
-    Fix:   return s; create the list.
-    Test:  allReasonsAreNamed and battlesCanBeAddedToALongOperation in OperationThreadsTest
-
 47. Last day of the Christmas season                                    campaign/util/ChristmasHandler.java:129
     Wrong: the end is midnight at the beginning of the last day. Without a restart the season ends at the end of it.
     Fix:   compare with the day after.
@@ -185,13 +155,6 @@ Files are in MekWarsServer/src/mekwars/server.
 CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
 ---------------------------------------------------------------------------
 
-
-75. Joining an attack
-    File:  campaign/commands/JoinAttackCommand
-    Wrong: The army is looked up with the attacker ("ap") instead of the joining player ("jp"). The ally fights with
-           the army of the attacker, or gets an error.
-    Fix:   jp.getArmy(armyID)
-    Test:  alliesJoinWithTheirOwnArmy in BattleCommandsTest
 
 76. Repairs of others can be stopped
     File:  campaign/commands/StopRepairJobCommand

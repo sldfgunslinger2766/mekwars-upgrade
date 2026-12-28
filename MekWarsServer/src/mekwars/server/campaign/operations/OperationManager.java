@@ -249,6 +249,26 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     }
 
     /**
+     * Gives the units that were captured before a battle back to the faction of the defenders, or to the owner of the
+     * planet if nobody defends any more.
+     */
+    private static void returnCapturedUnits(ShortOperation so) {
+        try {
+            mekwars.server.campaign.SHouse faction = so.getDefenders().isEmpty()
+                                                           ? so.getTargetWorld().getOwner()
+                                                           : CampaignMain.campaignMain.getHouseForPlayer(
+                                                                 so.getDefenders().firstKey());
+            if (faction != null) {
+                for (mekwars.server.campaign.SUnit unit : so.preCapturedUnits) {
+                    faction.addUnit(unit, true);
+                }
+            }
+        } catch (Exception ex) {
+            LOGGER.error(ex, "");
+        }
+    }
+
+    /**
      * Method which passes Terminates w/o an ignore boolean into the full termination method.
      */
     public void terminateOperation(ShortOperation so, int termCode, mekwars.server.campaign.SPlayer terminator) {
@@ -367,7 +387,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
             if (didReturn) {toPlayer += ").";} else {toPlayer += ".";}
 
             CampaignMain.campaignMain.toUser(toPlayer, currName, true);
-            CampaignMain.campaignMain.toUser("PL|STN|" + -1, toPlayer, false);
+            CampaignMain.campaignMain.toUser("PL|STN|" + -1, currName, false);
         }
 
         for (String currName : so.getDefenders().keySet()) {
@@ -400,19 +420,12 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
             }
             if (didReturn) {toPlayer += ").";} else {toPlayer += ".";}
 
-            if (o.getBooleanValue("AttackerUnitsTakenBeforeFightStarts")) {
-                try {
-                    mekwars.server.campaign.SHouse faction = CampaignMain.campaignMain.getHouseForPlayer(so.getDefenders()
-                                                                                                       .firstKey());
-                    for (mekwars.server.campaign.SUnit unit : so.preCapturedUnits) {faction.addUnit(unit, true);}
-                } catch (Exception ex) {
-                    LOGGER.error(ex, "");
-                }
-
-            }
-
             CampaignMain.campaignMain.toUser(toPlayer, currName, true);
-            CampaignMain.campaignMain.toUser("PL|STN|" + -1, toPlayer, false);
+            CampaignMain.campaignMain.toUser("PL|STN|" + -1, currName, false);
+        }
+
+        if (o.getBooleanValue("AttackerUnitsTakenBeforeFightStarts")) {
+            returnCapturedUnits(so);
         }
 
         /*

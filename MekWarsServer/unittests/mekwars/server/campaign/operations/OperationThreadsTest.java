@@ -58,7 +58,6 @@ import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.TestCampaign;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests what happens around battles: scrapping, disconnections, immunity, and the unfinished long operations. */
@@ -172,7 +171,6 @@ class OperationThreadsTest {
     // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fix.
 
     @Test
-    @Disabled("Bug: the remaining payment is calculated without the units that were scrapped before the last one")
     void allScrapTogetherIsWorthNoMoreThanTheMaximum() {
         OpsScrapThread thread = new OpsScrapThread("Hanse");
         for (int id = 1; id <= 3; id++) {
@@ -188,7 +186,6 @@ class OperationThreadsTest {
     }
 
     @Test
-    @Disabled("Bug: with more than one reason, the text is empty")
     void allReasonsAreNamed() {
         String text = new LongValidator(mock(OperationManager.class)).failuresToString(
               new ArrayList<>(List.of(LongValidator.LFAILS_PLAYERMONEY, LongValidator.LFAILS_RANGE)));
@@ -198,7 +195,6 @@ class OperationThreadsTest {
     }
 
     @Test
-    @Disabled("Bug: the list of the battles of a long operation is never created")
     void battlesCanBeAddedToALongOperation() {
         LongOperation war = new LongOperation("War", mock(SPlanet.class), 1, house, house, 3);
         war.setStatus(LongOperation.STATUS_OPINPROGRESS);
