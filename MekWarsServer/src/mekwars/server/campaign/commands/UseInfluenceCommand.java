@@ -436,7 +436,7 @@ public class UseInfluenceCommand implements Command {
                     return;
                 }
 
-                if ((MathUtility.parseInt(house.getConfig("C_bills_Per_Flu"), -1)) <= 0) {
+                if ((MathUtility.parseInt(house.getConfig("Cbills_Per_Flu"), -1)) <= 0) {
                     CampaignMain.campaignMain.toUser(String.format("Sorry but you are not allowed to buy CBills with %s.", CampaignMain.campaignMain.getConfig(
                           "FluLongName")), Username, true);
                     return;

@@ -126,16 +126,14 @@ public class AdminRandomlySetPlanetProductionCommand implements mekwars.server.c
             p.updated();
         }
 
-        if (max == 0) {
-            for (House currH : CampaignMain.campaignMain.getData().getAllHouses()) {
-                mekwars.server.campaign.SHouse h = (mekwars.server.campaign.SHouse) currH;
-                h.setComponentProduction(0);
-                int productionAmount = 0;
-                for (mekwars.server.campaign.SPlanet planet : h.getPlanets().values()) {
-                    productionAmount = planet.getCompProduction();
-                }
-                h.setComponentProduction(productionAmount);
+        // the production of a faction is the sum of that of its planets
+        for (House currH : CampaignMain.campaignMain.getData().getAllHouses()) {
+            mekwars.server.campaign.SHouse h = (mekwars.server.campaign.SHouse) currH;
+            int productionAmount = 0;
+            for (mekwars.server.campaign.SPlanet planet : h.getPlanets().values()) {
+                productionAmount += planet.getCompProduction();
             }
+            h.setComponentProduction(productionAmount);
         }
 
         CampaignMain.campaignMain.toUser("You have set production for all of the planets.", Username, true);

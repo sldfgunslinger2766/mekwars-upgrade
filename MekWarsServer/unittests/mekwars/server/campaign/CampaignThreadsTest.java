@@ -61,7 +61,6 @@ import mekwars.common.CampaignData;
 import mekwars.server.campaign.util.Statistics;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
@@ -146,7 +145,6 @@ class CampaignThreadsTest {
     }
 
     @Test
-    @Disabled("Bug: with ProcessHouseTicksAtSlice, the factions get tick after tick for half of the time")
     void factionGetsOneTickPerSlice() {
         SHouse davion = mock(SHouse.class);
         when(davion.getAllOnlinePlayers()).thenReturn(new Hashtable<>());
@@ -171,5 +169,29 @@ class CampaignThreadsTest {
             }
             return null;
         }).when(main).slice(anyInt());
+    }
+
+    @Test
+    void nextSliceGoesOnWithTheNextFaction() {
+        List<SHouse> houses = List.of(mock(SHouse.class), mock(SHouse.class));
+        for (SHouse house : houses) {
+            when(house.getAllOnlinePlayers()).thenReturn(new Hashtable<>());
+            house.getAllOnlinePlayers().put("player", mock(SPlayer.class));
+            when(house.tick(anyBoolean(), anyInt())).thenAnswer(call -> {
+                Thread.sleep(600);
+                return "";
+            });
+        }
+        doReturn(mock(CampaignData.class)).when(main).getData();
+        when(main.getData().getAllHouses()).thenReturn(new Vector<>(houses));
+        campaign.set("ProcessHouseTicksAtSlice", true);
+        endAtSlice(3);
+
+        assertThrows(EndOfTest.class, new SliceThread(main, 1000)::run);
+
+        verify(houses.get(0)).tick(true, 1);
+        verify(houses.get(1)).tick(true, 2);
+        verify(houses.get(0), times(1)).tick(anyBoolean(), anyInt());
+        verify(houses.get(1), times(1)).tick(anyBoolean(), anyInt());
     }
 }

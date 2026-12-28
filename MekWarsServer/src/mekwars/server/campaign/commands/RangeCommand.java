@@ -124,26 +124,22 @@ public class RangeCommand implements Command {
                     if (targetfaction == null) {
 
                         mekwars.server.campaign.SHouse owner = p.getOwner();
-                        if (facWorldsOnly && owner.equals(targetfaction) && p.getFactoryCount() > 0) {
+                        if (owner != null) {
                             result += "<font color=\"" +
                                             p.getOwner().getHouseColor() +
                                             "\">" +
                                             p.getShortDescription(true) +
                                             "</font>" +
                                             "<br>";
-                        } else {//!facworldsonly, do normal faction-specific check
-                            if (owner != null) {
-                                result += "<font color=\"" +
-                                                p.getOwner().getHouseColor() +
-                                                "\">" +
-                                                p.getShortDescription(true) +
-                                                "</font>" +
-                                                "<br>";
-                            } else {result += p.getSmallStatus(true) + "<br>";}
+                        } else {
+                            result += p.getSmallStatus(true) + "<br>";
                         }
 
                     } else {
-                        if (p.getInfluence().getInfluence(targetfaction.getId()) > 0) {
+                        // the factories of a planet belong to its owner, not to everybody with influence
+                        boolean isProductionWorld = targetfaction.equals(p.getOwner()) && (p.getFactoryCount() > 0);
+                        if ((p.getInfluence().getInfluence(targetfaction.getId()) > 0) &&
+                                  (!facWorldsOnly || isProductionWorld)) {
                             mekwars.server.campaign.SHouse owner = p.getOwner();
                             if (owner != null) {
                                 result += "<font color=\"" +
@@ -157,7 +153,7 @@ public class RangeCommand implements Command {
                     }
                 }
             }
-            result = result.substring(0, result.length() - 2);
+            result = result.substring(0, result.length() - "<br>".length());
             CampaignMain.campaignMain.toUser("SM|" + result, Username, false);
         }
     }

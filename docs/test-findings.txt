@@ -82,15 +82,6 @@ CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
     Test:  votesAreLimited in AccountCommandsTest
 
 
-82. Ticks of the factions at slices
-    File:  MekWarsServer: campaign/SliceThread.java:80
-    Wrong: With the setting ProcessHouseTicksAtSlice (off by default), the loop begins again with the first faction
-           and gives tick after tick for half of the slice time. Factions with players online get far too much
-           production.
-    Fix:   end the loop when every faction had its turn, and go on with the next one in the next slice if the time
-           is over.
-    Test:  factionGetsOneTickPerSlice in CampaignThreadsTest
-
 
 CONFIRMED: Common (files in Common/src/mekwars/common)
 ------------------------------------------------------
@@ -100,52 +91,11 @@ CONFIRMED: Common (files in Common/src/mekwars/common)
 CONFIRMED: more commands of the server
 --------------------------------------
 
-100. Money for influence
-    File:  campaign/commands/UseInfluenceCommand.java:439
-    Wrong: The command checks the setting C_bills_Per_Flu, which does not exist. The real name is Cbills_Per_Flu. So
-           nobody can ever change influence into money, although the client offers it.
-    Fix:   use Cbills_Per_Flu.
-    Test:  influenceBuysMoney in InfluenceAndFactoryCommandsTest
-
-101. Aero factories
-    File:  campaign/commands/leader/PurchaseFactoryCommand
-    Wrong: The switch over the types has no case for Aero. The leader pays for an Aero factory and gets one for
-           Meks.
-    Fix:   add the case with UnitFactory.BUILD_AERO.
-    Test:  aeroFactoryBuildsAero in InfluenceAndFactoryCommandsTest
-
-102. Global repod although it is forbidden
-    File:  campaign/commands/RepodCommand
-    Wrong: GlobalRepodAllowed (off by default) is only checked by the window of the client. Who writes the command
-           by hand can use it, with the variants of all factions.
-    Fix:   check the setting in the command.
-    Test:  globalRepodCanBeForbidden in InfluenceAndFactoryCommandsTest
-
 110. Own name on the no-play list
     File:  campaign/commands/NoPlayCommand
     Wrong: The name is compared in small letters with the text as it was written, so "Hanse" is accepted.
     Fix:   equalsIgnoreCase
     Test:  nobodyExcludesThemselves in NoPlayCommandTest
-
-113. Factories of others are refreshed
-    File:  campaign/commands/RefreshFactoryCommand
-    Wrong: The command does not check that the factory belongs to the faction, and charges the player also if the
-           factory is ready already.
-    Fix:   check the owner of the planet and getTicksUntilRefresh() > 0.
-    Test:  onlyBusyFactoriesOfTheFactionAreRefreshed in OrganizationCommandsTest
-
-114. Production worlds in a range
-    File:  campaign/commands/RangeCommand
-    Wrong: The option for production worlds is only used if no faction is given, where it cannot work. With a faction,
-           all of its worlds are listed. The last "<br>" is also cut in half.
-    Fix:   use the option in the part for a faction.
-    Test:  onlyProductionWorldsAreListed in OrganizationCommandsTest
-
-116. Production of the factions
-    File:  campaign/commands/admin/AdminRandomlySetPlanetProductionCommand
-    Wrong: "productionAmount = " instead of "+=": the faction gets the production of its last planet only.
-    Fix:   +=
-    Test:  productionOfAFactionIsTheSumOfItsPlanets in OverviewCommandsTest
 
 
 CONFIRMED: client and dedicated host
@@ -183,18 +133,6 @@ READ, WITHOUT A TEST
        between client and server.
     d) (corrected)
     e) CPlayer.updateOperations: a message that was cut off adds an operation "-1".
-
-80. Smaller observations in the server commands; not tested            campaign/commands
-    a) (corrected)
-    b) (corrected)
-    c) (corrected)
-    d) (corrected)
-    e) (corrected)
-    f) admin/AdminReturnPlanetsToOriginalOwnersCommand first removes all planets, and stops with an error at the first
-       planet whose original owner does not exist any more.
-    g) (corrected)
-    h) (corrected)
-    i) (corrected)
 
 96. Smaller observations in the other programs; check first
     a) (corrected)
