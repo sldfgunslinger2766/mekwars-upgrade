@@ -45,7 +45,6 @@ import java.util.List;
 import mekwars.server.campaign.TestCampaign;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -148,7 +147,6 @@ class ExclusionListTest {
     }
 
     @Test
-    @Disabled("Bug: with NoPlaysFromAdminsCountForMax the list is only cut if the player's own part is too long")
     void entriesOfAdminsCountForTheMaximum() {
         campaign.set("NoPlaysFromAdminsCountForMax", true);
         ExclusionList list = new ExclusionList();

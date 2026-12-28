@@ -36,6 +36,7 @@ package mekwars.server.campaign.commands;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -57,10 +58,10 @@ import mekwars.server.MWChatServer.MWChatClient;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.commands.leader.DemotePlayerCommand;
 import mekwars.server.campaign.commands.leader.PromotePlayerCommand;
+import mekwars.server.campaign.votes.Vote;
 import mekwars.server.campaign.votes.VoteManager;
 import mekwars.server.util.MWPasswd;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
@@ -144,8 +145,6 @@ class AccountCommandsTest extends CommandTestBase {
         assertMessage("successfully registered");
     }
 
-    // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fix.
-
     @Test
     void nobodyRegistersTheNameOfAnotherPlayer() {
         prepareRegistration("melissa");
@@ -200,7 +199,6 @@ class AccountCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: a player has one vote more than allowed")
     void votesAreLimited() {
         when(hanse.getNumberOfVotesAllowed()).thenReturn(0);
 
@@ -210,11 +208,38 @@ class AccountCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: the new rank is sent to a player with the name of SPlayer.toString(), so the client does not get it")
     void clientLearnsTheNewRank() {
         send(new PromotePlayerCommand(), "Melissa#Guard", hanse);
 
         assertMessage("Melissa: PL|SSN|Guard");
+    }
+
+    @Test
+    void clientLearnsTheRankThatThePlayerHasChosen() {
+        send(new SelfPromoteCommand(), "Guard", melissa);
+
+        assertMessage("Melissa: PL|SSN|Guard");
+    }
+
+    @Test
+    void votesUseTheNameOfThePlayer() {
+        when(hanse.getNumberOfVotesAllowed()).thenReturn(2);
+
+        send(new VoteCommand(), "hanse#1", hanse);
+        verify(votes, never()).addVote(any());
+
+        send(new VoteCommand(), "melissa#1", hanse);
+        verify(votes).addVote(argThat(vote -> vote.getRecipient().equals("Melissa")));
+    }
+
+    @Test
+    void votesAreRemovedByAnySpellingOfTheName() {
+        Vote vote = new Vote(Vote.POSITIVE_VOTE, "Hanse", "Melissa");
+        when(votes.getAllVotesBy(hanse)).thenReturn(new Vector<>(List.of(vote)));
+
+        send(new RemoveVoteCommand(), "melissa", hanse);
+
+        verify(votes).removeVote(vote);
     }
 
     private void prepareRegistration(String name) {

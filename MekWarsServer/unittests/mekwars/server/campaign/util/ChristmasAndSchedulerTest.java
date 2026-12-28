@@ -70,7 +70,6 @@ import mekwars.server.campaign.util.scheduler.UserActivityComponentsJob;
 import mekwars.server.campaign.util.scheduler.UserActivityInfluenceJob;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.quartz.JobBuilder;
@@ -222,10 +221,7 @@ class ChristmasAndSchedulerTest {
         }
     }
 
-    // The next test shows an error in the program. It expects the right behavior and is to be enabled with the fix.
-
     @Test
-    @Disabled("Bug: after a restart of the server on the last day, the season is over; without one, it lasts all day")
     void lastDayBelongsToTheSeason() {
         setSeason(-3, 0);
 

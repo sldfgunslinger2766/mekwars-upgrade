@@ -136,7 +136,7 @@ public class PromotePlayerCommand implements mekwars.server.campaign.commands.Co
         }
 
         grunt.setSubFaction(subFactionName);
-        CampaignMain.campaignMain.toUser("PL|SSN|" + subFactionName, grunt.toString(), false);
+        CampaignMain.campaignMain.toUser("PL|SSN|" + subFactionName, grunt.getName(), false);
         CampaignMain.campaignMain.doSendToAllOnlinePlayers("PI|FT|" +
                                                                  grunt.getName() +
                                                                  "|" +

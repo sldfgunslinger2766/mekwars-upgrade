@@ -24,18 +24,7 @@ CONFIRMED: ShortResolver (tests in ShortResolverTest)
 CONFIRMED: other classes of the server
 --------------------------------------
 
-14. Demotion of players who meet the requirements                       ../SPlayer.java, checkForDemotion
-    Wrong: with autoPromoteSubFaction (on by default), a player gets the next lower subfaction after every battle,
-           because the code never compares the player with the requirements of the present one.
-    Fix:   return if rating and experience reach MinELO and MinExp of the present subfaction, before anything else.
-    Test:  playerWhoIsGoodEnoughKeepsTheRank in SPlayerTest
-
 Paths from here on start in MekWarsServer/src/mekwars/server.
-
-19. Mercenary contracts without an employer                             campaign/mercenaries/MercHouse.java, toString
-    Wrong: contracts are stored by the name of the mercenary, but removed by the name of the employing player.
-    Fix:   remove them by getPlayerName(), or with removeIf on the values.
-    Test:  contractWithoutAnEmployerIsRemoved in SHouseTest
 
 25. Hidden market and full hangars (deliberate, not an error)           campaign/market/HighestSealedBidAuction.java:187
     With HiddenBMUnits, the winner gets the unit even without room for it (hasRoomForUnit). The same in
@@ -43,43 +32,15 @@ Paths from here on start in MekWarsServer/src/mekwars/server.
     MaximumNegativeBaysFromBM (with advanced repairs) is also checked on the hidden market, but without a message.
     Status: decided to leave it; the switched-off test was removed
 
-33. Maximum of the no-play list                                         campaign/util/ExclusionList.java:201
-    Wrong: if the entries of administrators count, the list is still only shortened when the player's own entries alone
-           exceed the maximum.
-    Fix:   calculate excludeSize before the comparison and compare that.
-    Test:  entriesOfAdminsCountForTheMaximum in ExclusionListTest
-
-34. Ranking by experience                                               campaign/util/Statistics.java:208
-    Wrong: "j > 0" leaves out the player with the least experience.
-    Fix:   "j >= 0"
-    Test:  experiencePageListsEveryPlayer in StatisticsTest
-
 
 CONFIRMED: sign-on, operations, units and repairs
 -------------------------------------------------
 Files are in MekWarsServer/src/mekwars/server.
 
-47. Last day of the Christmas season                                    campaign/util/ChristmasHandler.java:129
-    Wrong: the end is midnight at the beginning of the last day. Without a restart the season ends at the end of it.
-    Fix:   compare with the day after.
-    Test:  lastDayBelongsToTheSeason in ChristmasAndSchedulerTest
-
 
 CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
 ---------------------------------------------------------------------------
 
-
-77. New rank does not reach the client
-    File:  campaign/commands/SelfPromoteCommand, leader/PromotePlayerCommand
-    Wrong: "PL|SSN|" is sent to user.toString() instead of user.getName(), so nobody gets it.
-    Fix:   getName(), as in DemotePlayerCommand
-    Test:  clientLearnsTheNewRank in AccountCommandsTest
-
-78. One vote too many
-    File:  campaign/commands/VoteCommand
-    Wrong: "votes > allowed" lets a player with all votes used vote once more.
-    Fix:   >=
-    Test:  votesAreLimited in AccountCommandsTest
 
 
 
@@ -90,12 +51,6 @@ CONFIRMED: Common (files in Common/src/mekwars/common)
 
 CONFIRMED: more commands of the server
 --------------------------------------
-
-110. Own name on the no-play list
-    File:  campaign/commands/NoPlayCommand
-    Wrong: The name is compared in small letters with the text as it was written, so "Hanse" is accepted.
-    Fix:   equalsIgnoreCase
-    Test:  nobodyExcludesThemselves in NoPlayCommandTest
 
 
 CONFIRMED: client and dedicated host
@@ -116,10 +71,9 @@ READ, WITHOUT A TEST
 
 50. Kicked players                                                      ServerWrapper.java, signOn
     MWChatServer.signOn refuses players for two hours after "kill". ServerWrapper replaces that method without this
-    check, so that they can return at once. Check the intention.
-
-51. End of the immunity of new players                                  campaign/NewbieHouse.java, getResetsRemaining
-    Fails with a NullPointerException for a player without an entry. ImmunityThread calls it.
+    check, so that they can return at once. This stays as it is (decision D5): bans have their own check in
+    MWServ.clientLogin, and "kill" is also used to end the connection of banned players, who would then stay out for
+    two hours after the end of a short ban.
 
 52. Automatic battles                                                   campaign/autoresolve
     BattleResolver rolls 1 to 5 instead of 1 to 6, adds the modifiers of all weapons, and stops at the first weapon out

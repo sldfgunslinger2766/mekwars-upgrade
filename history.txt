@@ -4,6 +4,18 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Players who meet the requirements of their subfaction (MinELO and MinExp) keep it. Before, with autoPromoteSubFaction
+  on, they were demoted by one subfaction after every battle.
++ The client learns the new subfaction at once after a promotion, not only at the next login.
++ Players cannot cast one vote more than they have (StartingVotes, XPForAdditionalVote, MaximumVotes), and cannot vote
+  for themselves or twice for the same player by writing the name in small letters.
++ The ranking by experience also lists the player with the least experience.
++ The no-play list is shortened to NoPlayListSize also if only the entries of administrators make it too long, as
+  NoPlaysFromAdminsCountForMax says. This is on by default, so that players can lose own entries when they are loaded.
++ Nobody can put the own name on the no-play list by writing it with capital letters.
++ Contracts of mercenaries end if the employing faction, or the player who offered the contract, no longer exists.
++ The end of the immunity of players in the training faction no longer stops the immunity of all others from ending.
++ The last day of the Christmas season (Christmas_EndDate) belongs to it, also if the server starts on that day.
 + Players can buy money with influence again, if the setting Cbills_Per_Flu is above 0. The command read a setting that
   does not exist. Operators, please check this value.
 + RefreshFactory only works for factories of the own faction that are not ready. Before, players paid for nothing.

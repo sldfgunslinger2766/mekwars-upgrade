@@ -49,9 +49,9 @@
 
 package mekwars.server.campaign.util;
 
+import megamek.logging.MMLogger;
 import mekwars.common.House;
 import mekwars.common.Unit;
-import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.util.StringUtil;
 
@@ -205,7 +205,7 @@ public class Statistics {
               "<table cellpadding=\"3\" cellspacing=\"0\"><tr bgcolor=\"#0066FF\"><th><font color=\"#FFFFFF\">Rank</font></th><th><font color=\"#FFFFFF\">Name</th><th><font color=\"#FFFFFF\">Experience</th><th><font color=\"#FFFFFF\">House</th><th><font color=\"#FFFFFF\">House Rank</th><th><font color=\"#FFFFFF\">Comment</th></tr>");
         int rank = 1;
         boolean color = false;
-        for (int j = v.size() - 1; j > 0 && j >= v.size() - 1000; j--) {
+        for (int j = v.size() - 1; (j >= 0) && (j >= v.size() - 1000); j--) {
             if (color) {result.append("<tr class=\"trcolored\">");} else {result.append("<tr class=\"truncolored\">");}
             color = !color;
             EXPRankingContainer p = v.elementAt(j);

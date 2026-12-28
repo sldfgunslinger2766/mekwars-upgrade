@@ -423,8 +423,15 @@ public class NewbieHouse extends NonConqHouse {
         this.resetPlayers.put(p.getName().toLowerCase(), numResets);
     }
 
+    /**
+     * Returns how often a player may still reset the units while immune.
+     *
+     * @param p the player
+     *
+     * @return the number of resets, 0 for a player who was given none
+     */
     public int getResetsRemaining(SPlayer p) {
-        return this.resetPlayers.get(p.getName().toLowerCase());
+        return this.resetPlayers.getOrDefault(p.getName().toLowerCase(), 0);
     }
 
 

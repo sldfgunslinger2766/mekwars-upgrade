@@ -51,6 +51,7 @@ package mekwars.server.campaign.mercenaries;
 
 import java.io.Serial;
 import java.util.Hashtable;
+import java.util.List;
 
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
@@ -135,18 +136,15 @@ public class MercHouse extends SHouse {
         result.append(super.toString());
         //Also save the contracts
         //First check all contracts if they're legal and delete illegal ones
-        java.util.Enumeration<ContractInfo> e = getOutstandingContracts().elements();
-        while (e.hasMoreElements()) {
-            ContractInfo ci = e.nextElement();
-            if (!ci.isLegal()) {
-                getOutstandingContracts().remove(ci.getOfferingPlayerName().toLowerCase());
-
+        for (ContractInfo contract : List.copyOf(getOutstandingContracts().values())) {
+            if (!contract.isLegal()) {
+                getOutstandingContracts().values().remove(contract);
             }
         }
         //Store the contracts to the Save
         result.append(getOutstandingContracts().size());
         result.append("|");
-        e = getOutstandingContracts().elements();
+        java.util.Enumeration<ContractInfo> e = getOutstandingContracts().elements();
         while (e.hasMoreElements()) {
             ContractInfo ci = e.nextElement();
             result.append(ci.toString());
