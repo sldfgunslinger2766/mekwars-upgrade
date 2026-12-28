@@ -469,6 +469,11 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
                 }
 
                 mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currN);
+                if (currP == null) {
+                    // the operation must end even if one of its players no longer exists
+                    LOGGER.warn("{} no longer exists, while operation #{} is terminated.", currN, so.getShortID());
+                    continue;
+                }
                 CampaignMain.campaignMain.getImmunityThread()
                       .removeImmunity(currP);//ensure player is not in immunity tree.
 

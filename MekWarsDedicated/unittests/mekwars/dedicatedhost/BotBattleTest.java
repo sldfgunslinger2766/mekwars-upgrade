@@ -35,18 +35,26 @@ package mekwars.dedicatedhost;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import megamek.common.enums.GamePhase;
 import megamek.common.enums.Gender;
+import megamek.common.event.GameVictoryEvent;
+import megamek.common.game.Game;
 import megamek.common.loaders.MekSummary;
 import megamek.common.loaders.MekSummaryCache;
 import megamek.common.units.Crew;
 import megamek.common.units.CrewType;
 import megamek.common.units.Entity;
 import megamek.common.units.EntityListFile;
+import mekwars.common.campaign.bot.BotBattleSettings;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -56,6 +64,34 @@ class BotBattleTest {
 
     @TempDir
     private Path folder;
+
+    @Test
+    void resultIsReportedEvenIfThePlayerDoesNotLeaveIt() {
+        Game game = new Game();
+        Runnable reportSender = mock(Runnable.class);
+        BotBattle battle = new BotBattle(mock(BotBattleSettings.class), folder, game, reportSender);
+        game.setPhase(GamePhase.MOVEMENT);
+        battle.reportIfNecessary();
+        verify(reportSender, never()).run();
+
+        game.setPhase(GamePhase.VICTORY);
+        battle.reportIfNecessary();
+        battle.reportIfNecessary();
+        verify(reportSender, times(1)).run();
+    }
+
+    @Test
+    void resultIsNotReportedTwice() {
+        Game game = new Game();
+        Runnable reportSender = mock(Runnable.class);
+        BotBattle battle = new BotBattle(mock(BotBattleSettings.class), folder, game, reportSender);
+        game.setPhase(GamePhase.VICTORY);
+
+        game.processGameEvent(new GameVictoryEvent(this, game));
+        battle.reportIfNecessary();
+
+        verify(reportSender, never()).run();
+    }
 
     @Test
     void unitsKeepTheirCampaignIds() throws Exception {

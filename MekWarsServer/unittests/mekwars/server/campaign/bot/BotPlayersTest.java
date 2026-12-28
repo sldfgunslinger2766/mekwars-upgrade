@@ -51,8 +51,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
 
-import mekwars.common.Influences;
 import mekwars.common.House;
+import mekwars.common.Influences;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.DefaultTestOptions;
 import mekwars.server.campaign.SHouse;
@@ -87,6 +87,18 @@ class BotPlayersTest {
         assertTrue(BotPlayers.isBot("[bot] davion"));
         assertFalse(BotPlayers.isBot("Davion [Bot]"));
         assertFalse(BotPlayers.isBot(null));
+    }
+
+    @Test
+    void tickDoesNotLogABotOut() {
+        SHouse house = createHouse("Davion", 1);
+        SPlayer bot = BotPlayers.create(house, 1);
+        doReturn(bot).when(CampaignMain.campaignMain).getPlayer(bot.getName());
+
+        // the tick does this with all players who have no client
+        CampaignMain.campaignMain.doLogoutPlayer(bot.getName());
+
+        assertSame(bot, house.getPlayer(bot.getName()));
     }
 
     @Test

@@ -794,7 +794,8 @@ public final class MWDedHost extends GameHost implements IClient {
         cs.setStampFilenames(Boolean.parseBoolean(getserverConfigs("MMTimeStampLogFile")));
 
         if (botBattle != null) {
-            runningBattle = new BotBattle(botBattle, Path.of(""), (Game) myServer.getGame());
+            runningBattle = new BotBattle(botBattle, Path.of(""), (Game) myServer.getGame(),
+                  this::sendGameReport);
             new Thread(runningBattle, "Bot Battle").start();
         }
     }
