@@ -52,6 +52,13 @@ plugins.withId('application') {
     }
 }
 
+// The plugin adds Sentry to the libraries. It must not send data about this computer and the build to its makers.
+plugins.withId('io.sentry.jvm.gradle') {
+    sentry {
+        telemetry = false
+    }
+}
+
 checkstyle {
     toolVersion = '13.4.0'
     configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")

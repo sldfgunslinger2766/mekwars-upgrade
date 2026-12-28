@@ -73,6 +73,7 @@ import mekwars.common.MMGame;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.commands.Command;
 import mekwars.common.commands.ServerCommand;
+import mekwars.common.util.ErrorReporting;
 import mekwars.server.MWChatServer.MWChatClient;
 import mekwars.server.MWChatServer.MWChatServer;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
@@ -435,6 +436,7 @@ public class MWServ {
             LOGGER.info("The server creation wizard was cancelled or closed. The server does not start.");
             stop();
         }
+        ErrorReporting.start("mekwars-server", SERVER_VERSION);
         new MWServ(argv);
     }
 
@@ -1286,4 +1288,3 @@ public class MWServ {
         dso.createConfig();
     }
 }
-
