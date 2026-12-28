@@ -1,0 +1,49 @@
+GAME MASTER TOOLS IN BATTLES
+============================
+
+For server operators and moderators.
+
+MegaMek has tools for a game master (GM): changing units and the map, weather,
+artillery strikes and more. The GM also sees everything, hidden units included.
+
+
+1. SETTINGS
+-----------
+Server configuration, page "Combat":
+
+ Allow GM Tools In Battles   AllowGameMasterTools   off by default
+ GM Min Level                GameMasterMinLevel     100 by default
+
+The level is that of the user on the server: 100 is a moderator, 200 an
+administrator. An empty or invalid level permits nobody. Changes count when a
+player joins a host the next time.
+
+These settings replace MegaMek's own option "Allow Game Master" of the server.
+
+
+2. HOW TO BECOME THE GAME MASTER
+--------------------------------
+ 1. Right-click the battle on the tab "Battles" and choose "View game". This joins
+    without an army.
+ 2. Enter /gm in the chat of the battle, or use the menu of MegaMek.
+
+You get the role at once; the players do not vote. Enter /gm again to give it
+up. It also ends when you leave the battle.
+
+You cannot be the game master while you take part in an operation, or if you
+have units in the battle. Only one player can have the role.
+
+
+3. RECORDS
+----------
+Everybody in the battle sees who becomes the game master. The moderators get a
+message, and the server and the host write it to their logs.
+
+
+4. LIMITS
+---------
+- The host of the battle checks the permission. All dedicated hosts and clients
+  need this version: older ones still let any player become the GM by a vote.
+- A player who hosts with a changed client can get around the check. Use
+  dedicated hosts if that matters.
+- The result of the battle counts for the campaign, whatever the GM did.

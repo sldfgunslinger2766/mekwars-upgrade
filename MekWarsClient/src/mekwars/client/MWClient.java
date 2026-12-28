@@ -84,7 +84,6 @@ import megamek.common.units.Mek;
 import megamek.common.units.MekWarrior;
 import megamek.logging.MMLogger;
 import megamek.server.Server;
-import megamek.server.totalWarfare.TWGameManager;
 import mekwars.client.gui.commands.IGUICommand;
 import mekwars.client.gui.commands.MailGCmd;
 import mekwars.client.gui.commands.PingGCmd;
@@ -100,6 +99,8 @@ import mekwars.common.campaign.clientutils.GameReport;
 import mekwars.common.campaign.clientutils.SerializeEntity;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.operations.GameMasterPermission;
+import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.commands.AcknowledgeSignOnPlayerCommand;
 import mekwars.common.commands.ClientCommandFactory;
 import mekwars.common.commands.CommPCmd;
@@ -1127,7 +1128,7 @@ public final class MWClient extends GameHost implements IClient {
             gpassword = "";
         }
         try {
-            myServer = new Server(gpassword, myPort, new TWGameManager());
+            myServer = new Server(gpassword, myPort, createGameManager());
             if (loadSavegame) {
                 java.awt.FileDialog f = new java.awt.FileDialog(MainFrame, "Load Savegame");
                 f.setDirectory(System.getProperty("user.dir") + "/savegames");
@@ -1237,7 +1238,8 @@ public final class MWClient extends GameHost implements IClient {
          * process (never have a main frame, so no null check or buffer needed)
          * and call doParseDataHelper() directly.
          */
-        if (data.startsWith("US|") || data.startsWith("NU|")
+        if (data.startsWith(HiddenUnitsLimit.TOKEN + "|") || data.startsWith(GameMasterPermission.TOKEN + "|")
+                  || data.startsWith("US|") || data.startsWith("NU|")
                   || data.startsWith("UG|") || data.startsWith("RGTS|")
                   || data.startsWith("DSD|") || data.startsWith("USD|")) {
             doParseDataHelper(data);// bypass the buffering process -

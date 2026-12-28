@@ -63,6 +63,7 @@ import mekwars.common.MMGame;
 import mekwars.common.campaign.Buildings;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.commands.IProtCommand;
 
@@ -82,6 +83,8 @@ import mekwars.common.commands.IProtCommand;
  */
 public abstract class GameHost implements GameListener, IGameHost {
     private static final MMLogger LOGGER = MMLogger.create(GameHost.class);
+    /** The start of the message that tells the campaign server who gets or loses the role of the game master */
+    public static final String GAME_MASTER_REPORT = "GMR";
 
     /**
      * The username of the account running this host. Public (rather than private/protected) because the RGTS command
@@ -105,6 +108,8 @@ public abstract class GameHost implements GameListener, IGameHost {
     protected Server myServer = null;
     /** How many units each side may hide; the campaign server sends it */
     private volatile HiddenUnitsLimit hiddenUnitsLimit = HiddenUnitsLimit.UNLIMITED;
+    /** Runs the hosted game, or the last one; {@code null} before the first */
+    private volatile CampaignGameManager gameManager;
     /** Map of hostname to {@link MMGame} for every MekWars game server known to this host. */
     protected TreeMap<String, MMGame> servers = new TreeMap<>();// hostname,mmgame
     /** Nothing uses this buffer; pass incoming data to {@code doParseDataInput} instead. */
@@ -200,6 +205,9 @@ public abstract class GameHost implements GameListener, IGameHost {
         if ((myServer != null) && e.getNewPhase().isExchange()) {
             // the players have left the lounge, and MegaMek has not planned the deployment yet
             prepareHiddenUnits();
+            if (gameManager != null) {
+                gameManager.revokeInvalidGameMaster();
+            }
         }
         try {
 
@@ -222,6 +230,29 @@ public abstract class GameHost implements GameListener, IGameHost {
      */
     public void setHiddenUnitsLimit(HiddenUnitsLimit limit) {
         hiddenUnitsLimit = limit;
+    }
+
+    /**
+     * Creates what runs a new game. Nobody can be its game master until the campaign server permits it.
+     *
+     * @return the game manager for the new game
+     */
+    protected CampaignGameManager createGameManager() {
+        gameManager = new CampaignGameManager((playerName, isGameMaster) -> {
+            LOGGER.info("Game master {}: {}", playerName, isGameMaster);
+            serverSend(String.format("%s|%s|%s", GAME_MASTER_REPORT, playerName, isGameMaster));
+        });
+        return gameManager;
+    }
+
+    /**
+     * @param permission whether a player may become the game master in the battle on this host
+     */
+    public void setGameMasterPermission(GameMasterPermission permission) {
+        CampaignGameManager manager = gameManager;
+        if (manager != null) {
+            manager.setGameMasterPermission(permission);
+        }
     }
 
     private void prepareHiddenUnits() {

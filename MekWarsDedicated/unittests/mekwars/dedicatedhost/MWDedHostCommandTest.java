@@ -35,6 +35,7 @@ package mekwars.dedicatedhost;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
@@ -53,9 +54,12 @@ import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 import mekwars.common.campaign.CUser;
+import mekwars.common.campaign.operations.GameMasterPermission;
+import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -108,6 +112,19 @@ class MWDedHostCommandTest {
         ArgumentCaptor<String> lines = ArgumentCaptor.forClass(String.class);
         verify(host, atLeastOnce()).sendChat(lines.capture());
         return lines.getAllValues();
+    }
+
+    @Test
+    void hostTakesTheRulesOfTheBattleFromTheServer() {
+        set("commands", new HashMap<>());
+        doNothing().when(host).setGameMasterPermission(any());
+        doNothing().when(host).setHiddenUnitsLimit(any());
+
+        host.parseDedDataInput("GMP|Referee|true");
+        host.parseDedDataInput("HUL|3|2");
+
+        verify(host).setGameMasterPermission(new GameMasterPermission("Referee", true));
+        verify(host).setHiddenUnitsLimit(new HiddenUnitsLimit(HiddenUnitsLimit.Type.UNITS, 2));
     }
 
     @Test

@@ -82,7 +82,6 @@ import megamek.common.units.Mek;
 import megamek.common.units.MekWarrior;
 import megamek.logging.MMLogger;
 import megamek.server.Server;
-import megamek.server.totalWarfare.TWGameManager;
 import mekwars.common.AdvancedTerrain;
 import mekwars.common.CampaignData;
 import mekwars.common.Equipment;
@@ -102,6 +101,7 @@ import mekwars.common.campaign.clientutils.IClientUser;
 import mekwars.common.campaign.clientutils.SerializeEntity;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.commands.AcknowledgeSignOnPlayerCommand;
 import mekwars.common.commands.ClientCommandFactory;
@@ -759,7 +759,7 @@ public final class MWDedHost extends GameHost implements IClient {
             gpassword = "";
         }
         try {
-            myServer = new Server(gpassword, myPort, new TWGameManager());
+            myServer = new Server(gpassword, myPort, createGameManager());
         } catch (Exception ex) {
             try {
                 if (myServer == null) {
@@ -863,6 +863,7 @@ public final class MWDedHost extends GameHost implements IClient {
          * doParseDataHelper() directly.
          */
         if (data.startsWith(HiddenUnitsLimit.TOKEN + "|") ||
+                  data.startsWith(GameMasterPermission.TOKEN + "|") ||
                   data.startsWith("US|") ||
                   data.startsWith("NU|") ||
                   data.startsWith("UG|") ||

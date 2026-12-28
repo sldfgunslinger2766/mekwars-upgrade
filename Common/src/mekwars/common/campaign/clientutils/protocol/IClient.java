@@ -56,6 +56,7 @@ import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.IClientConfig;
 import mekwars.common.campaign.clientutils.IClientUser;
+import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.gui.CMainFrame;
 import mekwars.common.threads.ClientThread;
@@ -584,6 +585,11 @@ public interface IClient {
      * @param limit how many units each side may hide in the battle that this client hosts
      */
     void setHiddenUnitsLimit(HiddenUnitsLimit limit);
+
+    /**
+     * @param permission whether a player may become the game master in the battle that this client hosts
+     */
+    void setGameMasterPermission(GameMasterPermission permission);
 
     /**
      * Sets the current planetary environment and map dimensions/medium for the game about to be played.

@@ -1,0 +1,135 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+package mekwars.common.campaign.clientutils;
+
+import java.util.Locale;
+import java.util.Objects;
+import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+import megamek.common.Player;
+import megamek.server.totalWarfare.TWGameManager;
+import mekwars.common.campaign.operations.GameMasterPermission;
+
+/**
+ * Runs a battle of the campaign. It differs from MegaMek's own game manager in who can be the game master: only players
+ * with a permission of the campaign server get the role, and not if they have units in the battle. They get it at once,
+ * without a vote of the others.
+ */
+public class CampaignGameManager extends TWGameManager {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.campaign.clientutils.GameHost");
+
+    /** Learns who gets or loses the role of the game master. */
+    @FunctionalInterface
+    public interface GameMasterListener {
+        /**
+         * @param playerName   the name of the player
+         * @param isGameMaster {@code true} if the player has the role now
+         */
+        void gameMasterChanged(String playerName, boolean isGameMaster);
+    }
+
+    private final GameMasterListener listener;
+    /** The names of the players who may become the game master, in lower case */
+    private final Set<String> permittedPlayers = ConcurrentHashMap.newKeySet();
+
+    /**
+     * @param listener learns who gets or loses the role of the game master
+     */
+    public CampaignGameManager(GameMasterListener listener) {
+        this.listener = Objects.requireNonNull(listener);
+    }
+
+    /**
+     * Permits a player to become the game master, or takes the permission away, and with it the role.
+     *
+     * @param permission what the campaign server decided
+     */
+    public void setGameMasterPermission(GameMasterPermission permission) {
+        if (permission.isPermitted()) {
+            permittedPlayers.add(getKey(permission.playerName()));
+        } else {
+            permittedPlayers.remove(getKey(permission.playerName()));
+            revokeInvalidGameMaster();
+        }
+    }
+
+    /** Takes the role from a game master who may not have it, for example one who has got units since. */
+    public void revokeInvalidGameMaster() {
+        Player gameMaster = getGameMaster();
+        if ((gameMaster != null) && (findRefusal(gameMaster) != null)) {
+            setGameMaster(gameMaster, false);
+        }
+    }
+
+    /**
+     * Makes the player the game master at once if the campaign server permits it, and refuses it otherwise. There is no
+     * vote.
+     */
+    @Override
+    public void startGameMasterVote(Player requester) {
+        setGameMaster(requester, true);
+    }
+
+    /** Does the same as MegaMek, but refuses the role to players who may not have it. */
+    @Override
+    public void setGameMaster(Player player, boolean gameMaster) {
+        String refusal = gameMaster ? findRefusal(player) : null;
+        if (refusal != null) {
+            sendServerChat(player.getId(), MESSAGES.getString(refusal));
+            return;
+        }
+        boolean isChanged = player.getGameMaster() != gameMaster;
+        super.setGameMaster(player, gameMaster);
+        if (isChanged) {
+            listener.gameMasterChanged(player.getName(), gameMaster);
+        }
+    }
+
+    /**
+     * @return the key of the message that says why the player may not be the game master, or {@code null}
+     */
+    private String findRefusal(Player player) {
+        if (!permittedPlayers.contains(getKey(player.getName()))) {
+            return "gameMaster.notPermitted";
+        }
+        return (getGame().getEntitiesOwnedBy(player) > 0) ? "gameMaster.hasUnits" : null;
+    }
+
+    private static String getKey(String playerName) {
+        return playerName.toLowerCase(Locale.ROOT);
+    }
+}

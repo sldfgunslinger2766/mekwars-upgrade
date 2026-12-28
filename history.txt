@@ -4,6 +4,11 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Operators decide who may use MegaMek's tools for game masters in battles. "Allow GM Tools In Battles" and "GM Min Level"
+  are on the page "Combat" of the server configuration (AllowGameMasterTools, GameMasterMinLevel). They are off by
+  default; before, any player could become the game master by a vote. A permitted player opens the battle with "View game" and enters /gm:
+  there is no vote any more. Nobody can be the game master of a battle they fight in. The moderators and the server log
+  learn who takes the role. All hosts need this version; see docs/GameMasterTools.txt.
 + The parts of a player are correct in the client after a repod with UsePartsRepair. Before, the list was empty until the
   next login.
 + AdminSaveCommandLevels saves the levels of all commands. Before, the last one of the list was missing.
