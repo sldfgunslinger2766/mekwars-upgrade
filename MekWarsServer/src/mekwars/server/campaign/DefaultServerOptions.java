@@ -1116,6 +1116,7 @@ public class DefaultServerOptions {
 
         // Black Market Parts
         defaults.setProperty("UsePartsBlackMarket", "false");
+        defaults.setProperty("PartsMarketRefillPercent", "50");
         defaults.setProperty("UsePartsRepair", "false");
         defaults.setProperty("AllowCrossOverTech", "false");
 

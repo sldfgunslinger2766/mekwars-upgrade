@@ -176,10 +176,7 @@ public class PartsMarket {
 
                         if (bmEquipment.getAmount() < masterEq.getMaxProduction()) {
                             int difference = masterEq.getMaxProduction() - bmEquipment.getAmount();
-                            int amountIncrease = Math.max(1,
-                                  Math.min(difference / 2,
-                                        CampaignMain.campaignMain.getRandomNumber(difference + 1)));
-                            bmEquipment.setAmount(bmEquipment.getAmount() + amountIncrease);
+                            bmEquipment.setAmount(bmEquipment.getAmount() + getRefill(difference));
                         }
 
                     }//Ok, no one bought anything, so lets lower the price and add to the amount
@@ -187,10 +184,7 @@ public class PartsMarket {
                         bmEquipment.setCostUp(false);
                         if (bmEquipment.getAmount() < masterEq.getMaxProduction()) {
                             int difference = masterEq.getMaxProduction() - bmEquipment.getAmount();
-                            int amountIncrease = Math.max(1,
-                                  Math.min(difference / 2,
-                                        CampaignMain.campaignMain.getRandomNumber(difference) + 1));
-                            bmEquipment.setAmount(bmEquipment.getAmount() + amountIncrease);
+                            bmEquipment.setAmount(bmEquipment.getAmount() + getRefill(difference));
                         }
 
                         //Only want the price to go down 10% max.
@@ -219,6 +213,24 @@ public class PartsMarket {
 
         saveParts();
 
+    }
+
+    /**
+     * Rolls how many parts of a kind are produced in a tick. The setting {@code PartsMarketRefillPercent} says which part
+     * of the missing ones comes back at most.
+     *
+     * @param missing how many parts the stock is below the maximum production, at least 1
+     *
+     * @return the number of new parts: at least 1, or 0 if the setting is 0
+     */
+    private static int getRefill(int missing) {
+        int percent = Math.clamp(CampaignMain.campaignMain.getIntegerConfig("PartsMarketRefillPercent"), 0, 100);
+        if (percent == 0) {
+            return 0;
+        }
+
+        int most = (int) ((long) missing * percent / 100);
+        return Math.max(1, Math.min(most, CampaignMain.campaignMain.getRandomNumber(missing) + 1));
     }
 
     public synchronized void updatePartsBlackMarketAllPlayers() {

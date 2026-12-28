@@ -295,6 +295,12 @@ public class BlackMarketPanel extends JPanel {
         BMBayLimitPanel.add(new JLabel(MESSAGES.getString("maximumNegativeBaysFromBm"), SwingConstants.TRAILING));
         BMBayLimitPanel.add(baseTextField);
 
+        baseTextField = new JTextField(5);
+        baseTextField.setName("PartsMarketRefillPercent");
+        baseTextField.setToolTipText(MESSAGES.getString("partsMarketRefillPercent.toolTip"));
+        BMBayLimitPanel.add(new JLabel(MESSAGES.getString("partsMarketRefillPercent"), SwingConstants.TRAILING));
+        BMBayLimitPanel.add(baseTextField);
+
         JPanel BMPriceModPanel = new JPanel();
         JPanel BMPMPanel = new JPanel();
         BMPMPanel.setBorder(BorderFactory.createEmptyBorder(2, 2, 2, 2));
