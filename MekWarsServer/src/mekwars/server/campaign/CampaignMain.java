@@ -2294,12 +2294,10 @@ public final class CampaignMain implements Serializable {
 
         LOGGER.info("Automated Backup");
         /*
-         * finally, check to see if we should back up. note that the thread will
-         * die immediately if it is not time to back up (last was written within
-         * offset).
+         * finally, check to see if we should back up. This does nothing if it is not time to (last was written
+         * within offset). The files of the campaign are archived here, the data folder in a thread of its own.
          */
         AutomaticBackup aub = new AutomaticBackup(System.currentTimeMillis());
-        // new Thread(aub).start();
         aub.run();
 
         LOGGER.info("GC");

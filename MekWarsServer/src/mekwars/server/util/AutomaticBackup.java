@@ -47,22 +47,37 @@
  * for more details.
  */
 
-/**
- * Automatice Backup class to allow the Server Operators to keep backups of data files such as faction.dat planets.dat
- * and the playerfiles.
- *
- * @author Torren (Jason Tighe) 8.4.05
- *
- */
-
 package mekwars.server.util;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.zip.ZipOutputStream;
 
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Automatic Backup class to allow the Server Operators to keep backups of data files such as faction.dat planets.dat
+ * and the playerfiles.
+ * <p>
+ * The files of the campaign are few and belong together, so {@link #run()} archives them while the campaign stands
+ * still. The {@code data} folder has tens of thousands of files and takes minutes: a thread of its own archives it
+ * while the campaign goes on.
+ *
+ * @author Torren (Jason Tighe) 8.4.05
+ */
 public class AutomaticBackup extends Thread {
     private static final MMLogger LOGGER = MMLogger.create(AutomaticBackup.class);
-
+    private static final Path BACKUP_FOLDER = Path.of("campaign", "backup");
+    /** Ending of an archive that is not complete yet. */
+    private static final String INCOMPLETE = ".part";
+    /** The thread that archives the {@code data} folder, or {@code null} before the first backup. */
+    private static Thread dataBackup;
 
     String dateTime = "";
     String factionZipFileName = "";
@@ -80,6 +95,10 @@ public class AutomaticBackup extends Thread {
     }
 
 
+    /**
+     * Archives the files of the campaign if it is time to, then starts the backup of the {@code data} folder, which goes
+     * on after this method has returned.
+     */
     @Override
     public void run() {
 
@@ -137,19 +156,66 @@ public class AutomaticBackup extends Thread {
             LOGGER.error(ex, "");
         }
 
-        try {
-            out = new java.io.FileOutputStream(dataZipFileName);
-            zipFile = new java.util.zip.ZipOutputStream(out);
-            zipBackupData();
-            zipFile.close();
-        } catch (Exception ex) {
-            LOGGER.error("Unable to create data zip file");
-            LOGGER.error(ex, "");
-        }
         CampaignMain.campaignMain.getConfig().setProperty("LastAutomatedBackup", Long.toString(time));
         CampaignMain.defaultServerOptions.createConfig();
         CampaignMain.campaignMain.setArchiving(false);
-        LOGGER.info("Archiving Ended.");
+        LOGGER.info("Archiving of the campaign ended.");
+        startDataBackup();
+    }
+
+    /** Starts the backup of the {@code data} folder, unless the last one is still running. */
+    private void startDataBackup() {
+        synchronized (AutomaticBackup.class) {
+            if ((dataBackup != null) && dataBackup.isAlive()) {
+                LOGGER.warn("The last backup of the data folder is still running, so this one is left out. Set " +
+                                  "AutomaticBackupHours to a higher number if this happens often.");
+                return;
+            }
+            dataBackup = new Thread(this::backUpData, "Automatic Backup of data");
+            dataBackup.setDaemon(true);
+            dataBackup.start();
+        }
+    }
+
+    /** Waits until the backup of the {@code data} folder has ended, if one is running. */
+    static void waitForDataBackup() throws InterruptedException {
+        Thread running;
+        synchronized (AutomaticBackup.class) {
+            running = dataBackup;
+        }
+        if (running != null) {
+            running.join();
+        }
+    }
+
+    /**
+     * Archives the {@code data} folder. The archive gets its name when it is complete, so that nobody takes the part
+     * that a stopped server has left for a backup.
+     */
+    private void backUpData() {
+        deleteIncompleteArchives();
+        Path incomplete = Path.of(dataZipFileName + INCOMPLETE);
+        try {
+            try (ZipOutputStream archive = new ZipOutputStream(new FileOutputStream(incomplete.toFile()))) {
+                zipFile = archive;
+                zipBackupData();
+            }
+            Files.move(incomplete, Path.of(dataZipFileName), StandardCopyOption.REPLACE_EXISTING);
+            LOGGER.info("Archiving of the data folder ended.");
+        } catch (Exception ex) {
+            LOGGER.error(ex, "Unable to create data zip file");
+            deleteIncompleteArchives();
+        }
+    }
+
+    private static void deleteIncompleteArchives() {
+        try (DirectoryStream<Path> archives = Files.newDirectoryStream(BACKUP_FOLDER, "data*.zip" + INCOMPLETE)) {
+            for (Path archive : archives) {
+                Files.delete(archive);
+            }
+        } catch (IOException ex) {
+            LOGGER.warn(ex, "Unable to delete an incomplete backup in {}", BACKUP_FOLDER);
+        }
     }
 
     /**
@@ -210,8 +276,8 @@ public class AutomaticBackup extends Thread {
     }
 
     /**
-     * Adds a file to the open zip file. The file is copied in blocks: the campaign stands still during a backup, and
-     * copying single bytes took many minutes.
+     * Adds a file to the open zip file. The file is copied in blocks: the campaign stands still while its files are
+     * archived, and copying single bytes took many minutes.
      *
      * @param file      the file to add
      * @param entryName its name in the zip file
@@ -223,6 +289,15 @@ public class AutomaticBackup extends Thread {
             zipFile.putNextEntry(new java.util.zip.ZipEntry(entryName));
             in.transferTo(zipFile);
             zipFile.closeEntry();
+        }
+    }
+
+    /** Adds a file of the {@code data} folder. The server is running, so the file can be gone or locked by now. */
+    private void addDataFile(File file, String entryName) throws IOException {
+        try {
+            addFile(file, entryName);
+        } catch (java.io.FileNotFoundException ex) {
+            LOGGER.error(ex, "Unable to backup data file: {}", entryName);
         }
     }
 
@@ -245,7 +320,7 @@ public class AutomaticBackup extends Thread {
                     continue;
                 }
 
-                addFile(files[i], entryName);
+                addDataFile(files[i], entryName);
             }
         } catch (Exception ex) {
             LOGGER.error("Unable to backup server data files: " + path);
