@@ -48,10 +48,10 @@
 
 package mekwars.server.campaign.pilot.skills;
 
+import megamek.common.units.Entity;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
-import megamek.common.units.Entity;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -102,6 +102,10 @@ public class VDNI extends SPilotSkill {
     @Override
     public int getBVMod(Entity unit, mekwars.server.campaign.pilot.SPilot p) {
         mekwars.server.campaign.SHouse house = CampaignMain.campaignMain.getHouseFromPartialString(p.getCurrentFaction());
+
+        if (house == null) {
+            return CampaignMain.campaignMain.getIntegerConfig("VDNIBaseBVMod");
+        }
         return house.getIntegerConfig("VDNIBaseBVMod");
     }
 

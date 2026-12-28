@@ -50,8 +50,6 @@ import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.pilot.SPilotSkills;
-import mekwars.server.campaign.pilot.skills.AstechSkill;
-import mekwars.server.campaign.pilot.skills.EdgeSkill;
 import mekwars.server.campaign.pilot.skills.SPilotSkill;
 import mekwars.server.campaign.pilot.skills.TraitSkill;
 import mekwars.server.campaign.pilot.skills.WeaponSpecialistSkill;
@@ -81,6 +79,7 @@ public class PromotePilotCommand implements Command {
         int cost = 0;
         SPilot pilot;
         SPilotSkill ps = null;
+        boolean isNextLevel = false;
 
         if (!player.getMyHouse().getBooleanConfig("PlayersCanBuyPilotUpgrades")) {
             return;
@@ -139,6 +138,12 @@ public class PromotePilotCommand implements Command {
         }
         //end code section 1 of 2 - Baruk Khazad! 20150929
 
+        if ((skill.equalsIgnoreCase("gunnery") && (pilot.getGunnery() <= 0))
+                  || (skill.equalsIgnoreCase("piloting") && (pilot.getPiloting() <= 0))) {
+            CampaignMain.campaignMain.toUser("AM:" + pilot.getName() + " cannot get any better.", Username);
+            return;
+        }
+
         if (skill.equalsIgnoreCase("gunnery")) {
             int gun = pilot.getGunnery();
             int piloting = pilot.getPiloting();
@@ -193,10 +198,17 @@ public class PromotePilotCommand implements Command {
 
         } else {
             ps = SPilotSkills.getPilotSkill(skill);
+            if (ps == null) {
+                CampaignMain.campaignMain.toUser("AM:There is no skill " + skill + ".", Username);
+                return;
+            }
 
             skill = ps.getName();
-            if (pilot.getSkills().has(ps.getId()) && pilot.getSkills().getPilotSkill(ps.getId()).getLevel() >= 0) {
-                if (ps.getId() == PilotSkill.AsTechSkillID) {
+            if (pilot.getSkills().has(ps.getId())) {
+                isNextLevel = true;
+                // Astech only has levels with the advanced repair
+                if ((ps.getId() == PilotSkill.AsTechSkillID)
+                          && (pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel() >= 0)) {
 
                     ps = (SPilotSkill) pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID);
                     if (ps.getLevel() >= 2) {
@@ -265,18 +277,14 @@ public class PromotePilotCommand implements Command {
                 ((WeaponSpecialistSkill) ps).assignWeapon(unit.getEntity(), pilot);
             } else if (ps instanceof TraitSkill) {
                 ((TraitSkill) ps).assignTrait(pilot);
-            } else if (ps instanceof EdgeSkill) {
-                if (pilot.getSkills().has(ps)) {
-                    ((EdgeSkill) ps).setLevel(ps.getLevel() + 1);
-                }
-            } else if (ps instanceof AstechSkill) {
-                if (pilot.getSkills().has(ps)) {
-                    ((AstechSkill) ps).setLevel(ps.getLevel() + 1);
-                }
             }
 
-            (ps).addToPilot(pilot);
-            (ps).modifyPilot(pilot);
+            if (isNextLevel) {
+                ps.setLevel(ps.getLevel() + 1);
+            } else {
+                ps.addToPilot(pilot);
+                ps.modifyPilot(pilot);
+            }
         }
 
         pilot.setExperience(pilot.getExperience() - cost);

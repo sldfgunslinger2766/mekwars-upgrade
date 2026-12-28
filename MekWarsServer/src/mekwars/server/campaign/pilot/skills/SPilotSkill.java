@@ -50,6 +50,7 @@ package mekwars.server.campaign.pilot.skills;
 
 
 import megamek.common.units.Entity;
+import mekwars.common.MegaMekPilotOption;
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.server.campaign.pilot.SPilot;
@@ -104,11 +105,20 @@ public abstract class SPilotSkill extends PilotSkill {
     }
 
     /**
-     * Remove a skill from a pilot
-     *
+     * Remove a skill from a pilot, and what {@link #modifyPilot(Pilot)} has changed.
      */
     public void removeFromPilot(Pilot pilot) {
         pilot.getSkills().remove(this);
+
+        Pilot changes = new Pilot("", 0, 0);
+        double bvMod = changes.getBVMod();
+        int bayModifier = changes.getBayModifier();
+        modifyPilot(changes);
+        pilot.setBVMod(pilot.getBVMod() - (changes.getBVMod() - bvMod));
+        pilot.setBayModifier(pilot.getBayModifier() - (changes.getBayModifier() - bayModifier));
+        for (MegaMekPilotOption added : changes.getMegaMekOptions()) {
+            pilot.getMegaMekOptions().removeIf(option -> added.getMegaMekName().equals(option.getMegaMekName()));
+        }
     }
 
     /**

@@ -101,10 +101,10 @@ public class CreatePilotCommand implements mekwars.server.campaign.commands.Comm
 
         if (target == null) {
             CampaignMain.campaignMain.toUser("Cannot find target player", Username);
+            return;
         }
 
-
-        if (p.getPersonalPilotQueue().getPilotQueue(type, weight).size() > 0
+        if (target.getPersonalPilotQueue().getPilotQueue(type, weight).size() > 0
                   && !h.getBooleanConfig("AllowPlayerToBuyPilotsFromHouseWhenPoolIsFull")) {
             CampaignMain.campaignMain.toUser("AM:" +
                                                    target.getName() +

@@ -94,7 +94,7 @@ public class PilotSkills {
             return false;
         }
 
-        return skills.contains(pilotSkill);
+        return has(pilotSkill.getId());
     }
 
     /**
@@ -102,7 +102,7 @@ public class PilotSkills {
      */
     public void remove(PilotSkill pilotSkill) {
         if (pilotSkill != null) {
-            skills.remove(pilotSkill);
+            skills.removeIf(skill -> skill.getId() == pilotSkill.getId());
         }
     }
 

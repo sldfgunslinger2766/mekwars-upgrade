@@ -93,26 +93,6 @@ Paths from here on start in MekWarsServer/src/mekwars/server.
     Fix:   remove this message.
     Test:  unsoldUnitIsTheOnlyOneWhoseStatusChanges in MarketTest
 
-30. Maximum of Edge                                                     campaign/pilot/skills/EdgeSkill.java:106
-    Wrong: "> MaxEdgeChanges" lets a pilot who has the maximum gain one more level.
-    Fix:   ">="
-    Test:  edgeCannotBeGainedAtTheMaximum in SpecialPilotSkillsTest
-
-31. BV of skills of pilots without a faction                            campaign/pilot/skills
-    Wrong: TacticalGeniusSkill:112, VDNI:105, PainShunt:100 and PainResistanceSkill:125 fail with a
-           NullPointerException; ManeuveringAceSkill:124 returns 0. Other skills use the setting of the campaign.
-    Fix:   use the setting of the campaign if the faction is null.
-    Test:  pilotWithoutFactionGetsTheCampaignModifierToo in SPilotSkillsTest,
-           painResistanceUsesTheCampaignSettingForAPilotWithoutFaction and
-           maneuveringAceUsesTheCampaignSettingsForAPilotWithoutFaction in SpecialPilotSkillsTest
-
-32. Flat BV of gunnery skills
-    File:  campaign/pilot/skills/GunneryBallisticSkill.java:140
-    Wrong: counts anti-missile systems as guns; the proportional calculation leaves them out. The same in
-           GunneryLaserSkill.java:140.
-    Fix:   leave out weapons with F_AMS.
-    Test:  flatGunneryModifierLeavesOutAntiMissileSystems in SpecialPilotSkillsTest
-
 33. Maximum of the no-play list                                         campaign/util/ExclusionList.java:201
     Wrong: if the entries of administrators count, the list is still only shortened when the player's own entries alone
            exceed the maximum.
@@ -173,12 +153,6 @@ CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
     Wrong: "votes > allowed" lets a player with all votes used vote once more.
     Fix:   >=
     Test:  votesAreLimited in AccountCommandsTest
-
-79. New pilot without room
-    File:  campaign/commands/admin/CreatePilotCommand
-    Wrong: The barracks of the administrator are checked instead of those of the receiver.
-    Fix:   target.getPersonalPilotQueue()
-    Test:  newPilotNeedsRoomWithTheReceiver in StaffCommandsTest
 
 
 82. Ticks of the factions at slices
@@ -271,41 +245,6 @@ CONFIRMED: more commands of the server
     Fix:   check the setting in the command.
     Test:  globalRepodCanBeForbidden in InfluenceAndFactoryCommandsTest
 
-103. Pilots who buy Edge share one level
-    File:  campaign/commands/PromotePilotCommand, campaign/pilot/SPilotSkills.getPilotSkill
-    Wrong: getPilotSkill returns the same object for everybody. All pilots who bought Edge since the start of the
-           server have it, so if one buys a level, all get it. The first purchase also gives no level (-1).
-    Fix:   make a new EdgeSkill, as SPilot.fromFileFormat does, and begin with level 1. AsTech is bought the same
-           way.
-    Test:  edgeOfOnePilotDoesNotChangeThatOfOthers in PilotTrainingCommandsTest (AsTech was only read)
-
-104. Paying twice for a skill
-    File:  campaign/commands/PromotePilotCommand
-    Wrong: "Your pilot already has that skill" needs a level of 0 or more, but normal skills have the level -1. The
-           pilot pays the experience again for nothing.
-    Fix:   check has(...) without the level.
-    Test:  skillIsOnlyBoughtOnce in PilotTrainingCommandsTest
-
-105. Sold skills go on working
-    File:  campaign/commands/DemotePilotCommand
-    Wrong: The command calls modifyPilot again after removing the skill, which adds its MegaMek option once more.
-           The skill works in battles until the server starts again.
-    Fix:   remove the option instead.
-    Test:  soldSkillHasNoEffect in PilotTrainingCommandsTest
-
-106. Selling skills during a battle
-    File:  campaign/commands/DemotePilotCommand
-    Wrong: Unlike PromotePilotCommand, it does not check if the pilot is active or fighting, and does not update the
-           BV of the armies.
-    Fix:   the same checks and update as in PromotePilotCommand.
-    Test:  pilotInABattleKeepsTheSkills in PilotTrainingCommandsTest
-
-107. Gunnery and piloting below 0
-    File:  campaign/commands/PromotePilotCommand
-    Wrong: There is no lowest value, so a pilot with 0 gets -1.
-    Fix:   refuse at 0.
-    Test:  gunneryIsNeverNegative in PilotTrainingCommandsTest
-
 108. Costs of the simple repair
     File:  campaign/CampaignMain.java:3213
     Wrong: pointsToRepair is never set back to 0 between the locations: the missing armor of the head is charged
@@ -345,11 +284,6 @@ CONFIRMED: more commands of the server
            ammunition that belongs to another unit.
     Fix:   call changeAmmoType on the ammunition of the unit.
     Test:  fixedAmmunitionIsInTheSlot in RequestCommandsTest
-
-120. Removing all pilots of a faction
-    File:  campaign/commands/admin/RemoveFactionPilotCommand
-    Wrong: The argument "all" is never read into "weight", so nothing happens, but it is reported as done.
-    Test:  allPilotsOfAFactionAreRemoved in StaffChangeCommandsTest
 
 121. Removed parts stay in the window of the player
     File:  campaign/commands/mod/StripAllPartsCacheCommand
@@ -425,8 +359,9 @@ READ, WITHOUT A TEST
 --------------------
 
 36. Skills that depend on settings                                      campaign/pilot
-    a) getRandomSkill in SPilotSkills gives no skill if all chances are 0, even if a trait of the pilot adds a chance.
-    b) Enhanced Interface, VDNI and Buffered VDNI have settings for unit types whose pilots can never get them.
+    a) (corrected)
+    b) Enhanced Interface, VDNI and Buffered VDNI have settings for unit types whose pilots never gain them by chance.
+       Deliberate: the same settings are the prices for which players buy these skills.
 
 37. Parts on the market                                                 campaign/market/PartsMarket.java:146, 157
     The stock grows by one part per tick at most, and never reaches the maximum: min(1, min(difference / 2, random)) is

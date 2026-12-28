@@ -111,8 +111,7 @@ public class SPilotSkills {
 
         // check for trait mods and add them
         while (it.hasNext()) {
-            SPilotSkill skill = it.next();
-            total += skill.getChance(unitType, sPilot);
+            total += Math.max(0, getChance(it.next(), skillTable, unitType, sPilot));
         }
 
         if (total == 0) {
@@ -127,11 +126,7 @@ public class SPilotSkills {
         try {
             while (it.hasNext()) {
                 SPilotSkill skill = it.next();
-                int chance = skill.getChance(unitType, sPilot);
-
-                if (skillTable.get(skill.getId()) != null) {
-                    chance += skillTable.get(skill.getId());
-                }
+                int chance = getChance(skill, skillTable, unitType, sPilot);
 
                 for (int pos = 0; pos < chance; pos++) {
                     skillBuilder.add(skill);
@@ -139,7 +134,7 @@ public class SPilotSkills {
                 skillBuilder.trimToSize();
             }
 
-            return skillBuilder.elementAt(CampaignMain.campaignMain.getRandomNumber(skillBuilder.size()));
+            return ownSkill(skillBuilder.elementAt(CampaignMain.campaignMain.getRandomNumber(skillBuilder.size())));
         } catch (Exception ex) {
             LOGGER.error(ex,
                   String.format("Problems during skill earning! Skill Table Size = %s total = %s", skillBuilder.size(), total));
@@ -148,12 +143,25 @@ public class SPilotSkills {
     }
 
     /**
+     * @param traitMods what the trait of the pilot adds to the chance, by the ID of the skill
+     *
+     * @return the chance to gain the skill. A trait does not help with a skill that the pilot has already.
+     */
+    private static int getChance(SPilotSkill skill, Hashtable<Integer, Integer> traitMods, int unitType, SPilot pilot) {
+        int chance = skill.getChance(unitType, pilot);
+        if ((chance == 0) && pilot.getSkills().has(skill)) {
+            return 0;
+        }
+        return chance + traitMods.getOrDefault(skill.getId(), 0);
+    }
+
+    /**
      * Create a skill from a string. Used by CreateUnitCommand.
      */
     public static SPilotSkill getPilotSkill(String skill) {
         for (SPilotSkill pSkill : pilotSkills.values()) {
             if (pSkill.getName().equalsIgnoreCase(skill) || pSkill.getAbbreviation().equalsIgnoreCase(skill)) {
-                return pSkill;
+                return ownSkill(pSkill);
             }
         }
 
@@ -161,9 +169,28 @@ public class SPilotSkills {
     }
 
     /**
+     * Skills with levels must not be shared by pilots, so everybody gets a new one.
+     *
+     * @return a new skill with the lowest level for Edge and Astech, otherwise the same skill
+     */
+    private static SPilotSkill ownSkill(SPilotSkill skill) {
+        if (skill instanceof EdgeSkill) {
+            EdgeSkill edge = new EdgeSkill(PilotSkill.EdgeSkillID);
+            edge.setLevel(1);
+            return edge;
+        }
+        if (skill instanceof AstechSkill) {
+            AstechSkill astech = new AstechSkill(PilotSkill.AsTechSkillID);
+            astech.setLevel(-1);
+            return astech;
+        }
+        return skill;
+    }
+
+    /**
      * Get a pilot skill by ID number. Used to unstring SPilots in pfiles.
      */
     public static SPilotSkill getPilotSkill(int id) {
-        return pilotSkills.get(id);
+        return ownSkill(pilotSkills.get(id));
     }
 }

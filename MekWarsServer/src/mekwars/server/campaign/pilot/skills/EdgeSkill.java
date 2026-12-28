@@ -53,11 +53,11 @@
  */
 package mekwars.server.campaign.pilot.skills;
 
+import megamek.common.units.Entity;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
-import megamek.common.units.Entity;
 import mekwars.server.campaign.CampaignMain;
 
 //import mekwars.common.Unit;
@@ -102,7 +102,7 @@ public class EdgeSkill extends SPilotSkill {
         }
 
         if (p.getSkills().has(PilotSkill.EdgeSkillID) &&
-                  (p.getSkills().getPilotSkill(PilotSkill.EdgeSkillID).getLevel() >
+                  (p.getSkills().getPilotSkill(PilotSkill.EdgeSkillID).getLevel() >=
                          CampaignMain.campaignMain.getIntegerConfig("MaxEdgeChanges"))) {
             return 0;
         }
