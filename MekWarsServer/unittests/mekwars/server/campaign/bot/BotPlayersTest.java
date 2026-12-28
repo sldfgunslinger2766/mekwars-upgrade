@@ -51,8 +51,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
 
-import mekwars.common.Influences;
 import mekwars.common.House;
+import mekwars.common.Influences;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.DefaultTestOptions;
 import mekwars.server.campaign.SHouse;
