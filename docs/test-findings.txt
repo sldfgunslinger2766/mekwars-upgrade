@@ -20,34 +20,6 @@ CONFIRMED: ShortValidator (tests in ShortValidatorTest)
 CONFIRMED: ShortResolver (tests in ShortResolverTest)
 -----------------------------------------------------
 
-5. Salvage of a winning attacker                                        ShortResolver.java:1772
-   Wrong:  after a normal report, the salvage is divided before attackersWon is set (line 2449). So
-           BaseDefenderSalvagePercent and DefenderSalvageAdjustment count, even if the attacker has won.
-   Fix:    determine the winning side before assembleSalvageStrings.
-   Test:   winningAttackerSalvagesWithTheChanceOfAttackers
-
-6. Cost of several salvaged units                                       ShortResolver.java:2326
-   Wrong:  "cost += costToRepair" changes only a local variable. A player pays only for the first unit.
-   Fix:    unitCosts.put(nameKey, cost + costToRepair)
-   Note:   players will pay more after the correction; tell the server operators.
-   Test:   repairOfEveryUnitCostsMoney
-
-7. Experience for a kill                                                ShortResolver.java:5088
-   Wrong:  killedUnit is the unit that made the kill. KillBonusXPforBV therefore uses the BV of the killer.
-   Fix:    look up the unit of the entity "killed". A salvaged or destroyed unit may already have left its owner.
-   Test:   bonusForAKillDependsOnTheVictim
-
-8. Flags for defeated defenders                                         ShortResolver.java:425
-   Wrong:  (appliesTo % 2 > 1) is never true. LoserFlags that are only for defenders are never set.
-   Fix:    (appliesTo > 1), as for the winners in line 405.
-   Test:   defeatedDefenderGetsFlags
-
-10. Overrun of artillery off the map                                    ShortResolver.java:4104
-    Wrong: livingUnits.remove(currO) uses the unit as key, but the keys are numbers. This fails with an exception that
-           is only logged. No unit is ever overrun, and the check ends with the first one.
-    Fix:   use an iterator and its remove method. Removing by number in this loop would fail as well.
-    Test:  artilleryOfTheLoserOffTheMapIsOverrun
-
 
 CONFIRMED: other classes of the server
 --------------------------------------
@@ -488,16 +460,6 @@ CONFIRMED: tracker, HPGNet and administration
 
 READ, WITHOUT A TEST
 --------------------
-
-11. Name of the new pilot                                               ShortResolver.java:2180
-    If a player recovers a unit whose pilot has died, the text about the new pilot is put together, but never used.
-
-12. Chance of 0 percent                                                 ShortResolver.java:3983
-    "getRandomNumber(100) <= enginedScrappedChance" is true for the number 0. A unit with three engine hits is destroyed
-    in 1 of 100 cases even if EnginedUnitsScrappedChance is 0. Other chances here are compared with "<".
-
-13. Report about buildings                                              ShortResolver.java, assemblePaymentStrings
-    Players who get no pay at all do not see the "Mission Report" about the destroyed buildings.
 
 36. Skills that depend on settings                                      campaign/pilot
     a) getRandomSkill in SPilotSkills gives no skill if all chances are 0, even if a trait of the pilot adds a chance.

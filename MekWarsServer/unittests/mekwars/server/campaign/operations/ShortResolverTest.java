@@ -43,10 +43,12 @@ import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -56,8 +58,10 @@ import java.util.Properties;
 import java.util.TreeMap;
 import java.util.Vector;
 
+import megamek.common.CriticalSlot;
 import megamek.common.interfaces.IEntityRemovalConditions;
 import megamek.common.units.BipedMek;
+import megamek.common.units.Mek;
 import mekwars.common.Unit;
 import mekwars.common.campaign.operations.DefaultOperation;
 import mekwars.common.campaign.operations.Operation;
@@ -71,7 +75,6 @@ import mekwars.server.campaign.TestCampaign;
 import mekwars.server.campaign.pilot.SPilot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -423,10 +426,7 @@ class ShortResolverTest {
         verify(battle).changeStatus(ShortOperation.STATUS_FINISHED);
     }
 
-    // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fixes.
-
     @Test
-    @Disabled("Bug: the salvage is divided before attackersWon is set, so the percentage of the defender always counts")
     void winningAttackerSalvagesWithTheChanceOfAttackers() {
         roll(50);
         set("BaseAttackerSalvagePercent", 100);
@@ -438,7 +438,6 @@ class ShortResolverTest {
     }
 
     @Test
-    @Disabled("Bug: only the first unit that a player salvages costs money, the sum is not stored")
     void repairOfEveryUnitCostsMoney() {
         roll(49);
         set("BaseAttackerPayCBills", 100);
@@ -449,7 +448,6 @@ class ShortResolverTest {
     }
 
     @Test
-    @Disabled("Bug: the bonus for a kill depends on the BV of the unit that made it, not on that of the victim")
     void bonusForAKillDependsOnTheVictim() {
         set("KillBonusUnitXP", 0);
         set("KillBonusXPforBV", 100);
@@ -462,7 +460,6 @@ class ShortResolverTest {
     }
 
     @Test
-    @Disabled("Bug: 'appliesTo % 2 > 1' is never true, so defeated defenders never get flags that are only for them")
     void defeatedDefenderGetsFlags() {
         set("LoserFlags", "Beaten true 2");
 
@@ -482,7 +479,6 @@ class ShortResolverTest {
     }
 
     @Test
-    @Disabled("Bug: the overrun unit is removed with the wrong key, which fails and ends the check of all units")
     void artilleryOfTheLoserOffTheMapIsOverrun() {
         campaign.set("ArtilleryOffBoardOverRun", 100).set("OffBoardChanceOfCapture", 0);
         String offBoardRange = "*20";
@@ -490,6 +486,64 @@ class ShortResolverTest {
         resolve("Hanse", unit(1, "Hanse", SURVIVED), unit(2, "Romano", SURVIVED) + offBoardRange);
 
         verify(romano).removeUnit(2, false);
+    }
+
+    @Test
+    void bonusForAKillCountsAlsoIfBothUnitsAreLost() {
+        set("KillBonusUnitXP", 0);
+        set("KillBonusXPforBV", 100);
+        set("HousePilotsCheckLevelUp", false);
+        when(hanse.getUnit(1).getBVForMatch()).thenReturn(800);
+        SPilot killer = (SPilot) romano.getUnit(2).getPilot();
+        doAnswer(call -> when(hanse.getUnit(1)).thenReturn(null)).when(hanse).removeUnit(1, false);
+
+        resolve("Hanse", unit(1, "Hanse", DESTROYED), unit(2, "Romano", DESTROYED, "1"));
+
+        verify(killer).setExperience(8);
+    }
+
+    @Test
+    void ownerLearnsOnceAboutTheNewPilotOfARecoveredUnit() {
+        roll(99);
+        SPilot newPilot = liao.getNewPilot(Unit.MEK);
+        when(newPilot.getName()).thenReturn("Tormano");
+        SUnit recovered = romano.getUnit(2);
+        doAnswer(call -> when(recovered.getPilot()).thenReturn(newPilot)).when(recovered).setPilot(newPilot);
+        String deadPilot = unit(2, "Romano", SALVAGE).replaceFirst("Romano\\*0", "Romano*6");
+
+        resolve("Hanse", unit(1, "Hanse", SURVIVED), deadPilot);
+
+        String message = messageTo("romano");
+        assertEquals(2, message.split("New Pilot: Tormano", -1).length, message);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, 0", "1, 1"})
+    void unitWithoutEngineIsScrappedOnlyWithAChance(int chance, int lost) {
+        roll(0);
+        set("EnginedUnitsScrappedChance", chance);
+        BipedMek mek = new BipedMek();
+        for (int slot = 0; slot < 3; slot++) {
+            CriticalSlot engine = new CriticalSlot(CriticalSlot.TYPE_SYSTEM, Mek.SYSTEM_ENGINE);
+            engine.setHit(true);
+            mek.setCritical(Mek.LOC_CENTER_TORSO, slot, engine);
+        }
+        when(romano.getUnit(2).getEntity()).thenReturn(mek);
+
+        resolve("Romano", unit(1, "Hanse", SURVIVED), unit(2, "Romano", SALVAGE));
+
+        verify(romano, times(lost)).removeUnit(2, false);
+    }
+
+    @Test
+    void playersWithoutPaySeeTheReportAboutBuildings() {
+        when(battle.getTotalBuildings()).thenReturn(5);
+        when(battle.getMinBuildings()).thenReturn(3);
+
+        resolve("Romano", unit(1, "Hanse", SURVIVED), unit(2, "Romano", SURVIVED), "BL*2");
+
+        assertTrue(messageTo("hanse").contains("You managed to destroy 3 out of 5 facilities!"), messageTo("hanse"));
+        assertTrue(messageTo("hanse").contains("You received no pay"), messageTo("hanse"));
     }
 
     private void set(String name, Object value) {
