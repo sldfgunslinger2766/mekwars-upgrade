@@ -59,6 +59,8 @@ import megamek.logging.MMLogger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Tests what leaves the computer when errors are reported. Nothing is really sent. */
 class ErrorReportingTest {
@@ -76,20 +78,63 @@ class ErrorReportingTest {
     @Test
     void reportsAreOffWithoutSettings() throws IOException {
         assertFalse(ErrorReporting.start(folder.resolve("missing"), "mekwars-server", "1.0"));
-        assertEquals("", ErrorReporting.readDsn(write("dsn=" + DSN)));
-        assertEquals("", ErrorReporting.readDsn(write("enabled=false\ndsn=" + DSN)));
-        assertEquals("", ErrorReporting.readDsn(write("enabled=true\ndsn=")));
-        assertEquals(DSN, ErrorReporting.readDsn(write("enabled = true \ndsn = " + DSN + " ")));
+        assertEquals("", readDsn(write("dsn=" + DSN)));
+        assertEquals("", readDsn(write("enabled=false\ndsn=" + DSN)));
+        assertEquals("", readDsn(write("enabled=true\ndsn=")));
+        assertEquals(DSN, readDsn(write("enabled = true \ndsn = " + DSN + " ")));
         assertFalse(Sentry.isEnabled());
     }
 
     @Test
-    void suppliedSettingsAreOffAndHaveNoAddress() throws IOException {
-        Path supplied = Path.of(System.getProperty("mekwars.serverTemplate"), ErrorReporting.SETTINGS_FILE);
+    void measurementsNeedAValidSetting() throws IOException {
+        String on = "enabled=true\ndsn=" + DSN + "\n";
+        assertNull(ErrorReporting.readSettings(write(on)).tracesSampleRate());
+        assertNull(ErrorReporting.readSettings(write(on + "traces-sample-rate=0")).tracesSampleRate());
+        assertNull(ErrorReporting.readSettings(write(on + "traces-sample-rate=2")).tracesSampleRate());
+        assertNull(ErrorReporting.readSettings(write(on + "traces-sample-rate=many")).tracesSampleRate());
+        assertEquals(0.1, ErrorReporting.readSettings(write(on + "traces-sample-rate=0.1")).tracesSampleRate());
+    }
+
+    @Test
+    void measurementHasTheStepsButNoPrivateData() throws Exception {
+        List<String> sent = startWithoutNetwork();
+
+        Thread thread = new Thread(() -> {
+            PerformanceTrace trace = PerformanceTrace.start("Start the client");
+            trace.nextStep("Read the units");
+            trace.nextStep("Connect to the server");
+            trace.end();
+        }, "ReaderThread Theodore");
+        thread.start();
+        thread.join();
+
+        assertEquals(1, sent.size());
+        String report = sent.getFirst();
+        for (String expected : List.of("Start the client", "Read the units", "Connect to the server")) {
+            assertTrue(report.contains(expected), expected);
+        }
+        for (String secret : List.of("Theodore", InetAddress.getLocalHost().getHostName(), "\"user\":")) {
+            assertFalse(report.contains(secret), secret);
+        }
+    }
+
+    @Test
+    void measuringDoesNothingWhileReportsAreOff() {
+        PerformanceTrace trace = PerformanceTrace.start("Start the client");
+        trace.nextStep("Read the units");
+        trace.end();
+
+        assertFalse(Sentry.isEnabled());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "server-dist", "client-dist" })
+    void suppliedSettingsAreOffAndHaveNoAddress(String template) throws IOException {
+        Path supplied = Path.of(System.getProperty("mekwars.templates"), template, ErrorReporting.SETTINGS_FILE);
 
         String text = Files.readString(supplied);
 
-        assertEquals("", ErrorReporting.readDsn(supplied));
+        assertEquals("", readDsn(supplied));
         assertTrue(text.lines().anyMatch("enabled=false"::equals));
         assertTrue(text.lines().anyMatch("dsn="::equals), "the address of an account must not be published");
     }
@@ -185,10 +230,14 @@ class ErrorReportingTest {
     private static List<String> startWithoutNetwork() {
         List<String> sent = new ArrayList<>();
         Sentry.init(options -> {
-            ErrorReporting.configure(options, DSN, "mekwars-server", "1.0");
+            ErrorReporting.configure(options, new ErrorReporting.Settings(DSN, 1.0), "mekwars-server", "1.0");
             options.setTransportFactory((transportOptions, details) -> new CollectingTransport(options, sent));
         });
         return sent;
+    }
+
+    private static String readDsn(Path settingsFile) {
+        return ErrorReporting.readSettings(settingsFile).dsn();
     }
 
     private Path write(String text) throws IOException {

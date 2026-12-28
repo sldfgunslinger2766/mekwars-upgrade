@@ -48,6 +48,9 @@ import io.sentry.SentryEvent;
 import io.sentry.SentryOptions;
 import io.sentry.SpanContext;
 import io.sentry.protocol.SentryException;
+import io.sentry.protocol.SentrySpan;
+import io.sentry.protocol.SentryTransaction;
+import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
 
 /**
@@ -58,10 +61,15 @@ import megamek.logging.MMLogger;
  * Sentry is an outside company. Only the exceptions are sent, with the version of the program and of its system, and
  * without the names of threads, computers and users. {@link #removePrivateData(String)} cleans their texts, but cannot
  * recognize the names of players.
+ * <p>
+ * If the settings have a {@value #TRACES_SETTING}, {@link PerformanceTrace} also reports how long parts of the program
+ * take.
  */
 public final class ErrorReporting {
     /** The file with the settings {@code enabled} and {@code dsn}, relative to the folder of the program. */
     public static final String SETTINGS_FILE = "sentry.properties";
+    /** The setting for the share of measurements that is sent, from 0 (none) to 1 (all). */
+    static final String TRACES_SETTING = "traces-sample-rate";
 
     private static final MMLogger LOGGER = MMLogger.create(ErrorReporting.class);
 
@@ -76,6 +84,16 @@ public final class ErrorReporting {
           "(?<![\\w:])(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}(?![\\w:])", Pattern.CASE_INSENSITIVE);
     private static final Pattern HOME_FOLDER = Pattern.compile("([\\\\/](?:Users|home)[\\\\/])[^\\\\/\\r\\n:\"']+",
           Pattern.CASE_INSENSITIVE);
+
+    /**
+     * What the settings file says.
+     *
+     * @param dsn              the address to which reports are sent, or an empty text if nothing is reported
+     * @param tracesSampleRate the share of measurements that is sent, or {@code null} if nothing is measured
+     */
+    record Settings(String dsn, Double tracesSampleRate) {
+        private static final Settings OFF = new Settings("", null);
+    }
 
     private ErrorReporting() {}
 
@@ -93,13 +111,13 @@ public final class ErrorReporting {
     }
 
     static boolean start(Path settingsFile, String program, String version) {
-        String dsn = readDsn(settingsFile);
-        if (dsn.isEmpty()) {
+        Settings settings = readSettings(settingsFile);
+        if (settings.dsn().isEmpty()) {
             return false;
         }
 
         try {
-            Sentry.init(options -> configure(options, dsn, program, version));
+            Sentry.init(options -> configure(options, settings, program, version));
         } catch (Exception ex) {
             // the message can contain the address, which does not belong into a log
             LOGGER.warn("Errors are not reported to Sentry. Check the dsn in {}: {}",
@@ -112,12 +130,9 @@ public final class ErrorReporting {
         return true;
     }
 
-    /**
-     * @return the address to which errors are sent, or an empty text if they are not reported
-     */
-    static String readDsn(Path settingsFile) {
+    static Settings readSettings(Path settingsFile) {
         if (!Files.exists(settingsFile)) {
-            return "";
+            return Settings.OFF;
         }
 
         Properties settings = new Properties();
@@ -125,23 +140,29 @@ public final class ErrorReporting {
             settings.load(reader);
         } catch (IOException | IllegalArgumentException ex) {
             LOGGER.warn("{} cannot be read. Errors are not reported to Sentry.", settingsFile);
-            return "";
+            return Settings.OFF;
         }
 
         if (!Boolean.parseBoolean(settings.getProperty("enabled", "false").trim())) {
-            return "";
+            return Settings.OFF;
         }
         String dsn = settings.getProperty("dsn", "").trim();
         if (dsn.isEmpty()) {
             LOGGER.warn("{} has no dsn. Errors are not reported to Sentry.", settingsFile);
         }
-        return dsn;
+        return new Settings(dsn, readTracesSampleRate(settings.getProperty(TRACES_SETTING, "")));
     }
 
-    /** Sets what Sentry may send: errors only, and nothing about persons and computers. */
-    static void configure(SentryOptions options, String dsn, String program, String version) {
+    private static Double readTracesSampleRate(String text) {
+        double rate = MathUtility.parseDouble(text.trim(), 0.0);
+        boolean isUsable = (rate > 0) && (rate <= 1);
+        return isUsable ? rate : null;
+    }
+
+    /** Sets what Sentry may send: errors and measurements only, and nothing about persons and computers. */
+    static void configure(SentryOptions options, Settings settings, String program, String version) {
         ErrorReportLimit limit = new ErrorReportLimit(System::currentTimeMillis);
-        options.setDsn(dsn);
+        options.setDsn(settings.dsn());
         options.setRelease(program + "@" + version);
         options.setEnvironment("production");
         options.addInAppInclude("mekwars");
@@ -154,10 +175,26 @@ public final class ErrorReporting {
         options.setServerName(program);
         options.setAttachThreads(false);
         options.setMaxBreadcrumbs(0);
-        options.setTracesSampleRate(null);
+        options.setTracesSampleRate(settings.tracesSampleRate());
         options.setEnableAutoSessionTracking(false);
         options.setSendClientReports(false);
         options.setBeforeSend((event, hint) -> filter(event, hint, limit));
+        options.setBeforeSendTransaction((transaction, hint) -> filter(transaction));
+    }
+
+    /** Sentry adds the names of threads to measurements, and they contain those of players. */
+    private static SentryTransaction filter(SentryTransaction transaction) {
+        transaction.setUser(null);
+        transaction.setBreadcrumbs(null);
+        transaction.setExtras(null);
+        SpanContext trace = transaction.getContexts().getTrace();
+        if (trace != null) {
+            trace.getData().clear();
+        }
+        for (SentrySpan span : transaction.getSpans()) {
+            span.setData(null);
+        }
+        return transaction;
     }
 
     /**
