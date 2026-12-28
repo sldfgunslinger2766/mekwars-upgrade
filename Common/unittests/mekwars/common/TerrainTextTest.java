@@ -46,7 +46,6 @@ import mekwars.common.persistence.BinReader;
 import mekwars.common.persistence.BinWriter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests saving terrains as text. */
@@ -108,7 +107,6 @@ class TerrainTextTest {
     }
 
     @Test
-    @Disabled("Bug: the forecast compares wind chances with the chance of the weather")
     void theForecastNamesTheMostLikelyWind() {
         AdvancedTerrain terrain = new AdvancedTerrain();
         terrain.setLightWindChance(600);
@@ -153,5 +151,25 @@ class TerrainTextTest {
         terrain.setEMIChance(36);
         terrain.setLightWindChance(37);
         return terrain;
+    }
+
+    @Test
+    void theForecastNamesAStrongerWindOnlyIfItIsMoreLikely() {
+        AdvancedTerrain terrain = new AdvancedTerrain();
+        terrain.setLightWindChance(100);
+        terrain.setModerateWindsChance(600);
+        terrain.setStrongWindsChance(200);
+
+        String forecast = terrain.WeatherForecast();
+
+        assertTrue(forecast.contains("Wind:60.0%"), forecast);
+    }
+
+    @Test
+    void picturesHaveCorrectPaths() {
+        PlanetEnvironment environment = new PlanetEnvironment();
+
+        assertTrue(environment.toImageAbsolutePathDescription().contains("/data/images/hill1.gif'"));
+        assertTrue(environment.toImageDescription().contains("<img src='data/images/hill0.gif'"));
     }
 }

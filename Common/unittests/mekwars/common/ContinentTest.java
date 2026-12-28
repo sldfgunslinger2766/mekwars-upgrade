@@ -34,6 +34,7 @@
 package mekwars.common;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
@@ -41,7 +42,6 @@ import java.util.Random;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests the continents of a planet and the choice of one for a battle. */
@@ -97,7 +97,6 @@ class ContinentTest {
     }
 
     @Test
-    @Disabled("Bug: Continent.equals is inverted, a continent is not equal to itself")
     void aContinentIsEqualToItself() {
         Continent plains = continent("Plains", 30);
 
@@ -112,5 +111,18 @@ class ContinentTest {
         environment.setEnvironmentalProb(1);
         terrain.getEnvironments().add(environment);
         return new Continent(size, terrain, new AdvancedTerrain());
+    }
+
+    @Test
+    void continentsWithTheSameValuesAreEqual() {
+        Continent plains = continent("Plains", 30);
+        Continent copy = new Continent(30, plains.getEnvironment(), plains.getAdvancedTerrain());
+        copy.setID(7);
+
+        assertEquals(plains, copy);
+        assertEquals(plains.hashCode(), copy.hashCode());
+        assertNotEquals(plains, new Continent(31, plains.getEnvironment(), plains.getAdvancedTerrain()));
+        assertNotEquals(plains, continent("Hills", 30));
+        assertEquals(new Continent(0, null, null), new Continent(0, null, null));
     }
 }

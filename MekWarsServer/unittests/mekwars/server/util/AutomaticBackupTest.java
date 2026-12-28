@@ -56,7 +56,6 @@ import mekwars.server.campaign.DefaultServerOptions;
 import mekwars.server.campaign.TestCampaign;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests the regular backup of the campaign. It takes a small folder of its own for the data of the server. */
@@ -127,10 +126,7 @@ class AutomaticBackupTest {
         assertFalse(settings.containsKey("LastAutomatedBackup"));
     }
 
-    // The next test shows an error in the program. It expects the right behavior and is to be enabled with the fix.
-
     @Test
-    @Disabled("Bug: on Windows, names in data*.zip have backslashes, which other systems do not take for folders")
     void namesInTheArchiveHaveSlashes() throws IOException {
         backUp();
 

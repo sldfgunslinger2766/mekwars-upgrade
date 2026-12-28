@@ -53,16 +53,11 @@ public final class StringUtils {
     /**
      * Method which is used to determine whether "a" or "an" should be used in a string. Chooses "An" if {@code s}
      * starts with a vowel character (a/e/i/o/u, case-insensitive), otherwise "A".
-     * <p><b>Quirk:</b> when {@code returnString} is {@code true}, the result is built as
-     * {@code AorAn + " " + s} where {@code AorAn} already ends in a trailing space (e.g. {@code "A "} or
-     * {@code "An "}), so the returned phrase contains two spaces between the article and {@code s}
-     * (e.g. {@code "A  Mek"}), not one.
      *
      * @param s            the word/phrase to prefix with an article
      * @param lowerCase    if {@code true}, use lowercase "a"/"an" instead of capitalized "A"/"An"
-     * @param returnString if {@code true}, return the article plus {@code s} (with the double-space quirk noted
-     *                     above); if {@code false}, return just the article (with its own trailing space, no
-     *                     second space and no {@code s} appended)
+     * @param returnString if {@code true}, return the article plus {@code s}; if {@code false}, return just the article
+     *                     (with a trailing space)
      * @return either the full "article + word" phrase or just the article, depending on {@code returnString}
      */
     public static String aOrAn(String s, boolean lowerCase, boolean returnString) {
@@ -80,7 +75,7 @@ public final class StringUtils {
 
         if (lowerCase) {AorAn = AorAn.toLowerCase();}
 
-        if (returnString) {return AorAn + " " + s;}
+        if (returnString) {return AorAn + s;}
         // else
         return AorAn;
     }

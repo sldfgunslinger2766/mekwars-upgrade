@@ -702,7 +702,7 @@ final public class PlanetEnvironment {
         if (HillElevationRange < 2) {
             result += HTMLHelper.imageTag(path, "/data/images/hill0.gif");
         } else if (HillElevationRange < 5) {
-            result += HTMLHelper.imageTag(path, "/data/images/hill1.gif\">");
+            result += HTMLHelper.imageTag(path, "/data/images/hill1.gif");
         } else if (HillElevationRange <= 8) {
             result += HTMLHelper.imageTag(path, "/data/images/hill2.gif");
         } else {

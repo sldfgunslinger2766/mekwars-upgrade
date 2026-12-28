@@ -69,8 +69,12 @@ public class HTMLHelper {
     @Nonnull
     public static String imageTag(String relativePath, @Nullable String parentPath, @Nullable String altText,
           @Nullable String classes, @Nullable String styles) {
-        return String.format("<img src='%s%s' alt='%s' class='%s' style='%s'>", parentPath, relativePath, altText,
-              classes, styles);
+        return String.format("<img src='%s%s' alt='%s' class='%s' style='%s'>", textOf(parentPath), relativePath,
+              textOf(altText), textOf(classes), textOf(styles));
+    }
+
+    private static String textOf(@Nullable String value) {
+        return (value == null) ? "" : value;
     }
 
     /**

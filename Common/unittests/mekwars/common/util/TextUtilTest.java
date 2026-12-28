@@ -42,7 +42,6 @@ import java.io.IOException;
 import java.io.StringWriter;
 import java.util.StringTokenizer;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -79,6 +78,7 @@ class TextUtilTest {
     void wordsGetTheirArticle() {
         assertEquals("an ", StringUtils.aOrAn("Atlas", true, false));
         assertEquals("A ", StringUtils.aOrAn("Raid", false, false));
+        assertEquals("A Mek", StringUtils.aOrAn("Mek", false));
         assertEquals("", StringUtils.addAnS(1));
         assertEquals("s", StringUtils.addAnS(2));
     }
@@ -121,7 +121,6 @@ class TextUtilTest {
     }
 
     @Test
-    @Disabled("Bug: an image tag without parent folder starts its path with the word null")
     void imagesWithoutAFolderKeepTheirPath() {
         String tag = HTMLHelper.imageTag("data/images/wood1.gif");
 

@@ -1192,7 +1192,7 @@ final public class AdvancedTerrain {
         }
 
         if (moderateWindsChance > 0) {
-            if (moderateWindsChance > weatherProb) {
+            if (moderateWindsChance > windProb) {
                 likelyWind = Wind.MOD_GALE;
                 windProb = moderateWindsChance;
             }
@@ -1201,7 +1201,7 @@ final public class AdvancedTerrain {
         }
 
         if (strongWindsChance > 0) {
-            if (strongWindsChance > weatherProb) {
+            if (strongWindsChance > windProb) {
                 likelyWind = Wind.STRONG_GALE;
                 windProb = strongWindsChance;
             }
@@ -1210,7 +1210,7 @@ final public class AdvancedTerrain {
         }
 
         if (stormWindsChance > 0) {
-            if (stormWindsChance > weatherProb) {
+            if (stormWindsChance > windProb) {
                 likelyWind = Wind.STORM;
                 windProb = stormWindsChance;
             }
@@ -1219,7 +1219,7 @@ final public class AdvancedTerrain {
         }
 
         if (tornadoF13WindsChance > 0) {
-            if (tornadoF13WindsChance > weatherProb) {
+            if (tornadoF13WindsChance > windProb) {
                 likelyWind = Wind.TORNADO_F1_TO_F3;
                 windProb = tornadoF13WindsChance;
             }
@@ -1228,7 +1228,7 @@ final public class AdvancedTerrain {
         }
 
         if (tornadoF4WindsChance > 0) {
-            if (tornadoF4WindsChance > weatherProb) {
+            if (tornadoF4WindsChance > windProb) {
                 likelyWind = Wind.TORNADO_F4;
                 windProb = tornadoF4WindsChance;
             }

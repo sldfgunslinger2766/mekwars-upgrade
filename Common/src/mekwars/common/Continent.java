@@ -53,6 +53,8 @@
  */
 package mekwars.common;
 
+import java.util.Objects;
+
 /**
  * Represents one landmass/region on a {@link Planet}, described by a base {@link Terrain} type, a set of
  * climate/atmosphere details ({@link AdvancedTerrain}), and a relative "size" weight.
@@ -117,31 +119,21 @@ public class Continent {
         // for serialization
     }
 
-    /**
-     * Compares two continents for equality.
-     * <p>
-     * <b>Quirk/bug:</b> the logic here is inverted from what "equals" normally means. It returns
-     * {@code false} when the two continents' {@link Terrain} environments <em>are</em> equal (via the
-     * {@code if (... .equals(...)) return false;} check), and its final line returns the negation of the
-     * {@link AdvancedTerrain} comparison — i.e. it returns {@code true} when the advanced terrains differ.
-     * As written, this method does not implement a correct equivalence relation. Documented as-is;
-     * behavior is not changed here.
-     */
+    /** Two continents are equal if they have the same size, terrain and climate; their IDs do not matter. */
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Continent cont)) {
             return false;
         }
 
-        if (cont.getSize() != getSize()) {
-            return false;
-        }
+        return (cont.size == size)
+                     && Objects.equals(cont.environment, environment)
+                     && Objects.equals(cont.advTerrain, advTerrain);
+    }
 
-        if (cont.getEnvironment().equals(getEnvironment())) {
-            return false;
-        }
-
-        return !cont.getAdvancedTerrain().equals(getAdvancedTerrain());
+    @Override
+    public int hashCode() {
+        return Objects.hash(size, environment, advTerrain);
     }
 
     /**

@@ -38,22 +38,33 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Stream;
 import javax.xml.parsers.DocumentBuilderFactory;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import megamek.common.units.Entity;
 import mekwars.common.SubFaction;
+import mekwars.common.Unit;
 import mekwars.server.campaign.SHouse;
+import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.TestCampaign;
+import mekwars.server.campaign.operations.OperationEntity;
+import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.util.rss.Feed;
 import mekwars.server.util.rss.FeedMessage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.w3c.dom.Document;
@@ -61,6 +72,7 @@ import org.w3c.dom.Document;
 /** Tests the files for other programs: the news feed, and the players for the Discord bot. */
 class PublishedFilesTest {
     private static final Path PLAYER_FILE = Path.of("data", "discord", "players", "Hanse.json");
+    private static final Path BATTLES = Path.of("data", "django", "battles");
 
     @TempDir
     private Path folder;
@@ -78,6 +90,13 @@ class PublishedFilesTest {
     void deleteFiles() throws IOException {
         campaign.close();
         Files.deleteIfExists(PLAYER_FILE);
+        if (Files.exists(BATTLES)) {
+            try (Stream<Path> battles = Files.list(BATTLES)) {
+                for (Path battle : battles.toList()) {
+                    Files.delete(battle);
+                }
+            }
+        }
     }
 
     @Test
@@ -115,10 +134,7 @@ class PublishedFilesTest {
         assertEquals(json, write(player("First Prince")), "nothing is left of the previous file");
     }
 
-    // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fix.
-
     @Test
-    @Disabled("Bug: texts of players are written without escaping, so that a quotation mark breaks the JSON file")
     void playerWithQuotationMarksIsWrittenAsJson() throws IOException {
         String json = write(player("The \"Fox\""));
 
@@ -126,7 +142,6 @@ class PublishedFilesTest {
     }
 
     @Test
-    @Disabled("Bug: news are written without escaping, so that & breaks the whole feed")
     void feedCanHaveAmpersands() {
         new Feed().addMessage(new FeedMessage("Davion & Steiner", "Battle", "text"));
 
@@ -134,7 +149,6 @@ class PublishedFilesTest {
     }
 
     @Test
-    @Disabled("Bug: news with a < that does not start a tag fail with an exception")
     void newsCanHaveALessThanSign() {
         assertDoesNotThrow(() -> new FeedMessage("Title", "Battle", "BV 5 < 6"));
     }
@@ -160,5 +174,72 @@ class PublishedFilesTest {
     private static String write(SPlayer player) throws IOException {
         SPlayerToJSON.writeToFile(player);
         return Files.readString(PLAYER_FILE);
+    }
+
+    @Test
+    void newsKeepSpecialCharactersButNoTags() throws Exception {
+        when(campaign.server().getConfigParam("SERVERNAME")).thenReturn("Meks & More");
+        campaign.set("NewsURL", "http://www.example.com/news?a=1&b=2");
+
+        new Feed().addMessage(new FeedMessage("<a href=\"x\">Davion</a> & Co", "Battle", "BV 5 < 6 & <b>7 > 6</b>"));
+
+        Document document = readNews();
+        assertEquals("Meks & More News Feed", document.getElementsByTagName("title").item(0).getTextContent());
+        assertEquals("Davion & Co", document.getElementsByTagName("title").item(1).getTextContent());
+        assertEquals("BV 5 < 6 & 7 > 6", document.getElementsByTagName("description").item(1).getTextContent());
+        assertEquals("http://www.example.com/news?a=1&b=2",
+              document.getElementsByTagName("link").item(1).getTextContent());
+    }
+
+    @Test
+    void battleIsWrittenAsJson() throws IOException {
+        SPlayer winner = player("");
+        SPlayer loser = campaign.mockPlayer("Takashi", new SHouse(2, "Kurita", "#FF0000", 4, 5, "DC"));
+        addUnit(winner, 1, "Atlas", "AS7-D \"Boar\"");
+        addUnit(loser, 2, "Back\\slash", "X");
+        ShortOperation operation = mock(ShortOperation.class);
+        SPlanet planet = mock(SPlanet.class);
+        when(planet.getName()).thenReturn("Luthien");
+        when(operation.getTargetWorld()).thenReturn(planet);
+        when(operation.getWinners()).thenReturn(new TreeMap<>(Map.of("hanse", winner)));
+        when(operation.getLosers()).thenReturn(new TreeMap<>(Map.of("takashi", loser)));
+
+        BattleToJSON.writeToFile(operation, new TreeMap<>(Map.of(1, reported("Hanse", 1))),
+              new TreeMap<>(Map.of(2, reported("Takashi", 2))), false);
+
+        JsonNode battle;
+        try (Stream<Path> files = Files.list(BATTLES)) {
+            battle = new ObjectMapper().readTree(Files.readString(files.findFirst().orElseThrow()));
+        }
+        assertEquals("Hanse", battle.get("winner").asText());
+        assertEquals("Kurita", battle.get("faction_lost").asText());
+        assertEquals("Luthien", battle.get("location").asText());
+        assertEquals(2, battle.get("units").size());
+        assertEquals("{\"unit_id\":1,\"owner\":\"Hanse\",\"chassis\":\"Atlas\",\"model\":\"AS7-D \\\"Boar\\\"\","
+              + "\"type\":0,\"battle_value\":1897,\"value\":9626000,\"status\":\"alive\",\"destroyed_by\":\"\"}",
+              battle.get("units").get(0).toString());
+        assertEquals("Back\\slash", battle.get("units").get(1).get("chassis").asText());
+        assertEquals("dead", battle.get("units").get(1).get("status").asText());
+        assertEquals("Hanse", battle.get("units").get(1).get("destroyed_by").asText());
+    }
+
+    private static void addUnit(SPlayer owner, int id, String chassis, String model) {
+        Entity entity = mock(Entity.class);
+        when(entity.getChassis()).thenReturn(chassis);
+        when(entity.getModel()).thenReturn(model);
+        when(entity.getCost(true)).thenReturn(9_626_000.0);
+        SUnit unit = mock(SUnit.class);
+        when(unit.getId()).thenReturn(id);
+        when(unit.getEntity()).thenReturn(entity);
+        when(unit.getType()).thenReturn(Unit.MEK);
+        when(unit.getBaseBV()).thenReturn(1897);
+        when(owner.getUnit(id)).thenReturn(unit);
+    }
+
+    private static OperationEntity reported(String owner, int id) {
+        OperationEntity unit = mock(OperationEntity.class);
+        when(unit.getOwnerName()).thenReturn(owner);
+        when(unit.getID()).thenReturn(id);
+        return unit;
     }
 }

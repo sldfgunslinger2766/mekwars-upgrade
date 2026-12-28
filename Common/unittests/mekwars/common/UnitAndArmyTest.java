@@ -42,7 +42,6 @@ import static org.mockito.Mockito.when;
 import megamek.common.units.Entity;
 import megamek.common.units.EntityWeightClass;
 import mekwars.common.campaign.pilot.Pilot;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -105,7 +104,6 @@ class UnitAndArmyTest {
     }
 
     @Test
-    @Disabled("Bug: getNumberOfNetworks counts every linked unit instead of every network")
     void threeSlavesOfOneMasterAreOneNetwork() {
         Unit master = unit(1, Unit.C3_MASTER);
         for (int id = 2; id <= 4; id++) {
@@ -194,5 +192,16 @@ class UnitAndArmyTest {
         when(entity.getWeightClass()).thenReturn(megaMekClass);
 
         assertEquals(weight, Unit.getEntityWeight(entity));
+    }
+
+    @Test
+    void everyMasterHasANetworkOfItsOwn() {
+        Unit first = unit(1, Unit.C3_MASTER);
+        Unit second = unit(2, Unit.C3_MASTER);
+        unit(3, Unit.C3_SLAVE).linkToC3Network(army, first);
+        unit(4, Unit.C3_SLAVE).linkToC3Network(army, second);
+        unit(5, Unit.C3_SLAVE).linkToC3Network(army, second);
+
+        assertEquals(2, army.getNumberOfNetworks());
     }
 }

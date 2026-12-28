@@ -33,15 +33,16 @@
 
 package mekwars.server.util;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
 //@salient - so for now this will be basic, it wont handle salvage or draw games.
 public class BattleToJSON {
     private static final MMLogger LOGGER = MMLogger.create(BattleToJSON.class);
-    private static String jsonString = "";
-
-    private static boolean skipComma = false;
+    private static final ObjectMapper MAPPER = new ObjectMapper();
 
     public static void writeToFile(
           mekwars.server.campaign.operations.ShortOperation theOp,
@@ -61,14 +62,14 @@ public class BattleToJSON {
         mekwars.server.campaign.SPlayer winner = theOp.getWinners().firstEntry().getValue();
         mekwars.server.campaign.SPlayer loser = theOp.getLosers().firstEntry().getValue();
 
-        startJson();
-        stringJson("datetime", opDate.toString());
-        stringJson("winner", winner.getName());
-        stringJson("loser", loser.getName());
-        stringJson("faction_won", winner.getMyHouse().getName());
-        stringJson("faction_lost", loser.getMyHouse().getName());
-        stringJson("location", theOp.getTargetWorld().getName());
-        startArray("units");
+        ObjectNode json = MAPPER.createObjectNode();
+        json.put("datetime", opDate.toString());
+        json.put("winner", winner.getName());
+        json.put("loser", loser.getName());
+        json.put("faction_won", winner.getMyHouse().getName());
+        json.put("faction_lost", loser.getMyHouse().getName());
+        json.put("location", theOp.getTargetWorld().getName());
+        ArrayNode units = json.putArray("units");
 
         for (mekwars.server.campaign.operations.OperationEntity currOpEnt : livingUnitsMap.values()) {
             // load the player and unit
@@ -95,19 +96,16 @@ public class BattleToJSON {
 
             mekwars.server.campaign.SUnit currUnit = owner.getUnit(currOpEnt.getID());
 
-            startArrayObject();
-            intJson("unit_id", currUnit.getId());
-            stringJson("owner", owner.getName());
-            stringJson("chassis", currUnit.getEntity().getChassis().trim());
-            String modelName = currUnit.getEntity().getModel().trim();
-            modelName = modelName.replaceAll("\"", "\\\\\"");
-            stringJson("model", modelName);
-            intJson("type", currUnit.getType());
-            intJson("battle_value", currUnit.getBaseBV());
-            intJson("value", (int) currUnit.getEntity().getCost(true));
-            stringJson("status", "alive");
-            stringJson("destroyed_by", "");
-            closeObject();
+            ObjectNode unit = units.addObject();
+            unit.put("unit_id", currUnit.getId());
+            unit.put("owner", owner.getName());
+            unit.put("chassis", currUnit.getEntity().getChassis().trim());
+            unit.put("model", currUnit.getEntity().getModel().trim());
+            unit.put("type", currUnit.getType());
+            unit.put("battle_value", currUnit.getBaseBV());
+            unit.put("value", (int) currUnit.getEntity().getCost(true));
+            unit.put("status", "alive");
+            unit.put("destroyed_by", "");
         }
 
         for (mekwars.server.campaign.operations.OperationEntity currOpEnt : deadUnitsMap.values()) {
@@ -135,25 +133,21 @@ public class BattleToJSON {
 
             mekwars.server.campaign.SUnit currUnit = owner.getUnit(currOpEnt.getID());
 
-            startArrayObject();
-            intJson("unit_id", currUnit.getId());
-            stringJson("owner", owner.getName());
-            stringJson("chassis", currUnit.getEntity().getChassis().trim());
-            String modelName = currUnit.getEntity().getModel().trim();
-            modelName = modelName.replaceAll("\"", "\\\\\"");
-            stringJson("model", modelName);
-            intJson("type", currUnit.getType());
-            intJson("battle_value", currUnit.getBaseBV());
-            intJson("value", (int) currUnit.getEntity().getCost(true));
-            stringJson("status", "dead");
+            ObjectNode unit = units.addObject();
+            unit.put("unit_id", currUnit.getId());
+            unit.put("owner", owner.getName());
+            unit.put("chassis", currUnit.getEntity().getChassis().trim());
+            unit.put("model", currUnit.getEntity().getModel().trim());
+            unit.put("type", currUnit.getType());
+            unit.put("battle_value", currUnit.getBaseBV());
+            unit.put("value", (int) currUnit.getEntity().getCost(true));
+            unit.put("status", "dead");
             if (owner.getName().equalsIgnoreCase(winner.getName())) {
-                stringJson("destroyed_by", loser.getName());
-            } else {stringJson("destroyed_by", winner.getName());}
-            closeObject();
+                unit.put("destroyed_by", loser.getName());
+            } else {
+                unit.put("destroyed_by", winner.getName());
+            }
         }
-
-        closeArray();
-        endJson();
 
         java.io.File pathCheck = new java.io.File("data/django/battles");
 
@@ -169,7 +163,7 @@ public class BattleToJSON {
             //Assuming that getshortID returns a unique ID
             String fileName = opDate.toString().replaceAll(":", "_").replaceAll("\\s", "_");
             java.nio.file.Files.write(java.nio.file.Paths.get("./data/django/battles/" + fileName + ".json"),
-                  jsonString.getBytes(),
+                  json.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8),
                   java.nio.file.StandardOpenOption.CREATE,
                   java.nio.file.StandardOpenOption.TRUNCATE_EXISTING);
 
@@ -178,80 +172,5 @@ public class BattleToJSON {
             LOGGER.debug(e, "");
             LOGGER.error(e, "");
         }
-
-        jsonString = ""; //clear for next use
     }
-
-    private static void startJson() {
-        skipComma = true;
-        jsonString += "{";
-    }
-
-    private static void stringJson(String key, String item) {
-        String comma = "";
-
-        if (skipComma == false) {comma = ",";} else {skipComma = false;}
-
-        jsonString += comma + "\"" + key + "\":" + "\"" + item + "\"";
-    }
-
-    private static void startArray(String key) {
-        String comma = "";
-
-        if (skipComma == false) {comma = ",";} else {skipComma = false;}
-
-        jsonString += comma + "\"" + key + "\":" + "[";
-
-        skipComma = true;
-    }
-
-    private static void startArrayObject() {
-        String comma = "";
-
-        if (skipComma == false) {comma = ",";} else {skipComma = false;}
-
-        jsonString += comma + "{";
-
-        skipComma = true;
-    }
-
-    private static void intJson(String key, int item) {
-        String comma = "";
-
-        if (skipComma == false) {comma = ",";} else {skipComma = false;}
-
-        jsonString += comma + "\"" + key + "\":" + item;
-    }
-
-    private static void closeObject() {
-        jsonString += "}";
-    }
-
-    private static void closeArray() {
-        jsonString += "]";
-    }
-
-    private static void endJson() {
-        jsonString += "}";
-        skipComma = true;
-    }
-
-    private static void startObject(String key) {
-        String comma = "";
-
-        if (skipComma == false) {comma = ",";} else {skipComma = false;}
-
-        jsonString += comma + "\"" + key + "\":" + "{";
-
-        skipComma = true;
-    }
-
-    private static void doubleJson(String key, double item) {
-        String comma = "";
-
-        if (skipComma == false) {comma = ",";} else {skipComma = false;}
-
-        jsonString += comma + "\"" + key + "\":" + item;
-    }
-
 }
