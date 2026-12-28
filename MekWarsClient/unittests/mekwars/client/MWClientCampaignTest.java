@@ -51,7 +51,6 @@ import megamek.common.units.Mek;
 import mekwars.common.Planet;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.util.UnitUtils;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
@@ -135,7 +134,6 @@ class MWClientCampaignTest {
     }
 
     @Test
-    @Disabled("Bug: damaged engines replace the count of the other damaged crits instead of adding to it")
     void laborCostsOfADamagedEngineAddToTheOtherCrits() {
         doReturn("10").when(client).getServerConfigs(anyString());
         Mek unit = damagedMek(destroyed(Mek.SYSTEM_GYRO), destroyed(Mek.SYSTEM_ENGINE));
@@ -168,7 +166,6 @@ class MWClientCampaignTest {
     }
 
     @Test
-    @Disabled("Bug: rear armor is charged with the number of missing front armor points")
     void repairCostsChargeEachMissingPointOfRearArmor() {
         assertEquals(30.0, repairCosts(centerTorsoUnit(0, 3)));
     }

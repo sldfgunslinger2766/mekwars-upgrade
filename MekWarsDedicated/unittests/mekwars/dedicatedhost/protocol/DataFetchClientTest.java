@@ -37,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -53,9 +54,11 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import mekwars.dedicatedhost.DedConfig;
 import mekwars.dedicatedhost.MWDedHost;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -169,5 +172,44 @@ class DataFetchClientTest {
 
         verify(host, never()).goodbye();
         assertEquals(List.of("ServerVersion", "ForceUpdateKey"), requests);
+    }
+
+    @Test
+    void theSavedOperationListStaysIfTheServerDoesNotSendIt() throws IOException {
+        Files.write(cache.resolve("OpList.txt"), List.of("#Timestamp=1", "Raid"));
+        answers.put("OpListTimestamp", List.of("OpListTimestamp=2"));
+
+        fetcher.checkForMostRecentOpList();
+
+        assertEquals(List.of("#Timestamp=1", "Raid"), Files.readAllLines(cache.resolve("OpList.txt")));
+    }
+
+    @Test
+    void theSavedConfigurationStaysIfTheServerDoesNotAnswer() throws IOException {
+        MWDedHost host = mock(MWDedHost.class);
+        DedConfig config = mock(DedConfig.class);
+        // no dialog about the lost connection
+        when(config.isParam("DEDICATED")).thenReturn(true);
+        when(host.getConfig()).thenReturn(config);
+        Files.write(cache.resolve("campaignconfig.txt"), List.of("#Timestamp=123", "Key=cached"));
+
+        fetcher.getServerConfigData(host);
+
+        assertEquals(List.of("#Timestamp=123", "Key=cached"),
+              Files.readAllLines(cache.resolve("campaignconfig.txt")));
+    }
+
+    @Test
+    void anOutdatedConfigurationIsReplaced() throws IOException {
+        MWDedHost host = mock(MWDedHost.class);
+        host.serverConfigs = new Properties();
+        Files.write(cache.resolve("campaignconfig.txt"), List.of("#Timestamp=123", "Key=cached"));
+        answers.put("ConfigTimestamp", List.of("ConfigTimestamp=456"));
+        answers.put("ServerConfig", List.of("ConfigLine=#Timestamp=456", "ConfigLine=Key=new"));
+
+        fetcher.getServerConfigData(host);
+
+        assertEquals("new", host.serverConfigs.getProperty("Key"));
+        assertEquals(List.of("#Timestamp=456", "Key=new"), Files.readAllLines(cache.resolve("campaignconfig.txt")));
     }
 }

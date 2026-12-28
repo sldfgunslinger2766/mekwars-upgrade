@@ -53,7 +53,6 @@ import javax.swing.JTextField;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import org.jdatepicker.JDatePicker;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests how the server settings are filled into the fields and which changes are sent to the server. */
@@ -128,7 +127,6 @@ class ServerConfigurationDialogTest {
     }
 
     @Test
-    @Disabled("Bug: text areas with several lines are sent although nothing changed")
     void anUnchangedTextAreaIsNotSent() {
         JTextArea area = new JTextArea();
         area.setName("Lines");

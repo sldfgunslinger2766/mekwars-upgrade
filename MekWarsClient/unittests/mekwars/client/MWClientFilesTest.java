@@ -53,7 +53,6 @@ import mekwars.common.CampaignData;
 import mekwars.common.House;
 import mekwars.common.gui.GUIClientConfig;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -149,7 +148,6 @@ class MWClientFilesTest {
     }
 
     @Test
-    @Disabled("Bug: the autosaves of each round, Round-N-autosave, are not found")
     void theAutoSaveOfTheLastRoundIsChosen() throws IOException {
         save("autosave.sav.gz", Duration.ofHours(3));
         save("Round-4-autosave.sav.gz", Duration.ofMinutes(1));

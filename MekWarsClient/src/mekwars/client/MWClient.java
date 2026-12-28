@@ -1575,6 +1575,7 @@ public final class MWClient extends GameHost implements IClient {
                     else {
                         LOGGER.info("Command error: " + command
                                           + ": port out of valid range.");
+                        return;
                     }
                     String portString = Integer.toString(myPort);
                     getConfig().setParam("PORT", portString);
@@ -1816,9 +1817,8 @@ public final class MWClient extends GameHost implements IClient {
                     LOGGER.info("Prefix command received from "
                                       + name);
                     try {
-                        String numPlayers = command.substring(
-                              ("players ").length()).trim();
-                        getConfig().setParam("MAXPLAYERS", numPlayers);
+                        int numPlayers = Integer.parseInt(command.substring(("players ").length()).trim());
+                        getConfig().setParam("MAXPLAYERS", Integer.toString(numPlayers));
                         getConfig().saveConfig();
                         setConfig();
                         sendChat(IClient.PROTOCOL_PREFIX + "c mm# " + name
@@ -3197,7 +3197,7 @@ public final class MWClient extends GameHost implements IClient {
 
         // check for damaged engines
         if (damagedEngine) {
-            totalCrits = +UnitUtils.getNumberOfEngineCrits(unit);
+            totalCrits += UnitUtils.getNumberOfEngineCrits(unit);
         }
 
         cost += (techCost * totalCrits) + techCost;
@@ -3226,9 +3226,8 @@ public final class MWClient extends GameHost implements IClient {
                 if (unit.getArmor(critLocation, true) != unit.getOArmor(
                       critLocation, true)) {
                     cost += (int) (CUnit.getArmorCost(unit, this, critLocation)
-                                         * (unit.getOArmor(critLocation, false) - unit
-                                                                                        .getArmor(critLocation,
-                                                                                              false)));
+                                         * (unit.getOArmor(critLocation, true)
+                                                  - unit.getArmor(critLocation, true)));
                 }
                 if (unit.getInternal(critLocation) != unit
                                                             .getOInternal(critLocation)) {
@@ -3484,11 +3483,14 @@ public final class MWClient extends GameHost implements IClient {
 
     public String getParanoidAutoSave() {
 
-        java.io.File tempFile = new java.io.File("./savegames/");
-        java.io.FilenameFilter filter = new AutoSaveFilter();
-        java.io.File[] fileList = tempFile.listFiles(filter);
+        // MegaMek saves every round as Round-N-autosave, and the last state as autosave when the players leave
+        java.io.File[] fileList = new java.io.File("./savegames/").listFiles(
+              (folder, name) -> name.startsWith("autosave") || name.startsWith("Round-"));
         long time = 0;
         String saveFile = "autosave.sav";
+        if (fileList == null) {
+            return saveFile;
+        }
         for (java.io.File newFile : fileList) {
             if (newFile.lastModified() > time) {
                 time = newFile.lastModified();

@@ -52,11 +52,11 @@ import java.util.List;
 import java.util.TreeMap;
 import java.util.Vector;
 
+import mekwars.client.gui.commands.IGUICommand;
 import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.commands.IProtCommand;
 import mekwars.common.gui.GUIClientConfig;
-import mekwars.client.gui.commands.IGUICommand;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -205,5 +205,20 @@ class MWClientChatTest {
 
         assertEquals("#123456", client.getUser("Nobody").getHtmlColor());
         assertEquals("Alice", client.getUser("ALICE").getName());
+    }
+
+    @Test
+    void aHostRefusesWrongPortsAndNumbersOfPlayers() {
+        ClientFixture.set(client, "myDedOwners", "Alice");
+        ClientFixture.set(client, "myUsername", "Me");
+        ClientFixture.set(client, "myPort", 2346);
+        doNothing().when(client).setConfig();
+
+        client.parseDedDataInput("PM|Alice|port 70000");
+        client.parseDedDataInput("PM|Alice|players abc");
+        verify(config, never()).setParam(anyString(), anyString());
+
+        client.parseDedDataInput("PM|Alice|players 6");
+        verify(config).setParam("MAXPLAYERS", "6");
     }
 }

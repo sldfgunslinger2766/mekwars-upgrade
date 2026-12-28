@@ -32,6 +32,8 @@
  */
 package mekwars.client.protocol;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ResourceBundle;
 
 import megamek.logging.MMLogger;
@@ -151,41 +153,19 @@ public class DataFetchClient {
          */
         if (!timestampMatch || !localConfigExists) {
 
-            // delete the old file, if it exists
-            if (localConfigExists) {
-                java.io.File f = new java.io.File(cacheDir + "/campaignconfig.txt");
-                f.delete();
-            }
-
-            // open the connection to the server, and write out the config
+            // Get the new config first, so that the old file stays if the server does not answer.
             try {
-
                 BinReader in = openConnection("ServerConfig");
-                java.io.FileOutputStream fops = new java.io.FileOutputStream(cacheDir + "/campaignconfig.txt");
-                java.io.PrintStream out = new java.io.PrintStream(fops);
+                Files.write(Path.of(cacheDir, "campaignconfig.txt"), in.readLines("ConfigLine"));
 
-                // keep reading until there is an error.
+                // read in the "complete" config
                 try {
-                    while (true) {
-                        out.println(in.readLine("ConfigLine"));
-                    }
-                } catch (Exception e) {
-
-                    // close the streams
-                    // in.close();
-                    out.close();
-                    fops.close();
-
-                    // read in the "complete" config
-                    try {
-                        java.io.FileInputStream configFile = new java.io.FileInputStream(cacheDir +
-                                                                                               "/campaignconfig.txt");
-                        mwclient.getServerConfigs().load(configFile);
-                        configFile.close();
-                    } catch (Exception ex) {
-                        LOGGER.error(ex, "");
-                    }
-                }// end catch for read-in
+                    java.io.FileInputStream configFile = new java.io.FileInputStream(cacheDir + "/campaignconfig.txt");
+                    mwclient.getServerConfigs().load(configFile);
+                    configFile.close();
+                } catch (Exception ex) {
+                    LOGGER.error(ex, "");
+                }
             }
 
             // failed to open connection. try to load local defaults.
@@ -484,33 +464,10 @@ public class DataFetchClient {
          */
         if (!timestampMatch) {
 
-            // delete the old file, if it exists
-            java.io.File f = new java.io.File(cacheDir + "/OpList.txt");
-            if (f.exists()) {
-                f.delete();
-            }
-
-            // open the connection to the server, and write out the list
+            // Get the new list first, so that the old file stays if the server does not answer.
             try {
-
                 BinReader in = openConnection("OpList");
-                java.io.FileOutputStream fops = new java.io.FileOutputStream(cacheDir + "/OpList.txt");
-                java.io.PrintStream out = new java.io.PrintStream(fops);
-                try {
-
-                    // keep reading new lines until there is an error.
-                    while (true) {
-                        out.println(in.readLine("ListLine"));
-                    }
-
-                } catch (Exception e) {
-
-                    // close the streams
-                    // //in.close();
-                    out.close();
-                    fops.close();
-
-                }
+                Files.write(Path.of(cacheDir, "OpList.txt"), in.readLines("ListLine"));
             } catch (Exception exe) {
                 LOGGER.error(exe, "");
             }

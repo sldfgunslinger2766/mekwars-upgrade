@@ -42,11 +42,15 @@ import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.PrintStream;
 import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JPanel;
@@ -109,6 +113,18 @@ class OperationFieldsTest {
             assertNotNull(field.getName());
             assertNotNull(defaults.getDefault(field.getName()), field.getName());
         }
+    }
+
+    @Test
+    void theServerKnowsTheNamesOfAllFields() throws IOException {
+        String source = Files.readString(Path.of("..", "..", "src", "mekwars", "OperationsEditor", "dialog",
+              "OperationsDialog.java"));
+        // only statements, not the example in the Javadoc
+        List<String> unknown = Pattern.compile("(?m)^ +\\w+\\.setName\\(\"(\\w+)\"\\)").matcher(source).results()
+                                     .map(match -> match.group(1))
+                                     .filter(name -> defaults.getDefault(name) == null).toList();
+
+        assertEquals(List.of(), unknown);
     }
 
     @Test

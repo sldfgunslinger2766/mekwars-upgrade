@@ -60,8 +60,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import mekwars.client.MWClient;
-import mekwars.common.gui.GUIClientConfig;
 import mekwars.common.Equipment;
+import mekwars.common.gui.GUIClientConfig;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -184,6 +184,21 @@ class DataFetchClientTest {
     }
 
     @Test
+    void theSavedConfigurationStaysIfTheServerDoesNotAnswer() throws IOException {
+        when(client.getServerConfigs()).thenReturn(new Properties());
+        GUIClientConfig config = mock(GUIClientConfig.class);
+        // no dialog about the lost connection
+        when(config.isParam("DEDICATED")).thenReturn(true);
+        when(client.getConfig()).thenReturn(config);
+        Files.write(cache.resolve("campaignconfig.txt"), List.of("#Timestamp=123", "Key=cached"));
+
+        fetcher.getServerConfigData(client);
+
+        assertEquals(List.of("#Timestamp=123", "Key=cached"),
+              Files.readAllLines(cache.resolve("campaignconfig.txt")));
+    }
+
+    @Test
     void theOperationListIsOnlyFetchedIfItChanged() throws IOException {
         answers.put("OpList", List.of("ListLine=#Timestamp=1", "ListLine=Raid"));
         fetcher.checkForMostRecentOpList();
@@ -297,5 +312,15 @@ class DataFetchClientTest {
         assertEquals(4.0, laser.getMaxCost());
         assertEquals(2, laser.getMinProduction());
         assertEquals(8, laser.getMaxProduction());
+    }
+
+    @Test
+    void theSavedOperationListStaysIfTheServerDoesNotSendIt() throws IOException {
+        Files.write(cache.resolve("OpList.txt"), List.of("#Timestamp=1", "Raid"));
+        answers.put("OpListTimestamp", List.of("OpListTimestamp=2"));
+
+        fetcher.checkForMostRecentOpList();
+
+        assertEquals(List.of("#Timestamp=1", "Raid"), Files.readAllLines(cache.resolve("OpList.txt")));
     }
 }
