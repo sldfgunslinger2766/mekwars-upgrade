@@ -44,6 +44,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -59,6 +60,10 @@ import mekwars.common.commands.IProtCommand;
 import mekwars.common.gui.GUIClientConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.MockedConstruction;
 
 /** Tests what the client does with chat input, ignore lists and messages of the server. */
 class MWClientChatTest {
@@ -221,5 +226,18 @@ class MWClientChatTest {
 
         client.parseDedDataInput("PM|Alice|players 6");
         verify(config).setParam("MAXPLAYERS", "6");
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = { "", " " })
+    void eventsWithoutASoundPlayNone(String filename) {
+        try (MockedConstruction<AePlayWave> players = mockConstruction(AePlayWave.class)) {
+            client.doPlaySound(filename);
+            assertEquals(0, players.constructed().size());
+
+            client.doPlaySound("data/sounds/call.wav");
+            assertEquals(1, players.constructed().size());
+        }
     }
 }

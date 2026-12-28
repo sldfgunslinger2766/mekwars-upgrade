@@ -242,7 +242,7 @@ public class CUserListPanel extends JPanel implements ActionListener {
 
         resetActivityButton();
 
-        activityButton.setVisible(this.client.getConfig().isParam("USER_LIST_ACTIVITY_BTN"));
+        activityButton.setVisible(this.client.getConfig().isParam("USER_LIST_ACTIVITY_BUTTON"));
 
         //add the button and label to CountPanel
         countPanel.setLayout(new BoxLayout(countPanel, BoxLayout.Y_AXIS));

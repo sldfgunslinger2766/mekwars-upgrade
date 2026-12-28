@@ -140,7 +140,7 @@ public class DataFetchClient {
                 LOGGER.error("Problems connecting to server to get config timestamp.");
             }
 
-            LOGGER.error("Local Config: " + localConfigTimestamp + " Server Config: " + serverConfigTimestamp);
+            LOGGER.info("Local Config: {} Server Config: {}", localConfigTimestamp, serverConfigTimestamp);
             if (localConfigTimestamp.equals(serverConfigTimestamp)) {
                 timestampMatch = true;
                 try {
@@ -370,7 +370,7 @@ public class DataFetchClient {
 
         serverVersion = serverVersion.substring(0, serverVersion.lastIndexOf("."));
 
-        LOGGER.error("client Version: " + clientVersion + " Server Version: " + serverVersion);
+        LOGGER.info("client Version: {} Server Version: {}", clientVersion, serverVersion);
         mustUpdate = !serverVersion.equalsIgnoreCase(clientVersion);
 
         // If the versions dont match then the client has to update anyways
@@ -379,7 +379,7 @@ public class DataFetchClient {
             String forceUpdateKey = binreader.readLine("ForceUpdateKey");
             String clientUpdateKey = client.getConfigParam("UPDATEKEY");
 
-            LOGGER.error("Server Key: " + forceUpdateKey);
+            LOGGER.info("Server Key: {}", forceUpdateKey);
             // the server update key starts out blank. So the update only works
             // after a key is set server side.
             if (forceUpdateKey.trim().length() > 1) {
