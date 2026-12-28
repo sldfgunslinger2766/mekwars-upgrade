@@ -2155,9 +2155,7 @@ public final class CampaignMain implements Serializable {
     public synchronized void tick(boolean real, int tickid) {
 
         // add header to log
-        LOGGER.info("Tick #" + tickid + " Started");
-        LOGGER.error("Tick #" + tickid + " Started");
-        LOGGER.info("Tick #" + tickid + " Started");
+        LOGGER.info("Tick #{} Started", tickid);
 
         // log the number of games underway
         int gameCount = 0;
@@ -2309,9 +2307,7 @@ public final class CampaignMain implements Serializable {
         System.gc();
 
         // mainlog footer
-        LOGGER.info("Tick #" + tickid + " Finished");
-        LOGGER.error("Tick #" + tickid + " Finished");
-        LOGGER.info("Tick #" + tickid + " Finished");
+        LOGGER.info("Tick #{} Finished", tickid);
     }
 
     /* The Planetary Control Way */
