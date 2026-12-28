@@ -121,6 +121,10 @@ MegaMek's game options for a battle are the text `GO|` that `ShortOperation` bui
 - `BotBattle` (dedicated host) lets Princess fight. `BotBattleSettings` (Common) is the battle file, and has the exit codes that tell the server how it ended. The garrison is a MegaMek unit list whose external IDs are the campaign's unit IDs, because `ShortResolver` finds the units by them.
 - Reports about such a battle count only from its own host, which signs on with a password made for this battle.
 
+### Error reports
+
+MegaMek's `MMLogger` passes every logged exception to Sentry, which ignores it until `ErrorReporting.start` (Common) was called. The server and the client call it in `MWServ.main` and `MWClient.main`. It is off unless `sentry.properties` in the folder of the program has `enabled=true` and a `dsn`; never commit a DSN. `ErrorReporting` removes private data and limits repeated errors (`ErrorReportLimit`): do not add logs or names of threads and players. `PerformanceTrace` measures the steps of a task if the file has a `traces-sample-rate`, so far only the start of the client; its names must be fixed texts. The updater must stay without it. The Gradle plugin of Sentry only adds the libraries.
+
 ### Configuration and persistence
 
 Paths are relative to the server's working directory; `MekWars/server-dist` is the template for one, and `gradlew installServer` builds a complete one.

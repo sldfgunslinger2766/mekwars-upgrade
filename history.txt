@@ -4,6 +4,10 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ The server can report its errors to an account of yours at Sentry (sentry.io). This is off; see sentry.properties in the
+  server folder. Only errors are sent, without IP addresses and passwords, but they can contain names of players.
++ The client can do the same, and also report how long the steps of its start take. This is off as well; see
+  sentry.properties in the client folder.
 + Login and logout of a player no longer overlap when the player reconnects quickly. Before, the end of the old
   connection could log out the new one, or stop all logins until the server was restarted.
 + Direct sales with IPCheck on also check the room of the buyer, unmaintained units and active armies.
