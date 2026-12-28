@@ -3235,7 +3235,7 @@ public final class MWClient extends GameHost implements IClient {
     public int getTechLaborCosts(Entity unit, int techType) {
         int cost = 0;
         int techCost = Integer.parseInt(getServerConfigs(UnitUtils
-                                                               .techDescription(techType) + "TechRepairCost"));
+                                                               .techConfigName(techType) + "TechRepairCost"));
         int totalCrits = 0;
         boolean damagedEngine = false;
 

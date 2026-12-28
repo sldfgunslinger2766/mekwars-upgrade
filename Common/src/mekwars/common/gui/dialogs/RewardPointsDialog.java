@@ -564,7 +564,7 @@ public final class RewardPointsDialog implements java.awt.event.ActionListener, 
                         makeVisible(false, false, false);
                         if (client.isUsingAdvanceRepairs()) {
                             int type = techComboBox.getSelectedIndex();
-                            int total = Integer.parseInt(client.getServerConfigs(String.format("RewardPointsFor%s", UnitUtils.techDescription(
+                            int total = Integer.parseInt(client.getServerConfigs(String.format("RewardPointsFor%s", UnitUtils.techConfigName(
                                   type))));
                             costLabel.setText(String.format("Hire 1 %s tech for %s %s", UnitUtils.techDescription(type), total, client.getServerConfigs(
                                   "RPShortName")));
@@ -633,7 +633,7 @@ public final class RewardPointsDialog implements java.awt.event.ActionListener, 
                 makeVisible(false, false, false);
 
                 int type = techComboBox.getSelectedIndex();
-                int total = Integer.parseInt(client.getServerConfigs(String.format("RewardPointsFor%s", UnitUtils.techDescription(
+                int total = Integer.parseInt(client.getServerConfigs(String.format("RewardPointsFor%s", UnitUtils.techConfigName(
                       type))));
                 costLabel.setText(String.format("Hire 1 %s tech for %s %s", UnitUtils.techDescription(type), total, client.getServerConfigs(
                       "RPShortName")));

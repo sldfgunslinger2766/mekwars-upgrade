@@ -31,6 +31,11 @@ New MM 0.49
 + The automatic backup no longer holds up the campaign for minutes. The files of the campaign are archived during the
   tick as before, the data folder afterwards while the campaign goes on. Its archive ends in .part until it is complete.
 + Corrections, operators please note:
+  - Repairs, technicians and rewards cost what the settings say. Before, the server did not find the settings for standard
+    armor (CostPointStandard) and for regular and veteran technicians (RegTechRepairCost, VetTechRepairCost,
+    RegTechHireCost, RewardPointsForReg, RewardPointsForVet): standard armor was repaired for almost nothing, regular
+    technicians were hired for free, and a player who took one as a reward got a reward point. Please check these
+    settings. The windows for repairs show the same costs, and no time for an engine that is not damaged.
   - Players cannot refresh a factory that an administrator has locked. Before, this ended the lock.
   - The Christmas season does not start again if the server starts after its end. Christmas presents have the correct
     weight class, also those that players have already. Before, they counted one class too high.
