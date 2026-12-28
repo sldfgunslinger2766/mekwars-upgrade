@@ -495,10 +495,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             int size = TokenReader.readInt(stringTokenizer);
             for (; size > 0; size--) {
                 ComponentToCritsConverter converter = new ComponentToCritsConverter();
-                converter.setCritName(TokenReader.readString(stringTokenizer));
+                // the name is saved with a space at the end
+                converter.setCritName(TokenReader.readString(stringTokenizer).trim());
                 converter.setMinCritLevel(TokenReader.readInt(stringTokenizer));
                 converter.setComponentUsedType(TokenReader.readInt(stringTokenizer));
                 converter.setComponentUsedWeight(TokenReader.readInt(stringTokenizer));
+                addComponentConverter(converter);
             }
 
             // READ THE Aero units on the BM

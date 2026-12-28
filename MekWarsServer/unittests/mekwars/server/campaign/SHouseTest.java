@@ -349,7 +349,6 @@ class SHouseTest {
     // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fix.
 
     @Test
-    @Disabled("Bug: the rules for making parts from components are saved, but forgotten when the campaign is loaded")
     void rulesForPartsAreSaved() {
         campaign.set("UsePartsRepair", true);
         ComponentToCritsConverter converter = new ComponentToCritsConverter();

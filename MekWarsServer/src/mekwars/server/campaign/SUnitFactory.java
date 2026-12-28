@@ -74,6 +74,10 @@ import mekwars.server.campaign.util.SerializedMessage;
 
 public class SUnitFactory extends UnitFactory implements Serializable {
     private static final MMLogger LOGGER = MMLogger.create(SUnitFactory.class);
+    /** The ticks that a factory gets when an administrator locks it. */
+    private static final int LOCKED_REFRESH = 9999;
+    /** No factory needs more ticks than this. */
+    private static final int LONGEST_REFRESH = 1_000_000;
 
     @Serial
     private static final long serialVersionUID = 1735176578439214960L;
@@ -112,7 +116,7 @@ public class SUnitFactory extends UnitFactory implements Serializable {
         result.append(getName());
         result.append(getSize());
         result.append(getFounder());
-        result.append(getTicksUntilRefresh());
+        result.append(getSavedTicksUntilRefresh());
         result.append(getRefreshSpeed());
 
         String buildTableFolder = getBuildTableFolder().replace(BuildTable.STANDARD + File.separatorChar, "");
@@ -150,6 +154,7 @@ public class SUnitFactory extends UnitFactory implements Serializable {
 
         setType(TokenReader.readInt(stringTokenizer));
         setLock(TokenReader.readBoolean(stringTokenizer));
+        repairTicksUntilRefresh();
         setAccessLevel(TokenReader.readInt(stringTokenizer));
 
         if (stringTokenizer.hasMoreTokens()) {
@@ -159,6 +164,14 @@ public class SUnitFactory extends UnitFactory implements Serializable {
         }
 
         setPlanet(sPlanet);
+    }
+
+    /** Older versions saved the largest possible number for a locked factory, which then was never ready again. */
+    private void repairTicksUntilRefresh() {
+        int ticks = getSavedTicksUntilRefresh();
+        if ((ticks < 0) || (ticks > LONGEST_REFRESH)) {
+            setTicksUntilRefresh(isLocked() ? LOCKED_REFRESH : 0);
+        }
     }
 
     // METHODS

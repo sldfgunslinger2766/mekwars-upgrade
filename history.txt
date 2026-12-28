@@ -4,6 +4,11 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ A locked factory keeps its refresh time in the saved campaign. Factories that never became ready again are repaired
+  when the campaign is loaded.
++ The rules of a faction for making parts from components are kept at a restart. Check them if you use UsePartsRepair:
+  rules that were saved before, but had no effect since the last start, work again.
++ A used unit stays in the faction bay if the subfaction of the player may not buy it. Before, it disappeared.
 + The server can report its errors to an account of yours at Sentry (sentry.io). This is off; see sentry.properties in the
   server folder. Only errors are sent, without IP addresses and passwords, but they can contain names of players.
 + The client can do the same, and also report how long the steps of its start take. This is off as well; see
