@@ -114,7 +114,8 @@ public class AdminResetPlayerCommand implements mekwars.server.campaign.commands
             }
             //server.MWLogger.modLog(Username + " has reset all player accounts.");
             CampaignMain.campaignMain.doSendModMail("NOTE", Username + " has reset all player accounts.");
-        } else if (CampaignMain.campaignMain.getHouseFromPartialString(resetType, null) != null) {
+        } else if (CampaignMain.campaignMain.getData().getHouseByName(resetType) != null) {
+            // only the full name counts: a part of it is too dangerous for a command that cannot be undone
             java.io.File[] playerList = new java.io.File("./campaign/players").listFiles();
 
             for (int i = 0; i < playerList.length; i++) {
@@ -145,6 +146,11 @@ public class AdminResetPlayerCommand implements mekwars.server.campaign.commands
             //server.MWLogger.modLog(Username + " has reset "+player.getName()+"'s account.");
             CampaignMain.campaignMain.doSendModMail("NOTE",
                   Username + " has reset " + player.getName() + "'s account.");
+        } else {
+            CampaignMain.campaignMain.toUser("AM:There is no player or faction with the full name " + resetType + ".",
+                  Username,
+                  true);
+            return;
         }
 
         CampaignMain.campaignMain.forceSavePlayers(Username);

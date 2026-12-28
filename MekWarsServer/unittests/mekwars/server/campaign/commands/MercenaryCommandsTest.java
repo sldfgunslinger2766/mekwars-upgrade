@@ -123,6 +123,8 @@ class MercenaryCommandsTest extends CommandTestBase {
         send(new TerminateContractCommand(), "Natasha", hanse);
 
         verify(hanse).addMoney(50);
+        assertMessage("Hanse: Hanse abrogated your contract with Natasha. Funds returned from escrow");
+        assertMessage("Natasha: Hanse abrogated your contract with Davion.");
         assertNull(mercenaries.getContractInfo(natasha));
         assertEquals(mercenaries, mercenaries.getHouseFightingFor(natasha));
     }

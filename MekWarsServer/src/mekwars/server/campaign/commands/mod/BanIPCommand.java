@@ -106,8 +106,8 @@ public class BanIPCommand implements mekwars.server.campaign.commands.Command {
                 return;
             }
 
-            //check length of the ban. time must be given.
-            banTime = command.nextToken();
+            //check length of the ban, which is one year if no time is given.
+            banTime = command.hasMoreTokens() ? command.nextToken() : "1y";
             if (banTime.equalsIgnoreCase("perm")) {
                 howlong = Long.MAX_VALUE / 1000;
                 timeName = "permanently";
@@ -160,10 +160,11 @@ public class BanIPCommand implements mekwars.server.campaign.commands.Command {
                                                    "<br>/c banip X.X.X.X#10y (address is banned for 10 years)" +
                                                    "<br>/c banip X.X.X.X#perm (address is banned for a very long time)",
                   Username);
+            return;
         }
 
         long until = System.currentTimeMillis() + howlong;
-        if (ip != null) {CampaignMain.campaignMain.getServer().getBanIps().put(ip, until);}
+        CampaignMain.campaignMain.getServer().getBanIps().put(ip, until);
 
         CampaignMain.campaignMain.getServer().bansUpdate();
         //MWLogger.modLog(Username + " banned " + toKill + " " +timeName+".");

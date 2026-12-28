@@ -101,26 +101,26 @@ public class TerminateContractCommand implements mekwars.server.campaign.command
         if (contractingPlayer != null) {
             contractingPlayer.addMoney(refund);
             CampaignMain.campaignMain.toUser(Username +
-                                                   " abrogated your contract with"
+                                                   " abrogated your contract with "
                                                    +
-                                                   contract.getEmployingHouse().getName() +
+                                                   p.getName() +
                                                    ". Funds returned from escrow ("
                                                    +
                                                    CampaignMain.campaignMain.moneyOrFluMessage(true,
                                                          true,
                                                          refund,
                                                          true) +
-                                                   ").", p.getName(), true);
+                                                   ").", contractingPlayer.getName(), true);
         } else {contract.getEmployingHouse().setMoney(employer.getMoney() + refund);}
 
         mercFaction.endContract(p);
         CampaignMain.campaignMain.toUser(Username +
-                                               " abrogated your contract with" +
+                                               " abrogated your contract with " +
                                                contract.getEmployingHouse().getName() +
                                                ".", p.getName(), true);
         CampaignMain.campaignMain.toUser("You revoked " +
                                                p.getName() +
-                                               "'s contract with" +
+                                               "'s contract with " +
                                                contract.getEmployingHouse().getName() +
                                                ".", Username, true);
 

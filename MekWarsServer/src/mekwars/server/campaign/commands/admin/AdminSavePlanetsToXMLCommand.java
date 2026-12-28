@@ -49,12 +49,16 @@
 
 package mekwars.server.campaign.commands.admin;
 
+import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+
+import megamek.logging.MMLogger;
 import mekwars.common.Continent;
 import mekwars.common.House;
 import mekwars.common.Planet;
 import mekwars.common.Unit;
 import mekwars.common.UnitFactory;
-import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
 public class AdminSavePlanetsToXMLCommand implements mekwars.server.campaign.commands.Command {
@@ -79,9 +83,7 @@ public class AdminSavePlanetsToXMLCommand implements mekwars.server.campaign.com
             return;
         }
 
-        try {
-            java.io.FileOutputStream out = new java.io.FileOutputStream("./campaign/saveplanets.xml");
-            java.io.PrintStream p = new java.io.PrintStream(out);
+        try (PrintStream p = new PrintStream("./campaign/saveplanets.xml", StandardCharsets.UTF_8)) {
             p.println("<?xml version=\"1.0\" encoding=\"UTF-8\"?><!DOCTYPE DOCUMENT SYSTEM \"planets.dtd\">");
             p.println("<DOCUMENT>");
             p.println("<MEGAMEKNETPLANETDATA>");
@@ -89,7 +91,7 @@ public class AdminSavePlanetsToXMLCommand implements mekwars.server.campaign.com
             for (Planet planets : CampaignMain.campaignMain.getData().getAllPlanets()) {
                 mekwars.server.campaign.SPlanet planet = (mekwars.server.campaign.SPlanet) planets;
                 p.println("	<PLANET>");
-                p.println("		<NAME>" + planet.getName() + "</NAME>");
+                p.println("		<NAME>" + escape(planet.getName()) + "</NAME>");
                 p.println("		<COMPPRODUCTION>" + planet.getCompProduction() + "</COMPPRODUCTION>");
                 p.println("		<XCOOD>" + planet.getPosition().x + "</XCOOD>");
                 p.println("		<YCOOD>" + planet.getPosition().y + "</YCOOD>");
@@ -97,7 +99,7 @@ public class AdminSavePlanetsToXMLCommand implements mekwars.server.campaign.com
                 for (House flu : planet.getInfluence().getHouses()) {
                     p.println("			<INF>");
                     mekwars.server.campaign.SHouse faction = (mekwars.server.campaign.SHouse) flu;
-                    p.println("				<FACTION>" + faction.getName() + "</FACTION>");
+                    p.println("				<FACTION>" + escape(faction.getName()) + "</FACTION>");
                     p.println("				<AMOUNT>" +
                                     planet.getInfluence().getInfluence(faction.getId()) +
                                     "</AMOUNT>");
@@ -105,16 +107,16 @@ public class AdminSavePlanetsToXMLCommand implements mekwars.server.campaign.com
                 }
                 p.println("		</INFLUENCE>");
                 p.print("       <ORIGINALOWNER>");
-                p.print(planet.getOriginalOwner());
+                p.print(escape(planet.getOriginalOwner()));
                 p.println("</ORIGINALOWNER>");
                 for (UnitFactory UF : planet.getUnitFactories()) {
                     p.println("		<UNITFACTORY>");
                     mekwars.server.campaign.SUnitFactory factory = (mekwars.server.campaign.SUnitFactory) UF;
-                    p.println("			<FACTORYNAME>" + factory.getName() + "</FACTORYNAME>");
+                    p.println("			<FACTORYNAME>" + escape(factory.getName()) + "</FACTORYNAME>");
                     p.println("			<SIZE>" + factory.getSize() + "</SIZE>");
-                    p.println("			<FOUNDER>" + factory.getFounder() + "</FOUNDER>");
-                    p.println("			<BUILDTABLEFOLDER>" + factory.getBuildTableFolder().substring(
-                          mekwars.server.campaign.BuildTable.STANDARD.length()) + "</BUILDTABLEFOLDER>");
+                    p.println("			<FOUNDER>" + escape(factory.getFounder()) + "</FOUNDER>");
+                    p.println("			<BUILDTABLEFOLDER>" + escape(factory.getBuildTableFolder().substring(
+                          mekwars.server.campaign.BuildTable.STANDARD.length())) + "</BUILDTABLEFOLDER>");
                     if (factory.canProduce(Unit.MEK)) {
                         p.println("			<TYPE>Mek</TYPE>");
                     }
@@ -138,8 +140,8 @@ public class AdminSavePlanetsToXMLCommand implements mekwars.server.campaign.com
 
                 for (Continent pe : planet.getEnvironments().toArray()) {
                     p.println("		<CONTINENT>");
-                    p.println("			<TERRAIN>" + pe.getEnvironment().getName() + "</TERRAIN>");
-                    p.println("			<ADVTERRAIN>" + pe.getAdvancedTerrain().getName() + "</ADVTERRAIN>");
+                    p.println("			<TERRAIN>" + escape(pe.getEnvironment().getName()) + "</TERRAIN>");
+                    p.println("			<ADVTERRAIN>" + escape(pe.getAdvancedTerrain().getName()) + "</ADVTERRAIN>");
                     p.println("			<SIZE>" + pe.getSize() + "</SIZE>");
                     p.println("		</CONTINENT>");
                 }
@@ -147,8 +149,8 @@ public class AdminSavePlanetsToXMLCommand implements mekwars.server.campaign.com
                 if (planet.getPlanetFlags().size() > 0) {
                     p.println("     <PLANETOPFLAGS>");
                     for (String key : planet.getPlanetFlags().keySet()) {
-                        p.println("          <OPKEY>" + key + "</OPKEY>");
-                        p.println("          <OPNAME>" + planet.getPlanetFlags().get(key) + "</OPNAME>");
+                        p.println("          <OPKEY>" + escape(key) + "</OPKEY>");
+                        p.println("          <OPNAME>" + escape(planet.getPlanetFlags().get(key)) + "</OPNAME>");
                     }
                     p.println("     </PLANETOPFLAGS>");
                 }
@@ -157,14 +159,25 @@ public class AdminSavePlanetsToXMLCommand implements mekwars.server.campaign.com
             }
             p.println("</MEGAMEKNETPLANETDATA>");
             p.println("</DOCUMENT>");
-            p.close();
-            out.close();
+            // a PrintStream does not throw exceptions
+            if (p.checkError()) {
+                throw new IOException("Cannot write ./campaign/saveplanets.xml");
+            }
         } catch (Exception ex) {
             LOGGER.error(ex, "");
+            CampaignMain.campaignMain.toUser("AM:The planets could not be saved. See the log of the server.",
+                  Username,
+                  true);
+            return;
         }
         CampaignMain.campaignMain.toUser("XML saved!", Username, true);
         CampaignMain.campaignMain.doSendModMail("NOTE", Username + " has saved the universe to XML");
 
+    }
+
+    /** Replaces the characters that have a meaning in XML. */
+    private static String escape(String text) {
+        return String.valueOf(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     public int getExecutionLevel() {

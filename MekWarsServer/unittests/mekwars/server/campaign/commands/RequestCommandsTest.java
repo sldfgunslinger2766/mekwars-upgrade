@@ -210,4 +210,14 @@ class RequestCommandsTest extends CommandTestBase {
         assertSame(bin, mek.getAmmo().get(0), "the slot and the list must have the same ammunition");
         assertEquals("IS Ammo AC/10", bin.getType().getInternalName());
     }
+
+    @Test
+    void onlyFullNamesAreReset() {
+        doReturn(davion).when(campaign.main()).getHouseFromPartialString("Dav", null);
+
+        send(new AdminResetPlayerCommand(), "Dav#CONFIRM", hanse);
+
+        assertMessage("There is no player or faction with the full name Dav.");
+        verify(campaign.main(), never()).forceSavePlayers(anyString());
+    }
 }

@@ -51,15 +51,18 @@
 
 package mekwars.server.campaign.commands;
 
+import java.util.Map;
+
+import megamek.common.units.Entity;
+import megamek.common.units.Mek;
+import megamek.logging.MMLogger;
 import mekwars.common.House;
 import mekwars.common.Unit;
 import mekwars.common.util.StringUtils;
 import mekwars.common.util.UnitUtils;
-import megamek.common.units.Entity;
-import megamek.common.units.Mek;
-import megamek.logging.MMLogger;
 import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.pilot.SPilot;
 
 /*
@@ -316,10 +319,8 @@ public class RepodCommand implements Command {
                                             int repodFluMod = Integer.parseInt(h.getConfig(repodInfluCfg));
                                             int repodCompMod = Integer.parseInt(h.getConfig(repodCompCfg));
 
-                                            if (CampaignMain.campaignMain.getOmniVariantMods().get(Filename) !=
-                                                      null) {
-                                                String mods = CampaignMain.campaignMain.getOmniVariantMods()
-                                                                    .get(Filename);
+                                            String mods = getVariantMods(cm);
+                                            if (mods != null) {
                                                 java.util.StringTokenizer modlist = new java.util.StringTokenizer(mods,
                                                       "$");
                                                 repodMoneyMod += Integer.parseInt(modlist.nextToken());
@@ -405,6 +406,20 @@ public class RepodCommand implements Command {
         return syntax;
     }
 
+    /**
+     * Finds the extra costs of a variant, both for the offer and for the payment. The unit selector of the
+     * administrators stores them by MegaMek's name of the unit, which can differ from the model name.
+     *
+     * @param variant the unit after the repod
+     *
+     * @return money, components and influence, separated by $, or null if the variant has no extra costs
+     */
+    private static String getVariantMods(SUnit variant) {
+        Map<String, String> modifiers = CampaignMain.campaignMain.getOmniVariantMods();
+        String mods = modifiers.get(variant.getEntity().getShortNameRaw());
+        return (mods != null) ? mods : modifiers.get(variant.getModelName());
+    }
+
     private void createOmni(
           mekwars.server.campaign.SUnit m, String Filename, int unitid, mekwars.server.campaign.SPlayer p,
           java.util.Vector<mekwars.server.campaign.SUnitFactory> possible, boolean random) {
@@ -455,8 +470,8 @@ public class RepodCommand implements Command {
             String repodRefreshCfg = "RepodRefreshTime" + Unit.getWeightClassDesc(m.getWeightClass());
             int repodMoneyMod = 0, repodCompMod = 0, repodFluMod = 0;
 
-            if (CampaignMain.campaignMain.getOmniVariantMods().get(cm.getModelName()) != null) {
-                String mods = CampaignMain.campaignMain.getOmniVariantMods().get(cm.getModelName());
+            String mods = getVariantMods(cm);
+            if (mods != null) {
                 java.util.StringTokenizer modList = new java.util.StringTokenizer(mods, "$");
                 repodMoneyMod = Integer.parseInt(modList.nextToken());
                 repodCompMod = Integer.parseInt(modList.nextToken());

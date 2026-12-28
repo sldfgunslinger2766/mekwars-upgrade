@@ -4,6 +4,17 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Corrections of commands. Operators, please note:
+  - Repod shows and charges the same extra costs of a variant (AddOmniVariantMod). Before, the offer left them out.
+  - The access levels of GetServerMegaMekGameOptions and GetFactionConfigs in commands.dat work now. Before, everybody
+    could use these commands whatever you had entered. The client needs both, so leave them at 0 for normal servers.
+  - AdminResetPlayer needs the full name of a player or faction, and says so if there is none. Before, it reported
+    success for a part of the name of a faction, but reset nobody.
+  - BanIP with a wrong time bans nobody. Without a time it bans for a year, now without an error message.
+  - TerminateContract tells the employer about the returned money, not the mercenary.
+  - RemoveParts takes no parts from the faction if the player has too few.
+  - Players does not list factions whose players are all invisible.
+  - AdminSavePlanetsToXML reports errors, and its file can be read if names contain "&" or "<".
 + Corrections of the skills of pilots:
   - Pilots who buy or gain Edge or Astech have a level of their own. Before, all of them shared one until a restart.
   - A skill can be bought only once, and has no effect any more after it was sold. Skills cannot be sold in a battle.

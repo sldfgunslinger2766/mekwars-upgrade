@@ -284,6 +284,7 @@ class StaffCommandsTest extends CommandTestBase {
 
         long expected = System.currentTimeMillis() + 365 * 24 * HOUR;
         assertEquals(expected, bannedAddresses.get(InetAddress.getByName("10.1.2.3")), 60_000);
+        assertTrue(campaign.messages().isEmpty(), campaign.messages().toString());
     }
 
     @Test
@@ -329,5 +330,13 @@ class StaffCommandsTest extends CommandTestBase {
         send(new CreatePilotCommand(), "Theodore#4#5#Mek#HEAVY", hanse);
 
         assertMessage("does not have enough room");
+    }
+
+    @Test
+    void addressIsNotBannedWithAWrongTime() {
+        send(new BanIPCommand(), "10.1.2.3#soon", hanse);
+
+        assertTrue(bannedAddresses.isEmpty());
+        assertMessage("Incorrect Syntax");
     }
 }
