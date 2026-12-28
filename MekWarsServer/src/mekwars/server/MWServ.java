@@ -70,6 +70,8 @@ import java.util.Vector;
 import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
 import mekwars.common.MMGame;
+import mekwars.common.campaign.clientutils.GameHost;
+import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.util.ErrorReporting;
 import mekwars.server.MWChatServer.MWChatClient;
@@ -79,6 +81,7 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.DefaultServerOptions;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotHostManager;
+import mekwars.server.campaign.operations.GameMasterTools;
 import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.tools.ServerWizardLauncher;
 import mekwars.server.util.IpCountry;
@@ -840,6 +843,7 @@ public class MWServ {
     public void doRemoveUserFromGame(String name, MMGame mygame) {
         if (mygame.getCurrentPlayers().remove(name)) {
             myCommunicator.broadcastComm("SL|LG|" + mygame.getHostName() + "|" + name);
+            clientSend(new GameMasterPermission(name, false).toMessage(), mygame.getHostName());
         }
     }
 
@@ -866,6 +870,37 @@ public class MWServ {
                 clientSend(message, game.getHostName());
             }
         }
+    }
+
+    /**
+     * Tells the hosts that a player has joined whether the player may be the game master there.
+     *
+     * @param playerName the name of the player
+     */
+    public void sendGameMasterPermission(String playerName) {
+        String message = GameMasterTools.getPermission(playerName).toMessage();
+        for (MMGame game : games.values()) {
+            if (game.getCurrentPlayers().stream().anyMatch(playerName::equalsIgnoreCase)) {
+                clientSend(message, game.getHostName());
+            }
+        }
+    }
+
+    /**
+     * Records who gets or loses the role of the game master in a battle, for the moderators and in the log.
+     *
+     * @param hostName the name of the host that reports it
+     * @param report   the name of the player, a {@code |}, and whether the player has the role now
+     */
+    private void recordGameMaster(String hostName, String report) {
+        if (!isHosting(hostName)) {
+            return;
+        }
+        // the report has the same form as a permission
+        GameMasterPermission role = GameMasterPermission.parse(report);
+        String change = role.isPermitted() ? "is now the game master" : "is no longer the game master";
+        LOGGER.info("{} {} on {}", role.playerName(), change, hostName);
+        campaign.doSendModMail("NOTE", String.format("%s %s on %s", role.playerName(), change, hostName));
     }
 
     /*** when the user sends information to the server this function kicks off ***/
@@ -909,6 +944,7 @@ public class MWServ {
                         myCommunicator.broadcastComm("SL|JG|" + toUpdate.getHostName() + "|" + name);
                     }
                     sendHiddenUnitsLimit(name);
+                    sendGameMasterPermission(name);
                 }
 
                 if (hostName.startsWith("[Dedicated]")) {
@@ -982,6 +1018,8 @@ public class MWServ {
                 LOGGER.info("Starting report process by " + name);
                 LOGGER.info(name + " reported: " + lineIn);
                 getCampaign().doProcessAutomaticReport(result, name);
+            } else if (task.equals(GameHost.GAME_MASTER_REPORT)) {
+                recordGameMaster(name, lineIn.substring(lineIn.indexOf('|') + 1));
             } else if (task.equals("IPU")) {// InProgressUpdate
                 String result = st.nextToken();
                 getCampaign().addInProgressUpdate(result, name);

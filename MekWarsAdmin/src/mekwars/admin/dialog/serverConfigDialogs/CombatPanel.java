@@ -174,6 +174,11 @@ public class CombatPanel extends JPanel {
         baseCheckBox.setName("ForcedDeactivation");
         combatCBoxGrid.add(baseCheckBox);
 
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowGameMasterTools"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("allowGameMasterTools.toolTip"));
+        baseCheckBox.setName("AllowGameMasterTools");
+        combatCBoxGrid.add(baseCheckBox);
+
         // spring1. 6 elements.
         JTextField baseTextField = new JTextField(5);
         combatSpring1.add(new JLabel(MESSAGES.getString("upperLimitBuffer")));
@@ -249,7 +254,7 @@ public class CombatPanel extends JPanel {
         baseTextField.setName("MMGameLogName");
         combatSpring2.add(baseTextField);
 
-        // spring3. 5 elements.
+        // spring3. 6 elements.
         baseTextField = new JTextField(5);
         baseTextField.setToolTipText(MESSAGES.getString("mapSizeFactorsThoseDetermineHow.toolTip"));
         combatSpring3.add(new JLabel(MESSAGES.getString("protoMapFactor"), SwingConstants.TRAILING));
@@ -279,6 +284,12 @@ public class CombatPanel extends JPanel {
         baseTextField.setToolTipText(
               MESSAGES.getString("onlyUsedIfAllowratiosIsChecked.toolTip2"));
         baseTextField.setName("MekToVehicleRatio");
+        combatSpring3.add(baseTextField);
+
+        baseTextField = new JTextField(5);
+        combatSpring3.add(new JLabel(MESSAGES.getString("gameMasterMinLevel"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("gameMasterMinLevel.toolTip"));
+        baseTextField.setName("GameMasterMinLevel");
         combatSpring3.add(baseTextField);
 
         // pack the springs.

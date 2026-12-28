@@ -95,6 +95,7 @@ import mekwars.server.campaign.market.Market;
 import mekwars.server.campaign.market.PartsMarket;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
+import mekwars.server.campaign.operations.GameMasterTools;
 import mekwars.server.campaign.operations.OperationManager;
 import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.campaign.operations.newopmanager.I_OperationManager;
@@ -4116,6 +4117,7 @@ public final class CampaignMain implements Serializable {
 
             result.append(option.getName()).append("|").append(option.getValue()).append("|");
         }
+        result.append(GameMasterTools.getOption());
         return result.toString();
     }
 
