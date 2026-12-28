@@ -1261,7 +1261,8 @@ public class ShortValidator {
                 failureReasons.add(SFAIL_ATTACK_NONORMINF);
             } else if (o.getBooleanValue("AttackerStandardInfAllowed") && powerInf) {
                 failureReasons.add(SFAIL_ATTACK_NOPOWERINF);
-            } else if (!normInf && !powerInf) {
+            } else if (!o.getBooleanValue("AttackerPoweredInfAllowed") &&
+                             !o.getBooleanValue("AttackerStandardInfAllowed")) {
                 // no infantry allowed, at all
                 failureReasons.add(SFAIL_ATTACK_NOINF);
             }
@@ -2174,8 +2175,8 @@ public class ShortValidator {
             boolean countAeroSupport = o.getBooleanValue("CountSupportUnitsInAeroRatio");
             int numAero = da.getNumberOfUnitTypes(Unit.AERO, countAeroSupport);
             int totalUnits = da.getAmountOfUnits();
-            double minPercent = o.getDoubleValue("MinAttackerAeroPercent");
-            double maxPercent = o.getDoubleValue("MaxAttackerAeroPercent");
+            double minPercent = o.getDoubleValue("MinDefenderAeroPercent");
+            double maxPercent = o.getDoubleValue("MaxDefenderAeroPercent");
             double actualPercent = (double) (((double) numAero / (double) totalUnits) * 100);
             if (actualPercent < minPercent) {
                 failureReasons.add(SFAIL_DEFEND_MIN_AERO);
@@ -2220,7 +2221,7 @@ public class ShortValidator {
                   o.getIntValue("MinDefenderNonSupportUnits")) {
             failureReasons.add(SFAIL_DEFEND_TOO_FEW_NONSUPPORT_UNITS);
         } else if (da.getAmountOfUnitsWithoutInfantry() - da.getTotalSupportUnits() >
-                         o.getIntValue("MaxDefenderSupportUnits")) {
+                         o.getIntValue("MaxDefenderNonSupportUnits")) {
             failureReasons.add(SFAIL_DEFEND_TOO_MANY_NONSUPPORT_UNITS);
         }
 
@@ -2373,9 +2374,10 @@ public class ShortValidator {
             if (o.getBooleanValue("DefenderPoweredInfAllowed") && normInf) {failureReasons.add(SFAIL_DEFEND_NONORMINF);}
             if (o.getBooleanValue("DefenderStandardInfAllowed") && powerInf) {
                 failureReasons.add(SFAIL_DEFEND_NOPOWERINF);
-            } else if (!normInf && !powerInf) {
+            } else if (!o.getBooleanValue("DefenderPoweredInfAllowed") &&
+                             !o.getBooleanValue("DefenderStandardInfAllowed")) {
                 // no infantry allowed, at all
-                failureReasons.add(SFAIL_ATTACK_NOINF);
+                failureReasons.add(SFAIL_DEFEND_NOINF);
             }
         }// end if(!AllowedInf)
         if (checkOmni && omniFail) {failureReasons.add(SFAIL_DEFEND_OMNIONLY);}
@@ -2441,7 +2443,7 @@ public class ShortValidator {
         if (checkClantech) {
             double minClantech = o.getDoubleValue("DefenderMinClanEquipmentPercent");
             double maxClantech = o.getDoubleValue("DefenderMaxClanEquipmentPercent");
-            double clanTechPercent = numClanUnits / numTotalUnits;
+            double clanTechPercent = (((double) numClanUnits / (double) numTotalUnits) * 100.0);
             if (clanTechPercent < minClantech) {
                 failureReasons.add(SFAIL_DEFEND_TECHBASE_TOO_LITTLE_CLAN);
             }

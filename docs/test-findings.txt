@@ -16,29 +16,6 @@ MekWarsServer/src/mekwars/server/campaign/operations; "campaign/..." is in MekWa
 CONFIRMED: ShortValidator (tests in ShortValidatorTest)
 -------------------------------------------------------
 
-1. Clan units of a defender                                             ShortValidator.java:2445
-   Wrong:  numClanUnits / numTotalUnits divides whole numbers and is not in percent. The result is 0, or 1 if all
-           units are Clan units. With a minimum percentage no army can defend; a maximum of 1 or more never applies.
-   Fix:    calculate as for the attacker: ((double) numClanUnits / (double) numTotalUnits) * 100.0
-   Test:   defenderHasEnoughClanUnits
-
-2. Maximum of units of a defender that are no support units             ShortValidator.java:2224
-   Wrong:  compares with MaxDefenderSupportUnits. MaxDefenderNonSupportUnits has no effect.
-   Fix:    use MaxDefenderNonSupportUnits.
-   Test:   defenderHasTooManyUnitsThatAreNoSupportUnits
-
-3. Percentage of Aero units of a defender                               ShortValidator.java:2178
-   Wrong:  uses MinAttackerAeroPercent and MaxAttackerAeroPercent. The settings for defenders have no effect.
-   Fix:    use MinDefenderAeroPercent and MaxDefenderAeroPercent.
-   Test:   defenderHasTooFewAeroUnits
-
-4. Operations without infantry                                          ShortValidator.java:1265 and 2377
-   Wrong:  if infantry is forbidden and neither powered nor standard infantry is allowed, all infantry is accepted.
-           The condition (!normInf && !powerInf) is never true for an army with infantry.
-   Fix:    report SFAIL_ATTACK_NOINF if neither exception is set. For the defender, report SFAIL_DEFEND_NOINF; the code
-           there has the constant of the attacker.
-   Test:   infantryIsForbidden
-
 
 CONFIRMED: ShortResolver (tests in ShortResolverTest)
 -----------------------------------------------------
@@ -144,19 +121,6 @@ Paths from here on start in MekWarsServer/src/mekwars/server.
     Fix:   remove this message.
     Test:  unsoldUnitIsTheOnlyOneWhoseStatusChanges in MarketTest
 
-28. BV spread of armies without counted units
-    File:  campaign/operations/validation/BVSpreadCalculator.java
-    Wrong: the spread is 0 - 99999, so that the army is rejected because its spread is too small.
-    Fix:   use 0 if no unit counts.
-    Test:  armyWithoutCountedUnitsHasNoSpreadToReject in BVSpreadTest
-
-29. BV spread in percent
-    File:  campaign/operations/validation/PercentBVSpreadValidator.java:83
-    Wrong: the percentage is used as a factor: 10 allows ten times the BV of the army. The operation editor says "%".
-    Fix:   divide by 100.
-    Note:  tell the server operators; whoever has entered 0.1 for 10 percent must change it.
-    Test:  percentageSpreadAllowsThatShareOfTheArmyOnTopOfTheBase in BVSpreadTest
-
 30. Maximum of Edge                                                     campaign/pilot/skills/EdgeSkill.java:106
     Wrong: "> MaxEdgeChanges" lets a pilot who has the maximum gain one more level.
     Fix:   ">="
@@ -209,11 +173,6 @@ Files are in MekWarsServer/src/mekwars/server.
     Wrong: when the attack is cancelled, the faction gets the units back once for every defender.
     Fix:   move this out of the loop over the defenders.
     Test:  capturedUnitsReturnOnce in OperationManagerTest
-
-43. Operations with MUL armies only                                     campaign/operations/OperationManager.java:136
-    Wrong: every operation overwrites the value. Only the last one that is loaded counts.
-    Fix:   MULOnlyArmiesOpsLoad |= ...
-    Test:  anyOperationCanHaveMulArmiesOnly in OperationFilesTest
 
 44. Free team for a new faction                                         campaign/operations/ShortOperation.java:3048
     Wrong: the search goes through the players once, in the order of their names. If team 2 comes before team 1, the
@@ -602,3 +561,10 @@ READ, WITHOUT A TEST
     j) AdminResetPlayerCommand accepts a part of the name of a faction, but then resets nobody and reports success.
     k) AdminSavePlanetsToXMLCommand reports "XML saved!" also after an error, and does not escape "&" in names.
     l) RemovePartsCommand takes parts from the faction if the player has fewer than the given number.
+
+123. Fields of the operation editor without effect
+    File:  MekWarsOpEditor: OperationsEditor/dialog/OperationsDialog.java
+    Wrong: 20 fields have names that DefaultOperation and the server do not know, probably since a renaming, for
+           example AttackerAllowedVehicles instead of AttackerAllowedVehs, and DeployNorthDeep instead of
+           DeployNorthdeep. The server ignores what the operator enters there.
+    Fix:   use the names of DefaultOperation.

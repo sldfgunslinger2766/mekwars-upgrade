@@ -133,7 +133,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
             for (String shortName : shortNames) {
                 Operation currOp = opLoader.loadOpValues(shortName);
                 ops.put(currOp.getName(), currOp);
-                MULOnlyArmiesOpsLoad = currOp.getBooleanValue("MULArmiesOnly");
+                MULOnlyArmiesOpsLoad |= currOp.getBooleanValue("MULArmiesOnly");
             }
         }
 

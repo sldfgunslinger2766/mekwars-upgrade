@@ -97,11 +97,11 @@ public class BVSpreadCalculator extends AbstractSpreadCalculator implements I_Sp
      * @param countProtos   Do protomeks count?
      * @param ignorePilot   Use BaseBV or BV modified by pilot skill?
      *
-     * @return Minimum BV
+     * @return Minimum BV, or 0 if no unit counts
      */
     public static int calcMin(mekwars.server.campaign.SArmy a, boolean countSupport, boolean countInfantry,
           boolean countVehicles, boolean countAero, boolean countProtos, boolean ignorePilot) {
-        int min = 99999;
+        int min = Integer.MAX_VALUE;
 
         for (Unit u : a.getUnits()) {
             if (countUnit(u, countSupport, countInfantry, countVehicles, countAero, countProtos)) {
@@ -112,6 +112,6 @@ public class BVSpreadCalculator extends AbstractSpreadCalculator implements I_Sp
                 }
             }
         }
-        return min;
+        return (min == Integer.MAX_VALUE) ? 0 : min;
     }
 }

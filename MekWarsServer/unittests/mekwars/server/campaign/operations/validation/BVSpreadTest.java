@@ -46,7 +46,6 @@ import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SUnit;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -125,7 +124,6 @@ class BVSpreadTest {
     }
 
     @Test
-    @Disabled("Bug: an army without units that count has a spread of -99999 and is rejected as too small")
     void armyWithoutCountedUnitsHasNoSpreadToReject() {
         unit(Unit.INFANTRY, 100, 100);
         when(operation.getBooleanValue("CountInfForSpread")).thenReturn(false);
@@ -143,7 +141,6 @@ class BVSpreadTest {
     }
 
     @Test
-    @Disabled("Bug: the percentage of the BV spread is used as a factor, so 10 % allows ten times the army BV")
     void percentageSpreadAllowsThatShareOfTheArmyOnTopOfTheBase() {
         twoMeks(1000, 1400);
         when(army.getBV()).thenReturn(2400);
