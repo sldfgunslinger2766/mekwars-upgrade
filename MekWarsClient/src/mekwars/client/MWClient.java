@@ -118,7 +118,9 @@ import mekwars.common.threads.ClientThread;
 import mekwars.common.threads.RepairManagmentThread;
 import mekwars.common.threads.SalvageManagmentThread;
 import mekwars.common.threads.ThreadManager;
+import mekwars.common.util.ErrorReporting;
 import mekwars.common.util.MunitionUtils;
+import mekwars.common.util.PerformanceTrace;
 import mekwars.common.util.SafeFileName;
 import mekwars.common.util.SafePath;
 import mekwars.common.util.TokenReader;
@@ -205,6 +207,8 @@ public final class MWClient extends GameHost implements IClient {
     private boolean waitingOnCommand = false;
 
     public MWClient(GUIClientConfig config) {
+        PerformanceTrace trace = PerformanceTrace.start("Start the client");
+        trace.nextStep("Prepare the client");
         ProtCommands = new TreeMap<>();
         Config = config;
 
@@ -284,6 +288,7 @@ public final class MWClient extends GameHost implements IClient {
                     splash.setStatus(splash.STATUS_INPUT_WAIT);
                 }
 
+                trace.nextStep("Wait for the player");
                 new SignOnDialog(this);
 
                 if (splash != null) {
@@ -291,6 +296,7 @@ public final class MWClient extends GameHost implements IClient {
                 }
             }
 
+            trace.nextStep("Read the units");
             waitForUnits();
 
             // Start the data fetcher, get ops/map/etc
@@ -308,6 +314,7 @@ public final class MWClient extends GameHost implements IClient {
                       "Couldn't read timestamp of last data fetch. Will need to fetch all planet changes since last full update.");
             }
             dataFetcher.setData(Config.getParam("SERVERIP"), getCacheDir());
+            trace.nextStep("Fetch the operations");
 
             /*
              * Now that the data fetcher has been created, get the OpList.txt. Note that this is BEFORE map data and
@@ -366,6 +373,7 @@ public final class MWClient extends GameHost implements IClient {
 
         }
 
+        trace.nextStep("Fetch the campaign data");
         System.err.println("Get Data Time: " + System.currentTimeMillis());
         System.err.flush();
 
@@ -434,6 +442,7 @@ public final class MWClient extends GameHost implements IClient {
          */
         if (!isDedicated()) {
             // make the main frame
+            trace.nextStep("Make the main window");
             System.err.println("Creating CMainFrame Time: " + System.currentTimeMillis());
             System.err.flush();
             MainFrame = new CMainFrame(this);
@@ -492,8 +501,10 @@ public final class MWClient extends GameHost implements IClient {
 
             System.err.println("Connecting to Server Time: " + System.currentTimeMillis());
             System.err.flush();
+            trace.nextStep("Connect to the server");
             connectToServer(chatServerIP, chatServerPort);
 
+            trace.nextStep("Show the main window");
             System.err.println("Connected to Server Time: " + System.currentTimeMillis());
             System.err.flush();
             // make the main frame visible
@@ -539,6 +550,7 @@ public final class MWClient extends GameHost implements IClient {
             refreshGUI(REFRESH_PLAYER_PANEL);
             refreshGUI(REFRESH_BM_PANEL);
             refreshGUI(REFRESH_HQ_PANEL);
+            trace.end();
 
             /*
              * Send a client version and saved mail request to the server. Doing this after the main frame is build
@@ -803,6 +815,7 @@ public final class MWClient extends GameHost implements IClient {
                                + logFileName);
         }
 
+        ErrorReporting.start("mekwars-client", CLIENT_VERSION);
         LOGGER.info("Starting MekWars client Version: "
                           + CLIENT_VERSION);
         try {
