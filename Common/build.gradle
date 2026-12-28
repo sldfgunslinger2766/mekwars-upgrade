@@ -16,3 +16,9 @@ apply from: "${rootDir}/gradle/suite-libraries.gradle"
 
 ext.unitTestData = ['boards/solaris/**', 'fonts/**', 'images/recordsheets/**', 'mekfiles/meks/3039u/Atlas AS7-D.mtf']
 apply from: "${rootDir}/gradle/unit-tests.gradle"
+
+def serverTemplate = file("${rootDir}/MekWars/server-dist")
+test {
+    inputs.file(new File(serverTemplate, 'sentry.properties')).withPropertyName('sentrySettings')
+    systemProperty 'mekwars.serverTemplate', serverTemplate
+}
