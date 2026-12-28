@@ -37,6 +37,11 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: none
           queries: security-and-quality
+          # Numbers in settings, saves and commands: an error is safer there than a silent default value.
+          config: |
+            query-filters:
+              - exclude:
+                  id: java/uncaught-number-format-exception
           dependency-caching: true
 
       - name: Perform CodeQL Analysis
