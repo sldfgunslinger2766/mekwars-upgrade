@@ -266,27 +266,6 @@ Files are in MekWarsServer/src/mekwars/server.
 CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
 ---------------------------------------------------------------------------
 
-55. Direct sale with IPCheck
-    File:  campaign/commands/DirectSellUnitCommand.java
-    Wrong: The checks are one chain of "else if". If IPCheck is on, the room of the buyer, unmaintained units and
-           active armies are not checked.
-    Fix:   end the chain after IPCheck and begin a new "if".
-    Test:  buyerNeedsRoomAlsoWithTheCheckOfAddresses in TradeCommandsTest
-
-56. Transfer of units that are for sale
-    File:  campaign/commands/TransferUnitCommand.java
-    Wrong: A unit that is offered on the market can be given to another player. Sale, donation and scrapping refuse
-           this.
-    Fix:   refuse units with STATUS_FOR_SALE.
-    Test:  unitForSaleIsNotTransferred in TradeCommandsTest
-
-57. Scrapping a wreck without money
-    File:  campaign/commands/ScrapCommand.java
-    Wrong: Units with a scrap value bring money, but are refused if the player cannot pay the normal costs: "a || b
-           && c" is a || (b && c).
-    Fix:   (a || b) && c
-    Test:  wreckIsPaidToAPoorPlayer in TradeCommandsTest
-
 
 73. Used units disappear
     File:  campaign/commands/RequestDonatedCommand:163
@@ -617,7 +596,7 @@ READ, WITHOUT A TEST
     f) admin/AdminReturnPlanetsToOriginalOwnersCommand first removes all planets, and stops with an error at the first
        planet whose original owner does not exist any more.
     g) mod/BanIPCommand without a time, or with a wrong one, shows an error, but bans for a year.
-    h) DonateCommand and ScrapCommand: units with a scrap value need the money for the normal costs (see 57).
+    h) (corrected)
     i) TerminateContractCommand tells the mercenary, not the employer, that the money was returned.
 
 96. Smaller observations in the other programs; check first

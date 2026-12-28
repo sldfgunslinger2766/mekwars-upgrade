@@ -4,6 +4,9 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Direct sales with IPCheck on also check the room of the buyer, unmaintained units and active armies.
++ Units that are for sale on the market cannot be transferred to other players.
++ Wrecks that bring money can be scrapped or donated by players who do not have the money for the normal costs.
 + A sign-on without all fields gets an answer, instead of losing the connection.
 + New passwords must have 4 to 10 characters, as the message always said. Older passwords still work.
 + Before the login, players can only use the commands enroll, unenroll, login and register. Before, any command worked if

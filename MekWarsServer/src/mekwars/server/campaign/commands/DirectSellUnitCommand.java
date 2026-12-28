@@ -173,7 +173,9 @@ public class DirectSellUnitCommand implements Command {
                       true);
                 return;
             }
-        } else if (!pBuyer.hasRoomForUnit(m.getType(), m.getWeightClass())) {
+        }
+
+        if (!pBuyer.hasRoomForUnit(m.getType(), m.getWeightClass())) {
             CampaignMain.campaignMain.toUser(pBuyer.getName() +
                                                    " has no room for another " +
                                                    Unit.getWeightClassDesc(m.getWeightClass()) +

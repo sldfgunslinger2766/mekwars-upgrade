@@ -54,10 +54,10 @@
  */
 package mekwars.server.campaign.commands;
 
+import megamek.logging.MMLogger;
 import mekwars.common.Unit;
 import mekwars.common.util.StringUtils;
 import mekwars.common.util.UnitUtils;
-import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 
@@ -187,8 +187,9 @@ public class DonateCommand implements Command {
         //Allow negative monetary costs (give money back), but don't allow donations to grant flu.
         if (infToDonate < 0) {infToDonate = 0;}
 
-        //Check to ensure player can afford the scrap
-        if (p.getMoney() < moneyToDonate || p.getInfluence() < infToDonate) {
+        //Check to ensure player can afford the donation. A unit with a scrap value brings money instead.
+        boolean isTooExpensive = (p.getMoney() < moneyToDonate) || (p.getInfluence() < infToDonate);
+        if (isTooExpensive && (m.getScrappableFor() < 0)) {
             CampaignMain.campaignMain.toUser("AM:You cannot afford to donate this unit. You need " +
                                                    CampaignMain.campaignMain.moneyOrFluMessage(true,
                                                          true,
@@ -280,4 +281,3 @@ public class DonateCommand implements Command {
 
     public String getSyntax() {return syntax;}
 }
-
