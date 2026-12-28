@@ -235,4 +235,22 @@ class HPGThreadTest {
         purge.interrupt();
         return purge;
     }
+
+    @Test
+    void aServerCanChangeTheCapitalLettersOfItsName() throws IOException {
+        receive("SS%Beta%http://b%1.0%Fun");
+        receive("SS%Alpha%http://a%1.0%Fun");
+
+        receive("PH%alpha%3%1%2");
+
+        HPGSubscriber subscriber = tracker.getSubscriber("Alpha");
+        assertEquals("alpha", subscriber.getName());
+        assertEquals("alpha", tracker.getSubscribers().last().getName(), "the list is sorted by the new name");
+        try (var files = Files.list(folder)) {
+            assertEquals(java.util.List.of("Beta.dat", "alpha.dat"),
+                  files.map(file -> file.getFileName().toString()).sorted().toList());
+        }
+        tracker.delete(subscriber);
+        assertEquals(1, tracker.getSubscribers().size());
+    }
 }

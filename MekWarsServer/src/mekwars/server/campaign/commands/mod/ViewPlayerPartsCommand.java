@@ -89,6 +89,11 @@ public class ViewPlayerPartsCommand implements Command {
 
         SPlayer player = CampaignMain.campaignMain.getPlayer(command.nextToken());
 
+        if (player == null) {
+            CampaignMain.campaignMain.toUser("AM:Could not find this player.", Username);
+            return;
+        }
+
         String toReturn = String.format("Parts cache for %s.<br>", player.getName()) + player.getUnitParts()
                                                                                  .tableComponents(CampaignMain.campaignMain.getIntegerConfig(
                                                                                        "CampaignYear"));

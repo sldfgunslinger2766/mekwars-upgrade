@@ -83,7 +83,7 @@ final public class PlanetEnvironment {
     private int CraterMaxRadius = 0;
 
     //Hills
-    /** Overall elevation/roughness intensity used to classify the landscape as plain/uneven/hilly/mountainous (see {@link #toDescription()}). */
+    /** How hilly the maps are, from 0 to 100 as in MegaMek. Used to classify the landscape as plain/uneven/hilly/mountainous (see {@link #toDescription()}). */
     private int Hilliness = 100;
     /** Range of elevation steps hills can span. */
     private int HillElevationRange = 3;
@@ -524,15 +524,12 @@ final public class PlanetEnvironment {
         /* generate the hilliness/crater description */
         result += "The landscape is ";
 
-        if (Hilliness < 200) {
-            result += "plain";
-        } else if (Hilliness < 500) {
-            result += "uneven";
-        } else if (Hilliness <= 800) {
-            result += "hilly";
-        } else {
-            result += "mountainous";
-        }
+        result += switch (getHillLevel()) {
+            case 0 -> "plain";
+            case 1 -> "uneven";
+            case 2 -> "hilly";
+            default -> "mountainous";
+        };
 
         if (CraterProb == 0) {
             result += ". <br> ";
@@ -616,15 +613,7 @@ final public class PlanetEnvironment {
         int forest = getVegetationAmount();
         /* generate the hilliness/crater description */
 
-        if (Hilliness < 200) {
-            result += HTMLHelper.imageTag("data/images/hill0.gif");
-        } else if (Hilliness < 500) {
-            result += HTMLHelper.imageTag("data/images/hill1.gif");
-        } else if (Hilliness <= 800) {
-            result += HTMLHelper.imageTag("data/images/hill2.gif");
-        } else {
-            result += HTMLHelper.imageTag("data/images/hill3.gif");
-        }
+        result += HTMLHelper.imageTag("data/images/hill" + getHillLevel() + ".gif");
 
         if (rough > 8) {
             result += HTMLHelper.imageTag("data/images/roug1.gif");
@@ -662,6 +651,17 @@ final public class PlanetEnvironment {
 
     }
 
+    /** @return how hilly the land looks: 0 for a plain, 1 for uneven land, 2 for hills and 3 for mountains. */
+    private int getHillLevel() {
+        if ((HillElevationRange < 1) || (Hilliness < 20)) {
+            return 0;
+        }
+        if (Hilliness < 50) {
+            return 1;
+        }
+        return (Hilliness <= 80) ? 2 : 3;
+    }
+
     /** @return {@link #RiverProb}, the river-generation probability. */
     public int getRiverProb() {
         return RiverProb;
@@ -684,8 +684,7 @@ final public class PlanetEnvironment {
 
     /**
      * Same as {@link #toImageDescription()} but emits {@code file:///<absolute-path>/data/images/...} URLs (using
-     * the JVM's current working directory) instead of relative paths, and additionally uses
-     * {@link #HillElevationRange} rather than {@link #Hilliness} to choose the hill icon.
+     * the JVM's current working directory) instead of relative paths.
      * <p>
      * TODO: remove this code bloat - make a better way to get the images.
      */
@@ -699,15 +698,7 @@ final public class PlanetEnvironment {
         /* generate the hilliness/crater description */
         String path = "file:///" + new File("").getAbsolutePath();
 
-        if (HillElevationRange < 2) {
-            result += HTMLHelper.imageTag(path, "/data/images/hill0.gif");
-        } else if (HillElevationRange < 5) {
-            result += HTMLHelper.imageTag(path, "/data/images/hill1.gif");
-        } else if (HillElevationRange <= 8) {
-            result += HTMLHelper.imageTag(path, "/data/images/hill2.gif");
-        } else {
-            result += HTMLHelper.imageTag(path, "/data/images/hill3.gif");
-        }
+        result += HTMLHelper.imageTag(path, "/data/images/hill" + getHillLevel() + ".gif");
 
         if (rough > 8) {
             result += HTMLHelper.imageTag(path, "/data/images/roug1.gif");

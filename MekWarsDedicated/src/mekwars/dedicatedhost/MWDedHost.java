@@ -69,6 +69,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 
 import jakarta.annotation.Nullable;
+import megamek.codeUtilities.MathUtility;
 import megamek.common.Player;
 import megamek.common.enums.GamePhase;
 import megamek.common.event.GameCFREvent;
@@ -745,7 +746,7 @@ public final class MWDedHost extends GameHost implements IClient {
         }
 
         // int port = Integer.parseInt(getConfigParam("PORT:"));
-        int MaxPlayers = Integer.parseInt(getConfigParam("MAXPLAYERS:"));
+        int MaxPlayers = MathUtility.parseInt(getConfigParam("MAXPLAYERS:"), 12);
         String comment = getConfigParam("COMMENT:");
         String gpassword = getConfigParam("GAMEPASSWORD:");
 
@@ -1297,6 +1298,10 @@ public final class MWDedHost extends GameHost implements IClient {
                     LOGGER.info("Prefix command received from " + name);
                     try {
                         int numPlayers = Integer.parseInt(command.substring(("players ").length()).trim());
+                        if (numPlayers < 0) {
+                            LOGGER.warn("The number of players must not be negative: {}", numPlayers);
+                            return;
+                        }
                         getConfig().setParam("MAXPLAYERS", Integer.toString(numPlayers));
                         getConfig().saveConfig();
                         setConfig();
@@ -2713,7 +2718,8 @@ public final class MWDedHost extends GameHost implements IClient {
      */
     static class AutoSaveFilter implements FilenameFilter {
         public boolean accept(File dir, String name) {
-            return (name.startsWith("autosave"));
+            // MegaMek saves every round as Round-N-autosave, and the last state as autosave
+            return name.matches("(Round-\\d+-)?autosave.*");
         }
     }
 

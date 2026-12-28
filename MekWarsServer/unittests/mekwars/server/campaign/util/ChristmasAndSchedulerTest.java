@@ -65,7 +65,9 @@ import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.TestCampaign;
 import mekwars.server.campaign.operations.ShortOperation;
+import mekwars.server.campaign.util.scheduler.EndChristmasJob;
 import mekwars.server.campaign.util.scheduler.MWScheduler;
+import mekwars.server.campaign.util.scheduler.StartChristmasJob;
 import mekwars.server.campaign.util.scheduler.UserActivityComponentsJob;
 import mekwars.server.campaign.util.scheduler.UserActivityInfluenceJob;
 import org.junit.jupiter.api.AfterEach;
@@ -253,5 +255,20 @@ class ChristmasAndSchedulerTest {
         JobExecutionContext context = mock(JobExecutionContext.class);
         when(context.getJobDetail()).thenReturn(job);
         return context;
+    }
+
+    @Test
+    void aSeasonThatIsOverDoesNotStartAgain() {
+        try (MockedStatic<StartChristmasJob> start = mockStatic(StartChristmasJob.class);
+              MockedStatic<EndChristmasJob> end = mockStatic(EndChristmasJob.class)) {
+            setSeason(-5, -1);
+            new ChristmasHandler().schedule();
+            start.verify(StartChristmasJob::submit, never());
+            end.verify(EndChristmasJob::submit);
+
+            setSeason(-5, 0);
+            new ChristmasHandler().schedule();
+            start.verify(StartChristmasJob::submit);
+        }
     }
 }

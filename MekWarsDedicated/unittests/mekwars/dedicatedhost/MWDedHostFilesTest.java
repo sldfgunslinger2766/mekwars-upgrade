@@ -155,4 +155,13 @@ class MWDedHostFilesTest {
     void listsOfNamesLoseBlanksAndEmptyEntries() {
         assertEquals(List.of("a", "b c"), host.splitString(" a ,, ,b c,", ","));
     }
+
+    @Test
+    void savesOfRoundsAreAutoSaves() {
+        MWDedHost.AutoSaveFilter filter = new MWDedHost.AutoSaveFilter();
+
+        assertTrue(filter.accept(null, "autosave.sav.gz"));
+        assertTrue(filter.accept(null, "Round-12-autosave_2026.sav.gz"));
+        assertFalse(filter.accept(null, "Round-12-mine.sav.gz"));
+    }
 }

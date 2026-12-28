@@ -216,6 +216,7 @@ class MWClientChatTest {
 
         client.parseDedDataInput("PM|Alice|port 70000");
         client.parseDedDataInput("PM|Alice|players abc");
+        client.parseDedDataInput("PM|Alice|players -3");
         verify(config, never()).setParam(anyString(), anyString());
 
         client.parseDedDataInput("PM|Alice|players 6");

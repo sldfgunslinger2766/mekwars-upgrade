@@ -93,6 +93,11 @@ public class RemovePartsCommand implements mekwars.server.campaign.commands.Comm
             return;
         }
 
+        if (p == null) {
+            CampaignMain.campaignMain.toUser("AM:Could not find this player.", Username);
+            return;
+        }
+
         // more than the player has would come from the parts of the faction
         int owned = p.getUnitParts().getPartsCritCount(part);
         if ((amount > 0) && (owned <= 0)) {
@@ -102,6 +107,7 @@ public class RemovePartsCommand implements mekwars.server.campaign.commands.Comm
         amount = Math.min(amount, owned);
 
         p.updatePartsCache(part, -amount);
+        p.setSave();
 
         CampaignMain.campaignMain.doSendModMail("NOTE",
               Username + " has removed " + amount + " " + part + " from " + p.getName() + ".");

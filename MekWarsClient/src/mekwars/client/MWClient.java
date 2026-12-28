@@ -67,6 +67,7 @@ import java.util.Vector;
 import javax.swing.JOptionPane;
 
 import megamek.client.ui.dialogs.buttonDialogs.GameOptionsDialog;
+import megamek.codeUtilities.MathUtility;
 import megamek.common.Configuration;
 import megamek.common.CriticalSlot;
 import megamek.common.equipment.AmmoType;
@@ -1117,7 +1118,7 @@ public final class MWClient extends GameHost implements IClient {
         }
 
         // int port = Integer.parseInt(getConfigParam("PORT:"));
-        int MaxPlayers = Integer.parseInt(getConfigParam("MAXPLAYERS:"));
+        int MaxPlayers = MathUtility.parseInt(getConfigParam("MAXPLAYERS:"), 12);
         String comment = getConfigParam("COMMENT:");
         String gpassword = getConfigParam("GAMEPASSWORD:");
 
@@ -1818,6 +1819,10 @@ public final class MWClient extends GameHost implements IClient {
                                       + name);
                     try {
                         int numPlayers = Integer.parseInt(command.substring(("players ").length()).trim());
+                        if (numPlayers < 0) {
+                            LOGGER.warn("The number of players must not be negative: {}", numPlayers);
+                            return;
+                        }
                         getConfig().setParam("MAXPLAYERS", Integer.toString(numPlayers));
                         getConfig().saveConfig();
                         setConfig();

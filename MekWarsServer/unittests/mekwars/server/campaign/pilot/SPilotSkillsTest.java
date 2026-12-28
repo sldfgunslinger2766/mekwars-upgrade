@@ -303,4 +303,16 @@ class SPilotSkillsTest {
         assertEquals(9, chosen.stream().filter("MS"::equals).count());
         assertEquals(1, chosen.stream().filter("DM"::equals).count());
     }
+
+    @Test
+    void traitDoesNotHelpWithSkillsOfOtherUnitTypes() {
+        SPilotSkill dodge = SPilotSkills.getPilotSkill("DM");
+        doReturn(new Vector<>(List.of("Agile*" + dodge.getId() + "*10"))).when(campaign.main()).getFactionTraits(any());
+        pilot.setTraitName("Agile");
+        SPilotSkills.getPilotSkill(PilotSkill.TraitID).addToPilot(pilot);
+        unitTypesOfSkills().forEach(
+              arguments -> chanceEverywhere(SPilotSkills.getPilotSkill((String) arguments.get()[0]), 0));
+
+        assertNull(SPilotSkills.getRandomSkill(pilot, Unit.VEHICLE));
+    }
 }

@@ -198,8 +198,12 @@ class OrganizationCommandsTest extends CommandTestBase {
         send(new RefreshFactoryCommand(), "Galax#Achernar#true", hanse);
         send(new RefreshFactoryCommand(), "Galax#Unknown", hanse);
         assertMessage("Could not find factory: Unknown");
+        when(factory.isLocked()).thenReturn(true);
+        send(new RefreshFactoryCommand(), "Galax#Achernar", hanse);
+        assertMessage("Achernar is locked");
         verify(hanse, never()).addReward(anyInt());
 
+        when(factory.isLocked()).thenReturn(false);
         send(new RefreshFactoryCommand(), "Galax#Achernar", hanse);
         verify(hanse).addReward(-7);
         verify(factory).addRefresh(-12, true);

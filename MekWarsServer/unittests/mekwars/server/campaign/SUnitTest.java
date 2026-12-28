@@ -37,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doReturn;
@@ -45,6 +46,7 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import java.util.Properties;
+import java.util.Random;
 import java.util.Vector;
 
 import megamek.client.Client;
@@ -244,9 +246,41 @@ class SUnitTest {
         return unit;
     }
 
-    private static SUnit load(String text) {
-        SUnit unit = new SUnit();
+    @Test
+    void newUnitGetsTheWeightClassOfItsEntity() {
         Entity entity = createMek();
+        doReturn(new Random(1)).when(campaign.main()).getRandom();
+        doReturn(null).when(campaign.main()).getHouseFromPartialString(any(), any());
+        try (MockedStatic<SUnit> units = mockStatic(SUnit.class, CALLS_REAL_METHODS);
+              MockedStatic<SPilot> pilots = mockStatic(SPilot.class, CALLS_REAL_METHODS)) {
+            units.when(() -> SUnit.loadMech(anyString())).thenReturn(entity);
+            pilots.when(() -> SPilot.getRandomPilotName(any())).thenReturn("Kai");
+
+            assertEquals(Unit.MEDIUM, SUnit.create("Test.mtf", "Merry Christmas!", 4, 5, null, "").getWeightClass());
+        }
+    }
+
+    @Test
+    void wrongWeightClassesOfSavedUnitsAreCorrected() {
+        SUnit present = unit(17, createMek());
+        present.setWeightClass(Unit.HEAVY);
+        assertEquals(Unit.HEAVY, load(present.toString(false)).getWeightClass(), "other units keep their class");
+        present.setChristmasUnit(true);
+        assertEquals(Unit.MEDIUM, load(present.toString(false)).getWeightClass());
+
+        Entity superHeavy = createMek();
+        superHeavy.setWeight(150);
+        SUnit unit = unit(18, superHeavy);
+        unit.setWeightClass(Unit.LIGHT);
+        assertEquals(Unit.ASSAULT, load(unit.toString(false), superHeavy).getWeightClass());
+    }
+
+    private static SUnit load(String text) {
+        return load(text, createMek());
+    }
+
+    private static SUnit load(String text, Entity entity) {
+        SUnit unit = new SUnit();
         try (MockedStatic<SUnit> units = mockStatic(SUnit.class, CALLS_REAL_METHODS)) {
             units.when(() -> SUnit.loadMech(anyString())).thenReturn(entity);
             unit.fromString(text);

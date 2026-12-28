@@ -170,7 +170,11 @@ public class HPGProcessingThread extends Thread {
                 String version = stringTokenizer.nextToken();
                 String desc = stringTokenizer.nextToken();
 
-                sub.setName(name);
+                if (isNew) {
+                    sub.setName(name);
+                } else {
+                    tracker.rename(sub, name);
+                }
                 sub.setUrl(url);
                 sub.setMWVersion(version);
                 sub.setDescription(desc);
@@ -213,7 +217,11 @@ public class HPGProcessingThread extends Thread {
                     isNew = true;
                 }
 
-                sub.setName(name);
+                if (isNew) {
+                    sub.setName(name);
+                } else {
+                    tracker.rename(sub, name);
+                }
                 sub.setUrl(url);
                 sub.setMWVersion(version);
                 sub.setDescription(desc);
@@ -253,7 +261,11 @@ public class HPGProcessingThread extends Thread {
                     isNew = true;
                 }
 
-                sub.setName(name);
+                if (isNew) {
+                    sub.setName(name);
+                } else {
+                    tracker.rename(sub, name);
+                }
                 sub.setLegacy(true);
                 //sub.setCompletedGames(Integer.parseInt(completedGames));
 

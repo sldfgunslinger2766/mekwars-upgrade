@@ -34,6 +34,9 @@ package mekwars.client.protocol;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 import java.util.ResourceBundle;
 
 import megamek.logging.MMLogger;
@@ -58,6 +61,9 @@ import mekwars.common.util.UpdaterLauncher;
 public class DataFetchClient {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.client.protocol.DataFetchClient");
     private static final MMLogger LOGGER = MMLogger.create(DataFetchClient.class);
+
+    /** How long the server may pause in an answer of unknown length, in milliseconds. */
+    private static final int ANSWER_TIMEOUT = 30_000;
 
     private String hostAddr;
     private String cacheDir;
@@ -155,8 +161,7 @@ public class DataFetchClient {
 
             // Get the new config first, so that the old file stays if the server does not answer.
             try {
-                BinReader in = openConnection("ServerConfig");
-                Files.write(Path.of(cacheDir, "campaignconfig.txt"), in.readLines("ConfigLine"));
+                Files.write(Path.of(cacheDir, "campaignconfig.txt"), requestFile("ServerConfig", "ConfigLine"));
 
                 // read in the "complete" config
                 try {
@@ -262,19 +267,20 @@ public class DataFetchClient {
 
         }
 
+        List<String> lines = List.of();
+        if (!timestampMatch) {
+            try {
+                lines = requestLines("BannedAmmo", "BannedAmmo");
+            } catch (java.io.IOException ex) {
+                LOGGER.error(ex, "The server did not send all banned ammunition. The saved list stays.");
+            }
+        }
+
         // clear the hash so we can add all the new stuff --Torren
         mwclient.clearBanAmmo();
-        if (!timestampMatch) {
-            BinReader in = openConnection("BannedAmmo");
-            String timestamp = "-1";
-            try {
-                timestamp = in.readLine("BannedAmmo");// TIMESTAMP
-                while (true) {
-                    mwclient.loadBanAmmo(in.readLine("BannedAmmo"));
-                }
-            } catch (Exception ex) {
-            }// Bin empty
-            mwclient.saveBannedAmmo(timestamp);
+        if (!lines.isEmpty()) {
+            lines.stream().skip(1).forEach(mwclient::loadBanAmmo);
+            mwclient.saveBannedAmmo(lines.getFirst()); // the timestamp
         } else {// load from the banned file.
             try {
                 java.io.FileInputStream fis = new java.io.FileInputStream(mwclient.getCacheDir() + "/banammo.dat");
@@ -328,14 +334,12 @@ public class DataFetchClient {
         // clear the hash so we can add all the new stuff --Torren
         //client.clearBanTargeting();
         if (!timestampMatch) { // BanTargeting
-            BinReader in = openConnection("BanTargeting");
-            String timestamp = "-1";
-            try {
-                timestamp = in.readLine("BanTargeting");// TIMESTAMP
-                mwclient.loadBanTargeting(in.readLine("BanTargeting"));
-            } catch (Exception ex) {
-            }// Bin empty
-            mwclient.saveBannedTargetingSystems(timestamp);
+            List<String> lines = requestLines("BanTargeting", "BanTargeting");
+            // the first line is the timestamp; without any bans there may be no line
+            if (lines.size() > 1) {
+                mwclient.loadBanTargeting(lines.get(1));
+            }
+            mwclient.saveBannedTargetingSystems(lines.isEmpty() ? "-1" : lines.getFirst());
         } else {// load from the banned file.
             try {
                 java.io.FileInputStream fis = new java.io.FileInputStream(mwclient.getCacheDir() + "/bantargeting.dat");
@@ -466,8 +470,7 @@ public class DataFetchClient {
 
             // Get the new list first, so that the old file stays if the server does not answer.
             try {
-                BinReader in = openConnection("OpList");
-                Files.write(Path.of(cacheDir, "OpList.txt"), in.readLines("ListLine"));
+                Files.write(Path.of(cacheDir, "OpList.txt"), requestFile("OpList", "ListLine"));
             } catch (Exception exe) {
                 LOGGER.error(exe, "");
             }
@@ -486,30 +489,15 @@ public class DataFetchClient {
 
         try {
             // MMClient.mwClientLog.clientErrLog("- opening connection to datafeed. requesting Trait Files");
-            BinReader in = openConnection("ServerTrait");
-
-            // keep reading until there is an error.
-            try {
-                while (true) {
-                    String faction = in.readLine("TraitLine");
-                    int count = in.readInt("TraitLine");
-                    java.io.FileOutputStream fops = new java.io.FileOutputStream(cacheDir +
-                                                                                       "/" +
-                                                                                       SafeFileName.of(faction.toLowerCase()) +
-                                                                                       "traitnames.txt");
-                    java.io.PrintStream out = new java.io.PrintStream(fops);
-                    for (; count > 0; count--) {
-                        out.println(in.readLine("TraitLine"));
-                    }
-                    out.flush();
-                    out.close();
-                    fops.flush();
-                    fops.close();
+            // for each faction its name, the number of its traits, and the traits
+            Iterator<String> lines = requestLines("ServerTrait", "TraitLine").iterator();
+            while (lines.hasNext()) {
+                String faction = lines.next();
+                List<String> traits = new ArrayList<>();
+                for (int count = Integer.parseInt(lines.next()); count > 0; count--) {
+                    traits.add(lines.next());
                 }
-            } catch (Exception e) {
-
-                // close the streams
-                // in.close();
+                Files.write(Path.of(cacheDir, SafeFileName.of(faction.toLowerCase()) + "traitnames.txt"), traits);
             }
         } catch (Exception ex) {
             LOGGER.error(ex, "");
@@ -700,6 +688,63 @@ public class DataFetchClient {
         return true;
     }
 
+    /**
+     * Requests a file of the server.
+     *
+     * @param cmd       the data provider command to run
+     * @param debugName the field name of the lines
+     *
+     * @return the lines of the file, at least one
+     *
+     * @throws IOException if the server does not send the whole file
+     */
+    private List<String> requestFile(String cmd, String debugName) throws java.io.IOException {
+        List<String> lines = requestLines(cmd, debugName);
+        if (lines.isEmpty()) {
+            throw new java.io.IOException("The server sent nothing for " + cmd);
+        }
+        return lines;
+    }
+
+    /**
+     * Requests an answer that does not say how many lines it has. The server keeps the connection open after it, so a
+     * second request is sent at once: where its answer begins, the first one is complete.
+     *
+     * @param cmd       the data provider command to run
+     * @param debugName the field name of the lines
+     *
+     * @return all lines; may be empty
+     *
+     * @throws IOException if the answer breaks off
+     */
+    private List<String> requestLines(String cmd, String debugName) throws java.io.IOException {
+        // The end does not show in a pause any more, so a slow server gets more time.
+        BinReader in = openConnection(cmd, Math.max(socketDelayTime, ANSWER_TIMEOUT), true);
+        writeRequest("ServerVersion");
+        try {
+            List<String> lines = in.readLines(debugName, "lasttimestamp");
+            in.readLine("ServerVersion");
+            return lines;
+        } catch (java.io.IOException ex) {
+            closeDataConnection();
+            throw ex;
+        }
+    }
+
+    /** Sends a request over the open connection. */
+    private void writeRequest(String cmd) throws java.io.IOException {
+        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyyMMddHHmmss");
+        BinWriter out = new BinWriter(new java.io.PrintWriter(dataSocket.getOutputStream()));
+        out.println(cmd, "cmd");
+        if (lastTimestamp == null) {
+            out.println("", "lasttimestamp");
+        } else {
+            LOGGER.info("writing timestamp " + sdf.format(lastTimestamp));
+            out.println(sdf.format(lastTimestamp), "lasttimestamp");
+        }
+        out.flush();
+    }
+
     private BinReader openConnection(String cmd) throws java.io.IOException {
         return openConnection(cmd, socketDelayTime, true);
     }
@@ -728,15 +773,7 @@ public class DataFetchClient {
             dataSocket.getOutputStream().flush();
         }
         dataSocket.setSoTimeout(timeout);
-        BinWriter out = new BinWriter(new java.io.PrintWriter(dataSocket.getOutputStream()));
-        out.println(cmd, "cmd");
-        if (lastTimestamp == null) {
-            out.println("", "lasttimestamp");
-        } else {
-            LOGGER.info("writing timestamp " + sdf.format(lastTimestamp));
-            out.println(sdf.format(lastTimestamp), "lasttimestamp");
-        }
-        out.flush();
+        writeRequest(cmd);
         BinReader in = null;
         try {
             in = new BinReader(new java.io.InputStreamReader(dataSocket.getInputStream()));

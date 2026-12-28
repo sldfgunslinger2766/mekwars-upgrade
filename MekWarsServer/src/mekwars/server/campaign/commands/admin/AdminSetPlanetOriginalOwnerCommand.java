@@ -86,6 +86,13 @@ public class AdminSetPlanetOriginalOwnerCommand implements mekwars.server.campai
             if (command.hasMoreTokens()) {originalOwner = command.nextToken();}
         } catch (Exception ex) {}
 
+        // tells the user if there is no such faction, or more than one
+        mekwars.server.campaign.SHouse owner = CampaignMain.campaignMain.getHouseFromPartialString(originalOwner,
+              Username);
+        if (owner == null) {
+            return;
+        }
+        originalOwner = owner.getName();
 
         planet.setOriginalOwner(originalOwner);
 

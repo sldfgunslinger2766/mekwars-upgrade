@@ -39,6 +39,7 @@ package mekwars.client;
 class AutoSaveFilter implements java.io.FilenameFilter {
     @Override
     public boolean accept(java.io.File dir, String name) {
-        return (name.startsWith("autosave"));
+        // MegaMek saves every round as Round-N-autosave, and the last state as autosave
+        return name.matches("(Round-\\d+-)?autosave.*");
     }
 }

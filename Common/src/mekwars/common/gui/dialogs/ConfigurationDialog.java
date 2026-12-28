@@ -51,6 +51,7 @@
 package mekwars.common.gui.dialogs;
 
 import megamek.client.ui.clientGUI.UITheme;
+import megamek.codeUtilities.MathUtility;
 import mekwars.common.I18N.I18NMessages;
 import mekwars.common.VerticalLayout;
 import mekwars.common.campaign.clientutils.protocol.IClient;
@@ -1568,7 +1569,9 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
             this.client.getConfig().setParam("SOUNDONEXITCLIENT", soundOnExitClientField.getText());
             this.client.getConfig().setParam("SOUNDONMENUPOPUP", soundOnMenuPopupField.getText());
             this.client.getConfig().setParam("SOUNDONMENU", soundOnMenuField.getText());
-            this.client.getConfig().setParam("MAXPLAYERS", maxPlayersField.getText());
+            // a host does not start without a number
+            this.client.getConfig().setParam("MAXPLAYERS",
+                  getNumberOfPlayers(maxPlayersField.getText(), this.client.getConfig().getParam("MAXPLAYERS")));
             this.client.getConfig().setParam("COMMENT", hostCommentsField.getText());
             this.client.getConfig().setParam("KEYWORDS", keywordsField.getText());
 
@@ -1903,4 +1906,16 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         }
     }
 
+    /**
+     * Checks the number of players that somebody entered for the own host.
+     *
+     * @param entered  the entered text
+     * @param previous the setting until now
+     *
+     * @return the entered number, or the previous setting if that is not a number above 0
+     */
+    static String getNumberOfPlayers(String entered, String previous) {
+        int players = MathUtility.parseInt(entered.trim(), 0);
+        return (players > 0) ? Integer.toString(players) : previous;
+    }
 }// end ConfigPage.java

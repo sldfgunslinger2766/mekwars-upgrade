@@ -138,6 +138,7 @@ class MWDedHostCommandTest {
     @Test
     void theNumberOfPlayersIsANumber() {
         message("Owner", "players abc");
+        message("Owner", "players -3");
         verify(config, never()).setParam(anyString(), anyString());
 
         message("Owner", "players 6");

@@ -255,4 +255,14 @@ class MWClientFilesTest {
         assertEquals(2, liao.getTechLevel());
         assertTrue(liao.isConquerable());
     }
+
+    @Test
+    void savesOfRoundsAreAutoSaves() {
+        AutoSaveFilter filter = new AutoSaveFilter();
+
+        assertTrue(filter.accept(null, "autosave.sav.gz"));
+        assertTrue(filter.accept(null, "Round-12-autosave_2026.sav.gz"));
+        assertFalse(filter.accept(null, "Round-12-mine.sav.gz"));
+        assertFalse(filter.accept(null, "my autosave.sav.gz"));
+    }
 }

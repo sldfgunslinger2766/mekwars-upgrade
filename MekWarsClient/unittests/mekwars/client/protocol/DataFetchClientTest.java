@@ -69,14 +69,14 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Tests what the client fetches from the data port and keeps in its cache, with a small local server. */
 class DataFetchClientTest {
-    private static final String STAMP = "lasttimestamp=20260101000000";
-
     @TempDir
     private Path cache;
 
-    /** For each command the lines that the server sends; it closes the connection afterwards. */
+    /** For each command the lines that the server sends. It closes the connection after an unknown command. */
     private final Map<String, List<String>> answers = new ConcurrentHashMap<>();
     private final List<String> requests = new CopyOnWriteArrayList<>();
+    /** The server closes the connection after its answer to this command. */
+    private volatile String brokenAnswer = "";
     private ServerSocket server;
     private DataFetchClient fetcher;
     private final MWClient client = mock(MWClient.class);
@@ -89,6 +89,7 @@ class DataFetchClientTest {
         thread.start();
         fetcher = new DataFetchClient(server.getLocalPort(), 5_000);
         fetcher.setData("127.0.0.1", cache.toString());
+        answers.put("ServerVersion", List.of("ServerVersion=1.0"));
         when(client.getCacheDir()).thenReturn(cache.toString());
     }
 
@@ -103,19 +104,22 @@ class DataFetchClientTest {
             try (Socket socket = server.accept()) {
                 BufferedReader in = new BufferedReader(
                       new InputStreamReader(socket.getInputStream(), Charset.defaultCharset()));
-                String command = in.readLine();
-                in.readLine();
-                if (command == null) {
-                    continue;
-                }
-                String name = command.substring("cmd=".length());
-                requests.add(name);
                 PrintStream out = new PrintStream(socket.getOutputStream(), false, Charset.defaultCharset());
-                if (answers.containsKey(name)) {
-                    out.println(STAMP);
+                String command;
+                while ((command = in.readLine()) != null) {
+                    in.readLine();
+                    String name = command.substring("cmd=".length());
+                    requests.add(name);
+                    if (!answers.containsKey(name)) {
+                        break;
+                    }
+                    out.println("lasttimestamp=20260101000000");
                     answers.get(name).forEach(out::println);
+                    out.flush();
+                    if (name.equals(brokenAnswer)) {
+                        break;
+                    }
                 }
-                out.flush();
             } catch (IOException ex) {
                 // the test is over, or the client has hung up
             }
@@ -131,6 +135,7 @@ class DataFetchClientTest {
 
     @Test
     void noBoardsIfTheAnswerBreaksOff() {
+        brokenAnswer = "BoardList";
         answers.put("BoardList", List.of("boards.size=2", "board=/a.board"));
 
         assertEquals(List.of(), fetcher.getBoards());
@@ -138,6 +143,7 @@ class DataFetchClientTest {
 
     @Test
     void aClosedConnectionIsOpenedAgain() {
+        brokenAnswer = "BoardList";
         answers.put("BoardList", List.of("boards.size=1", "board=/a.board"));
         fetcher.getBoards();
 
@@ -322,5 +328,45 @@ class DataFetchClientTest {
         fetcher.checkForMostRecentOpList();
 
         assertEquals(List.of("#Timestamp=1", "Raid"), Files.readAllLines(cache.resolve("OpList.txt")));
+    }
+
+    @Test
+    void anAnswerThatBreaksOffDoesNotReplaceTheSavedFiles() throws IOException {
+        GUIClientConfig config = mock(GUIClientConfig.class);
+        // no dialog about the lost connection
+        when(config.isParam("DEDICATED")).thenReturn(true);
+        when(client.getConfig()).thenReturn(config);
+        when(client.getServerConfigs()).thenReturn(new Properties());
+        Files.write(cache.resolve("campaignconfig.txt"), List.of("#Timestamp=123", "Key=cached"));
+        Files.write(cache.resolve("OpList.txt"), List.of("#Timestamp=1", "Raid"));
+        Files.write(cache.resolve("banammo.dat"), List.of("77", "server#A#"));
+        answers.put("ServerConfig", List.of("ConfigLine=#Timestamp=456"));
+        answers.put("OpListTimestamp", List.of("OpListTimestamp=2"));
+        answers.put("OpList", List.of("ListLine=#Timestamp=2"));
+        answers.put("BannedAmmo", List.of("BannedAmmo=78"));
+
+        brokenAnswer = "ServerConfig";
+        fetcher.getServerConfigData(client);
+        brokenAnswer = "OpList";
+        fetcher.checkForMostRecentOpList();
+        brokenAnswer = "BannedAmmo";
+        fetcher.getBannedAmmoData(client);
+
+        assertEquals(List.of("#Timestamp=123", "Key=cached"),
+              Files.readAllLines(cache.resolve("campaignconfig.txt")));
+        assertEquals(List.of("#Timestamp=1", "Raid"), Files.readAllLines(cache.resolve("OpList.txt")));
+        verify(client).loadBanAmmo("server#A#");
+        verify(client, never()).saveBannedAmmo(anyString());
+    }
+
+    @Test
+    void theConnectionIsUsedAgainAfterAnAnswerOfUnknownLength() throws IOException {
+        answers.put("OpList", List.of("ListLine=#Timestamp=1", "ListLine=Raid"));
+        answers.put("BoardList", List.of("boards.size=1", "board=/a.board"));
+
+        fetcher.checkForMostRecentOpList();
+
+        assertEquals(List.of("/a.board"), fetcher.getBoards());
+        assertEquals(List.of("OpList", "ServerVersion", "BoardList"), requests);
     }
 }

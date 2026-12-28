@@ -69,12 +69,17 @@ public class PainShunt extends SPilotSkill {
     }
 
     @Override
+    public boolean isMeantFor(int unitType) {
+        return unitType != Unit.PROTOMEK;
+    }
+
+    @Override
     public int getChance(int unitType, Pilot p) {
         if (p.getSkills().has(PilotSkill.PainShuntID)) {
             return 0;
         }
 
-        if (unitType == Unit.PROTOMEK) {
+        if (!isMeantFor(unitType)) {
             return 0;
         }
 

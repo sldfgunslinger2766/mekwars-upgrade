@@ -139,27 +139,29 @@ public class BinReader {
     }
 
     /**
-     * Reads all lines that the server sends for a request. It keeps the connection open and does not say how many lines
-     * there are, so the end is where reading fails or times out.
+     * Reads all lines of an answer that does not say how many there are.
      *
      * @param debugName expected field name of every line
+     * @param endName   field name of the line that follows the answer; it is read, too
      *
-     * @return the value portions of the lines, at least one
+     * @return the value portions of the lines, without the last one; may be empty
      *
-     * @throws IOException if not even one line can be read
+     * @throws EOFException if the stream ends before the last line, so that the answer is not complete
+     * @throws IOException  if reading fails or times out, or if there is a line of another field
      */
-    public List<String> readLines(String debugName) throws IOException {
+    public List<String> readLines(String debugName, String endName) throws IOException {
         List<String> lines = new ArrayList<>();
-        while (true) {
-            try {
-                lines.add(readLine(debugName));
-            } catch (IOException ex) {
-                if (lines.isEmpty()) {
-                    throw ex;
-                }
+        String line;
+        while ((line = in.readLine()) != null) {
+            if (line.startsWith(endName + '=')) {
                 return lines;
             }
+            if (!line.startsWith(debugName + '=')) {
+                throw new IOException("Expected field " + debugName + " but read: " + line);
+            }
+            lines.add(line.substring(debugName.length() + 1));
         }
+        throw new EOFException("Stream ended after " + lines.size() + " lines of " + debugName);
     }
 
     /**

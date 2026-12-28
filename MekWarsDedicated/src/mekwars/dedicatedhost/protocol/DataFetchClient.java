@@ -40,9 +40,12 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HexFormat;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 import javax.swing.JOptionPane;
@@ -67,6 +70,9 @@ public class DataFetchClient {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.dedicatedhost.protocol.DataFetchClient");
     private static final MMLogger LOGGER = MMLogger.create(DataFetchClient.class);
+
+    /** How long the server may pause in an answer of unknown length, in milliseconds. */
+    private static final int ANSWER_TIMEOUT = 30_000;
 
     private String hostAddr;
     private String cacheDir;
@@ -160,8 +166,7 @@ public class DataFetchClient {
 
             // Get the new config first, so that the old file stays if the server does not answer.
             try {
-                BinReader in = openConnection("ServerConfig");
-                Files.write(Path.of(cacheDir, "campaignconfig.txt"), in.readLines("ConfigLine"));
+                Files.write(Path.of(cacheDir, "campaignconfig.txt"), requestFile("ServerConfig", "ConfigLine"));
 
                 // read in the "complete" config
                 try {
@@ -317,8 +322,7 @@ public class DataFetchClient {
 
             // Get the new list first, so that the old file stays if the server does not answer.
             try {
-                BinReader in = openConnection("OpList");
-                Files.write(Path.of(cacheDir, "OpList.txt"), in.readLines("ListLine"));
+                Files.write(Path.of(cacheDir, "OpList.txt"), requestFile("OpList", "ListLine"));
             } catch (Exception exe) {
                 LOGGER.error(exe, "");
             }
@@ -337,28 +341,15 @@ public class DataFetchClient {
 
         try {
             //MMClient.MWDedHostLog.clientErrLog("- opening connection to datafeed. requesting Trait Files");
-            BinReader in = openConnection("ServerTrait");
-
-            //keep reading until there is an error.
-            try {
-                while (true) {
-                    String faction = in.readLine("TraitLine");
-                    int count = in.readInt("TraitLine");
-                    FileOutputStream fops = new FileOutputStream(cacheDir +
-                                                                       "/" +
-                                                                       SafeFileName.of(faction.toLowerCase()) +
-                                                                       "traitnames.txt");
-                    PrintStream out = new PrintStream(fops);
-                    for (; count > 0; count--) {out.println(in.readLine("TraitLine"));}
-                    out.flush();
-                    out.close();
-                    fops.flush();
-                    fops.close();
+            // for each faction its name, the number of its traits, and the traits
+            Iterator<String> lines = requestLines("ServerTrait", "TraitLine").iterator();
+            while (lines.hasNext()) {
+                String faction = lines.next();
+                List<String> traits = new ArrayList<>();
+                for (int count = Integer.parseInt(lines.next()); count > 0; count--) {
+                    traits.add(lines.next());
                 }
-            } catch (Exception e) {
-
-                //close the streams
-                //in.close();
+                Files.write(Path.of(cacheDir, SafeFileName.of(faction.toLowerCase()) + "traitnames.txt"), traits);
             }
         } catch (Exception ex) {
             LOGGER.error(ex, "");
@@ -425,31 +416,12 @@ public class DataFetchClient {
 
             LOGGER.error("- SHA-256 mismatch. Pulling gameoptions.xml from the server!");
             //MMClient.MWDedHostLog.clientErrLog("- opening connection to datafeed. requesting Trait Files");
-            BinReader in = openConnection("ServerMegaMekGameOptions");
-            FileOutputStream fops = null;
-            PrintStream out = null;
-            //keep reading until there is an error.
-            try {
-                File options = new File("./mmconf/gameoptions.xml");
-                fops = new FileOutputStream(options);
-                out = new PrintStream(fops);
-                while (true) {
-                    String tempString = in.readLine("GameOption");
-                    if (tempString.equals("NoFileFound")) {
-                        out.close();
-                        fops.close();
-                        //in.close();
-                        options.delete();
-                        return;
-                    }
-                    System.err.println(tempString);
-                    out.println(tempString);
-                }
-            } catch (Exception e) {
-                //close the streams
-                out.close();
-                fops.close();
-                //in.close();
+            List<String> lines = requestFile("ServerMegaMekGameOptions", "GameOption");
+            Path options = Path.of("mmconf", "gameoptions.xml");
+            if (lines.contains("NoFileFound")) {
+                Files.deleteIfExists(options);
+            } else {
+                Files.write(options, lines);
             }
         } catch (Exception ex) {
             LOGGER.error(ex, "");
@@ -532,6 +504,61 @@ public class DataFetchClient {
         return true;
     }
 
+    /**
+     * Requests a file of the server.
+     *
+     * @param cmd       the data provider command to run
+     * @param debugName the field name of the lines
+     *
+     * @return the lines of the file, at least one
+     *
+     * @throws IOException if the server does not send the whole file
+     */
+    private List<String> requestFile(String cmd, String debugName) throws IOException {
+        List<String> lines = requestLines(cmd, debugName);
+        if (lines.isEmpty()) {
+            throw new IOException("The server sent nothing for " + cmd);
+        }
+        return lines;
+    }
+
+    /**
+     * Requests an answer that does not say how many lines it has. The server keeps the connection open after it, so a
+     * second request is sent at once: where its answer begins, the first one is complete.
+     *
+     * @param cmd       the data provider command to run
+     * @param debugName the field name of the lines
+     *
+     * @return all lines; may be empty
+     *
+     * @throws IOException if the answer breaks off
+     */
+    private List<String> requestLines(String cmd, String debugName) throws IOException {
+        // The end does not show in a pause any more, so a slow server gets more time.
+        BinReader in = openConnection(cmd, Math.max(socketDelayTime, ANSWER_TIMEOUT), true);
+        writeRequest("ServerVersion");
+        try {
+            List<String> lines = in.readLines(debugName, "lasttimestamp");
+            in.readLine("ServerVersion");
+            return lines;
+        } catch (IOException ex) {
+            closeDataConnection();
+            throw ex;
+        }
+    }
+
+    /** Sends a request over the open connection. */
+    private void writeRequest(String cmd) throws IOException {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
+        BinWriter out = new BinWriter(new PrintWriter(dataSocket.getOutputStream()));
+        out.println(cmd, "cmd");
+        if (lastTimestamp == null) {out.println("", "lasttimestamp");} else {
+            LOGGER.info("writing timestamp " + sdf.format(lastTimestamp));
+            out.println(sdf.format(lastTimestamp), "lasttimestamp");
+        }
+        out.flush();
+    }
+
     private BinReader openConnection(String cmd) throws IOException {
         return openConnection(cmd, socketDelayTime, true);
     }
@@ -560,13 +587,7 @@ public class DataFetchClient {
             dataSocket.getOutputStream().flush();
         }
         dataSocket.setSoTimeout(timeout);
-        BinWriter out = new BinWriter(new PrintWriter(dataSocket.getOutputStream()));
-        out.println(cmd, "cmd");
-        if (lastTimestamp == null) {out.println("", "lasttimestamp");} else {
-            LOGGER.info("writing timestamp " + sdf.format(lastTimestamp));
-            out.println(sdf.format(lastTimestamp), "lasttimestamp");
-        }
-        out.flush();
+        writeRequest(cmd);
         BinReader in = null;
         try {
             in = new BinReader(new InputStreamReader(dataSocket.getInputStream()));

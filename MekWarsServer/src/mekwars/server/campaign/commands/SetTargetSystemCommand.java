@@ -66,7 +66,13 @@ public class SetTargetSystemCommand implements Command {
         }
         int newTargetSystem = Integer.parseInt(command.nextToken());
         mekwars.server.campaign.SUnit unit = player.getUnit(unitID);
+        if (unit == null) {
+            CampaignMain.campaignMain.toUser("AM:You do not have a unit with ID#" + unitID + ".", Username, true);
+            return;
+        }
+
         unit.setTargetSystem(newTargetSystem);
+        player.setSave();
         // a banned system is not installed, so the client gets the one that the unit has now
         int installedSystem = unit.getTargetSystem().getCurrentType();
         CampaignMain.campaignMain.toUser("PL|STS|" + unitID + "|" + installedSystem + "|", Username, false);

@@ -96,8 +96,12 @@ class BinReaderWriterTest {
     }
 
     @Test
-    void allLinesOfAnAnswerAreReadButNoneIsAnError() throws IOException {
-        assertEquals(List.of("a", "b"), read("text=a\ntext=b\n").readLines("text"));
-        assertThrows(IOException.class, () -> read("").readLines("text"));
+    void linesAreReadUntilTheEndOfTheAnswer() throws IOException {
+        BinReader reader = read("text=a\ntext=b\nend=1\nnext=c\n");
+        assertEquals(List.of("a", "b"), reader.readLines("text", "end"));
+        assertEquals("c", reader.readLine("next"));
+        assertEquals(List.of(), read("end=1\n").readLines("text", "end"));
+        assertThrows(IOException.class, () -> read("text=a\n").readLines("text", "end"));
+        assertThrows(IOException.class, () -> read("text=a\nother=b\nend=1\n").readLines("text", "end"));
     }
 }

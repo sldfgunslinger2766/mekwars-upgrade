@@ -53,15 +53,15 @@
  */
 package mekwars.server.campaign.commands;
 
+import megamek.common.CriticalSlot;
+import megamek.common.equipment.Mounted;
+import megamek.common.equipment.WeaponType;
+import megamek.common.units.Entity;
+import megamek.common.units.Mek;
+import megamek.logging.MMLogger;
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.util.UnitUtils;
-import megamek.common.CriticalSlot;
-import megamek.common.units.Entity;
-import megamek.common.units.Mek;
-import megamek.common.equipment.Mounted;
-import megamek.common.equipment.WeaponType;
-import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.util.RepairTrackingThread;
 
@@ -177,8 +177,6 @@ public class SimpleRepairCommand implements Command {
                     return;
                 }
 
-                if (techType == UnitUtils.TECH_PILOT) {unit.setPilotIsRepairing(true);}
-
                 if (numberOfTechs <= 0) {
                     CampaignMain.campaignMain.toUser("FSM|You do not have any " +
                                                            UnitUtils.techDescription(techType) +
@@ -196,6 +194,11 @@ public class SimpleRepairCommand implements Command {
                 return;
             }
 
+
+            // the filler at the start is no technician
+            if (techs.stream().skip(1).anyMatch(techType -> techType == UnitUtils.TECH_PILOT)) {
+                unit.setPilotIsRepairing(true);
+            }
 
             player.addMoney(-cost);
             //set Lifetime repair cost

@@ -48,9 +48,9 @@
  */
 package mekwars.server.campaign.pilot.skills;
 
+import megamek.common.units.Entity;
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
-import megamek.common.units.Entity;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -71,12 +71,17 @@ public class SurvivalistSkill extends SPilotSkill {
     }
 
     @Override
+    public boolean isMeantFor(int unitType) {
+        return unitType == Unit.MEK;
+    }
+
+    @Override
     public int getChance(int unitType, Pilot p) {
         if (p.getSkills().has(this)) {
             return 0;
         }
 
-        if (unitType != Unit.MEK) {
+        if (!isMeantFor(unitType)) {
             return 0;
         }
 

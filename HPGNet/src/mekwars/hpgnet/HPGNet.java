@@ -152,7 +152,9 @@ public final class HPGNet {
             if (current.isFile()) {
                 if (current.getName().endsWith(".dat")) {
                     HPGSubscriber sub = load(current.toString());
-                    addSubscriber(sub);
+                    if (sub != null) {
+                        addSubscriber(sub);
+                    }
                 }
             }
         }
@@ -177,14 +179,12 @@ public final class HPGNet {
     /**
      * Reads an HPGSubscriber from disk and into the TreeSet
      *
-     * @return the HPGSubscribcleaR er
+     * @return the server, or null if the file is empty or damaged
      */
     private HPGSubscriber load(String filename) {
         HPGSubscriber sub = null;
 
-        try {
-            BufferedReader bufferedReader = new BufferedReader(new FileReader(filename));
-
+        try (BufferedReader bufferedReader = new BufferedReader(new FileReader(filename))) {
             GsonBuilder builder = new GsonBuilder();
             builder.registerTypeAdapter(HPGSubscriber.class, new HPGSubscriberDeserializer());
             builder.excludeFieldsWithoutExposeAnnotation();
@@ -192,14 +192,19 @@ public final class HPGNet {
             Gson gson = builder.create();
 
             sub = gson.fromJson(bufferedReader, HPGSubscriber.class);
-            bufferedReader.close();
-
         } catch (FileNotFoundException e) {
             // TODO Auto-generated catch block
             e.printStackTrace();
         } catch (IOException e) {
             // TODO Auto-generated catch block
             e.printStackTrace();
+        } catch (RuntimeException e) {
+            // damaged JSON, or fields are missing
+            addToLog(e);
+        }
+
+        if (sub == null) {
+            addToLog("- the file " + filename + " is empty or damaged. The server is left out until it reports again.");
         }
 
         if (sub != null) {
@@ -392,6 +397,21 @@ public final class HPGNet {
         File file = new File(filename);
         if (file.exists() && file.isFile()) {
             file.delete();
+        }
+    }
+
+    /**
+     * Changes the name of a known server. The list is sorted by name and the file is named after it, so both are updated;
+     * the caller saves the server.
+     *
+     * @param sub  the server
+     * @param name its new name, for example with other capital letters
+     */
+    public void rename(HPGSubscriber sub, String name) {
+        if (!name.equals(sub.getName())) {
+            delete(sub);
+            sub.setName(name);
+            addSubscriber(sub);
         }
     }
 

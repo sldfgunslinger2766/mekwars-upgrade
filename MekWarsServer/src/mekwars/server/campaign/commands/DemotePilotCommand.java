@@ -177,7 +177,8 @@ public class DemotePilotCommand implements Command {
                 (ps).removeFromPilot(pilot);
             }
         } else if (ps instanceof AstechSkill) {
-            if (((AstechSkill) ps).getLevel() > 1) {
+            // unlike Edge, Astech begins with level 0
+            if (((AstechSkill) ps).getLevel() > 0) {
                 ((AstechSkill) ps).setLevel(ps.getLevel() - 1);
             } else {
                 (ps).removeFromPilot(pilot);
