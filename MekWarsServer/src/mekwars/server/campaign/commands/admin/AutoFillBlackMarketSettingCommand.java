@@ -52,15 +52,15 @@
  */
 package mekwars.server.campaign.commands.admin;
 
+import megamek.common.TechConstants;
+import megamek.common.equipment.AmmoType;
+import megamek.common.equipment.ArmorType;
+import megamek.common.equipment.EquipmentType;
+import megamek.common.equipment.MiscType;
+import megamek.common.units.Entity;
+import megamek.common.units.Mek;
 import mekwars.common.Equipment;
 import mekwars.common.util.UnitUtils;
-import megamek.common.equipment.AmmoType;
-import megamek.common.units.Entity;
-import megamek.common.equipment.EquipmentType;
-import megamek.common.units.Mek;
-import megamek.common.equipment.MiscType;
-import megamek.common.TechConstants;
-import megamek.common.equipment.ArmorType;
 import mekwars.server.campaign.CampaignMain;
 
 public class AutoFillBlackMarketSettingCommand implements mekwars.server.campaign.commands.Command {
@@ -68,10 +68,12 @@ public class AutoFillBlackMarketSettingCommand implements mekwars.server.campaig
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Min Cost Modifer#Max Cost Modifer#Min Production#Max Production#Unit Weight(optional)";
 
+    @Override
     public String getSyntax() {
         return syntax;
     }
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         // access level check
@@ -443,10 +445,12 @@ public class AutoFillBlackMarketSettingCommand implements mekwars.server.campaig
         CampaignMain.campaignMain.toUser("AM:Done setting equipment costs for the black market.", Username);
     }// end process
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }

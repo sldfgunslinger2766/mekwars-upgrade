@@ -317,7 +317,7 @@ public final class HPGNet {
     }
 
     public boolean isBusy() {
-        return (isGeneratingHTML() | isPurging() | isProcessing());
+        return (isGeneratingHTML() || isPurging() || isProcessing());
     }
 
     /**

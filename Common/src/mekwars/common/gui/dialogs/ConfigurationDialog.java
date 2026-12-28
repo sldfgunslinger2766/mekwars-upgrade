@@ -1538,7 +1538,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
 
             // don't let people do stupid things with the Columns and crash the
             // client.
-            if (Integer.parseInt(hqColumnsField.getText()) < 1) {
+            if (MathUtility.parseInt(hqColumnsField.getText().trim(), 0) < 1) {
                 hqColumnsField.setText("8");// no negatives or 0's allowed
             }
 
@@ -1888,6 +1888,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
      *
      * @param e the event fired by the OK button, Cancel button, or Camo button
      */
+    @Override
     public void actionPerformed(java.awt.event.ActionEvent e) {
         String command = e.getActionCommand();
         if (command.equals(okayCommand)) {

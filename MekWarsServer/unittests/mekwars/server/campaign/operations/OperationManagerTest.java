@@ -266,7 +266,7 @@ class OperationManagerTest {
 
     private Operation addOperation(Object... values) {
         Properties properties = new Properties();
-        for (int i = 0; i < values.length; i += 2) {
+        for (int i = 0; i + 1 < values.length; i += 2) {
             properties.setProperty((String) values[i], String.valueOf(values[i + 1]));
         }
         Operation operation = new Operation("Raid", new DefaultOperation(), properties);

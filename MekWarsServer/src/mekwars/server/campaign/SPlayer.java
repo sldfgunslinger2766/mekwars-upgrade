@@ -50,6 +50,7 @@
 package mekwars.server.campaign;
 
 import java.util.LinkedList;
+import java.util.Objects;
 import java.util.Vector;
 
 import megamek.codeUtilities.MathUtility;
@@ -191,6 +192,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return false;
     }
 
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(name);
+    }
+
     /**
      * Determine whether a player can use a unit of a given weight class. This is used to prevent new players from
      * buying heavier/larger units and sucking a house dry.
@@ -251,6 +257,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      *
      * urgru 1.2.06
      */
+    @Override
     public String removeUnit(SUnit unitToRemove, boolean sendHouseStatusUpdate) {
         this.removeUnit(unitToRemove.getId(), true);
         String penaltyString = buildHangarPenaltyString();
@@ -265,6 +272,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      *
      * @return the desired unit, or null.
      */
+    @Override
     public SUnit getUnit(int id) {
 
         for (SUnit currU : units) {
@@ -1011,7 +1019,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
         // if sharing ratings, send to clients
         if (!Boolean.parseBoolean(getMyHouse().getConfig("HideELO"))) {
-            Double rounded = getRatingRounded();
+            double rounded = getRatingRounded();
             CampaignMain.campaignMain.toUser("PL|SR|" + rounded, name, false);
             CampaignMain.campaignMain.doSendToAllOnlinePlayers("PI|RA|" + name + "|" + rounded, false);
         }
@@ -1026,7 +1034,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      */
     public double getRatingRounded() {
         java.math.BigDecimal bd = new java.math.BigDecimal(rating);
-        bd = bd.setScale(2, java.math.BigDecimal.ROUND_HALF_UP);
+        bd = bd.setScale(2, java.math.RoundingMode.HALF_UP);
         return bd.doubleValue();
     }
 
@@ -2206,6 +2214,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * Add money to a player. Money is always modified relative to a previous amount (this.fromString is an expetion,
      * but sets the value directly), so there is no need for a public SPlayer.setMoney() method.
      */
+    @Override
     public void addMoney(int i) {
 
         // holder, amount to store.
@@ -2229,6 +2238,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     /**
      * Get the amount of money the player currently has on hand. Required for IBuyer.
      */
+    @Override
     public int getMoney() {
         return money;
     }
@@ -2238,6 +2248,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * updates to a client; however, in some instances (ex: when giving units to a SOL player), bandwidth is saved by
      * doing a single PS| at the end of a series of adds.
      */
+    @Override
     public String addUnit(SUnit sUnit, boolean isNew, boolean sendUpdates) {
 
         if (isNew) {
@@ -2311,6 +2322,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * Method required for ISeller compliance. Used to distinguish between human controlled actors (this class) and
      * factions/automated actors (SHouse).
      */
+    @Override
     public boolean isHuman() {
         return true;
     }
@@ -2584,6 +2596,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     // NAME GET/SET METHODS
+    @Override
     public String getName() {
         return name;
     }
@@ -2743,7 +2756,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
     //@salient
     public void setDiscordID(String _discordID) {
-        if (_discordID == null || _discordID == "") {
+        if ((_discordID == null) || _discordID.isEmpty()) {
             toSelf("AM:You must enter a discord ID to set!");
             return;
         }
@@ -2785,6 +2798,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     // Comparable
+    @Override
     public int compareTo(Object o) {
         mekwars.server.campaign.SPlayer p = (mekwars.server.campaign.SPlayer) o;
         if (getRating() > p.getRating()) {
@@ -3112,7 +3126,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             if (!Boolean.parseBoolean(getMyHouse().getConfig("AllowPilotDamageToTransfer"))) {
                 return;
             }
-            Long timeGone = System.currentTimeMillis() - lastOnline;// timeGone
+            long timeGone = System.currentTimeMillis() - lastOnline;// timeGone
             // /=60000;
             int tickTime = CampaignMain.campaignMain.getIntegerConfig("TickTime");
             if (timeGone > tickTime) {
@@ -4195,11 +4209,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             return true;
         }
 
-        if ((inHangar >= limit) && Boolean.parseBoolean(getMyHouse().getConfig("UseSlidingHangarLimits"))) {
-            return true;
-        }
-
-        return false;
+        return Boolean.parseBoolean(getMyHouse().getConfig("UseSlidingHangarLimits"));
     }
 
     /**

@@ -154,6 +154,7 @@ public class PilotSkill implements IPilotSkill {
      * get the Name of this skill
      *
      */
+    @Override
     final public String getName() {
         return name;
     }
@@ -168,6 +169,7 @@ public class PilotSkill implements IPilotSkill {
     /**
      * @return Returns the level.
      */
+    @Override
     public int getLevel() {
         return level;
     }

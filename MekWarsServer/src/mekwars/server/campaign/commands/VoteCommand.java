@@ -46,6 +46,7 @@ public class VoteCommand implements Command {
     int accessLevel = 0;
     String syntax = "";
 
+    @Override
     public void process(StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -99,7 +100,7 @@ public class VoteCommand implements Command {
         //break out if the player doesnt have enough votes to cast again
         int votesCast = CampaignMain.campaignMain.getVoteManager().getAllVotesBy(castingPlayer).size();
         if (votesCast >= castingPlayer.getNumberOfVotesAllowed()) {
-            CampaignMain.campaignMain.toUser("AM:You have no votes left to cast. Retract one of your current" +
+            CampaignMain.campaignMain.toUser("AM:You have no votes left to cast. Retract one of your current " +
                                                    "votes and try again.", Username, true);
             return;
         }
@@ -154,14 +155,17 @@ public class VoteCommand implements Command {
 
     }
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }
 
+    @Override
     public String getSyntax() {
         return syntax;
     }

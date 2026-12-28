@@ -425,7 +425,8 @@ public class CH extends Command {
 
                     CUser user = (CUser) client.getUser(name);
 
-                    isInvisible = user.isInvisible() &&
+                    isInvisible = (user != null) &&
+                                        user.isInvisible() &&
                                         (user.getUserLevel() > client.getUser(client.getUsername()).getUserLevel());
 
                     if ((user != null) && !isInvisible) {

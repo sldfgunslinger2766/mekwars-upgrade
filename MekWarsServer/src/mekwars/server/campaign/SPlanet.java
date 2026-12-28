@@ -427,6 +427,11 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
     }
 
     @Override
+    public int hashCode() {
+        return Integer.hashCode(getId());
+    }
+
+    @Override
     public String toString() {
         SerializedMessage result = new SerializedMessage("#");
         result.append("PL");

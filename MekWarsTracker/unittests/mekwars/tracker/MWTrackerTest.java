@@ -100,7 +100,7 @@ class MWTrackerTest {
     private void receive(String line) throws IOException {
         Socket socket = mock(Socket.class);
         when(socket.getInputStream()).thenReturn(new ByteArrayInputStream((line + "\n").getBytes()));
-        tracker.new ProcessingThread(socket, tracker).run();
+        new MWTracker.ProcessingThread(socket, tracker).run();
     }
 
     private String page() throws IOException {
@@ -240,7 +240,7 @@ class MWTrackerTest {
             Thread.currentThread().interrupt();
             return false;
         }).when(tracker).isProcessing();
-        MWTracker.PurgeThread purge = tracker.new PurgeThread(tracker);
+        MWTracker.PurgeThread purge = new MWTracker.PurgeThread(tracker);
 
         // ends the wait before the first purge
         Thread.currentThread().interrupt();

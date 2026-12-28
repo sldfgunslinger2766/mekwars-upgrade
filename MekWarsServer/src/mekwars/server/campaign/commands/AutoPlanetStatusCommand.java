@@ -56,6 +56,7 @@ public class AutoPlanetStatusCommand implements Command {
 
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //Send all SPlanet Info to the user
@@ -71,9 +72,12 @@ public class AutoPlanetStatusCommand implements Command {
     }
 
     //conforming methods
+    @Override
     public int getExecutionLevel() {return 0;}
 
+    @Override
     public void setExecutionLevel(int i) {}
 
+    @Override
     public String getSyntax() {return syntax;}
 }

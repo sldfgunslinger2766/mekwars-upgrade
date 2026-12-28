@@ -87,6 +87,7 @@ public class UseRewardPointsCommand implements Command {
     int accessLevel = IAuthenticator.NONE;
     String syntax = "";
 
+    @Override
     public void process(StringTokenizer command, String Username) {
 
         if (accessLevel != IAuthenticator.NONE) {
@@ -484,14 +485,17 @@ public class UseRewardPointsCommand implements Command {
 
     }
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int executionLevel) {
         accessLevel = executionLevel;
     }
 
+    @Override
     public String getSyntax() {
         return syntax;
     }

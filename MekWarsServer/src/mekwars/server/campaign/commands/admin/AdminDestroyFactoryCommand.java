@@ -49,8 +49,8 @@
 
 package mekwars.server.campaign.commands.admin;
 
-import mekwars.common.UnitFactory;
 import megamek.logging.MMLogger;
+import mekwars.common.UnitFactory;
 import mekwars.server.campaign.CampaignMain;
 
 public class AdminDestroyFactoryCommand implements mekwars.server.campaign.commands.Command {
@@ -59,8 +59,10 @@ public class AdminDestroyFactoryCommand implements mekwars.server.campaign.comma
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN, factoryID;
     String syntax = "Planet Name#Factory Name";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -119,7 +121,9 @@ public class AdminDestroyFactoryCommand implements mekwars.server.campaign.comma
 
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

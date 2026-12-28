@@ -361,6 +361,7 @@ public class ArmyViewerDialog extends JDialog implements ActionListener, ListSel
      * {@link #AVD_DEFEND}, then sends the corresponding campaign chat command
      * ("defend", "attack", or "attackfromreserve") to the server and hides the dialog.
      */
+    @Override
     public void actionPerformed(ActionEvent ae) {
         if (ae.getSource() == bCancel) {
             this.setVisible(false);
@@ -412,6 +413,7 @@ public class ArmyViewerDialog extends JDialog implements ActionListener, ListSel
      * parses the army ID back out of the formatted list entry and refreshes {@link #armyView}
      * via {@link #previewArmy(int)}; clears the preview if nothing is selected.
      */
+    @Override
     public void valueChanged(ListSelectionEvent event) {
 
         int selected = armyList.getSelectedIndex();
@@ -433,6 +435,7 @@ public class ArmyViewerDialog extends JDialog implements ActionListener, ListSel
      * actually react to a meaningful item-change; it simply re-applies the current selection to
      * itself. Effectively a no-op / vestigial handler in its current form.
      */
+    @Override
     public void itemStateChanged(ItemEvent itemEvent) {
 
         Object currSelection = armyList.getSelectedValue();

@@ -129,10 +129,12 @@ public class BattlesModel extends AbstractTableModel {
         this.fireTableDataChanged();
     }
 
+    @Override
     public int getRowCount() {
         return this.sortedGames.size();
     }
 
+    @Override
     public int getColumnCount() {
         return this.columnNames.length;
     }
@@ -147,6 +149,7 @@ public class BattlesModel extends AbstractTableModel {
      *            {@link #VERSION}, {@link #COMMENT}, {@link #PLAYER_NAMES})
      * @return the cell's display value, or {@code ""} if out of range or column is unrecognized
      */
+    @Override
     public Object getValueAt(int row, int col) {
 
         if (row < 0) {

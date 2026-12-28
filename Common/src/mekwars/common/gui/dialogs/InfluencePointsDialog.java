@@ -55,6 +55,7 @@ package mekwars.common.gui.dialogs;
 
 import java.util.ResourceBundle;
 
+import megamek.codeUtilities.MathUtility;
 import mekwars.common.House;
 import mekwars.common.Planet;
 import mekwars.common.UnitFactory;
@@ -263,26 +264,25 @@ public final class InfluencePointsDialog implements java.awt.event.ActionListene
     /**
      * Unused; required by {@link java.awt.event.KeyListener} but this dialog only reacts on key release.
      */
+    @Override
     public void keyTyped(java.awt.event.KeyEvent e) {
     }
 
     /**
      * Unused; required by {@link java.awt.event.KeyListener} but this dialog only reacts on key release.
      */
+    @Override
     public void keyPressed(java.awt.event.KeyEvent e) {
     }
 
     /**
      * Recomputes and displays the cost/result preview whenever the player edits {@link #amountText}.
-     * <p>
-     * QUIRK: {@code Integer.parseInt(amountText.getText())} is called unconditionally before checking the
-     * current selection; if the field is empty or non-numeric this throws a {@link NumberFormatException}
-     * that propagates out of the key listener (typically just logged/swallowed by the AWT event dispatcher,
-     * but the cost preview will not update).
+     * Anything that is not a number counts as 0.
      */
+    @Override
     public void keyReleased(java.awt.event.KeyEvent e) {
         String selection = (String) rewardsComboBox.getSelectedItem();
-        cost = Integer.parseInt(amountText.getText());
+        cost = MathUtility.parseInt(amountText.getText().trim(), 0);
         if (selection != null) {
             if (selection.equals(refreshCommand)) {
                 cost = Integer.parseInt(client.getServerConfigs("FluToRefreshFactory"));
@@ -312,6 +312,7 @@ public final class InfluencePointsDialog implements java.awt.event.ActionListene
      *     {@link #amountLabel}/{@link #amountText}) are visible via {@link #makeVisible}.</li>
      * </ul>
      */
+    @Override
     public void actionPerformed(java.awt.event.ActionEvent e) {
         String command = e.getActionCommand();
 

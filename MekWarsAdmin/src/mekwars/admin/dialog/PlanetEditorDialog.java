@@ -273,6 +273,7 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
 
     }
 
+    @Override
     public void actionPerformed(ActionEvent e) {
         String command = e.getActionCommand();
 
@@ -901,7 +902,6 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
 
         planetTerrains.removeActionListener(this);
         planetTerrains.removeAllItems();
-        int indexer = 0;
         while (terrains.hasNext()) {
             Continent terrain = terrains.next();
             String displayName = terrain.getDropBoxName();
@@ -1222,10 +1222,8 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
 
         panel1.add(new JLabel(MESSAGES.getString("terrains"), JLabel.CENTER));
 
-        ArrayList<String> displayTerrainList = new ArrayList<String>();
         Iterator<Continent> terrains = selectedPlanet.getEnvironments().iterator();
         planetTerrains = new JComboBox();
-        int indexer = 0;
         while (terrains.hasNext()) {
             Continent terrain = terrains.next();
             String displayName = terrain.getDropBoxName();
@@ -1334,12 +1332,15 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
         this.planets.setBorder(ClientTheme.createLineBorder());
     }
 
+    @Override
     public void keyTyped(KeyEvent e) {
     }
 
+    @Override
     public void keyPressed(KeyEvent arg0) {
     }
 
+    @Override
     public void keyReleased(KeyEvent e) {
         if (e.getComponent() == null) {
             return;

@@ -267,6 +267,7 @@ public class PlanetSearchDialog extends javax.swing.JDialog implements java.awt.
      * <p>
      * Any other action command (i.e. Cancel) just disposes the dialog without touching the map.
      */
+    @Override
     public void actionPerformed(java.awt.event.ActionEvent event) {
 
         String command = event.getActionCommand();

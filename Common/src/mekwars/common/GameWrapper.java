@@ -69,6 +69,7 @@ public class GameWrapper implements GameInterface {
      *
      * @return trimmed names of all players on the victorious team, or an empty list if there is no winning team.
      */
+    @Override
     public List<String> getWinners() {
         ArrayList<String> result = new ArrayList<>();
         //TODO: Winners sometimes coming up empty. Let's see why
@@ -92,6 +93,7 @@ public class GameWrapper implements GameInterface {
     /**
      * @return {@code true} if the game's victory team is not {@link Player#TEAM_NONE}.
      */
+    @Override
     public boolean hasWinner() {
         return game.getVictoryTeam() != Player.TEAM_NONE;
     }
@@ -99,6 +101,7 @@ public class GameWrapper implements GameInterface {
     /**
      * @return the entities MegaMek marked as devastated (destroyed beyond salvage) during the game.
      */
+    @Override
     public Enumeration<Entity> getDevastatedEntities() {
         return game.getDevastatedEntities();
     }
@@ -106,6 +109,7 @@ public class GameWrapper implements GameInterface {
     /**
      * @return the entities MegaMek moved to the graveyard (destroyed/removed from play).
      */
+    @Override
     public Enumeration<Entity> getGraveyardEntities() {
         return game.getGraveyardEntities();
     }
@@ -113,6 +117,7 @@ public class GameWrapper implements GameInterface {
     /**
      * @return an iterator over every entity that participated in the game.
      */
+    @Override
     public Iterator<Entity> getEntities() {
         return game.getEntitiesVector().iterator();
     }
@@ -120,6 +125,7 @@ public class GameWrapper implements GameInterface {
     /**
      * @return the entities whose side retreated/withdrew from the game.
      */
+    @Override
     public Enumeration<Entity> getRetreatedEntities() {
         return game.getRetreatedEntities();
     }

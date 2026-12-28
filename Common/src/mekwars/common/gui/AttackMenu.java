@@ -624,6 +624,7 @@ public class AttackMenu extends JMenu implements ActionListener {
      *
      * @see ActionListener#actionPerformed
      */
+    @Override
     public void actionPerformed(ActionEvent actionEvent) {
 
         String name = actionEvent.getActionCommand();

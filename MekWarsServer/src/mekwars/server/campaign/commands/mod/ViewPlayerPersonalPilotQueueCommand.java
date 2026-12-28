@@ -61,8 +61,10 @@ public class ViewPlayerPersonalPilotQueueCommand implements mekwars.server.campa
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "Player name";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -252,7 +254,9 @@ public class ViewPlayerPersonalPilotQueueCommand implements mekwars.server.campa
               Username + " has viewed " + p.getName() + "'s pilot queue");
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

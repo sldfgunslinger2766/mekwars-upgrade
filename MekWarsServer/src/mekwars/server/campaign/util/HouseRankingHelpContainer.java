@@ -62,6 +62,7 @@ public class HouseRankingHelpContainer implements Comparable<Object> {
         amount += a;
     }
 
+    @Override
     public int compareTo(Object o) {
         mekwars.server.campaign.util.HouseRankingHelpContainer h = (mekwars.server.campaign.util.HouseRankingHelpContainer) o;
         if (amount - faction.getInitialHouseRanking() > h.getAmount() - h.getHouse().getInitialHouseRanking()) {

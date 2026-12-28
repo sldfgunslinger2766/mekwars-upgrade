@@ -112,6 +112,7 @@ public abstract class CProtCommand implements IProtCommand {
      *
      * @return {@code true} if this command's {@link #name} matches the (prefix-stripped) token
      */
+    @Override
     public boolean check(String tokenName) {
         if (tokenName.startsWith(prefix)) {
             tokenName = tokenName.substring(prefix.length());
@@ -129,10 +130,12 @@ public abstract class CProtCommand implements IProtCommand {
      * @return always {@code true} in this base implementation
      */
     // execute command
+    @Override
     public boolean execute(String input) {
         return true;
     }
 
+    @Override
     public String getName() {
         return name;
     }

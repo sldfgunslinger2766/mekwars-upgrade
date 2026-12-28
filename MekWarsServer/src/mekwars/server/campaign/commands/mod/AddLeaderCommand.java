@@ -60,8 +60,10 @@ public class AddLeaderCommand implements mekwars.server.campaign.commands.Comman
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "Player Name";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -91,11 +93,9 @@ public class AddLeaderCommand implements mekwars.server.campaign.commands.Comman
                 CampaignMain.campaignMain.getServer().sendRemoveUserToAll(target, false);
                 CampaignMain.campaignMain.getServer().sendNewUserToAll(target, false);
                 MWPasswd.writeRecord(player.getPassword(), target);
-                if (player != null) {
-                    CampaignMain.campaignMain.doSendToAllOnlinePlayers("PI|DA|" +
-                                                                             CampaignMain.campaignMain.getPlayerUpdateString(
-                                                                                   player), false);
-                }
+                CampaignMain.campaignMain.doSendToAllOnlinePlayers("PI|DA|" +
+                                                                         CampaignMain.campaignMain.getPlayerUpdateString(
+                                                                               player), false);
             }
             CampaignMain.campaignMain.toUser("AM:You have been promoted to the faction leadership by " +
                                                    Username +
@@ -111,7 +111,9 @@ public class AddLeaderCommand implements mekwars.server.campaign.commands.Comman
         }
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

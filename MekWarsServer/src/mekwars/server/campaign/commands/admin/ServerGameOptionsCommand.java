@@ -62,8 +62,10 @@ public class ServerGameOptionsCommand implements mekwars.server.campaign.command
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -94,7 +96,9 @@ public class ServerGameOptionsCommand implements mekwars.server.campaign.command
               Username + " has set the MegaMek game options for the server.");
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

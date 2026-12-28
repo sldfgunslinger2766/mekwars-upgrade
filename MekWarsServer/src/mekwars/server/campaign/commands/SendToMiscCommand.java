@@ -57,6 +57,7 @@ public class SendToMiscCommand implements Command {
     int accessLevel = 200;
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         String endUser = command.nextToken();
@@ -73,9 +74,12 @@ public class SendToMiscCommand implements Command {
         }
     }
 
+    @Override
     public int getExecutionLevel() {return 200;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = 200;}
 
+    @Override
     public String getSyntax() {return syntax;}
 }

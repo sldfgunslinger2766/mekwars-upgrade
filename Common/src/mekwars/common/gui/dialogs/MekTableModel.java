@@ -76,11 +76,13 @@ public class MekTableModel extends javax.swing.table.AbstractTableModel {
     private MekSummary[] data = new MekSummary[0];
 
     /** @return the current number of rows (unit summaries) in the model. */
+    @Override
     public int getRowCount() {
         return data.length;
     }
 
     /** @return the fixed number of columns this model always exposes ({@link #N_COL}). */
+    @Override
     public int getColumnCount() {
         return N_COL;
     }
@@ -93,6 +95,7 @@ public class MekTableModel extends javax.swing.table.AbstractTableModel {
      * @return the requested attribute of the unit summary at {@code row}, or the literal string {@code "?"} if
      *         {@code row} is out of range or {@code col} does not match a known column
      */
+    @Override
     public Object getValueAt(int row, int col) {
         if (data.length <= row) {
             return "?";

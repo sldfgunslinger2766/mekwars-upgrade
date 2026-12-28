@@ -377,11 +377,6 @@ public class CBMPanel extends JPanel {
      * {@code /c bid#<auctionId>#<amount>} chat command to the server. On success (or on invalid input that isn't a
      * parse failure), disables the bid/retract buttons since the selection state is about to change. Cancelling
      * the dialog (blank/cancelled input) silently aborts.
-     * <p>
-     * <b>Quirk:</b> {@code cbmUnit.playerIsSeller()} is called before the {@code cbmUnit != null} check just below
-     * it, so if {@link #getMarketMechAtRow} somehow returns {@code null} for a non-negative selected row (e.g. a
-     * race with the market refreshing), this throws a {@link NullPointerException} instead of returning quietly
-     * like the row-check above does.
      *
      * @param evt the triggering action event (unused; the selection is re-read from {@link #tblMarket})
      */
@@ -397,7 +392,7 @@ public class CBMPanel extends JPanel {
         cbmUnit = getMarketMechAtRow(tblMarket.getSelectedRow());
 
         //also shouldn't ever happen but, again, catch it
-        if (cbmUnit.playerIsSeller()) {
+        if ((cbmUnit != null) && cbmUnit.playerIsSeller()) {
             return;
         }
 

@@ -71,6 +71,7 @@ public class MenuSound implements javax.swing.event.MenuListener {
     }
 
     /** Plays the configured "menu opened" sound if {@code ENABLEMENUSOUND} is set in the client config. */
+    @Override
     public void menuSelected(javax.swing.event.MenuEvent arg0) {
         if (client.getConfig().isParam("ENABLEMENUSOUND")) {
             client.doPlaySound(client.getConfigParam("SOUNDONMENU"));
@@ -78,10 +79,12 @@ public class MenuSound implements javax.swing.event.MenuListener {
     }
 
     /** No sound is played on menu close. */
+    @Override
     public void menuDeselected(javax.swing.event.MenuEvent arg0) {
     }
 
     /** No sound is played when menu selection is cancelled. */
+    @Override
     public void menuCanceled(javax.swing.event.MenuEvent arg0) {
     }
 }

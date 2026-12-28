@@ -71,7 +71,7 @@ public class WriterThread extends Thread {
      * Main write loop: flushes any currently queued messages to the socket, then waits (via
      * {@link Object#wait(long)} on this thread's own monitor, since the method is
      * {@code synchronized}) for up to 1 second before checking again. {@link #queueMessage(String)}
-     * calls {@code notify()} to wake this loop early as soon as a new message is enqueued, so the
+     * calls {@code notifyAll()} to wake this loop early as soon as a new message is enqueued, so the
      * 1-second wait is just a safety-net poll interval rather than the only trigger. Runs until
      * {@link #pleaseStop()} clears {@link #keepGoing}; an {@link InterruptedException} during the
      * wait is logged and ends the thread (it is not otherwise retried).
@@ -108,7 +108,7 @@ public class WriterThread extends Thread {
 
 
     /**
-     * Appends a message to the outgoing queue and wakes up the writer loop (via {@code notify()})
+     * Appends a message to the outgoing queue and wakes up the writer loop (via {@code notifyAll()})
      * so it doesn't have to wait out the rest of its poll interval before sending it.
      *
      * @param s the raw protocol message line to send
@@ -116,7 +116,7 @@ public class WriterThread extends Thread {
     synchronized public void queueMessage(String s) {
         outgoingMessages.addElement(s);
         // notify the writer thread that there is at least one new message
-        notify();
+        notifyAll();
     }
 
     /**

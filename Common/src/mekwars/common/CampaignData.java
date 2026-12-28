@@ -742,6 +742,7 @@ public class CampaignData implements TerrainProvider {
      * @return the matching {@link Terrain}, or {@code null} if no terrain with that id is registered.
      * @see TerrainProvider#getTerrain(int)
      */
+    @Override
     public @Nullable Terrain getTerrain(int id) {
 
         for (Terrain env : terrains) {
@@ -757,6 +758,7 @@ public class CampaignData implements TerrainProvider {
     /**
      * @see TerrainProvider#getAllTerrains()
      */
+    @Override
     public Collection<Terrain> getAllTerrains() {
         return terrains;
     }
@@ -767,6 +769,7 @@ public class CampaignData implements TerrainProvider {
      *
      * @see TerrainProvider#addAdvancedTerrain(AdvancedTerrain)
      */
+    @Override
     public void addAdvancedTerrain(AdvancedTerrain newAdvTerrain) {
         newAdvTerrain.setId(getUnusedAdvTerrainID());
         advTerrains.add(newAdvTerrain);
@@ -785,6 +788,7 @@ public class CampaignData implements TerrainProvider {
      *
      * @see TerrainProvider#getAdvancedTerrain(int)
      */
+    @Override
     public AdvancedTerrain getAdvancedTerrain(int id) {
         AdvancedTerrain terrain = advTerrainsById.get(id);
         return (terrain == null) ? new AdvancedTerrain() : terrain;
@@ -793,6 +797,7 @@ public class CampaignData implements TerrainProvider {
     /**
      * @see TerrainProvider#getAllTerrains()
      */
+    @Override
     public Collection<AdvancedTerrain> getAllAdvancedTerrains() {
         return advTerrains;
     }

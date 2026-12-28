@@ -50,7 +50,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class DeploymentOptionsTest {
     private static String getOptions(String... settings) {
         Properties parameters = new Properties();
-        for (int index = 0; index < settings.length; index += 2) {
+        for (int index = 0; index + 1 < settings.length; index += 2) {
             parameters.setProperty(settings[index], settings[index + 1]);
         }
         return DeploymentOptions.get(new Operation("Raid", new DefaultOperation(), parameters));

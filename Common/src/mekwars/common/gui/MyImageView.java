@@ -220,15 +220,12 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
                 if (src != null) {
                     Dictionary<URL, Image> cache = (Dictionary<URL, Image>) getDocument().getProperty(
                           IMAGE_CACHE_PROPERTY);
-                    if (cache != null) {
-                        fImage = cache.get(src);
-                    } else {
-                        try {
-                            fImage = Toolkit.getDefaultToolkit().getImage(src.toURL());
-                        } catch (IllegalArgumentException | MalformedURLException ex) {
-                            LOGGER.error(ex, "Illegal argument or malformed URL: {}", ex.getLocalizedMessage());
-                            return;
-                        }
+                    try {
+                        URL url = src.toURL();
+                        fImage = (cache == null) ? Toolkit.getDefaultToolkit().getImage(url) : cache.get(url);
+                    } catch (IllegalArgumentException | MalformedURLException ex) {
+                        LOGGER.error(ex, "Illegal argument or malformed URL: {}", ex.getLocalizedMessage());
+                        return;
                     }
                 }
             } else {
@@ -270,7 +267,7 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
             // Make sure the image starts loading:
             if (fImage != null) {
                 if (customWidth && customHeight) {
-                    Toolkit.getDefaultToolkit().prepareImage(fImage, height, width, this);
+                    Toolkit.getDefaultToolkit().prepareImage(fImage, width, height, this);
                 } else {
                     Toolkit.getDefaultToolkit().prepareImage(fImage, -1, -1, this);
                 }
@@ -465,6 +462,7 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
      *
      * @see ImageObserver#imageUpdate(Image, int, int, int, int, int)
      */
+    @Override
     public boolean imageUpdate(Image img, int flags, int x, int y, int width, int height) {
         if (fImage == null || fImage != img) {
             return false;
@@ -940,6 +938,7 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
      *
      * @see MouseMotionListener#mouseDragged(MouseEvent)
      */
+    @Override
     public void mouseDragged(MouseEvent mouseEvent) {
         if (fGrowBase != null) {
             Point loc = fComponent.getLocationOnScreen();
@@ -997,12 +996,14 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
     }
 
     /** No-op; mouse-move (hover, as opposed to drag) events are not currently handled by this view. */
+    @Override
     public void mouseMoved(MouseEvent mouseEvent) {
     }
 
     // --- constants and static stuff --------------------------------
 
     /** On double-click, open image properties dialog. Currently unimplemented (see the {@code $ IMPLEMENT} marker below). */
+    @Override
     public void mouseClicked(MouseEvent mouseEvent) {
         //$ IMPLEMENT
     }
@@ -1021,6 +1022,7 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
      *
      * @see MouseListener#mousePressed(MouseEvent)
      */
+    @Override
     public void mousePressed(MouseEvent mouseEvent) {
         Dimension size = fComponent.getSize();
 
@@ -1060,16 +1062,19 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
     }
 
     /** Ends any in-progress grow-box resize drag. Per the inline TODO, a resize is not posted as an undoable edit. */
+    @Override
     public void mouseReleased(MouseEvent mouseEvent) {
         fGrowBase = null;
         //! Should post some command to make the action undo-able
     }
 
     /** No-op; entering the image's bounds requires no state change. */
+    @Override
     public void mouseEntered(MouseEvent mouseEvent) {
     }
 
     /** No-op; leaving the image's bounds requires no state change. */
+    @Override
     public void mouseExited(MouseEvent mouseEvent) {
     }
 }

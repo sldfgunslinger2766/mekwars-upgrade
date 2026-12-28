@@ -105,55 +105,38 @@ public class CUnitComparator implements java.util.Comparator<CUnit> {
      * @return a negative, zero, or positive value per the {@link java.util.Comparator} contract, based on the
      *     selected field
      */
+    @Override
     public int compare(CUnit lhs, CUnit rhs) {
         switch (sortOrder) {
             case HQ_SORT_NAME: //the name
                 return lhs.getUnitFilename().compareTo(rhs.getUnitFilename());
 
             case HQ_SORT_BV: //self-evident
-                Integer unit1BV = lhs.getBVForMatch();
-                Integer unit2BV = rhs.getBVForMatch();
-                return unit1BV.compareTo(unit2BV);
+                return Integer.compare(lhs.getBVForMatch(), rhs.getBVForMatch());
 
             case HQ_SORT_GUNNERY: //gunnery
-                Integer unit1Gunnery = lhs.getPilot().getGunnery();
-                Integer unit2Gunnery = rhs.getPilot().getGunnery();
-                return unit1Gunnery.compareTo(unit2Gunnery);
+                return Integer.compare(lhs.getPilot().getGunnery(), rhs.getPilot().getGunnery());
 
             case HQ_SORT_ID: //the unique unit ID
-                Integer unit1ID = lhs.getId();
-                Integer unit2ID = rhs.getId();
-                return unit1ID.compareTo(unit2ID);
+                return Integer.compare(lhs.getId(), rhs.getId());
 
             case HQ_SORT_JUMP_MP: //unit's jump movement
-                Integer unit1JMP = lhs.getEntity().getJumpMP();
-                Integer unit2JMP = rhs.getEntity().getJumpMP();
-                return unit1JMP.compareTo(unit2JMP);
+                return Integer.compare(lhs.getEntity().getJumpMP(), rhs.getEntity().getJumpMP());
 
             case HQ_SORT_WALK_MP: //unit's jump movement
-                Integer unit1WMP = lhs.getEntity().getWalkMP();
-                Integer unit2WMP = rhs.getEntity().getWalkMP();
-                return unit1WMP.compareTo(unit2WMP);
+                return Integer.compare(lhs.getEntity().getWalkMP(), rhs.getEntity().getWalkMP());
 
             case HQ_SORT_PILOT_KILLS: //Pilot's Kills
-                Integer unit1PK = lhs.getPilot().getKills();
-                Integer unit2PK = rhs.getPilot().getKills();
-                return unit1PK.compareTo(unit2PK);
+                return Integer.compare(lhs.getPilot().getKills(), rhs.getPilot().getKills());
 
             case HQ_SORT_TYPE: //type as in Mek, Veh, Inf, etc.
-                Integer unit1Type = lhs.getType();
-                Integer unit2Type = rhs.getType();
-                return unit1Type.compareTo(unit2Type);
+                return Integer.compare(lhs.getType(), rhs.getType());
 
             case HQ_SORT_WEIGHT_CLASS: //sort by general class
-                Integer unit1Class = lhs.getWeightClass();
-                Integer unit2Class = rhs.getWeightClass();
-                return unit1Class.compareTo(unit2Class);
+                return Integer.compare(lhs.getWeightClass(), rhs.getWeightClass());
 
             case HQ_SORT_WEIGHT_TONS: //sort by entity weight
-                Float unit1Mass = (float) lhs.getEntity().getWeight();
-                Float unit2Mass = (float) rhs.getEntity().getWeight();
-                return unit1Mass.compareTo(unit2Mass);
+                return Double.compare(lhs.getEntity().getWeight(), rhs.getEntity().getWeight());
 
             default:
                 return 0;

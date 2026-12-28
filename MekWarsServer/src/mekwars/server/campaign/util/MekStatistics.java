@@ -223,6 +223,7 @@ public class MekStatistics implements Cloneable, Comparable<MekStatistics> {
         this.gamesWon = gamesWon;
     }
 
+    @Override
     public int compareTo(@Nonnull MekStatistics mekStatistics) {
         return (this.getMekFileName().compareTo(mekStatistics.getMekFileName()));
     }

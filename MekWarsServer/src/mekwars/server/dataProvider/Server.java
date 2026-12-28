@@ -39,8 +39,8 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.file.Path;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -78,6 +78,7 @@ public class Server extends Thread {
      * Starts the server. It blocks forever, so make sure to run this in an extra thread.
      *
      */
+    @Override
     public void run() {
         LOGGER.info("DataProvider: startup...");
         logClientFiles();

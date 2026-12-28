@@ -58,8 +58,10 @@ public class ModNoPlayCommand implements mekwars.server.campaign.commands.Comman
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "mode[add/remove]#lister#excludee";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -282,7 +284,9 @@ public class ModNoPlayCommand implements mekwars.server.campaign.commands.Comman
 
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

@@ -122,7 +122,6 @@ public class OpponentListHelper {
             SHouse currHouse = (SHouse) house;
 
             //check all active player and ONLY active players
-            playersLoop:
             for (SPlayer currPlayer : currHouse.getActivePlayers().values()) {
 
                 //don't allow people to play against themselves
@@ -176,7 +175,6 @@ public class OpponentListHelper {
                 for (SArmy searchArmy : searchPlayer.getArmies()) {
                     for (SArmy enemyArmy : currPlayer.getArmies()) {
                         if (!searchArmy.isDisabled()) {
-                            attackLoop:
 
                             for (String attack : searchArmy.getLegalOperations().keySet()) {
                                 Operation operation = manager.getOperation(attack);

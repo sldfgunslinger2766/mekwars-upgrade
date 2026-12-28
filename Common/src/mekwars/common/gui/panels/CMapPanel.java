@@ -218,6 +218,7 @@ public class CMapPanel extends JPanel {
          *
          * @param e the slider change event (unused; current value is read via {@link #getValue()})
          */
+        @Override
         public void stateChanged(javax.swing.event.ChangeEvent e) {
             map.setScale(50 / (double) getValue());
             CMapPanel.this.repaint();

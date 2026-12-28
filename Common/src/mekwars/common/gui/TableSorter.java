@@ -379,9 +379,9 @@ public class TableSorter extends TableMap implements Serializable {
                 Object v2 = data.getValueAt(row2, column);
 
                 if (v1 instanceof Integer) {
-                    Integer i1 = Integer.parseInt(v1.toString());
-                    Integer i2 = Integer.parseInt(v2.toString());
-                    result = i1.compareTo(i2);
+                    int i1 = Integer.parseInt(v1.toString());
+                    int i2 = Integer.parseInt(v2.toString());
+                    result = Integer.compare(i1, i2);
                 } else {
                     String s1 = v1.toString();
                     String s2 = v2.toString();

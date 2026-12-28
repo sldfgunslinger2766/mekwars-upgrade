@@ -61,12 +61,14 @@ public class NullAuthenticator implements IAuthenticator {
     }
 
     /** handles username conflicts by appending integers until it finds an unused one */
+    @Override
     public Auth authenticate(MWChatClient client, String password) throws Exception {
         // allow/store Guests ignored
         String newUserId = client.getUserId();
         return new Auth(newUserId, IAuthenticator.GUEST);
     }
 
+    @Override
     public String getUserId(String target) {
         MWChatClient c = _server.getClient(target);
         return c == null ? target : c.getUserId();

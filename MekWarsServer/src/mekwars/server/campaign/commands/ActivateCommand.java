@@ -45,11 +45,11 @@
 
 package mekwars.server.campaign.commands;
 
+import megamek.common.units.Mek;
+import megamek.logging.MMLogger;
 import mekwars.common.Unit;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.common.util.UnitUtils;
-import megamek.common.units.Mek;
-import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.util.scheduler.MWScheduler;
 import mekwars.server.util.SPlayerToJSON;
@@ -61,6 +61,7 @@ public class ActivateCommand implements Command {
     int accessLevel = 0;
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -397,21 +398,24 @@ public class ActivateCommand implements Command {
 
     }// end process()
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }
 
+    @Override
     public String getSyntax() {
         return syntax;
     }
 
     private boolean hasCommanderlessUnits(java.util.Vector<mekwars.server.campaign.SArmy> armies) {
         // start Baruk Khazad!  20151108a
-        Boolean result = false;
+        boolean result = false;
         for (mekwars.server.campaign.SArmy army : armies) {
             if (army.getCommanders().size() == 0 && !army.isDisabled()) {
                 result = true;
@@ -608,4 +612,3 @@ public class ActivateCommand implements Command {
     }
 
 }// end activatecommand class
-

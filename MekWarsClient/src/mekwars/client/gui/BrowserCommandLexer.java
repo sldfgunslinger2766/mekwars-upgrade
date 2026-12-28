@@ -192,8 +192,6 @@ class BrowserCommandLexer {
      * Prints out tokens and line numbers from a file or System.in. If no arguments are given, System.in will be used
      * for input. If more arguments are given, the first argument will be used as the name of the file to use as input
      *
-     * @param args program arguments, of which the first is a filename
-     *
      * @since ostermillerutils 1.00.00
      *       <p>
      *       private static void main(String[] args) { InputStream in; try { if (args.length > 0){ File f = new

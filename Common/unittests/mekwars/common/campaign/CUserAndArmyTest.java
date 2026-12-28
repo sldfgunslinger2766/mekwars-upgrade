@@ -95,4 +95,17 @@ class CUserAndArmyTest {
 
         assertEquals(modifier, army.forceSizeModifier(opposing));
     }
+
+    @Test
+    void armyLeavesOutUnitsThatThePlayerDoesNotHave() {
+        CPlayer player = mock(CPlayer.class);
+        CUnit known = mock(CUnit.class);
+        doReturn(5).when(known).getId();
+        doReturn(known).when(player).getUnit(5);
+        CArmy army = new CArmy();
+
+        army.fromString("0%0%false% %0%0%2%4%5%0%0%0%false%false%", player, "%", client);
+
+        assertEquals(java.util.List.of(known), army.getUnits());
+    }
 }

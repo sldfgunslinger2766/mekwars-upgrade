@@ -155,7 +155,7 @@ class OperationFilesTest {
 
     private static Operation operation(String name, String... values) {
         Properties properties = new Properties();
-        for (int i = 0; i < values.length; i += 2) {
+        for (int i = 0; i + 1 < values.length; i += 2) {
             properties.setProperty(values[i], values[i + 1]);
         }
         return new Operation(name, new DefaultOperation(), properties);

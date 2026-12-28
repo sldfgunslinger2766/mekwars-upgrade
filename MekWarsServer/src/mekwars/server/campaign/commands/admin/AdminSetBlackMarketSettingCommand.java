@@ -52,8 +52,8 @@
  */
 package mekwars.server.campaign.commands.admin;
 
-import mekwars.common.Equipment;
 import megamek.logging.MMLogger;
+import mekwars.common.Equipment;
 import mekwars.server.campaign.CampaignMain;
 
 public class AdminSetBlackMarketSettingCommand implements mekwars.server.campaign.commands.Command {
@@ -62,8 +62,10 @@ public class AdminSetBlackMarketSettingCommand implements mekwars.server.campaig
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Item Name#Min Cost#Max Cost#Min Production#Max Production";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -115,7 +117,9 @@ public class AdminSetBlackMarketSettingCommand implements mekwars.server.campaig
 
     }//end process
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

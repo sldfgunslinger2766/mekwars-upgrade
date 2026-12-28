@@ -168,6 +168,7 @@ public abstract class Command extends Thread implements ClientCommand, ServerCom
      * Binds this (server-side) command instance to the server so it can later send messages back to a client via
      * {@link #clientSend(String)}.
      */
+    @Override
     public void setServer(IServer server) {
         this.myServer = server;
     }
@@ -175,6 +176,7 @@ public abstract class Command extends Thread implements ClientCommand, ServerCom
     /**
      * Records the username of the client this (server-side) command instance is currently operating on behalf of.
      */
+    @Override
     public void setUsername(String name) {
         this.username = name;
     }
@@ -185,6 +187,7 @@ public abstract class Command extends Thread implements ClientCommand, ServerCom
      *
      * @param txt the raw text to send
      */
+    @Override
     public void clientSend(String txt) {
         this.myServer.clientSend(txt, this.username);
     }
@@ -230,6 +233,7 @@ public abstract class Command extends Thread implements ClientCommand, ServerCom
      * @param s the raw reply line, prefix included
      */
     //Detect Errors And Pop the Prefix
+    @Override
     public void parseReply(String s) {
         StringTokenizer st = new StringTokenizer(s, "|");
         if (!st.hasMoreTokens()) {
@@ -253,6 +257,7 @@ public abstract class Command extends Thread implements ClientCommand, ServerCom
      * @return this command's dispatch prefix, or {@code null} if it was constructed via {@link #Command(IClient)}
      *         (which never sets {@link #myPrefix}).
      */
+    @Override
     public String getPrefix() {
         return this.myPrefix;
     }
@@ -261,6 +266,7 @@ public abstract class Command extends Thread implements ClientCommand, ServerCom
      * @return {@code true} if an error/timeout/malformed condition has been recorded via {@link #timeout()} or
      *         {@link #parseReply(String)} since construction or the last {@link #reset()}.
      */
+    @Override
     public boolean hasError() {
         return (this.error_code != -1);
     }
@@ -273,6 +279,7 @@ public abstract class Command extends Thread implements ClientCommand, ServerCom
      *         range, or {@link #ErrorMessages} is empty (which is always the case for commands constructed via
      *         {@link #Command(IClient)}, since only {@link #Command(String)} populates it).
      */
+    @Override
     public String getErrorMessage() {
         if (this.hasError() && this.error_code >= 0 && this.error_code < this.ErrorMessages.size()) {
             return String.format("%s %s", this, this.ErrorMessages.elementAt(this.error_code));
@@ -284,6 +291,7 @@ public abstract class Command extends Thread implements ClientCommand, ServerCom
      * Clears the current error state (see {@link #hasError()}) and blanks the recorded {@link #username}. Does
      * not touch {@link #ErrorMessages} or {@link #myPrefix}.
      */
+    @Override
     public void reset() {
         this.error_code = -1;
         this.username = "";
@@ -301,6 +309,7 @@ public abstract class Command extends Thread implements ClientCommand, ServerCom
      * Marks this command as having timed out (no reply received in time) by setting {@link #error_code} to
      * {@link #TIMEOUT}.
      */
+    @Override
     public void timeout() {
         this.error_code = Command.TIMEOUT;
     }
@@ -311,6 +320,7 @@ public abstract class Command extends Thread implements ClientCommand, ServerCom
      *
      * @param blocking whether the send should block until complete
      */
+    @Override
     public void send(boolean blocking) {
 
     }
@@ -318,6 +328,7 @@ public abstract class Command extends Thread implements ClientCommand, ServerCom
     /**
      * Rebinds this command instance to a different client handle.
      */
+    @Override
     public void setClient(IClient client) {
         this.client = client;
     }

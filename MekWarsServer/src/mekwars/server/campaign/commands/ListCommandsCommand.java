@@ -57,6 +57,7 @@ public class ListCommandsCommand implements Command {
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.REGISTERED;
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -138,9 +139,12 @@ public class ListCommandsCommand implements Command {
         CampaignMain.campaignMain.toUser(result.toString(), Username, false);
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
+    @Override
     public String getSyntax() {return syntax;}
 }

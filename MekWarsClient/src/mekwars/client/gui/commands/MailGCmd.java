@@ -109,7 +109,7 @@ public class MailGCmd extends CGUICommand {
                 }
 
             }
-            if (Config.isParam("REPLYTORECEIVER") && receiver != null && !receiver.equals("")) {
+            if (Config.isParam("REPLYTORECEIVER") && receiver != null && !receiver.isEmpty()) {
                 mwclient.setLastQuery(receiver);
             }
             send(CConnector.encode("CH|" + IClient.CAMPAIGN_PREFIX + "mail " + input));
@@ -146,15 +146,15 @@ public class MailGCmd extends CGUICommand {
         //set up the name and addon colours
         String colorSetting = mwclient.getConfig().getParam("PLAYERCHATCOLORMODE").toLowerCase();
         if (colorSetting.equals("factionadd") || colorSetting.equals("factionall")) {
-            addon = addon.equals("") ? "" : " <b><font color=\"" + factioncolor + "\">[" + addon + "]</b></font>";
+            addon = addon.isEmpty() ? "" : " <b><font color=\"" + factioncolor + "\">[" + addon + "]</b></font>";
         } else {
-            addon = addon.equals("") ? "" : " <b><font color=\"" + usercolor + "\">[" + addon + "]</b></font>";
+            addon = addon.isEmpty() ? "" : " <b><font color=\"" + usercolor + "\">[" + addon + "]</b></font>";
         }
 
         if (colorSetting.equals("factionname") || colorSetting.equals("factionall")) {
-            name = name.equals("") ? "" : " <b><font color=\"" + factioncolor + "\">" + name + "</b></font>";
+            name = name.isEmpty() ? "" : " <b><font color=\"" + factioncolor + "\">" + name + "</b></font>";
         } else {
-            name = name.equals("") ? "" : " <b><font color=\"" + usercolor + "\">" + name + "</b></font>";
+            name = name.isEmpty() ? "" : " <b><font color=\"" + usercolor + "\">" + name + "</b></font>";
         }
 
         //load and set chat font colour
@@ -187,5 +187,6 @@ public class MailGCmd extends CGUICommand {
 
     }
 
+    @Override
     public void actionPerformed(java.awt.event.ActionEvent e) {}
 }

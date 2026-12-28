@@ -67,8 +67,10 @@ public class AdminResetFactionComponentsCommand implements mekwars.server.campai
 
     }
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -150,8 +152,10 @@ public class AdminResetFactionComponentsCommand implements mekwars.server.campai
         }
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
     private void reset(mekwars.server.campaign.SHouse h, int action, int fillTo) {

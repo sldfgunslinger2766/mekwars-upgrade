@@ -65,8 +65,10 @@ public class SetMMOTDCommand implements mekwars.server.campaign.commands.Command
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "Message[Clear to clear]";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -95,7 +97,7 @@ public class SetMMOTDCommand implements mekwars.server.campaign.commands.Command
             return;
         }
 
-        if (motd.trim().equals("") || motd.equalsIgnoreCase("clear")) {
+        if (motd.trim().isEmpty() || motd.equalsIgnoreCase("clear")) {
             CampaignMain.campaignMain.getConfig().setProperty("MMOTD", "");
             CampaignMain.campaignMain.toUser("MMOTD cleared.", Username, true);
             return;
@@ -116,7 +118,9 @@ public class SetMMOTDCommand implements mekwars.server.campaign.commands.Command
 
     }//end process()
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }//end setMMOTDCommand.java

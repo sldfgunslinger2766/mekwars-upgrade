@@ -59,6 +59,7 @@ public class AttackCommand implements Command {
     int accessLevel = 0;
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -226,7 +227,7 @@ public class AttackCommand implements Command {
          * assuming that no failure reasons are returned.
          */
         String s = manager.validateShortAttack(ap, aa, o, target, longID, false);
-        if (s != null && !s.trim().equals("")) {
+        if (s != null && !s.trim().isEmpty()) {
             CampaignMain.campaignMain.toUser("AM:Attack failed " + s, Username, true);
             return;
         }
@@ -259,7 +260,7 @@ public class AttackCommand implements Command {
                     mekwars.server.campaign.SPlayer joiningPlayer = attackingFaction.getActivePlayers().get(player);
                     for (mekwars.server.campaign.SArmy army : joiningPlayer.getArmies()) {
                         String failures = manager.validateShortAttack(joiningPlayer, army, o, target, longID, true);
-                        if (failures != null && s != null && !s.trim().equals("")) {continue;}
+                        if (failures != null && s != null && !s.trim().isEmpty()) {continue;}
                         sendCommand = true;
                         toSend.append("<a href=\"MEKWARS/c joinattack#" +
                                             ap.getName() +
@@ -284,14 +285,17 @@ public class AttackCommand implements Command {
         }
     }// end process
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }
 
+    @Override
     public String getSyntax() {
         return syntax;
     }

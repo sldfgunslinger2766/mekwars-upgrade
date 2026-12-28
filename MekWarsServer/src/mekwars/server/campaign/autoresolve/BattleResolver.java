@@ -36,7 +36,6 @@ package mekwars.server.campaign.autoresolve;
 
 import java.io.IOException;
 
-import megamek.common.HitData;
 import megamek.common.Player;
 import megamek.common.ToHitData;
 import megamek.common.board.Coords;
@@ -169,8 +168,6 @@ public class BattleResolver {
 
     /**
      * Converts the units from the operation into VirtualUnits
-     *
-     * @param op
      *
      * @return all units as virtual Units
      */
@@ -311,7 +308,7 @@ public class BattleResolver {
 
 
         //Determine location
-        HitData hd = ent.rollHitLocation(ToHitData.HIT_NORMAL, ToHitData.SIDE_FRONT);
+        ent.rollHitLocation(ToHitData.HIT_NORMAL, ToHitData.SIDE_FRONT);
     }
 
     private static final class BattleResolverHolder {

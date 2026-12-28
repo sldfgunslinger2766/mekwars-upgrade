@@ -111,7 +111,7 @@ public class OperationEntity {
             java.util.StringTokenizer STR = new java.util.StringTokenizer(ST.nextToken(), "~");
             while (STR.hasMoreElements()) {
                 String kill = STR.nextToken();
-                if (!kill.trim().equals("")) {
+                if (!kill.trim().isEmpty()) {
                     Integer killid = Integer.parseInt(kill);
                     kills.add(killid);
                 }

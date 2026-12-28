@@ -68,6 +68,7 @@ public class ChatBotHelperCommand implements Command {
     int accessLevel = 0;
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (!accessChecks(Username)) {return;}
@@ -81,10 +82,13 @@ public class ChatBotHelperCommand implements Command {
 
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
+    @Override
     public String getSyntax() {return syntax;}
 
     private Boolean accessChecks(String Username) {
@@ -109,9 +113,6 @@ public class ChatBotHelperCommand implements Command {
 
     private void captureAllChatForBot(String Username, String chatMsg) {
         if (!Boolean.parseBoolean(CampaignMain.campaignMain.getConfig("Enable_Bot_Chat"))) {return;}
-
-        java.io.File file = new java.io.File(CampaignMain.campaignMain.getConfig("Bot_Buffer_Location"));
-
 
         try (java.io.FileWriter fw = new java.io.FileWriter(CampaignMain.campaignMain.getConfig(
               "Bot_Buffer_Location"), true);

@@ -246,6 +246,7 @@ public class AdminMenu extends JMenu {
 
         jMenuAdminTerminateAll.setText(MESSAGES.getString("terminateAllGames"));
         jMenuAdminTerminateAll.addActionListener(new ActionListener() {
+            @Override
             public void actionPerformed(ActionEvent e) {
                 jMenuAdminTerminateAll_actionPerformed(e);
             }
@@ -253,6 +254,7 @@ public class AdminMenu extends JMenu {
 
         jMenuAdminSetFactionToFactionRewardPointMultiplier.setText(MESSAGES.getString("interFactionRewardPoints"));
         jMenuAdminSetFactionToFactionRewardPointMultiplier.addActionListener(new ActionListener() {
+            @Override
             public void actionPerformed(ActionEvent e) {
                 new FactionToFactionRewardPointMultiplierDialog(AdminMenu.this.client);
             }
@@ -260,6 +262,7 @@ public class AdminMenu extends JMenu {
 
         jMenuAdminSetSubFactionConfigs.setText(MESSAGES.getString("subFactionConfigs"));
         jMenuAdminSetSubFactionConfigs.addActionListener(new ActionListener() {
+            @Override
             public void actionPerformed(ActionEvent e) {
                 HouseNameDialog factionDialog = new HouseNameDialog(
                       AdminMenu.this.client,

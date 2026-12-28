@@ -52,10 +52,10 @@ package mekwars.server.campaign.commands.admin;
 import java.text.MessageFormat;
 import java.util.ResourceBundle;
 
+import megamek.logging.MMLogger;
 import mekwars.common.Continent;
 import mekwars.common.StaticMap;
 import mekwars.common.Terrain;
-import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
 
@@ -68,8 +68,10 @@ public class AdminCreateTerrainCommand implements mekwars.server.campaign.comman
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Planet Name#TerrainType#AdvancedTerrain#Chance";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
         //access level check
         int userLevel = CampaignMain.campaignMain.getServer().getUserLevel(Username);
@@ -139,7 +141,9 @@ public class AdminCreateTerrainCommand implements mekwars.server.campaign.comman
         }
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

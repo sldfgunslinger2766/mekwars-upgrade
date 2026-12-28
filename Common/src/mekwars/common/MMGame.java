@@ -55,6 +55,7 @@ package mekwars.common;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.Locale;
 import java.util.StringTokenizer;
 import java.util.TreeSet;
 
@@ -155,18 +156,16 @@ public class MMGame implements Serializable {
      */
     @Override
     public boolean equals(Object o) {
-        if (o instanceof MMGame) {
-            MMGame game;
-            try {
-                game = (MMGame) o;
-            } catch (ClassCastException e) {
-                return false;
-            }
-
+        if (o instanceof MMGame game) {
             return game.getHostName().equalsIgnoreCase(this.getHostName());
         }
 
         return false;
+    }
+
+    @Override
+    public int hashCode() {
+        return getHostName().toLowerCase(Locale.ROOT).hashCode();
     }
 
     //METHODS

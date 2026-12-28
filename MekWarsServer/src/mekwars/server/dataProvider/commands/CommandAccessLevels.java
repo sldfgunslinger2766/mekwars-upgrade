@@ -72,6 +72,7 @@ public class CommandAccessLevels implements mekwars.server.dataProvider.ServerCo
     /**
      * @see ServerCommand#execute
      */
+    @Override
     public void execute(java.util.Date timestamp, BinWriter out, CampaignData data)
           throws Exception {
         java.util.Hashtable<String, Command> commandTable = CampaignMain.campaignMain.getServerCommands();

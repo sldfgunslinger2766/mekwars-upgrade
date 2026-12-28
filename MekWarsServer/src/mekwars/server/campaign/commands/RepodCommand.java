@@ -81,6 +81,7 @@ public class RepodCommand implements Command {
     String syntax = "";
     private boolean global = false;
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -399,14 +400,17 @@ public class RepodCommand implements Command {
         return;
     }
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }
 
+    @Override
     public String getSyntax() {
         return syntax;
     }
@@ -578,7 +582,7 @@ public class RepodCommand implements Command {
         // Take the parts for it.
         if (CampaignMain.campaignMain.getBooleanConfig("UsePartsRepair")) {
             p.getUnitParts().repoUnit(entity, cm.getEntity());
-            CampaignMain.campaignMain.toUser("PL|RPPC|" + p.getUnitParts().toString(), Username, false);
+            CampaignMain.campaignMain.toUser("PL|RPPC|" + p.getUnitParts().toString("|"), Username, false);
         }
 
         // remove the old unit *before* adding the new one, since they share a

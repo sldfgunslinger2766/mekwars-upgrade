@@ -148,7 +148,7 @@ public class Repair {
         unit.setArmor(0, UnitUtils.LOC_CENTER_TORSO);
         UnitUtils.setArmorRepair(unit, UnitUtils.LOC_FRONT_ARMOR, UnitUtils.LOC_CENTER_TORSO);
         startTime = System.currentTimeMillis();
-        endTime = startTime + (repairTime * 1000);
+        endTime = startTime + (repairTime * 1000L);
         this.salvage = salvage;
         //CampaignMain.cm.toUser("PL|UU|"+unitID+"|"+unit.toString(true),Username,false);
     }

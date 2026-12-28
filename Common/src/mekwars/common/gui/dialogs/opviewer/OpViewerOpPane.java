@@ -80,6 +80,7 @@ public class OpViewerOpPane extends JTextPane implements IOpViewerPane {
      * sets the text. The content type must be set before the text for the markup to be parsed as HTML
      * rather than shown as literal text.
      */
+    @Override
     public void setHTMLContents(String s) {
         this.setContentType("text/html");
         this.setText(s);

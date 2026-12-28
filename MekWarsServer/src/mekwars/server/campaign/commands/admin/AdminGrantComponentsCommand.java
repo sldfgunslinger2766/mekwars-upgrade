@@ -58,8 +58,10 @@ public class AdminGrantComponentsCommand implements mekwars.server.campaign.comm
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "faction#type#weight#numcomponents";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -119,7 +121,9 @@ public class AdminGrantComponentsCommand implements mekwars.server.campaign.comm
 
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

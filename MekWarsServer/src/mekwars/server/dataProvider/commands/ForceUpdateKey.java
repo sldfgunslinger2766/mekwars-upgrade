@@ -58,6 +58,7 @@ import mekwars.server.campaign.CampaignMain;
  */
 public class ForceUpdateKey implements mekwars.server.dataProvider.ServerCommand {
 
+    @Override
     public void execute(java.util.Date timestamp, BinWriter out, CampaignData data) throws Exception {
 
         out.println(CampaignMain.campaignMain.getConfig("ForceUpdateKey"), "ForceUpdateKey");

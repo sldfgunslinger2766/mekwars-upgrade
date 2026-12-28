@@ -224,6 +224,7 @@ public class LongOperation implements Comparable<LongOperation> {
     /**
      * compareTo required for compliance with Comparable interface.
      */
+    @Override
     public int compareTo(mekwars.server.campaign.operations.LongOperation o) {
 
         try {

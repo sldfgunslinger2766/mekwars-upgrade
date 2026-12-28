@@ -207,7 +207,7 @@ public class Market {
      * in this.tick().
      *
      * @param auctionID      - ID of auction to terminate.
-     * @param destroyFaction - if false, return faction units to bays.
+     * @param destroyFactionUnits - if false, return faction units to bays.
      */
     private void removeListing(int auctionID, boolean destroyFactionUnits) {
 

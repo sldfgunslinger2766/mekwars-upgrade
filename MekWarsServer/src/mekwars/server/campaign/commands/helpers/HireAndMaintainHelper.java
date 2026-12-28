@@ -66,8 +66,10 @@ public class HireAndMaintainHelper implements mekwars.server.campaign.commands.C
     int accessLevel = 0;
     String syntax = "";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -93,8 +95,10 @@ public class HireAndMaintainHelper implements mekwars.server.campaign.commands.C
         setMaintainedCommand.process(new java.util.StringTokenizer(numtoset), Username);
     }//end process()
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
 }//end HireAndMaintainHelper()

@@ -54,6 +54,8 @@ package mekwars.server;
 //@Version 0.1
 
 
+import java.util.Objects;
+
 import mekwars.server.MWChatServer.auth.IAuthenticator;
 
 /*
@@ -127,19 +129,12 @@ public class MWClientInfo implements java.io.Serializable, Comparable<MWClientIn
 
     @Override
     public boolean equals(Object _mmci) {
+        return (_mmci instanceof MWClientInfo other) && Objects.equals(other.getName(), getName());
+    }
 
-        if (_mmci == null) {return false;}
-
-        mekwars.server.MWClientInfo mmci;
-        try {
-            mmci = (mekwars.server.MWClientInfo) _mmci;
-        } catch (ClassCastException e) {
-            return false;
-        }
-
-        if ((mmci.getName().equals(getName()))) {return true;}
-
-        return false;
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getName());
     }
 
     public String getName() {
@@ -163,6 +158,7 @@ public class MWClientInfo implements java.io.Serializable, Comparable<MWClientIn
         this.country = country;
     }
 
+    @Override
     public int compareTo(mekwars.server.MWClientInfo info) {
         return this.name.compareTo(info.getName());
     }

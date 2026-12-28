@@ -60,8 +60,10 @@ public class AdminSaveFactionConfigsCommand implements mekwars.server.campaign.c
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Faction Name";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -101,7 +103,9 @@ public class AdminSaveFactionConfigsCommand implements mekwars.server.campaign.c
 
     }//end process
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

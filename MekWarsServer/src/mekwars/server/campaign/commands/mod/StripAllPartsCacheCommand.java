@@ -59,8 +59,10 @@ public class StripAllPartsCacheCommand implements mekwars.server.campaign.comman
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "Player Name#CONFIRM";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -112,7 +114,9 @@ public class StripAllPartsCacheCommand implements mekwars.server.campaign.comman
               Username + " has stripped all of " + p.getName() + "'s parts cache.");
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

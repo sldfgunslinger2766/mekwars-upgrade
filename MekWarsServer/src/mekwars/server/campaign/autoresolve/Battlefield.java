@@ -33,8 +33,8 @@
 
 package mekwars.server.campaign.autoresolve;
 
-import mekwars.common.GameInterface;
 import megamek.common.units.Entity;
+import mekwars.common.GameInterface;
 
 public class Battlefield implements GameInterface {
 
@@ -96,24 +96,29 @@ public class Battlefield implements GameInterface {
         return battleReport;
     }
 
+    @Override
     public java.util.List<String> getWinners() {
         return winners;
     }
 
+    @Override
     public boolean hasWinner() {
         return true; //For now there is no draw..
     }
 
+    @Override
     public java.util.Enumeration<Entity> getDevastatedEntities() {
         //For now there is no way to retreat
         return new java.util.Vector<Entity>().elements();
     }
 
+    @Override
     public java.util.Enumeration<Entity> getGraveyardEntities() {
         //For now there is no way to retreat
         return new java.util.Vector<Entity>().elements();
     }
 
+    @Override
     public java.util.Iterator<Entity> getEntities() {
         java.util.Vector<Entity> result = new java.util.Vector<Entity>();
         for (VirtualUnit unit : getAllUnits()) {
@@ -126,6 +131,7 @@ public class Battlefield implements GameInterface {
         return allUnits;
     }
 
+    @Override
     public java.util.Enumeration<Entity> getRetreatedEntities() {
         //For now there is no way to retreat
         return new java.util.Vector<Entity>().elements();

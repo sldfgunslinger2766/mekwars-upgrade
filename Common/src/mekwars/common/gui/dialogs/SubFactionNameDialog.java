@@ -273,6 +273,7 @@ public class SubFactionNameDialog extends JDialog implements ActionListener {
      * Any other action command (i.e. Cancel) disposes of the dialog, leaving
      * {@link #getSubFactionName()} at its default of {@code null}.
      */
+    @Override
     public void actionPerformed(java.awt.event.ActionEvent event) {
 
         String command = event.getActionCommand();

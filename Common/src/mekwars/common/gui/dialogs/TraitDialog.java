@@ -55,8 +55,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.InputStreamReader;
+import java.io.FileReader;
 import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import java.util.TreeSet;
@@ -408,10 +407,12 @@ public final class TraitDialog implements ActionListener, KeyListener {
     }
 
     /** No-op; required by {@link KeyListener} but this dialog only reacts to key-release events. */
+    @Override
     public void keyTyped(KeyEvent keyEvent) {
     }
 
     /** No-op; required by {@link KeyListener} but this dialog only reacts to key-release events. */
+    @Override
     public void keyPressed(KeyEvent keyEvent) {
     }
 
@@ -425,6 +426,7 @@ public final class TraitDialog implements ActionListener, KeyListener {
      * ({@link #loadFactionTraits(String)}); otherwise (the trait combo box changed) reloads the
      * modifier fields for the newly selected trait ({@link #populateTraits(String, String)}).
      */
+    @Override
     public void keyReleased(KeyEvent keyEvent) {
 
         String faction = (String) factionComboBox.getSelectedItem();
@@ -463,11 +465,7 @@ public final class TraitDialog implements ActionListener, KeyListener {
             traitComboBox.removeAllItems();
         }
 
-        BufferedReader dis = null;
-
-        try {
-            FileInputStream fis = new FileInputStream(traitFile);
-            dis = new BufferedReader(new InputStreamReader(fis));
+        try (BufferedReader dis = new BufferedReader(new FileReader(traitFile))) {
 
             while (dis.ready()) {
                 StringTokenizer traitName = new StringTokenizer(dis.readLine(), delimiter);
@@ -477,12 +475,6 @@ public final class TraitDialog implements ActionListener, KeyListener {
             names.forEach(traitComboBox::addItem);
         } catch (Exception ex) {
             LOGGER.error(ex, String.format("Unable to load faction %s", faction));
-        } finally {
-            try {
-                dis.close();
-            } catch (java.io.IOException e) {
-                LOGGER.error(e);
-            }
         }
         if (traitComboBox.getItemCount() > 0) {
             traitComboBox.setSelectedIndex(0);
@@ -523,11 +515,7 @@ public final class TraitDialog implements ActionListener, KeyListener {
         giftedText.setText("0");
         quickStudyText.setText("0");
         medtechText.setText("0");
-        BufferedReader dis = null;
-
-        try {
-            FileInputStream fis = new FileInputStream(traitFile);
-            dis = new BufferedReader(new InputStreamReader(fis));
+        try (BufferedReader dis = new BufferedReader(new FileReader(traitFile))) {
 
             while (dis.ready()) {
                 StringTokenizer traitNames = new StringTokenizer(dis.readLine(), delimiter);
@@ -581,12 +569,6 @@ public final class TraitDialog implements ActionListener, KeyListener {
             }
         } catch (Exception ex) {
             LOGGER.error(ex, "populate Traits error");
-        } finally {
-            try {
-                dis.close();
-            } catch (java.io.IOException e) {
-                LOGGER.error(e);
-            }
         }
     }
 
@@ -606,6 +588,7 @@ public final class TraitDialog implements ActionListener, KeyListener {
      *   <li>{@code traitCommand} — a new trait was chosen; repopulates the modifier fields for it.</li>
      * </ul>
      */
+    @Override
     public void actionPerformed(ActionEvent actionEvent) {
         String command = actionEvent.getActionCommand();
 

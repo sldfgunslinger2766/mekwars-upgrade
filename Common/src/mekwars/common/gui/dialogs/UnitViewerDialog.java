@@ -694,10 +694,9 @@ public class UnitViewerDialog extends JFrame
             populateTextFields = false;
         }
 
-        ConfigurableMekViewPanel mekView = null;
-
         try {
-            mekView = new ConfigurableMekViewPanel(currEntity);
+            // only tests that the unit can be shown
+            new ConfigurableMekViewPanel(currEntity);
         } catch (Exception e) {
             LOGGER.error(e, "Unit didn't load. {}", e.getLocalizedMessage());
             populateTextFields = false;
@@ -743,6 +742,7 @@ public class UnitViewerDialog extends JFrame
      * (falling back to no selection if that unit no longer exists or config lookup fails), then
      * finally shows the preview panel and this frame itself.
      */
+    @Override
     public void run() {
 
         // Loading meks can take a while, so it will have its own thread.
@@ -979,6 +979,7 @@ public class UnitViewerDialog extends JFrame
      * {@link #resetSearch()}, {@link #toggleAdvanced()} respectively.</li>
      * </ul>
      */
+    @Override
     public void actionPerformed(ActionEvent actionEvent) {
         if (actionEvent.getSource() == bCancel) {
             saveComboBoxSettings();
@@ -1314,6 +1315,7 @@ public class UnitViewerDialog extends JFrame
      * {@link MekFileParser}, so this happens once per click) and refreshes the preview via
      * {@link #previewMech(Entity)}. Clears the preview if nothing is selected or the load fails.
      */
+    @Override
     public void valueChanged(ListSelectionEvent event) {
 
         int selected = mekList.getSelectedIndex();
@@ -1340,6 +1342,7 @@ public class UnitViewerDialog extends JFrame
      * previously selected by value; if that entry no longer exists after the filter/sort change,
      * the list automatically reverts to no selection.
      */
+    @Override
     public void itemStateChanged(ItemEvent itemEvent) {
 
         Object currSelection = mekList.getSelectedValue();
@@ -1358,6 +1361,7 @@ public class UnitViewerDialog extends JFrame
     }
 
     /** KeyListener callback; intentionally unused. */
+    @Override
     public void keyTyped(KeyEvent keyEvent) {
     }
 
@@ -1367,6 +1371,7 @@ public class UnitViewerDialog extends JFrame
      * search buffer {@link #m_sbSearch} — resetting it first if more than {@link #KEY_TIMEOUT} ms
      * have elapsed since the previous keystroke — and re-runs {@link #searchFor(String)}.
      */
+    @Override
     public void keyPressed(KeyEvent keyEvent) {
         if ((keyEvent.getKeyCode() == KeyEvent.VK_ENTER) || (keyEvent.getKeyCode() == KeyEvent.VK_ESCAPE)) {
             ActionEvent event = new ActionEvent(bCancel, ActionEvent.ACTION_PERFORMED, "");
@@ -1385,11 +1390,13 @@ public class UnitViewerDialog extends JFrame
     }
 
     /** KeyListener callback; intentionally unused. */
+    @Override
     public void keyReleased(KeyEvent keyEvent) {
         // no action on release
     }
 
     /** WindowListener callback; intentionally unused. */
+    @Override
     public void windowOpened(WindowEvent windowEvent) {
     }
 
@@ -1398,6 +1405,7 @@ public class UnitViewerDialog extends JFrame
      * filter/sort selections and disposing, mirroring the same path taken by the Close button in
      * {@link #actionPerformed(ActionEvent)}.
      */
+    @Override
     public void windowClosing(WindowEvent windowEvent) {
         saveComboBoxSettings();
         dispose();
@@ -1422,23 +1430,28 @@ public class UnitViewerDialog extends JFrame
     }
 
     /** WindowListener callback; intentionally unused. */
+    @Override
     public void windowClosed(WindowEvent windowEvent) {
     }
 
     /** WindowListener callback; intentionally unused. */
+    @Override
     public void windowIconified(WindowEvent windowEvent) {
     }
 
     /** WindowListener callback; intentionally unused. */
+    @Override
     public void windowDeiconified(WindowEvent windowEvent) {
     }
 
     // WindowListener
     /** WindowListener callback; intentionally unused. */
+    @Override
     public void windowActivated(WindowEvent windowEvent) {
     }
 
     /** WindowListener callback; intentionally unused. */
+    @Override
     public void windowDeactivated(WindowEvent windowEvent) {
     }
 }

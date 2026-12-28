@@ -67,8 +67,10 @@ public class RemoveAndAddNoPlayHelper implements mekwars.server.campaign.command
     int accessLevel = 0;
     String syntax = "";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -98,8 +100,10 @@ public class RemoveAndAddNoPlayHelper implements mekwars.server.campaign.command
 
     }//end process()
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
 }//end HireAndRequestNewHelper

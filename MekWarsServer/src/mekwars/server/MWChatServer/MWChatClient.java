@@ -180,7 +180,7 @@ public class MWChatClient implements IConnectionListener, ICommands {
         // w/ same userId thanks to the way MWChatServer & auth work.
         if (_userId == null || !_userId.equals(userId)) {
             _userId = userId;
-            _key = userId == null ? null : mekwars.server.MWChatServer.MWChatClient.getKey(userId);
+            _key = getKey(userId);
         }
     }
 
@@ -206,6 +206,7 @@ public class MWChatClient implements IConnectionListener, ICommands {
      *
      * @see CommandProcessorRemote#process
      */
+    @Override
     public void incomingMessage(String msg) {
         CommandProcessorRemote.process(msg, this);
     }
@@ -215,6 +216,7 @@ public class MWChatClient implements IConnectionListener, ICommands {
      *
      * @see MWChatServer#signOff
      */
+    @Override
     public void socketClosed() {
         // tell the server that the user is gone
         _server.signOff(this);

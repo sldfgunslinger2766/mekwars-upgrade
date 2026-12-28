@@ -39,6 +39,7 @@ public class UpdateDiscordInfoCommand implements Command {
     int accessLevel = 1;
     String syntax = "updatediscordinfo id";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
         //access level checks
         int userLevel = CampaignMain.campaignMain.getServer().getUserLevel(Username);
@@ -77,10 +78,12 @@ public class UpdateDiscordInfoCommand implements Command {
         } else {player.toSelf("AM:Error occured, please try again. Ex: /updatediscordinfo myname#0023");}
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
+    @Override
     public String getSyntax() {return syntax;}
 }
-

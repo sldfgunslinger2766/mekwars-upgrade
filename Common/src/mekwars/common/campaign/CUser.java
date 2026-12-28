@@ -168,6 +168,7 @@ public class CUser implements Comparable<CUser>, IClientUser {
     }
 
     /** @return the permission tier (regular/moderator/admin — see field doc). */
+    @Override
     public int getUserLevel() {
         return userLevel;
     }
@@ -178,6 +179,7 @@ public class CUser implements Comparable<CUser>, IClientUser {
     }
 
     /** @return the name of the House/faction this user fights for, or empty if unaffiliated. */
+    @Override
     public String getHouse() {
         return playerHouse;
     }
@@ -484,6 +486,7 @@ public class CUser implements Comparable<CUser>, IClientUser {
      * @param rhs the other user to compare against.
      * @return negative/zero/positive per {@link String#compareTo(String)} on the two users' names.
      */
+    @Override
     public int compareTo(@Nonnull CUser rhs) {
         return this.getName().compareTo(rhs.getName());
     }

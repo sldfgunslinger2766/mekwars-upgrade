@@ -564,6 +564,7 @@ public class CUserListPanel extends JPanel implements ActionListener {
      * didn't come from {@link #activityButton} (this class only ever registers itself as a listener on that one
      * button, so in practice the source check always passes).
      */
+    @Override
     public void actionPerformed(java.awt.event.ActionEvent e) {
         if (e.getSource() == activityButton) {
             if (client.getMyStatus() == IClient.STATUS_RESERVE)//is reserve
@@ -577,4 +578,3 @@ public class CUserListPanel extends JPanel implements ActionListener {
         }
     }
 }
-

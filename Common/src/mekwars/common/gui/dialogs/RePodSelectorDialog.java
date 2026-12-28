@@ -319,10 +319,9 @@ public class RePodSelectorDialog extends JFrame
             populateTextFields = false;
         }
 
-        ConfigurableMekViewPanel mekViewPanel = null;
-
         try {
-            mekViewPanel = new ConfigurableMekViewPanel(currEntity);
+            // only tests that the unit can be shown
+            new ConfigurableMekViewPanel(currEntity);
         } catch (Exception e) {
             // the error unit didn't load right. this is bad news.
             populateTextFields = false;
@@ -360,6 +359,7 @@ public class RePodSelectorDialog extends JFrame
      * {@link UnitFailureDialog} if any unit files failed to parse, selects the first row of the
      * resulting list (if any), and finally reveals this frame.
      */
+    @Override
     public void run() {
 
         // Loading meks can take a while, so it will have its own thread.
@@ -476,6 +476,7 @@ public class RePodSelectorDialog extends JFrame
     /**
      * for compliance with ListSelectionListener
      */
+    @Override
     public void valueChanged(ListSelectionEvent event) {
 
         int selected = mekList.getSelectedIndex();
@@ -506,6 +507,7 @@ public class RePodSelectorDialog extends JFrame
      * unreachable/vestigial — {@link #itemStateChanged} exists to satisfy the {@link ItemListener}
      * interface this class declares but doesn't appear to be wired to anything.
      */
+    @Override
     public void itemStateChanged(ItemEvent itemEvent) {
         Object currSelection = mekList.getSelectedValue();
 
@@ -537,6 +539,7 @@ public class RePodSelectorDialog extends JFrame
     }
 
     /** No-op; required by {@link KeyListener} but this dialog only reacts to key-press events. */
+    @Override
     public void keyTyped(KeyEvent keyEvent) {
     }
 
@@ -548,6 +551,7 @@ public class RePodSelectorDialog extends JFrame
      * appended, and {@link #searchFor(String)} is invoked with the accumulated (lower-cased)
      * buffer.
      */
+    @Override
     public void keyPressed(KeyEvent keyEvent) {
         if (keyEvent.getKeyCode() == KeyEvent.VK_ENTER) {
             ActionEvent event = new ActionEvent(bCancel, ActionEvent.ACTION_PERFORMED, "");
@@ -579,6 +583,7 @@ public class RePodSelectorDialog extends JFrame
      * to give the outgoing chat message time to flush before the window is torn down; this
      * briefly blocks UI redraws while it runs.
      */
+    @Override
     public void actionPerformed(ActionEvent actionEvent) {
         if (actionEvent.getSource() == bCancel) {
             dispose();
@@ -636,37 +641,45 @@ public class RePodSelectorDialog extends JFrame
     }
 
     /** No-op; required by {@link KeyListener} but this dialog only reacts to key-press events. */
+    @Override
     public void keyReleased(KeyEvent keyEvent) {
         // no action on release
     }
 
     /** No-op; required by {@link WindowListener}. */
+    @Override
     public void windowOpened(WindowEvent windowEvent) {
     }
 
     /** Disposes the frame when the user closes it via the window manager (e.g. the title-bar close button). */
+    @Override
     public void windowClosing(WindowEvent windowEvent) {
         dispose();
     }
 
     /** No-op; required by {@link WindowListener}. */
+    @Override
     public void windowClosed(WindowEvent windowEvent) {
     }
 
     /** No-op; required by {@link WindowListener}. */
+    @Override
     public void windowIconified(WindowEvent windowEvent) {
     }
 
     /** No-op; required by {@link WindowListener}. */
+    @Override
     public void windowDeiconified(WindowEvent windowEvent) {
     }
 
     // WindowListener
     /** No-op; required by {@link WindowListener}. */
+    @Override
     public void windowActivated(WindowEvent windowEvent) {
     }
 
     /** No-op; required by {@link WindowListener}. */
+    @Override
     public void windowDeactivated(WindowEvent windowEvent) {
     }
 }

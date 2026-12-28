@@ -61,7 +61,7 @@ class BattleTerrainTest {
 
     private static Operation createOperation(String... settings) {
         Properties parameters = new Properties();
-        for (int index = 0; index < settings.length; index += 2) {
+        for (int index = 0; index + 1 < settings.length; index += 2) {
             parameters.setProperty(settings[index], settings[index + 1]);
         }
         return new Operation("Raid", new DefaultOperation(), parameters);

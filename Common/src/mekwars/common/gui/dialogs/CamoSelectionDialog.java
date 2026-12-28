@@ -305,6 +305,7 @@ public class CamoSelectionDialog extends JDialog implements ListSelectionListene
      * first tab and reinitializes the HQ panel) so the change is visible immediately. If the selection matches
      * the original camo, nothing is applied - the dialog simply closes.
      */
+    @Override
     public void actionPerformed(ActionEvent event) {
         String command = event.getActionCommand();
 
@@ -335,6 +336,7 @@ public class CamoSelectionDialog extends JDialog implements ListSelectionListene
      * @param event selection-change event from {@link #camoList}; ignored while {@link ListSelectionEvent#getValueIsAdjusting()}
      *              is true so this only fires once the user settles on a final selection.
      */
+    @Override
     public void valueChanged(ListSelectionEvent event) {
 
         // only care about the final selection, not sliders.

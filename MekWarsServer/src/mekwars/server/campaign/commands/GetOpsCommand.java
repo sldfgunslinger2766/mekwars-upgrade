@@ -49,8 +49,8 @@
  */
 package mekwars.server.campaign.commands;
 
-import mekwars.common.campaign.operations.Operation;
 import megamek.logging.MMLogger;
+import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
 
 public class GetOpsCommand implements Command {
@@ -103,38 +103,20 @@ public class GetOpsCommand implements Command {
                     java.io.File md5File = new java.io.File("./data/operations/opsmd5.txt");
                     if (!md5File.exists() || !hasSha256Checksums(md5File)) {
                         // Calculate SHA-256 checksums and write the file
-                        java.io.FileWriter fw = null;
-                        try {
-                            fw = new java.io.FileWriter(md5File);
+                        try (java.io.FileWriter fw = new java.io.FileWriter(md5File)) {
+                            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
                             for (Operation o : CampaignMain.campaignMain.getOpsManager()
                                                      .getOperations()
                                                      .values()) {
-                                java.security.MessageDigest md = null;
-                                try {
-                                    md = java.security.MessageDigest.getInstance("SHA-256");
-                                } catch (java.security.NoSuchAlgorithmException e) {
-                                    // TODO Auto-generated catch block
-                                    e.printStackTrace();
-                                }
-                                byte[] array = md.digest(o.getXmlString().getBytes("UTF-8"));
-                                StringBuffer sb = new StringBuffer();
-                                for (int i = 0; i < array.length; ++i) {
-                                    sb.append(Integer.toHexString((array[i] & 0xFF) | 0x100).substring(1, 3));
-                                }
-                                fw.write(o.getName() + "#" + sb.toString() + "\n");
+                                byte[] checksum = digest.digest(o.getXmlString()
+                                                                      .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                                fw.write(o.getName() + "#" + java.util.HexFormat.of().formatHex(checksum) + "\n");
                             }
-                        } catch (java.io.IOException e) {
-                            // TODO Auto-generated catch block
-                            e.printStackTrace();
-                        } finally {
-                            try {
-                                fw.close();
-                            } catch (java.io.IOException e) {
-                                // TODO Auto-generated catch block
-                                e.printStackTrace();
-                            }
+                        } catch (java.io.IOException | java.security.NoSuchAlgorithmException e) {
+                            LOGGER.error(e, "The checksums of the operations could not be saved.");
                         }
                     }
+
                     // Now, send it to them
                     StringBuffer toReturn = new StringBuffer();
                     try {
@@ -166,14 +148,17 @@ public class GetOpsCommand implements Command {
         }
     }
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }
 
+    @Override
     public String getSyntax() {return syntax;}
 
     private static boolean hasSha256Checksums(java.io.File file) {

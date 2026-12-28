@@ -667,6 +667,7 @@ public class CustomUnitDialog extends JDialog implements ActionListener {
      * change (only sent if the selection differs from the unit's current targeting system). Sets
      * {@link #okay} to {@code true} before hiding the dialog.
      */
+    @Override
     public void actionPerformed(ActionEvent actionEvent) {
         if (actionEvent.getSource() != butCancel) {
             // get values

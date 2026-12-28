@@ -49,8 +49,8 @@
 
 package mekwars.server.campaign.commands;
 
-import mekwars.common.Planet;
 import megamek.common.TechConstants;
+import mekwars.common.Planet;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.util.PlanetNameComparator;
 
@@ -59,6 +59,7 @@ public class HouseCommand implements Command {
     int accessLevel = 0;
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -207,15 +208,18 @@ public class HouseCommand implements Command {
             if (so.hasPlayerWhoseHouseBeginsWith(h.getName())) {gameStrings += "<br>" + so.getInfo(false, false);}
         }//end while(more elements)
 
-        if (gameStrings.trim().equals("")) {s += "none.<br>";} else {s += gameStrings + "<br>";}
+        if (gameStrings.trim().isEmpty()) {s += "none.<br>";} else {s += gameStrings + "<br>";}
 
         CampaignMain.campaignMain.toUser("SM|" + s, Username, false);
 
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
+    @Override
     public String getSyntax() {return syntax;}
 }

@@ -38,6 +38,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Hashtable;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.Random;
 import java.util.StringTokenizer;
@@ -197,7 +198,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     }
 
     public java.util.Vector<java.util.Vector<SUnit>> getHangar(int Type_id) {
-        if (Hangar == null || Hangar.size() < Type_id) {
+        if (Hangar.size() < Type_id) {
             return null;
         }
         return Hangar.get(Type_id);
@@ -701,9 +702,9 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             return;
         }
 
-        try {
+        try (java.io.FileInputStream configStream = new java.io.FileInputStream(configFile)) {
             config = new java.util.Properties();
-            config.load(new java.io.FileInputStream(configFile));
+            config.load(configStream);
             populateUnitLimits();
         } catch (Exception ex) {
             LOGGER.error(ex, "");
@@ -1978,6 +1979,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     }
 
     // Getter and Setter
+    @Override
     public int getMoney() {
         return Money;
     }
@@ -1989,10 +1991,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     /**
      * Pass-though method. <code>boolean isNew</code> is unused in SHouse; however, it is needed to comply with IBuyer.
      */
+    @Override
     public String addUnit(SUnit unit, boolean isNew, boolean sendUpdate) {
         return this.addUnit(unit, sendUpdate);
     }
 
+    @Override
     public String removeUnit(SUnit unitToRemove, boolean sendUpdate) {
 
         java.util.Vector<mekwars.server.campaign.SUnit> Weightclass = this.getHangar(unitToRemove.getType())
@@ -2321,23 +2325,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
 
     @Override
     public boolean equals(Object o) {
-        mekwars.server.campaign.SHouse h = null;
+        return (o instanceof SHouse house) && house.getName().equals(getName());
+    }
 
-        try {
-            h = (mekwars.server.campaign.SHouse) o;
-        } catch (ClassCastException e) {
-            return false;
-        }
-
-        if (h == null) {
-            return false;
-        }
-
-        if (h.getName().equals(getName())) {
-            return true;
-        }
-
-        return false;
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getName());
     }
 
     @Override
@@ -2397,7 +2390,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             result.append(stripReturns(getLogo()));
         }
 
-        if (getAnnouncement().equals("")) {
+        if (getAnnouncement().isEmpty()) {
             result.append(" ");
         } else {
             result.append(stripReturns(getAnnouncement()));
@@ -2459,7 +2452,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         appendPilots(result, Unit.PROTOMEK);
 
         // Save faction MOTD
-        if (getMessageOfTheDay().equals("")) {
+        if (getMessageOfTheDay().isEmpty()) {
             result.append(" ");
         } else {
             result.append(stripReturns(getMessageOfTheDay()));
@@ -2831,6 +2824,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     }
 
     // Comparable
+    @Override
     public int compareTo(Object o) {
         mekwars.server.campaign.SHouse h = (mekwars.server.campaign.SHouse) o;
         if (getMoney() > h.getMoney()) {
@@ -2841,6 +2835,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return getName().compareTo(h.getName());
     }
 
+    @Override
     public void addMoney(int amount) {
         setMoney(getMoney() + amount);
     }
@@ -2852,6 +2847,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * NOTE: This should be used sparingly. Outside of the Market and various admin commands, there are ALWAYS better
      * ways to get a unit from SHouse.
      */
+    @Override
     public SUnit getUnit(int unitIDtoFind) {
 
         // for all types and weight classes
@@ -2879,6 +2875,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * Method required for ISeller compliance. Used to distinguish between human controlled actors (SPlayer class) and
      * factions/automated actors (this).
      */
+    @Override
     public boolean isHuman() {
         return false;
     }

@@ -268,6 +268,7 @@ public class SellUnitDialog extends javax.swing.JDialog implements java.awt.even
      * {@link ClassCastException} whenever a unit is actually selected, so in practice the OK path likely never
      * completes the intended tokenizing-by-unit-id logic below without an exception.
      */
+    @Override
     public void actionPerformed(java.awt.event.ActionEvent event) {
 
         String command = event.getActionCommand();

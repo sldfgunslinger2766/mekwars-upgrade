@@ -103,40 +103,29 @@ public class CArmyComparator implements Comparator<CArmy> {
      * @param rhs the second army to compare
      * @return a negative, zero, or positive value per the {@link Comparator} contract, based on the selected field
      */
+    @Override
     public int compare(CArmy lhs, CArmy rhs) {
         switch (sortOrder) {
             case ARMY_SORT_NAME: //the name
                 return lhs.getName().compareTo(rhs.getName());
 
             case ARMY_SORT_BV: //self-evident
-                Integer army1BV = lhs.getBV();
-                Integer army2BV = rhs.getBV();
-                return army1BV.compareTo(army2BV);
+                return Integer.compare(lhs.getBV(), rhs.getBV());
 
             case ARMY_SORT_ID: //the unique unit ID
-                Integer army1ID = lhs.getID();
-                Integer army2ID = rhs.getID();
-                return army1ID.compareTo(army2ID);
+                return Integer.compare(lhs.getID(), rhs.getID());
 
             case ARMY_SORT_TONNAGE: //Total tonnage of the army
-                Double army1Ton = lhs.getTotalTonnage();
-                Double army2Ton = rhs.getTotalTonnage();
-                return army1Ton.compareTo(army2Ton);
+                return Double.compare(lhs.getTotalTonnage(), rhs.getTotalTonnage());
 
             case ARMY_SORT_AVG_MP_WALK: //average walk MP for the army
-                Integer army1MP = lhs.getAverageWalk();
-                Integer army2MP = rhs.getAverageWalk();
-                return army1MP.compareTo(army2MP);
+                return Integer.compare(lhs.getAverageWalk(), rhs.getAverageWalk());
 
             case ARMY_SORT_AVG_MP_JUMP: //average jump mp of the army
-                Integer army1JP = lhs.getAverageJump();
-                Integer army2JP = rhs.getAverageJump();
-                return army1JP.compareTo(army2JP);
+                return Integer.compare(lhs.getAverageJump(), rhs.getAverageJump());
 
             case ARMY_SORT_UNITS:
-                Integer army1Size = lhs.getUnits().size();
-                Integer army2Size = rhs.getUnits().size();
-                return army1Size.compareTo(army2Size);
+                return Integer.compare(lhs.getUnits().size(), rhs.getUnits().size());
 
             default:
                 return 0;

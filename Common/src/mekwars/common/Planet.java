@@ -382,6 +382,7 @@ public class Planet implements Comparable<Object>, MutableSerializable {
     /**
      * Comparable after the id
      */
+    @Override
     public int compareTo(@Nonnull Object o) {
         Planet p = (Planet) o;
         return Integer.compare(getId(), p.getId());
@@ -411,6 +412,7 @@ public class Planet implements Comparable<Object>, MutableSerializable {
      * @param out          the binary stream writer.
      * @param dataProvider campaign data used by nested encode calls.
      */
+    @Override
     public void encodeMutableFields(BinWriter out, CampaignData dataProvider) {
         out.println(getId(), "id");
         getInfluence().encodeMutableFields(out, dataProvider);
@@ -424,6 +426,7 @@ public class Planet implements Comparable<Object>, MutableSerializable {
      * @param dataProvider campaign data used by nested decode calls.
      * @throws IOException if the underlying stream read fails.
      */
+    @Override
     public void decodeMutableFields(BinReader in, CampaignData dataProvider) throws IOException {
         setId(in.readInt("id"));
         getInfluence().decodeMutableFields(in, dataProvider);

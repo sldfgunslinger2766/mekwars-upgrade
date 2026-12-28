@@ -50,12 +50,13 @@ package mekwars.server.campaign.commands.leader;
 
 import java.io.File;
 import java.util.concurrent.ConcurrentHashMap;
+
+import megamek.common.units.Entity;
+import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.BuildTable;
+import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SUnit;
-import mekwars.common.util.StringUtils;
-import megamek.common.units.Entity;
-import mekwars.server.campaign.CampaignMain;
 
 public class ResearchUnitCommand implements mekwars.server.campaign.commands.Command {
 
@@ -63,10 +64,12 @@ public class ResearchUnitCommand implements mekwars.server.campaign.commands.Com
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "UnitFileName";
 
+    @Override
     public String getSyntax() {
         return syntax;
     }
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -219,10 +222,12 @@ public class ResearchUnitCommand implements mekwars.server.campaign.commands.Com
         BuildTable.saveBuildTableFile(BuildTable.getFactionFile(house.getName(), weightClass, folder, type), units);
     }
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }

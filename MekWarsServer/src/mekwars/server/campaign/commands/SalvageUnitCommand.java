@@ -53,14 +53,14 @@
  */
 package mekwars.server.campaign.commands;
 
-import mekwars.common.Unit;
-import mekwars.common.util.UnitUtils;
 import megamek.common.CriticalSlot;
+import megamek.common.equipment.Mounted;
 import megamek.common.units.Entity;
 import megamek.common.units.Mek;
-import megamek.common.equipment.Mounted;
 import megamek.common.units.Tank;
 import megamek.logging.MMLogger;
+import mekwars.common.Unit;
+import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.util.RepairTrackingThread;
 
@@ -74,6 +74,7 @@ public class SalvageUnitCommand implements Command {
     int accessLevel = 0;
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -316,14 +317,17 @@ public class SalvageUnitCommand implements Command {
 
     }// end process()
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }
 
+    @Override
     public String getSyntax() {
         return syntax;
     }

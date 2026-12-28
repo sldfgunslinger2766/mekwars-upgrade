@@ -65,6 +65,7 @@ public class UserComparator implements Comparator<CUser> {
      * equal (or the mode is unrecognized), falls back to comparing by name so the resulting order is always
      * deterministic.
      */
+    @Override
     public int compare(CUser o1, CUser o2) {
         CUser user1;
         CUser user2;

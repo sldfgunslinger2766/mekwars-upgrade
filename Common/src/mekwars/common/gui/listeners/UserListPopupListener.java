@@ -466,6 +466,7 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
      * persists it; {@code TD}/{@code ULC}/{@code ULI}/{@code ULB}/{@code ULN}/{@code ULA} toggle list
      * display settings, persist them, and force the relevant UI element to repaint/re-render.
      */
+    @Override
     public void actionPerformed(ActionEvent actionEvent) {
         String actionCommand = actionEvent.getActionCommand();
         StringTokenizer stringTokenizer = new StringTokenizer(actionCommand, "|");

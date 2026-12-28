@@ -47,9 +47,9 @@
 
 package mekwars.server.dataProvider.commands;
 
+import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
 import mekwars.common.persistence.BinWriter;
-import megamek.logging.MMLogger;
 
 /**
  * Command which calcaulates and returns the timestamp of the current OpList.txt file.
@@ -57,6 +57,7 @@ import megamek.logging.MMLogger;
 public class OpListTimestamp implements mekwars.server.dataProvider.ServerCommand {
     private static final MMLogger LOGGER = MMLogger.create(OpListTimestamp.class);
 
+    @Override
     public void execute(java.util.Date timestamp, BinWriter out, CampaignData data) throws Exception {
 
         String oplistTimestamp = "-1";

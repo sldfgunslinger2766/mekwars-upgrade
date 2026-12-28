@@ -63,6 +63,7 @@ public class SetMOTDCommand implements Command {
     int accessLevel = 0;
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -107,7 +108,7 @@ public class SetMOTDCommand implements Command {
             return;
         }
 
-        if (motd.trim().equals("") || motd.trim().equalsIgnoreCase("clear")) {
+        if (motd.trim().isEmpty() || motd.trim().equalsIgnoreCase("clear")) {
             p.getMyHouse().setMessageOfTheDay("");
             CampaignMain.campaignMain.toUser("AM:MOTD cleared.", Username, true);
             return;
@@ -126,7 +127,6 @@ public class SetMOTDCommand implements Command {
             return;
         }
 
-        boolean allowPlanets = CampaignMain.campaignMain.getBooleanConfig("AllowPlanetsInMOTD");
         motd = StringUtil.sanitize(motd);
 
         p.getMyHouse().setMessageOfTheDay(motd + "<p> -- Set by " + p.getName());
@@ -135,9 +135,12 @@ public class SetMOTDCommand implements Command {
 
     }//end process()
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
+    @Override
     public String getSyntax() {return syntax;}
 }//end setMOTDCommand.java

@@ -433,6 +433,7 @@ public abstract class GameHost implements GameListener, IGameHost {
      * @return true if the current user ({@link #getUsername()}) has a user level of 200 or higher, the convention this
      *       codebase uses for "administrator".
      */
+    @Override
     public boolean isAdmin() {
         return getUser(getUsername()).getUserLevel() >= 200;
     }
@@ -441,6 +442,7 @@ public abstract class GameHost implements GameListener, IGameHost {
      * @return true if the current user ({@link #getUsername()}) has a user level of 100 or higher, the convention this
      *       codebase uses for "moderator or above" (admins also satisfy this check).
      */
+    @Override
     public boolean isMod() {
         return getUser(getUsername()).getUserLevel() >= 100;
     }
@@ -448,6 +450,7 @@ public abstract class GameHost implements GameListener, IGameHost {
     /**
      * @return the username of the account running this host (see {@link #myUsername}).
      */
+    @Override
     public String getUsername() {
         return myUsername;
     }

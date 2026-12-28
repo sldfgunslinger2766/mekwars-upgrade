@@ -447,9 +447,10 @@ public class DataFetchClient {
      * Transfer the data from cache.
      */
     public CampaignData getCacheData(String cachePath) throws IOException {
-        BinReader in = new BinReader(new FileReader(cachePath + "/data.dat"));
-        CampaignData data = new CampaignData(in);
-        in.close();
+        CampaignData data;
+        try (FileReader reader = new FileReader(cachePath + "/data.dat")) {
+            data = new CampaignData(new BinReader(reader));
+        }
         this.data = data;
         store();
 
@@ -473,10 +474,8 @@ public class DataFetchClient {
                 LOGGER.error(e, "");
             }
         }
-        try {
-            BinWriter binOut = new BinWriter(new PrintWriter(new FileWriter(cacheDir + "/data.dat")));
-            data.binOut(binOut);
-            binOut.close();
+        try (PrintWriter writer = new PrintWriter(new FileWriter(cacheDir + "/data.dat"))) {
+            data.binOut(new BinWriter(writer));
         } catch (Exception ex) {
             LOGGER.error(ex, "");
             LOGGER.error("Error saving data.");

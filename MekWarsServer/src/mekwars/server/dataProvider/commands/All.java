@@ -65,6 +65,7 @@ public class All implements mekwars.server.dataProvider.ServerCommand {
     /**
      * @see ServerCommand#execute
      */
+    @Override
     public void execute(java.util.Date timestamp, BinWriter out, CampaignData data)
           throws Exception {
         data.binOut(out);

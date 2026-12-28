@@ -112,6 +112,7 @@ public class CChatField extends javax.swing.JTextField
      *
      * @param actionEvent the Enter key event (unused; current text is read via {@link #getText()})
      */
+    @Override
     public void actionPerformed(java.awt.event.ActionEvent actionEvent) {
         ChatHistory.add(getText());
         ChatHistoryNumber = 0;
@@ -123,6 +124,7 @@ public class CChatField extends javax.swing.JTextField
     }
 
     /** Unused; required by {@link java.awt.event.KeyListener} but intentionally does nothing. */
+    @Override
     public void keyTyped(java.awt.event.KeyEvent e) {
         // filler
     }
@@ -144,6 +146,7 @@ public class CChatField extends javax.swing.JTextField
      *
      * @param e the key-press event
      */
+    @Override
     public void keyPressed(java.awt.event.KeyEvent e) {
 
         if (e.getKeyCode() == java.awt.event.KeyEvent.VK_UP) {
@@ -218,6 +221,7 @@ public class CChatField extends javax.swing.JTextField
     }
 
     /** Unused; required by {@link java.awt.event.KeyListener} but intentionally does nothing. */
+    @Override
     public void keyReleased(java.awt.event.KeyEvent e) {
         // filler
     }

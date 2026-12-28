@@ -49,6 +49,7 @@
 package mekwars.server.campaign;
 
 import java.util.Iterator;
+import java.util.Objects;
 import java.util.StringTokenizer;
 import java.util.TreeMap;
 import java.util.Vector;
@@ -756,6 +757,11 @@ public class SArmy extends Army {
         }
 
         return false;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getPlayerName(), getID());
     }
 
     public void checkLegalRatio(String Username) {

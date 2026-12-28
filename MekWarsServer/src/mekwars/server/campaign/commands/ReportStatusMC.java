@@ -59,6 +59,7 @@ public class ReportStatusMC implements Command {
     int accessLevel = 1;
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
         //access level checks
         int userLevel = CampaignMain.campaignMain.getServer().getUserLevel(Username);
@@ -81,9 +82,12 @@ public class ReportStatusMC implements Command {
         p.reportStatusMC();
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
+    @Override
     public String getSyntax() {return syntax;}
 }

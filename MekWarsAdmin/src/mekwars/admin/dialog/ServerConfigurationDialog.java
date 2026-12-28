@@ -469,6 +469,7 @@ public final class ServerConfigurationDialog implements ActionListener {
         }
     }
 
+    @Override
     public void actionPerformed(ActionEvent e) {
         String command = e.getActionCommand();
         if (command.equals(okayCommand)) {

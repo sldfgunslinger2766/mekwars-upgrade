@@ -61,6 +61,7 @@ public class EmojiCommand implements Command {
     private String emoji;
     private boolean allowEmoji;
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
         username = Username;
 
@@ -76,10 +77,13 @@ public class EmojiCommand implements Command {
         processEmoji();
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
+    @Override
     public String getSyntax() {return syntax;}
 
     private void initVars() {

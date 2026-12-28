@@ -68,6 +68,7 @@ public class BotHostManager {
     /** Where the folders of the battles are, in the folder of the server */
     static final String FOLDER = "bot-hosts";
     private static final int PASSWORD_BYTES = 16;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private static final int STOP_SECONDS = 10;
 
     private final BotSettings settings;
@@ -168,7 +169,7 @@ public class BotHostManager {
         battleCount++;
         BotHostLauncher launcher = chooseLauncher();
         byte[] password = new byte[PASSWORD_BYTES];
-        new SecureRandom().nextBytes(password);
+        SECURE_RANDOM.nextBytes(password);
         BotBattleSettings battleSettings = new BotBattleSettings(BotBattleSettings.HOST_NAME_PREFIX + battleCount,
               HexFormat.of().formatHex(password),
               launcher.getServerAddress(listeningAddress),

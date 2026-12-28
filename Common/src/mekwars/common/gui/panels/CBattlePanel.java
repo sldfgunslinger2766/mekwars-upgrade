@@ -429,6 +429,7 @@ public class CBattlePanel extends JPanel {
          * Note: the "V|" and "J|" checks use independent {@code if} statements rather than {@code else if}, but
          * since the prefixes are mutually exclusive this has no observable effect.
          */
+        @Override
         public void actionPerformed(ActionEvent actionEvent) {
             String actionCommand = actionEvent.getActionCommand();
             if (actionCommand.startsWith("V|")) {client.startClient(actionCommand.substring(2), false);}

@@ -61,8 +61,10 @@ public class CreatePilotCommand implements mekwars.server.campaign.commands.Comm
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "target player#gunnery#pilot#weightclass#type#skill1,skill2,skill3[Random]";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -194,7 +196,9 @@ public class CreatePilotCommand implements mekwars.server.campaign.commands.Comm
                     "]");
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

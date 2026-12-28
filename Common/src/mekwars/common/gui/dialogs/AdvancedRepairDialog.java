@@ -871,6 +871,7 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
      *     and available work-hours for the new tech choice.</li>
      * </ul>
      */
+    @Override
     public void actionPerformed(ActionEvent e) {
         String command = e.getActionCommand();
 
@@ -1236,6 +1237,7 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
      *
      * @param arg0 the mouse click event; only acted on when the clicked component is a {@link JList}.
      */
+    @Override
     public void mouseClicked(MouseEvent arg0) {
 
         if (arg0.getComponent() instanceof JList) {
@@ -1285,6 +1287,7 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
      *
      * @param arg0 the mouse press event; only acted on for right-clicks on a {@link JList}.
      */
+    @Override
     public void mousePressed(MouseEvent arg0) {
         if (arg0.getComponent() instanceof JList) {
             JList<String> templist = (JList<String>) arg0.getComponent();
@@ -1510,6 +1513,7 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
     /**
      * Unused; required by {@link MouseListener} but this dialog only reacts on mouse press/click.
      */
+    @Override
     public void mouseReleased(MouseEvent arg0) {
 
     }
@@ -1517,24 +1521,28 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
     /**
      * Unused; required by {@link MouseListener} but this dialog only reacts on mouse press/click.
      */
+    @Override
     public void mouseEntered(java.awt.event.MouseEvent e) {
     }
 
     /**
      * Unused; required by {@link MouseListener} but this dialog only reacts on mouse press/click.
      */
+    @Override
     public void mouseExited(MouseEvent e) {
     }
 
     /**
      * Unused; required by {@link KeyListener} but this dialog only reacts on key release.
      */
+    @Override
     public void keyTyped(java.awt.event.KeyEvent arg0) {
     }
 
     /**
      * Unused; required by {@link KeyListener} but this dialog only reacts on key release.
      */
+    @Override
     public void keyPressed(java.awt.event.KeyEvent arg0) {
     }
 
@@ -1556,6 +1564,7 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
      *
      * @param arg0 the key-release event.
      */
+    @Override
     public void keyReleased(KeyEvent arg0) {
 
         if (arg0.getKeyCode() == KeyEvent.VK_ESCAPE) {
@@ -1612,6 +1621,7 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
      *
      * @param arg0 the spinner change event from {@link #workHoursField}.
      */
+    @Override
     public void stateChanged(ChangeEvent arg0) {
 
         int value = Integer.parseInt(workHoursModel.getValue().toString());

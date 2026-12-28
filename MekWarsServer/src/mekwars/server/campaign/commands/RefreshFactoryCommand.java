@@ -57,6 +57,7 @@ public class RefreshFactoryCommand implements Command {
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.GUEST;
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -73,7 +74,7 @@ public class RefreshFactoryCommand implements Command {
         mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(Username);
         String planetName;
         String factoryName;
-        Boolean useFlu = false; //@salient
+        boolean useFlu = false; //@salient
 
         try {
             planetName = command.nextToken();
@@ -175,9 +176,12 @@ public class RefreshFactoryCommand implements Command {
               player.getName() + " refreshed " + uf.getName() + " on planet " + p.getName());
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
+    @Override
     public String getSyntax() {return syntax;}
 }

@@ -45,7 +45,6 @@
 package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.io.Serial;
-import java.util.Properties;
 import java.util.ResourceBundle;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -110,10 +109,6 @@ public class ChristmasPanel extends JPanel {
         baseCheckBox.setName("Christmas_AllowDonate");
         checkboxSpring.add(baseCheckBox);
 
-        Properties props = new Properties();
-        props.put("text.today", "Today");
-        props.put("text.month", "Month");
-        props.put("text.year", "Year");
         JDatePicker startDatePicker = new JDatePicker();
         startDatePicker.setName("Christmas_StartDate");
 

@@ -59,8 +59,10 @@ public class AdminSetServerAmmoBanCommand implements mekwars.server.campaign.com
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Munition Name";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -104,7 +106,9 @@ public class AdminSetServerAmmoBanCommand implements mekwars.server.campaign.com
         CampaignMain.campaignMain.saveBannedAmmo();
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

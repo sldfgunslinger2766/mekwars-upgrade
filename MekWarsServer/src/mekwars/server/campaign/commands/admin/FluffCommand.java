@@ -56,8 +56,10 @@ public class FluffCommand implements mekwars.server.campaign.commands.Command {
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Player Name#[fluff text][blank to clear]";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -133,7 +135,9 @@ public class FluffCommand implements mekwars.server.campaign.commands.Command {
               false);
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

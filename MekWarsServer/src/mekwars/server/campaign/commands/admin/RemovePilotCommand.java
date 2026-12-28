@@ -44,8 +44,10 @@ public class RemovePilotCommand implements mekwars.server.campaign.commands.Comm
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Player Name#Type/ALL#weight/ALL#Position[Not used if ALL is selected]";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -120,8 +122,9 @@ public class RemovePilotCommand implements mekwars.server.campaign.commands.Comm
 
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }
-

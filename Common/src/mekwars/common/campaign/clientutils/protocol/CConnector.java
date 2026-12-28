@@ -144,6 +144,7 @@ public class CConnector implements IConnectionListener {
     /**
      * This method is called by ConnectionHandlerLocal when a new message comes in from the server.
      */
+    @Override
     public void incomingMessage(String message) {
         client.processIncoming(message);
     }
@@ -152,6 +153,7 @@ public class CConnector implements IConnectionListener {
      * This method is called by ConnectionHandlerLocal when the connection to the server is lost. connectionLost() is
      * called on the client to inform it that the connection is lost.
      */
+    @Override
     public void socketClosed() {
         _connected = false;
         client.connectionLost();

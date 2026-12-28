@@ -62,15 +62,19 @@ public class SignOffCommand implements Command {
 
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         LOGGER.error(Username + " has sent signoff command");
         CampaignMain.campaignMain.getServer().clientLogout(Username);
     }
 
+    @Override
     public int getExecutionLevel() {return 0;}
 
+    @Override
     public void setExecutionLevel(int i) {}
 
+    @Override
     public String getSyntax() {return syntax;}
 }

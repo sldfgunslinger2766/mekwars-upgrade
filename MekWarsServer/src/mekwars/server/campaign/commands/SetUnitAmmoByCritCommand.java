@@ -49,12 +49,12 @@
 
 package mekwars.server.campaign.commands;
 
-import megamek.common.equipment.AmmoType;
-import megamek.common.battleArmor.BattleArmor;
 import megamek.common.CriticalSlot;
+import megamek.common.battleArmor.BattleArmor;
 import megamek.common.equipment.AmmoMounted;
-import megamek.common.units.Entity;
+import megamek.common.equipment.AmmoType;
 import megamek.common.equipment.Mounted;
+import megamek.common.units.Entity;
 import mekwars.common.util.MunitionUtils;
 import mekwars.server.campaign.CampaignMain;
 
@@ -63,6 +63,7 @@ public class SetUnitAmmoByCritCommand implements Command {
     int accessLevel = 0;
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -336,14 +337,17 @@ public class SetUnitAmmoByCritCommand implements Command {
 
     }// end process()
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }
 
+    @Override
     public String getSyntax() {
         return syntax;
     }

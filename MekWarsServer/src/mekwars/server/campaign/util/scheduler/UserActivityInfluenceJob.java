@@ -108,7 +108,7 @@ public class UserActivityInfluenceJob implements Job, MWRepeatingJob, JobIdentif
         Trigger trigger = newTrigger()
                                 .withIdentity(userName + "_fluTrigger", "ActivityGroup")
                                 .startAt(new java.util.Date(java.util.Calendar.getInstance().getTimeInMillis() +
-                                                                  frequency * 1000))
+                                                                  frequency * 1000L))
                                 .withSchedule(simpleSchedule()
                                                     .withIntervalInSeconds(frequency)
                                                     .repeatForever())
@@ -378,12 +378,13 @@ public class UserActivityInfluenceJob implements Job, MWRepeatingJob, JobIdentif
      * @param frequency the new frequency in seconds
      * @param userName  the name of the user to change the job for
      */
+    @Override
     public void rescheduleJob(int frequency, String userName) {
         TriggerKey key = getKey(userName);
         Trigger trigger = newTrigger()
                                 .withIdentity(userName + "_fluTrigger", "ActivityGroup")
                                 .startAt(new java.util.Date(java.util.Calendar.getInstance().getTimeInMillis() +
-                                                                  frequency * 1000))
+                                                                  frequency * 1000L))
                                 .withSchedule(simpleSchedule()
                                                     .withIntervalInSeconds(frequency)
                                                     .repeatForever())

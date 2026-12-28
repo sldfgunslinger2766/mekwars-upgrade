@@ -194,6 +194,7 @@ public final class FactionToFactionRewardPointMultiplierDialog implements Action
     }
 
 
+    @Override
     public void actionPerformed(ActionEvent e) {
         String command = e.getActionCommand();
         if (command.equals(okayCommand)) {
@@ -222,15 +223,18 @@ public final class FactionToFactionRewardPointMultiplierDialog implements Action
               multiplierText.getText());
     }
 
+    @Override
     public void keyTyped(KeyEvent e) {
         saveChanges();
     }
 
+    @Override
     public void keyPressed(KeyEvent e) {
         saveChanges();
 
     }
 
+    @Override
     public void keyReleased(KeyEvent e) {
         saveChanges();
 

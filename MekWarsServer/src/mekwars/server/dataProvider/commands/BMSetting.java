@@ -60,6 +60,7 @@ public class BMSetting implements mekwars.server.dataProvider.ServerCommand {
     /**
      * @see ServerCommand#execute
      */
+    @Override
     public void execute(java.util.Date timestamp, BinWriter out, CampaignData data)
           throws Exception {
         out.println(CampaignMain.campaignMain.getBlackMarketEquipmentTable().size(), "BMSetting");

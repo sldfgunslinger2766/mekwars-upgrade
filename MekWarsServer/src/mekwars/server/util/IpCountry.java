@@ -64,7 +64,6 @@ public class IpCountry {
             boolean[] ipTable = ip.clone();// necesary to enter the while first time.
             boolean[] mask = { true };
             String country = "Unknown";
-            boolean found = false;// if one of the countries matched the seach
             boolean thisOne = false;//if the current countr match the search.
             String cad = "";
             file.openFile();
@@ -77,7 +76,6 @@ public class IpCountry {
                 mask = getMask(cad);
                 thisOne = mekwars.server.util.BoolMatrixOps.equal(mekwars.server.util.BoolMatrixOps.and(ip, mask),
                       ipTable);
-                found |= thisOne;
                 if (thisOne) {
                     country = getCountry(cad);
                 }
@@ -163,4 +161,3 @@ public class IpCountry {
     }
 
 }
-

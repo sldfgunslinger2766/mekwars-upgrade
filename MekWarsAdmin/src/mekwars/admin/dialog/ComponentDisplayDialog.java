@@ -181,6 +181,7 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
         dialog.setVisible(true);
     }
 
+    @Override
     public void actionPerformed(ActionEvent e) {
         String command = e.getActionCommand();
 

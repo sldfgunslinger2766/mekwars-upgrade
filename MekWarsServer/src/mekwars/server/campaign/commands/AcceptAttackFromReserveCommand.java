@@ -47,9 +47,9 @@
 
 package mekwars.server.campaign.commands;
 
+import megamek.logging.MMLogger;
 import mekwars.common.Unit;
 import mekwars.common.campaign.operations.Operation;
-import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.ReserveProposal;
 
@@ -63,6 +63,7 @@ public class AcceptAttackFromReserveCommand implements Command {
     int accessLevel = 0;
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -172,7 +173,7 @@ public class AcceptAttackFromReserveCommand implements Command {
         }
 
         //Ensure offer is still valid
-        Long launchTime = ap.getLastAttackFromReserve();
+        long launchTime = ap.getLastAttackFromReserve();
         if (launchTime +
                   (Long.parseLong(CampaignMain.campaignMain.getConfig("AttackFromReserveResponseTime")) * 60000) <
                   System.currentTimeMillis()) {
@@ -332,10 +333,13 @@ public class AcceptAttackFromReserveCommand implements Command {
 
     }//end process
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
+    @Override
     public String getSyntax() {return syntax;}
 
 }//end DefendCommand

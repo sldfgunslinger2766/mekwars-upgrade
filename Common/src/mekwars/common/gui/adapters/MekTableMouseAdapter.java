@@ -2063,6 +2063,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
      *
      * @param actionEvent the Swing action event carrying the pipe-delimited command string
      */
+    @Override
     public void actionPerformed(ActionEvent actionEvent) {
 
         String actionCommand = actionEvent.getActionCommand();

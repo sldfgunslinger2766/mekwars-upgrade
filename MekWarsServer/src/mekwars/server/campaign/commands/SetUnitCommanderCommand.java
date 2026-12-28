@@ -53,8 +53,8 @@
  */
 package mekwars.server.campaign.commands;
 
-import mekwars.common.Unit;
 import megamek.common.units.VTOL;
+import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -66,6 +66,7 @@ public class SetUnitCommanderCommand implements Command {
     int accessLevel = 0;
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -182,14 +183,17 @@ public class SetUnitCommanderCommand implements Command {
 
     }// end process()
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }
 
+    @Override
     public String getSyntax() {
         return syntax;
     }

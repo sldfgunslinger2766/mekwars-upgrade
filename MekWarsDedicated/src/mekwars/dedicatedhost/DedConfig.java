@@ -161,6 +161,7 @@ public class DedConfig implements IClientConfig {
      * totally unused because the players don't know about them. Over time, the
      * options will be made public or removed.
      */
+    @Override
     public void createConfig() {
         try {
             FileOutputStream fos = new FileOutputStream(CONFIG_FILE);
@@ -177,6 +178,7 @@ public class DedConfig implements IClientConfig {
     /**
      * Get a config value.
      */
+    @Override
     public String getParam(String param) {
         String tparam = null;
 
@@ -193,6 +195,7 @@ public class DedConfig implements IClientConfig {
     /**
      * Set a config value.
      */
+    @Override
     public void setParam(String param, String value) {
         config.setProperty(param, value);
     }
@@ -200,6 +203,7 @@ public class DedConfig implements IClientConfig {
     /**
      * See if a paramater is enabled (YES, TRUE or ON).
      */
+    @Override
     public boolean isParam(String param) {
         String tparam = getParam(param);
         if (tparam.equalsIgnoreCase("YES") || tparam.equalsIgnoreCase("TRUE") || tparam.equalsIgnoreCase("ON")) {
@@ -212,6 +216,7 @@ public class DedConfig implements IClientConfig {
      * Return the int value of a given config property. Return a 0 if the property is a non-number. Used mostly by the
      * misc. mail tab checks.
      */
+    @Override
     public int getIntParam(String param) {
         int toReturn;
         try {
@@ -225,6 +230,7 @@ public class DedConfig implements IClientConfig {
     /**
      * Write the config file out to ./data/mwconfig.txt.
      */
+    @Override
     public void saveConfig() {
 
         try {

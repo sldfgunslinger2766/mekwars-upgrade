@@ -48,6 +48,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
+import mekwars.common.campaign.clientutils.GameHost;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -101,7 +102,7 @@ class MWDedHostFilesTest {
     void oldSavedGamesAreDeleted() throws Exception {
         Path old = save("old.sav", Duration.ofDays(10));
         Path recent = save("recent.sav", Duration.ofDays(1));
-        Field days = MWDedHost.class.getDeclaredField("savedGamesMaxDays");
+        Field days = GameHost.class.getDeclaredField("savedGamesMaxDays");
         days.setAccessible(true);
         days.set(host, 5);
 

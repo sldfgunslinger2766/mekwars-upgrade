@@ -190,13 +190,13 @@ public class PilotQueues {
 
         //Green Pilots
         if (rnd < 10 && allowGreenPilots) {
-            if (rnd < 5) {gunnery++;} else if (rnd >= 5 && rnd < 10) {piloting++;}
+            if (rnd < 5) {gunnery++;} else {piloting++;}
             skillChance = 100;
         }
 
         //Improved Pilots
         if (rnd >= 90 && allowVetPilots) {
-            if (rnd >= 90 && rnd < 95) {piloting--;} else if (rnd >= 95) {gunnery--;}
+            if (rnd < 95) {piloting--;} else {gunnery--;}
         }
 
         result = new SPilot(getRandomPilotName(), gunnery, piloting);

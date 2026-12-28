@@ -57,8 +57,10 @@ public class SetHouseLogoCommand implements mekwars.server.campaign.commands.Com
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Faction Name#Logo URL";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -90,7 +92,7 @@ public class SetHouseLogoCommand implements mekwars.server.campaign.commands.Com
             return;
         }
 
-        if (logo.equals("")) {
+        if (logo.isEmpty()) {
             CampaignMain.campaignMain.toUser("Can't use a blank logo name.", Username, true);
             return;
         }
@@ -102,7 +104,9 @@ public class SetHouseLogoCommand implements mekwars.server.campaign.commands.Com
 
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

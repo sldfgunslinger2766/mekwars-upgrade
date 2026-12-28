@@ -57,10 +57,12 @@ public class ForceUpdateCommand implements Command {
     private final String syntax = "Update Key#[Player/Dedicated/All]";
     private int accessLevel = IAuthenticator.MODERATOR;
 
+    @Override
     public String getSyntax() {
         return syntax;
     }
 
+    @Override
     public void process(StringTokenizer command, String Username) {
         if (accessLevel != 0) {
             int userLevel = CampaignMain.campaignMain.getServer().getUserLevel(Username);
@@ -135,10 +137,12 @@ public class ForceUpdateCommand implements Command {
         }//end hasMore Commands
     }
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }

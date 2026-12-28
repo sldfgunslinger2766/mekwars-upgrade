@@ -82,6 +82,7 @@ public class RepairUnitCommand implements Command {
     int accessLevel = IAuthenticator.NONE;
     String syntax = "";
 
+    @Override
     public void process(StringTokenizer command, String Username) {
         if (accessLevel != IAuthenticator.NONE) {
             int userLevel = CampaignMain.campaignMain.getServer().getUserLevel(Username);
@@ -400,10 +401,13 @@ public class RepairUnitCommand implements Command {
 
     }//end process()
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
+    @Override
     public String getSyntax() {return syntax;}
 
 

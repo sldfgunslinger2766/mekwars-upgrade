@@ -56,6 +56,7 @@ public class LogoutCommand implements Command {
 
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
@@ -79,9 +80,12 @@ public class LogoutCommand implements Command {
     }
 
     //conforming methods
+    @Override
     public int getExecutionLevel() {return 0;}
 
+    @Override
     public void setExecutionLevel(int i) {}
 
+    @Override
     public String getSyntax() {return syntax;}
 }

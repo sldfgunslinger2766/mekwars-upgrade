@@ -71,8 +71,6 @@ import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
 import mekwars.common.MMGame;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
-import mekwars.common.commands.Command;
-import mekwars.common.commands.ServerCommand;
 import mekwars.common.util.ErrorReporting;
 import mekwars.server.MWChatServer.MWChatClient;
 import mekwars.server.MWChatServer.MWChatServer;
@@ -101,7 +99,6 @@ public class MWServ {
     private final Properties config = new Properties();
     private final Hashtable<InetAddress, String> IPLog = new Hashtable<>();
     private final CampaignMain campaign;
-    private final Command.Table myCommands = new Command.Table();
     private final Vector<String> ignoreList = new Vector<>(1, 1);
     private final Vector<String> factionLeaderIgnoreList = new Vector<>(1, 1);
     private ServerWrapper myCommunicator;
@@ -183,8 +180,8 @@ public class MWServ {
     }
 
     public void loadConfig() {
-        try {
-            config.load(new FileInputStream("./data/serverconfig.txt"));
+        try (FileInputStream configFile = new FileInputStream("./data/serverconfig.txt")) {
+            config.load(configFile);
         } catch (Exception e) {
             config.setProperty("INFO_MESSAGE", "For MekWars project info, visit https://github.com/megamek/MekWars");
             config.setProperty("RESOLVE_COUNTRY", "true");
@@ -192,8 +189,8 @@ public class MWServ {
             config.setProperty("DATA_PORT", "4867");
             config.setProperty("SERVERIP", "-1");// this binds to all local IPs
             // in MWChatServer.java
-            try {
-                config.store(new FileOutputStream("./data/serverconfig.txt"), "Server config File");
+            try (FileOutputStream configFile = new FileOutputStream("./data/serverconfig.txt")) {
+                config.store(configFile, "Server config File");
             } catch (Exception e1) {
                 LOGGER.error(e1, "config file could not be read or written, defaults will be used.");
             }
@@ -876,14 +873,6 @@ public class MWServ {
         java.util.StringTokenizer st = new java.util.StringTokenizer(lineIn, "|");
         try {
             String task = (String) st.nextElement();
-            ServerCommand c;
-            if ((c = (ServerCommand) myCommands.get(task.toUpperCase())) != null) {
-                c.reset();
-                c.setUsername(name);
-                c.parseArguments(lineIn.substring(lineIn.indexOf("|") + 1));
-                return;
-            }
-
             /*
              * Commands related to hosting.
              */

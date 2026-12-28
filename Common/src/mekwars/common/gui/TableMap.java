@@ -90,6 +90,7 @@ public class TableMap extends javax.swing.table.AbstractTableModel implements ja
     /**
      * @return the row count of the wrapped model, or {@code 0} if no model has been set.
      */
+    @Override
     public int getRowCount() {
         return (model == null) ? 0 : model.getRowCount();
     }
@@ -97,6 +98,7 @@ public class TableMap extends javax.swing.table.AbstractTableModel implements ja
     /**
      * @return the column count of the wrapped model, or {@code 0} if no model has been set.
      */
+    @Override
     public int getColumnCount() {
         return (model == null) ? 0 : model.getColumnCount();
     }
@@ -111,6 +113,7 @@ public class TableMap extends javax.swing.table.AbstractTableModel implements ja
      *
      * @return the value at the given cell of the wrapped model
      */
+    @Override
     public Object getValueAt(int aRow, int aColumn) {
         return model.getValueAt(aRow, aColumn);
     }
@@ -161,6 +164,7 @@ public class TableMap extends javax.swing.table.AbstractTableModel implements ja
      *
      * @param e the table model event received from the wrapped model
      */
+    @Override
     public void tableChanged(javax.swing.event.TableModelEvent e) {
         fireTableChanged(e);
     }

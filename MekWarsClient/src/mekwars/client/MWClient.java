@@ -1047,6 +1047,7 @@ public final class MWClient extends GameHost implements IClient {
         return "4";
     }
 
+    @Override
     public void startHost(boolean dedicated, boolean deploy,
           boolean loadSavegame) {
 
@@ -1072,7 +1073,7 @@ public final class MWClient extends GameHost implements IClient {
 
         // reread the config to allow the user to change setting during runtime
         String ip = "127.0.0.1";
-        if (!getConfigParam("IP:").equals("")) {// IP Setting set, override IP
+        if (!getConfigParam("IP:").isEmpty()) {// IP Setting set, override IP
             // detection.
             try {
                 ip = getConfigParam("IP:");
@@ -1187,6 +1188,7 @@ public final class MWClient extends GameHost implements IClient {
         }
     }
 
+    @Override
     public boolean isDedicated() {
         return Config.isParam("DEDICATED");
     }
@@ -1213,10 +1215,12 @@ public final class MWClient extends GameHost implements IClient {
      * Info (TI|TIMETILLNEXT) SP = Show PopupWindow SM = Show Miscellaneous
      * (Puts text into Misc Tab)
      */
+    @Override
     public synchronized void doParseDataInput(String input) {
         doParseDataHelper(input);
     }
 
+    @Override
     public synchronized void parseDedDataInput(String data) {
 
         // Debug info
@@ -1388,7 +1392,7 @@ public final class MWClient extends GameHost implements IClient {
          * Commands that can only be executed by owners, mods, or in the absence
          * of an owner list.
          */
-        while (myDedOwners.equals("") || own.hasMoreTokens()) {
+        while (myDedOwners.isEmpty() || own.hasMoreTokens()) {
 
             if (own.hasMoreTokens()) {
                 owner = own.nextToken();
@@ -1396,7 +1400,7 @@ public final class MWClient extends GameHost implements IClient {
                 owner = "";
             }
 
-            if (myDedOwners.equals("") || name.equals(owner)
+            if (myDedOwners.isEmpty() || name.equals(owner)
                       || (getUser(name).getUserLevel() >= 100)) { // if
                 // no
                 // owners
@@ -1519,7 +1523,7 @@ public final class MWClient extends GameHost implements IClient {
 
                     LOGGER.info("Owner command received from "
                                       + name);
-                    if (!myDedOwners.equals("")) {
+                    if (!myDedOwners.isEmpty()) {
                         myDedOwners = myDedOwners + "$";
                     }
 
@@ -1705,7 +1709,7 @@ public final class MWClient extends GameHost implements IClient {
                         filename = command.substring(("loadgame ").length())
                                          .trim();
                     }
-                    if (command.equals("loadgame") || filename.equals("")) {
+                    if (command.equals("loadgame") || filename.isEmpty()) {
                         filename = "autosave.sav";
                     }
                     if (myServer != null) {
@@ -1737,7 +1741,7 @@ public final class MWClient extends GameHost implements IClient {
                               ("loadgamewithfullpath ").length()).trim();
                     }
                     if (command.equals("loadgamewithfullpath")
-                              || filename.equals("")) {
+                              || filename.isEmpty()) {
                         filename = "autosave.sav";
                     }
                     if (myServer != null) {
@@ -1929,10 +1933,12 @@ public final class MWClient extends GameHost implements IClient {
                      || (getUser(playerName).getUserLevel() >= MODERATOR_LEVEL);
     }
 
+    @Override
     public void setLastPing(long lastping) {
         LastPing = lastping;
     }
 
+    @Override
     public CPlayer getPlayer() {
         return myPlayer;
     }
@@ -1947,10 +1953,12 @@ public final class MWClient extends GameHost implements IClient {
      *
      * @author Torren (Jason Tighe)
      */
+    @Override
     public String moneyOrFluMessage(boolean money, boolean shortname, int amount) {
         return moneyOrFluMessage(money, shortname, amount, false);
     }
 
+    @Override
     public String moneyOrFluMessage(boolean money, boolean shortname,
           int amount, boolean showSign) {
         String result = java.text.NumberFormat.getInstance().format(amount);
@@ -2023,6 +2031,7 @@ public final class MWClient extends GameHost implements IClient {
     /**
      * @return Returns the data.
      */
+    @Override
     public CampaignData getData() {
 
         if ((data == null) && !isDedicated()) {
@@ -2125,6 +2134,7 @@ public final class MWClient extends GameHost implements IClient {
         return data;
     }
 
+    @Override
     public void loadBannedAmmo() {
         try {
             dataFetcher.getBannedAmmoData(this);
@@ -2136,6 +2146,7 @@ public final class MWClient extends GameHost implements IClient {
         }
     }
 
+    @Override
     public boolean getTargetSystemBanStatus(int type) {
         if (getData().getBannedTargetingSystems().contains(type)) {
             return true;
@@ -2143,10 +2154,12 @@ public final class MWClient extends GameHost implements IClient {
         return false;
     }
 
+    @Override
     public CMainFrame getMainFrame() {
         return MainFrame;
     }
 
+    @Override
     public void loadServerCommands() {
         try {
             dataFetcher.getAccessLevels(getData());
@@ -2158,6 +2171,7 @@ public final class MWClient extends GameHost implements IClient {
         }
     }
 
+    @Override
     public void getBlackMarketSettings() {
         try {
             dataFetcher.getBlackMarketSettings(this);
@@ -2167,6 +2181,7 @@ public final class MWClient extends GameHost implements IClient {
 
     }
 
+    @Override
     public java.util.HashMap<String, Equipment> getBlackMarketEquipmentList() {
         return blackMarketEquipmentList;
     }
@@ -2175,6 +2190,7 @@ public final class MWClient extends GameHost implements IClient {
      * @author jtighe Reload all the server data back into the client. Used when the client runs a command that
      *       changes the server's data (ie - admin makes map change).
      */
+    @Override
     public void reloadData() {
         try {
             data = dataFetcher.getAllData();
@@ -2190,6 +2206,7 @@ public final class MWClient extends GameHost implements IClient {
         }
     }
 
+    @Override
     public void getServerConfigData() {
         try {
             dataFetcher.getServerConfigData(this);
@@ -2213,6 +2230,7 @@ public final class MWClient extends GameHost implements IClient {
     /**
      * Reloads new planet data from the server. This will be done asynchron, so you may have to wait a bit ;-)
      */
+    @Override
     synchronized public void refreshData() {
 
         // if the map isnt visible, skip the refresh. waste of bandwidth.
@@ -2250,14 +2268,17 @@ public final class MWClient extends GameHost implements IClient {
         LOGGER.info("update for new planet data finished");
     }
 
+    @Override
     public void addToChat(String s) {
         addToChat(s, CCommPanel.CHANNEL_MAIN, null);
     }
 
+    @Override
     public void addToChat(String s, int channel) {
         addToChat(s, channel, null);
     }
 
+    @Override
     public GUIClientConfig getConfig() {
         return (GUIClientConfig) (Config);
     }
@@ -2265,6 +2286,7 @@ public final class MWClient extends GameHost implements IClient {
     /**
      * Does things when a tick is arrived.
      */
+    @Override
     public void processTick(int time) {
         // set tick counter
         getMainFrame().getMainPanel().getPlayerPanel()
@@ -2274,24 +2296,27 @@ public final class MWClient extends GameHost implements IClient {
         // well.
     }
 
+    @Override
     public int getPlayerStartingEdge() {
         return playerStartingEdge;
     }
 
+    @Override
     public void setPlayerStartingEdge(int edge) {
         playerStartingEdge = edge;
     }
 
+    @Override
     public String getConfigParam(String p) {
         String tparam = "";
 
         if (p.endsWith(":")) {
             p = p.substring(0, p.lastIndexOf(":"));
         }
-        if (p.equals("NAME") && !(myUsername.equals(""))) {
+        if (p.equals("NAME") && !(myUsername.isEmpty())) {
             return myUsername;
         }
-        if (p.equals("NAMEPASSWORD") && !password.equals("")) {
+        if (p.equals("NAMEPASSWORD") && !password.isEmpty()) {
             return password;
         }
 
@@ -2301,17 +2326,19 @@ public final class MWClient extends GameHost implements IClient {
             tparam = "";
         }
 
-        if (tparam.equals("") && p.equals("NAME") && isDedicated()) {
+        if (tparam.isEmpty() && p.equals("NAME") && isDedicated()) {
             LOGGER.info("Error: no dedicated name set.");
             System.exit(1);
         }
         return (tparam);
     }
 
+    @Override
     public void setUsername(String s) {
         myUsername = s.trim();
     }
 
+    @Override
     public void updateOpData(boolean deleteCache) {
         try {
             if (deleteCache) {
@@ -2325,10 +2352,12 @@ public final class MWClient extends GameHost implements IClient {
         }
     }
 
+    @Override
     public int getMyStatus() {
         return Status;
     }
 
+    @Override
     public synchronized List<CUser> getUsers() {
         return Users;
     }
@@ -2336,14 +2365,17 @@ public final class MWClient extends GameHost implements IClient {
     /**
      * Method which returns the master list of Operations (as assembled from OpList.txt) for use in display code.
      */
+    @Override
     public java.util.TreeMap<String, String[]> getAllOps() {
         return allOps;
     }
 
+    @Override
     public boolean isWaiting() {
         return waitingOnCommand;
     }
 
+    @Override
     public void setWaiting(boolean waiting) {
         waitingOnCommand = waiting;
     }
@@ -2351,6 +2383,7 @@ public final class MWClient extends GameHost implements IClient {
     /**
      * Return the directory, where all cache files can go into. The dirname depends on the server you connect.
      */
+    @Override
     public String getCacheDir() {
         // if (cacheDir == null) {
         // first access. Check if need to create directory.
@@ -2364,6 +2397,7 @@ public final class MWClient extends GameHost implements IClient {
         return cacheDir;
     }
 
+    @Override
     public void loadServerTraitFiles() {
         try {
             dataFetcher.getServerTraitFiles();
@@ -2376,6 +2410,7 @@ public final class MWClient extends GameHost implements IClient {
         }
     }
 
+    @Override
     public void loadMegaMekClient() {
         try {
             setWaiting(true);
@@ -2406,18 +2441,22 @@ public final class MWClient extends GameHost implements IClient {
         }
     }
 
+    @Override
     public void setConfig() {
         Config = new GUIClientConfig(false);
     }
 
+    @Override
     public int getUserLevel() {
         return getUser(getUsername()).getUserLevel();
     }
 
+    @Override
     public RepairManagmentThread getRMT() {
         return RMT;
     }
 
+    @Override
     public double getAmmoCost(String ammo) {
         EquipmentType eq = EquipmentType.get(ammo);
 
@@ -2440,31 +2479,38 @@ public final class MWClient extends GameHost implements IClient {
         return -1.0;
     }
 
+    @Override
     public SalvageManagmentThread getSMT() {
         return SMT;
     }
 
+    @Override
     public CCampaign getCampaign() {
         return theCampaign;
     }
 
+    @Override
     public void setPassword(String s) {
         password = s;
     }
 
+    @Override
     public void setIgnoreHouse() {
         IgnoreHouse = splitString(Config.getParam("IGNOREHOUSE"), ",");
     }
 
+    @Override
     public void setIgnorePrivate() {
         IgnorePrivate = splitString(Config.getParam("IGNOREPRIVATE"), ",");
 
     }
 
+    @Override
     public void setIgnorePublic() {
         IgnorePublic = splitString(Config.getParam("IGNOREPUBLIC"), ",");
     }
 
+    @Override
     public void setKeyWords() {
         KeyWords = splitString(Config.getParam("KEYWORDS"), ",");
     }
@@ -2488,6 +2534,7 @@ public final class MWClient extends GameHost implements IClient {
         }
     }
 
+    @Override
     public void showInfoWindow(String Text) {
 
         // Show a popup with a message
@@ -2542,6 +2589,7 @@ public final class MWClient extends GameHost implements IClient {
         }
     }
 
+    @Override
     public Game getGame() {
         return game;
     }
@@ -2553,10 +2601,12 @@ public final class MWClient extends GameHost implements IClient {
     /**
      * Sets the current advanced terrain and map size that will be used on next playboard
      */
+    @Override
     public void setAdvancedTerrain(AdvancedTerrain aTerrain) {
         this.aTerrain = aTerrain;
     }
 
+    @Override
     public void refreshGUI(int mode) {
         try {
             javax.swing.SwingUtilities.invokeLater(new CRefreshGUI(this, mode));
@@ -2565,6 +2615,7 @@ public final class MWClient extends GameHost implements IClient {
         }
     }
 
+    @Override
     public boolean isIgnored(String name, int type) {
 
         // Do not ignore the staff.
@@ -2583,6 +2634,7 @@ public final class MWClient extends GameHost implements IClient {
         return false;
     }
 
+    @Override
     public String getShortTime() {
         java.util.StringTokenizer s = new java.util.StringTokenizer(new Date().toString());
         s.nextElement();
@@ -2594,6 +2646,7 @@ public final class MWClient extends GameHost implements IClient {
         return result;
     }
 
+    @Override
     public void doPlaySound(String filename) {
         doPlaySound(filename, true);
     }
@@ -2618,6 +2671,7 @@ public final class MWClient extends GameHost implements IClient {
         }
     }
 
+    @Override
     public java.util.Vector<IBasicOption> getGameOptions() {
         return GameOptions;
     }
@@ -2625,6 +2679,7 @@ public final class MWClient extends GameHost implements IClient {
     /**
      * Sets the current environment, map size and map medium that will be used on next playboard
      */
+    @Override
     public void setEnvironment(PlanetEnvironment pe, java.awt.Dimension map,
           int mapMedium) {
         currentEnvironment = pe;
@@ -2632,6 +2687,7 @@ public final class MWClient extends GameHost implements IClient {
         this.mapMedium = mapMedium;
     }
 
+    @Override
     public void startClient(String hostName, boolean deploy) {
 
         java.util.ArrayList<Unit> meks = new java.util.ArrayList<Unit>();
@@ -2677,6 +2733,7 @@ public final class MWClient extends GameHost implements IClient {
         }
     }
 
+    @Override
     public void stopHost() {
 
         serverSend("CG");// send close game to server
@@ -2689,10 +2746,12 @@ public final class MWClient extends GameHost implements IClient {
         myServer = null;
     }
 
+    @Override
     public boolean isServerRunning() {
         return myServer != null;
     }
 
+    @Override
     public void goodbye() {
         SignOff = true;
         if (!isDedicated() && (Status > STATUS_LOGGED_OUT)) {
@@ -2724,23 +2783,28 @@ public final class MWClient extends GameHost implements IClient {
         }
     }
 
+    @Override
     public List<ClientThread> getMMClients() {
         return mmClientThreads;
     }
 
+    @Override
     public boolean isLeader() {
         return getUserLevel() >= Integer
                                        .parseInt(getServerConfigs("factionLeaderLevel"));
     }
 
+    @Override
     public void rewardPointsDialog() {
         new RewardPointsDialog(this);
     }
 
+    @Override
     public void influencePointsDialog() {
         new InfluencePointsDialog(this);
     }
 
+    @Override
     public void setSoundMuted(boolean soundMuted) {
         SoundMuted = soundMuted;
         MainFrame.setSoundMuted(soundMuted);
@@ -2758,13 +2822,15 @@ public final class MWClient extends GameHost implements IClient {
 
     }
 
+    @Override
     public void connectToServer() {
         connectToServer(Config.getParam("SERVERIP"),
               Config.getIntParam("SERVERPORT"));
     }
 
+    @Override
     public void connectToServer(String ip, int port) {
-        if ((myUsername == null) || myUsername.equals("")) {
+        if ((myUsername == null) || myUsername.isEmpty()) {
             errorMessage("Username not set.");
             return;
         }
@@ -2773,6 +2839,7 @@ public final class MWClient extends GameHost implements IClient {
         Connector.connect(ip, port);
     }
 
+    @Override
     public String getStatus() {
         if (Status == STATUS_DISCONNECTED) {
             return ("Not connected");
@@ -2792,6 +2859,7 @@ public final class MWClient extends GameHost implements IClient {
         return ("");
     }
 
+    @Override
     public void processGUIInput(String input) {
         String s = null;
 
@@ -2844,30 +2912,37 @@ public final class MWClient extends GameHost implements IClient {
         sendChat(mekwars.client.MWClient.CAMPAIGN_PREFIX + "CHATBOT " + temp);
     }
 
+    @Override
     public Dimension getMapSize() {
         return MapSize;
     }
 
+    @Override
     public PlanetEnvironment getCurrentEnvironment() {
         return currentEnvironment;
     }
 
+    @Override
     public Buildings getBuildingTemplate() {
         return buildingTemplate;
     }
 
+    @Override
     public void setBuildingTemplate(Buildings buildingTemplate) {
         this.buildingTemplate = buildingTemplate;
     }
 
+    @Override
     public int getMapMedium() {
         return mapMedium;
     }
 
+    @Override
     public AdvancedTerrain getCurrentAdvancedTerrain() {
         return aTerrain;
     }
 
+    @Override
     public boolean isUsingBots() {
         return usingBots;
     }
@@ -2881,6 +2956,7 @@ public final class MWClient extends GameHost implements IClient {
         usingBots = using;
     }
 
+    @Override
     public void addToChat(String s, int channelMail, String tabName) {
 
         s = "<BODY><font size=\"" + Config.getParam("CHATFONTSIZE") + "\">"
@@ -2894,6 +2970,7 @@ public final class MWClient extends GameHost implements IClient {
 
     }
 
+    @Override
     public boolean hasKeyWords(String input) {
         for (String currS : KeyWords) {
             if (input.toLowerCase().indexOf(currS.toLowerCase()) > -1) {
@@ -2903,6 +2980,7 @@ public final class MWClient extends GameHost implements IClient {
         return (false);
     }
 
+    @Override
     public void updateClient() {
         try {
             // this.stopHost();
@@ -2914,6 +2992,7 @@ public final class MWClient extends GameHost implements IClient {
         System.exit(0);
     }
 
+    @Override
     public void retrieveOpData(String type, String data) {
 
         java.util.StringTokenizer st = new java.util.StringTokenizer(data, "#");
@@ -2943,6 +3022,7 @@ public final class MWClient extends GameHost implements IClient {
 
     }
 
+    @Override
     public void updateParam(java.util.StringTokenizer ST) {
         try {
             getConfig().setParam(ST.nextToken(), ST.nextToken());
@@ -2953,6 +3033,7 @@ public final class MWClient extends GameHost implements IClient {
         }
     }
 
+    @Override
     public void setServerOpFlags(java.util.StringTokenizer st) {
         java.util.TreeMap<String, String> map = new java.util.TreeMap<String, String>();
 
@@ -2966,6 +3047,7 @@ public final class MWClient extends GameHost implements IClient {
         }
     }
 
+    @Override
     public void updatePartsBlackMarket(String data, int year) {
 
         java.util.StringTokenizer ST = new java.util.StringTokenizer(data, "#");
@@ -3012,6 +3094,7 @@ public final class MWClient extends GameHost implements IClient {
         getMainFrame().getMainPanel().refreshBME();
     }
 
+    @Override
     public void updatePlayerPartsCache(String data) {
 
         java.util.StringTokenizer ST = new java.util.StringTokenizer(data, "#");
@@ -3027,6 +3110,7 @@ public final class MWClient extends GameHost implements IClient {
         getMainFrame().getMainPanel().refreshBME();
     }
 
+    @Override
     public void retrieveMul(String data) {
 
         java.util.StringTokenizer st = new java.util.StringTokenizer(data, "#");
@@ -3055,6 +3139,7 @@ public final class MWClient extends GameHost implements IClient {
 
     }
 
+    @Override
     public void createNewHouse(java.util.StringTokenizer st) {
         House house = new House();
 
@@ -3074,6 +3159,7 @@ public final class MWClient extends GameHost implements IClient {
         getData().addHouse(house);
     }
 
+    @Override
     public String createFilenameChecksum(String filename) throws Exception {
         byte[] b = createChecksum(filename);
         StringBuilder result = new StringBuilder();
@@ -3083,14 +3169,17 @@ public final class MWClient extends GameHost implements IClient {
         return result.toString();
     }
 
+    @Override
     public String getLastQuery() {
         return LastQuery;
     }
 
+    @Override
     public void setLastQuery(String name) {
         LastQuery = name;
     }
 
+    @Override
     public synchronized java.util.ArrayList<String> getPartialUser(String u) {
 
         String result = "";
@@ -3124,10 +3213,12 @@ public final class MWClient extends GameHost implements IClient {
         return test;
     }
 
+    @Override
     public java.util.Map<Integer, Influences> getChangesSinceLastRefresh() {
         return dataFetcher.getChangesSinceLastRefresh();
     }
 
+    @Override
     public int getMinPlanetOwnerShip(Planet p) {
 
         if (p.getMinPlanetOwnerShip() == -1) {
@@ -3137,6 +3228,7 @@ public final class MWClient extends GameHost implements IClient {
         return p.getMinPlanetOwnerShip();
     }
 
+    @Override
     public int getTechLaborCosts(Entity unit, int techType) {
         int cost = 0;
         int techCost = Integer.parseInt(getServerConfigs(UnitUtils
@@ -3210,6 +3302,7 @@ public final class MWClient extends GameHost implements IClient {
         return cost;
     }
 
+    @Override
     public double getTotalRepairCosts(Entity unit) {
 
         int cost = 0;
@@ -3292,14 +3385,17 @@ public final class MWClient extends GameHost implements IClient {
         return cost;
     }
 
+    @Override
     public boolean isBotsOnSameTeam() {
         return botsOnSameTeam;
     }
 
+    @Override
     public void setBotsOnSameTeam(Boolean sameTeam) {
         botsOnSameTeam = sameTeam;
     }
 
+    @Override
     public void closingGame(String hostName) {
 
         // update battles tab for all players, via server
@@ -3348,7 +3444,7 @@ public final class MWClient extends GameHost implements IClient {
     }
 
     public boolean loadGame(String filename) {// load saved game
-        if ((myServer != null) && (filename != null) && !filename.equals("")) {
+        if ((myServer != null) && (filename != null) && !filename.isEmpty()) {
             boolean loaded = myServer.loadGame(new java.io.File("./savegames/",
                   filename));
             ((Game) myServer.getGame()).addGameListener(this);
@@ -3361,7 +3457,7 @@ public final class MWClient extends GameHost implements IClient {
         }
         if (filename == null) {
             LOGGER.info("Filename == NULL!");
-        } else if (filename.equals("")) {
+        } else if (filename.isEmpty()) {
             LOGGER.info("Filename == \"\"!");
         }
 
@@ -3369,7 +3465,7 @@ public final class MWClient extends GameHost implements IClient {
     }
 
     public boolean loadGameWithFullPath(String filename) {// load saved game
-        if ((myServer != null) && (filename != null) && !filename.equals("")) {
+        if ((myServer != null) && (filename != null) && !filename.isEmpty()) {
             boolean loaded = myServer.loadGame(new java.io.File(filename));
             ((Game) myServer.getGame()).addGameListener(this);
             return loaded;
@@ -3382,7 +3478,7 @@ public final class MWClient extends GameHost implements IClient {
         }
         if (filename == null) {
             LOGGER.info("Filename == NULL!");
-        } else if (filename.equals("")) {
+        } else if (filename.isEmpty()) {
             LOGGER.info("Filename == \"\"!");
         }
 
@@ -3394,6 +3490,7 @@ public final class MWClient extends GameHost implements IClient {
      *
      * @param newStatus
      */
+    @Override
     public void changeStatus(int newStatus) {
         LastStatus = Status;
         Status = newStatus;
@@ -3628,11 +3725,13 @@ public final class MWClient extends GameHost implements IClient {
 
 
 
+    @Override
     public boolean isUsingAdvanceRepairs() {
         return Boolean.parseBoolean(getServerConfigs("UseAdvanceRepair")) ||
                      Boolean.parseBoolean(getServerConfigs("UseSimpleRepair"));
     }
 
+    @Override
     protected void sendServerGameUpdate() {
         // Report the mek stat
 
@@ -3655,6 +3754,7 @@ public final class MWClient extends GameHost implements IClient {
         }
     }
 
+    @Override
     protected void sendGameReport() {
         if (myServer == null) {
             return;
@@ -3679,6 +3779,7 @@ public final class MWClient extends GameHost implements IClient {
         }
     }
 
+    @Override
     public synchronized CUser getUser(String name) {
 
         for (CUser currUser : Users) {

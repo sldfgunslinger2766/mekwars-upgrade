@@ -65,26 +65,32 @@ public abstract class CommandBase implements ICommandProcessorRemote {
     protected int _access;
     protected String _usage;
 
+    @Override
     public String getUsage(String myName) {
         return _usage;
     }
 
+    @Override
     public String getHelp() {
         return _help;
     }
 
+    @Override
     public void setHelp(String help) {
         _help = help;
     }
 
+    @Override
     public int accessRequired() {
         return _access;
     }
 
+    @Override
     public void setAccessRequired(int access) {
         _access = access;
     }
 
+    @Override
     public void setUsage(String usage) {
         _usage = usage;
     }

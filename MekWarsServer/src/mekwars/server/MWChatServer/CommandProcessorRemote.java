@@ -97,7 +97,7 @@ public class CommandProcessorRemote implements ICommands {
                 LOGGER.info("CommandProcessorRemote: initting the " + command + " command processor");
                 try {
                     ICommandProcessorRemote cp =
-                          (ICommandProcessorRemote) Class.forName(className).newInstance();
+                          (ICommandProcessorRemote) Class.forName(className).getDeclaredConstructor().newInstance();
 
                     String help = p.getProperty(command + ".help");
                     cp.setHelp(help);

@@ -112,10 +112,12 @@ public class FlagTable extends JTable implements ActionListener {
         this.setVisible(true);
 
         this.addMouseListener(new MouseAdapter() {
+            @Override
             public void mousePressed(MouseEvent e) {
                 maybeShowPopup(e);
             }
 
+            @Override
             public void mouseReleased(MouseEvent e) {
                 maybeShowPopup(e);
             }
@@ -169,7 +171,7 @@ public class FlagTable extends JTable implements ActionListener {
             String el = st.nextToken();
             StringTokenizer element = new StringTokenizer(el, "#");
             String flagName = element.nextToken();
-            Boolean value = Boolean.parseBoolean(element.nextToken());
+            boolean value = Boolean.parseBoolean(element.nextToken());
             boolean appliesToDefender = false;
             boolean appliesToAttacker = false;
             if (element.hasMoreTokens()) {
@@ -273,6 +275,7 @@ public class FlagTable extends JTable implements ActionListener {
         }
     }
 
+    @Override
     public void actionPerformed(ActionEvent e) {
         String command = e.getActionCommand();
 
@@ -295,7 +298,7 @@ public class FlagTable extends JTable implements ActionListener {
         }
     }
 
-    private class PFTableModel extends DefaultTableModel {
+    private static class PFTableModel extends DefaultTableModel {
 
         /**
          *
@@ -308,6 +311,7 @@ public class FlagTable extends JTable implements ActionListener {
         }
 
         @SuppressWarnings("unchecked")
+        @Override
         public Class getColumnClass(int c) {
             if (c == 0) {
                 return String.class;
@@ -318,6 +322,7 @@ public class FlagTable extends JTable implements ActionListener {
             return null;
         }
 
+        @Override
         public void addRow(Object[] rowData) {
             if (this.getRowCount() == 1 && this.getValueAt(0, 0).equals(" ")) {
                 this.removeInitialRow();
@@ -329,6 +334,7 @@ public class FlagTable extends JTable implements ActionListener {
             super.removeRow(0);
         }
 
+        @Override
         public void removeRow(int row) {
             super.removeRow(row);
             if (this.getRowCount() == 0) {
@@ -336,6 +342,7 @@ public class FlagTable extends JTable implements ActionListener {
             }
         }
 
+        @Override
         public boolean isCellEditable(int row, int col) {
             if (col == 0) {
                 return false;

@@ -75,6 +75,7 @@ public final class MarketBid implements Comparable<Object> {
      * Implement comparable in order to make post-auction bid sorting simpler: the higher bid comes first, and the
      * earlier one of two equal bids.
      */
+    @Override
     public int compareTo(Object o) {
 
         if (o instanceof mekwars.server.campaign.market.MarketBid == false) {return 0;}

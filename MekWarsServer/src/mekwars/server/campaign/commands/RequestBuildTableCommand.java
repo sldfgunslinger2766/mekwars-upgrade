@@ -68,6 +68,7 @@ import mekwars.server.campaign.CampaignMain;
         int accessLevel = 2;
         String syntax = "list";
 
+        @Override
         public void process(java.util.StringTokenizer command, String Username) {
 
             //access level check
@@ -177,9 +178,12 @@ import mekwars.server.campaign.CampaignMain;
             }
         }
 
+        @Override
         public int getExecutionLevel() {return accessLevel;}
 
+        @Override
         public void setExecutionLevel(int i) {accessLevel = i;}
 
+        @Override
         public String getSyntax() {return syntax;}
     }
