@@ -142,7 +142,6 @@ class OperationFilesTest {
     }
 
     @Test
-    @Disabled("Bug: only the operation that is loaded last decides whether there are operations with MUL armies only")
     void anyOperationCanHaveMulArmiesOnly() throws IOException {
         writeFile("short", "A Test Raid 4.txt", "MULArmiesOnly=true\n");
         writeFile("short", "Z Test Raid 5.txt", "MULArmiesOnly=false\n");

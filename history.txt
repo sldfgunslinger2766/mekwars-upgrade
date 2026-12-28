@@ -4,6 +4,14 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Operators, please check your operations: some settings had no effect or a wrong one, and work now. Armies that were
+  accepted before can be refused.
+  - The limits for defenders for Clan units (DefenderMin/MaxClanEquipmentPercent), Aero units (Min/MaxDefenderAeroPercent)
+    and units that are no support units (MaxDefenderNonSupportUnits).
+  - Operations without infantry (AttackerAllowedInf or DefenderAllowedInf off) refuse it, unless one kind is allowed.
+  - AttackerBVSpreadPercent and DefenderBVSpreadPercent are percentages. Before, 10 allowed ten times the BV of the army.
+    Whoever has entered 0.1 for 10 percent must change it to 10.
+  - Operations for MUL armies only are found even if another operation was loaded after them.
 + A locked factory keeps its refresh time in the saved campaign. Factories that never became ready again are repaired
   when the campaign is loaded.
 + The rules of a faction for making parts from components are kept at a restart. Check them if you use UsePartsRepair:

@@ -67,7 +67,6 @@ import mekwars.server.campaign.TestCampaign;
 import mekwars.server.campaign.pilot.SPilot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -422,7 +421,6 @@ class ShortValidatorTest {
     // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fixes.
 
     @Test
-    @Disabled("Bug: the share of Clan units of a defender is a division of whole numbers, and not in percent")
     void defenderHasEnoughClanUnits() {
         String settings = "UseClanEquipmentRatios=true;@MinClanEquipmentPercent=50";
         assertEquals(List.of(), attack(settings, "mek clan"));
@@ -430,14 +428,12 @@ class ShortValidatorTest {
     }
 
     @Test
-    @Disabled("Bug: the limit is compared with MaxDefenderSupportUnits instead of MaxDefenderNonSupportUnits")
     void defenderHasTooManyUnitsThatAreNoSupportUnits() {
         assertEquals(List.of(SFAIL_ATTACK_TOO_MANY_NONSUPPORT_UNITS), attack("Max@NonSupportUnits=1", "mek mek"));
         assertEquals(List.of(SFAIL_DEFEND_TOO_MANY_NONSUPPORT_UNITS), defend("Max@NonSupportUnits=1", "mek mek"));
     }
 
     @Test
-    @Disabled("Bug: the share of Aero units of a defender is compared with the limits of the attacker")
     void defenderHasTooFewAeroUnits() {
         String settings = "Enforce@AeroRatio=true;Min@AeroPercent=50;Max@Aero=1;@AllowedAeros=true";
         assertEquals(List.of(SFAIL_ATTACK_MIN_AERO), attack(settings, "mek mek aero"));
@@ -445,7 +441,6 @@ class ShortValidatorTest {
     }
 
     @Test
-    @Disabled("Bug: infantry is accepted if neither kind of it is allowed")
     void infantryIsForbidden() {
         assertEquals(List.of(SFAIL_ATTACK_NOINF), attack("@AllowedInf=false", "mek infantry"));
         assertEquals(List.of(SFAIL_DEFEND_NOINF), defend("@AllowedInf=false", "mek infantry"));

@@ -48,8 +48,8 @@
  */
 package mekwars.server.campaign.operations.validation;
 
-import mekwars.common.campaign.operations.Operation;
 import megamek.logging.MMLogger;
+import mekwars.common.campaign.operations.Operation;
 
 /**
  * @author Spork
@@ -67,7 +67,7 @@ public class PercentBVSpreadValidator extends BVSpreadValidator implements
      * Validates BV spread based on percent of army total BV
      *
      * @param base    BV added to the percent spread
-     * @param percent Percent of army BV added to the base
+     * @param percent Percent of army BV added to the base; 10 means a tenth of it
      */
     public PercentBVSpreadValidator(int base, double percent) {
         setValidatorClass(I_SpreadValidator.VALIDATOR_CLASS_BV_PERCENT);
@@ -80,7 +80,7 @@ public class PercentBVSpreadValidator extends BVSpreadValidator implements
     @Override
     public boolean validate(mekwars.server.campaign.SArmy a, Operation o) {
         int maximum = base;
-        int spreadPercent = (int) (a.getBV() * percent);
+        int spreadPercent = (int) (a.getBV() * percent / 100.0);
         maximum += spreadPercent;
 
         if (getDebug()) {
