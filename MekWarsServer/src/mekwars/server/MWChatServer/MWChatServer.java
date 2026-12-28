@@ -1,6 +1,6 @@
 /*
- * Copyright (C) 2005 Torren (torren@users.sourceforge.net)
  * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2005 Torren (torren@users.sourceforge.net)
  *
  * This file is part of MekWars.
  *
@@ -494,9 +494,9 @@ public class MWChatServer implements ICommands {
      */
     protected void checkForPongs() {
 
+        java.util.ArrayList<mekwars.server.MWChatServer.MWChatClient> clientToRemove = new java.util.ArrayList<mekwars.server.MWChatServer.MWChatClient>();
         synchronized (_users) {
 
-            java.util.ArrayList<mekwars.server.MWChatServer.MWChatClient> clientToRemove = new java.util.ArrayList<mekwars.server.MWChatServer.MWChatClient>();
             java.util.Iterator<mekwars.server.MWChatServer.MWChatClient> clients = _users.values().iterator();
 
             while (clients.hasNext()) {
@@ -506,11 +506,10 @@ public class MWChatServer implements ICommands {
                 }
             }
 
-            for (MWChatClient client : clientToRemove) {
-                LOGGER.info("RemovalThread sign off: " + client.getUserId());
-                this.signOff(client);
-            }
-
+        }
+        for (MWChatClient client : clientToRemove) {
+            LOGGER.info("RemovalThread sign off: " + client.getUserId());
+            this.signOff(client);
         }
     }
 

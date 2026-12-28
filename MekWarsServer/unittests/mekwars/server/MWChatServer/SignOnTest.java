@@ -39,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -58,6 +59,12 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
@@ -258,6 +265,124 @@ class SignOnTest {
 
         assertFalse(communicator.userExists("Hanse"));
         verify(server).clientLogout("Hanse");
+    }
+
+    @Test
+    void reconnectWaitsForLogoutToFinish() throws Exception {
+        MWChatClient first = signOn("Hanse", "secret");
+        MWChatClient second = connect();
+        CountDownLatch logoutStarted = new CountDownLatch(1);
+        CountDownLatch finishLogout = new CountDownLatch(1);
+        CountDownLatch reconnectStarted = new CountDownLatch(1);
+        doAnswer(call -> {
+            logoutStarted.countDown();
+            assertTrue(finishLogout.await(5, TimeUnit.SECONDS));
+            return null;
+        }).when(server).clientLogout("Hanse");
+
+        ExecutorService executor = Executors.newFixedThreadPool(3);
+        try {
+            Future<?> logout = executor.submit(first::socketClosed);
+            assertTrue(logoutStarted.await(5, TimeUnit.SECONDS));
+            assertNull(executor.submit(() -> communicator.getClient("Hanse")).get(5, TimeUnit.SECONDS));
+            Future<?> reconnect = executor.submit(() -> {
+                reconnectStarted.countDown();
+                second.incomingMessage("/signon\tHanse\tsecret\t4\tblue");
+            });
+            assertTrue(reconnectStarted.await(5, TimeUnit.SECONDS));
+            assertThrows(TimeoutException.class, () -> reconnect.get(250, TimeUnit.MILLISECONDS));
+            finishLogout.countDown();
+            logout.get(5, TimeUnit.SECONDS);
+            reconnect.get(5, TimeUnit.SECONDS);
+            assertSame(second, communicator.getClient("Hanse"));
+        } finally {
+            finishLogout.countDown();
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void replacingAConnectionDoesNotBlockClientLookupsDuringLogout() throws Exception {
+        signOn("Hanse", "secret");
+        MWChatClient second = connect();
+        CountDownLatch logoutStarted = new CountDownLatch(1);
+        CountDownLatch finishLogout = new CountDownLatch(1);
+        doAnswer(call -> {
+            logoutStarted.countDown();
+            assertTrue(finishLogout.await(5, TimeUnit.SECONDS));
+            return null;
+        }).when(server).clientLogout("Hanse");
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try {
+            Future<?> reconnect = executor.submit(() -> second.incomingMessage("/signon\tHanse\tsecret\t4\tblue"));
+            assertTrue(logoutStarted.await(5, TimeUnit.SECONDS));
+            assertNull(executor.submit(() -> communicator.getClient("Hanse")).get(5, TimeUnit.SECONDS));
+            finishLogout.countDown();
+            reconnect.get(5, TimeUnit.SECONDS);
+            assertSame(second, communicator.getClient("Hanse"));
+        } finally {
+            finishLogout.countDown();
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void timeoutSweepDoesNotBlockClientLookupsDuringLogout() throws Exception {
+        MWChatClient client = signOn("Hanse", "secret");
+        client._connectionHandler._lastReceived = 0;
+        CountDownLatch logoutStarted = new CountDownLatch(1);
+        CountDownLatch finishLogout = new CountDownLatch(1);
+        doAnswer(call -> {
+            logoutStarted.countDown();
+            assertTrue(finishLogout.await(5, TimeUnit.SECONDS));
+            return null;
+        }).when(server).clientLogout("Hanse");
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try {
+            Future<?> sweep = executor.submit(communicator::checkForPongs);
+            assertTrue(logoutStarted.await(5, TimeUnit.SECONDS));
+            assertNull(executor.submit(() -> communicator.getClient("Hanse")).get(5, TimeUnit.SECONDS));
+            finishLogout.countDown();
+            sweep.get(5, TimeUnit.SECONDS);
+        } finally {
+            finishLogout.countDown();
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void logoutWaitsForLoginToFinish() throws Exception {
+        MWChatClient client = connect();
+        CountDownLatch loginStarted = new CountDownLatch(1);
+        CountDownLatch finishLogin = new CountDownLatch(1);
+        CountDownLatch logoutStarted = new CountDownLatch(1);
+        when(server.clientLogin("Hanse")).thenAnswer(call -> {
+            loginStarted.countDown();
+            assertTrue(finishLogin.await(5, TimeUnit.SECONDS));
+            return true;
+        });
+
+        ExecutorService executor = Executors.newFixedThreadPool(3);
+        try {
+            Future<?> login = executor.submit(() -> client.incomingMessage("/signon\tHanse\tsecret\t4\tblue"));
+            assertTrue(loginStarted.await(5, TimeUnit.SECONDS));
+            assertSame(client, executor.submit(() -> communicator.getClient("Hanse")).get(5, TimeUnit.SECONDS));
+            Future<?> logout = executor.submit(() -> {
+                logoutStarted.countDown();
+                client.socketClosed();
+            });
+            assertTrue(logoutStarted.await(5, TimeUnit.SECONDS));
+            assertThrows(TimeoutException.class, () -> logout.get(250, TimeUnit.MILLISECONDS));
+            finishLogin.countDown();
+            login.get(5, TimeUnit.SECONDS);
+            logout.get(5, TimeUnit.SECONDS);
+            verify(server).clientLogout("Hanse");
+        } finally {
+            finishLogin.countDown();
+            executor.shutdownNow();
+        }
     }
 
     @Test
