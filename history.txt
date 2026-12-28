@@ -56,9 +56,11 @@ New MM 0.49
 + Black market: the earlier one of two equal bids wins, not the later one. The list of the own bids (/c mybids) works
   also if a player did not bid in every auction, and does not name the units if HiddenBMUnits is on. The client does not
   show a wrong status for another unit after an auction without a buyer.
-+ Parts on the black market, operators please check your limits: the stock grows by up to half of the missing parts per
-  tick, and reaches the maximum production. Before, it grew by one part at most and stopped one below the maximum. An
-  empty stock with a maximum of 100 is now almost full after about 10 ticks.
++ Parts on the black market, operators please check your limits: the stock now reaches the maximum production, and the
+  new setting PartsMarketRefillPercent (server configuration, Black Market, "Parts Refill per Tick") says how many of the
+  missing parts come back per tick at most. With the default of 50, an empty stock with a maximum of 100 is almost full
+  after about 10 ticks. Before, it grew by one part at most and stopped one below the maximum. Enter 1 for about this old
+  speed, or 0 for no new parts above the minimum production.
 + The parts window becomes empty when the last kind of part in it is taken off the market.
 + Super heavy units count as assault units, not as light ones: in the calculated price ranges, for the costs and build
   tables of research, and for units created without a valid weight class. Units in saved campaigns keep their class.

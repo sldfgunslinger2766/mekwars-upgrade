@@ -52,6 +52,8 @@ import mekwars.server.campaign.TestCampaign;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /** Tests the parts market: production, prices and the saved stock. */
 class PartsMarketTest {
@@ -186,7 +188,7 @@ class PartsMarketTest {
 
         market.tick();
 
-        assertEquals(5, market.getEquipmentList().get(PART).getAmount());
+        assertEquals(6, market.getEquipmentList().get(PART).getAmount());
     }
 
     @Test
@@ -197,5 +199,18 @@ class PartsMarketTest {
         market.tick();
 
         assertEquals(10, market.getEquipmentList().get(PART).getAmount());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, 2", "-5, 2", "1, 3", "25, 4", "50, 6", "100, 10", "900, 10"})
+    void operatorsChooseHowFastTheStockGrows(int percent, int amount) throws IOException {
+        // the best roll: all of the 8 missing parts
+        doReturn(7).when(campaign.main()).getRandomNumber(anyInt());
+        campaign.set("PartsMarketRefillPercent", percent);
+        PartsMarket market = stocked(2, 500);
+
+        market.tick();
+
+        assertEquals(amount, market.getEquipmentList().get(PART).getAmount());
     }
 }
