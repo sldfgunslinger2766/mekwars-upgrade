@@ -68,15 +68,14 @@ class CommandAccessTest extends CommandTestBase {
      */
     private static final Set<String> OPEN_COMMANDS = Set.of("AdminDestroyFactionCommand",
           "AdminSetPlanetGravityCommand", "AdminSetPlanetTemperatureCommand", "AdminSetPlanetVacuumCommand",
-          "AutoPlanetStatusCommand", "CodeTestCommand", "EnrollCommand", "GetFactionConfigsCommand",
-          "GetServerMegaMekGameOptionsCommand", "LoginCommand", "LogoutCommand", "RegisterCommand", "SendClientDataCommand", "SendToMiscCommand",
+          "AutoPlanetStatusCommand", "EnrollCommand", "GetFactionConfigsCommand", "LoginCommand", "LogoutCommand",
+          "RegisterCommand", "SendClientDataCommand", "SendToMiscCommand",
           "ServerVersionCommand", "SetClientVersionCommand", "SignOffCommand", "UnitPositionCommand");
 
     /** Commands whose level cannot be changed */
     private static final Set<String> FIXED_LEVELS = Set.of("AutoPlanetStatusCommand", "CodeTestCommand",
-          "GetFactionConfigsCommand", "GetServerMegaMekGameOptionsCommand", "LoginCommand", "LogoutCommand",
-          "SendClientDataCommand", "SendToMiscCommand", "ServerVersionCommand", "SetClientVersionCommand",
-          "SignOffCommand", "UnitPositionCommand");
+          "LoginCommand", "LogoutCommand", "SendClientDataCommand", "SendToMiscCommand", "ServerVersionCommand",
+          "SetClientVersionCommand", "SignOffCommand", "UnitPositionCommand");
 
     @BeforeEach
     void lowerTheLevel() {

@@ -93,6 +93,14 @@ public class RemovePartsCommand implements mekwars.server.campaign.commands.Comm
             return;
         }
 
+        // more than the player has would come from the parts of the faction
+        int owned = p.getUnitParts().getPartsCritCount(part);
+        if ((amount > 0) && (owned <= 0)) {
+            CampaignMain.campaignMain.toUser("AM:" + p.getName() + " has no " + part + ".", Username);
+            return;
+        }
+        amount = Math.min(amount, owned);
+
         p.updatePartsCache(part, -amount);
 
         CampaignMain.campaignMain.doSendModMail("NOTE",

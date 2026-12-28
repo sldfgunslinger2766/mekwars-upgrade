@@ -73,7 +73,7 @@ public class GetServerMegaMekGameOptionsCommand implements Command {
               false);
     }
 
-    public int getExecutionLevel() {return 0;}
+    public int getExecutionLevel() {return accessLevel;}
 
     public void setExecutionLevel(int i) {accessLevel = i;}
 

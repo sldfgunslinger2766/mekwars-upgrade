@@ -51,6 +51,7 @@ package mekwars.server.campaign.commands;
 
 import mekwars.common.House;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SPlayer;
 
 public class PlayersCommand implements Command {
 
@@ -129,10 +130,13 @@ public class PlayersCommand implements Command {
                     //alpha-sort the players
                     java.util.TreeMap<String, mekwars.server.campaign.SPlayer> sortedPlayers = new java.util.TreeMap<String, mekwars.server.campaign.SPlayer>();
                     sortedPlayers.putAll(h.getReservePlayers());
+                    sortedPlayers.values().removeIf(SPlayer::isInvisible);
+                    if (sortedPlayers.isEmpty()) {
+                        continue;
+                    }
 
                     toSend += ("<b>" + h.getColoredNameAsLink() + ":</b> ");
                     for (mekwars.server.campaign.SPlayer currP : sortedPlayers.values()) {
-                        if (currP.isInvisible()) {continue;}
                         toSend += (currP.getName() + ", ");
                     }
 
@@ -159,6 +163,7 @@ public class PlayersCommand implements Command {
                 combinedTable = new java.util.TreeMap<String, mekwars.server.campaign.SPlayer>();
                 combinedTable.putAll(h.getReservePlayers());
                 combinedTable.putAll(h.getActivePlayers());
+                combinedTable.values().removeIf(SPlayer::isInvisible);
 
                 boolean playersFaction = h.equals(CampaignMain.campaignMain.getPlayer(Username).getMyHouse());
                 boolean isAdmin = CampaignMain.campaignMain.getServer().isAdmin(Username);
@@ -168,8 +173,6 @@ public class PlayersCommand implements Command {
                     //add all players
                     toSend += ("<b>" + h.getColoredNameAsLink() + ":</b> ");
                     for (mekwars.server.campaign.SPlayer currP : combinedTable.values()) {
-
-                        if (currP.isInvisible()) {continue;}
 
                         if ((playersFaction || isAdmin) &&
                                   currP.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {

@@ -376,7 +376,7 @@ READ, WITHOUT A TEST
 
 52. Automatic battles                                                   campaign/autoresolve
     BattleResolver rolls 1 to 5 instead of 1 to 6, adds the modifiers of all weapons, and stops at the first weapon out
-    of range. The feature looks unfinished; it has no tests.
+    of range. The feature looks unfinished; it has no tests. Left alone on purpose.
 
 66. Smaller observations in Common; check the intention first           Common/src/mekwars/common
     a) FlagSet.save(file) creates that file, but always writes to ./data/pFlags.dat. The only caller uses this path.
@@ -386,18 +386,16 @@ READ, WITHOUT A TEST
     e) CPlayer.updateOperations: a message that was cut off adds an operation "-1".
 
 80. Smaller observations in the server commands; not tested            campaign/commands
-    a) CodeTestCommand can be used by everybody: its level is always shown as 200, but the check uses 0. With "start"
-       it sends a test message to Discord.
-    b) GetServerMegaMekGameOptionsCommand and GetFactionConfigsCommand ignore the level that the operator sets.
+    a) (corrected)
+    b) (corrected)
     c) (corrected)
-    d) RepodCommand: the extra costs of a variant are shown by file name, but charged by model name, so they can be
-       missing in the payment.
+    d) (corrected)
     e) (corrected)
     f) admin/AdminReturnPlanetsToOriginalOwnersCommand first removes all planets, and stops with an error at the first
        planet whose original owner does not exist any more.
-    g) mod/BanIPCommand without a time, or with a wrong one, shows an error, but bans for a year.
+    g) (corrected)
     h) (corrected)
-    i) TerminateContractCommand tells the mercenary, not the employer, that the money was returned.
+    i) (corrected)
 
 96. Smaller observations in the other programs; check first
     a) DataFetchClient (client and dedicated host) deletes the saved campaignconfig.txt before it loads the new one.
@@ -407,20 +405,20 @@ READ, WITHOUT A TEST
     d) MWTracker reads "UI" as name, link, description; HPGNet as name, address, version, description.
     e) HPGNet does not count the numbers in the first "PH" of an unknown server.
 
-122. More observations in commands; check first
-    a) RepodCommand shows the costs of OmniVariantMods by file name, but charges them by model name.
+122. More observations in commands; only matters of taste are left
+    a) (corrected)
     b) (corrected)
-    c) AdminResetPlayerCommand finds a faction by a part of its name, but then only resets players if the full name was
-       given. It reports success in both cases.
-    d) UseInfluenceCommand is almost a copy of UseRewardPointsCommand; one of them could go.
+    c) (corrected)
+    d) UseInfluenceCommand is almost a copy of UseRewardPointsCommand; one of them could go. This is no error.
     e) (corrected)
     f) (corrected)
-    g) SingASongCommand waits one second per line in the thread that handles the message of the administrator.
-    h) PlayersCommand breaks the HTML of a faction whose players are all invisible, and so shows that they are there.
+    g) SingASongCommand waits one second per line in the thread that handles the message of the administrator. Left as
+       it is: this is the thread of their own connection, so nobody else has to wait.
+    h) (corrected)
     i) (corrected)
-    j) AdminResetPlayerCommand accepts a part of the name of a faction, but then resets nobody and reports success.
-    k) AdminSavePlanetsToXMLCommand reports "XML saved!" also after an error, and does not escape "&" in names.
-    l) RemovePartsCommand takes parts from the faction if the player has fewer than the given number.
+    j) (corrected)
+    k) (corrected)
+    l) (corrected)
 
 123. Fields of the operation editor without effect
     File:  MekWarsOpEditor: OperationsEditor/dialog/OperationsDialog.java

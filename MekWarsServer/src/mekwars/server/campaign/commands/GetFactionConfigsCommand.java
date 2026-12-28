@@ -52,8 +52,8 @@
  *
  */
 package mekwars.server.campaign.commands;
-import mekwars.common.util.TokenReader;
 import megamek.logging.MMLogger;
+import mekwars.common.util.TokenReader;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -136,10 +136,11 @@ public class GetFactionConfigsCommand implements Command {
     }
 
     public int getExecutionLevel() {
-        return 0;
+        return accessLevel;
     }
 
     public void setExecutionLevel(int i) {
+        accessLevel = i;
     }
 
     public String getSyntax() {

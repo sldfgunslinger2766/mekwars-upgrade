@@ -39,6 +39,7 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.inOrder;
@@ -95,8 +96,18 @@ class StaffChangeCommandsTest extends CommandTestBase {
     void partsAreAddedAndRemoved() {
         send(new AddPartsCommand(), "Theodore#Gyro#3", hanse);
         verify(theodore).updatePartsCache("Gyro", 3);
+        UnitComponents parts = new UnitComponents();
+        parts.add("Gyro", 3);
+        when(theodore.getUnitParts()).thenReturn(parts);
         send(new RemovePartsCommand(), "Theodore#Gyro#2", hanse);
         verify(theodore).updatePartsCache("Gyro", -2);
+        // the player has only 3 of them, and the parts of the faction stay
+        send(new RemovePartsCommand(), "Theodore#Gyro#5", hanse);
+        verify(theodore).updatePartsCache("Gyro", -3);
+        assertMessage("Hanse has removed 3 Gyro from Theodore.");
+        send(new RemovePartsCommand(), "Theodore#Cockpit#1", hanse);
+        verify(theodore, never()).updatePartsCache(eq("Cockpit"), anyInt());
+        assertMessage("Theodore has no Cockpit.");
 
         campaign.set("UsePartsRepair", false);
         send(new AddPartsCommand(), "Theodore#Gyro#7", hanse);

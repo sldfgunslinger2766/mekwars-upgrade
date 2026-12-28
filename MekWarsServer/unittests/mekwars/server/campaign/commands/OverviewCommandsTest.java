@@ -56,7 +56,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import mekwars.common.CampaignData;
 import mekwars.common.Influences;
-import mekwars.common.Unit;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.common.util.UnitFileNames;
 import mekwars.server.campaign.SArmy;
@@ -262,5 +261,19 @@ class OverviewCommandsTest extends CommandTestBase {
         send(new AdminRandomlySetPlanetProductionCommand(), "0#0#confirm#confirm", hanse);
 
         verify(davion).setComponentProduction(10);
+    }
+
+    @Test
+    void factionWithoutVisiblePlayersIsNotListed() {
+        when(theodore.isInvisible()).thenReturn(true);
+        kurita.getReservePlayers().put("theodore", theodore);
+        davion.getReservePlayers().put("melissa", melissa);
+
+        for (boolean hideStatus : List.of(false, true)) {
+            campaign.set("HideActiveStatus", hideStatus);
+            String players = show(new PlayersCommand(), "");
+            assertTrue(players.contains("<b>Davion:</b> Melissa"), players);
+            assertFalse(players.contains("Kurita"), players);
+        }
     }
 }
