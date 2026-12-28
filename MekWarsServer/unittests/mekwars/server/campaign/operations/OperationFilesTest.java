@@ -50,7 +50,6 @@ import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.TestCampaign;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests reading the files of the operations, and writing the list of them for the clients. */
@@ -129,10 +128,7 @@ class OperationFilesTest {
         assertEquals("Davion$Liao$".length(), factions.length(), factions);
     }
 
-    // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fix.
-
     @Test
-    @Disabled("Bug: the file of a short operation stays open, so that Windows does not let anyone replace it")
     void filesAreClosed() throws IOException {
         Path file = writeFile("short", "Test Raid 3.txt", "OperationRange=77\n");
 
@@ -149,7 +145,7 @@ class OperationFilesTest {
         assertTrue(new OperationManager().hasMULOnlyOps());
     }
 
-    /** Writes a file that is deleted when the tests end, because the loader keeps it open. */
+    /** Writes a file that is deleted when the tests end. */
     private static Path writeFile(String folder, String name, String content) throws IOException {
         Path file = FOLDER.resolve(folder).resolve(name);
         Files.writeString(file, content);

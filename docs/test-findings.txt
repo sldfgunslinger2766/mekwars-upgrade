@@ -32,43 +32,10 @@ CONFIRMED: other classes of the server
 
 Paths from here on start in MekWarsServer/src/mekwars/server.
 
-15. Commander in the description of an army                             campaign/SArmy.java, getDescription
-    Wrong: the tags around the commander are <iterator> and </iterator>, probably since a variable i was renamed.
-    Fix:   <i> and </i>
-    Test:  commanderIsInItalics in SArmyTest
-
-16. Battle armor in the description of an army                          campaign/SArmy.java, getInaccurateDescription
-    Wrong: with ShowUnitTypeCounts, battle armor counts as infantry, because BattleArmor is a subclass of Infantry.
-    Fix:   check for BattleArmor before Infantry.
-    Test:  battleArmorIsNotInfantry in SArmyTest
-
 19. Mercenary contracts without an employer                             campaign/mercenaries/MercHouse.java, toString
     Wrong: contracts are stored by the name of the mercenary, but removed by the name of the employing player.
     Fix:   remove them by getPlayerName(), or with removeIf on the values.
     Test:  contractWithoutAnEmployerIsRemoved in SHouseTest
-
-20. Files of operations stay open                                       campaign/operations/OperationLoader.java
-    Wrong: the FileInputStream of the short operation is never closed. On Windows nobody can replace the file while the
-           server runs, until Java happens to clean up.
-    Fix:   try-with-resources, as for the long operation.
-    Test:  filesAreClosed in OperationFilesTest
-
-21. Names in the backup of the data folder                              util/AutomaticBackup.java, zipBackupData
-    Wrong: on Windows the names contain backslashes. Other systems do not unpack them into folders.
-    Fix:   replace File.separatorChar by '/'.
-    Test:  namesInTheArchiveHaveSlashes in AutomaticBackupTest
-
-22. News with special characters                                        util/rss/FeedMessage.java
-    Wrong: a) & and < are written without escaping, and break the whole news feed for all readers.
-           b) a < without a > after it fails with an exception in the constructor.
-    Fix:   remove tags with a regular expression, then escape the text for XML.
-    Test:  feedCanHaveAmpersands and newsCanHaveALessThanSign in PublishedFilesTest
-
-23. Texts of players for the Discord bot                                util/SPlayerToJSON.java
-    Wrong: a quotation mark or backslash in a player's text makes the JSON file invalid. BattleToJSON escapes only
-           quotation marks in the model of a unit.
-    Fix:   write the files with a JSON library.
-    Test:  playerWithQuotationMarksIsWrittenAsJson in PublishedFilesTest
 
 25. Hidden market and full hangars (deliberate, not an error)           campaign/market/HighestSealedBidAuction.java:187
     With HiddenBMUnits, the winner gets the unit even without room for it (hasRoomForUnit). The same in
@@ -127,44 +94,6 @@ CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
 
 CONFIRMED: Common (files in Common/src/mekwars/common)
 ------------------------------------------------------
-
-59. Flags after one was removed
-    File:  flags/FlagSet.java:121
-    Wrong: getFlagKey counts from 0 to the number of flags. After a flag was removed there is a gap:
-           NullPointerException, and the last flag is not found.
-    Fix:   go through flagNames.entrySet().
-    Test:  otherFlagsStayUsableAfterRemovingOne in FlagSetTest
-
-60. File of the flags stays open
-    File:  flags/FlagSet.java:242
-    Wrong: loadFromDisk does not close the file. Windows then does not let anybody replace or delete it.
-    Fix:   try-with-resources
-    Test:  theFileIsClosedAfterReading in FlagSetTest
-
-61. Pictures without a folder
-    File:  util/HTMLHelper.java:53
-    Wrong: imageTag(path) writes "null" before the path, so that the pictures of terrains are not found.
-    Fix:   use "" for the missing values.
-    Test:  imagesWithoutAFolderKeepTheirPath in TextUtilTest
-
-62. Forecast of the wind
-    File:  AdvancedTerrain.java:1195 to 1231
-    Wrong: The chance of each wind is compared with weatherProb instead of windProb. A wind that is less likely can
-           be named.
-    Fix:   compare with windProb.
-    Test:  theForecastNamesTheMostLikelyWind in TerrainTextTest
-
-63. Comparison of continents
-    File:  Continent.java:98
-    Wrong: equals gives the opposite: a continent is not equal to itself. Nothing calls it directly now.
-    Fix:   compare size, environment and terrain; add hashCode.
-    Test:  aContinentIsEqualToItself in ContinentTest
-
-64. Number of C3 networks
-    File:  Army.java:434
-    Wrong: Counts linked units, not networks. Nothing outside of Army uses it now.
-    Fix:   count the different masters.
-    Test:  threeSlavesOfOneMasterAreOneNetwork in UnitAndArmyTest
 
 
 
@@ -247,10 +176,12 @@ READ, WITHOUT A TEST
     of range. The feature looks unfinished; it has no tests. Left alone on purpose.
 
 66. Smaller observations in Common; check the intention first           Common/src/mekwars/common
-    a) FlagSet.save(file) creates that file, but always writes to ./data/pFlags.dat. The only caller uses this path.
-    b) CCampaign.decodeCommand has a case "stringTokenizer", probably a wrong renaming of "ST".
-    c) PlanetEnvironment.binOut does not send the probability of the environment.
-    d) StringUtils.aOrAn makes two spaces ("A  Mek").
+    a) (corrected)
+    b) CCampaign.decodeCommand has a case "stringTokenizer", probably a wrong renaming of "ST". The server sends no
+       campaign command of either name ("PL|ST" is another one), so it has no effect.
+    c) PlanetEnvironment.binOut does not send the probability of the environment. Sending it would change the protocol
+       between client and server.
+    d) (corrected)
     e) CPlayer.updateOperations: a message that was cut off adds an operation "-1".
 
 80. Smaller observations in the server commands; not tested            campaign/commands

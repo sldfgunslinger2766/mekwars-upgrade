@@ -56,7 +56,6 @@ import mekwars.common.campaign.operations.DefaultOperation;
 import mekwars.common.campaign.operations.Operation;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -216,10 +215,7 @@ class SArmyTest {
         assertEquals("(Units: 1 Meks / BV: 1000)", army.getDescription(false));
     }
 
-    // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fix.
-
     @Test
-    @Disabled("Bug: battle armor counts as infantry in the description")
     void battleArmorIsNotInfantry() {
         campaign.set("ShowUnitTypeCounts", true);
         army.addUnit(unit(11, Unit.BATTLEARMOR, 100));
@@ -231,7 +227,6 @@ class SArmyTest {
     }
 
     @Test
-    @Disabled("Bug: the tags around the commander are <iterator> instead of <i>")
     void commanderIsInItalics() {
         army.addUnit(unit(11, Unit.MEK, 1000));
         when(units.get(11).getSmallDescription()).thenReturn("Atlas");

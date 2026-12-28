@@ -35,7 +35,6 @@ package mekwars.common.flags;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -119,13 +118,10 @@ public class FlagSet {
      * @return integer key ID
      */
     protected int getFlagKey(String name) {
-        if (flagNames.isEmpty()) {
-            return -1;
-        }
-
-        for (int i = 0; i < flagNames.size(); i++) {
-            if (flagNames.get(i).equalsIgnoreCase(name)) {
-                return i;
+        // the keys can have gaps after a flag was removed
+        for (Map.Entry<Integer, String> flag : flagNames.entrySet()) {
+            if (flag.getValue().equalsIgnoreCase(name)) {
+                return flag.getKey();
             }
         }
 
@@ -202,12 +198,8 @@ public class FlagSet {
             }
         }
 
-        try {
-            FileWriter fileWriter = new FileWriter("./data/pFlags.dat");
-            BufferedWriter out = new BufferedWriter(fileWriter);
+        try (BufferedWriter out = new BufferedWriter(new FileWriter(file))) {
             out.write(export());
-            out.close();
-            fileWriter.close();
         } catch (IOException e) {
             LOGGER.error(e, "Error saving pFlags.dat");
         }
@@ -245,20 +237,13 @@ public class FlagSet {
             return;
         }
 
-        try {
-            FileReader fileReader = new FileReader(file);
-            BufferedReader bufferedReader = new BufferedReader(fileReader);
+        try (BufferedReader bufferedReader = new BufferedReader(new FileReader(file))) {
             String string;
-
-            try {
-                while ((string = bufferedReader.readLine()) != null) {
-                    loadDefaults(string);
-                }
-            } catch (IOException e) {
-                LOGGER.error(e, "Error reading pFlags.dat");
+            while ((string = bufferedReader.readLine()) != null) {
+                loadDefaults(string);
             }
-        } catch (FileNotFoundException e) {
-            LOGGER.error(e, "No pFlags.dat. Returning");
+        } catch (IOException e) {
+            LOGGER.error(e, "Error reading {}", file.getName());
         }
     }
 

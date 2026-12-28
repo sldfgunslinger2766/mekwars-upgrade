@@ -41,7 +41,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -88,7 +87,6 @@ class FlagSetTest {
     }
 
     @Test
-    @Disabled("Bug: loadFromDisk does not close the file, so it stays locked (seen on Windows)")
     void theFileIsClosedAfterReading(@TempDir Path folder) throws IOException {
         Path file = folder.resolve("flags.dat");
         Files.writeString(file, three().export());
@@ -111,7 +109,6 @@ class FlagSetTest {
     }
 
     @Test
-    @Disabled("Bug: after a flag is removed, the flags with higher numbers can not be found (NullPointerException)")
     void otherFlagsStayUsableAfterRemovingOne() {
         FlagSet flags = three();
         flags.clearFlag("rookie");
@@ -137,5 +134,14 @@ class FlagSetTest {
         flags.addFlag("veteran", 1, true);
         flags.addFlag("officer", 2, false);
         return flags;
+    }
+
+    @Test
+    void flagsAreSavedInTheGivenFile(@TempDir Path folder) throws IOException {
+        Path file = folder.resolve("flags.dat");
+
+        three().save(file.toFile());
+
+        assertEquals(three().export(), Files.readString(file));
     }
 }

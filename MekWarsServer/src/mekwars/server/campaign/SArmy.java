@@ -405,12 +405,13 @@ public class SArmy extends Army {
                         numVTOLs++;
                     } else if (entity instanceof Tank) {
                         numVees++;
+                    } else if (entity instanceof BattleArmor) {
+                        // BattleArmor is a kind of Infantry for MegaMek
+                        numBA++;
                     } else if (entity instanceof Infantry) {
                         numInf++;
                     } else if (entity instanceof Aero) {
                         numAero++;
-                    } else if (entity instanceof BattleArmor) {
-                        numBA++;
                     } else if (entity instanceof ProtoMek) {
                         numProtos++;
                     }
@@ -525,13 +526,13 @@ public class SArmy extends Army {
                 SUnit next = (SUnit) iterator.next();
 
                 if (isCommander(next.getId())) {
-                    result.append("<iterator>");
+                    result.append("<i>");
                 }
 
                 result.append(next.getSmallDescription());
 
                 if (isCommander(next.getId())) {
-                    result.append("</iterator>");
+                    result.append("</i>");
                 }
 
                 if (iterator.hasNext()) {

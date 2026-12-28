@@ -4,6 +4,16 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ The news feed can have texts with "&" and "<", also in the name of the server and in NewsURL. Before, they broke the
+  feed for all readers. Its titles have no HTML tags any more.
++ The JSON files for the Discord bot (data/discord/players) and the battle board (data/django/battles) are valid with
+  any text of a player and any name of a unit. The names of their fields are the same as before.
++ The backup of the data folder (data*.zip) can also be unpacked on Linux and macOS if the server runs on Windows.
++ The server no longer keeps the files of operations and of player flags open, so that they can be replaced on Windows
+  while it runs.
++ The other player flags still work after one was removed.
++ Descriptions of armies count battle armor as such (ShowUnitTypeCounts) and show the commander in italics.
++ The paths of the pictures of terrains are correct again, and the forecast names the most likely wind.
 + Corrections of repairs and parts. Operators, please note that complete repairs (UseSimpleRepair) cost less now:
   - Every missing point of armor is paid once. Before, it was charged again for each damaged location after it, and
     intact rear armor cost work. Raise the CostPoint... settings if repairs become too cheap. The estimate in the repair

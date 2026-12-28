@@ -48,6 +48,7 @@
  */
 package mekwars.server.util.rss;
 
+import mekwars.common.util.HtmlUtil;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -65,25 +66,18 @@ public class FeedMessage {
     private String title;
     private String link;
 
-    private StringBuffer msgBody;
-
     public FeedMessage(String title, String category, String description) {
-        this.title = title;
+        this.title = withoutTags(title);
         this.category = category;
-        this.msgBody = new StringBuffer(description);
-
-        if (description.isEmpty()) {
-            this.description = " ";
-        } else {
-            // Delete any html tags in the body
-            while (msgBody.indexOf("<") > -1) {
-                msgBody.delete(msgBody.indexOf("<"), msgBody.indexOf(">") + 1);
-            }
-            this.description = msgBody.toString();
-        }
+        this.description = description.isEmpty() ? " " : withoutTags(description);
         guid = java.util.UUID.randomUUID().toString();
         link = CampaignMain.campaignMain.getConfig("NewsURL");
         pubDate = new java.text.SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss Z").format(new java.util.Date());
+    }
+
+    /** Deletes the HTML tags of a text. Other texts with a "<" stay as they are. */
+    private static String withoutTags(String text) {
+        return text.replaceAll("</?[a-zA-Z][^<>]*>", "");
     }
 
     /**
@@ -111,6 +105,6 @@ public class FeedMessage {
      * @return a completed xml tag
      */
     private String addAttribute(String name, String body) {
-        return "<" + name + ">" + body + "</" + name + ">\n";
+        return "<" + name + ">" + HtmlUtil.text(body) + "</" + name + ">\n";
     }
 }

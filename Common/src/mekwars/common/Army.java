@@ -53,6 +53,7 @@
  */
 package mekwars.common;
 
+import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.Iterator;
 import java.util.Vector;
@@ -467,7 +468,7 @@ public class Army {
     public int getNumberOfNetworks() {
         int count = 0;
 
-        for (int uid : c3Network.values()) {
+        for (int uid : new HashSet<>(c3Network.values())) {
 
             try {
                 Unit master = getUnit(uid);

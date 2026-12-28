@@ -49,6 +49,7 @@
 package mekwars.server.util.rss;
 
 import megamek.logging.MMLogger;
+import mekwars.common.util.HtmlUtil;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -126,13 +127,13 @@ public class Feed {
         StringBuilder sb = new StringBuilder();
         sb.append("<channel>\n");
         sb.append("<atom:link href=\"" +
-                        CampaignMain.campaignMain.getConfig("NewsURL") +
+                        HtmlUtil.text(CampaignMain.campaignMain.getConfig("NewsURL")) +
                         "\" rel=\"self\" type=\"application/rss+xml\" />\n");
         sb.append("<title>");
-        sb.append(CampaignMain.campaignMain.getServer().getConfigParam("SERVERNAME") + " News Feed");
+        sb.append(HtmlUtil.text(CampaignMain.campaignMain.getServer().getConfigParam("SERVERNAME")) + " News Feed");
         sb.append("</title>\n");
         sb.append("<link>");
-        sb.append(CampaignMain.campaignMain.getServer().getConfigParam("TRACKERLINK"));
+        sb.append(HtmlUtil.text(CampaignMain.campaignMain.getServer().getConfigParam("TRACKERLINK")));
         sb.append("</link>\n");
         sb.append("<description>Campaign News</description>\n");
         return sb.toString();

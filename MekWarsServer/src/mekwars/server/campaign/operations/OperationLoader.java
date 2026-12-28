@@ -95,8 +95,8 @@ public class OperationLoader {
 
         //attempt to load short vals
         String shortFilename = String.format("./data/operations/short/%s", opName);
-        try {
-            opValues.load(new FileInputStream(shortFilename));
+        try (FileInputStream shortValues = new FileInputStream(shortFilename)) {
+            opValues.load(shortValues);
         } catch (Exception e) {
             LOGGER.error(e, "Problems loading short op: {}", opName);
         }
@@ -134,8 +134,8 @@ public class OperationLoader {
 
         //attempt load
         String modFilename = String.format("./data/operations/modifiers/%s", opName);
-        try {
-            modValues.load(new java.io.FileInputStream(modFilename));
+        try (FileInputStream modFile = new FileInputStream(modFilename)) {
+            modValues.load(modFile);
         } catch (Exception e) {
             LOGGER.error(e, String.format("Problems loading mod op: %s", opName));
         }

@@ -233,18 +233,18 @@ public class AutomaticBackup extends Thread {
         java.io.File folder = new java.io.File(path);
 
         java.io.File[] files = folder.listFiles();
-        java.util.zip.ZipEntry entry;
 
         try {
             for (int i = 0; i < files.length; i++) {
+                // not File.getPath(): on Windows it has backslashes, which other systems do not take for folders
+                String entryName = path + "/" + files[i].getName();
                 if (files[i].isDirectory()) {
-                    entry = new java.util.zip.ZipEntry(files[i].getPath() + "/");
-                    zipFile.putNextEntry(entry);
-                    zipBackupData(files[i].getPath());
+                    zipFile.putNextEntry(new java.util.zip.ZipEntry(entryName + "/"));
+                    zipBackupData(entryName);
                     continue;
                 }
 
-                addFile(files[i], path + "/" + files[i].getName());
+                addFile(files[i], entryName);
             }
         } catch (Exception ex) {
             LOGGER.error("Unable to backup server data files: " + path);
