@@ -38,8 +38,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
-
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
@@ -54,6 +54,8 @@ import mekwars.common.flags.ResultsFlags;
 import mekwars.common.gui.ClientTheme;
 
 public class FlagTable extends JTable implements ActionListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.OperationsEditor.dialog.FlagTable");
 
     /**
      *
@@ -120,11 +122,11 @@ public class FlagTable extends JTable implements ActionListener {
         });
 
         popup = new JPopupMenu();
-        JMenuItem addItem = new JMenuItem("Add");
+        JMenuItem addItem = new JMenuItem(MESSAGES.getString("add"));
         addItem.setActionCommand("Add");
         addItem.addActionListener(this);
         popup.add(addItem);
-        JMenuItem delItem = new JMenuItem("Delete");
+        JMenuItem delItem = new JMenuItem(MESSAGES.getString("delete"));
         delItem.setActionCommand("Del");
         delItem.addActionListener(this);
         popup.add(delItem);
@@ -281,8 +283,8 @@ public class FlagTable extends JTable implements ActionListener {
         } else if (command.equalsIgnoreCase("Add")) {
             DefaultTableModel tableModel = (DefaultTableModel) getModel();
             String flagName = (String) JOptionPane.showInputDialog(parent,
-                  "Add which flag",
-                  "Select a flag",
+                  MESSAGES.getString("addWhichFlag"),
+                  MESSAGES.getString("selectAFlag"),
                   JOptionPane.PLAIN_MESSAGE,
                   null,
                   availableFlags.getFlagNames().toArray(),

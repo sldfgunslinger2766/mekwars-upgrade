@@ -45,10 +45,10 @@ import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import jakarta.annotation.Nullable;
 import mekhq.campaign.universe.PlanetarySystem;
 import mekwars.common.Planet;
 import mekwars.common.Unit;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Puts factories into {@code planets.xml}, at the places where MegaMek's unit files say that the units are made.

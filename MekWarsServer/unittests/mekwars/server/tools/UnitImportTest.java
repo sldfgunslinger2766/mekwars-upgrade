@@ -86,6 +86,7 @@ class UnitImportTest {
     }
 
     private static String createOldMek(String model) throws IOException {
+        // CHECKSTYLE IGNORE ForbiddenWords FOR 1 LINES
         return readOldFile("mechs.zip", "3039u/Javelin JVN-10N.mtf").replaceFirst("JVN-10N", model);
     }
 

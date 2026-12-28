@@ -45,6 +45,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.io.Serial;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import java.util.TreeSet;
 import javax.swing.*;
@@ -80,6 +81,8 @@ import mekwars.common.util.SpringLayoutHelper;
  * practice this dialog does <em>not</em> block the caller the way a typical modal dialog would.
  */
 public class ArmyViewerDialog extends JDialog implements ActionListener, ListSelectionListener, ItemListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.dialogs.ArmyViewerDialog");
     /** Viewer mode: army is being picked to defend against an incoming attack. */
     public static final int AVD_DEFEND = 0;
     /** Viewer mode: army is being picked to attack with. */
@@ -95,8 +98,8 @@ public class ArmyViewerDialog extends JDialog implements ActionListener, ListSel
     private final DefaultListModel<String> defaultModel;
     /** List widget showing the player's selectable armies (formatted via {@link #formatArmy(CArmy)}). */
     private final JList<String> armyList;
-    private final JButton bCancel = new JButton("Close");
-    private final JButton bSelect = new JButton("Select");
+    private final JButton bCancel = new JButton(MESSAGES.getString("close"));
+    private final JButton bSelect = new JButton(MESSAGES.getString("select"));
     /** Read-only roster preview of the currently-selected army (see {@link #previewArmy(int)}). */
     private final JTextArea armyView;
     /** Combo box for choosing a team number, shown only when {@link #teamNumbers} > 1 (defend mode). */
@@ -368,7 +371,7 @@ public class ArmyViewerDialog extends JDialog implements ActionListener, ListSel
             try {
 
                 if (armyList.getSelectedIndex() < 0) {
-                    javax.swing.JOptionPane.showMessageDialog(this, "Select an army to defend with or click cancel");
+                    javax.swing.JOptionPane.showMessageDialog(this, MESSAGES.getString("selectAnArmyToDefendWith"));
                     return;
                 }
 
@@ -385,7 +388,7 @@ public class ArmyViewerDialog extends JDialog implements ActionListener, ListSel
                         team = teamBox.getSelectedIndex();
 
                         if (team == -1) {
-                            JOptionPane.showMessageDialog(this, "You must pick a Team!");
+                            JOptionPane.showMessageDialog(this, MESSAGES.getString("youMustPickATeam"));
                             return;
                         } else {team++;}
                     }

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2011
  *
  *
@@ -12,6 +45,7 @@
 package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
@@ -26,6 +60,8 @@ import mekwars.common.util.SpringLayoutHelper;
  * @author Spork
  */
 public class DisconnectionPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.DisconnectionPanel");
 
     /**
      *
@@ -41,50 +77,32 @@ public class DisconnectionPanel extends JPanel {
         JPanel discoSpring = new JPanel(new SpringLayout());
 
         JTextField baseTextField = new JTextField(5);
-        discoSpring.add(new JLabel("Additional Units Destroyed:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Number of disconnecting players' units destroyed,<br>" +
-                                           "in addition to those already dead from IPUs.</html>");
+        discoSpring.add(new JLabel(MESSAGES.getString("additionalUnitsDestroyed"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfDisconnectingPlayersUnitsDestroyed.toolTip"));
         baseTextField.setName("DisconnectionAddUnitsDestroyed");
         discoSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        discoSpring.add(new JLabel("Additional Units Ejected:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Number of disconnecting players' units ejected,<br>" +
-                                           "in addition to those already marked as salvage<br>" +
-                                           "by the in-game status updates.</html>");
+        discoSpring.add(new JLabel(MESSAGES.getString("additionalUnitsEjected"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfDisconnectingPlayersUnitsEjected.toolTip"));
         baseTextField.setName("DisconnectionAddUnitsSalvage");
         discoSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        discoSpring.add(new JLabel("Time Before Report:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Amount of time, in seconds, disconnecting player<br>" +
-                                           "has to return before games is auto resolved.</html>");
+        discoSpring.add(new JLabel(MESSAGES.getString("timeBeforeReport"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountOfTimeInSecondsDisconnecting.toolTip"));
         baseTextField.setName("DisconnectionTimeToReport");
         discoSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        discoSpring.add(new JLabel("Reconnection Grace Period:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Amount of time added (sec) back to disconnection counter when<br>" +
-                                           "a player returns. For example, if there are 10 minutes<br>" +
-                                           "before a report and a grace period of 3 minutes, a player<br>" +
-                                           "who leaves for 6 minutes and then returns will have 6 minutes<br>" +
-                                           "(10m to report - 6 minutes offline + 2 min grace period = 6 min)<br>" +
-                                           "to return if he leaves the server a second time. This keeps<br>" +
-                                           "players who need to leave/recon because of a crash from being<br>" +
-                                           "penalized but prevents people from repeatedly disconnecting for<br>" +
-                                           "long periods of time as a delaying tactic.");
+        discoSpring.add(new JLabel(MESSAGES.getString("reconnectionGracePeriod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountOfTimeAddedSecBack.toolTip"));
         baseTextField.setName("DisconnectionGracePeriod");
         discoSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        discoSpring.add(new JLabel("% of normal pay:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Percentage of normal pay (0-100) given to players<br>" +
-                                           "who disconnect. Loser modifiers are applied normally.</html>");
+        discoSpring.add(new JLabel(MESSAGES.getString("ofNormalPay"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("percentageOfNormalPay0100.toolTip"));
         baseTextField.setName("DisconnectionPayPercentage");
         discoSpring.add(baseTextField);
 

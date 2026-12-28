@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * Original author - Torren (torren@users.sourceforge.net)
@@ -25,6 +58,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.*;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -80,6 +114,8 @@ import mekwars.common.util.UnitUtils;
  * bottom.
  */
 public class BulkRepairDialog extends JFrame implements ActionListener, KeyListener, ChangeListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.dialogs.BulkRepairDialog");
 
     @Serial
     private static final long serialVersionUID = 2053155152906533410L;
@@ -187,20 +223,20 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
 
         // stored values.
 
-        JButton okayButton = new JButton("Start Repairs");
+        JButton okayButton = new JButton(MESSAGES.getString("startRepairs"));
         if (isSalvage()) {
-            okayButton.setText("Start Salvage");
+            okayButton.setText(MESSAGES.getString("startSalvage"));
         }
         // Set the tooltips and actions for dialogue buttons
         okayButton.setActionCommand(okayCommand);
         okayButton.addActionListener(this);
-        okayButton.setToolTipText("Start Bulk Repairs.");
+        okayButton.setToolTipText(MESSAGES.getString("startBulkRepairs.toolTip"));
         okayButton.setMnemonic('S');
 
-        JButton cancelButton = new JButton("Close");
+        JButton cancelButton = new JButton(MESSAGES.getString("close"));
         cancelButton.setActionCommand(cancelCommand);
         cancelButton.addActionListener(this);
-        cancelButton.setToolTipText("Close the bulk repair dialog");
+        cancelButton.setToolTipText(MESSAGES.getString("closeTheBulkRepairDialog.toolTip"));
         cancelButton.setDefaultCapable(true);
 
         // CREATE THE PANELS
@@ -407,12 +443,12 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
             techList = new String[] { "Green", "Reg", "Vet", "Elite" };
         }
 
-        repairBox.add(new JLabel("Repair Type"));
-        techBox.add(new JLabel("Tech Type", SwingConstants.LEFT));
-        rollBox.add(new JLabel("Base Roll", SwingConstants.LEFT));
-        costBox.add(new JLabel("Cost", SwingConstants.LEFT));
+        repairBox.add(new JLabel(MESSAGES.getString("repairType")));
+        techBox.add(new JLabel(MESSAGES.getString("techType"), SwingConstants.LEFT));
+        rollBox.add(new JLabel(MESSAGES.getString("baseRoll"), SwingConstants.LEFT));
+        costBox.add(new JLabel(MESSAGES.getString("cost"), SwingConstants.LEFT));
         if (isSimple()) {
-            timeBox.add(new JLabel("Time", SwingConstants.LEFT));
+            timeBox.add(new JLabel(MESSAGES.getString("time"), SwingConstants.LEFT));
         }
 
         // Text boxes
@@ -441,16 +477,16 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
             costField = new JLabel("0");
             costField.setAlignmentX(Component.CENTER_ALIGNMENT);
             costField.setPreferredSize(new Dimension(50, 100));
-            costField.setToolTipText("This is an estimated cost based on tech type and base roll");
+            costField.setToolTipText(MESSAGES.getString("thisIsAnEstimatedCostBased.toolTip"));
             costBox.add(costField);
 
             timeField = new JLabel("0", SwingConstants.LEFT);
             timeField.setPreferredSize(new Dimension(50, 100));
-            timeField.setToolTipText("This is an estimated time based on tech type and base roll");
+            timeField.setToolTipText(MESSAGES.getString("thisIsAnEstimatedTimeBased.toolTip"));
             timeBox.add(timeField);
         }
 
-        JCheckBox repairCB = new JCheckBox("Armor");
+        JCheckBox repairCB = new JCheckBox(MESSAGES.getString("armor"));
         repairCB.addKeyListener(this);
         repairCB.addActionListener(this);
         repairCB.setActionCommand(Integer.toString(ARMOR));
@@ -511,9 +547,9 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
         blankPanel2.add(new JLabel(" "));
 
         costField = new JLabel("0");
-        costField.setToolTipText("This is an estimated cost based on tech type and base roll");
+        costField.setToolTipText(MESSAGES.getString("thisIsAnEstimatedCostBased.toolTip"));
         totalPanel.add(costField);
-        totalTextPanel.add(new JLabel("Estimated Total:"));
+        totalTextPanel.add(new JLabel(MESSAGES.getString("estimatedTotal")));
 
         masterBox.add(blankPanel1);
         masterBox.add(blankPanel2);

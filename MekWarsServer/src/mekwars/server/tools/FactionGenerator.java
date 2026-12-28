@@ -53,10 +53,10 @@ import javax.xml.stream.XMLOutputFactory;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamWriter;
 
+import jakarta.annotation.Nullable;
 import megamek.common.universe.Faction2;
 import megamek.common.universe.FactionTag;
 import megamek.common.universe.Factions2;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Makes the {@code factions.xml} of a new campaign from MegaMek's faction data, the files in

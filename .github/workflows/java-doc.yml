@@ -1,0 +1,59 @@
+# Publishes the JavaDoc on GitHub Pages. This needs Pages with the source "GitHub Actions" in the settings of the
+# repository, and the repository variable PUBLISH_JAVADOC with the value true.
+name: JavaDoc Generation
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  java_doc:
+    if: vars.PUBLISH_JAVADOC == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out MekWars
+        uses: actions/checkout@v7
+        with:
+          path: mekwars
+          persist-credentials: false
+
+      - name: Set up the MegaMek suite
+        uses: ./mekwars/.github/actions/suite-setup
+
+      - name: Build with Gradle
+        working-directory: mekwars
+        run: |
+          ./gradlew javadoc
+          mkdir site
+          echo '<!DOCTYPE html><title>MekWars JavaDoc</title><h1>MekWars JavaDoc</h1><ul>' > site/index.html
+          for folder in */build/docs/javadoc; do
+            module="${folder%%/*}"
+            cp -r "$folder" "site/$module"
+            echo "<li><a href=\"$module/index.html\">$module</a></li>" >> site/index.html
+          done
+          echo '</ul>' >> site/index.html
+
+      - name: Upload static files as artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: mekwars/site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    needs: java_doc
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

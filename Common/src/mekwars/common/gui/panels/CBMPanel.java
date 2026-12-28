@@ -41,8 +41,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.Serial;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
-
 import javax.swing.JButton;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -52,15 +52,14 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SpringLayout;
 
 import megamek.codeUtilities.MathUtility;
-import megamek.common.units.Entity;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.CBMUnit;
 import mekwars.common.campaign.CCampaign;
 import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.clientutils.protocol.IClient;
-import mekwars.common.gui.UnitDetails;
 import mekwars.common.gui.MekInfo;
 import mekwars.common.gui.TableSorter;
+import mekwars.common.gui.UnitDetails;
 import mekwars.common.gui.dialogs.SellUnitDialog;
 import mekwars.common.gui.models.BlackMarketModel;
 import mekwars.common.util.SpringLayoutHelper;
@@ -78,6 +77,7 @@ import mekwars.common.util.SpringLayoutHelper;
  */
 
 public class CBMPanel extends JPanel {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.panels.CBMPanel");
     private static final MMLogger LOGGER = MMLogger.create(CBMPanel.class);
 
     @Serial
@@ -228,7 +228,7 @@ public class CBMPanel extends JPanel {
         pnlBuy.setLayout(new GridBagLayout());
 
         JScrollPane spMarket = new JScrollPane();
-        spMarket.setToolTipText("Click on the column header to sort.");
+        spMarket.setToolTipText(MESSAGES.getString("clickOnTheColumnHeaderTo.toolTip"));
         spMarket.setPreferredSize(new Dimension(300, 370));
         tblMarket.setDoubleBuffered(true);
         spMarket.setViewportView(tblMarket);
@@ -244,28 +244,28 @@ public class CBMPanel extends JPanel {
         JPanel panelButtonWrapper = new JPanel();
         pnlBuyButtons.setLayout(new SpringLayout());
 
-        btnShowMek.setText("Show Unit");
+        btnShowMek.setText(MESSAGES.getString("showUnit"));
         btnShowMek.addActionListener(this::btnShowMekActionPerformed);
 
         spacingPanel1 = new JPanel();
         spacingPanel1.setMaximumSize(new Dimension(20, 1));
 
-        btnBid.setText("Place Bid");
+        btnBid.setText(MESSAGES.getString("placeBid"));
         btnBid.setEnabled(false);
         btnBid.addActionListener(this::btnBidActionPerformed);
 
-        btnRecallBid.setText("Retract Bid");
+        btnRecallBid.setText(MESSAGES.getString("retractBid"));
         btnRecallBid.setEnabled(false);
         btnRecallBid.addActionListener(this::btnRecallBidActionPerformed);
 
         spacingPanel2 = new JPanel();
         spacingPanel2.setMaximumSize(new Dimension(20, 1));
 
-        btnRecallUnit.setText("Remove Unit");
+        btnRecallUnit.setText(MESSAGES.getString("removeUnit"));
         btnRecallUnit.setEnabled(false);
         btnRecallUnit.addActionListener(this::btnRecallUnitActionPerformed);
 
-        btnSellUnit.setText("Sell Unit");
+        btnSellUnit.setText(MESSAGES.getString("sellUnit"));
         btnSellUnit.addActionListener(this::btnSellUnitActionPerformed);
 
         JPanel spacingPanel3 = new JPanel();
@@ -411,7 +411,7 @@ public class CBMPanel extends JPanel {
                             true,
                             true,
                             cbmUnit.getMinBid())),
-                      "Amount to Bid",
+                      MESSAGES.getString("amountToBid"),
                       JOptionPane.PLAIN_MESSAGE);
 
                 //Clicked Cancel

@@ -37,6 +37,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JMenu;
@@ -59,6 +60,8 @@ import mekwars.common.util.PluginJarLoader;
  * (e.g. {@code "MA|<user>"} for mail, {@code "SM|N"} for sort-by-name) that this class parses and acts on.
  */
 public class UserListPopupListener extends MouseAdapter implements ActionListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.listeners.UserListPopupListener");
     private final static MMLogger LOGGER = MMLogger.create(UserListPopupListener.class);
 
     /** The user-list panel this listener is attached to; supplies the client, model, and JList it acts on. */
@@ -163,7 +166,7 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
                     popup.add(item);
 
                     if (cUserListPanel.isLoggedIn() && user.getStatus() != IClient.STATUS_LOGGED_OUT) {
-                        JMenu sendMen = new JMenu("Send");
+                        JMenu sendMen = new JMenu(MESSAGES.getString("send"));
 
                         item = new JMenuItem(String.format("Send %s", panelClient.moneyOrFluMessage(true,
                               false,
@@ -182,20 +185,20 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
                         item.addActionListener(this);
                         sendMen.add(item);
 
-                        item = new JMenuItem("Send Unit");
+                        item = new JMenuItem(MESSAGES.getString("sendUnit"));
                         item.setActionCommand(String.format("TU|%s", userName));
                         item.addActionListener(this);
                         sendMen.add(item);
 
                         if (MathUtility.parseBoolean(panelClient.getServerConfigs("AllowPersonalPilotQueues"), false)) {
-                            item = new JMenuItem("Send Pilot");
+                            item = new JMenuItem(MESSAGES.getString("sendPilot"));
                             item.setActionCommand(String.format("TP|%s", userName));
                             item.addActionListener(this);
                             sendMen.add(item);
                         }
 
                         if (MathUtility.parseBoolean(panelClient.getServerConfigs("UseDirectSell"), false)) {
-                            item = new JMenuItem("Direct Sell Unit");
+                            item = new JMenuItem(MESSAGES.getString("directSellUnit"));
                             item.setActionCommand(String.format("DSU|%s", userName));
                             item.addActionListener(this);
                             sendMen.add(item);
@@ -204,7 +207,7 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
                         popup.add(sendMen);
                     }
 
-                    JMenu blockMen = new JMenu("Block");
+                    JMenu blockMen = new JMenu(MESSAGES.getString("block"));
 
                     /*
                      * Mute/Unmute the player. Detect the name string in the ignore
@@ -227,12 +230,12 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
                     }
 
                     if (!matched) {
-                        item = new JMenuItem("Mute (Main)");
+                        item = new JMenuItem(MESSAGES.getString("muteMain"));
                         item.setActionCommand(String.format("MU|%s|PUBLIC", userName));
                         item.addActionListener(this);
                         blockMen.add(item);
                     } else {
-                        item = new JMenuItem("Unmute (Main)");
+                        item = new JMenuItem(MESSAGES.getString("unmuteMain"));
                         item.setActionCommand(String.format("UMU|%s|PUBLIC", userName));
                         item.addActionListener(this);
                         blockMen.add(item);
@@ -253,12 +256,12 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
                     }
 
                     if (!matched) {
-                        item = new JMenuItem("Mute (Private)");
+                        item = new JMenuItem(MESSAGES.getString("mutePrivate"));
                         item.setActionCommand(String.format("MU|%s|PRIVATE", userName));
                         item.addActionListener(this);
                         blockMen.add(item);
                     } else {
-                        item = new JMenuItem("Unmute (Private)");
+                        item = new JMenuItem(MESSAGES.getString("unmutePrivate"));
                         item.setActionCommand(String.format("UMU|%s|PRIVATE", userName));
                         item.addActionListener(this);
                         blockMen.add(item);
@@ -279,12 +282,12 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
                         }
 
                         if (!matched) {
-                            item = new JMenuItem("Mute (House)");
+                            item = new JMenuItem(MESSAGES.getString("muteHouse"));
                             item.setActionCommand(String.format("MU|%s|HOUSE", userName));
                             item.addActionListener(this);
                             blockMen.add(item);
                         } else {
-                            item = new JMenuItem("Unmute (House)");
+                            item = new JMenuItem(MESSAGES.getString("unmuteHouse"));
                             item.setActionCommand(String.format("UMU|%s|HOUSE", userName));
                             item.addActionListener(this);
                             blockMen.add(item);
@@ -308,17 +311,17 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
                             }
 
                             if (isOnNoPlay) {
-                                item = new JMenuItem("Remove from No-Play");
+                                item = new JMenuItem(MESSAGES.getString("removeFromNoPlay"));
                                 item.setActionCommand(String.format("RNP|%s", userName));
                             } else {
-                                item = new JMenuItem("Add to No-Play");
+                                item = new JMenuItem(MESSAGES.getString("addToNoPlay"));
                                 item.setActionCommand(String.format("ANP|%s", userName));
                             }
 
                             item.addActionListener(this);
                             blockMen.add(item);
                         } else {//show blank
-                            item = new JMenuItem("No-Play");
+                            item = new JMenuItem(MESSAGES.getString("noPlay"));
                             item.setEnabled(false);
                             blockMen.add(item);
                         }
@@ -333,67 +336,67 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
                 // sort order, so clicking it flips the order (e.g. while currently descending, it reads
                 // "Ascending Order" and switching to that is exactly what it does).
                 if (cUserListPanel.getcUserListModel().getSortOrder() == CUserListPanel.SORT_ORDER_DESCENDING) {
-                    item = new JMenuItem("Ascending Order");
+                    item = new JMenuItem(MESSAGES.getString("ascendingOrder"));
                     item.setActionCommand("SO|A");
                 } else {
-                    item = new JMenuItem("Descending Order");
+                    item = new JMenuItem(MESSAGES.getString("descendingOrder"));
                     item.setActionCommand("SO|D");
                 }
                 item.addActionListener(this);
                 popup.add(item);
 
                 //Sort Sub-Menu
-                JMenu sortSub = new JMenu("Sort By");
+                JMenu sortSub = new JMenu(MESSAGES.getString("sortBy"));
                 popup.add(sortSub);
 
-                item = new JMenuItem("Name");
+                item = new JMenuItem(MESSAGES.getString("name"));
                 item.setActionCommand("SM|N");
                 item.addActionListener(this);
                 sortSub.add(item);
 
                 if (cUserListPanel.isLoggedIn()) {
-                    item = new JMenuItem("Faction");
+                    item = new JMenuItem(MESSAGES.getString("faction"));
                     item.setActionCommand("SM|H");
                     item.addActionListener(this);
                     sortSub.add(item);
 
-                    item = new JMenuItem("Experience");
+                    item = new JMenuItem(MESSAGES.getString("experience"));
                     item.setActionCommand("SM|E");
                     item.addActionListener(this);
                     sortSub.add(item);
 
                     if (!MathUtility.parseBoolean(panelClient.getServerConfigs("HideELO"), false)) {
-                        item = new JMenuItem("Rating");
+                        item = new JMenuItem(MESSAGES.getString("rating"));
                         item.setActionCommand("SM|R");
                         item.addActionListener(this);
                         sortSub.add(item);
                     }
 
-                    item = new JMenuItem("Status");
+                    item = new JMenuItem(MESSAGES.getString("status"));
                     item.setActionCommand("SM|S");
                     item.addActionListener(this);
                     sortSub.add(item);
                 }
-                item = new JMenuItem("User Level");
+                item = new JMenuItem(MESSAGES.getString("userLevel"));
                 item.setActionCommand("SM|L");
                 item.addActionListener(this);
                 sortSub.add(item);
 
-                item = new JMenuItem("Country");
+                item = new JMenuItem(MESSAGES.getString("country"));
                 item.setActionCommand("SM|C");
                 item.addActionListener(this);
                 sortSub.add(item);
 
                 popup.addSeparator();
 
-                JMenu settingSub = new JMenu("List Settings");
+                JMenu settingSub = new JMenu(MESSAGES.getString("listSettings"));
                 popup.add(settingSub);
 
                 // Each of these check-box settings items bakes the NEW (toggled) value into its action
                 // command up front (note the "!item.isSelected()"), so actionPerformed just needs to
                 // apply whatever value is in the command rather than re-deriving the flip itself.
                 //activity button
-                item = new JCheckBoxMenuItem("Activity Button");
+                item = new JCheckBoxMenuItem(MESSAGES.getString("activityButton"));
 
                 item.setSelected(panelClient.getConfig().isParam("USER_LIST_ACTIVITY_BUTTON"));
 
@@ -402,14 +405,14 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
                 settingSub.add(item);
 
                 //bold names
-                item = new JCheckBoxMenuItem("Bold Names");
+                item = new JCheckBoxMenuItem(MESSAGES.getString("boldNames"));
                 item.setSelected(panelClient.getConfig().isParam("USER_LIST_BOLD"));
                 item.setActionCommand(String.format("ULB|%s", !item.isSelected()));
                 item.addActionListener(this);
                 settingSub.add(item);
 
                 //color
-                item = new JCheckBoxMenuItem("Colored Names");
+                item = new JCheckBoxMenuItem(MESSAGES.getString("coloredNames"));
                 item.setSelected(panelClient.getConfig().isParam("USER_LIST_COLOR"));
                 item.setActionCommand(String.format("ULC|%s", !item.isSelected()));
                 item.addActionListener(this);
@@ -419,21 +422,21 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
                 // Unlike the other settings checkboxes above/below, "TD"'s action command does not encode
                 // the new state inline; actionPerformed's "TD" handler instead flips cUserListPanel's
                 // dedicated flag itself.
-                item = new JCheckBoxMenuItem("Dedicated Hosts");
+                item = new JCheckBoxMenuItem(MESSAGES.getString("dedicatedHosts"));
                 item.setSelected(cUserListPanel.isDedicated());
                 item.setActionCommand("TD");
                 item.addActionListener(this);
                 settingSub.add(item);
 
                 //player count
-                item = new JCheckBoxMenuItem("Player Count");
+                item = new JCheckBoxMenuItem(MESSAGES.getString("playerCount"));
                 item.setSelected(panelClient.getConfig().isParam("USER_LIST_COUNT"));
                 item.setActionCommand(String.format("ULN|%s", !item.isSelected()));
                 item.addActionListener(this);
                 settingSub.add(item);
 
                 //images
-                item = new JCheckBoxMenuItem("Status Images");
+                item = new JCheckBoxMenuItem(MESSAGES.getString("statusImages"));
                 item.setSelected(panelClient.getConfig().isParam("USER_LIST_IMAGE"));
                 item.setActionCommand(String.format("ULI|%s", !item.isSelected()));
                 item.addActionListener(this);

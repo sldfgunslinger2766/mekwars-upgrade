@@ -61,6 +61,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Serial;
+import java.util.ResourceBundle;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.Vector;
@@ -74,8 +75,8 @@ import mekwars.common.House;
 import mekwars.common.Unit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.ClientTheme;
-import mekwars.common.gui.UnitDetails;
 import mekwars.common.gui.TableSorter;
+import mekwars.common.gui.UnitDetails;
 import mekwars.common.util.BuildTableFile;
 import mekwars.common.util.BuildTableLine;
 import mekwars.common.util.SpringLayoutHelper;
@@ -98,6 +99,8 @@ import mekwars.common.util.UnitFileNames;
  * @author Salient (mwosux@gmail.com)
  */
 public class SolFreeBuildDialog extends JFrame implements ItemListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.dialogs.SolFreeBuildDialog");
     private static final MMLogger LOGGER = MMLogger.create(SolFreeBuildDialog.class);
 
     /** Required by {@link java.io.Serializable}; this dialog is never actually serialized over the wire. */
@@ -112,9 +115,9 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
     /** Sortable table listing the units available for construction from the currently selected build table. */
     private final JTable generalTable = new JTable();
     /** Re-requests the build table data from the server (see {@link #refreshButton_ActionPerformed()}). */
-    private final JButton refreshButton = new JButton("Reload Data");
+    private final JButton refreshButton = new JButton(MESSAGES.getString("reloadData"));
     /** Triggers construction of the currently selected unit (see {@link #createUnit_ActionPerformed()}). */
-    private final JButton createButton = new JButton("Create (ALT+C)");
+    private final JButton createButton = new JButton(MESSAGES.getString("createAltC"));
     /** Filters the build table by weight class: Light/Medium/Heavy/Assault. */
     private final JComboBox<String> weightClassCombo;
     /** Filters the build table by house/faction name (which build table file is read). */
@@ -193,7 +196,7 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
 
         // set max combo heights
         Dimension comboDim = new Dimension();
-        JLabel factionLabel = new JLabel("Faction: ", SwingConstants.RIGHT);
+        JLabel factionLabel = new JLabel(MESSAGES.getString("faction"), SwingConstants.RIGHT);
         comboDim.setSize(factionCombo.getMinimumSize().getWidth() * 1.5, factionLabel.getMinimumSize().getHeight() + 2);
 
         factionCombo.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
@@ -207,10 +210,10 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
         JPanel comboPanel = new JPanel(new SpringLayout());
         comboPanel.add(factionLabel);
         comboPanel.add(factionCombo);
-        JLabel typeLabel = new JLabel("Type: ", SwingConstants.RIGHT);
+        JLabel typeLabel = new JLabel(MESSAGES.getString("type"), SwingConstants.RIGHT);
         comboPanel.add(typeLabel);
         comboPanel.add(unitTypeCombo);
-        JLabel weightLabel = new JLabel("Class: ", SwingConstants.RIGHT);
+        JLabel weightLabel = new JLabel(MESSAGES.getString("class"), SwingConstants.RIGHT);
         comboPanel.add(weightLabel);
         comboPanel.add(weightClassCombo);
         SpringLayoutHelper.setupSpringGrid(comboPanel, 3, 2);
@@ -226,7 +229,7 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
         weightClassCombo.addItemListener(this);
 
         // allow the close button to actually close things ...
-        JButton closeButton = new JButton("Close");
+        JButton closeButton = new JButton(MESSAGES.getString("close"));
         closeButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         closeButton.setAlignmentY(Component.CENTER_ALIGNMENT);
         closeButton.addActionListener(actionEvent -> dispose());
@@ -283,7 +286,7 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
         generalTable.setDoubleBuffered(true);
 
         // add the table to the scroll pane
-        generalScrollPane.setToolTipText("Click on column header to sort.");
+        generalScrollPane.setToolTipText(MESSAGES.getString("clickOnColumnHeaderToSort.toolTip"));
         generalScrollPane.setViewportView(generalTable);
         generalScrollPane.setBorder(
               BorderFactory.createCompoundBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0),
@@ -295,7 +298,7 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
         JPanel buttonPanel = new JPanel(new SpringLayout());
 
         // center the percentage label
-        JLabel percentageLabel = new JLabel("Please Select a Unit To Create", SwingConstants.CENTER);
+        JLabel percentageLabel = new JLabel(MESSAGES.getString("pleaseSelectAUnitToCreate"), SwingConstants.CENTER);
         percentageLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         percentageLabel.setAlignmentY(Component.CENTER_ALIGNMENT);
         percentageLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));

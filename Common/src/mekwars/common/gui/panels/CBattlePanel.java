@@ -58,6 +58,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.*;
 
 import mekwars.common.MMGame;
@@ -83,6 +84,7 @@ import mekwars.common.gui.models.BattlesModel;
 
 
 public class CBattlePanel extends JPanel {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.panels.CBattlePanel");
 
     /**
      * Swing serialization id. No further documentation was provided for this field by the original author.
@@ -240,7 +242,7 @@ public class CBattlePanel extends JPanel {
 
                 if (curGame.getCurrentPlayers().size() < curGame.getMaxPlayers() || client.isMod()) {
 
-                    menuItem = new JMenuItem("View game");
+                    menuItem = new JMenuItem(MESSAGES.getString("viewGame"));
                     menuItem.setActionCommand(String.format("V|%s", curName));
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
@@ -251,12 +253,12 @@ public class CBattlePanel extends JPanel {
                         popup.add(menuItem);
                     }
                 } else {
-                    menuItem = new JMenuItem("Game is full");
+                    menuItem = new JMenuItem(MESSAGES.getString("gameIsFull"));
                     popup.add(menuItem);
                 }
 
                 if (curGame.getHostName().equals(client.getUsername())) {
-                    menuItem = new JMenuItem("Stop Hosting");
+                    menuItem = new JMenuItem(MESSAGES.getString("stopHosting"));
                     menuItem.setActionCommand(String.format("S|%s", curName));
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
@@ -264,139 +266,139 @@ public class CBattlePanel extends JPanel {
 
                 if (curGame.getHostName().startsWith("[Dedicated]")) {
 
-                    JMenu serviceMenu = new JMenu("Maintenance");
-                    JMenu settingsMenu = new JMenu("Settings");
-                    JMenu portMenu = new JMenu("Port");
-                    JMenu ownersMenu = new JMenu("Owners");
-                    JMenu miscMenu = new JMenu("Misc");
-                    JMenu autoRestartMenu = new JMenu("AutoRestart");
-                    JMenu updateMenu = new JMenu("Update");
+                    JMenu serviceMenu = new JMenu(MESSAGES.getString("maintenance"));
+                    JMenu settingsMenu = new JMenu(MESSAGES.getString("settings"));
+                    JMenu portMenu = new JMenu(MESSAGES.getString("port"));
+                    JMenu ownersMenu = new JMenu(MESSAGES.getString("owners"));
+                    JMenu miscMenu = new JMenu(MESSAGES.getString("misc"));
+                    JMenu autoRestartMenu = new JMenu(MESSAGES.getString("autorestart"));
+                    JMenu updateMenu = new JMenu(MESSAGES.getString("update"));
 
                     popup.addSeparator();
-                    menuItem = new JMenuItem("Restart Dedicated");
+                    menuItem = new JMenuItem(MESSAGES.getString("restartDedicated"));
                     menuItem.setActionCommand(String.format("RESTART|%s", curName));
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
-                    menuItem = new JMenuItem("Load Autosave");
+                    menuItem = new JMenuItem(MESSAGES.getString("loadAutosave"));
                     menuItem.setActionCommand(String.format("LOADAUTOSAVE|%s", curName));
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
                     popup.addSeparator();
 
-                    menuItem = new JMenuItem("Reset Dedicated");
+                    menuItem = new JMenuItem(MESSAGES.getString("resetDedicated"));
                     menuItem.setActionCommand(String.format("RESET|%s", curName));
                     menuItem.addActionListener(this);
                     serviceMenu.add(menuItem);
-                    menuItem = new JMenuItem("Kill Dedicated");
+                    menuItem = new JMenuItem(MESSAGES.getString("killDedicated"));
                     menuItem.setActionCommand(String.format("DIE|%s", curName));
                     menuItem.addActionListener(this);
                     serviceMenu.add(menuItem);
-                    menuItem = new JMenuItem("Start Dedicated");
+                    menuItem = new JMenuItem(MESSAGES.getString("startDedicated"));
                     menuItem.setActionCommand(String.format("START|%s", curName));
                     menuItem.addActionListener(this);
                     serviceMenu.add(menuItem);
-                    menuItem = new JMenuItem("Stop Dedicated");
+                    menuItem = new JMenuItem(MESSAGES.getString("stopDedicated"));
                     menuItem.setActionCommand(String.format("STOP|%s", curName));
                     menuItem.addActionListener(this);
                     serviceMenu.add(menuItem);
-                    menuItem = new JMenuItem("Load Game");
+                    menuItem = new JMenuItem(MESSAGES.getString("loadGame"));
                     menuItem.setActionCommand(String.format("LOADGAME|%s", curName));
                     menuItem.addActionListener(this);
                     serviceMenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Display Saved Games");
+                    menuItem = new JMenuItem(MESSAGES.getString("displaySavedGames"));
                     menuItem.setActionCommand(String.format("DSG|%s", curName));
                     menuItem.addActionListener(this);
                     serviceMenu.add(menuItem);
 
-                    JMenu logMenu = new JMenu("Logs");
+                    JMenu logMenu = new JMenu(MESSAGES.getString("logs"));
 
-                    menuItem = new JMenuItem("Display MegaMek Log");
+                    menuItem = new JMenuItem(MESSAGES.getString("displayMegamekLog"));
                     menuItem.setActionCommand(String.format("DMML|%s", curName));
                     menuItem.addActionListener(this);
                     logMenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Display Error Log");
+                    menuItem = new JMenuItem(MESSAGES.getString("displayErrorLog"));
                     menuItem.setActionCommand(String.format("DDEL|%s", curName));
                     menuItem.addActionListener(this);
                     logMenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Display Log");
+                    menuItem = new JMenuItem(MESSAGES.getString("displayLog"));
                     menuItem.setActionCommand(String.format("DELL|%s", curName));
                     menuItem.addActionListener(this);
                     logMenu.add(menuItem);
 
                     serviceMenu.add(logMenu);
 
-                    menuItem = new JMenuItem("Ping Dedicated");
+                    menuItem = new JMenuItem(MESSAGES.getString("pingDedicated"));
                     menuItem.setActionCommand(String.format("PING|%s", curName));
                     menuItem.addActionListener(this);
                     serviceMenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Get Update URL");
+                    menuItem = new JMenuItem(MESSAGES.getString("getUpdateUrl"));
                     menuItem.setActionCommand(String.format("GETUPDATEURL|%s", curName));
                     menuItem.addActionListener(this);
                     updateMenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Set Update URL");
+                    menuItem = new JMenuItem(MESSAGES.getString("setUpdateUrl"));
                     menuItem.setActionCommand(String.format("SETUPDATEURL|%s", curName));
                     menuItem.addActionListener(this);
                     updateMenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Update Dedicated");
+                    menuItem = new JMenuItem(MESSAGES.getString("updateDedicated"));
                     menuItem.setActionCommand(String.format("UPDATE|%s", curName));
                     menuItem.addActionListener(this);
                     updateMenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Current Owners");
+                    menuItem = new JMenuItem(MESSAGES.getString("currentOwners"));
                     menuItem.setActionCommand(String.format("OWNERS|%s", curName));
                     menuItem.addActionListener(this);
                     ownersMenu.add(menuItem);
-                    menuItem = new JMenuItem("Add Dedicated Owners");
+                    menuItem = new JMenuItem(MESSAGES.getString("addDedicatedOwners"));
                     menuItem.setActionCommand(String.format("ADDOWNERS|%s", curName));
                     menuItem.addActionListener(this);
                     ownersMenu.add(menuItem);
-                    menuItem = new JMenuItem("Clear Dedicated Owners");
+                    menuItem = new JMenuItem(MESSAGES.getString("clearDedicatedOwners"));
                     menuItem.setActionCommand(String.format("CLEAROWNERS|%s", curName));
                     menuItem.addActionListener(this);
                     ownersMenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Current Port");
+                    menuItem = new JMenuItem(MESSAGES.getString("currentPort"));
                     menuItem.setActionCommand(String.format("GETPORT|%s", curName));
                     menuItem.addActionListener(this);
                     portMenu.add(menuItem);
-                    menuItem = new JMenuItem("Set Dedicated Port");
+                    menuItem = new JMenuItem(MESSAGES.getString("setDedicatedPort"));
                     menuItem.setActionCommand(String.format("SETPORT|%s", curName));
                     menuItem.addActionListener(this);
                     portMenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Set Dedicated Name");
+                    menuItem = new JMenuItem(MESSAGES.getString("setDedicatedName"));
                     menuItem.setActionCommand(String.format("SETNAME|%s", curName));
                     menuItem.addActionListener(this);
                     miscMenu.add(menuItem);
-                    menuItem = new JMenuItem("Set Dedicated Comment");
+                    menuItem = new JMenuItem(MESSAGES.getString("setDedicatedComment"));
                     menuItem.setActionCommand(String.format("SETCOMMENT|%s", curName));
                     menuItem.addActionListener(this);
                     miscMenu.add(menuItem);
-                    menuItem = new JMenuItem("Set Dedicated Max Players");
+                    menuItem = new JMenuItem(MESSAGES.getString("setDedicatedMaxPlayers"));
                     menuItem.setActionCommand(String.format("SETPLAYERS|%s", curName));
                     menuItem.addActionListener(this);
                     miscMenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Current Saved Games Purge Days");
+                    menuItem = new JMenuItem(MESSAGES.getString("currentSavedGamesPurgeDays"));
                     menuItem.setActionCommand(String.format("GSGPD|%s", curName));
                     menuItem.addActionListener(this);
                     miscMenu.add(menuItem);
-                    menuItem = new JMenuItem("Set Saved Games Purge Days");
+                    menuItem = new JMenuItem(MESSAGES.getString("setSavedGamesPurgeDays"));
                     menuItem.setActionCommand(String.format("SSGPD|%s", curName));
                     menuItem.addActionListener(this);
                     miscMenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Current Restart Count");
+                    menuItem = new JMenuItem(MESSAGES.getString("currentRestartCount"));
                     menuItem.setActionCommand(String.format("CURRENTRESTART|%s", curName));
                     menuItem.addActionListener(this);
                     autoRestartMenu.add(menuItem);
-                    menuItem = new JMenuItem("Set Dedicated Restart Count");
+                    menuItem = new JMenuItem(MESSAGES.getString("setDedicatedRestartCount"));
                     menuItem.setActionCommand(String.format("SETRESTART|%s", curName));
                     menuItem.addActionListener(this);
                     autoRestartMenu.add(menuItem);
@@ -442,7 +444,7 @@ public class CBattlePanel extends JPanel {
                       String.format("""
 Are you sure you want to restart
 \r%s?""", currName),
-                      "Restart?",
+                      MESSAGES.getString("restart"),
                       JOptionPane.YES_NO_OPTION);
                 if (result == JOptionPane.YES_OPTION) {
                     client.sendChat(String.format("%smail %s,restart", IClient.CAMPAIGN_PREFIX, currName));
@@ -453,7 +455,7 @@ Are you sure you want to restart
                       String.format("""
 Are you sure you want to reset
 \r%s?""", currName),
-                      "Reset?",
+                      MESSAGES.getString("reset"),
                       javax.swing.JOptionPane.YES_NO_OPTION);
                 if (result == javax.swing.JOptionPane.YES_OPTION) {
                     client.sendChat(String.format("%smail %s,reset", IClient.CAMPAIGN_PREFIX, currName));
@@ -464,7 +466,7 @@ Are you sure you want to reset
                       String.format("""
 Are you sure you want to kill
 \r%s?""", currName),
-                      "Kill?",
+                      MESSAGES.getString("kill"),
                       JOptionPane.YES_NO_OPTION);
                 if (result == JOptionPane.YES_OPTION) {
                     client.sendChat(String.format("%smail %s,die", IClient.CAMPAIGN_PREFIX, currName));
@@ -475,7 +477,7 @@ Are you sure you want to kill
                       String.format("""
 Are you sure you want to start
 \r%s?""", currName),
-                      "Start?",
+                      MESSAGES.getString("start"),
                       JOptionPane.YES_NO_OPTION);
                 if (result == JOptionPane.YES_OPTION) {
                     client.sendChat(String.format("%smail %s,start", IClient.CAMPAIGN_PREFIX, currName));
@@ -486,7 +488,7 @@ Are you sure you want to start
                       String.format("""
 Are you sure you want to stop
 \r%s?""", currName),
-                      "Stop?",
+                      MESSAGES.getString("stop"),
                       JOptionPane.YES_NO_OPTION);
                 if (result == JOptionPane.YES_OPTION) {
                     client.sendChat(String.format("%smail %s,stop", IClient.CAMPAIGN_PREFIX, currName));
@@ -500,7 +502,7 @@ Are you sure you want to stop
                       String.format("""
 Are you sure you want to clear the owners of
 \r%s?""", currName),
-                      "Clear the owners?",
+                      MESSAGES.getString("clearTheOwners"),
                       JOptionPane.YES_NO_OPTION);
                 if (result == JOptionPane.YES_OPTION) {
                     client.sendChat(String.format("%smail %s,clearowners", IClient.CAMPAIGN_PREFIX, currName));
@@ -512,7 +514,7 @@ Are you sure you want to clear the owners of
 Enter a list of owners you want to add to
 \r%s
 \r(sperated by $)""", currName),
-                      "Add Owners",
+                      MESSAGES.getString("addOwners"),
                       JOptionPane.WARNING_MESSAGE);
                 if (result != null && result.length() > 1) {
                     client.sendChat(String.format("%smail %s,owner %s", IClient.CAMPAIGN_PREFIX, currName, result));
@@ -526,7 +528,7 @@ Enter a list of owners you want to add to
                       String.format("""
 Enter a new port for
 \r%s""", currName),
-                      "New Port",
+                      MESSAGES.getString("newPort"),
                       JOptionPane.WARNING_MESSAGE);
                 if (result != null && result.length() > 1) {
                     client.sendChat(String.format("%smail %s,port %s", IClient.CAMPAIGN_PREFIX, currName, result));
@@ -540,7 +542,7 @@ Enter a new port for
                       String.format("""
 Enter a new day for
 \r%s""", currName),
-                      "New days out to purge",
+                      MESSAGES.getString("newDaysOutToPurge"),
                       JOptionPane.OK_CANCEL_OPTION);
                 if (result != null && !result.isEmpty()) {
                     client.sendChat(String.format("%smail %s,savegamepurge %s", IClient.CAMPAIGN_PREFIX, currName, result));
@@ -571,7 +573,7 @@ Enter a new day for
 Enter name of the save file on
 \r%s
 \r(leave blank to load autosave.sav)""", currName),
-                      "Load Game",
+                      MESSAGES.getString("loadGame"),
                       JOptionPane.WARNING_MESSAGE);
                 if (result != null) {
                     client.sendChat(String.format("%smail %s,loadgame %s", IClient.CAMPAIGN_PREFIX, currName, result));
@@ -582,7 +584,7 @@ Enter name of the save file on
                       String.format("""
 Are you sure you want to load the autosave game on
 \r%s?""", currName),
-                      "Load Auto Saved Game?",
+                      MESSAGES.getString("loadAutoSavedGame"),
                       JOptionPane.YES_NO_OPTION);
                 if (result == JOptionPane.YES_OPTION) {
                     client.sendChat(String.format("%smail %s,loadautosave", IClient.CAMPAIGN_PREFIX, currName));
@@ -594,7 +596,7 @@ Are you sure you want to load the autosave game on
 Enter a new name for
 \r%s
 \rNote: This will kill the Ded. A restart will be required.""", currName),
-                      "New Name",
+                      MESSAGES.getString("newName"),
                       JOptionPane.WARNING_MESSAGE);
                 if (result != null && result.length() > 1) {
                     client.sendChat(String.format("%smail %s,name %s", IClient.CAMPAIGN_PREFIX, currName, result));
@@ -606,7 +608,7 @@ Enter a new name for
                       String.format("""
 Enter a new comment for
 \r%s""", currName),
-                      "New Comment",
+                      MESSAGES.getString("newComment"),
                       JOptionPane.WARNING_MESSAGE);
                 if (result != null && result.length() > 1) {
                     client.sendChat(String.format("%smail %s,comment %s", IClient.CAMPAIGN_PREFIX, currName, result));
@@ -617,7 +619,7 @@ Enter a new comment for
                       String.format("""
 Enter the max number of players for
 \r%s""", currName),
-                      "New Players",
+                      MESSAGES.getString("newPlayers"),
                       JOptionPane.WARNING_MESSAGE);
                 if (result != null && !result.isEmpty()) {
                     client.sendChat(String.format("%smail %s,players %s", IClient.CAMPAIGN_PREFIX, currName, result));
@@ -631,7 +633,7 @@ Enter the max number of players for
                       String.format("""
 Enter a new restart count for
 \r%s""", currName),
-                      "New Restart",
+                      MESSAGES.getString("newRestart"),
                       JOptionPane.WARNING_MESSAGE);
                 if (result != null && !result.isEmpty()) {
                     client.sendChat(String.format("%smail %s,restartcount %s", IClient.CAMPAIGN_PREFIX, currName, result));
@@ -645,7 +647,7 @@ Enter a new restart count for
                       String.format("""
 Enter a new update url for
 \r%s""", currName),
-                      "New Update URL",
+                      MESSAGES.getString("newUpdateUrl"),
                       JOptionPane.WARNING_MESSAGE);
                 if (result != null && !result.isEmpty()) {
                     client.sendChat(String.format("%smail %s,setupdateurl %s", IClient.CAMPAIGN_PREFIX, currName, result));

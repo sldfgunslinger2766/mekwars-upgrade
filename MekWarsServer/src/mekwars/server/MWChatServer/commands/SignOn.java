@@ -53,10 +53,10 @@
  * Our thanks to the original authors.
  */
 package mekwars.server.MWChatServer.commands;
+import megamek.logging.MMLogger;
 import mekwars.common.util.StringUtils;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.CampaignMain;
-import megamek.logging.MMLogger;
 
 /**
  * @author Steve Hawkins
@@ -70,6 +70,12 @@ public class SignOn extends CommandBase implements ICommands {
     private int nobody_id = 0;
 
     public boolean process(mekwars.server.MWChatServer.MWChatClient client, String[] args) {
+        // command, name, password and protocol version; the color is optional
+        if (args.length < 4) {
+            client.generalError("The sign-on is not complete. Please make sure your client is up to date.");
+            return false;
+        }
+
         args[1] = args[1].trim();
 
         if (args[1].length() < 2) { // Vertigo 20040208: single-char accounts gave problems
@@ -78,10 +84,6 @@ public class SignOn extends CommandBase implements ICommands {
         }
 
         args[2] = args[2].trim();
-        if (args.length < 2) {
-            client.generalError(getUsage(args[0]));
-            return false;
-        }
 
         if (client.getUserId() != null) {
             client.generalError(mekwars.server.MWChatServer.Translator.getMessage("already_on"));

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * Original author - nmorris (urgru@users.sourceforge.net)
@@ -18,6 +51,7 @@ package mekwars.admin;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.Serial;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
@@ -31,6 +65,7 @@ import mekwars.common.gui.dialogs.HouseNameDialog;
 import mekwars.common.gui.dialogs.PlayerNameDialog;
 
 public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.admin.StaffUserlistPopupMenu");
 
     /**
      *
@@ -56,55 +91,55 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
         // format
         JMenuItem item;
 
-        item = new JMenuItem("Kick");
+        item = new JMenuItem(MESSAGES.getString("kick"));
         item.setActionCommand("KK|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("Kick")) {this.add(item);}
 
-        item = new JMenuItem("Ignore");
+        item = new JMenuItem(MESSAGES.getString("ignore"));
         item.setActionCommand("MMUTE|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("Ignore")) {this.add(item);}
         this.addSeparator();
 
-        JMenu playerMenu = new JMenu("Player");
+        JMenu playerMenu = new JMenu(MESSAGES.getString("player"));
 
-        item = new JMenuItem("Check");
+        item = new JMenuItem(MESSAGES.getString("check"));
         item.setActionCommand("CKU|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("Check")) {playerMenu.add(item);}
 
-        item = new JMenuItem("Player Status");
+        item = new JMenuItem(MESSAGES.getString("playerStatus"));
         item.setActionCommand("PS|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("AdminPlayerStatus")) {
             playerMenu.add(item);
         }
-        item = new JMenuItem("Set Fluff");
+        item = new JMenuItem(MESSAGES.getString("setFluff"));
         item.setActionCommand("SF|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("Fluff")) {playerMenu.add(item);}
 
-        item = new JMenuItem("Deactivate");
+        item = new JMenuItem(MESSAGES.getString("deactivate"));
         item.setActionCommand("DAU|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("ModDeactivate")) {playerMenu.add(item);}
 
-        item = new JMenuItem("Force Defect");
+        item = new JMenuItem(MESSAGES.getString("forceDefect"));
         item.setActionCommand("FD|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("ForcedDefect")) {playerMenu.add(item);}
 
-        item = new JMenuItem("Unlock Armies");
+        item = new JMenuItem(MESSAGES.getString("unlockArmies"));
         item.setActionCommand("UUA|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("UnlockLances")) {playerMenu.add(item);}
         if (playerMenu.getItemCount() > 0) {this.add(playerMenu);}
 
         JMenu grantMenu = new JMenu();
-        grantMenu.setText("Grant");
+        grantMenu.setText(MESSAGES.getString("grant"));
 
-        item = new JMenuItem("Exp");
+        item = new JMenuItem(MESSAGES.getString("exp"));
         item.setActionCommand("GE|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("GrantEXP")) {grantMenu.add(item);}
@@ -120,7 +155,7 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
         item.setActionCommand("GRP|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("GrantReward")) {grantMenu.add(item);}
-        item = new JMenuItem("Techs");
+        item = new JMenuItem(MESSAGES.getString("techs"));
         item.setActionCommand("GTCH|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("GrantTechs")) {grantMenu.add(item);}
@@ -129,55 +164,55 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
         // units submenu
         JMenu unitsMen = new JMenu();
         unitsMen.setText("Units");
-        item = new JMenuItem("Strip All");
+        item = new JMenuItem(MESSAGES.getString("stripAll"));
         item.setActionCommand("SAU|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("StripUnits")) {unitsMen.add(item);}
         //@Salient added for free build
-        item = new JMenuItem("Reset Free Unit Limit");
+        item = new JMenuItem(MESSAGES.getString("resetFreeUnitLimit"));
         item.setActionCommand("RFUL|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("ResetFreeMeks")
                   && Integer.parseInt(this.client.getServerConfigs("FreeBuild_Limit")) > 0) {unitsMen.add(item);}
         //@Salient added for locked units
-        item = new JMenuItem("Unlock Units [MC]");
+        item = new JMenuItem(MESSAGES.getString("unlockUnitsMc"));
         item.setActionCommand("UUM|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("ADMINUNLOCKUNITSMC")
                   && Boolean.parseBoolean(this.client.getServerConfigs("LockUnits"))) {unitsMen.add(item);}
         //@Salient added for mini campaigns
-        item = new JMenuItem("Recalc Hangar BV [MC]");
+        item = new JMenuItem(MESSAGES.getString("recalcHangarBvMc"));
         item.setActionCommand("RBM|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("ADMINRECALCHANGARBVMC")
                   && Boolean.parseBoolean(this.client.getServerConfigs("Enable_MiniCampaign"))) {unitsMen.add(item);}
-        item = new JMenuItem("Donate");
+        item = new JMenuItem(MESSAGES.getString("donate"));
         item.setActionCommand("DU|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("AdminDonate")) {unitsMen.add(item);}
-        item = new JMenuItem("Scrap");
+        item = new JMenuItem(MESSAGES.getString("scrap"));
         item.setActionCommand("SU|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("AdminScrap")) {unitsMen.add(item);}
-        item = new JMenuItem("Transfer");
+        item = new JMenuItem(MESSAGES.getString("transfer"));
         item.setActionCommand("TU|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("AdminTransFer")) {unitsMen.add(item);}
         if (Boolean.parseBoolean(this.client.getServerConfigs("UseAdvanceRepair"))) {
-            item = new JMenuItem("Repair");
+            item = new JMenuItem(MESSAGES.getString("repair"));
             item.setActionCommand("FRU|" + userName);
             item.addActionListener(this);
             if (userLevel >= this.client.getData().getAccessLevel("ModFullRepair")) {unitsMen.add(item);}
         }
-        item = new JMenuItem("Fix Ammo");
+        item = new JMenuItem(MESSAGES.getString("fixAmmo"));
         item.setActionCommand("FUA|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("FixAmmo")) {unitsMen.add(item);}
-        item = new JMenuItem("View");
+        item = new JMenuItem(MESSAGES.getString("view"));
         item.setActionCommand("VPU|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("ViewPlayerUnit")) {unitsMen.add(item);}
-        item = new JMenuItem("Repair View");
+        item = new JMenuItem(MESSAGES.getString("repairView"));
         item.setActionCommand("VPUR|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("ViewPlayerUnit")) {unitsMen.add(item);}
@@ -187,15 +222,15 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
         // groups submenu
         JMenu groupsMen = new JMenu();
         groupsMen.setText("Multiplayer Groups");
-        item = new JMenuItem("Add Player");
+        item = new JMenuItem(MESSAGES.getString("addPlayer"));
         item.setActionCommand("MPGAU|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("SetMultiPlayerGroup")) {groupsMen.add(item);}
-        item = new JMenuItem("Remove Player");
+        item = new JMenuItem(MESSAGES.getString("removePlayer"));
         item.setActionCommand("MPGRU|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("SetMultiPlayerGroup")) {groupsMen.add(item);}
-        item = new JMenuItem("List");
+        item = new JMenuItem(MESSAGES.getString("list"));
         item.setActionCommand("MPGL|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("ListMultiPlayerGroups")) {groupsMen.add(item);}
@@ -205,17 +240,17 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
         // Pilots submenu
         JMenu pilotsMen = new JMenu();
         pilotsMen.setText("Pilots");
-        item = new JMenuItem("View Pilot Queue");
+        item = new JMenuItem(MESSAGES.getString("viewPilotQueue"));
         item.setActionCommand("VPPQ|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("ViewPlayerPersonalPilotQueue")) {pilotsMen.add(item);}
 
-        item = new JMenuItem("Remove Pilot");
+        item = new JMenuItem(MESSAGES.getString("removePilot"));
         item.setActionCommand("RPPQ|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("RemovePilot")) {pilotsMen.add(item);}
 
-        item = new JMenuItem("Create Pilot");
+        item = new JMenuItem(MESSAGES.getString("createPilot"));
         item.setActionCommand("CPPQ|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("CreatePilot")) {pilotsMen.add(item);}
@@ -226,19 +261,19 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
         // Parts submenu
         JMenu partsMen = new JMenu();
         partsMen.setText("Parts");
-        item = new JMenuItem("View Parts Cache");
+        item = new JMenuItem(MESSAGES.getString("viewPartsCache"));
         item.setActionCommand("VPC|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("ViewPlayerParts")) {partsMen.add(item);}
-        item = new JMenuItem("Remove Part");
+        item = new JMenuItem(MESSAGES.getString("removePart"));
         item.setActionCommand("RPC|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("RemoveParts")) {partsMen.add(item);}
-        item = new JMenuItem("Add Part");
+        item = new JMenuItem(MESSAGES.getString("addPart"));
         item.setActionCommand("APC|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("AddParts")) {partsMen.add(item);}
-        item = new JMenuItem("Strip All Parts");
+        item = new JMenuItem(MESSAGES.getString("stripAllParts"));
         item.setActionCommand("SAPC|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("StringParts")) {partsMen.add(item);}
@@ -247,7 +282,7 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
         // Flags submenu
         JMenu flagsMen = new JMenu();
         flagsMen.setText("Flags");
-        item = new JMenuItem("Toggle Player Flags");
+        item = new JMenuItem(MESSAGES.getString("togglePlayerFlags"));
         item.setActionCommand("PF|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("SetPlayerFlags")) {
@@ -272,8 +307,8 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
 
             // Build a picklist of flags
             String fName = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-                  "Select a Flag",
-                  "Player Flags",
+                  MESSAGES.getString("selectAFlag"),
+                  MESSAGES.getString("playerFlags"),
                   JOptionPane.INFORMATION_MESSAGE,
                   null,
                   client.getPlayer().getFlags().getFlagNames().toArray(),
@@ -350,7 +385,7 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
             userName = st.nextToken();
             {
 
-                String exp = JOptionPane.showInputDialog(client.getMainFrame(), "Exp Amount,- to remove");
+                String exp = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("expAmountToRemove"));
                 if (exp == null || exp.isEmpty()) {return;}
 
                 client.sendChat(IClient.CAMPAIGN_PREFIX + "c grantexp#" + userName + "#" + exp);
@@ -361,7 +396,7 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
             userName = st.nextToken();
             {
 
-                String exp = JOptionPane.showInputDialog(client.getMainFrame(), "Reward Amount,- to remove");
+                String exp = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("rewardAmountToRemove"));
                 if (exp == null || exp.isEmpty()) {return;}
 
                 client.sendChat(IClient.CAMPAIGN_PREFIX + "c grantreward#" + userName + "#" + exp);
@@ -390,7 +425,7 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
 
             if (value == JOptionPane.CANCEL_OPTION) {return;}
 
-            String amount = JOptionPane.showInputDialog(client.getMainFrame(), "Tech Amount,- to remove");
+            String amount = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("techAmountToRemove"));
             if (amount == null || amount.isEmpty()) {return;}
 
             client.sendChat(IClient.CAMPAIGN_PREFIX + "c granttechs#" + userName + "#" + type + "#" + amount);
@@ -418,7 +453,7 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
             userName = st.nextToken();
             // fluff to set
             String newfluff = JOptionPane.showInputDialog(client.getMainFrame(),
-                  "Fluff? (Leave blank to remove)",
+                  MESSAGES.getString("fluffLeaveBlankToRemove"),
                   user.getFluff());
 
             if (newfluff != null) {
@@ -522,7 +557,7 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
 
             userName = st.nextToken();
             // fluff to set
-            String groupID = JOptionPane.showInputDialog(this, "Group ID?", "0");
+            String groupID = JOptionPane.showInputDialog(this, MESSAGES.getString("groupId"), "0");
 
             if (groupID != null) {
                 client.sendChat(IClient.CAMPAIGN_PREFIX + "c SetMultiPlayerGroup#" + userName + "#" + groupID);
@@ -549,8 +584,8 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
             Object[] Size = { "All", "Light", "Medium", "Heavy", "Assault" };
 
             String Typestr = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-                  "Select pilot unit type",
-                  "Pilot Unit Type",
+                  MESSAGES.getString("selectPilotUnitType"),
+                  MESSAGES.getString("pilotUnitType"),
                   JOptionPane.INFORMATION_MESSAGE,
                   null,
                   Types,
@@ -559,8 +594,8 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
             if (Typestr == null || Typestr.isEmpty()) {return;}
 
             String Sizestr = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-                  "Select a pilot unit size",
-                  "Pilot Unit Size",
+                  MESSAGES.getString("selectAPilotUnitSize"),
+                  MESSAGES.getString("pilotUnitSize"),
                   JOptionPane.INFORMATION_MESSAGE,
                   null,
                   Size,
@@ -571,8 +606,8 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
 
             if (!Typestr.equalsIgnoreCase("all") && !Sizestr.equalsIgnoreCase("all")) {
                 position = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-                      "Pilot Number?",
-                      "Number,Range 1-9, or ALL",
+                      MESSAGES.getString("pilotNumber"),
+                      MESSAGES.getString("numberRange19OrAll"),
                       JOptionPane.OK_OPTION,
                       null,
                       null,
@@ -596,8 +631,8 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
             Object[] Size = { "Light", "Medium", "Heavy", "Assault" };
 
             String Typestr = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-                  "Select pilot type",
-                  "Pilot Type",
+                  MESSAGES.getString("selectPilotType"),
+                  MESSAGES.getString("pilotType"),
                   JOptionPane.INFORMATION_MESSAGE,
                   null,
                   Types,
@@ -606,27 +641,27 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
             if (Typestr == null || Typestr.isEmpty()) {return;}
 
             String Sizestr = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-                  "Select a pilot size",
-                  "Pilot Size",
+                  MESSAGES.getString("selectAPilotSize"),
+                  MESSAGES.getString("pilotSize"),
                   JOptionPane.INFORMATION_MESSAGE,
                   null,
                   Size,
                   Size[0]);
             if (Sizestr == null || Sizestr.isEmpty()) {return;}
 
-            String gunnery = JOptionPane.showInputDialog(client.getMainFrame(), "Gunnery skill", 4);
+            String gunnery = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("gunnerySkill"), 4);
 
             if (gunnery == null || gunnery.isEmpty()) {
                 return;
             }
 
-            String piloting = JOptionPane.showInputDialog(client.getMainFrame(), "Piloting Mod", 5);
+            String piloting = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("pilotingMod"), 5);
 
             if (piloting == null || piloting.isEmpty()) {
                 return;
             }
 
-            String skills = JOptionPane.showInputDialog(client.getMainFrame(), "Skills Mod (comma delimited)");
+            String skills = JOptionPane.showInputDialog(client.getMainFrame(), MESSAGES.getString("skillsModCommaDelimited"));
 
             if (skills == null) {
                 return;
@@ -655,8 +690,8 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
 
             userName = st.nextToken();
             String partName = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-                  "Part?",
-                  "Part Name",
+                  MESSAGES.getString("part"),
+                  MESSAGES.getString("partName"),
                   JOptionPane.OK_OPTION,
                   null,
                   null,
@@ -664,8 +699,8 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
             if (partName == null || partName.isEmpty()) {return;}
 
             String amount = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-                  "Amount",
-                  "Amount To Remove",
+                  MESSAGES.getString("amount"),
+                  MESSAGES.getString("amountToRemove"),
                   JOptionPane.OK_OPTION,
                   null,
                   null,
@@ -677,8 +712,8 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
 
             userName = st.nextToken();
             String partName = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-                  "Part?",
-                  "Part Name",
+                  MESSAGES.getString("part"),
+                  MESSAGES.getString("partName"),
                   JOptionPane.OK_OPTION,
                   null,
                   null,
@@ -686,8 +721,8 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
             if (partName == null || partName.isEmpty()) {return;}
 
             String amount = (String) JOptionPane.showInputDialog(client.getMainFrame(),
-                  "Amount",
-                  "Amount To Add",
+                  MESSAGES.getString("amount"),
+                  MESSAGES.getString("amountToAdd"),
                   JOptionPane.OK_OPTION,
                   null,
                   null,

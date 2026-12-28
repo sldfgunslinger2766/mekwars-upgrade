@@ -52,6 +52,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -107,6 +108,7 @@ import mekwars.common.util.StringUtils;
 
 public class InnerStellarMap extends JComponent
       implements MouseListener, MouseMotionListener, MouseWheelListener, ActionListener {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.InnerStellarMap");
 
     private static final MMLogger LOGGER = MMLogger.create(InnerStellarMap.class);
 
@@ -170,7 +172,7 @@ public class InnerStellarMap extends JComponent
      */
     private final Map<Integer, Influences> changesSinceLastRefresh;
     /**
-     * The current configuration & filtration options.
+     * The current configuration and filtration options.
      */
     InnerStellarMapConfig conf = new InnerStellarMapConfig();
     /** Polylines loaded from the optional {@code data/mapoverlay.txt} file, drawn when overlay display is on. */
@@ -499,7 +501,7 @@ public class InnerStellarMap extends JComponent
             JPopupMenu popup = new JPopupMenu();
 
             // Information
-            JMenuItem info = new JMenuItem("Information");
+            JMenuItem info = new JMenuItem(MESSAGES.getString("information"));
             info.addActionListener(actionEvent -> {
                 JEditorPane label;
                 if (MathUtility.parseBoolean(client.getServerConfigs("UseStaticMaps"), false)) {
@@ -566,13 +568,13 @@ public class InnerStellarMap extends JComponent
             popup.addSeparator();
 
             // Search, using planet dialog.
-            JMenuItem search = new JMenuItem("Find Planet");
+            JMenuItem search = new JMenuItem(MESSAGES.getString("findPlanet"));
             search.addActionListener(actionEvent -> createPlanetSearchDialog());
             popup.add(search);
 
             // CENTER Menu.
-            JMenu centerM = new JMenu("Center Map");
-            JMenuItem item = new JMenuItem("On Selected Planet");
+            JMenu centerM = new JMenu(MESSAGES.getString("centerMap"));
+            JMenuItem item = new JMenuItem(MESSAGES.getString("onSelectedPlanet"));
 
             if (planet != null) {// only add if there is a planet to center on
                 item.addActionListener(actionEvent -> {
@@ -584,7 +586,7 @@ public class InnerStellarMap extends JComponent
                 centerM.add(item);
             }
 
-            item = new JMenuItem("On Natural Center");
+            item = new JMenuItem(MESSAGES.getString("onNaturalCenter"));
             item.addActionListener(actionEvent -> {
                 conf.setOffset(new Point());
                 conf.setScale(1);
@@ -595,7 +597,7 @@ public class InnerStellarMap extends JComponent
             popup.add(centerM);
 
             // DISPLAY options
-            JMenu displayMenu = new JMenu("Display");
+            JMenu displayMenu = new JMenu(MESSAGES.getString("display"));
             popup.add(displayMenu);
 
             for (int i = 0; i < displayStr.length; ++i) {
@@ -603,7 +605,7 @@ public class InnerStellarMap extends JComponent
             }
 
             // FILTER options
-            JMenu filterMenu = new JMenu("Filter");
+            JMenu filterMenu = new JMenu(MESSAGES.getString("filter"));
             popup.add(filterMenu);
 
             for (int i = 0; i < filterStr.length; i++) {
@@ -618,7 +620,7 @@ public class InnerStellarMap extends JComponent
 
             if (client.isLeader() &&
                       client.getUserLevel() >= client.getData().getAccessLevel("PurchaseFactory")) {
-                item = new JMenuItem("Purchase Factory");
+                item = new JMenuItem(MESSAGES.getString("purchaseFactory"));
                 item.addActionListener(actionEvent -> client.getMainFrame()
                                                   .jMenuLeaderPurchaseFactory_actionPerformed(planet == null ?
                                                                                                     null :
@@ -629,7 +631,7 @@ public class InnerStellarMap extends JComponent
             popup.addSeparator();
 
             // REFRESH - one button
-            item = new JMenuItem("Refresh");
+            item = new JMenuItem(MESSAGES.getString("refresh"));
             item.addActionListener(actionEvent -> {
                 changesSinceLastRefresh.clear();
                 client.refreshData();

@@ -111,7 +111,7 @@ public class MWChatServer implements ICommands {
          * real null and a "-1", we can know to bind on either the first run (when
          * no config is present) or when the value is missing from serverconfig.txt
          *
-         * @urgru 12.4.05
+         * urgru 12.4.05
          */
         if (IPAddress == null || IPAddress.equals("-1")) {
             _serverSocket = new java.net.ServerSocket(_port, -1, null);
@@ -554,4 +554,3 @@ public class MWChatServer implements ICommands {
     }// end PingThread class
 
 }// end MWChatServer class
-

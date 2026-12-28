@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2011
  *
  *
@@ -13,7 +46,7 @@ package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.awt.GridLayout;
 import java.io.Serial;
-
+import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
@@ -28,6 +61,8 @@ import mekwars.common.VerticalLayout;
  * @author Spork
  */
 public class UnitLimitsPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.UnitLimitsPanel");
 
     /**
      *
@@ -43,14 +78,14 @@ public class UnitLimitsPanel extends JPanel {
         JPanel ulTopPanel = new JPanel();
         JPanel ulBottomPanel = new JPanel();
 
-        ulTopPanel.add(new JLabel("Hangar Limits"));
+        ulTopPanel.add(new JLabel(MESSAGES.getString("hangarLimits")));
 
         ulBottomPanel.setLayout(new GridLayout(7, 5));
         ulBottomPanel.add(new JLabel(" "));
-        ulBottomPanel.add(new JLabel("Light"));
-        ulBottomPanel.add(new JLabel("Medium"));
-        ulBottomPanel.add(new JLabel("Heavy"));
-        ulBottomPanel.add(new JLabel("Assault"));
+        ulBottomPanel.add(new JLabel(MESSAGES.getString("light")));
+        ulBottomPanel.add(new JLabel(MESSAGES.getString("medium")));
+        ulBottomPanel.add(new JLabel(MESSAGES.getString("heavy")));
+        ulBottomPanel.add(new JLabel(MESSAGES.getString("assault")));
 
         JTextField baseTextField;
         for (int type = Unit.MEK; type < Unit.MAX_BUILD; type++) {
@@ -81,35 +116,35 @@ public class UnitLimitsPanel extends JPanel {
         ulAPTop.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 5));
         ulAPBottom.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 5));
 
-        JCheckBox baseCheckBox = new JCheckBox("Disable Activation");
+        JCheckBox baseCheckBox = new JCheckBox(MESSAGES.getString("disableActivation"));
         baseCheckBox.setName("DisableActivationIfOverHangarLimits");
-        baseCheckBox.setToolTipText("Players over the limits cannot go active.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersOverTheLimitsCannotGo.toolTip"));
         ulAPTop.add(baseCheckBox);
-        baseCheckBox = new JCheckBox("Disable AFR");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("disableAfr"));
         baseCheckBox.setName("DisableAFRIfOverHangarLimits");
-        baseCheckBox.setToolTipText("Players over the limits cannot initiate or defend Attack From Reserve.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersOverTheLimitsCannotInitiate.toolTip"));
         ulAPTop.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Use Sliding Hangar Limits");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useSlidingHangarLimits"));
         baseCheckBox.setName("UseSlidingHangarLimits");
         baseCheckBox.setToolTipText(
-              "<html>Checking this box enables modified limits that increase in cost as more units are purchased.<br>See 'Using Sliding Hangar Limits.pdf'<br><br>Please note that at this time, this is an on/off switch - the per fight and on purchase options do nothing.</html>");
+              MESSAGES.getString("checkingThisBoxEnablesModifiedLimits.toolTip"));
         ulAPBottom.add(baseCheckBox);
 
-        ulAPBottom.add(new JLabel("Multiplier:"));
+        ulAPBottom.add(new JLabel(MESSAGES.getString("multiplier")));
         baseTextField = new JTextField(5);
         baseTextField.setName("SlidingHangarLimitModifier");
-        baseTextField.setToolTipText("Multiplier for sliding hangar limits");
+        baseTextField.setToolTipText(MESSAGES.getString("multiplierForSlidingHangarLimits.toolTip"));
         ulAPBottom.add(baseTextField);
 
-        baseCheckBox = new JCheckBox("Apply to Purchase");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("applyToPurchase"));
         baseCheckBox.setName("SlidingHangarLimitsAffectPurchase");
-        baseCheckBox.setToolTipText("The over-limit penalty will be applied to purchase price");
+        baseCheckBox.setToolTipText(MESSAGES.getString("theOverLimitPenaltyWillBe.toolTip"));
         ulAPBottom.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Apply to Payout");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("applyToPayout"));
         baseCheckBox.setName("SlidingHangarLimitsAffectPayout");
-        baseCheckBox.setToolTipText("The over-limit penalty will be applied to game payout");
+        baseCheckBox.setToolTipText(MESSAGES.getString("theOverLimitPenaltyWillBe.toolTip2"));
         ulAPBottom.add(baseCheckBox);
 
         ulActionsPanel.setLayout(new VerticalLayout());
@@ -125,141 +160,141 @@ public class UnitLimitsPanel extends JPanel {
         JPanel bmLimitsPanel = new JPanel();
         bmLimitsPanel.setLayout(new GridLayout(7, 5));
         bmLimitsPanel.add(new JLabel(" "));
-        bmLimitsPanel.add(new JLabel("Light"));
-        bmLimitsPanel.add(new JLabel("Medium"));
-        bmLimitsPanel.add(new JLabel("Heavy"));
-        bmLimitsPanel.add(new JLabel("Assault"));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("light")));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("medium")));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("heavy")));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("assault")));
 
-        bmLimitsPanel.add(new JLabel("Mechs: "));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("meks")));
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMLightMeks");
-        baseCheckBox.setToolTipText("Players can buy Light Meks from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyLightMeksFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMMediumMeks");
-        baseCheckBox.setToolTipText("Players can buy Medium Meks from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyMediumMeksFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMHeavyMeks");
-        baseCheckBox.setToolTipText("Players can buy Heavy Meks from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyHeavyMeksFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMAssaultMeks");
-        baseCheckBox.setToolTipText("Players can buy Assault Meks from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyAssaultMeksFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
-        bmLimitsPanel.add(new JLabel("Vehicles: "));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("vehicles")));
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMLightVehicles");
-        baseCheckBox.setToolTipText("Players can buy Light Vehicles from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyLightVehiclesFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMMediumVehicles");
-        baseCheckBox.setToolTipText("Players can buy Medium Vehicles from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyMediumVehiclesFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMHeavyVehicles");
-        baseCheckBox.setToolTipText("Players can buy Heavy Vehicles from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyHeavyVehiclesFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMAssaultVehicles");
-        baseCheckBox.setToolTipText("Players can buy Assault Vehicles from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyAssaultVehiclesFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
-        bmLimitsPanel.add(new JLabel("Infantry: "));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("infantry")));
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMLightInfantry");
-        baseCheckBox.setToolTipText("Players can buy Light Infantry from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyLightInfantryFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMMediumInfantry");
-        baseCheckBox.setToolTipText("Players can buy Medium Infantry from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyMediumInfantryFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMHeavyInfantry");
-        baseCheckBox.setToolTipText("Players can buy Heavy Infantry from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyHeavyInfantryFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMAssaultInfantry");
-        baseCheckBox.setToolTipText("Players can buy Assault Infantry from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyAssaultInfantryFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
-        bmLimitsPanel.add(new JLabel("BattleArmor: "));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("battlearmor")));
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMLightBA");
-        baseCheckBox.setToolTipText("Players can buy Light BA from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyLightBaFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMMediumBA");
-        baseCheckBox.setToolTipText("Players can buy Medium BA from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyMediumBaFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMHeavyBA");
-        baseCheckBox.setToolTipText("Players can buy Heavy BA from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyHeavyBaFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMAssaultBA");
-        baseCheckBox.setToolTipText("Players can buy Assault BA from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyAssaultBaFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
-        bmLimitsPanel.add(new JLabel("Protomeks: "));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("protomeks")));
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMLightProtomeks");
-        baseCheckBox.setToolTipText("Players can buy Light Protomeks from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyLightProtomeksFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMMediumProtomeks");
-        baseCheckBox.setToolTipText("Players can buy Medium Protomeks from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyMediumProtomeksFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMHeavyProtomeks");
-        baseCheckBox.setToolTipText("Players can buy Heavy Protomeks from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyHeavyProtomeksFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMAssaultProtomeks");
-        baseCheckBox.setToolTipText("Players can buy Assault Protomeks from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyAssaultProtomeksFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
-        bmLimitsPanel.add(new JLabel("Aero: "));
+        bmLimitsPanel.add(new JLabel(MESSAGES.getString("aero")));
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMLightAero");
-        baseCheckBox.setToolTipText("Players can buy Light Aero from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyLightAeroFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMMediumAero");
-        baseCheckBox.setToolTipText("Players can buy Medium Aero from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyMediumAeroFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMHeavyAero");
-        baseCheckBox.setToolTipText("Players can buy Heavy Aero from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyHeavyAeroFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("CanBuyBMAssaultAero");
-        baseCheckBox.setToolTipText("Players can buy Assault Aero from the BM");
+        baseCheckBox.setToolTipText(MESSAGES.getString("playersCanBuyAssaultAeroFrom.toolTip"));
         bmLimitsPanel.add(baseCheckBox);
 
         JPanel bmLimitsBox = new JPanel();
@@ -267,7 +302,7 @@ public class UnitLimitsPanel extends JPanel {
         bmLimitsBox.setBorder(BorderFactory.createEtchedBorder());
         bmLimitsPanel.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 5));
         JPanel titlePanel = new JPanel();
-        titlePanel.add(new JLabel("Black Market Limits"));
+        titlePanel.add(new JLabel(MESSAGES.getString("blackMarketLimits")));
         bmLimitsBox.add(titlePanel);
         bmLimitsBox.add(bmLimitsPanel);
 

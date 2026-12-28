@@ -49,7 +49,7 @@ public class StringUtil {
     /**
      * Returns a string sanitized of potentially harmful HTML
      *
-     * @param Unsanitized string
+     * @param unclean unsanitized string
      *
      * @return Sanitized string
      *
@@ -179,7 +179,7 @@ public class StringUtil {
      * into seconds, but used ms from System.currentTime() for comparison) with
      * similar code from MWTracker.java. This produces abbreviated timenames.
      *
-     * @urgru 8.6.05
+     * urgru 8.6.05
      */
     public static String readableTime(long elapsed) {
 

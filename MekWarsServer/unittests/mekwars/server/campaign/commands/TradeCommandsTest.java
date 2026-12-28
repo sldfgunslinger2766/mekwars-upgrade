@@ -57,7 +57,6 @@ import mekwars.server.campaign.market.Market;
 import mekwars.server.campaign.market.MarketListing;
 import mekwars.server.campaign.pilot.SPilot;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests the commands with which units and pilots change their owner. */
@@ -349,7 +348,6 @@ class TradeCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: with IPCheck, the room of the buyer and the state of the unit are not checked")
     void buyerNeedsRoomAlsoWithTheCheckOfAddresses() throws Exception {
         campaign.set("IPCheck", true);
         when(campaign.server().getIP("Hanse")).thenReturn(InetAddress.getByName("10.0.0.1"));
@@ -357,22 +355,32 @@ class TradeCommandsTest extends CommandTestBase {
         when(melissa.hasRoomForUnit(anyInt(), anyInt())).thenReturn(false);
 
         send(new DirectSellUnitCommand(), "Melissa#Hanse#5#100", hanse);
-
         assertMessage("has no room");
+
+        when(melissa.hasRoomForUnit(anyInt(), anyInt())).thenReturn(true);
+        when(unit.getStatus()).thenReturn(Unit.STATUS_UNMAINTAINED);
+        send(new DirectSellUnitCommand(), "Melissa#Hanse#5#100", hanse);
+        assertMessage("may not sell unmaintained");
+
+        when(unit.getStatus()).thenReturn(Unit.STATUS_OK);
+        when(campaign.server().getIP("Melissa")).thenReturn(InetAddress.getByName("10.0.0.1"));
+        send(new DirectSellUnitCommand(), "Melissa#Hanse#5#100", hanse);
+        assertMessage("has the same IP");
+        verify(hanse, never()).offerDirectSale(anyString(), anyInt(), anyInt());
     }
 
     @Test
-    @Disabled("Bug: a unit that is for sale on the market can be given away; the other trade commands refuse it")
     void unitForSaleIsNotTransferred() {
         when(unit.getStatus()).thenReturn(Unit.STATUS_FOR_SALE);
 
         send(new TransferUnitCommand(), "Melissa#5", hanse);
+        send(new TransferUnitCommand(), "Melissa#5#CONFIRM", hanse);
 
+        assertMessage("may not be transferred");
         verify(hanse, never()).removeUnit(anyInt(), anyBoolean());
     }
 
     @Test
-    @Disabled("Bug: a player without money cannot scrap a wreck, although it brings money")
     void wreckIsPaidToAPoorPlayer() {
         when(unit.getScrappableFor()).thenReturn(70);
         when(hanse.getMoney()).thenReturn(0);
@@ -380,6 +388,18 @@ class TradeCommandsTest extends CommandTestBase {
         send(new ScrapCommand(), "5", hanse);
 
         verify(hanse).addMoney(70);
+        verify(hanse).removeUnit(UNIT, true);
+    }
+
+    @Test
+    void donatedWreckIsPaidToAPoorPlayer() {
+        when(unit.getScrappableFor()).thenReturn(70);
+        when(hanse.getMoney()).thenReturn(0);
+
+        send(new DonateCommand(), "5", hanse);
+
+        verify(hanse).addMoney(35);
+        verify(davion).addUnit(unit, true);
     }
 
     private MarketListing listing(Market market) {

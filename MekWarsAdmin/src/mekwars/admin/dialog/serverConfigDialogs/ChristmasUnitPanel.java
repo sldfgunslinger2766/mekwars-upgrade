@@ -34,6 +34,7 @@
 package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.ButtonGroup;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -55,6 +56,8 @@ import mekwars.common.util.SpringLayoutHelper;
  * @version 2016.10.26
  */
 public class ChristmasUnitPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.ChristmasUnitPanel");
 
     @Serial
     private static final long serialVersionUID = 3237635461980154996L;
@@ -68,39 +71,33 @@ public class ChristmasUnitPanel extends JPanel {
 
         JTextArea unitList = new JTextArea(6, 40);
         unitList.setName("Christmas_List");
-        unitList.setToolTipText("List of units, one per line, to be handed out as presents.");
+        unitList.setToolTipText(MESSAGES.getString("listOfUnitsOnePerLine.toolTip"));
         JScrollPane scrollPane = new JScrollPane(unitList);
 
-        leftPanel.add(new JLabel("Christmas List"));
+        leftPanel.add(new JLabel(MESSAGES.getString("christmasList")));
         leftPanel.add(scrollPane);
 
         JPanel buttonPanel = new JPanel(new VerticalLayout(5, VerticalLayout.LEFT));
         ButtonGroup buttonGroup = new ButtonGroup();
 
-        buttonPanel.add(new JLabel("How many gifts?"));
+        buttonPanel.add(new JLabel(MESSAGES.getString("howManyGifts")));
 
-        JRadioButton button = new JRadioButton("Give One of Each");
-        button.setToolTipText("<html>One of each unit on the Christmas list "
-                                    + "will be given the first time a player logs on "
-                                    + "after the start of the Christmas season.</html>");
+        JRadioButton button = new JRadioButton(MESSAGES.getString("giveOneOfEach"));
+        button.setToolTipText(MESSAGES.getString("oneOfEachUnitOnThe.toolTip"));
         button.setActionCommand("OneEach");
         button.setName("Christmas_Units_Method_OneOfEach");
         buttonGroup.add(button);
         buttonPanel.add(button);
 
-        button = new JRadioButton("Give X of Each");
-        button.setToolTipText("<html>X of each unit on the Christmas list "
-                                    + "will be given the first time a player logs on "
-                                    + "after the start of the Christmas season.</html>");
+        button = new JRadioButton(MESSAGES.getString("giveXOfEach"));
+        button.setToolTipText(MESSAGES.getString("xOfEachUnitOnThe.toolTip"));
         button.setActionCommand("XEach");
         button.setName("Christmas_Units_Method_XOfEach");
         buttonGroup.add(button);
         buttonPanel.add(button);
 
-        button = new JRadioButton("Give X total");
-        button.setToolTipText("<html>X units will be selected randomly from the "
-                                    + "Christmas list. They will be given the first time "
-                                    + "a player logs on after the start of the Christmas season.</html>");
+        button = new JRadioButton(MESSAGES.getString("giveXTotal"));
+        button.setToolTipText(MESSAGES.getString("xUnitsWillBeSelectedRandomly.toolTip"));
         button.setActionCommand("XTotal");
         button.setName("Christmas_Units_Method_XTotal");
         buttonGroup.add(button);

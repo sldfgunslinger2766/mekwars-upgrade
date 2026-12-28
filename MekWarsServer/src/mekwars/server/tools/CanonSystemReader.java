@@ -49,6 +49,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
+import jakarta.annotation.Nullable;
 import megamek.common.planetaryConditions.Atmosphere;
 import mekhq.campaign.universe.Faction;
 import mekhq.campaign.universe.Factions;
@@ -56,7 +57,6 @@ import mekhq.campaign.universe.Planet;
 import mekhq.campaign.universe.PlanetarySystem;
 import mekhq.campaign.universe.SourceableValue;
 import mekhq.campaign.universe.Systems;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Reads the star systems of MegaMek for one year. Each system becomes one world, with the climate of its main planet.

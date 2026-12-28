@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * Original author - Torren (torren@users.sourceforge.net)
@@ -38,8 +71,8 @@ package mekwars.server.MWChatServer.commands;
  * <b>Note:</b> Consult the protocol documentation instead of this
  * class.  It's messy in here.
  *
- * @see com.lyrisoft.chat.server.local.CommandMakerLocal
- * @see com.lyrisoft.chat.server.remote.CommandMakerRemote
+ * Originally: com.lyrisoft.chat.server.local.CommandMakerLocal
+ * Originally: com.lyrisoft.chat.server.remote.CommandMakerRemote
  */
 public interface ICommands {
 
@@ -100,7 +133,7 @@ public interface ICommands {
      * <p>
      * Tell the server about what version of the client this is. This can be a freeform string.  The first
      * space-delmited token should be the protocol version implemented: 1.0 = basic; 1.1 = basic + deflate. The default
-     * implementation sends "NFC Classic. Java version <vendor> - <version> on <os>".
+     * implementation sends {@code "NFC Classic. Java version <vendor> - <version> on <os>"}.
      * <p>
      * It is suggested that writers of new clients send this command once, after authentication takes place.<p>
      * <p>
@@ -409,5 +442,3 @@ public interface ICommands {
 
     public static final String OP = "/op";
 }
-
-

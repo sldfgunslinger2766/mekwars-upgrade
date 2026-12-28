@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * Original author - nmorris (urgru@users.sourceforge.net)
@@ -18,6 +51,7 @@ package mekwars.admin;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
@@ -33,6 +67,7 @@ import mekwars.common.gui.dialogs.PlanetNameDialog;
 import mekwars.common.gui.panels.CMapPanel;
 
 public class AdminMapPopupMenu extends JMenu {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.admin.AdminMapPopupMenu");
 
     /**
      *
@@ -70,7 +105,7 @@ public class AdminMapPopupMenu extends JMenu {
         //start formatting
         JMenuItem item;//holder
 
-        item = new JMenuItem("Rename Planet");
+        item = new JMenuItem(MESSAGES.getString("renamePlanet"));
         item.addActionListener(ex -> {
             Planet cPlanet = pplanet;
             String newName = JOptionPane.showInputDialog(String.format("Rename %s to:", cPlanet.getName()));
@@ -88,7 +123,7 @@ public class AdminMapPopupMenu extends JMenu {
             this.add(item);
         }
 
-        item = new JMenuItem("Vertigos: Edit Planet");
+        item = new JMenuItem(MESSAGES.getString("vertigosEditPlanet"));
         item.addActionListener(ex -> {
             Planet cPlanet = pplanet;
             new PlanetEditorDialog(AdminMapPopupMenu.this.client, cPlanet.getName(), cPlanet.getId());
@@ -109,7 +144,7 @@ public class AdminMapPopupMenu extends JMenu {
                   && userLevel >= this.client.getData().getAccessLevel("AdminSetPlanetOriginalOwner")
                   && userLevel >= this.client.getData().getAccessLevel("AdminSave")) {this.add(item);}
 
-        item = new JMenuItem("Move Planet Here");
+        item = new JMenuItem(MESSAGES.getString("movePlanetHere"));
         item.addActionListener(ex -> {
             PlanetNameDialog pnd = new PlanetNameDialog(AdminMapPopupMenu.this.client, "Select a Planet", null);
 
@@ -130,12 +165,12 @@ public class AdminMapPopupMenu extends JMenu {
 
         if (userLevel >= this.client.getData().getAccessLevel("adminmoveplanet")) {this.add(item);}
 
-        item = new JMenuItem("Create Planet");
+        item = new JMenuItem(MESSAGES.getString("createPlanet"));
         item.addActionListener(new ActionListener() {
 
             public void actionPerformed(ActionEvent ex) {
                 String planetName = JOptionPane.showInputDialog(AdminMapPopupMenu.this.client.getMainFrame(),
-                      "Planet Name?");
+                      MESSAGES.getString("planetName"));
                 if (planetName == null || planetName.isEmpty()) {return;}
 
                 AdminMapPopupMenu.this.client.sendChat(String.format("%sc admincreateplanet#%s#%s#%s",
@@ -151,10 +186,10 @@ public class AdminMapPopupMenu extends JMenu {
         });
         if (userLevel >= this.client.getData().getAccessLevel("AdminCreatePlanet")) {this.add(item);}
 
-        item = new JMenuItem("Destroy Planet");
+        item = new JMenuItem(MESSAGES.getString("destroyPlanet"));
         item.addActionListener(ex -> {
             int result = JOptionPane.showConfirmDialog(new JFrame(),
-                  "Are you Sure you want to Destroy this planet?");
+                  MESSAGES.getString("areYouSureYouWantTo"));
             if (result == JOptionPane.YES_OPTION) {
                 AdminMapPopupMenu.this.client.sendChat(String.format("%sc admindestroyplanet#%s",
                       IClient.CAMPAIGN_PREFIX,
@@ -165,7 +200,7 @@ public class AdminMapPopupMenu extends JMenu {
         });
         if (userLevel >= this.client.getData().getAccessLevel("AdminDestroyPlanet")) {this.add(item);}
 
-        item = new JMenuItem("Set Planet Op Flags");
+        item = new JMenuItem(MESSAGES.getString("setPlanetOpFlags"));
         item.addActionListener(ex -> {
             OpFlagSelectionDialog OFSD = new OpFlagSelectionDialog(AdminMapPopupMenu.this.client,
                   "Select Flags(s)!");

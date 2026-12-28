@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * This program is free software; you can redistribute it and/or modify it
@@ -26,7 +59,7 @@ package mekwars.common.gui.dialogs;
  * like "Active Operations" and "Contested Worlds," w/ appropriate fields
  * for selection input.
  *
- * @urgru 5.2.05
+ * urgru 5.2.05
  *
  * used code that urgru started to make cookie cut dialog boxes for faction
  * and planets for commands requiring that input.
@@ -41,6 +74,7 @@ import java.io.Serial;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -79,6 +113,8 @@ import mekwars.common.util.SpringLayoutHelper;
  * or no match could be resolved.
  */
 public class PlanetNameDialog extends JDialog implements ActionListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.dialogs.PlanetNameDialog");
     private static final MMLogger LOGGER = MMLogger.create(PlanetNameDialog.class);
 
     @Serial
@@ -364,10 +400,10 @@ public class PlanetNameDialog extends JDialog implements ActionListener {
         scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
         //set up listeners for the buttons
-        JButton okayButton = new JButton("OK");
+        JButton okayButton = new JButton(MESSAGES.getString("ok"));
         okayButton.setActionCommand(okayCommand);
         okayButton.addActionListener(this);
-        JButton cancelButton = new JButton("Cancel");
+        JButton cancelButton = new JButton(MESSAGES.getString("cancel"));
         // No explicit action command is set here, so Swing falls back to the button's label
         // ("Cancel") as its action command -- which deliberately never equals okayCommand
         // ("Okay"), so actionPerformed() below treats any Cancel click as "not OK" and just

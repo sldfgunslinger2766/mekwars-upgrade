@@ -333,9 +333,9 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         okayButton.addActionListener(this);
         cancelButton.addActionListener(this);
         camoButton.addActionListener(this);
-        okayButton.setToolTipText("Save Options");
-        cancelButton.setToolTipText("Exit without saving changes");
-        camoButton.setToolTipText("Select Camo to be Preloaded in MegaMek");
+        okayButton.setToolTipText(MESSAGES.getString("saveOptions.toolTip"));
+        cancelButton.setToolTipText(MESSAGES.getString("exitWithoutSavingChanges.toolTip"));
+        camoButton.setToolTipText(MESSAGES.getString("selectCamoToBePreloadedIn.toolTip"));
 
         // CREATE THE PANELS
         javax.swing.JPanel playerPanel = new javax.swing.JPanel();// player name, etc
@@ -369,18 +369,18 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         playerFieldsPanel.add(new javax.swing.JLabel("User Name:", javax.swing.SwingConstants.TRAILING));
         uNameField.setMaximumSize(newDim);
         uNameField.setToolTipText(
-              "<HTML><BODY>User Name. Leave blank to be prompted<br>for a username/pass when connecting.</BODY></HTML>");
+              MESSAGES.getString("userNameLeaveBlankToBe.toolTip"));
         playerFieldsPanel.add(uNameField);
 
         playerFieldsPanel.add(new javax.swing.JLabel("Password:", javax.swing.SwingConstants.TRAILING));
         passwordField.setMaximumSize(newDim);
-        passwordField.setToolTipText("Account Password");
+        passwordField.setToolTipText(MESSAGES.getString("accountPassword.toolTip"));
         playerFieldsPanel.add(passwordField);
 
         playerFieldsPanel.add(new javax.swing.JLabel("Name Color:", javax.swing.SwingConstants.TRAILING));
         chatNameColorField.setMaximumSize(newDim);
         chatNameColorField.setToolTipText(
-              "<HTML>Chat name colour. Can be any HTML keyword<br>colour (blue) or hex code (#003366)</HTML>");
+              MESSAGES.getString("chatNameColourCanBeAny.toolTip"));
         playerFieldsPanel.add(chatNameColorField);
 
         playerFieldsPanel.add(new javax.swing.JLabel("Text Color:", javax.swing.SwingConstants.TRAILING));
@@ -395,29 +395,25 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
 
         playerFieldsPanel.add(new javax.swing.JLabel("Chat Font:", javax.swing.SwingConstants.TRAILING));
         chatFontField.setMaximumSize(newDim);
-        chatFontField.setToolTipText("<HTML>Chat font size. Use +10 -10 or even size number</HTML>");
+        chatFontField.setToolTipText(MESSAGES.getString("chatFontSizeUse1010.toolTip"));
         playerFieldsPanel.add(chatFontField);
 
         if (this.client.getConfig().isParam("HQTABVISIBLE")) {
             playerFieldsPanel.add(new javax.swing.JLabel("HQ Columns:", javax.swing.SwingConstants.TRAILING));
             hqColumnsField.setMaximumSize(newDim);
-            hqColumnsField.setToolTipText("Number of columns in Headquarters");
+            hqColumnsField.setToolTipText(MESSAGES.getString("numberOfColumnsInHeadquarters.toolTip"));
             playerFieldsPanel.add(hqColumnsField);
 
             playerFieldsPanel.add(new javax.swing.JLabel("New Army Name:", javax.swing.SwingConstants.TRAILING));
             defaultArmyNameField.setMaximumSize(newDim);
-            defaultArmyNameField.setToolTipText("<HTML>" +
-                                                      "Name given to each newly created army. Useful<br>" +
-                                                      "for starter strings. For example, start all new<br>" +
-                                                      "armies as 'Tau Ceti Rangers,' adding lance and<br>" +
-                                                      "company descriptions afterwards.</HTML>");
+            defaultArmyNameField.setToolTipText(MESSAGES.getString("nameGivenToEachNewlyCreated.toolTip"));
             playerFieldsPanel.add(defaultArmyNameField);
 
         }
 
         if (new java.io.File("./data/mapoverlay.txt").exists()) {
             playerFieldsPanel.add(new javax.swing.JLabel("Map Overlay Color:", javax.swing.SwingConstants.TRAILING));
-            mapOverLayField.setToolTipText("<HTML>Set the color of the star maps overlaying boarders</HTML>");
+            mapOverLayField.setToolTipText(MESSAGES.getString("setTheColorOfTheStar.toolTip"));
             playerFieldsPanel.add(mapOverLayField);
         }
 
@@ -430,21 +426,21 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
 
         if (this.client.getConfig().isParam("HQTABVISIBLE")) {
             showHexinHQBox.setText("Hexes in HQ");
-            showHexinHQBox.setToolTipText("If enabled, hexes will be shows under units in HQ.");
+            showHexinHQBox.setToolTipText(MESSAGES.getString("ifEnabledHexesWillBeShows.toolTip"));
             playerUpperCBoxesPanel.add(showHexinHQBox);
             upperCBoxesCounter++;
         }
 
         if (this.client.getConfig().isParam("BMTABVISIBLE")) {
             bmPreviewImageBox.setText("BM Preview");
-            bmPreviewImageBox.setToolTipText("Check to show a unit preview image in BM tab.");
+            bmPreviewImageBox.setToolTipText(MESSAGES.getString("checkToShowAUnitPreview.toolTip"));
             playerUpperCBoxesPanel.add(bmPreviewImageBox);
             upperCBoxesCounter++;
         }
 
         if (this.client.getConfig().isParam("MAPTABVISIBLE")) {
             darkenMapBox.setText("Darken Map");
-            darkenMapBox.setToolTipText("Check to reduce brightness of planets on map.");
+            darkenMapBox.setToolTipText(MESSAGES.getString("checkToReduceBrightnessOfPlanets.toolTip"));
             playerUpperCBoxesPanel.add(darkenMapBox);
             upperCBoxesCounter++;
         }
@@ -454,25 +450,19 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         // status is irrelevant
         if (upperCBoxesCounter != 0) {
             useStatusForIconBox.setText("Status For Icon");
-            useStatusForIconBox.setToolTipText("<HTML>" +
-                                                     "If checked, the server icon will be replaced with<br>" +
-                                                     "an activity status image. This can be helpful, but<br>" +
-                                                     "can make it harder to find the client window when<br>" +
-                                                     "moving between multiple servers or programs.<br>" +
-                                                     "<br>" +
-                                                     "REQUIRES RESTART. DOES NOT WORK ON ALL PLATFORMS!</HTML>");
+            useStatusForIconBox.setToolTipText(MESSAGES.getString("ifCheckedTheServerIconWill.toolTip"));
             playerUpperCBoxesPanel.add(useStatusForIconBox);
             upperCBoxesCounter++;
         }
 
-        showUnitTechBaseCheckBox.setText("Show Unit Tech Base");
+        showUnitTechBaseCheckBox.setText(MESSAGES.getString("showUnitTechBase"));
         showUnitTechBaseCheckBox.setToolTipText(
-              "<html>When checked, unit Tool Tip will include Clan/IS indication.</html>");
+              MESSAGES.getString("whenCheckedUnitToolTipWill.toolTip"));
         playerUpperCBoxesPanel.add(showUnitTechBaseCheckBox);
 
-        showUnitBaseBVCheckBox.setText("Show Base BV");
+        showUnitBaseBVCheckBox.setText(MESSAGES.getString("showBaseBv"));
         showUnitBaseBVCheckBox.setToolTipText(
-              "<html>If selected, BV without pilot skills will be shown in the unit display</html>");
+              MESSAGES.getString("ifSelectedBvWithoutPilotSkills.toolTip"));
         playerUpperCBoxesPanel.add(showUnitBaseBVCheckBox);
 
         SpringLayoutHelper.setupSpringGrid(playerUpperCBoxesPanel, 2);
@@ -518,30 +508,25 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
 
         // set the checkboxes up
         autoConnectBox.setText("Autoconnect");
-        autoConnectBox.setToolTipText("<HTML>" +
-                                            "Check to send username and password automatically. If<br>" +
-                                            "username and password are not saved, the signon dialog<br>" +
-                                            "will be shown normally.</HTML>");
+        autoConnectBox.setToolTipText(MESSAGES.getString("checkToSendUsernameAndPassword.toolTip"));
 
         timeStampBox.setText("Timestamps");
-        timeStampBox.setToolTipText("If enabled, timestamps will be shown in chat.");
+        timeStampBox.setToolTipText(MESSAGES.getString("ifEnabledTimestampsWillBeShown.toolTip"));
 
         viewUnitFluffBox.setText("View Unit Fluff");
         viewUnitFluffBox.setToolTipText(
-              "<html>View the TRO test of units with HMP files<br>This is displayed in the unit viewer</html>");
+              MESSAGES.getString("viewTheTroTestOfUnits.toolTip"));
 
         viewLogoBox.setText("View Logo");
         viewLogoBox.setToolTipText(
-              "<html>When checked this will show your logo or your faction<br>logo in your player panel</html>");
+              MESSAGES.getString("whenCheckedThisWillShowYour.toolTip"));
 
         armyPopUpBox.setText("Army Dialog");
-        armyPopUpBox.setToolTipText("<html>" +
-                                          "If checked, an army dialog selection will open when<br>" +
-                                          "you attack or have the opportunity to defend.</html>");
+        armyPopUpBox.setToolTipText(MESSAGES.getString("ifCheckedAnArmyDialogSelection.toolTip"));
 
         autoReOrder.setText("Auto ReOrder");
         autoReOrder.setToolTipText(
-              "<Html>If checked the system will continue to reorder parts<br>from the market while trying to repair your units</html>");
+              MESSAGES.getString("ifCheckedTheSystemWillContinue.toolTip"));
 
         playerLowerCBoxesPanel.add(autoConnectBox);
         playerLowerCBoxesPanel.add(timeStampBox);
@@ -586,12 +571,12 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
 
         genOptSpring.add(new javax.swing.JLabel("Max Players:", javax.swing.SwingConstants.TRAILING));
         maxPlayersField.setMaximumSize(newDim);
-        maxPlayersField.setToolTipText("Number of players allowed to join host");
+        maxPlayersField.setToolTipText(MESSAGES.getString("numberOfPlayersAllowedToJoin.toolTip"));
         genOptSpring.add(maxPlayersField);
 
         genOptSpring.add(new javax.swing.JLabel("Comment:", javax.swing.SwingConstants.TRAILING));
         hostCommentsField.setMaximumSize(newDim);
-        hostCommentsField.setToolTipText("Host Comment");
+        hostCommentsField.setToolTipText(MESSAGES.getString("hostComment.toolTip"));
         genOptSpring.add(hostCommentsField);
 
         /*
@@ -603,21 +588,12 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
 
         genOptSpring.add(new javax.swing.JLabel("Port:", javax.swing.SwingConstants.TRAILING));
         portField.setMaximumSize(newDim);
-        portField.setToolTipText("<HTML>" +
-                                       "The port which will be used to host.<br>" +
-                                       "Must open this port if you are using<br>" +
-                                       "a firewall and forwarded if you are<br>" +
-                                       "behind a router.</HTML>");
+        portField.setToolTipText(MESSAGES.getString("thePortWhichWillBeUsed.toolTip"));
         genOptSpring.add(portField);
 
         genOptSpring.add(new javax.swing.JLabel("Socket Timeout:", javax.swing.SwingConstants.TRAILING));
         socketTimeOutField.setMaximumSize(newDim);
-        socketTimeOutField.setToolTipText("<HTML>" +
-                                                "This is how long, in miliseconds,<br>" +
-                                                "a data socket will wait for a response<br>" +
-                                                "before closing. Increase this number if<br>" +
-                                                "you are not downloading all the data from the server.<br>" +
-                                                "Requires a reboot to take effect.</HTML>");
+        socketTimeOutField.setToolTipText(MESSAGES.getString("thisIsHowLongInMiliseconds.toolTip"));
         genOptSpring.add(socketTimeOutField);
 
         SpringLayoutHelper.setupSpringGrid(genOptSpring, 2);
@@ -643,31 +619,29 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
 
         enableDedicatedServerCB.setText("Convert client To Dedicated Host");
         enableDedicatedServerCB.setToolTipText(
-              "<HTML>Warning: Only check this box if you<BR> want this client to be turned into a dedicated host!</HTML>");
+              MESSAGES.getString("warningOnlyCheckThisBoxIf.toolTip"));
         enableDedicatedServerCB.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
 
         dedInfoPanel.add(new javax.swing.JLabel("Dedicated Name:", javax.swing.SwingConstants.TRAILING));
         nameField.setMaximumSize(newDim);
-        nameField.setToolTipText("<HTML>Name of your Dedicated Host</HTML>");
+        nameField.setToolTipText(MESSAGES.getString("nameOfYourDedicatedHost.toolTip"));
         dedInfoPanel.add(nameField);
 
         dedInfoPanel.add(new javax.swing.JLabel("Restart Games:", javax.swing.SwingConstants.TRAILING));
         restartField.setMaximumSize(newDim);
-        restartField.setToolTipText("<HTML>" +
-                                          "Number of games to be played before<br>" +
-                                          "the ded automatically restarts.</HTML>");
+        restartField.setToolTipText(MESSAGES.getString("numberOfGamesToBePlayed.toolTip"));
         dedInfoPanel.add(restartField);
 
         dedInfoPanel.add(new javax.swing.JLabel("Ded Owners:", javax.swing.SwingConstants.TRAILING));
         ownersField.setMaximumSize(newDim);
         ownersField.setToolTipText(
-              "<HTML>List of people, sperated by $,<br>that you want to give control of your ded too</HTML>");
+              MESSAGES.getString("listOfPeopleSperatedByThat.toolTip"));
         dedInfoPanel.add(ownersField);
 
         dedInfoPanel.add(new javax.swing.JLabel("Memory:", javax.swing.SwingConstants.TRAILING));
         memoryField.setMaximumSize(newDim);
         memoryField.setToolTipText(
-              "<HTML>The Maximum amount of memory, in MBs, that you want the ded to use<br> Note this will be translated into the -Xmx#m command line</HTML>");
+              MESSAGES.getString("theMaximumAmountOfMemoryIn.toolTip"));
         dedInfoPanel.add(memoryField);
 
         // run the spring layout
@@ -706,21 +680,21 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         ignorePanel.add(new javax.swing.JLabel("Keywords:", javax.swing.SwingConstants.TRAILING));
         ignorePanel.add(keywordsField);
         keywordsField.setToolTipText(
-              "<html>Enter words or phrases you want to be pinged on received in chat<br>The phrases are comma delimited i.e. cat,Play ball,dog</html>");
+              MESSAGES.getString("enterWordsOrPhrasesYouWant.toolTip"));
 
         ignorePanel.add(new javax.swing.JLabel("Challenge Text:", javax.swing.SwingConstants.TRAILING));
         ignorePanel.add(challengeStringField);
-        challengeStringField.setToolTipText("The string text which precedes auto-generated match requests.");
+        challengeStringField.setToolTipText(MESSAGES.getString("theStringTextWhichPrecedesAuto.toolTip"));
 
         ignorePanel.add(new javax.swing.JLabel("Max Mail Text:", javax.swing.SwingConstants.TRAILING));
         ignorePanel.add(maxMailTabStringField);
         maxMailTabStringField.setToolTipText(
-              "<html>If someone tries to mail you when you have<br>the max number of tabs open this message is sent to them</html>");
+              MESSAGES.getString("ifSomeoneTriesToMailYou.toolTip"));
 
         ignorePanel.add(new javax.swing.JLabel("Max Mail Tabs:", javax.swing.SwingConstants.TRAILING));
         ignorePanel.add(maxNumberOfMailTabsField);
         maxNumberOfMailTabsField.setToolTipText(
-              "<html>This is the maximum number of mail tabs you<br>want to have open at one time.<br>If Someone tries to send you mail<br>while you have this many mail tabs<br>open they will get the<br>Max Mail Tab Message as a reply.</html>");
+              MESSAGES.getString("thisIsTheMaximumNumberOf.toolTip"));
 
         // run the spring layout
         SpringLayoutHelper.setupSpringGrid(ignorePanel, 2);
@@ -746,7 +720,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         pmReplyToSender.setText("To Last Sender");
         pmReplyToReciever.setText("To Last Recipient");
         pmUseMultipleTabs.setText("Use Multiple Mail Tabs");
-        pmUseMultipleTabs.setToolTipText("Check this to have a mail tab for each user you are mailing");
+        pmUseMultipleTabs.setToolTipText(MESSAGES.getString("checkThisToHaveAMail.toolTip"));
 
         mailDirectionPanel.add(pmReplyToSender);
         mailDirectionPanel.add(pmReplyToReciever);
@@ -762,18 +736,16 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
 
         // emote option
         colorEmotesBox.setText("Color Emotes");
-        colorEmotesBox.setToolTipText("If checked, names in /me's will be colored and bolded.");
+        colorEmotesBox.setToolTipText(MESSAGES.getString("ifCheckedNamesInMeS.toolTip"));
 
         showEnterExitBox.setText("Enter & Exit");
-        showEnterExitBox.setToolTipText("Uncheck to suppress Enter and Exit messages in chat.");
+        showEnterExitBox.setToolTipText(MESSAGES.getString("uncheckToSuppressEnterAndExit.toolTip"));
 
         blockImagesBox.setText("Block Images");
-        blockImagesBox.setToolTipText("<HTML>" +
-                                            "If checked, images in faction, private, rp and mod chat will<br>" +
-                                            "be blocked. Images in userlist fluff will are also removed.</HTML>");
+        blockImagesBox.setToolTipText(MESSAGES.getString("ifCheckedImagesInFactionPrivate.toolTip"));
 
         mapOnClickBox.setText("Click to Map");
-        mapOnClickBox.setToolTipText("If checked, clicking planet name links will activate the map tab.");
+        mapOnClickBox.setToolTipText(MESSAGES.getString("ifCheckedClickingPlanetNameLinks.toolTip"));
 
         // set up the chat tab combo box
         comboDim.setSize(getComboBoxSize(playerMessageTabComboBox));
@@ -882,7 +854,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
 
         // set up additional checkboxes
         systemMessageKeyword.setText("Check System Messages for Keywords");
-        systemMessageKeyword.setToolTipText("If enabled, all text in all channels will be searched for keywords.");
+        systemMessageKeyword.setToolTipText(MESSAGES.getString("ifEnabledAllTextInAll.toolTip"));
         soundCBoxPanel.add(systemMessageKeyword);
 
         SpringLayoutHelper.setupSpringGrid(soundCBoxPanel, 1, 1);
@@ -1224,13 +1196,13 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         javax.swing.JPanel panel = new javax.swing.JPanel();
         javax.swing.JLabel warning = new javax.swing.JLabel();
         warning.setText("Please don't check these unless you know what you are doing.");
-        panel.setBorder(javax.swing.BorderFactory.createTitledBorder("WARNING!!!"));
+        panel.setBorder(javax.swing.BorderFactory.createTitledBorder(MESSAGES.getString("warning.title")));
         panel.add(warning);
         devPanel.add(panel);
 
         panel = new javax.swing.JPanel();
         panel.setLayout(new javax.swing.SpringLayout());
-        panel.setBorder(javax.swing.BorderFactory.createTitledBorder("Test Options"));
+        panel.setBorder(javax.swing.BorderFactory.createTitledBorder(MESSAGES.getString("testOptions.title")));
         panel.add(new javax.swing.JLabel("Test Build Table Viewer", javax.swing.SwingConstants.TRAILING));
         panel.add(testBuildTableBox);
 
@@ -1245,29 +1217,29 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         panel = new javax.swing.JPanel();
         warning = new javax.swing.JLabel();
         warning.setText("The place lazy devs cram in their options!");
-        panel.setBorder(javax.swing.BorderFactory.createTitledBorder("Miscellaneous Options"));
+        panel.setBorder(javax.swing.BorderFactory.createTitledBorder(MESSAGES.getString("miscellaneousOptions.title")));
         panel.add(warning);
         miscPanel.add(panel);
 
         panel = new javax.swing.JPanel();
         panel.setLayout(new javax.swing.SpringLayout());
-        panel.setBorder(javax.swing.BorderFactory.createTitledBorder("Hangar"));
+        panel.setBorder(javax.swing.BorderFactory.createTitledBorder(MESSAGES.getString("hangar.title")));
         panel.add(new javax.swing.JLabel("Expanded Unit Tool Tips", javax.swing.SwingConstants.TRAILING));
         panel.add(expandedUnitToolTipBox);
 
         SpringLayoutHelper.setupSpringGrid(panel, 2);
         miscPanel.add(panel);
 
-        ConfigPane.addTab("User", null, playerPanel, "Player and Formatting options");
-        ConfigPane.addTab("Chat", null, chatPanel, "Chat and Messaging options");
-        ConfigPane.addTab("Sounds", null, soundPanel, "Sound options");
-        ConfigPane.addTab("HUD Layout", null, unitHUDLayoutPanel, "Heads Up Display Layout");
-        ConfigPane.addTab("Tab Layout", null, tabVisWrapper, "Tab visibility configurtion");
-        ConfigPane.addTab("Tab Naming", null, tabNamingPanel, "Tab name configuration");
-        ConfigPane.addTab("FKeys", null, keyBindPanel, "Function Key configuration");
-        ConfigPane.addTab("Host Setup", null, dedicatedHostPanel, "Host Configuration");
-        ConfigPane.addTab("Miscellaneous", null, miscPanel, "Miscellaneous Options");
-        ConfigPane.addTab("Developer Options", null, devPanel, "Developer Options");
+        ConfigPane.addTab(MESSAGES.getString("user"), null, playerPanel, MESSAGES.getString("playerAndFormattingOptions"));
+        ConfigPane.addTab(MESSAGES.getString("chat"), null, chatPanel, MESSAGES.getString("chatAndMessagingOptions"));
+        ConfigPane.addTab(MESSAGES.getString("sounds"), null, soundPanel, MESSAGES.getString("soundOptions"));
+        ConfigPane.addTab(MESSAGES.getString("hudLayout"), null, unitHUDLayoutPanel, MESSAGES.getString("headsUpDisplayLayout"));
+        ConfigPane.addTab(MESSAGES.getString("tabLayout"), null, tabVisWrapper, MESSAGES.getString("tabVisibilityConfigurtion"));
+        ConfigPane.addTab(MESSAGES.getString("tabNaming"), null, tabNamingPanel, MESSAGES.getString("tabNameConfiguration"));
+        ConfigPane.addTab(MESSAGES.getString("fkeys"), null, keyBindPanel, MESSAGES.getString("functionKeyConfiguration"));
+        ConfigPane.addTab(MESSAGES.getString("hostSetup"), null, dedicatedHostPanel, MESSAGES.getString("hostConfiguration"));
+        ConfigPane.addTab(MESSAGES.getString("miscellaneous"), null, miscPanel, MESSAGES.getString("miscellaneousOptions.title"));
+        ConfigPane.addTab(MESSAGES.getString("developerOptions"), null, devPanel, MESSAGES.getString("developerOptions"));
 
 
         // Create the panel that will hold the entire UI

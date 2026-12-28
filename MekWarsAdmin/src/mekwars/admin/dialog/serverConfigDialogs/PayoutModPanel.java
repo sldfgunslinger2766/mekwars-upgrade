@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2011
  *
  * Original author - Spork (billypinhead@users.sourceforge.net)
@@ -18,7 +51,7 @@ package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.awt.Dimension;
 import java.io.Serial;
-
+import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -28,6 +61,8 @@ import javax.swing.JTextField;
 import mekwars.common.VerticalLayout;
 
 public class PayoutModPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.PayoutModPanel");
 
     @Serial
     private static final long serialVersionUID = 7388409164181746448L;
@@ -54,21 +89,21 @@ public class PayoutModPanel extends JPanel {
         upperPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createRaisedBevelBorder(), "Options"));
         upperPanel.setLayout(new VerticalLayout());
 
-        baseCheckBox = new JCheckBox("Modify Op Payout for ELO Difference?");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("modifyOpPayoutForEloDifference"));
         baseCheckBox.setName("ModifyOpPayoutByELO");
-        baseCheckBox.setToolTipText("<html>If checked, payout will be changed based on ELO of players involved.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedPayoutWillBeChanged.toolTip"));
         upperPanel.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Always reduce land payout");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("alwaysReduceLandPayout"));
         baseCheckBox.setName("AlwaysReduceLandTransfer");
-        baseCheckBox.setToolTipText("If checked, land transfer will be reduced no matter who wins");
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedLandTransferWillBe.toolTip"));
         landPanel.add(baseCheckBox);
 
         baseTextField = new JTextField(5);
         baseTextField.setName("ModifyOpPayoutByELO_Multiplier");
         baseTextField.setToolTipText(
-              "<html><p>Not really a multiplier, but a power.  The ELO ratio (loser / winner) will be raised to this power to determine change of actual payout.</p><p>Please refer to documentation for a more complete discussion of this mechanic.</p></html>");
-        upperPanel.add(new JLabel("Payout Multiplier:"));
+              MESSAGES.getString("notReallyAMultiplierButA.toolTip"));
+        upperPanel.add(new JLabel(MESSAGES.getString("payoutMultiplier")));
         upperPanel.add(baseTextField);
 
         upperPanel.setPreferredSize(new Dimension(Math.max(upperPanel.getPreferredSize().width,
@@ -78,19 +113,19 @@ public class PayoutModPanel extends JPanel {
         JPanel expModPanel = new JPanel();
         expModPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createRaisedBevelBorder(),
               "Experience Mod"));
-        baseCheckBox = new JCheckBox("Experience Affects Land Exchange");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("experienceAffectsLandExchange"));
         baseCheckBox.setName("ModifyLandExchangeByExp");
         baseCheckBox.setToolTipText(
-              "<html>If checked, land exchange will be reduced until players meet an experience threshold<br />Formula used is:<br /><p align='center'><b>Math.min(1, ( (<i>base</i> + exp) / <i>maximum</i> ))</b></p></html>");
+              MESSAGES.getString("ifCheckedLandExchangeWillBe.toolTip"));
         expModPanel.add(baseCheckBox);
 
-        expModPanel.add(new JLabel("Base: "));
+        expModPanel.add(new JLabel(MESSAGES.getString("base")));
 
         baseTextField = new JTextField(5);
         baseTextField.setName("ModifyLandExchangeByExp_Base");
         expModPanel.add(baseTextField);
 
-        expModPanel.add(new JLabel("Max: "));
+        expModPanel.add(new JLabel(MESSAGES.getString("max")));
 
         baseTextField = new JTextField(5);
         baseTextField.setName("ModifyLandExchangeByExp_Max");
@@ -136,36 +171,36 @@ public class PayoutModPanel extends JPanel {
             default -> "";
         };
 
-        baseCheckBox = new JCheckBox("Modify Op Payout");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("modifyOpPayout"));
         baseCheckBox.setName("ModifyOpPayoutByELO_" + typeName);
         baseCheckBox.setToolTipText("<html>If checked, " + ttText + " payout will be modified based on ELO</html>");
         panel.add(baseCheckBox);
 
 
-        baseCheckBox = new JCheckBox("For Higher Player");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("forHigherPlayer"));
         baseCheckBox.setName("ModifyOpPayoutByELO_" + typeName + "_Higher");
         baseCheckBox.setToolTipText(
-              "<html>If checked, apply modified payout to higher-ranked player.<br>Otherwise, he'll get unmodified payout</html>");
+              MESSAGES.getString("ifCheckedApplyModifiedPayoutTo.toolTip"));
         panel.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("For Lower Player");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("forLowerPlayer"));
         baseCheckBox.setName("ModifyOpPayoutByELO_" + typeName + "_Lower");
         baseCheckBox.setToolTipText(
-              "<html>If checked, apply modified payout to lower-ranked player.<br>Otherwise, he'll get unmodified payout</html>");
+              MESSAGES.getString("ifCheckedApplyModifiedPayoutTo.toolTip2"));
         panel.add(baseCheckBox);
 
         baseTextField = new JTextField(5);
         baseTextField.setName("ModifyOpPayoutByELO_" + typeName + "_MinELO");
         baseTextField.setToolTipText(
-              "<html>If a player's ELO is below this, payout will be calculated using this value</html>");
-        panel.add(new JLabel("Min ELO:"));
+              MESSAGES.getString("ifAPlayerSEloIs.toolTip"));
+        panel.add(new JLabel(MESSAGES.getString("minElo")));
         panel.add(baseTextField);
 
         baseTextField = new JTextField(5);
         baseTextField.setName("ModifyOpPayoutByELO_" + typeName + "_MaxELO");
         baseTextField.setToolTipText(
-              "<html>If a player's ELO is above this, payout will be calculated using this value</html>");
-        panel.add(new JLabel("Max ELO:"));
+              MESSAGES.getString("ifAPlayerSEloIs.toolTip2"));
+        panel.add(new JLabel(MESSAGES.getString("maxElo")));
         panel.add(baseTextField);
 
         panel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createRaisedBevelBorder(), typeName));

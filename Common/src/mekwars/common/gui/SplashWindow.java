@@ -55,6 +55,7 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Image;
 import java.io.File;
+import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
@@ -79,6 +80,7 @@ import mekwars.common.threads.AnimationThread;
  * same instance; they behave like an enum in practice since only one {@code SplashWindow} is normally created.
  */
 public class SplashWindow {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.SplashWindow");
 
     /** Status code: client is starting up. */
     public final int STATUS_INITIALIZING = 0;
@@ -143,10 +145,8 @@ public class SplashWindow {
         splashImage.setImage(tempImage);
 
         //format the label
-        JLabel imageLabel = new JLabel("<HTML><CENTER>MekWars client " +
-                                             "Update With Version Capture" +
-                                             "</CENTER></HTML>", splashImage, SwingConstants.CENTER);
-        splashWindow.setTitle("MekWars client " + "Update With Version Capture");
+        JLabel imageLabel = new JLabel(MESSAGES.getString("mekwarsClientUpdateWithVersionCapture"), splashImage, SwingConstants.CENTER);
+        splashWindow.setTitle(MESSAGES.getString("mekwarsClientUpdateWithVersionCapture.title"));
         imageLabel.setVerticalTextPosition(SwingConstants.BOTTOM);
         imageLabel.setHorizontalTextPosition(SwingConstants.CENTER);
         imageLabel.setVerticalTextPosition(SwingConstants.BOTTOM);
@@ -154,7 +154,7 @@ public class SplashWindow {
 
         //create a version label
         // the second line keeps room for the statuses that have two lines, because the window is not packed again
-        versionLabel = new JLabel("<HTML><CENTER><b>Initializing<br>&nbsp;</b></CENTER></HTML>",
+        versionLabel = new JLabel(MESSAGES.getString("initializing"),
               SwingConstants.CENTER);
 
         //place the labels in a panel
@@ -254,4 +254,3 @@ public class SplashWindow {
 
 
 }
-

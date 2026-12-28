@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2011
  *
  *
@@ -18,6 +51,7 @@ package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.awt.GridLayout;
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -30,6 +64,8 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.SpringLayoutHelper;
 
 public class RePodPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.RePodPanel");
 
     /**
      *
@@ -66,33 +102,33 @@ public class RePodPanel extends JPanel {
         baseCheckBox.setName("DoesRepodCost");
         repodCBoxGridPanel.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Use Factory");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useFactory"));
 
-        baseCheckBox.setToolTipText("Check to have repodding use a factory");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToHaveRepoddingUseA.toolTip"));
         baseCheckBox.setName("RepodUsesFactory");
         repodCBoxGridPanel.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Uses Comps");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("usesComps"));
 
-        baseCheckBox.setToolTipText("Check to have repodding consume components");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToHaveRepoddingConsumeComponents.toolTip"));
         baseCheckBox.setName("RepodUsesComp");
         repodCBoxGridPanel.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Common Table");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("commonTable"));
 
-        baseCheckBox.setToolTipText("Check to allow all factions to repod from common table.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowAllFactionsTo.toolTip"));
         baseCheckBox.setName("UseCommonTableForRepod");
         repodCBoxGridPanel.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Random");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowRandom"));
 
-        baseCheckBox.setToolTipText("Check to allow random repods.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowRandomRepods.toolTip"));
         baseCheckBox.setName("RandomRepodAllowed");
         repodCBoxGridPanel.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Random Only");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("randomOnly"));
 
-        baseCheckBox.setToolTipText("If checked, only random repods are allowed.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedOnlyRandomRepodsAre.toolTip"));
         baseCheckBox.setName("RandomRepodOnly");
         repodCBoxGridPanel.add(baseCheckBox);
 
@@ -157,67 +193,67 @@ public class RePodPanel extends JPanel {
 
         // then the component spring ...
         baseTextField = new JTextField(5);
-        componentSpring.add(new JLabel("Light Components:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Components required to repod a light unit");
+        componentSpring.add(new JLabel(MESSAGES.getString("lightComponents"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("componentsRequiredToRepodALight.toolTip"));
         baseTextField.setName("RepodCompLight");
         componentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        componentSpring.add(new JLabel("Medium Components:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Components required to repod a medium unit");
+        componentSpring.add(new JLabel(MESSAGES.getString("mediumComponents"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("componentsRequiredToRepodAMedium.toolTip"));
         baseTextField.setName("RepodCompMedium");
         componentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        componentSpring.add(new JLabel("Heavy Components:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Components required to repod a heavy unit");
+        componentSpring.add(new JLabel(MESSAGES.getString("heavyComponents"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("componentsRequiredToRepodAHeavy.toolTip"));
         baseTextField.setName("RepodCompHeavy");
         componentSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        componentSpring.add(new JLabel("Assault Components:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Components required to repod an assault unit");
+        componentSpring.add(new JLabel(MESSAGES.getString("assaultComponents"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("componentsRequiredToRepodAnAssault.toolTip"));
         baseTextField.setName("RepodCompAssault");
         componentSpring.add(baseTextField);
 
         // then, the refresh times
         baseTextField = new JTextField(5);
-        refreshSpring.add(new JLabel("Light Refresh:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Num. miniticks requires to refresh a factory which pods a light unit");
+        refreshSpring.add(new JLabel(MESSAGES.getString("lightRefresh"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numMiniticksRequiresToRefreshA.toolTip"));
         baseTextField.setName("RepodRefreshTimeLight");
         refreshSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        refreshSpring.add(new JLabel("Medium Refresh:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Num. miniticks requires to refresh a factory which pods a medium unit");
+        refreshSpring.add(new JLabel(MESSAGES.getString("mediumRefresh"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numMiniticksRequiresToRefreshA.toolTip2"));
         baseTextField.setName("RepodRefreshTimeMedium");
         refreshSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        refreshSpring.add(new JLabel("Heavy Refresh:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Num. miniticks requires to refresh a factory which pods a heavy unit");
+        refreshSpring.add(new JLabel(MESSAGES.getString("heavyRefresh"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numMiniticksRequiresToRefreshA.toolTip3"));
         baseTextField.setName("RepodRefreshTimeHeavy");
         refreshSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        refreshSpring.add(new JLabel("Assault Refresh:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Num. miniticks requires to refresh a factory which pods an assault unit");
+        refreshSpring.add(new JLabel(MESSAGES.getString("assaultRefresh"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numMiniticksRequiresToRefreshA.toolTip4"));
         baseTextField.setName("RepodRefreshTimeAssault");
         refreshSpring.add(baseTextField);
 
         // and last, the random modifier
         JPanel repodRandomFlowTemp = new JPanel(new SpringLayout());
         baseTextField = new JTextField(5);
-        repodRandomFlowTemp.add(new JLabel("Percent of Cost for Random:", SwingConstants.TRAILING));
+        repodRandomFlowTemp.add(new JLabel(MESSAGES.getString("percentOfCostForRandom"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>Amount to reduce repod costs when a pod is random, instead of targeted.<br>Example 70 would give you 70% of the current cost.</HTML>");
+              MESSAGES.getString("amountToReduceRepodCostsWhen.toolTip"));
         baseTextField.setName("RepodRandomMod");
         repodRandomFlowTemp.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        repodRandomFlowTemp.add(new JLabel("No Factory Repod Folder:", SwingConstants.TRAILING));
+        repodRandomFlowTemp.add(new JLabel(MESSAGES.getString("noFactoryRepodFolder"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>If repoding does not use factories then all repods will check this folder<br>for the build tables for the house.</html>");
+              MESSAGES.getString("ifRepodingDoesNotUseFactories.toolTip"));
         baseTextField.setName("NoFactoryRepodFolder");
         repodRandomFlowTemp.add(baseTextField);
 

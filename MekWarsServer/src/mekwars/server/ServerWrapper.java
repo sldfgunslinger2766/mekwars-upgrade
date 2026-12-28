@@ -128,7 +128,7 @@ public class ServerWrapper extends MWChatServer {
                  * rid o fit may be good anyway ... but be wary of problems with offline players
                  * for the next few releases.
                  *
-                 * @urgru 2.18.06
+                 * urgru 2.18.06
                  */
                 //this.myServer.clientLogout(username);
 

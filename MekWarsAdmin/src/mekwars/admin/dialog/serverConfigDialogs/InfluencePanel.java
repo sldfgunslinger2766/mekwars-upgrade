@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2011
  *
  *
@@ -17,6 +50,7 @@
 package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -28,6 +62,8 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.SpringLayoutHelper;
 
 public class InfluencePanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.InfluencePanel");
 
     /**
      *
@@ -58,21 +94,21 @@ public class InfluencePanel extends JPanel {
         influenceSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        influenceSpring1.add(new JLabel("XP Rollover:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount of XP that will trigger 1 Flu to be given to player");
+        influenceSpring1.add(new JLabel(MESSAGES.getString("xpRollover"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountOfXpThatWillTrigger.toolTip"));
         baseTextField.setName("FluXPRollOverCap");
         influenceSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
         influenceSpring1.add(new JLabel("Min Time for " + client.moneyOrFluMessage(false, true, -1) + ":",
               SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Minimum active time to receive flu @ check.");
+        baseTextField.setToolTipText(MESSAGES.getString("minimumActiveTimeToReceiveFlu.toolTip"));
         baseTextField.setName("InfluenceTimeMin");
         influenceSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        influenceSpring1.add(new JLabel("Floor Penalty:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount removed from TotalArmies when an Army abutts the MinBV");
+        influenceSpring1.add(new JLabel(MESSAGES.getString("floorPenalty"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountRemovedFromTotalarmiesWhenAn.toolTip"));
         baseTextField.setName("FloorPenalty");
         influenceSpring1.add(baseTextField);
 
@@ -81,7 +117,7 @@ public class InfluencePanel extends JPanel {
                                               " per " +
                                               client.moneyOrFluMessage(false, true, -1), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "The ability to convert Flu to CB and the number of CB given per 1 flu. Disabled if set to zero. ");
+              MESSAGES.getString("theAbilityToConvertFluTo.toolTip"));
         baseTextField.setName("Cbills_Per_Flu");
         influenceSpring1.add(baseTextField);
 
@@ -98,14 +134,14 @@ public class InfluencePanel extends JPanel {
 
         // then set up spring2
         baseTextField = new JTextField(5);
-        influenceSpring2.add(new JLabel("Ceiling Penalty:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount removed from TotalArmies when an Army abutts the MaxBV");
+        influenceSpring2.add(new JLabel(MESSAGES.getString("ceilingPenalty"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountRemovedFromTotalarmiesWhenAn.toolTip2"));
         baseTextField.setName("CeilingPenalty");
         influenceSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        influenceSpring2.add(new JLabel("Overlap Penalty:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount removed from TotalArmies when 2 armies overlap");
+        influenceSpring2.add(new JLabel(MESSAGES.getString("overlapPenalty"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountRemovedFromTotalarmiesWhen2.toolTip"));
         baseTextField.setName("OverlapPenalty");
         influenceSpring2.add(baseTextField);
 

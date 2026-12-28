@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  *
@@ -14,7 +47,7 @@ package mekwars.admin.dialog.serverConfigDialogs;
 import java.awt.Component;
 import java.awt.GridLayout;
 import java.io.Serial;
-
+import java.util.ResourceBundle;
 import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -33,6 +66,8 @@ import mekwars.common.util.SpringLayoutHelper;
  *       Server Configuration Page. All new Server Options need to be added to this page or subPanels as well.
  */
 public class RewardPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.RewardPanel");
 
 
     @Serial
@@ -50,67 +85,67 @@ public class RewardPanel extends JPanel {
         JPanel rewardSpring1 = new JPanel(new SpringLayout());
         JPanel rewardSpring2 = new JPanel(new SpringLayout());
 
-        JLabel rewardAllowHeader = new JLabel("Allow rewards to be used for:");
+        JLabel rewardAllowHeader = new JLabel(MESSAGES.getString("allowRewardsToBeUsedFor"));
         rewardAllowHeader.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JCheckBox baseCheckBox = new JCheckBox("DISPLAY");
+        JCheckBox baseCheckBox = new JCheckBox(MESSAGES.getString("display"));
 
-        baseCheckBox.setToolTipText("If checked, reward levels are shown to players. RECOMMENDED.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedRewardLevelsAreShown.toolTip"));
         baseCheckBox.setName("ShowReward");
         rewardCBoxGrid.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox(client.moneyOrFluMessage(false, true, -1));
 
-        baseCheckBox.setToolTipText("Check to allow players to exchange RP for flu");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayersToExchange.toolTip"));
         baseCheckBox.setName("AllowInfluenceForRewards");
         rewardCBoxGrid.add(baseCheckBox);
 
         // @Author Salient (mwosux@gmail.com) , Add RP for CBills
         baseCheckBox = new JCheckBox(client.moneyOrFluMessage(true, true, -1));
 
-        baseCheckBox.setToolTipText("Check to allow players to exchange RP for CBills");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayersToExchange.toolTip2"));
         baseCheckBox.setName("AllowCBillsForRewards");
         rewardCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Techs");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("techs"));
 
-        baseCheckBox.setToolTipText("Check to allow players to exchange RP for techs");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayersToExchange.toolTip3"));
         baseCheckBox.setName("AllowTechsForRewards");
         rewardCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Units");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("units"));
 
-        baseCheckBox.setToolTipText("Check to allow players to exchange RP for units");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayersToExchange.toolTip4"));
         baseCheckBox.setName("AllowUnitsForRewards");
         rewardCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Rares");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("rares"));
 
-        baseCheckBox.setToolTipText("Check to allow players to get RARE units with RP");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayersToGet.toolTip"));
         baseCheckBox.setName("AllowRareUnitsForRewards");
         rewardCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Repods");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("repods"));
 
         baseCheckBox.setToolTipText(
-              "<html>Check to allow players to repod units with RP<br>This allows a player to repod a unit<br>even if its not on their build table<br>Random repod options based<br>on the random repod settings</html>");
+              MESSAGES.getString("checkToAllowPlayersToRepod.toolTip"));
         baseCheckBox.setName("GlobalRepodAllowed");
         rewardCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Refresh");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("refresh"));
 
-        baseCheckBox.setToolTipText("Check to allow players to refresh factories with RP");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayersToRefresh.toolTip"));
         baseCheckBox.setName("AllowFactoryRefreshForRewards");
         rewardCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Repairs");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("repairs"));
 
-        baseCheckBox.setToolTipText("Check to allow players to repair units with RP");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayersToRepair.toolTip"));
         baseCheckBox.setName("AllowRepairsForRewards");
         rewardCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Crit Repairs");
-        baseCheckBox.setToolTipText("Check to allow players to individual crits with RP");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("critRepairs"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkToAllowPlayersToIndividual.toolTip"));
         baseCheckBox.setName("AllowCritRepairsForRewards");
         rewardCBoxGrid.add(baseCheckBox);
 
@@ -118,20 +153,20 @@ public class RewardPanel extends JPanel {
 
         // set up spring1
         JTextField baseTextField = new JTextField(5);
-        rewardSpring1.add(new JLabel("Max Reward Points:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("RP Cap");
+        rewardSpring1.add(new JLabel(MESSAGES.getString("maxRewardPoints"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("rpCap.toolTip"));
         baseTextField.setName("XPRewardCap");
         rewardSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        rewardSpring1.add(new JLabel("XP Rollover:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount of XP that will trigger 1 RP to be given to player");
+        rewardSpring1.add(new JLabel(MESSAGES.getString("xpRollover"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountOfXpThatWillTrigger.toolTip"));
         baseTextField.setName("XPRollOverCap");
         rewardSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
         rewardSpring1.add(new JLabel("Techs per " + client.getServerConfigs("RPShortName"), SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Number of techs hired with 1 RP");
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsHiredWith1.toolTip"));
         baseTextField.setName("TechsForARewardPoint");
         rewardSpring1.add(baseTextField);
 
@@ -139,7 +174,7 @@ public class RewardPanel extends JPanel {
         rewardSpring1.add(new JLabel(client.moneyOrFluMessage(false, true, -1) +
                                            " per " +
                                            client.getServerConfigs("RPShortName"), SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount of flu given in exchange for 1 RP");
+        baseTextField.setToolTipText(MESSAGES.getString("amountOfFluGivenInExchange.toolTip"));
         baseTextField.setName("InfluenceForARewardPoint");
         rewardSpring1.add(baseTextField);
 
@@ -148,46 +183,46 @@ public class RewardPanel extends JPanel {
         rewardSpring1.add(new JLabel(client.moneyOrFluMessage(true, true, -1) +
                                            " per " +
                                            client.getServerConfigs("RPShortName"), SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount of CBills given in exchange for 1 RP");
+        baseTextField.setToolTipText(MESSAGES.getString("amountOfCbillsGivenInExchange.toolTip"));
         baseTextField.setName("CBillsForARewardPoint");
         rewardSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        rewardSpring1.add(new JLabel("Rare Multiplier:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Rares units cost [Normal RP]*[Rare Multiplier]");
+        rewardSpring1.add(new JLabel(MESSAGES.getString("rareMultiplier"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("raresUnitsCostNormalRpRare.toolTip"));
         baseTextField.setName("RewardPointMultiplierForRare");
         rewardSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        rewardSpring1.add(new JLabel("NonHouse Multiplier:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("How much should the unit cost be multiplied by if not using faction build tables");
+        rewardSpring1.add(new JLabel(MESSAGES.getString("nonhouseMultiplier"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("howMuchShouldTheUnitCost.toolTip"));
         baseTextField.setName("RewardPointNonHouseMultiplier");
         rewardSpring1.add(baseTextField);
 
         if (Boolean.parseBoolean(client.getServerConfigs("UseAdvanceRepair"))) {
             baseTextField = new JTextField(5);
-            rewardSpring1.add(new JLabel("RP to buy Green Tech:", SwingConstants.TRAILING));
-            baseTextField.setToolTipText("RP to buy 1 green tech.");
+            rewardSpring1.add(new JLabel(MESSAGES.getString("rpToBuyGreenTech"), SwingConstants.TRAILING));
+            baseTextField.setToolTipText(MESSAGES.getString("rpToBuy1GreenTech.toolTip"));
             baseTextField.setName("RewardPointsForGreen");
             rewardSpring1.add(baseTextField);
 
             baseTextField = new JTextField(5);
-            rewardSpring1.add(new JLabel("RP to Buy Vet Tech:", SwingConstants.TRAILING));
-            baseTextField.setToolTipText("RP to buy 1 vet tech.");
+            rewardSpring1.add(new JLabel(MESSAGES.getString("rpToBuyVetTech"), SwingConstants.TRAILING));
+            baseTextField.setToolTipText(MESSAGES.getString("rpToBuy1VetTech.toolTip"));
             baseTextField.setName("RewardPointsForVet");
             rewardSpring1.add(baseTextField);
 
             baseTextField = new JTextField(5);
-            rewardSpring1.add(new JLabel("RP to Repair a crit:", SwingConstants.TRAILING));
-            baseTextField.setToolTipText("<html>RP to repair 1 crit.<br>NOTE: this is a double field!</html>");
+            rewardSpring1.add(new JLabel(MESSAGES.getString("rpToRepairACrit"), SwingConstants.TRAILING));
+            baseTextField.setToolTipText(MESSAGES.getString("rpToRepair1CritNote.toolTip"));
             baseTextField.setName("RewardPointsForCritRepair");
             rewardSpring1.add(baseTextField);
 
         }
 
         baseTextField = new JTextField(5);
-        rewardSpring1.add(new JLabel("Repod Cost:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>How much should the repod cost<br>Random repods cost 1/2 this</html>");
+        rewardSpring1.add(new JLabel(MESSAGES.getString("repodCost"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("howMuchShouldTheRepodCost.toolTip"));
         baseTextField.setName("GlobalRepodWithRPCost");
         rewardSpring1.add(baseTextField);
 
@@ -195,41 +230,41 @@ public class RewardPanel extends JPanel {
 
         // set up spring2
         baseTextField = new JTextField(5);
-        rewardSpring2.add(new JLabel("RP to refresh:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("RP to refresh a factions factory.");
+        rewardSpring2.add(new JLabel(MESSAGES.getString("rpToRefresh"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("rpToRefreshAFactionsFactory.toolTip"));
         baseTextField.setName("RewardPointToRefreshFactory");
         rewardSpring2.add(baseTextField);
 
         if (Boolean.parseBoolean(client.getServerConfigs("UseAdvanceRepair"))) {
             baseTextField = new JTextField(5);
-            rewardSpring2.add(new JLabel("RP to buy Reg Tech:", SwingConstants.TRAILING));
-            baseTextField.setToolTipText("RP to buy 1 reg tech.");
+            rewardSpring2.add(new JLabel(MESSAGES.getString("rpToBuyRegTech"), SwingConstants.TRAILING));
+            baseTextField.setToolTipText(MESSAGES.getString("rpToBuy1RegTech.toolTip"));
             baseTextField.setName("RewardPointsForReg");
             rewardSpring2.add(baseTextField);
 
             baseTextField = new JTextField(5);
-            rewardSpring2.add(new JLabel("RP to Buy Elite Tech:", SwingConstants.TRAILING));
-            baseTextField.setToolTipText("RP to buy 1 elite tech.");
+            rewardSpring2.add(new JLabel(MESSAGES.getString("rpToBuyEliteTech"), SwingConstants.TRAILING));
+            baseTextField.setToolTipText(MESSAGES.getString("rpToBuy1EliteTech.toolTip"));
             baseTextField.setName("RewardPointsForElite");
             rewardSpring2.add(baseTextField);
 
             baseTextField = new JTextField(5);
-            rewardSpring2.add(new JLabel("RP to Repair a unit:", SwingConstants.TRAILING));
-            baseTextField.setToolTipText("RP to repair 1 unit.");
+            rewardSpring2.add(new JLabel(MESSAGES.getString("rpToRepairAUnit"), SwingConstants.TRAILING));
+            baseTextField.setToolTipText(MESSAGES.getString("rpToRepair1Unit.toolTip"));
             baseTextField.setName("RewardPointsForRepair");
             rewardSpring2.add(baseTextField);
 
         }
 
         baseTextField = new JTextField(5);
-        rewardSpring2.add(new JLabel("Rewards Repod Folder:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Folder to pull repod data from for use with rewards");
+        rewardSpring2.add(new JLabel(MESSAGES.getString("rewardsRepodFolder"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("folderToPullRepodDataFrom.toolTip"));
         baseTextField.setName("RewardsRepodFolder");
         rewardSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        rewardSpring2.add(new JLabel("Rewards Rare Build Table:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Build table that will be used in the rewards folder");
+        rewardSpring2.add(new JLabel(MESSAGES.getString("rewardsRareBuildTable"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("buildTableThatWillBeUsed.toolTip"));
         baseTextField.setName("RewardsRareBuildTable");
         rewardSpring2.add(baseTextField);
 

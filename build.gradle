@@ -1,5 +1,19 @@
+buildscript {
+    dependencies {
+        constraints {
+            // the git-version plugin asks for a version with security problems
+            classpath 'com.google.guava:guava:33.8.0-jre'
+        }
+    }
+}
+
+// The versions of the plugins are those of MegaMek, MegaMekLab and MekHQ. Modules use them without a version.
 plugins {
     id 'java'
+    id 'com.palantir.git-version' version '5.0.0'
+    id 'edu.sc.seis.launch4j' version '4.0.0' apply false
+    id 'io.sentry.jvm.gradle' version '6.4.0' apply false
+    id 'com.diffplug.spotless' version '8.10.1' apply false
 }
 
 java {
@@ -12,6 +26,26 @@ allprojects {
     repositories {
         mavenCentral()
     }
+}
+
+// The modules have the group and the version of the MegaMek suite, like those of MegaMekLab and MekHQ. The version that
+// players see, and that client and server compare, is mekwarsVersion in gradle.properties.
+def suiteVersion = {
+    Properties versionProperties = new Properties()
+    file('../megamek/megamek/resources/Version.properties').withInputStream { versionProperties.load(it) }
+    def result = String.format('%d.%02d.%02d', versionProperties.getProperty('major').toInteger(),
+            versionProperties.getProperty('minor').toInteger(), versionProperties.getProperty('patch').toInteger())
+    // the build number of a suite release, for example 0.51.02.3
+    def revision = versionProperties.getProperty('revision', '').trim()
+    if (!revision.isEmpty() && (revision.toInteger() > 0)) {
+        result += ".${revision.toInteger()}"
+    }
+    hasProperty('extraVersion') ? "${result}-${property('extraVersion')}" : result
+}.call()
+
+allprojects {
+    group = 'org.megamek'
+    version = suiteVersion
 }
 
 // A properties_local.gradle file can be used to override any of the above options. For instance,

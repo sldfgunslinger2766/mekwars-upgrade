@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2011
  *
  *
@@ -12,6 +45,7 @@
 package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -28,6 +62,8 @@ import mekwars.common.util.SpringLayoutHelper;
  * @author Spork
  */
 public class PilotSkillsModPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.PilotSkillsModPanel");
 
     @Serial
     private static final long serialVersionUID = 677126097682711286L;
@@ -44,103 +80,103 @@ public class PilotSkillsModPanel extends JPanel {
 
         PilotSkillTextField baseTextField = new PilotSkillTextField(
               5);
-        SkillModSpring.add(new JLabel("DM Mod", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Flat BV Mod for Dodge Maneuver");
+        SkillModSpring.add(new JLabel(MESSAGES.getString("dmMod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("flatBvModForDodgeManeuver.toolTip"));
         baseTextField.setName("DodgeManeuverBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new PilotSkillTextField(5);
-        SkillModSpring.add(new JLabel("MS Mod", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Base BV Mod for Melee Specialist");
+        SkillModSpring.add(new JLabel(MESSAGES.getString("msMod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseBvModForMeleeSpecialist.toolTip"));
         baseTextField.setName("MeleeSpecialistBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new PilotSkillTextField(5);
-        SkillModSpring.add(new JLabel("Hatchet Mod", SwingConstants.TRAILING));
+        SkillModSpring.add(new JLabel(MESSAGES.getString("hatchetMod"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>Base BV Mod per Hatchet/Sword<br> [(Base Increase)(unit tonage/10)]<br>+(hatchet mod * number of physical weapons)</html>");
+              MESSAGES.getString("baseBvModPerHatchetSword.toolTip"));
         baseTextField.setName("HatchetRating");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new PilotSkillTextField(5);
-        SkillModSpring.add(new JLabel("PR BV Mod", SwingConstants.TRAILING));
+        SkillModSpring.add(new JLabel(MESSAGES.getString("prBvMod"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Base BV % multiplier for Pain Resistance. Use integer value.<br>Example: Use 5 to add 5% base bv to modified bv. Doubles if unit has CASE/CASE II.");
+              MESSAGES.getString("baseBvMultiplierForPainResistance.toolTip"));
         baseTextField.setName("PainResistanceBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new PilotSkillTextField(5);
-        SkillModSpring.add(new JLabel("IM BV Mod", SwingConstants.TRAILING));
+        SkillModSpring.add(new JLabel(MESSAGES.getString("imBvMod"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Base BV % multiplier for Iron Man. Use integer value.<br>Example: Use 5 to add 5% base bv to modified bv. Only adds BV if unit has CASE/CASE II. No cost if pilot has PR.");
+              MESSAGES.getString("baseBvMultiplierForIronMan.toolTip"));
         baseTextField.setName("IronManBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new PilotSkillTextField(5);
-        SkillModSpring.add(new JLabel("MA BV Mod", SwingConstants.TRAILING));
+        SkillModSpring.add(new JLabel(MESSAGES.getString("maBvMod"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Maneuvering Ace Base BV mod<br>(\"Base Increase\")(\"Unit's top speed\"/\"Speed rating\")</html>");
+              MESSAGES.getString("maneuveringAceBaseBvModBase.toolTip"));
         baseTextField.setName("ManeuveringAceBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new PilotSkillTextField(5);
-        SkillModSpring.add(new JLabel("MA Speed Rating", SwingConstants.TRAILING));
+        SkillModSpring.add(new JLabel(MESSAGES.getString("maSpeedRating"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Maneuvering Ace Base BV mod<br>(\"Base Increase\")(\"Unit's top speed\"/\"Speed rating\")</html>");
+              MESSAGES.getString("maneuveringAceBaseBvModBase.toolTip"));
         baseTextField.setName("ManeuveringAceSpeedRating");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new PilotSkillTextField(5);
-        SkillModSpring.add(new JLabel("TG BV", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>Flat BV amount added for Tactical Genius</html>");
+        SkillModSpring.add(new JLabel(MESSAGES.getString("tgBv"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("flatBvAmountAddedForTactical.toolTip"));
         baseTextField.setName("TacticalGeniusBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new PilotSkillTextField(5);
-        SkillModSpring.add(new JLabel("EI bv mod", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>BV mod added to the unit due to EI</html>");
+        SkillModSpring.add(new JLabel(MESSAGES.getString("eiBvMod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("bvModAddedToTheUnit.toolTip"));
         baseTextField.setName("EnhancedInterfaceBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new PilotSkillTextField(5);
-        SkillModSpring.add(new JLabel("Edge bv mod", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>BV mod added to the unit due to Edge Skill</html>");
+        SkillModSpring.add(new JLabel(MESSAGES.getString("edgeBvMod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("bvModAddedToTheUnit.toolTip2"));
         baseTextField.setName("EdgeBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new PilotSkillTextField(5);
-        SkillModSpring.add(new JLabel("Max Edge", SwingConstants.TRAILING));
+        SkillModSpring.add(new JLabel(MESSAGES.getString("maxEdge"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Max number of edges a pilot can have per game<br>This is akin to levels.</html>");
+              MESSAGES.getString("maxNumberOfEdgesAPilot.toolTip"));
         baseTextField.setName("MaxEdgeChanges");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new PilotSkillTextField(5);
-        SkillModSpring.add(new JLabel("VDNI", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>BV mod added to the unit due to VDNI.</html>");
+        SkillModSpring.add(new JLabel(MESSAGES.getString("vdni"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("bvModAddedToTheUnit.toolTip3"));
         baseTextField.setName("VDNIBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new PilotSkillTextField(5);
-        SkillModSpring.add(new JLabel("BVDNI", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>BV mod added to the unit due to Buffered VDNI.</html>");
+        SkillModSpring.add(new JLabel(MESSAGES.getString("bvdni"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("bvModAddedToTheUnit.toolTip4"));
         baseTextField.setName("BufferedVDNIBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new PilotSkillTextField(5);
-        SkillModSpring.add(new JLabel("PS", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>BV mod added to the unit due to Pain Shunt.</html>");
+        SkillModSpring.add(new JLabel(MESSAGES.getString("ps"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("bvModAddedToTheUnit.toolTip5"));
         baseTextField.setName("PainShuntBaseBVMod");
         SkillModSpring.add(baseTextField);
 
         baseTextField = new PilotSkillTextField(5);
-        SkillModSpring.add(new JLabel("Gifted % Mod", SwingConstants.TRAILING));
+        SkillModSpring.add(new JLabel(MESSAGES.getString("giftedMod"), SwingConstants.TRAILING));
         if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
             baseTextField.setToolTipText(
-                  "<html><body>Note Double Field<br>The amount off the cost of other upgrades a Gifted Pilot gets.<br>Example .05 for 5% off</body></html>");
+                  MESSAGES.getString("noteDoubleFieldTheAmountOff.toolTip"));
         } else {
             baseTextField.setToolTipText(
-                  "<html><body>Pilots receive an extra x% chance to gain a skill when they fail<br>to level Piloting or Gunnery after a win</body></html>");
+                  MESSAGES.getString("pilotsReceiveAnExtraXChance.toolTip"));
         }
         baseTextField.setName("GiftedPercent");
         SkillModSpring.add(baseTextField);
@@ -148,20 +184,10 @@ public class PilotSkillsModPanel extends JPanel {
         /**
          * New checkbox for TigerShark's contributed SpeedFactor
          */
-        JCheckBox baseCheckBox = new JCheckBox("MS SpeedRating");
+        JCheckBox baseCheckBox = new JCheckBox(MESSAGES.getString("msSpeedrating"));
         baseCheckBox.setName("MeleeSpecialistUseSpeedFactor");
         baseCheckBox.setToolTipText(
-              "<html>If checked, the MS BV mod will be calculated using the following formula:<br />"
-                    +
-                    "<br />"
-                    +
-                    "<b>&nbsp;&nbsp;&nbsp;&nbsp;Math.pow(1 + ((((double) unit.getRunMP() + (Math.round(Math.max(unit.getJumpMP(), unit.getActiveUMUCount()) / 2.0))) - 5) / 10), 1.2);<br />"
-                    +
-                    "&nbsp;&nbsp;&nbsp;&nbsp;double total = baseBV * ((tonnage / 10) * speedFactor) + (hatchetMod * numberOfHatchets);<br/>"
-                    +
-                    "</b><br />"
-                    +
-                    "If unchecked, the SpeedRating will be set to 1.0, effectively ignoring it.</html>");
+              MESSAGES.getString("ifCheckedTheMsBvMod.toolTip"));
         SkillModSpring.add(new JLabel(" "));
         SkillModSpring.add(baseCheckBox);
 
@@ -169,31 +195,31 @@ public class PilotSkillsModPanel extends JPanel {
 
         GunneryModPanel.setLayout(new SpringLayout());
 
-        baseCheckBox = new JCheckBox("Flat G/B Mod");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("flatGBMod"));
         baseCheckBox.setName("USEFLATGUNNERYBALLISTICMODIFIER");
         GunneryModPanel.add(baseCheckBox);
 
         baseTextField = new PilotSkillTextField(5);
         baseTextField.setName("GunneryBallisticBaseBVMod");
-        baseTextField.setToolTipText("BV Mod per Ballistic Weapon");
+        baseTextField.setToolTipText(MESSAGES.getString("bvModPerBallisticWeapon.toolTip"));
         GunneryModPanel.add(baseTextField);
 
-        baseCheckBox = new JCheckBox("Flat G/L Mod");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("flatGLMod"));
         baseCheckBox.setName("USEFLATGUNNERYLASERMODIFIER");
         GunneryModPanel.add(baseCheckBox);
 
         baseTextField = new PilotSkillTextField(5);
         baseTextField.setName("GunneryLaserBaseBVMod");
-        baseTextField.setToolTipText("BV Mod per Laser Weapon");
+        baseTextField.setToolTipText(MESSAGES.getString("bvModPerLaserWeapon.toolTip"));
         GunneryModPanel.add(baseTextField);
 
-        baseCheckBox = new JCheckBox("Flat G/M Mod");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("flatGMMod"));
         baseCheckBox.setName("USEFLATGUNNERYMISSILEMODIFIER");
         GunneryModPanel.add(baseCheckBox);
 
         baseTextField = new PilotSkillTextField(5);
         baseTextField.setName("GunneryMissileBaseBVMod");
-        baseTextField.setToolTipText("BV Mod per Missile Weapon");
+        baseTextField.setToolTipText(MESSAGES.getString("bvModPerMissileWeapon.toolTip"));
         GunneryModPanel.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(GunneryModPanel, 9);
@@ -205,7 +231,7 @@ public class PilotSkillsModPanel extends JPanel {
         add(SkillModSpring);
         add(GunneryModPanel);
 
-        setBorder(BorderFactory.createTitledBorder("BV Mods"));
+        setBorder(BorderFactory.createTitledBorder(MESSAGES.getString("bvMods.title")));
     }
 
 }

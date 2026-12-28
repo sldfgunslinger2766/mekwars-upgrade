@@ -53,6 +53,7 @@ package mekwars.common.gui.listeners;
 import java.awt.Desktop;
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import javax.swing.JEditorPane;
 import javax.swing.JOptionPane;
@@ -79,6 +80,8 @@ import mekwars.common.gui.panels.CHSPanel;
  * don't match any recognized pseudo-command fall back to being opened in the system's default browser.
  */
 public class MMNetHyperLinkListener implements HyperlinkListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.listeners.MMNetHyperLinkListener");
     private static final MMLogger LOGGER = MMLogger.create(MMNetHyperLinkListener.class);
     private final IClient client;
     /** True while the mouse is currently hovering over a hyperlink; toggled by {@link #hyperlinkUpdate}. */
@@ -255,8 +258,8 @@ public class MMNetHyperLinkListener implements HyperlinkListener {
                     //open a warning dialog
                     Object[] options = { " Defect ", " Cancel " };
                     int confirmed = JOptionPane.showOptionDialog(client.getMainFrame(),
-                          "Are you SURE you want to defect?",
-                          "Defection Confirmation",
+                          MESSAGES.getString("areYouSureYouWantTo"),
+                          MESSAGES.getString("defectionConfirmation"),
                           JOptionPane.DEFAULT_OPTION,
                           JOptionPane.WARNING_MESSAGE,
                           null,

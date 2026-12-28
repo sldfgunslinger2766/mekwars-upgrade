@@ -51,6 +51,7 @@ package mekwars.admin;
 import java.awt.event.ActionEvent;
 import java.io.Serial;
 import java.util.Objects;
+import java.util.ResourceBundle;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JMenu;
@@ -64,6 +65,7 @@ import mekwars.common.gui.dialogs.PlanetNameDialog;
 import mekwars.common.gui.dialogs.PlayerNameDialog;
 
 public class ModeratorMenu extends JMenu {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.admin.ModeratorMenu");
 
     /**
      *
@@ -111,16 +113,16 @@ public class ModeratorMenu extends JMenu {
          * improved. There isn't much need for the separate methods for each
          * action, for example.
          */
-        jMenuModCheck.setText("Check Player");
+        jMenuModCheck.setText(MESSAGES.getString("checkPlayer"));
         jMenuModCheck.addActionListener(this::jMenuModCheck_actionPerformed);
 
-        jMenuModGames.setText("View Games");
+        jMenuModGames.setText(MESSAGES.getString("viewGames"));
         jMenuModGames.addActionListener(this::jMenuModGames_actionPerformed);
 
-        jMenuModGetModLog.setText("Get Mod Log");
+        jMenuModGetModLog.setText(MESSAGES.getString("getModLog"));
         jMenuModGetModLog.addActionListener(this::jMenuModGetModLog_actionPerformed);
 
-        jMenuModGrantEXP.setText("Grant EXP");
+        jMenuModGrantEXP.setText(MESSAGES.getString("grantExp"));
         jMenuModGrantEXP.addActionListener(e -> jMenuModGrantEXP_actionPerformed(e, null));
 
         jMenuModGrantInfluence.setText(String.format("Grant %s", client.moneyOrFluMessage(false, true, -1)));
@@ -129,49 +131,49 @@ public class ModeratorMenu extends JMenu {
         jMenuModGrantMoney.setText(String.format("Grant %s", client.moneyOrFluMessage(true, true, -1)));
         jMenuModGrantMoney.addActionListener(e -> jMenuModGrantMoney_actionPerformed(e, null));
 
-        jMenuModGrantReward.setText("Grant Reward");
+        jMenuModGrantReward.setText(MESSAGES.getString("grantReward"));
         jMenuModGrantReward.addActionListener(e -> jMenuModGrantReward_actionPerformed(e, null));
 
-        jMenuModListCommands.setText("List Commands");
+        jMenuModListCommands.setText(MESSAGES.getString("listCommands"));
         jMenuModListCommands.addActionListener(this::jMenuModListCommands_actionPerformed);
 
-        jMenuModListMultiPlayerGroups.setText("List Multi Player Groups");
+        jMenuModListMultiPlayerGroups.setText(MESSAGES.getString("listMultiPlayerGroups"));
         jMenuModListMultiPlayerGroups.addActionListener(this::jMenuModListMultiPlayerGroups_actionPerformed);
 
-        jMenuModTerminate.setText("Cancel Game");
+        jMenuModTerminate.setText(MESSAGES.getString("cancelGame"));
         jMenuModTerminate.addActionListener(this::jMenuModTerminate_actionPerformed);
 
-        jMenuModDeactivate.setText("Deactivate Player");
+        jMenuModDeactivate.setText(MESSAGES.getString("deactivatePlayer"));
         jMenuModDeactivate.addActionListener(this::jMenuModDeactivate_actionPerformed);
 
-        jMenuModLog.setText("Mod Log");
+        jMenuModLog.setText(MESSAGES.getString("modLog"));
         jMenuModLog.addActionListener(this::jMenuModLog_actionPerformed);
 
-        jMenuModNoPlay.setText("No Play");
+        jMenuModNoPlay.setText(MESSAGES.getString("noPlay"));
         jMenuModNoPlay.addActionListener(this::jMenuModNoPlay_actionPerformed);
 
-        jMenuModSetElo.setText("Set ELO");
+        jMenuModSetElo.setText(MESSAGES.getString("setElo"));
         jMenuModSetElo.addActionListener(this::jMenuModSetElo_actionPerformed);
 
-        jMenuModSetPricemod.setText("Set Price Mod");
+        jMenuModSetPricemod.setText(MESSAGES.getString("setPriceMod"));
         jMenuModSetPricemod.addActionListener(this::jMenuModSetPriceMod_actionPerformed);
 
-        jMenuModTerminateContract.setText("Terminate Contract");
+        jMenuModTerminateContract.setText(MESSAGES.getString("terminateContract"));
         jMenuModTerminateContract.addActionListener(this::jMenuModTerminateContract_actionPerformed);
 
-        jMenuModTouch.setText("Touch Player");
+        jMenuModTouch.setText(MESSAGES.getString("touchPlayer"));
         jMenuModTouch.addActionListener(this::jMenuModTouch_actionPerformed);
 
-        jMenuModUnlockLances.setText("Unlock Armies");
+        jMenuModUnlockLances.setText(MESSAGES.getString("unlockArmies"));
         jMenuModUnlockLances.addActionListener(this::jMenuModUnlockLances_actionPerformed);
 
-        jMenuModCreateUnit.setText("Create Unit");
+        jMenuModCreateUnit.setText(MESSAGES.getString("createUnit"));
         jMenuModCreateUnit.addActionListener(this::jMenuModCreateUnit_actionPerformed);
 
-        jMenuModRefreshFactory.setText("Refresh Factory");
+        jMenuModRefreshFactory.setText(MESSAGES.getString("refreshFactory"));
         jMenuModRefreshFactory.addActionListener(this::jMenuModRefreshFactory_actionPerformed);
 
-        jMenuModUpdateServerUnitsCache.setText("Update Server Units Cache");
+        jMenuModUpdateServerUnitsCache.setText(MESSAGES.getString("updateServerUnitsCache"));
         jMenuModUpdateServerUnitsCache.addActionListener(event -> mwclient.sendChat(IClient.CAMPAIGN_PREFIX +
                                                                                       "c UpdateServerUnitsCache"));
 
@@ -190,7 +192,7 @@ public class ModeratorMenu extends JMenu {
         addSeparator();
 
         subMenu = new JMenu();
-        subMenu.setText("Grant");
+        subMenu.setText(MESSAGES.getString("grant"));
         if (userLevel >= mwclient.getData().getAccessLevel("GrantEXP")) {
             subMenu.add(jMenuModGrantEXP);
         }
@@ -208,7 +210,7 @@ public class ModeratorMenu extends JMenu {
         }
 
         subMenu = new JMenu();
-        subMenu.setText("List");
+        subMenu.setText(MESSAGES.getString("list"));
         if (userLevel >= mwclient.getData().getAccessLevel("ListCommands")) {
             subMenu.add(jMenuModListCommands);
         }
@@ -220,7 +222,7 @@ public class ModeratorMenu extends JMenu {
         }
 
         subMenu = new JMenu();
-        subMenu.setText("Games");
+        subMenu.setText(MESSAGES.getString("games"));
         if (userLevel >= mwclient.getData().getAccessLevel("UnlockLances")) {
             subMenu.add(jMenuModUnlockLances);
         }
@@ -235,7 +237,7 @@ public class ModeratorMenu extends JMenu {
         }
 
         subMenu = new JMenu();
-        subMenu.setText("Logs");
+        subMenu.setText(MESSAGES.getString("logs"));
         if (userLevel >= mwclient.getData().getAccessLevel("GetModLog")) {
             subMenu.add(jMenuModGetModLog);
         }
@@ -247,7 +249,7 @@ public class ModeratorMenu extends JMenu {
         }
 
         subMenu = new JMenu();
-        subMenu.setText("Set");
+        subMenu.setText(MESSAGES.getString("set"));
         if (userLevel >= mwclient.getData().getAccessLevel("SetElo")) {
             subMenu.add(jMenuModSetElo);
         }
@@ -262,7 +264,7 @@ public class ModeratorMenu extends JMenu {
         }
 
         subMenu = new JMenu();
-        subMenu.setText("Misc");
+        subMenu.setText(MESSAGES.getString("misc"));
         if (userLevel >= mwclient.getData().getAccessLevel("TerminateContract")) {
             subMenu.add(jMenuModTerminateContract);
         }
@@ -333,7 +335,7 @@ public class ModeratorMenu extends JMenu {
         if ((name == null) || (name.isEmpty())) {
             return;
         }
-        String exp = JOptionPane.showInputDialog(mwclient.getMainFrame(), "Exp Amount,- to remove");
+        String exp = JOptionPane.showInputDialog(mwclient.getMainFrame(), MESSAGES.getString("expAmountToRemove"));
         if ((exp == null) || (exp.isEmpty())) {
             return;
         }
@@ -405,7 +407,7 @@ public class ModeratorMenu extends JMenu {
             name = player;
         }
 
-        String exp = JOptionPane.showInputDialog(mwclient.getMainFrame(), "Reward Amount,- to remove");
+        String exp = JOptionPane.showInputDialog(mwclient.getMainFrame(), MESSAGES.getString("rewardAmountToRemove"));
         if ((exp == null) || (exp.isEmpty())) {
             return;
         }
@@ -414,7 +416,7 @@ public class ModeratorMenu extends JMenu {
     }
 
     public void jMenuModListCommands_actionPerformed(ActionEvent e) {
-        String name = JOptionPane.showInputDialog(mwclient.getMainFrame(), "Partial Command");
+        String name = JOptionPane.showInputDialog(mwclient.getMainFrame(), MESSAGES.getString("partialCommand"));
         if (name == null) {
             return;
         }
@@ -426,7 +428,7 @@ public class ModeratorMenu extends JMenu {
     }
 
     public void jMenuModTerminate_actionPerformed(ActionEvent e) {
-        String id = JOptionPane.showInputDialog(mwclient.getMainFrame(), "Game ID");
+        String id = JOptionPane.showInputDialog(mwclient.getMainFrame(), MESSAGES.getString("gameId"));
         if ((id == null) || (id.isEmpty())) {
             return;
         }
@@ -449,7 +451,7 @@ public class ModeratorMenu extends JMenu {
 
     public void jMenuModLog_actionPerformed(ActionEvent e) {
         String name = JOptionPane.showInputDialog(mwclient.getMainFrame(),
-              "Enter comments you would like to add the the mod log");
+              MESSAGES.getString("enterCommentsYouWouldLikeTo"));
         if ((name == null) || (name.isEmpty())) {
             return;
         }
@@ -466,12 +468,12 @@ public class ModeratorMenu extends JMenu {
             return;
         }
 
-        String mode = JOptionPane.showInputDialog(mwclient.getMainFrame(), "Mode (add/remove)");
+        String mode = JOptionPane.showInputDialog(mwclient.getMainFrame(), MESSAGES.getString("modeAddRemove"));
         if ((mode == null) || (mode.isEmpty())) {
             return;
         }
 
-        String offender = JOptionPane.showInputDialog(mwclient.getMainFrame(), "Player to add");
+        String offender = JOptionPane.showInputDialog(mwclient.getMainFrame(), MESSAGES.getString("playerToAdd"));
 
         if ((offender == null) || (offender.isEmpty())) {
             return;
@@ -490,7 +492,7 @@ public class ModeratorMenu extends JMenu {
             return;
         }
 
-        String elo = JOptionPane.showInputDialog(mwclient.getMainFrame(), "ELO");
+        String elo = JOptionPane.showInputDialog(mwclient.getMainFrame(), MESSAGES.getString("elo"));
         if ((elo == null) || (elo.isEmpty())) {
             return;
         }
@@ -508,7 +510,7 @@ public class ModeratorMenu extends JMenu {
             return;
         }
 
-        String elo = JOptionPane.showInputDialog(mwclient.getMainFrame(), "Price Mod Amount(- to remove)");
+        String elo = JOptionPane.showInputDialog(mwclient.getMainFrame(), MESSAGES.getString("priceModAmountToRemove"));
         if ((elo == null) || (elo.isEmpty())) {
             return;
         }

@@ -32,6 +32,8 @@
  */
 package mekwars.client.protocol;
 
+import java.util.ResourceBundle;
+
 import megamek.logging.MMLogger;
 import mekwars.client.MWClient;
 import mekwars.common.CampaignData;
@@ -40,7 +42,6 @@ import mekwars.common.House;
 import mekwars.common.Influences;
 import mekwars.common.Planet;
 import mekwars.common.campaign.clientutils.protocol.IClient;
-import mekwars.common.gui.CMainFrame;
 import mekwars.common.persistence.BinReader;
 import mekwars.common.persistence.BinWriter;
 import mekwars.common.util.SafeFileName;
@@ -53,6 +54,7 @@ import mekwars.common.util.UpdaterLauncher;
  */
 
 public class DataFetchClient {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.client.protocol.DataFetchClient");
     private static final MMLogger LOGGER = MMLogger.create(DataFetchClient.class);
 
     private String hostAddr;
@@ -191,9 +193,8 @@ public class DataFetchClient {
                 if (!mwclient.getConfig().isParam("DEDICATED")) {
                     Object[] options = { "Exit", "Continue" };
                     int selectedValue = javax.swing.JOptionPane.showOptionDialog(null,
-                          "No campaignconfig.txt. This usually means that you were unable to\n\r" +
-                                "connect to the server to fetch a copy. Do you wish to exit?",
-                          "Startup\n\r" + "error!",
+                          MESSAGES.getString("noCampaignconfigTxtThisUsuallyMeans"),
+                          MESSAGES.getString("startupError"),
                           javax.swing.JOptionPane.DEFAULT_OPTION,
                           javax.swing.JOptionPane.ERROR_MESSAGE,
                           null,
@@ -406,8 +407,8 @@ public class DataFetchClient {
             int update = javax.swing.JOptionPane.NO_OPTION;
             if (!client.isDedicated()) {
                 update = javax.swing.JOptionPane.showConfirmDialog(null,
-                      "You have an invalid version\n\rof the MekWars client\n\rWould you like to update now?",
-                      "Invalid client update now!",
+                      MESSAGES.getString("youHaveAnInvalidVersionOf"),
+                      MESSAGES.getString("invalidClientUpdateNow"),
                       javax.swing.JOptionPane.YES_NO_OPTION);
 
                 if (update == javax.swing.JOptionPane.YES_OPTION) {
@@ -522,7 +523,7 @@ public class DataFetchClient {
      * Regardless of the data sent, if there is a 0% chance for meks to get the trait skill the help menu will not be
      * shown.
      *
-     * @see CMainFrame.java
+     * @see mekwars.common.gui.CMainFrame
      */
     public void getServerTraitFiles() throws java.io.IOException {
 

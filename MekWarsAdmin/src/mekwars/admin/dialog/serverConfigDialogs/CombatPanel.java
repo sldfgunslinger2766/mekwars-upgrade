@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2011
  *
  *
@@ -14,7 +47,6 @@ package mekwars.admin.dialog.serverConfigDialogs;
 import java.awt.GridLayout;
 import java.io.Serial;
 import java.util.ResourceBundle;
-
 import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -59,202 +91,193 @@ public class CombatPanel extends JPanel {
         combatSpringFlow.add(combatSpring3);
         combatSpringFlow.add(combatSpring4);
 
-        JCheckBox baseCheckBox = new JCheckBox("Probe In Reserve");
+        JCheckBox baseCheckBox = new JCheckBox(MESSAGES.getString("probeInReserve"));
 
-        baseCheckBox.setToolTipText("Allow /c ca in reserve mode?");
+        baseCheckBox.setToolTipText(MESSAGES.getString("allowCCaInReserveMode.toolTip"));
         baseCheckBox.setName("ProbeInReserve");
         combatCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Use Real_Blind_Drops");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useRealBlindDrops"));
 
         baseCheckBox.setToolTipText(
-              "<HTML>Check in order to use real_blind_drop option in MM,<br> hiding units from players until they appear on the map.<br>If this option is enabled, /c tasks and join messages will not show army composition.</HTML>");
+              MESSAGES.getString("checkInOrderToUseReal.toolTip"));
         baseCheckBox.setName("UseBlindDrops");
         combatCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Show unit type counts");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("showUnitTypeCounts"));
         baseCheckBox.setName("ShowUnitTypeCounts");
         baseCheckBox.setToolTipText(
-              "<HTML>If checked, unit type totals will be<br>shown in the attack / defend notifications <br>in blind operations</HTML>");
+              MESSAGES.getString("ifCheckedUnitTypeTotalsWill.toolTip"));
         combatCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Selectable Salvage");
-        baseCheckBox.setToolTipText("If set to true then players can recoup repair costs by scrapping salvaged units");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("selectableSalvage"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifSetToTrueThenPlayers.toolTip"));
 
         baseCheckBox.setName("SelectableSalvage");
         combatCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Use Force Salvage");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useForceSalvage"));
 
-        baseCheckBox.setToolTipText("Count Meks without a leg or 2 gyro hits as salvage?");
+        baseCheckBox.setToolTipText(MESSAGES.getString("countMeksWithoutALegOr.toolTip"));
         baseCheckBox.setName("ForceSalvage");
         combatCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Use Static Maps");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useStaticMaps"));
 
         baseCheckBox.setToolTipText(MESSAGES.getString("useStaticMaps.toolTipText"));
         baseCheckBox.setName("UseStaticMaps");
         combatCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Disable Weather");
-        baseCheckBox.setToolTipText("Disable all weather conditions");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("disableWeather"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("disableAllWeatherConditions.toolTip"));
         baseCheckBox.setName("DisableWeather");
         combatCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Show Inf In /c ca");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("showInfInCCa"));
 
         baseCheckBox.setName("ShowInfInCheckAttack");
         combatCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Limiters");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowLimiters"));
 
         baseCheckBox.setName("AllowLimiters");
         combatCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Count Inf For Limits");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("countInfForLimits"));
 
         baseCheckBox.setName("CountInfForLimiters");
         combatCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Unit Ratios");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowUnitRatios"));
 
-        baseCheckBox.setToolTipText("If checked ratios will be followed otherwise anything goes.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedRatiosWillBeFollowed.toolTip"));
         baseCheckBox.setName("AllowRatios");
         combatCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Use Prelim Op Report");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("usePrelimOpReport"));
 
         baseCheckBox.setToolTipText(
-              "<html>Check this to allow the players a chance<br>of receiving prelim data on a task they've accepted</html>");
+              MESSAGES.getString("checkThisToAllowThePlayers.toolTip"));
         baseCheckBox.setName("AllowPreliminaryOperationsReports");
         combatCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Display Op Name");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("displayOpName"));
 
-        baseCheckBox.setToolTipText("Display the Op name to the defender");
+        baseCheckBox.setToolTipText(MESSAGES.getString("displayTheOpNameToThe.toolTip"));
         baseCheckBox.setName("DisplayOperationName");
         combatCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Force Deactivate Players");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("forceDeactivatePlayers"));
 
         baseCheckBox.setToolTipText(
-              "<html>If this is checked then after combat players are<br>automatically deactivated immunity time is also ignored.</html>");
+              MESSAGES.getString("ifThisIsCheckedThenAfter.toolTip"));
         baseCheckBox.setName("ForcedDeactivation");
         combatCBoxGrid.add(baseCheckBox);
 
         // spring1. 6 elements.
         JTextField baseTextField = new JTextField(5);
-        combatSpring1.add(new JLabel("Upper Limit Buffer"));
-        baseTextField.setToolTipText("<HTML>" +
-                                           "Min Buffer On Upper Limiter. For example, a<br>" +
-                                           "setting of 2 would prevent a player with a 4<br>" +
-                                           "unit army from setting a limiter of 4 or 5.");
+        combatSpring1.add(new JLabel(MESSAGES.getString("upperLimitBuffer")));
+        baseTextField.setToolTipText(MESSAGES.getString("minBufferOnUpperLimiterFor.toolTip"));
         baseTextField.setName("UpperLimitBuffer");
         combatSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        combatSpring1.add(new JLabel("Lower Limit Buffer"));
-        baseTextField.setToolTipText("<HTML>" +
-                                           "Min Buffer On Lower Limiter. For example, a<br>" +
-                                           "setting of 2 would prevent a player with a 7<br>" +
-                                           "unit army from setting a limiter of 5 or 6.");
+        combatSpring1.add(new JLabel(MESSAGES.getString("lowerLimitBuffer")));
+        baseTextField.setToolTipText(MESSAGES.getString("minBufferOnLowerLimiterFor.toolTip"));
         baseTextField.setName("LowerLimitBuffer");
         combatSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        combatSpring1.add(new JLabel("Default Upper Limit"));
+        combatSpring1.add(new JLabel(MESSAGES.getString("defaultUpperLimit")));
         baseTextField.setName("DefaultUpperLimit");
         combatSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        combatSpring1.add(new JLabel("Default Lower Limit"));
+        combatSpring1.add(new JLabel(MESSAGES.getString("defaultLowerLimit")));
         baseTextField.setName("DefaultLowerLimit");
         combatSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        combatSpring1.add(new JLabel("Mek to Inf Ratio:", SwingConstants.TRAILING));
+        combatSpring1.add(new JLabel(MESSAGES.getString("mekToInfRatio"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html><body>Only Used if AllowRatios is checked<br>Set the %Ratio for Infantry to Mek if set at 50% 1 Infantry to every 2 Meks<br>If set at 200% 2 infantry to 1 Mek is allowed</body></html>");
+              MESSAGES.getString("onlyUsedIfAllowratiosIsChecked.toolTip"));
         baseTextField.setName("MekToInfantryRatio");
         combatSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        combatSpring1.add(new JLabel("Chance For Op Report:", SwingConstants.TRAILING));
+        combatSpring1.add(new JLabel(MESSAGES.getString("chanceForOpReport"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>The min chance a player will receive info on the planet<br>base chance is based on players " +
-                    "factions<br>owner ship of the planet<br>if that is lower then this number this number<br>will be used</html>");
+              MESSAGES.getString("theMinChanceAPlayerWill.toolTip"));
         baseTextField.setName("MinChanceForAccurateOperationsReports");
         combatSpring1.add(baseTextField);
 
         // spring2. 6 elements.
         baseTextField = new JTextField(5);
-        combatSpring2.add(new JLabel("Immunity Time", SwingConstants.TRAILING));
+        combatSpring2.add(new JLabel(MESSAGES.getString("immunityTime"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "How long shall a player be immune to attacks after he just finished a task? (in seconds)");
+              MESSAGES.getString("howLongShallAPlayerBe.toolTip"));
         baseTextField.setName("ImmunityTime");
         combatSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        combatSpring2.add(new JLabel("Mek Map Factor", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Map Size Factors (Those determine how big a map will be)");
+        combatSpring2.add(new JLabel(MESSAGES.getString("mekMapFactor"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("mapSizeFactorsThoseDetermineHow.toolTip"));
         baseTextField.setName("MekMapSizeFactor");
         combatSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        baseTextField.setToolTipText("Map Size Factors (Those determine how big a map will be)");
-        combatSpring2.add(new JLabel("Veh Map Factor", SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("mapSizeFactorsThoseDetermineHow.toolTip"));
+        combatSpring2.add(new JLabel(MESSAGES.getString("vehMapFactor"), SwingConstants.TRAILING));
         baseTextField.setName("VehicleMapSizeFactor");
         combatSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        baseTextField.setToolTipText("Map Size Factors (Those determine how big a map will be)");
-        combatSpring2.add(new JLabel("Inf Map Factor", SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("mapSizeFactorsThoseDetermineHow.toolTip"));
+        combatSpring2.add(new JLabel(MESSAGES.getString("infMapFactor"), SwingConstants.TRAILING));
         baseTextField.setName("InfantryMapSizeFactor");
         combatSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        baseTextField.setToolTipText("Map Size Factors (Those determine how big a map will be)");
-        combatSpring2.add(new JLabel("Aero Map Factor", SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("mapSizeFactorsThoseDetermineHow.toolTip"));
+        combatSpring2.add(new JLabel(MESSAGES.getString("aeroMapFactor"), SwingConstants.TRAILING));
         baseTextField.setName("AeroMapSizeFactor");
         combatSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        combatSpring2.add(new JLabel("Game Log Name", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Name of the game log to save to the users system");
+        combatSpring2.add(new JLabel(MESSAGES.getString("gameLogName"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("nameOfTheGameLogTo.toolTip"));
         baseTextField.setName("MMGameLogName");
         combatSpring2.add(baseTextField);
 
         // spring3. 5 elements.
         baseTextField = new JTextField(5);
-        baseTextField.setToolTipText("Map Size Factors (Those determine how big a map will be)");
-        combatSpring3.add(new JLabel("Proto Map Factor", SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("mapSizeFactorsThoseDetermineHow.toolTip"));
+        combatSpring3.add(new JLabel(MESSAGES.getString("protoMapFactor"), SwingConstants.TRAILING));
         baseTextField.setName("ProtoMekMapSizeFactor");
         combatSpring3.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        baseTextField.setToolTipText("Map Size Factors (Those determine how big a map will be)");
-        combatSpring3.add(new JLabel("BA Map Factor", SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("mapSizeFactorsThoseDetermineHow.toolTip"));
+        combatSpring3.add(new JLabel(MESSAGES.getString("baMapFactor"), SwingConstants.TRAILING));
         baseTextField.setName("BattleArmorMapSizeFactor");
         combatSpring3.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        combatSpring3.add(new JLabel("Fast Hover Mod", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Add X BV to all Hovers with 8/12 and more");
+        combatSpring3.add(new JLabel(MESSAGES.getString("fastHoverMod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("addXBvToAllHovers.toolTip"));
         baseTextField.setName("FastHoverBVMod");
         combatSpring3.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        combatSpring3.add(new JLabel("Salvage Scrap Time", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Time, in seconds, that players have<br>" +
-                                           "after game to scrap units w/o charge.</html>");
+        combatSpring3.add(new JLabel(MESSAGES.getString("salvageScrapTime"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("timeInSecondsThatPlayersHave.toolTip"));
         baseTextField.setName("TimeToSelectSalvage");
         combatSpring3.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        combatSpring3.add(new JLabel("Mek to Vehicle Ratio:", SwingConstants.TRAILING));
+        combatSpring3.add(new JLabel(MESSAGES.getString("mekToVehicleRatio"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html><body>Only Used if AllowRatios is checked<br>Set the %Ratio for vehicle to Mek if set at 50% 1 vehicle to every 2 Meks<br>If set at 200% 2 Vehicles to 1 Mek is allowed</body></html>");
+              MESSAGES.getString("onlyUsedIfAllowratiosIsChecked.toolTip2"));
         baseTextField.setName("MekToVehicleRatio");
         combatSpring3.add(baseTextField);
 
@@ -263,80 +286,80 @@ public class CombatPanel extends JPanel {
         SpringLayoutHelper.setupSpringGrid(combatSpring2, 2);
         SpringLayoutHelper.setupSpringGrid(combatSpring3, 2);
 
-        baseCheckBox = new JCheckBox("Show Unit Id?");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("showUnitId"));
 
-        baseCheckBox.setToolTipText("Unit ID are displayed to help ID units");
+        baseCheckBox.setToolTipText(MESSAGES.getString("unitIdAreDisplayedToHelp.toolTip"));
         baseCheckBox.setName("MMShowUnitId");
         combatMMOptionsSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Time Stamp Save Games?");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("timeStampSaveGames"));
 
-        baseCheckBox.setToolTipText("All Save Games will have a timestamp on them");
+        baseCheckBox.setToolTipText(MESSAGES.getString("allSaveGamesWillHaveA.toolTip"));
         baseCheckBox.setName("MMTimeStampLogFile");
         combatMMOptionsSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Keep Game Log?");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("keepGameLog"));
 
-        baseCheckBox.setToolTipText("Save game log to users system");
+        baseCheckBox.setToolTipText(MESSAGES.getString("saveGameLogToUsersSystem.toolTip"));
         baseCheckBox.setName("MMKeepGameLog");
         combatMMOptionsSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow partial bins?");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowPartialBins"));
 
         baseCheckBox.setToolTipText(
-              "<html>Allow units in any army<br>to go active if they have partially full ammo bins.</html>");
+              MESSAGES.getString("allowUnitsInAnyArmyTo.toolTip"));
         baseCheckBox.setName("AllowUnitsToActivateWithPartialBins");
         combatMMOptionsSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow damaged units to activate?");
-        baseCheckBox.setToolTipText("<html>Allow units in an army<br>to go active if they are damaged.</html>");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowDamagedUnitsToActivate"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("allowUnitsInAnArmyTo.toolTip"));
         baseCheckBox.setName("AllowActivationWithDamagedUnits");
         combatMMOptionsSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Require attack-capable armies?");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("requireAttackCapableArmies"));
         baseCheckBox.setName("RequireAttackCapableArmiesForActivation");
         baseCheckBox.setToolTipText(
-              "<html>Require all armies to be attack capable in order or disallow activation.</html>");
+              MESSAGES.getString("requireAllArmiesToBeAttack.toolTip"));
         combatMMOptionsSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Ignore pilots for BV calcs");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("ignorePilotsForBvCalcs"));
         baseCheckBox.setName("UseBaseBVForMatching");
-        baseCheckBox.setToolTipText("<html>Checking this will always use a base 4/5 pilot for BV calcs</html>");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkingThisWillAlwaysUseA.toolTip"));
         combatMMOptionsSpring.add(baseCheckBox);
 
         SpringLayoutHelper.setupSpringGrid(combatMMOptionsSpring, 3);
 
-        baseCheckBox = new JCheckBox("Allow Attacks From Reserve?");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowAttacksFromReserve"));
 
-        baseCheckBox.setToolTipText("Allows players to arrange games and attack while in reserve");
+        baseCheckBox.setToolTipText(MESSAGES.getString("allowsPlayersToArrangeGamesAnd.toolTip"));
         baseCheckBox.setName("AllowAttackFromReserve");
         combatSpring4.add(baseCheckBox);
 
         baseTextField = new JTextField(5);
-        combatSpring4.add(new JLabel("Response Time:", SwingConstants.TRAILING));
+        combatSpring4.add(new JLabel(MESSAGES.getString("responseTime"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>The amount of time, in minutes, that the<br>defending player has to respond before the offer expires</html>");
+              MESSAGES.getString("theAmountOfTimeInMinutes.toolTip"));
         baseTextField.setName("AttackFromReserveResponseTime");
         combatSpring4.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        combatSpring4.add(new JLabel("Wait Time:", SwingConstants.TRAILING));
+        combatSpring4.add(new JLabel(MESSAGES.getString("waitTime"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>How long, in minutes, the attacking player<br>has to wait before they can attack again from reserve.</html>");
+              MESSAGES.getString("howLongInMinutesTheAttacking.toolTip"));
         baseTextField.setName("AttackFromReserveSleepTime");
         combatSpring4.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        combatSpring4.add(new JLabel("Max Negative Bays:", SwingConstants.TRAILING));
+        combatSpring4.add(new JLabel(MESSAGES.getString("maxNegativeBays"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>How many negative bays a player may have<br>to engage in AFR.  Set to -1 to disable check");
+              MESSAGES.getString("howManyNegativeBaysAPlayer.toolTip"));
         baseTextField.setName("MaxNegativeBaysForAFR");
         combatSpring4.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        combatSpring4.add(new JLabel("Max Negative Bays for activation:", SwingConstants.TRAILING));
+        combatSpring4.add(new JLabel(MESSAGES.getString("maxNegativeBaysForActivation"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>How many negative bays a player may have<br>to go active.  Set to -1 to disable check");
+              MESSAGES.getString("howManyNegativeBaysAPlayer.toolTip2"));
         baseTextField.setName("MaxNegativeBaysForActivation");
         combatSpring4.add(baseTextField);
 

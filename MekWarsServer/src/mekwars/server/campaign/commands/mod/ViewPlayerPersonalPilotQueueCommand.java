@@ -86,7 +86,7 @@ public class ViewPlayerPersonalPilotQueueCommand implements mekwars.server.campa
         mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(command.nextToken());
 
         /*
-         * @urgru 1/12/06 - factored string generation out of SPeronalPilotQueue
+         * urgru 1/12/06 - factored string generation out of SPeronalPilotQueue
          * and into the command class, which was the only class to call the old
          * SPPQ.listDisposessedPilot() method.
          */

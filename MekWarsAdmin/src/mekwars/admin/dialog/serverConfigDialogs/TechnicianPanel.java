@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2011
  *
  *
@@ -17,6 +50,7 @@
 package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -29,6 +63,8 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.SpringLayoutHelper;
 
 public class TechnicianPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.TechnicianPanel");
 
     @Serial
     private static final long serialVersionUID = 4472081938721953252L;
@@ -48,64 +84,64 @@ public class TechnicianPanel extends JPanel {
         techsBox.add(techSpring);
 
         // the basic CBox flow
-        JCheckBox baseCheckBox = new JCheckBox("Use Techs");
-        baseCheckBox.setToolTipText("Unchecking disables technicians. Not advised.");
+        JCheckBox baseCheckBox = new JCheckBox(MESSAGES.getString("useTechs"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("uncheckingDisablesTechniciansNotAdvised.toolTip"));
 
         baseCheckBox.setName("UseTechnicians");
         techsCBoxFlow.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Use XP");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useXp"));
 
-        baseCheckBox.setToolTipText("Check grants additional technicians w/ XP.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkGrantsAdditionalTechniciansWXp.toolTip"));
         baseCheckBox.setName("UseExperience");
         techsCBoxFlow.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Decreasing Cost");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("decreasingCost"));
 
-        baseCheckBox.setToolTipText("Checking lowers tech hiring costs w/ XP.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkingLowersTechHiringCostsW.toolTip"));
         baseCheckBox.setName("DecreasingTechCost");
         techsCBoxFlow.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Disable Tech Advancement");
-        baseCheckBox.setToolTipText("Checking disables tech advancement and retiring");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("disableTechAdvancement"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkingDisablesTechAdvancementAndRetiring.toolTip"));
         baseCheckBox.setName("DisableTechAdvancement");
         techsCBoxFlow.add(baseCheckBox);
 
         // the sendRecPay flow.
-        baseCheckBox = new JCheckBox("Sender Pays");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("senderPays"));
 
-        baseCheckBox.setToolTipText("If checked, a player sending a unit will pay techs.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedAPlayerSendingA.toolTip"));
         baseCheckBox.setName("SenderPaysOnTransfer");
         techsSendRecPayFlow.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Recipient Pays");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("recipientPays"));
 
-        baseCheckBox.setToolTipText("If checked, a player receiving a unit will pay techs.");
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedAPlayerReceivingA.toolTip"));
         baseCheckBox.setName("ReceiverPaysOnTransfer");
         techsSendRecPayFlow.add(baseCheckBox);
 
         // set up the spring
         JTextField baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Base Tech Cost:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Starting cost to hire a technician");
+        techSpring.add(new JLabel(MESSAGES.getString("baseTechCost"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("startingCostToHireATechnician.toolTip"));
         baseTextField.setName("BaseTechCost");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("XP for Decrease:", SwingConstants.TRAILING));
+        techSpring.add(new JLabel(MESSAGES.getString("xpForDecrease"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("Amount of XP required to reduce hiring cost by 1 " +
                                            client.moneyOrFluMessage(true, true, -1));
         baseTextField.setName("XPForDecrease");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Minimum Tech Cost:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Lowest hiring price. XP cannot reduce below this level.");
+        techSpring.add(new JLabel(MESSAGES.getString("minimumTechCost"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("lowestHiringPriceXpCannotReduce.toolTip"));
         baseTextField.setName("MinimumTechCost");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Additive Per Tech:", SwingConstants.TRAILING));
+        techSpring.add(new JLabel(MESSAGES.getString("additivePerTech"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("<HTML>" +
                                            "Use additive costs -- each tech costs as much as the last one, plus the additive. EG -<br>" +
                                            "with .05 set, the first tech would cost .05, the second .10, the third .15, the fourth .20,<br>" +
@@ -118,190 +154,185 @@ public class TechnicianPanel extends JPanel {
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Additive Ceiling:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Additive ceiling. Post-game per-tech costs don't increase past this level.");
+        techSpring.add(new JLabel(MESSAGES.getString("additiveCeiling"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("additiveCeilingPostGamePerTech.toolTip"));
         baseTextField.setName("AdditiveCostCeiling");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Transfer Payment:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Percentage of usual post-game cost charged if transfer fees are enabled.");
+        techSpring.add(new JLabel(MESSAGES.getString("transferPayment"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("percentageOfUsualPostGameCost.toolTip"));
         baseTextField.setName("TransferPayment");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Maint Increase:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount maintainance level is increased each slice a unit is maintained");
+        techSpring.add(new JLabel(MESSAGES.getString("maintIncrease"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountMaintainanceLevelIsIncreasedEach.toolTip"));
         baseTextField.setName("MaintainanceIncrease");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Maint Decrease:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount maintainance level is lowered each slice a unit is unmaintained");
+        techSpring.add(new JLabel(MESSAGES.getString("maintDecrease"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountMaintainanceLevelIsLoweredEach.toolTip"));
         baseTextField.setName("MaintainanceDecrease");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Base Unmaint Level:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Mainatainance level set when a unit is first unmaintained. Set to 100 to disable.");
+        techSpring.add(new JLabel(MESSAGES.getString("baseUnmaintLevel"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("mainatainanceLevelSetWhenAUnit.toolTip"));
         baseTextField.setName("BaseUnmaintainedLevel");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Unmaintain Penalty:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("" +
-                                           "<HTML>Maintainance reduction for units which are already below 100. If the BaseLevel is lower than current<br>" +
-                                           "level minus penalty, it is used instead. Example1: A unit has a maintainance level of 90 and is set to<br>" +
-                                           "unmaintained status. The unmaint penalty is 10 and base elvel is 75. 90-10 = 80, so the base level of 75 is<br>" +
-                                           "set. Example2: A unit has an mlevel of 80 and is set to unmaintained. 80 - 10 = 70. 70 is set and the base<br>" +
-                                           "level (75) is ignored.</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("unmaintainPenalty"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("maintainanceReductionForUnitsWhichAre.toolTip"));
         baseTextField.setName("UnmaintainedPenalty");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Transfer Scrap Level:", SwingConstants.TRAILING));
+        techSpring.add(new JLabel(MESSAGES.getString("transferScrapLevel"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>Units @ or under this maint. level must survive a scrap check<br>to be transfered. Set to 0 to disable</HTML>");
+              MESSAGES.getString("unitsOrUnderThisMaintLevel.toolTip"));
         baseTextField.setName("TransferScrapLevel");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs To Proto Point Ratio:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Ratio of Techs to 5 Protos Default 1 tech</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsToProtoPointRatio"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("ratioOfTechsTo5Protos.toolTip"));
         baseTextField.setName("TechsToProtoPointRatio");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Light Mek:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a light Mek</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerLightMek"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip"));
         baseTextField.setName("TechsForLightMek");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Medium Mek:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a medium Mek</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerMediumMek"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip2"));
         baseTextField.setName("TechsForMediumMek");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Heavy Mek:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a heavy Mek</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerHeavyMek"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip3"));
         baseTextField.setName("TechsForHeavyMek");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Assault Mek:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain an assault Mek</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerAssaultMek"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip4"));
         baseTextField.setName("TechsForAssaultMek");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Light Vehicle:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a light Vehicle</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerLightVehicle"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip5"));
         baseTextField.setName("TechsForLightVehicle");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Medium Vehicle:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a medium Vehicle</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerMediumVehicle"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip6"));
         baseTextField.setName("TechsForMediumVehicle");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Heavy Vehicle:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a heavy Vehicle</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerHeavyVehicle"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip7"));
         baseTextField.setName("TechsForHeavyVehicle");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Assault Vehicle:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain an assault Vehicle</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerAssaultVehicle"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip8"));
         baseTextField.setName("TechsForAssaultVehicle");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Light Infantry:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a light Infantry</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerLightInfantry"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip9"));
         baseTextField.setName("TechsForLightInfantry");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Medium Infantry:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a medium Infantry</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerMediumInfantry"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip10"));
         baseTextField.setName("TechsForMediumInfantry");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Heavy Infantry:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a heavy Infantry</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerHeavyInfantry"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip11"));
         baseTextField.setName("TechsForHeavyInfantry");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Assault Infantry:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain an assault Infantry</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerAssaultInfantry"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip12"));
         baseTextField.setName("TechsForAssaultInfantry");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Light BattleArmor:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a light BattleArmor</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerLightBattlearmor"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip13"));
         baseTextField.setName("TechsForLightBattleArmor");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Medium BattleArmor:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a medium BattleArmor</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerMediumBattlearmor"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip14"));
         baseTextField.setName("TechsForMediumBattleArmor");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Heavy BattleArmor:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a heavy BattleArmor</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerHeavyBattlearmor"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip15"));
         baseTextField.setName("TechsForHeavyBattleArmor");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Assault BattleArmor:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain an assault BattleArmor</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerAssaultBattlearmor"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip16"));
         baseTextField.setName("TechsForAssaultBattleArmor");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Light Aero:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a light Aero</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerLightAero"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip17"));
         baseTextField.setName("TechsForLightAero");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Medium Aero:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a medium Aero</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerMediumAero"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip18"));
         baseTextField.setName("TechsForMediumAero");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Heavy Aero:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain a heavy Aero</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerHeavyAero"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip19"));
         baseTextField.setName("TechsForHeavyAero");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Techs per Assault Aero:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Number of Techs it takes to maintain an assault Aero</HTML>");
+        techSpring.add(new JLabel(MESSAGES.getString("techsPerAssaultAero"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfTechsItTakesTo.toolTip20"));
         baseTextField.setName("TechsForAssaultAero");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Non-House Unit Increased Techs:", SwingConstants.TRAILING));
+        techSpring.add(new JLabel(MESSAGES.getString("nonHouseUnitIncreasedTechs"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "Float field.  Multiplier to tech cost of non-house units.  Only used with Tech Repair.");
+              MESSAGES.getString("floatFieldMultiplierToTechCost.toolTip"));
         baseTextField.setName("NonFactionUnitsIncreasedTechs");
         techSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        techSpring.add(new JLabel("Max Techs to Hire:", SwingConstants.TRAILING));
+        techSpring.add(new JLabel(MESSAGES.getString("maxTechsToHire"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "Integer field.  Max number of techs that can be hired.  Set to -1 for unlimited.  Users with more than this number of techs will lose them at next login.");
+              MESSAGES.getString("integerFieldMaxNumberOfTechs.toolTip"));
         baseTextField.setName("MaxTechsToHire");
         techSpring.add(baseTextField);
 

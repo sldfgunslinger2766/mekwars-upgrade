@@ -213,6 +213,7 @@ class ServerFilesTest extends CommandTestBase {
 
         assertEquals(NAME + "/lance.xml Saved", run(new UploadMulCommand(), NAME + "/lance.xml#<unit/>"));
         assertEquals("PL|RMF|lance.xml#<unit/>#", run(new RetrieveMulCommand(), NAME + "/lance.xml"));
+        assertEquals("Unable to find file missing.xml", run(new RetrieveMulCommand(), "missing.xml"));
     }
 
     @Test

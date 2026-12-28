@@ -41,6 +41,7 @@ import java.awt.event.MouseListener;
 import java.beans.PropertyChangeListener;
 import java.io.Serial;
 import java.util.Iterator;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -73,6 +74,7 @@ import mekwars.common.gui.dialogs.PlayerNameDialog;
  */
 
 public class AttackMenu extends JMenu implements ActionListener {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.AttackMenu");
     private static final MMLogger LOGGER = MMLogger.create(AttackMenu.class);
 
     /**
@@ -161,7 +163,7 @@ public class AttackMenu extends JMenu implements ActionListener {
      *
      * @return a new, unwired {@link JMenuItem} (the caller is responsible for attaching an action listener/command)
      */
-    private static @org.jspecify.annotations.NonNull JMenuItem getJMenuItem(boolean fullMenu,
+    private static @jakarta.annotation.Nonnull JMenuItem getJMenuItem(boolean fullMenu,
           String currName, String settings) {
         String color = ClientTheme.readableHtml(settings, "MenuItem.background");
 
@@ -422,7 +424,7 @@ public class AttackMenu extends JMenu implements ActionListener {
             }
 
             if (allEligible.isEmpty()) {
-                JMenuItem filler = new JMenuItem("None");
+                JMenuItem filler = new JMenuItem(MESSAGES.getString("none"));
                 this.add(filler);
             }
 
@@ -453,7 +455,7 @@ public class AttackMenu extends JMenu implements ActionListener {
             if (clickArmy != null) {
 
                 if (clickArmy.getLegalOperations().size() <= 0) {
-                    JMenuItem filler = new JMenuItem("None");
+                    JMenuItem filler = new JMenuItem(MESSAGES.getString("none"));
                     this.add(filler);
                 }
 
@@ -493,7 +495,7 @@ public class AttackMenu extends JMenu implements ActionListener {
             // Build a plain, non-interactive "Attacks:" header item by stripping every listener a fresh
             // JMenuItem/JComponent normally has, so it behaves like a label rather than a clickable/focusable
             // menu entry.
-            JMenuItem toAdd = new JMenuItem("Attacks:");
+            JMenuItem toAdd = new JMenuItem(MESSAGES.getString("attacks"));
             MouseListener[] mouse = toAdd.getMouseListeners();
             FocusListener[] focus = toAdd.getFocusListeners();
             MenuKeyListener[] menuKey = toAdd.getMenuKeyListeners();
@@ -524,26 +526,26 @@ public class AttackMenu extends JMenu implements ActionListener {
             if (Boolean.parseBoolean(client.getServerConfigs("AllowAttackFromReserve")) &&
                       client.getMyStatus() == IClient.STATUS_RESERVE) {
                 this.add(new JSeparator());
-                toAdd = new JMenuItem("Attack From Reserve");
+                toAdd = new JMenuItem(MESSAGES.getString("attackFromReserve"));
                 toAdd.addActionListener(this);
                 toAdd.setActionCommand("cmdAttackFromReserve");
                 this.add(toAdd);
             }
 
             this.add(new JSeparator());
-            toAdd = new JMenuItem("Check Access");
+            toAdd = new JMenuItem(MESSAGES.getString("checkAccess"));
             toAdd.addActionListener(this);
             toAdd.setActionCommand("cmdCheckAccess");
             this.add(toAdd);
 
-            toAdd = new JMenuItem("Games Status");
+            toAdd = new JMenuItem(MESSAGES.getString("gamesStatus"));
             toAdd.addActionListener(this);
             toAdd.setActionCommand("cmdGamesStatus");
             toAdd.setMnemonic('G');
             this.add(toAdd);
 
             if (client.getMyStatus() >= IClient.STATUS_ACTIVE) {
-                toAdd = new JMenuItem("Cancel Game");
+                toAdd = new JMenuItem(MESSAGES.getString("cancelGame"));
                 toAdd.addActionListener(this);
                 toAdd.setActionCommand("cmdCancelGames");
                 this.add(toAdd);

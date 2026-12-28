@@ -43,8 +43,8 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import jakarta.annotation.Nullable;
 import mekwars.common.Planet;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Makes {@code planets.xml}. The training world and the factories come from the previous file; all other worlds are

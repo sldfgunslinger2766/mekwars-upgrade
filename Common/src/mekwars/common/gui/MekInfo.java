@@ -83,7 +83,7 @@ import mekwars.common.util.UnitUtils;
  * {@code LEFT_*}/{@code RIGHT_*}/{@code *_DYNAMIC} parameters read from the user's {@link IClientConfig}.
  * <p>
  * This class has no direct mouse/keyboard interaction of its own; it is purely a rendering widget that other
- * panels place into their layout and update by calling {@link #setUnit(Entity, Component)}-style setters (see
+ * panels place into their layout and update by calling {@code setUnit}-style setters (see
  * {@link #setUnit(CUnit, CArmy)} and {@link #setUnit(Entity)}) whenever the underlying unit changes.
  *
  * @author Steve Hawkins

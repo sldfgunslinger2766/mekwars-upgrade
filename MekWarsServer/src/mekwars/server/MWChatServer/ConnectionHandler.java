@@ -61,8 +61,9 @@
 package mekwars.server.MWChatServer;
 
 import java.io.IOException;
-import mekwars.common.threads.ThreadManager;
+
 import megamek.logging.MMLogger;
+import mekwars.common.threads.ThreadManager;
 
 /**
  * The keeper of the Socket on the server side. Spawns a thread for reading from the socket.
@@ -90,8 +91,8 @@ public class ConnectionHandler extends AbstractConnectionHandler {
     /**
      * Construct a ConnectionHandler for the given socket
      *
-     * @param s        - the socket
-     * @param listener - object that will be notified with incoming messages
+     * @param socket the socket
+     * @param client the client that will be notified with incoming messages
      *
      * @throws IOException - if there is a problem reading or writing to the socket
      */
@@ -182,13 +183,19 @@ public class ConnectionHandler extends AbstractConnectionHandler {
     }
 
     /**
+     * Closes the connection. The server is told without holding the lock of this connection: it can wait there for a
+     * sign-on that is just closing this connection, and both would wait for each other forever.
+     *
      * @param notify to notify the ConnectionListener. Should be true for unexpected shutdowns (like if there is a
      *               socket error), and false otherwise (if client called this method on purpose)
      */
     @Override
-    public synchronized void shutdown(boolean notify) {
+    public void shutdown(boolean notify) {
 
-        if (!_isShutDown) {
+        synchronized (this) {
+            if (_isShutDown) {
+                return;
+            }
             _isShutDown = true;
 
             _reader.pleaseStop();
@@ -205,9 +212,9 @@ public class ConnectionHandler extends AbstractConnectionHandler {
                 LOGGER.error("connection shutdown due to error");
                 LOGGER.error(e, "");
             }
-
-            super.shutdown(notify);
         }
+
+        super.shutdown(notify);
     }// end shutdown()
 
 }

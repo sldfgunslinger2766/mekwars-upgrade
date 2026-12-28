@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2011
  *
  *
@@ -13,7 +46,7 @@ package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.awt.GridLayout;
 import java.io.Serial;
-
+import java.util.ResourceBundle;
 import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -29,6 +62,8 @@ import mekwars.common.util.SpringLayoutHelper;
  * @author Spork
  */
 public class BattleValuePanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.BattleValuePanel");
 
     /**
      *
@@ -46,51 +81,51 @@ public class BattleValuePanel extends JPanel {
         JPanel battleValueCBoxGrid = new JPanel(new GridLayout(1, -1));
         JPanel battleValueSpring = new JPanel(new SpringLayout());
 
-        JCheckBox baseCheckBox = new JCheckBox("Use Force Size Rules");
-        baseCheckBox.setToolTipText("Use the Tech Manual Force Size BV Adjustments?");
+        JCheckBox baseCheckBox = new JCheckBox(MESSAGES.getString("useForceSizeRules"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("useTheTechManualForceSize.toolTip"));
 
         baseCheckBox.setName("UseOperationsRule");
         battleValueCBoxGrid.add(baseCheckBox);
 
         JTextField baseTextField = new JTextField(5);
-        battleValueSpring.add(new JLabel("Mek Force Size:", SwingConstants.TRAILING));
+        battleValueSpring.add(new JLabel(MESSAGES.getString("mekForceSize"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>This is how much of an element a mek counts as for the Force Size Calculation<br>Note this is a double field.</html>");
+              MESSAGES.getString("thisIsHowMuchOfAn.toolTip"));
         baseTextField.setName("MekOperationsBVMod");
         battleValueSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        battleValueSpring.add(new JLabel("Vee Force Size:", SwingConstants.TRAILING));
+        battleValueSpring.add(new JLabel(MESSAGES.getString("veeForceSize"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>This is how much of an element a vee counts as for the Force Size Calculation<br>Note this is a double field.</html>");
+              MESSAGES.getString("thisIsHowMuchOfAn.toolTip2"));
         baseTextField.setName("VehicleOperationsBVMod");
         battleValueSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        battleValueSpring.add(new JLabel("BA Force Size:", SwingConstants.TRAILING));
+        battleValueSpring.add(new JLabel(MESSAGES.getString("baForceSize"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>This is how much of an element a BA squad/star counts as for the Force Size Calculation<br>Note this is a double field.</html>");
+              MESSAGES.getString("thisIsHowMuchOfAn.toolTip3"));
         baseTextField.setName("BAOperationsBVMod");
         battleValueSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        battleValueSpring.add(new JLabel("Proto Force Size:", SwingConstants.TRAILING));
+        battleValueSpring.add(new JLabel(MESSAGES.getString("protoForceSize"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>This is how much of an element a proto counts as for the Force Size Calculation<br>Note this is a double field.</html>");
+              MESSAGES.getString("thisIsHowMuchOfAn.toolTip4"));
         baseTextField.setName("ProtoOperationsBVMod");
         battleValueSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        battleValueSpring.add(new JLabel("Inf Force Size:", SwingConstants.TRAILING));
+        battleValueSpring.add(new JLabel(MESSAGES.getString("infForceSize"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>This is how much of an element a inf unit counts as for the Force Size Calculation<br>Note this is a double field.</html>");
+              MESSAGES.getString("thisIsHowMuchOfAn.toolTip5"));
         baseTextField.setName("InfantryOperationsBVMod");
         battleValueSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        battleValueSpring.add(new JLabel("Aero Force Size:", SwingConstants.TRAILING));
+        battleValueSpring.add(new JLabel(MESSAGES.getString("aeroForceSize"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>This is how much of an element an aero counts as for the Force Size Calculation<br>Note this is a double field.</html>");
+              MESSAGES.getString("thisIsHowMuchOfAn.toolTip6"));
         baseTextField.setName("AeroOperationsBVMod");
         battleValueSpring.add(baseTextField);
 

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Original author jtighe (torren)
@@ -36,6 +69,7 @@ import java.awt.event.WindowEvent;
 import java.io.Serial;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.ResourceBundle;
 import java.util.Vector;
 import javax.swing.*;
 
@@ -92,6 +126,8 @@ import mekwars.common.util.SpringLayoutHelper;
  */
 
 public class CustomUnitDialog extends JDialog implements ActionListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.dialogs.CustomUnitDialog");
     private static final MMLogger LOGGER = MMLogger.create(CustomUnitDialog.class);
 
     @Serial
@@ -103,7 +139,7 @@ public class CustomUnitDialog extends JDialog implements ActionListener {
     /** Offboard deployment distance in hexes; must be at least 17 (one map sheet) or the change is rejected. */
     private final JTextField fldOffBoardDistance = new JTextField(4);
 
-    private final JButton butCancel = new JButton("Cancel");
+    private final JButton butCancel = new JButton(MESSAGES.getString("cancel"));
 
     /** One {@link MunitionChoicePanel} (or {@link ProtoMekMunitionChoicePanel}) per ammo bin mounted on the unit. */
     private final Vector<MunitionChoicePanel> m_vMunitions = new Vector<>(1, 1);
@@ -118,13 +154,13 @@ public class CustomUnitDialog extends JDialog implements ActionListener {
     /** Panel of Edge-skill reroll-category checkboxes; only populated/shown if the pilot has the Edge skill. */
     private final JPanel panEdgeSkills = new JPanel();
     /** Whether an available Edge point may be spent to reroll a "Through Armor Critical" (TAC) result. */
-    private final JCheckBox tacCB = new JCheckBox("TAC Rolls");
+    private final JCheckBox tacCB = new JCheckBox(MESSAGES.getString("tacRolls"));
     /** Whether an available Edge point may be spent to reroll a pilot knockout (KO) roll. */
-    private final JCheckBox koCB = new JCheckBox("KO Rolls");
+    private final JCheckBox koCB = new JCheckBox(MESSAGES.getString("koRolls"));
     /** Whether an available Edge point may be spent to reroll a head-hit result. */
-    private final JCheckBox headHitsCB = new JCheckBox("Head Hit Rolls");
+    private final JCheckBox headHitsCB = new JCheckBox(MESSAGES.getString("headHitRolls"));
     /** Whether an available Edge point may be spent to reroll an ammo/equipment explosion. */
-    private final JCheckBox explosionsCB = new JCheckBox("Explosion Rolls");
+    private final JCheckBox explosionsCB = new JCheckBox(MESSAGES.getString("explosionRolls"));
     /** Panel holding the targeting-system selector built by {@link #setupTargetSystems()}. */
     private final JPanel panTargeting = new JPanel();
     /** The MegaMek unit (Mek, Vehicle, Aero, ProtoMek, Infantry, etc.) being customized. */
@@ -196,7 +232,7 @@ public class CustomUnitDialog extends JDialog implements ActionListener {
         getContentPane().add(panButtons);
 
         // button setup
-        JButton butOkay = new JButton("Okay");
+        JButton butOkay = new JButton(MESSAGES.getString("okay"));
         butOkay.addActionListener(this);
         butCancel.addActionListener(this);
         getRootPane().setDefaultButton(butOkay);
@@ -212,7 +248,7 @@ public class CustomUnitDialog extends JDialog implements ActionListener {
             chAutoEject.setSelected(!mek.isAutoEject());
 
             // add auto eject label and check box
-            JLabel labAutoEject = new JLabel("Disable Auto-eject", SwingConstants.TRAILING);
+            JLabel labAutoEject = new JLabel(MESSAGES.getString("disableAutoEject"), SwingConstants.TRAILING);
             boxPanel.add(labAutoEject);
             boxPanel.add(chAutoEject);
 
@@ -220,7 +256,7 @@ public class CustomUnitDialog extends JDialog implements ActionListener {
 
         if (pilot.getSkills().has(PilotSkill.EdgeSkillID)) {
             setupEdgeSkills();
-            boxPanel.add(new JLabel("Edge Selections", SwingConstants.TRAILING));
+            boxPanel.add(new JLabel(MESSAGES.getString("edgeSelections"), SwingConstants.TRAILING));
             boxPanel.add(panEdgeSkills);
         }
 
@@ -236,13 +272,13 @@ public class CustomUnitDialog extends JDialog implements ActionListener {
         // set up the offboard box and text field if appropriate
         if (eligibleForOffBoard) {
             // checkbox for off board
-            JLabel labOffBoard = new JLabel("Deploy Offboard", SwingConstants.TRAILING);
+            JLabel labOffBoard = new JLabel(MESSAGES.getString("deployOffboard"), SwingConstants.TRAILING);
             boxPanel.add(labOffBoard);
             boxPanel.add(chOffBoard);
             chOffBoard.setSelected(entity.isOffBoard());
 
             // distance
-            JLabel labOffBoardDistance = new JLabel("Offboard Distance (Hexes):", SwingConstants.TRAILING);
+            JLabel labOffBoardDistance = new JLabel(MESSAGES.getString("offboardDistanceHexes"), SwingConstants.TRAILING);
             boxPanel.add(labOffBoardDistance);
             fldOffBoardDistance.setText(Integer.toString(entity.getOffBoardDistance()));
             boxPanel.add(fldOffBoardDistance);
@@ -591,7 +627,7 @@ public class CustomUnitDialog extends JDialog implements ActionListener {
                 targetSelection.setSelectedIndex(i);
             }
         }
-        panTargeting.add(new JLabel("Targeting System:"));
+        panTargeting.add(new JLabel(MESSAGES.getString("targetingSystem")));
         panTargeting.add(targetSelection);
     }
 

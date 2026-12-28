@@ -109,8 +109,6 @@ public class ChristmasHandler {
 
     /**
      * Exists solely to defeat instantiation.
-     *
-     * @return
      */
     protected ChristmasHandler() {
         celebrateChristmas = CampaignMain.campaignMain.getBooleanConfig("Celebrate_Christmas");

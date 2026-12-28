@@ -55,6 +55,7 @@ import java.awt.event.ActionListener;
 import java.io.Serial;
 import java.text.DecimalFormat;
 import java.util.Enumeration;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import java.util.TreeMap;
 import javax.swing.*;
@@ -72,6 +73,8 @@ import mekwars.common.util.SpringLayoutHelper;
 import mekwars.common.util.UnitUtils;
 
 public final class ComponentDisplayDialog extends JDialog implements ActionListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.ComponentDisplayDialog");
     private static final MMLogger LOGGER = MMLogger.create(ComponentDisplayDialog.class);
 
     public final static int WEAPON_TYPE = 0;
@@ -108,15 +111,15 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
 
         // Set the tooltips and actions for dialogue buttons
         //
-        JButton okayButton = new JButton("Ok");
+        JButton okayButton = new JButton(MESSAGES.getString("ok"));
         okayButton.setActionCommand(okayCommand);
-        JButton cancelButton = new JButton("Close");
+        JButton cancelButton = new JButton(MESSAGES.getString("close"));
         cancelButton.setActionCommand(cancelCommand);
 
         okayButton.addActionListener(this);
         cancelButton.addActionListener(this);
-        okayButton.setToolTipText("Save");
-        cancelButton.setToolTipText("Exit without saving changes");
+        okayButton.setToolTipText(MESSAGES.getString("save.toolTip"));
+        cancelButton.setToolTipText(MESSAGES.getString("exitWithoutSavingChanges.toolTip"));
 
         ConfigPane = new JTabbedPane();
 
@@ -243,16 +246,16 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
         Dimension dim = new Dimension(50, 10);
         JPanel masterBox = new JPanel();
         masterBox.setLayout(new BoxLayout(masterBox, BoxLayout.X_AXIS));
-        panel.add(new JLabel("Component"));
-        panel.add(new JLabel("Min. Cost"));
-        panel.add(new JLabel("Max. Cost"));
-        panel.add(new JLabel("Min. Parts"));
-        panel.add(new JLabel("Max. Parts"));
-        panel.add(new JLabel("Component"));
-        panel.add(new JLabel("Min. Cost"));
-        panel.add(new JLabel("Max. Cost"));
-        panel.add(new JLabel("Min. Parts"));
-        panel.add(new JLabel("Max. Parts"));
+        panel.add(new JLabel(MESSAGES.getString("component")));
+        panel.add(new JLabel(MESSAGES.getString("minCost")));
+        panel.add(new JLabel(MESSAGES.getString("maxCost")));
+        panel.add(new JLabel(MESSAGES.getString("minParts")));
+        panel.add(new JLabel(MESSAGES.getString("maxParts")));
+        panel.add(new JLabel(MESSAGES.getString("component")));
+        panel.add(new JLabel(MESSAGES.getString("minCost")));
+        panel.add(new JLabel(MESSAGES.getString("maxCost")));
+        panel.add(new JLabel(MESSAGES.getString("minParts")));
+        panel.add(new JLabel(MESSAGES.getString("maxParts")));
 
         String tabPrefix = TechConstants.getLevelName(tech) + "-";
 
@@ -287,25 +290,25 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
             textField = new JTextField("0");
             textField.setName(intName + "|mincost");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The min. cost for this item on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMinCostForThisItem.toolTip"));
             panel.add(textField);
 
             textField = new JTextField("0");
             textField.setName(intName + "|maxcost");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The max. cost for this item on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMaxCostForThisItem.toolTip"));
             panel.add(textField);
 
             textField = new JTextField("0");
             textField.setName(intName + "|minparts");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The min. number of items that will be on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMinNumberOfItemsThat.toolTip"));
             panel.add(textField);
 
             textField = new JTextField("0");
             textField.setName(intName + "|maxparts");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The max. number of items that will be on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMaxNumberOfItemsThat.toolTip"));
             panel.add(textField);
 
             if (++count % 40 == 0) {
@@ -316,16 +319,16 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
                 tabNumber++;
                 ConfigPane.addTab(tabPrefix + tabNumber, null, panel, tabPrefix + tabNumber);
                 panel = new JPanel(new SpringLayout());
-                panel.add(new JLabel("Component"));
-                panel.add(new JLabel("Min. Cost"));
-                panel.add(new JLabel("Max. Cost"));
-                panel.add(new JLabel("Min. Parts"));
-                panel.add(new JLabel("Max. Parts"));
-                panel.add(new JLabel("Component"));
-                panel.add(new JLabel("Min. Cost"));
-                panel.add(new JLabel("Max. Cost"));
-                panel.add(new JLabel("Min. Parts"));
-                panel.add(new JLabel("Max. Parts"));
+                panel.add(new JLabel(MESSAGES.getString("component")));
+                panel.add(new JLabel(MESSAGES.getString("minCost")));
+                panel.add(new JLabel(MESSAGES.getString("maxCost")));
+                panel.add(new JLabel(MESSAGES.getString("minParts")));
+                panel.add(new JLabel(MESSAGES.getString("maxParts")));
+                panel.add(new JLabel(MESSAGES.getString("component")));
+                panel.add(new JLabel(MESSAGES.getString("minCost")));
+                panel.add(new JLabel(MESSAGES.getString("maxCost")));
+                panel.add(new JLabel(MESSAGES.getString("minParts")));
+                panel.add(new JLabel(MESSAGES.getString("maxParts")));
             }
         }
 
@@ -351,14 +354,14 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
         Dimension dim = new Dimension(50, 10);
         JPanel masterBox = new JPanel();
         masterBox.setLayout(new BoxLayout(masterBox, BoxLayout.X_AXIS));
-        panel.add(new JLabel("Component"));
-        panel.add(new JLabel("Cost"));
-        panel.add(new JLabel("Component"));
-        panel.add(new JLabel("Cost"));
-        panel.add(new JLabel("Component"));
-        panel.add(new JLabel("Cost"));
-        panel.add(new JLabel("Component"));
-        panel.add(new JLabel("Cost"));
+        panel.add(new JLabel(MESSAGES.getString("component")));
+        panel.add(new JLabel(MESSAGES.getString("cost")));
+        panel.add(new JLabel(MESSAGES.getString("component")));
+        panel.add(new JLabel(MESSAGES.getString("cost")));
+        panel.add(new JLabel(MESSAGES.getString("component")));
+        panel.add(new JLabel(MESSAGES.getString("cost")));
+        panel.add(new JLabel(MESSAGES.getString("component")));
+        panel.add(new JLabel(MESSAGES.getString("cost")));
 
         String tabPrefix = TechConstants.getLevelName(tech) + "-";
 
@@ -404,14 +407,14 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
                 tabNumber++;
                 ConfigPane.addTab(tabPrefix + tabNumber, null, panel, tabPrefix + tabNumber);
                 panel = new JPanel(new SpringLayout());
-                panel.add(new JLabel("Component"));
-                panel.add(new JLabel("Cost"));
-                panel.add(new JLabel("Component"));
-                panel.add(new JLabel("Cost"));
-                panel.add(new JLabel("Component"));
-                panel.add(new JLabel("Cost"));
-                panel.add(new JLabel("Component"));
-                panel.add(new JLabel("Cost"));
+                panel.add(new JLabel(MESSAGES.getString("component")));
+                panel.add(new JLabel(MESSAGES.getString("cost")));
+                panel.add(new JLabel(MESSAGES.getString("component")));
+                panel.add(new JLabel(MESSAGES.getString("cost")));
+                panel.add(new JLabel(MESSAGES.getString("component")));
+                panel.add(new JLabel(MESSAGES.getString("cost")));
+                panel.add(new JLabel(MESSAGES.getString("component")));
+                panel.add(new JLabel(MESSAGES.getString("cost")));
             }
         }
 
@@ -435,16 +438,16 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
         JTextField textField;
         Dimension dim = new Dimension(50, 10);
 
-        panel.add(new JLabel("Component"));
-        panel.add(new JLabel("Min. Cost"));
-        panel.add(new JLabel("Max. Cost"));
-        panel.add(new JLabel("Min. Parts"));
-        panel.add(new JLabel("Max. Parts"));
-        panel.add(new JLabel("Component"));
-        panel.add(new JLabel("Min. Cost"));
-        panel.add(new JLabel("Max. Cost"));
-        panel.add(new JLabel("Min. Parts"));
-        panel.add(new JLabel("Max. Parts"));
+        panel.add(new JLabel(MESSAGES.getString("component")));
+        panel.add(new JLabel(MESSAGES.getString("minCost")));
+        panel.add(new JLabel(MESSAGES.getString("maxCost")));
+        panel.add(new JLabel(MESSAGES.getString("minParts")));
+        panel.add(new JLabel(MESSAGES.getString("maxParts")));
+        panel.add(new JLabel(MESSAGES.getString("component")));
+        panel.add(new JLabel(MESSAGES.getString("minCost")));
+        panel.add(new JLabel(MESSAGES.getString("maxCost")));
+        panel.add(new JLabel(MESSAGES.getString("minParts")));
+        panel.add(new JLabel(MESSAGES.getString("maxParts")));
 
         String tabPrefix = TechConstants.getLevelName(tech) + "-";
 
@@ -482,25 +485,25 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
             textField = new JTextField("0");
             textField.setName(intName + "|mincost");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The min. cost for this item on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMinCostForThisItem.toolTip"));
             panel.add(textField);
 
             textField = new JTextField("0");
             textField.setName(intName + "|maxcost");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The max. cost for this item on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMaxCostForThisItem.toolTip"));
             panel.add(textField);
 
             textField = new JTextField("0");
             textField.setName(intName + "|minparts");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The min. number of items that will be on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMinNumberOfItemsThat.toolTip"));
             panel.add(textField);
 
             textField = new JTextField("0");
             textField.setName(intName + "|maxparts");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The max. number of items that will be on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMaxNumberOfItemsThat.toolTip"));
             panel.add(textField);
 
             if (++count % 40 == 0) {
@@ -509,16 +512,16 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
                 ConfigPane.addTab(tabPrefix + tabNumber, null, panel, tabPrefix + tabNumber);
 
                 panel = new JPanel(new SpringLayout());
-                panel.add(new JLabel("Component"));
-                panel.add(new JLabel("Min. Cost"));
-                panel.add(new JLabel("Max. Cost"));
-                panel.add(new JLabel("Min. Parts"));
-                panel.add(new JLabel("Max. Parts"));
-                panel.add(new JLabel("Component"));
-                panel.add(new JLabel("Min. Cost"));
-                panel.add(new JLabel("Max. Cost"));
-                panel.add(new JLabel("Min. Parts"));
-                panel.add(new JLabel("Max. Parts"));
+                panel.add(new JLabel(MESSAGES.getString("component")));
+                panel.add(new JLabel(MESSAGES.getString("minCost")));
+                panel.add(new JLabel(MESSAGES.getString("maxCost")));
+                panel.add(new JLabel(MESSAGES.getString("minParts")));
+                panel.add(new JLabel(MESSAGES.getString("maxParts")));
+                panel.add(new JLabel(MESSAGES.getString("component")));
+                panel.add(new JLabel(MESSAGES.getString("minCost")));
+                panel.add(new JLabel(MESSAGES.getString("maxCost")));
+                panel.add(new JLabel(MESSAGES.getString("minParts")));
+                panel.add(new JLabel(MESSAGES.getString("maxParts")));
             }
         }
 
@@ -542,16 +545,16 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
         JTextField textField;
         Dimension dim = new Dimension(50, 10);
 
-        panel.add(new JLabel("Component"));
-        panel.add(new JLabel("Min. Cost"));
-        panel.add(new JLabel("Max. Cost"));
-        panel.add(new JLabel("Min. Parts"));
-        panel.add(new JLabel("Max. Parts"));
-        panel.add(new JLabel("Component"));
-        panel.add(new JLabel("Min. Cost"));
-        panel.add(new JLabel("Max. Cost"));
-        panel.add(new JLabel("Min. Parts"));
-        panel.add(new JLabel("Max. Parts"));
+        panel.add(new JLabel(MESSAGES.getString("component")));
+        panel.add(new JLabel(MESSAGES.getString("minCost")));
+        panel.add(new JLabel(MESSAGES.getString("maxCost")));
+        panel.add(new JLabel(MESSAGES.getString("minParts")));
+        panel.add(new JLabel(MESSAGES.getString("maxParts")));
+        panel.add(new JLabel(MESSAGES.getString("component")));
+        panel.add(new JLabel(MESSAGES.getString("minCost")));
+        panel.add(new JLabel(MESSAGES.getString("maxCost")));
+        panel.add(new JLabel(MESSAGES.getString("minParts")));
+        panel.add(new JLabel(MESSAGES.getString("maxParts")));
 
         String tabPrefix = TechConstants.getLevelName(tech) + "-";
 
@@ -564,25 +567,25 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
             textField = new JTextField("0");
             textField.setName(intName + "|mincost");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The min. cost for this item on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMinCostForThisItem.toolTip"));
             panel.add(textField);
 
             textField = new JTextField("0");
             textField.setName(intName + "|maxcost");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The max. cost for this item on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMaxCostForThisItem.toolTip"));
             panel.add(textField);
 
             textField = new JTextField("0");
             textField.setName(intName + "|minparts");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The min. number of items that will be on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMinNumberOfItemsThat.toolTip"));
             panel.add(textField);
 
             textField = new JTextField("0");
             textField.setName(intName + "|maxparts");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The max. number of items that will be on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMaxNumberOfItemsThat.toolTip"));
             panel.add(textField);
 
             name = Mek.systemNames[Mek.SYSTEM_SENSORS];
@@ -593,25 +596,25 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
             textField = new JTextField("0");
             textField.setName(intName + "|mincost");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The min. cost for this item on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMinCostForThisItem.toolTip"));
             panel.add(textField);
 
             textField = new JTextField("0");
             textField.setName(intName + "|maxcost");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The max. cost for this item on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMaxCostForThisItem.toolTip"));
             panel.add(textField);
 
             textField = new JTextField("0");
             textField.setName(intName + "|minparts");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The min. number of items that will be on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMinNumberOfItemsThat.toolTip"));
             panel.add(textField);
 
             textField = new JTextField("0");
             textField.setName(intName + "|maxparts");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The max. number of items that will be on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMaxNumberOfItemsThat.toolTip"));
             panel.add(textField);
 
             name = "Actuator";
@@ -622,25 +625,25 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
             textField = new JTextField("0");
             textField.setName(intName + "|mincost");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The min. cost for this item on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMinCostForThisItem.toolTip"));
             panel.add(textField);
 
             textField = new JTextField("0");
             textField.setName(intName + "|maxcost");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The max. cost for this item on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMaxCostForThisItem.toolTip"));
             panel.add(textField);
 
             textField = new JTextField("0");
             textField.setName(intName + "|minparts");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The min. number of items that will be on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMinNumberOfItemsThat.toolTip"));
             panel.add(textField);
 
             textField = new JTextField("0");
             textField.setName(intName + "|maxparts");
             textField.setMaximumSize(dim);
-            textField.setToolTipText("The max. number of items that will be on the BM");
+            textField.setToolTipText(MESSAGES.getString("theMaxNumberOfItemsThat.toolTip"));
             panel.add(textField);
 
             for (int pos = 0; pos <= Mek.GYRO_HEAVY_DUTY; pos++) {
@@ -652,25 +655,25 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
                 textField = new JTextField("0");
                 textField.setName(intName + "|mincost");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The min. cost for this item on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMinCostForThisItem.toolTip"));
                 panel.add(textField);
 
                 textField = new JTextField("0");
                 textField.setName(intName + "|maxcost");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The max. cost for this item on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMaxCostForThisItem.toolTip"));
                 panel.add(textField);
 
                 textField = new JTextField("0");
                 textField.setName(intName + "|minparts");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The min. number of items that will be on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMinNumberOfItemsThat.toolTip"));
                 panel.add(textField);
 
                 textField = new JTextField("0");
                 textField.setName(intName + "|maxparts");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The max. number of items that will be on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMaxNumberOfItemsThat.toolTip"));
                 panel.add(textField);
             }
 
@@ -683,25 +686,25 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
                 textField = new JTextField("0");
                 textField.setName(intName + "|mincost");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The min. cost for this item on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMinCostForThisItem.toolTip"));
                 panel.add(textField);
 
                 textField = new JTextField("0");
                 textField.setName(intName + "|maxcost");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The max. cost for this item on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMaxCostForThisItem.toolTip"));
                 panel.add(textField);
 
                 textField = new JTextField("0");
                 textField.setName(intName + "|minparts");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The min. number of items that will be on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMinNumberOfItemsThat.toolTip"));
                 panel.add(textField);
 
                 textField = new JTextField("0");
                 textField.setName(intName + "|maxparts");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The max. number of items that will be on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMaxNumberOfItemsThat.toolTip"));
                 panel.add(textField);
             }
 
@@ -714,25 +717,25 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
                 textField = new JTextField("0");
                 textField.setName(intName + "|mincost");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The min. cost for this item on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMinCostForThisItem.toolTip"));
                 panel.add(textField);
 
                 textField = new JTextField("0");
                 textField.setName(intName + "|maxcost");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The max. cost for this item on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMaxCostForThisItem.toolTip"));
                 panel.add(textField);
 
                 textField = new JTextField("0");
                 textField.setName(intName + "|minparts");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The min. number of items that will be on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMinNumberOfItemsThat.toolTip"));
                 panel.add(textField);
 
                 textField = new JTextField("0");
                 textField.setName(intName + "|maxparts");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The max. number of items that will be on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMaxNumberOfItemsThat.toolTip"));
                 panel.add(textField);
             }
 
@@ -774,25 +777,25 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
                 textField = new JTextField("0");
                 textField.setName(intName + "|mincost");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The min. cost for this item on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMinCostForThisItem.toolTip"));
                 panel.add(textField);
 
                 textField = new JTextField("0");
                 textField.setName(intName + "|maxcost");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The max. cost for this item on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMaxCostForThisItem.toolTip"));
                 panel.add(textField);
 
                 textField = new JTextField("0");
                 textField.setName(intName + "|minparts");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The min. number of items that will be on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMinNumberOfItemsThat.toolTip"));
                 panel.add(textField);
 
                 textField = new JTextField("0");
                 textField.setName(intName + "|maxparts");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The max. number of items that will be on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMaxNumberOfItemsThat.toolTip"));
                 panel.add(textField);
 
                 if (name.equalsIgnoreCase("Armor (STD)")) {
@@ -804,25 +807,25 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
                     textField = new JTextField("0");
                     textField.setName(intName + "|mincost");
                     textField.setMaximumSize(dim);
-                    textField.setToolTipText("The min. cost for this item on the BM");
+                    textField.setToolTipText(MESSAGES.getString("theMinCostForThisItem.toolTip"));
                     panel.add(textField);
 
                     textField = new JTextField("0");
                     textField.setName(intName + "|maxcost");
                     textField.setMaximumSize(dim);
-                    textField.setToolTipText("The max. cost for this item on the BM");
+                    textField.setToolTipText(MESSAGES.getString("theMaxCostForThisItem.toolTip"));
                     panel.add(textField);
 
                     textField = new JTextField("0");
                     textField.setName(intName + "|minparts");
                     textField.setMaximumSize(dim);
-                    textField.setToolTipText("The min. number of items that will be on the BM");
+                    textField.setToolTipText(MESSAGES.getString("theMinNumberOfItemsThat.toolTip"));
                     panel.add(textField);
 
                     textField = new JTextField("0");
                     textField.setName(intName + "|maxparts");
                     textField.setMaximumSize(dim);
-                    textField.setToolTipText("The max. number of items that will be on the BM");
+                    textField.setToolTipText(MESSAGES.getString("theMaxNumberOfItemsThat.toolTip"));
                     panel.add(textField);
                 }
                 if (++count % 40 == 0) {
@@ -832,16 +835,16 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
                     ConfigPane.addTab(tabPrefix + tabNumber, null, panel, tabPrefix + tabNumber);
 
                     panel = new JPanel(new SpringLayout());
-                    panel.add(new JLabel("Component"));
-                    panel.add(new JLabel("Min. Cost"));
-                    panel.add(new JLabel("Max. Cost"));
-                    panel.add(new JLabel("Min. Parts"));
-                    panel.add(new JLabel("Max. Parts"));
-                    panel.add(new JLabel("Component"));
-                    panel.add(new JLabel("Min. Cost"));
-                    panel.add(new JLabel("Max. Cost"));
-                    panel.add(new JLabel("Min. Parts"));
-                    panel.add(new JLabel("Max. Parts"));
+                    panel.add(new JLabel(MESSAGES.getString("component")));
+                    panel.add(new JLabel(MESSAGES.getString("minCost")));
+                    panel.add(new JLabel(MESSAGES.getString("maxCost")));
+                    panel.add(new JLabel(MESSAGES.getString("minParts")));
+                    panel.add(new JLabel(MESSAGES.getString("maxParts")));
+                    panel.add(new JLabel(MESSAGES.getString("component")));
+                    panel.add(new JLabel(MESSAGES.getString("minCost")));
+                    panel.add(new JLabel(MESSAGES.getString("maxCost")));
+                    panel.add(new JLabel(MESSAGES.getString("minParts")));
+                    panel.add(new JLabel(MESSAGES.getString("maxParts")));
                 }
             }
 
@@ -854,25 +857,25 @@ public final class ComponentDisplayDialog extends JDialog implements ActionListe
                 textField = new JTextField("0");
                 textField.setName(intName + "|mincost");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The min. cost for this item on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMinCostForThisItem.toolTip"));
                 panel.add(textField);
 
                 textField = new JTextField("0");
                 textField.setName(intName + "|maxcost");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The max. cost for this item on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMaxCostForThisItem.toolTip"));
                 panel.add(textField);
 
                 textField = new JTextField("0");
                 textField.setName(intName + "|minparts");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The min. number of items that will be on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMinNumberOfItemsThat.toolTip"));
                 panel.add(textField);
 
                 textField = new JTextField("0");
                 textField.setName(intName + "|maxparts");
                 textField.setMaximumSize(dim);
-                textField.setToolTipText("The max. number of items that will be on the BM");
+                textField.setToolTipText(MESSAGES.getString("theMaxNumberOfItemsThat.toolTip"));
                 panel.add(textField);
 
             }

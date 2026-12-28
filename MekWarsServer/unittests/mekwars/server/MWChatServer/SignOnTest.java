@@ -51,12 +51,14 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.Socket;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -77,7 +79,6 @@ import mekwars.server.campaign.bot.BotPlayerManager;
 import mekwars.server.util.MWPasswd;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests who gets into the server, with the lines that a client sends. No real connections are made. */
@@ -403,11 +404,15 @@ class SignOnTest {
     }
 
     @Test
-    @Disabled("Bug: the number of arguments is checked after they were used")
     void incompleteSignOnIsAnswered() throws IOException {
         MWChatClient client = connect();
 
-        assertDoesNotThrow(() -> client.incomingMessage("/signon\tHanse"));
+        for (String line : List.of("/signon", "/signon\tHanse", "/signon\tHanse\tsecret")) {
+            assertDoesNotThrow(() -> client.incomingMessage(line));
+        }
+
+        verify(client._connectionHandler, times(3)).queueMessage(contains("not complete"));
+        assertNull(client.getUserId());
     }
 
     @Test

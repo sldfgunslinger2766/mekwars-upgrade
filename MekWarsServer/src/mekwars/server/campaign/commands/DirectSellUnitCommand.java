@@ -173,7 +173,9 @@ public class DirectSellUnitCommand implements Command {
                       true);
                 return;
             }
-        } else if (!pBuyer.hasRoomForUnit(m.getType(), m.getWeightClass())) {
+        }
+
+        if (!pBuyer.hasRoomForUnit(m.getType(), m.getWeightClass())) {
             CampaignMain.campaignMain.toUser(pBuyer.getName() +
                                                    " has no room for another " +
                                                    Unit.getWeightClassDesc(m.getWeightClass()) +
@@ -181,7 +183,7 @@ public class DirectSellUnitCommand implements Command {
                                                    Unit.getTypeClassDesc(m.getType()), Username, true);
             return;
         } else if (m.getStatus() == Unit.STATUS_UNMAINTAINED) {
-            CampaignMain.campaignMain.toUser("AM:You may not sell unmaintained mechs.", Username, true);
+            CampaignMain.campaignMain.toUser("AM:You may not sell unmaintained Meks.", Username, true);
             return;
         } else if (pSeller.getAmountOfTimesUnitExistsInArmies(m.getId()) > 0 &&
                          pSeller.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {

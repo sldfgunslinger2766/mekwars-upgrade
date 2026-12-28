@@ -50,7 +50,7 @@ public class PlayerFlagsCommand extends Command {
     }
 
     /**
-     * input should be one of the following: SDF|<PlayerFlags.export()>  to set all default flags AF|name|id|value to
+     * input should be one of the following: {@code SDF|<PlayerFlags.export()>} to set all default flags AF|name|id|value to
      * add a flag to both defaults and personal DF|name to delete a flag from both defaults and personal SF|name|value
      * to set a personal flag SSDF|name|value to set a new value for a default flag
      * <p>

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2011
  *
  *
@@ -12,6 +45,7 @@
 package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
@@ -26,6 +60,8 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.SpringLayoutHelper;
 
 public class FactionPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.FactionPanel");
 
     /**
      *
@@ -71,72 +107,67 @@ public class FactionPanel extends JPanel {
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("Max SOL XP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Max amount of XP a player can earn in SOL");
+        factionSpring1.add(new JLabel(MESSAGES.getString("maxSolXp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("maxAmountOfXpAPlayer.toolTip"));
         baseTextField.setName("MaxSOLExp");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("Max SOL CBills:", SwingConstants.TRAILING));
+        factionSpring1.add(new JLabel(MESSAGES.getString("maxSolCbills"), SwingConstants.TRAILING));
         baseTextField.setName("MaxSOLCBills");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("Min XP to Defect:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Min XP needed to leave SOL");
+        factionSpring1.add(new JLabel(MESSAGES.getString("minXpToDefect"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("minXpNeededToLeaveSol.toolTip"));
         baseTextField.setName("MinEXPforDefecting");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("XP per House Rank:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>" +
-                                           "Multiplier used to determine how much additional XP a SOL<br>" +
-                                           "player must earn to join a low ranked faction. XP to Defect is<br>" +
-                                           "[Min To Defect] + [Rank of Target House * XP per faction Rank]</HTML>");
+        factionSpring1.add(new JLabel(MESSAGES.getString("xpPerHouseRank"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("multiplierUsedToDetermineHowMuch.toolTip"));
         baseTextField.setName("EXPNeededPerHouseRank");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("Min House Techs:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>" +
-                                           "Minimum number of faction techs. Assigned to player<br>" +
-                                           "*if* faction supplied bays are lower than the min.");
+        factionSpring1.add(new JLabel(MESSAGES.getString("minHouseTechs"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("minimumNumberOfFactionTechsAssigned.toolTip"));
         baseTextField.setName("MinimumHouseBays");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("Newbie Techs:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Number of faction techs given to SOL players");
+        factionSpring1.add(new JLabel(MESSAGES.getString("newbieTechs"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfFactionTechsGivenTo.toolTip"));
         baseTextField.setName("NewbieHouseBays");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("Merc Techs:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Number of faction techs given to mercenary players");
+        factionSpring1.add(new JLabel(MESSAGES.getString("mercTechs"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfFactionTechsGivenTo.toolTip2"));
         baseTextField.setName("MercHouseBays");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("EXP for Bay:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount of experience a player needs to gain 1 bay.");
+        factionSpring1.add(new JLabel(MESSAGES.getString("expForBay"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountOfExperienceAPlayerNeeds.toolTip"));
         baseTextField.setName("ExperienceForBay");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("Max Bays from EXP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Maximum number of bays a player may get from experience.");
+        factionSpring1.add(new JLabel(MESSAGES.getString("maxBaysFromExp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("maximumNumberOfBaysAPlayer.toolTip"));
         baseTextField.setName("MaxBaysFromEXP");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("Donations Allowed:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Number of donations players are allowed each tick.");
+        factionSpring1.add(new JLabel(MESSAGES.getString("donationsAllowed"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfDonationsPlayersAreAllowed.toolTip"));
         baseTextField.setName("DonationsAllowed");
         factionSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring1.add(new JLabel("Scraps Allowed:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Number of scraps players are allowed each tick.");
+        factionSpring1.add(new JLabel(MESSAGES.getString("scrapsAllowed"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("numberOfScrapsPlayersAreAllowed.toolTip"));
         baseTextField.setName("ScrapsAllowed");
         factionSpring1.add(baseTextField);
 
@@ -145,106 +176,90 @@ public class FactionPanel extends JPanel {
 
         // faction spring #2
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Light XP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("XP required to buy light units");
+        factionSpring2.add(new JLabel(MESSAGES.getString("lightXp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("xpRequiredToBuyLightUnits.toolTip"));
         baseTextField.setName("MinEXPforLight");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Medium XP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("XP required to buy medium units");
+        factionSpring2.add(new JLabel(MESSAGES.getString("mediumXp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("xpRequiredToBuyMediumUnits.toolTip"));
         baseTextField.setName("MinEXPforMedium");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Heavy XP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("XP required to buy heavy units");
+        factionSpring2.add(new JLabel(MESSAGES.getString("heavyXp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("xpRequiredToBuyHeavyUnits.toolTip"));
         baseTextField.setName("MinEXPforHeavy");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Assault XP:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("XP required to buy assault units");
+        factionSpring2.add(new JLabel(MESSAGES.getString("assaultXp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("xpRequiredToBuyAssaultUnits.toolTip"));
         baseTextField.setName("MinEXPforAssault");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Welfare Ceiling:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Max # of Cbills a player can have to collect welfare");
+        factionSpring2.add(new JLabel(MESSAGES.getString("welfareCeiling"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("maxOfCbillsAPlayerCan.toolTip"));
         baseTextField.setName("WelfareCeiling");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Total Hangar BV for Welfare:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("The Max BV a player can have to collect welfare.");
+        factionSpring2.add(new JLabel(MESSAGES.getString("totalHangarBvForWelfare"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("theMaxBvAPlayerCan.toolTip"));
         baseTextField.setName("WelfareTotalUnitBVCeiling");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Cost Multi @ Donate:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Cost to donate a unit is determined by multiplying the faction's base purchase<br>" +
-                                           "cost by this value. Negative numbers will pay the player.<br>" +
-                                           "Example: Purchase cost of 100 CBills * Multi of .25 = Pay 25 CB to donate.<br>" +
-                                           "Example: Purchase cost of 50 CBills * Multi of 0 = Free to donate.<br>" +
-                                           "Example: Purchase cost of 80 CBills * Multi of -.10 = Get paid 8 CB.</html>");
+        factionSpring2.add(new JLabel(MESSAGES.getString("costMultiDonate"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToDonateAUnitIs.toolTip"));
         baseTextField.setName("DonationCostMultiplier");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Cost Multi to Buy Used:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Cost to purchase a used unit, determined by multiplying a unit's new purchase<br>" +
-                                           "cost by this value. Final cost cannot be negative.<br>" +
-                                           "Example: New cost of 100 CBills * Multi of .50 = Costs 50 to buy used.<br>" +
-                                           "Example: Purchase cost of 50 CBills * Multi of 0 = Free to buy used.</html>");
+        factionSpring2.add(new JLabel(MESSAGES.getString("costMultiToBuyUsed"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToPurchaseAUsedUnit.toolTip"));
         baseTextField.setName("UsedPurchaseCostMulti");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Cost Multi @ Scrap:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Cost to scrap a unit is determined by multiplying the faction's base purchase<br>" +
-                                           "cost by this value. Negative numbers will pay the player. This value is used for<br>" +
-                                           "all units if AR is off, and for fully repaired meks if AR is on." +
-                                           "Example: Purchase cost of 100 CBills * Multi of .50 = Pay 50 CB to scrap.<br>" +
-                                           "Example: Purchase cost of 75 CBills * Multi of 0.0 = Free to scrap.<br>" +
-                                           "Example: Purchase cost of 80 CBills * Multi of -.25 = Get paid 20 CB.</html>");
+        factionSpring2.add(new JLabel(MESSAGES.getString("costMultiScrap"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToScrapAUnitIs.toolTip"));
         baseTextField.setName("ScrapCostMultiplier");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Armor Scrap Cost:", SwingConstants.TRAILING));
+        factionSpring2.add(new JLabel(MESSAGES.getString("armorScrapCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Float field, AR Only<br>Percent of a unit's buy price to charge someone for scrapping a unit with minor armor damage<br>Negative number will give money to the player<br>.1 = 10%</html>");
+              MESSAGES.getString("floatFieldArOnlyPercentOf.toolTip"));
         baseTextField.setName("CostToScrapOnlArmorDamage");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Critical Scrap Cost:", SwingConstants.TRAILING));
+        factionSpring2.add(new JLabel(MESSAGES.getString("criticalScrapCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Float field, AR Only<br>Percent of a unit's buy price to charge someone for scrapping a unit " +
-                    "with damaged critical slots<br>Negative number will give money to the player<br>.1 = 10%</html>");
+              MESSAGES.getString("floatFieldArOnlyPercentOf.toolTip2"));
         baseTextField.setName("CostToScrapCriticallyDamaged");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Engined:", SwingConstants.TRAILING));
+        factionSpring2.add(new JLabel(MESSAGES.getString("engined"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Float field, AR Only<br>Percent of a unit's buy price to charge someone for scrapping an engined unit<br>Negative number will give money to the player<br>.1 = 10%</html>");
+              MESSAGES.getString("floatFieldArOnlyPercentOf.toolTip3"));
         baseTextField.setName("CostToScrapEngined");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Leader Level:", SwingConstants.TRAILING));
+        factionSpring2.add(new JLabel(MESSAGES.getString("leaderLevel"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Integer Field, Access Level given to a player when they are promoted to the faction leadership<br>NOTE: if their access level is already higher then this it will not be changed.</html>");
+              MESSAGES.getString("integerFieldAccessLevelGivenTo.toolTip"));
         baseTextField.setName("factionLeaderLevel");
         factionSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        factionSpring2.add(new JLabel("Max MOTD Length:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Max number of characters allowed in the MOTD.");
+        factionSpring2.add(new JLabel(MESSAGES.getString("maxMotdLength"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("maxNumberOfCharactersAllowedIn.toolTip"));
         baseTextField.setName("MaxMOTDLength");
         factionSpring2.add(baseTextField);
 
@@ -253,31 +268,31 @@ public class FactionPanel extends JPanel {
         // setup CBoxes
         JPanel factionCBoxSpring = new JPanel(new SpringLayout());
 
-        JCheckBox baseCheckBox = new JCheckBox("Donate @ Unenroll");
+        JCheckBox baseCheckBox = new JCheckBox(MESSAGES.getString("donateUnenroll"));
         baseCheckBox.setToolTipText(
-              "<html>If checked, players that unenroll will donate<br>all their units to the house bays.</html>");
+              MESSAGES.getString("ifCheckedPlayersThatUnenrollWill.toolTip"));
         baseCheckBox.setName("DonateUnitsUponUnenrollment");
         factionCBoxSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Faction Names on Games");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("factionNamesOnGames"));
         baseCheckBox.setToolTipText(
-              "<html>If checked, faction names will replace player names in<br>completed game descriptions.</html>");
+              MESSAGES.getString("ifCheckedFactionNamesWillReplace.toolTip"));
         baseCheckBox.setName("ShowCompleteGameInfoOnTick");
         factionCBoxSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Player Names in News");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("playerNamesInNews"));
         baseCheckBox.setToolTipText(
-              "<html>If checked, player names will replace faction names in<br>news feed description of games.</html>");
+              MESSAGES.getString("ifCheckedPlayerNamesWillReplace.toolTip"));
         baseCheckBox.setName("ShowCompleteGameInfoInNews");
         factionCBoxSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Planets in MOTD");
-        baseCheckBox.setToolTipText("If checked, players can use the new <planet> tags in their MOTD");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowPlanetsInMotd"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedPlayersCanUseThe.toolTip"));
         baseCheckBox.setName("AllowPlanetsInMOTD");
         factionCBoxSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Links in MOTD");
-        baseCheckBox.setToolTipText("If checked, players can add external links to their MOTD");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowLinksInMotd"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedPlayersCanAddExternal.toolTip"));
         baseCheckBox.setName("AllowLinksInMOTD");
         factionCBoxSpring.add(baseCheckBox);
 
@@ -288,52 +303,52 @@ public class FactionPanel extends JPanel {
         JPanel subFactionSpring0 = new JPanel();
         JPanel subFactionSpring = new JPanel(new SpringLayout());
 
-        subFactionMain.setBorder(BorderFactory.createTitledBorder("SubFaction Options"));
+        subFactionMain.setBorder(BorderFactory.createTitledBorder(MESSAGES.getString("subfactionOptions.title")));
 
         baseTextField = new JTextField(5);
-        subFactionSpring0.add(new JLabel("Days Between Promotions:", SwingConstants.TRAILING));
+        subFactionSpring0.add(new JLabel(MESSAGES.getString("daysBetweenPromotions"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Integer Field, How many days a player has to wait before they can be promoted again<br>after their last promotion/demotion.</html>");
+              MESSAGES.getString("integerFieldHowManyDaysA.toolTip"));
         baseTextField.setName("daysbetweenpromotions");
         subFactionSpring0.add(baseTextField);
 
-        baseCheckBox = new JCheckBox("Auto Promote Sub Factions");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("autoPromoteSubFactions"));
         baseCheckBox.setToolTipText(
-              "<html>If checked, a player will be automatically promoted<br>to the next higher sub faction,<br>if they are qualified.</html>");
+              MESSAGES.getString("ifCheckedAPlayerWillBe.toolTip"));
         baseCheckBox.setName("autoPromoteSubFaction");
         subFactionSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Disable Player Demotion Notifications");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("disablePlayerDemotionNotifications"));
         baseCheckBox.setToolTipText(
-              "<html>If checked, House Leaders will not be notified <br>when a player no longer qualifies for a subfaction.</html>");
+              MESSAGES.getString("ifCheckedHouseLeadersWillNot.toolTip"));
         baseCheckBox.setName("disableDemotionNotification");
         subFactionSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Subfaction Self Promotion");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowSubfactionSelfPromotion"));
         baseCheckBox.setToolTipText(
-              "If checked, a user will be allowed to self promote into a subfaction, can be used once.");
+              MESSAGES.getString("ifCheckedAUserWillBe.toolTip"));
         baseCheckBox.setName("Self_Promote_Subfaction");
         subFactionSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Disable Subfaction Std Promotion");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("disableSubfactionStdPromotion"));
         baseCheckBox.setToolTipText(
-              "Meant to be enabled with self promote. Disables the normal methods of player subfaction promotion. Likely used with disable demotion to lock player into subfaction.");
+              MESSAGES.getString("meantToBeEnabledWithSelf.toolTip"));
         baseCheckBox.setName("Disable_Promote_Subfaction");
         subFactionSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Disable Subfaction Std Demotion");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("disableSubfactionStdDemotion"));
         baseCheckBox.setToolTipText(
-              "Disables the normal methods of player subfaction demotion. Likely used with disable premotion to lock player into subfaction.");
+              MESSAGES.getString("disablesTheNormalMethodsOfPlayer.toolTip"));
         baseCheckBox.setName("Disable_Demote_Subfaction");
         subFactionSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Enforce Subfaction Factory Access");
-        baseCheckBox.setToolTipText("If checked, subfaction level MUST be equal to factory level to use it");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("enforceSubfactionFactoryAccess"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedSubfactionLevelMustBe.toolTip"));
         baseCheckBox.setName("Enforce_Subfaction_Factory_Access");
         subFactionSpring.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Only Subfactions Can Activate");
-        baseCheckBox.setToolTipText("Only players in subfactions can activate");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("onlySubfactionsCanActivate"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("onlyPlayersInSubfactionsCanActivate.toolTip"));
         baseCheckBox.setName("Activate_Subfaction_Only");
         subFactionSpring.add(baseCheckBox);
 

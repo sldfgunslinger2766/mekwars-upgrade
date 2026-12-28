@@ -49,8 +49,8 @@
 
 package mekwars.server.campaign.commands;
 
-import mekwars.common.Unit;
 import megamek.logging.MMLogger;
+import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 
@@ -480,12 +480,12 @@ public class RequestCommand implements Command {
 
             SPilot pilot = playerHouse.getNewPilot(type_id);
 
-            java.util.Vector<mekwars.server.campaign.SUnit> mechs = factory.getMechProduced(type_id, pilot);
+            java.util.Vector<mekwars.server.campaign.SUnit> meks = factory.getMechProduced(type_id, pilot);
             StringBuffer results = new StringBuffer();
             if (playerHouse.getBooleanConfig("UseCalculatedCosts")) {
                 mechCbills = 0;
             }
-            for (mekwars.server.campaign.SUnit mek : mechs) {
+            for (mekwars.server.campaign.SUnit mek : meks) {
                 if (playerHouse.getBooleanConfig("UseCalculatedCosts")) {
                     double unitCost = mek.getEntity().getCost(false);
                     if (unitCost < 1) {

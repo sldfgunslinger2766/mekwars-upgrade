@@ -56,7 +56,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.util.Properties;
-
+import java.util.ResourceBundle;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 
@@ -68,6 +68,7 @@ import mekwars.common.campaign.clientutils.IClientConfig;
  * Class for client's configuration.
  */
 public class DedConfig implements IClientConfig {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.dedicatedhost.DedConfig");
     public static final String CONFIG_FILE = "./data/mwconfig.txt";
     public static final String CONFIG_BACKUP_FILE = "./data/mwconfig.txt.bak";
     private static final MMLogger LOGGER = MMLogger.create(DedConfig.class);
@@ -96,11 +97,11 @@ public class DedConfig implements IClientConfig {
                 fis.close();
             } catch (Exception ex) {
                 LOGGER.error(ex, "");
-                JOptionPane.showMessageDialog(null, "Unable to load Backup config file");
+                JOptionPane.showMessageDialog(null, MESSAGES.getString("unableToLoadBackupConfigFile"));
             }
         } catch (Exception ex) {
             LOGGER.error(ex, "");
-            JOptionPane.showMessageDialog(null, "Unable to load main config file");
+            JOptionPane.showMessageDialog(null, MESSAGES.getString("unableToLoadMainConfigFile"));
         }
         //check for a serverdata.dat
         try {
@@ -168,7 +169,7 @@ public class DedConfig implements IClientConfig {
             ps.close();
             fos.close();
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(null, "Failed to create config file. Check folder write access privledges?");
+            JOptionPane.showMessageDialog(null, MESSAGES.getString("failedToCreateConfigFileCheck"));
             System.exit(0);
         }
     }

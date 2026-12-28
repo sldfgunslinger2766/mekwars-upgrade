@@ -622,10 +622,9 @@ public class ShortValidator {
      * given operation type. Players can trigger this run-mode by calling by /c eligibility. It's also used to check
      * armies as players add/remove units.
      *
-     * @param - SPlayer ap, attacking player
-     * @param - SArmy aa, attacking army
-     * @param - Operation o, operation type/settings
-     * @param - Boolean dry, mode flag
+     * @param ap attacking player
+     * @param aa attacking army
+     * @param o operation type/settings
      *
      * @return - an ArrayList with reasons the player (basic checks) or army (advanced checks) is not eligible to
      *       participate in the operation.
@@ -1519,9 +1518,9 @@ public class ShortValidator {
      * <p>
      * Unlike Attack validations, Defenses do NOT have a dry call. Every check looks at volatiles.
      *
-     * @param - SPlayer dp, defending player
-     * @param - SPlayer da, defending army
-     * @param - Operation o, operation type/settings
+     * @param dp defending player
+     * @param da defending army
+     * @param o operation type/settings
      */
     public java.util.ArrayList<Integer> validateShortDefender(mekwars.server.campaign.SPlayer dp, mekwars.server.campaign.SArmy da,
           Operation o, mekwars.server.campaign.SPlanet target) {
@@ -1550,7 +1549,7 @@ public class ShortValidator {
              */
             case SFAIL_COMMON_PROTOGROUPS: // "MaxAttackerBV" - BV ceiling,
                 // contruction prop
-                return " the army includes an illegal number of protomechs. Protos must deploy in 5-unit points.";
+                return " the army includes an illegal number of ProtoMeks. Protos must deploy in 5-unit points.";
 
             case SFAIL_COMMON_ELODIFFERENCE:
                 return " Difference in ELO was too high.";
