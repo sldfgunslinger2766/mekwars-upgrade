@@ -43,6 +43,7 @@ import megamek.common.Player;
 import megamek.common.enums.GamePhase;
 import megamek.common.event.GameListenerAdapter;
 import megamek.common.event.GamePhaseChangeEvent;
+import megamek.common.event.PostGameResolution;
 import megamek.common.game.Game;
 import megamek.common.loaders.MULParser;
 import megamek.common.loaders.MapSettings;
@@ -68,25 +69,35 @@ class BotBattle implements Runnable {
     private final BotBattleSettings settings;
     private final Path folder;
     private final Game game;
+    private final Runnable reportSender;
     private Princess princess;
     /** The game returns to the lounge as soon as the players leave the result, so the thread can miss it */
     private volatile boolean isDecided = false;
+    /** MegaMek lets the host send its report only when all players have left the result */
+    private volatile boolean isReported = false;
 
     /**
-     * @param settings the battle
-     * @param folder   the folder with the units of the bot
-     * @param game     the game on this host
+     * @param settings     the battle
+     * @param folder       the folder with the units of the bot
+     * @param game         the game on this host
+     * @param reportSender sends the result to the campaign server
      */
-    BotBattle(BotBattleSettings settings, Path folder, Game game) {
+    BotBattle(BotBattleSettings settings, Path folder, Game game, Runnable reportSender) {
         this.settings = settings;
         this.folder = folder;
         this.game = game;
+        this.reportSender = reportSender;
         game.addGameListener(new GameListenerAdapter() {
             @Override
             public void gamePhaseChange(GamePhaseChangeEvent event) {
                 if (event.getNewPhase().isVictory()) {
                     isDecided = true;
                 }
+            }
+
+            @Override
+            public void gameVictory(PostGameResolution event) {
+                isReported = true;
             }
         });
     }
@@ -189,6 +200,7 @@ class BotBattle implements Runnable {
             GamePhase phase = game.getPhase();
             if (isDecided) {
                 waitForAftermath();
+                reportIfNecessary();
                 return BotBattleSettings.EXIT_FINISHED;
             }
 
@@ -220,6 +232,18 @@ class BotBattle implements Runnable {
             // the first pause also lets the host send its report
             Thread.sleep(CHECK_MILLISECONDS);
         } while (isAttackerPresent() && (System.currentTimeMillis() < end));
+    }
+
+    /**
+     * Reports the result if the player is still looking at it, or has closed the game without leaving it. The campaign
+     * would cancel the attack without a report.
+     */
+    void reportIfNecessary() {
+        if (!isReported && game.getPhase().isVictory()) {
+            isReported = true;
+            LOGGER.info("The player has not left the result, so the host reports it now.");
+            reportSender.run();
+        }
     }
 
     private boolean isAttackerPresent() {

@@ -90,6 +90,18 @@ class BotPlayersTest {
     }
 
     @Test
+    void tickDoesNotLogABotOut() {
+        SHouse house = createHouse("Davion", 1);
+        SPlayer bot = BotPlayers.create(house, 1);
+        doReturn(bot).when(CampaignMain.campaignMain).getPlayer(bot.getName());
+
+        // the tick does this with all players who have no client
+        CampaignMain.campaignMain.doLogoutPlayer(bot.getName());
+
+        assertSame(bot, house.getPlayer(bot.getName()));
+    }
+
+    @Test
     void createsAsManyAsAllowedAndRemovesThem() {
         SHouse house = createHouse("Davion", 1);
 

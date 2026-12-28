@@ -156,6 +156,18 @@ class OperationManagerTest {
     }
 
     @Test
+    void battleEndsEvenIfAPlayerNoLongerExists() {
+        ShortOperation battle = battle(0, ShortOperation.STATUS_IN_PROGRESS);
+        doReturn(null).when(campaign.main()).getPlayer("theodore");
+
+        manager.terminateOperation(battle, I_OperationManager.TERM_BOT_HOST_ENDED, null);
+
+        assertTrue(manager.getRunningOps().isEmpty());
+        verify(hanse).setFighting(false);
+        verify(theodore, never()).setFighting(false);
+    }
+
+    @Test
     void finishedBattleIsNotCancelled() {
         for (int status : new int[] { ShortOperation.STATUS_REPORTING, ShortOperation.STATUS_FINISHED }) {
             ShortOperation battle = battle(0, status);

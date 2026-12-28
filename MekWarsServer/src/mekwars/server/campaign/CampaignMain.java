@@ -1238,6 +1238,11 @@ public final class CampaignMain implements Serializable {
             return;
         }
 
+        // Bots never have a client, so the tick takes them for lost connections. Their battles need them until the end.
+        if (BotPlayers.isBot(name)) {
+            return;
+        }
+
         // if there is not player with the given name, return
         SPlayer toLogout = this.getPlayer(name);
         if (toLogout == null) {
