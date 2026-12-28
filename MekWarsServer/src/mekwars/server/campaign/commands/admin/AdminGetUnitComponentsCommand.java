@@ -206,7 +206,7 @@ public class AdminGetUnitComponentsCommand implements Command {
                 } else {
                     part = crit.getMount().getType().getInternalName();
                 }
-                
+
                 if (components.containsKey(part)) {
                     components.put(part, components.get(part) + 1);
                 } else {

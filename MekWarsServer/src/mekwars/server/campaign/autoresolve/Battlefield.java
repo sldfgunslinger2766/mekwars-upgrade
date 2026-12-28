@@ -33,8 +33,8 @@
 
 package mekwars.server.campaign.autoresolve;
 
-import mekwars.common.GameInterface;
 import megamek.common.units.Entity;
+import mekwars.common.GameInterface;
 
 public class Battlefield implements GameInterface {
 

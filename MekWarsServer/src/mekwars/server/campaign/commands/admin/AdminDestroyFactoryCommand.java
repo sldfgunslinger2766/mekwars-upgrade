@@ -49,8 +49,8 @@
 
 package mekwars.server.campaign.commands.admin;
 
-import mekwars.common.UnitFactory;
 import megamek.logging.MMLogger;
+import mekwars.common.UnitFactory;
 import mekwars.server.campaign.CampaignMain;
 
 public class AdminDestroyFactoryCommand implements mekwars.server.campaign.commands.Command {

@@ -49,8 +49,8 @@
 
 package mekwars.server.campaign.commands;
 
-import mekwars.server.campaign.CampaignMain;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
+import mekwars.server.campaign.CampaignMain;
 import mekwars.server.util.discord.DiscordMessageHandler;
 
 public class CodeTestCommand implements Command {

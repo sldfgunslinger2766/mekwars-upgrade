@@ -49,9 +49,9 @@
 
 package mekwars.server.dataProvider.commands;
 
+import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
 import mekwars.common.persistence.BinWriter;
-import megamek.logging.MMLogger;
 
 //import java.io.BufferedReader;
 //import java.io.FileInputStream;

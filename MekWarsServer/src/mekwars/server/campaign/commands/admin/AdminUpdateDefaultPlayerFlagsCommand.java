@@ -111,5 +111,3 @@ public class AdminUpdateDefaultPlayerFlagsCommand implements mekwars.server.camp
     public void setExecutionLevel(int i) {accessLevel = i;}
 
 }
-
-

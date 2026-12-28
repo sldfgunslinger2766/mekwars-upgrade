@@ -47,9 +47,9 @@
 
 package mekwars.server.campaign.commands;
 
+import megamek.logging.MMLogger;
 import mekwars.common.Unit;
 import mekwars.common.campaign.operations.Operation;
-import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.ReserveProposal;
 

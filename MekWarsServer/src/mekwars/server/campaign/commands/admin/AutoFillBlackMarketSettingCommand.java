@@ -52,15 +52,15 @@
  */
 package mekwars.server.campaign.commands.admin;
 
+import megamek.common.TechConstants;
+import megamek.common.equipment.AmmoType;
+import megamek.common.equipment.ArmorType;
+import megamek.common.equipment.EquipmentType;
+import megamek.common.equipment.MiscType;
+import megamek.common.units.Entity;
+import megamek.common.units.Mek;
 import mekwars.common.Equipment;
 import mekwars.common.util.UnitUtils;
-import megamek.common.equipment.AmmoType;
-import megamek.common.units.Entity;
-import megamek.common.equipment.EquipmentType;
-import megamek.common.units.Mek;
-import megamek.common.equipment.MiscType;
-import megamek.common.TechConstants;
-import megamek.common.equipment.ArmorType;
 import mekwars.server.campaign.CampaignMain;
 
 public class AutoFillBlackMarketSettingCommand implements mekwars.server.campaign.commands.Command {

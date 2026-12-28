@@ -146,4 +146,3 @@ public class ConnectionHandlerLocal implements IConnectionHandler {
         _reader.start();
     }
 }
-

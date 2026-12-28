@@ -128,4 +128,3 @@ public class RemovePilotCommand implements mekwars.server.campaign.commands.Comm
     @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }
-

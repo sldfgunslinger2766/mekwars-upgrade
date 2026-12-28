@@ -134,4 +134,3 @@ public class SetEdgeSkillsCommand implements Command {
     @Override
     public String getSyntax() {return syntax;}
 }//end SetEdgeSkillsCommand class
-

@@ -49,8 +49,8 @@
 
 package mekwars.server.campaign.commands;
 
-import mekwars.common.Planet;
 import megamek.common.TechConstants;
+import mekwars.common.Planet;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.util.PlanetNameComparator;
 

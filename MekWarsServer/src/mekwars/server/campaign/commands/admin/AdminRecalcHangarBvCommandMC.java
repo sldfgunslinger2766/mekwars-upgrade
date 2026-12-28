@@ -85,4 +85,3 @@ public class AdminRecalcHangarBvCommandMC implements mekwars.server.campaign.com
     @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }
-

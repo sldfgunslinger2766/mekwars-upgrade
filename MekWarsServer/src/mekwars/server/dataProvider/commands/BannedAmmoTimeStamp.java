@@ -49,9 +49,9 @@
 
 package mekwars.server.dataProvider.commands;
 
+import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
 import mekwars.common.persistence.BinWriter;
-import megamek.logging.MMLogger;
 
 /**
  * Retrieve the MD5 of the current campaignconfig file.

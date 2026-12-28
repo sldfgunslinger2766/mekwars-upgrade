@@ -157,4 +157,3 @@ public class DonatePilotCommand implements Command {
     @Override
     public String getSyntax() {return syntax;}
 }
-

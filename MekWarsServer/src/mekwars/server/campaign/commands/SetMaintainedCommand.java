@@ -180,4 +180,3 @@ public class SetMaintainedCommand implements Command {
     @Override
     public String getSyntax() {return syntax;}
 }//end SetMaintainedCommand class
-

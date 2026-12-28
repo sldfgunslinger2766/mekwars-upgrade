@@ -50,12 +50,13 @@ package mekwars.server.campaign.commands.leader;
 
 import java.io.File;
 import java.util.concurrent.ConcurrentHashMap;
+
+import megamek.common.units.Entity;
+import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.BuildTable;
+import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SUnit;
-import mekwars.common.util.StringUtils;
-import megamek.common.units.Entity;
-import mekwars.server.campaign.CampaignMain;
 
 public class ResearchUnitCommand implements mekwars.server.campaign.commands.Command {
 

@@ -268,5 +268,3 @@ public class VerticalLayout implements LayoutManager {
                      "]";
     }
 }
-
-

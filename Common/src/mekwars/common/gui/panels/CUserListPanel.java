@@ -578,4 +578,3 @@ public class CUserListPanel extends JPanel implements ActionListener {
         }
     }
 }
-

@@ -118,4 +118,3 @@ public class SetAutoEjectCommand implements Command {
     @Override
     public String getSyntax() {return syntax;}
 }//end SetAutoEjectCommand class
-

@@ -87,4 +87,3 @@ public class UpdateDiscordInfoCommand implements Command {
     @Override
     public String getSyntax() {return syntax;}
 }
-

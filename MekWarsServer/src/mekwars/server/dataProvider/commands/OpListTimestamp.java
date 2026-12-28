@@ -47,9 +47,9 @@
 
 package mekwars.server.dataProvider.commands;
 
+import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
 import mekwars.common.persistence.BinWriter;
-import megamek.logging.MMLogger;
 
 /**
  * Command which calcaulates and returns the timestamp of the current OpList.txt file.

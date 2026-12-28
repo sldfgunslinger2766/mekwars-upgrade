@@ -49,8 +49,8 @@
  */
 package mekwars.server.campaign.commands;
 
-import mekwars.common.campaign.operations.Operation;
 import megamek.logging.MMLogger;
+import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
 
 public class GetOpsCommand implements Command {

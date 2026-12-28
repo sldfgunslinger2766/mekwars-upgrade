@@ -49,8 +49,8 @@
 
 package mekwars.server.campaign.commands.mod;
 
-import mekwars.common.Unit;
 import megamek.common.units.Infantry;
+import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
 public class GetPlayerUnitsCommand implements mekwars.server.campaign.commands.Command {

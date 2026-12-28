@@ -52,10 +52,10 @@ package mekwars.server.campaign.commands.admin;
 import java.text.MessageFormat;
 import java.util.ResourceBundle;
 
+import megamek.logging.MMLogger;
 import mekwars.common.Continent;
 import mekwars.common.StaticMap;
 import mekwars.common.Terrain;
-import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
 

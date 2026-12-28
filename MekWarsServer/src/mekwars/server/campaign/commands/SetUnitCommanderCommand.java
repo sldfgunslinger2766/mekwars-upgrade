@@ -53,8 +53,8 @@
  */
 package mekwars.server.campaign.commands;
 
-import mekwars.common.Unit;
 import megamek.common.units.VTOL;
+import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
 /**

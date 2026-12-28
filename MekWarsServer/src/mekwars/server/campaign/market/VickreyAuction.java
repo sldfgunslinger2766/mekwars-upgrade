@@ -49,8 +49,8 @@
 
 package mekwars.server.campaign.market;
 
-import mekwars.common.Unit;
 import megamek.logging.MMLogger;
+import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
 /**

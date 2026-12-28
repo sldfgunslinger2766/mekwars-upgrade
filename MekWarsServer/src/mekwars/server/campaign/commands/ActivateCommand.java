@@ -45,11 +45,11 @@
 
 package mekwars.server.campaign.commands;
 
+import megamek.common.units.Mek;
+import megamek.logging.MMLogger;
 import mekwars.common.Unit;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.common.util.UnitUtils;
-import megamek.common.units.Mek;
-import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.util.scheduler.MWScheduler;
 import mekwars.server.util.SPlayerToJSON;
@@ -612,4 +612,3 @@ public class ActivateCommand implements Command {
     }
 
 }// end activatecommand class
-

@@ -49,8 +49,8 @@
 
 package mekwars.server.campaign.commands;
 
-import mekwars.common.House;
 import megamek.common.TechConstants;
+import mekwars.common.House;
 import mekwars.server.campaign.CampaignMain;
 
 public class HouseStatusCommand implements Command {

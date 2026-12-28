@@ -52,8 +52,8 @@
  */
 package mekwars.server.campaign.commands.admin;
 
-import mekwars.common.Equipment;
 import megamek.logging.MMLogger;
+import mekwars.common.Equipment;
 import mekwars.server.campaign.CampaignMain;
 
 public class AdminSetBlackMarketSettingCommand implements mekwars.server.campaign.commands.Command {

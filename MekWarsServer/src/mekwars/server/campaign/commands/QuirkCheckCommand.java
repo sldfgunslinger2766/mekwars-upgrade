@@ -133,5 +133,3 @@ public class QuirkCheckCommand implements Command {
         //player.toSelf("AM: DEBUG: " + serverCanonQuirkLength + clientCanonQuirkLength + serverCustomQuirkLength + clientCustomQuirkLength);
     }
 }
-
-

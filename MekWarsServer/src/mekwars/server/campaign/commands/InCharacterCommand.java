@@ -107,4 +107,3 @@ public class InCharacterCommand implements Command {
     @Override
     public String getSyntax() {return syntax;}
 }
-

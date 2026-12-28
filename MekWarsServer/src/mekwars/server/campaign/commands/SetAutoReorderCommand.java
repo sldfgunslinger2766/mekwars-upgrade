@@ -102,4 +102,3 @@ public class SetAutoReorderCommand implements Command {
     @Override
     public String getSyntax() {return syntax;}
 }//end SetAutoEjectCommand class
-

@@ -50,9 +50,9 @@
 package mekwars.server.campaign.commands;
 
 import megamek.common.CriticalSlot;
-import megamek.common.units.Entity;
 import megamek.common.equipment.Mounted;
 import megamek.common.equipment.WeaponType;
+import megamek.common.units.Entity;
 import mekwars.server.campaign.CampaignMain;
 
 public class SetUnitBurstCommand implements Command {
