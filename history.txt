@@ -14,6 +14,8 @@ New MM 0.49
 + The server log has one line for the start and one for the end of a tick, no longer marked as errors.
 + Many small corrections of old code that CodeQL reported: files are closed also after errors, and commands no longer
   fail if a file such as songs.txt is missing.
++ The automatic backup no longer holds up the campaign for minutes. The files of the campaign are archived during the
+  tick as before, the data folder afterwards while the campaign goes on. Its archive ends in .part until it is complete.
 + Corrections, operators please note:
   - Players cannot refresh a factory that an administrator has locked. Before, this ended the lock.
   - The Christmas season does not start again if the server starts after its end. Christmas presents have the correct

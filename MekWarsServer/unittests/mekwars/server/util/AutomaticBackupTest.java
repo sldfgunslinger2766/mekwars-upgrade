@@ -35,10 +35,12 @@ package mekwars.server.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -48,6 +50,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Properties;
+import java.util.concurrent.CountDownLatch;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -100,7 +103,7 @@ class AutomaticBackupTest {
     }
 
     @Test
-    void backupHasAllFiles() throws IOException {
+    void backupHasAllFiles() throws Exception {
         backUp();
 
         assertEquals(List.of("davion.dat"), names("factions"));
@@ -117,7 +120,7 @@ class AutomaticBackupTest {
     }
 
     @Test
-    void backupWaitsUntilItIsTime() {
+    void backupWaitsUntilItIsTime() throws Exception {
         campaign.set("LastAutomatedBackup", NOW - (23 * HOUR));
 
         backUp();
@@ -127,19 +130,59 @@ class AutomaticBackupTest {
     }
 
     @Test
-    void namesInTheArchiveHaveSlashes() throws IOException {
+    void namesInTheArchiveHaveSlashes() throws Exception {
         backUp();
 
         assertEquals(List.of(), names("data").stream().filter(name -> name.contains("\\")).toList());
     }
 
-    private static void backUp() {
+    @Test
+    void campaignGoesOnWhileTheDataFolderIsArchived() throws Exception {
+        CountDownLatch campaignGoesOn = new CountDownLatch(1);
+        Path incomplete = CAMPAIGN.resolve("backup").resolve(archive("data").getFileName() + ".part");
+        try {
+            new AutomaticBackup(NOW) {
+                @Override
+                public void zipBackupData() {
+                    try {
+                        campaignGoesOn.await();
+                    } catch (InterruptedException ex) {
+                        Thread.currentThread().interrupt();
+                    }
+                    zipBackupData("./campaign/test-server-data");
+                }
+            }.run();
+
+            verify(campaign.main()).setArchiving(false);
+            assertTrue(Files.exists(archive("players")));
+            assertFalse(Files.exists(archive("data")));
+        } finally {
+            campaignGoesOn.countDown();
+            AutomaticBackup.waitForDataBackup();
+        }
+
+        assertTrue(Files.exists(archive("data")));
+        assertFalse(Files.exists(incomplete));
+    }
+
+    @Test
+    void incompleteArchiveOfAStoppedServerIsDeleted() throws Exception {
+        Files.createDirectories(CAMPAIGN.resolve("backup"));
+        Path incomplete = Files.writeString(CAMPAIGN.resolve("backup").resolve("data2020.01.01.00.00.zip.part"), "x");
+
+        backUp();
+
+        assertFalse(Files.exists(incomplete));
+    }
+
+    private static void backUp() throws InterruptedException {
         new AutomaticBackup(NOW) {
             @Override
             public void zipBackupData() {
                 zipBackupData("./campaign/test-server-data");
             }
         }.run();
+        AutomaticBackup.waitForDataBackup();
     }
 
     private static Path archive(String part) {
