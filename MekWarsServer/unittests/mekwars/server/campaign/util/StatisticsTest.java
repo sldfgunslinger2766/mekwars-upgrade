@@ -56,7 +56,6 @@ import mekwars.server.campaign.SmallPlayer;
 import mekwars.server.campaign.TestCampaign;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -136,7 +135,6 @@ class StatisticsTest {
     }
 
     @Test
-    @Disabled("Bug: the player with the least experience is missing on the experience ranking")
     void experiencePageListsEveryPlayer() throws IOException {
         player("Only", 5, 0);
 

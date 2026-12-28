@@ -216,7 +216,7 @@ public class NoPlayCommand implements Command {
             }
 
             // check to make sure the player isn't no-play'ing himself
-            if (p.getName().toLowerCase().equals(excludeName)) {
+            if (p.getName().equalsIgnoreCase(excludeName)) {
                 CampaignMain.campaignMain.toUser("AM:You can't put your own name on your no-play list. Jackass.",
                       Username,
                       true);

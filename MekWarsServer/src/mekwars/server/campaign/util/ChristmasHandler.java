@@ -124,7 +124,7 @@ public class ChristmasHandler {
             LOGGER.error(e, "");
         }
         java.util.Date today = new java.util.Date();
-        if (today.after(startDate) && today.before(endDate)) {
+        if (today.after(startDate) && today.before(dayAfter(endDate))) {
             isChristmasSeason = true;
         } else {
             isChristmasSeason = false;
@@ -147,6 +147,14 @@ public class ChristmasHandler {
         }
         numberOfUnits = CampaignMain.campaignMain.getIntegerConfig("Christmas_Units_X");
         loadGiftList();
+    }
+
+    /** Returns the beginning of the next day, because the last day belongs to the season. */
+    private static java.util.Date dayAfter(java.util.Date date) {
+        java.util.Calendar calendar = java.util.Calendar.getInstance();
+        calendar.setTime(date);
+        calendar.add(java.util.Calendar.DATE, 1);
+        return calendar.getTime();
     }
 
     /**

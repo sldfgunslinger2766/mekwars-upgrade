@@ -64,7 +64,6 @@ import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests factions: their money, prices, components, hangar, planets, and saving. */
@@ -346,8 +345,6 @@ class SHouseTest {
         assertEquals(0, training.getResetsRemaining(player));
     }
 
-    // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fix.
-
     @Test
     void rulesForPartsAreSaved() {
         campaign.set("UsePartsRepair", true);
@@ -366,7 +363,6 @@ class SHouseTest {
     }
 
     @Test
-    @Disabled("Bug: contracts without an employer stay, because they are removed by the name of the employing player")
     void contractWithoutAnEmployerIsRemoved() {
         MercHouse mercenaries = createMercenaries();
         campaign.mockPlayer("Natasha", mercenaries);

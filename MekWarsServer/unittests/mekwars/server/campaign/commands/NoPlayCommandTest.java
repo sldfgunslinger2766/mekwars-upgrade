@@ -49,7 +49,6 @@ import mekwars.server.campaign.commands.mod.ModNoPlayCommand;
 import mekwars.server.campaign.util.ExclusionList;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -135,10 +134,7 @@ class NoPlayCommandTest extends CommandTestBase {
         assertEquals(ExclusionList.NO_EXCLUSION, excluded.checkExclude(RIVAL));
     }
 
-    // The next test shows an error in the program. It expects the right behavior and is to be enabled with the fix.
-
     @Test
-    @Disabled("Bug: players can add themselves if they write their name with capital letters")
     void nobodyExcludesThemselves() {
         noPlay("add#" + LISTER + "#CONFIRM");
 

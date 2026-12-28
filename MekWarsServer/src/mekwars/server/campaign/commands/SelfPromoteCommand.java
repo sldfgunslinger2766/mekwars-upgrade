@@ -121,7 +121,7 @@ public class SelfPromoteCommand implements Command {
         }
 
         user.setSubFaction(subFactionName);
-        CampaignMain.campaignMain.toUser("PL|SSN|" + subFactionName, user.toString(), false);
+        CampaignMain.campaignMain.toUser("PL|SSN|" + subFactionName, user.getName(), false);
         CampaignMain.campaignMain.doSendToAllOnlinePlayers("PI|FT|" + user.getName() + "|" + user.getFluffText(),
               false);
         CampaignMain.campaignMain.doSendToAllOnlinePlayers("PI|SSN|" + user.getName() + "|" + subFactionName,

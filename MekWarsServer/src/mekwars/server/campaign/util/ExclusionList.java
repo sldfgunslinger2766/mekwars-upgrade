@@ -229,23 +229,18 @@ public class ExclusionList {
         }
 
         //finally, look for overflows in the player list.
-        if (playerExcludes.size() > maxSize) {
+        int excludeSize = playerExcludes.size();
+        if (adminListCountsForCap) {
+            excludeSize += adminExcludes.size();
+        }
 
-            int excludeSize = 0;
-            if (adminListCountsForCap) {
-                excludeSize = playerExcludes.size() + adminExcludes.size();
-            } else {
-                excludeSize = playerExcludes.size();
-            }
-
-            while (excludeSize > maxSize && playerExcludes.size() > 0) {
-                String currName = playerExcludes.get(playerExcludes.size() - 1);
-                playerExcludes.remove(currName);
-                CampaignMain.campaignMain.toUser("Your No-Play list was too long. " + currName + " was removed.",
-                      owner,
-                      true);
-                excludeSize = excludeSize - 1;
-            }
+        while ((excludeSize > maxSize) && (playerExcludes.size() > 0)) {
+            String currName = playerExcludes.get(playerExcludes.size() - 1);
+            playerExcludes.remove(currName);
+            CampaignMain.campaignMain.toUser("Your No-Play list was too long. " + currName + " was removed.",
+                  owner,
+                  true);
+            excludeSize = excludeSize - 1;
         }
     }//end validateExcludes()
 

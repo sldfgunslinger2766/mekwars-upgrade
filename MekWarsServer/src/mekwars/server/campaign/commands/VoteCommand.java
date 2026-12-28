@@ -83,7 +83,7 @@ public class VoteCommand implements Command {
         }
 
         //break out if a player is trying to vote for himself
-        if (castingPlayer.getName().equals(recipientName)) {
+        if (castingPlayer.getName().equalsIgnoreCase(recipientName)) {
             CampaignMain.campaignMain.toUser("AM:You may not vote for yourself.", Username, true);
             return;
         }
@@ -98,7 +98,7 @@ public class VoteCommand implements Command {
 
         //break out if the player doesnt have enough votes to cast again
         int votesCast = CampaignMain.campaignMain.getVoteManager().getAllVotesBy(castingPlayer).size();
-        if (votesCast > castingPlayer.getNumberOfVotesAllowed()) {
+        if (votesCast >= castingPlayer.getNumberOfVotesAllowed()) {
             CampaignMain.campaignMain.toUser("AM:You have no votes left to cast. Retract one of your current" +
                                                    "votes and try again.", Username, true);
             return;
@@ -124,7 +124,7 @@ public class VoteCommand implements Command {
         }
 
         //Now create the vote.
-        Vote toCast = new Vote(type, castingPlayer.getName(), recipientName);
+        Vote toCast = new Vote(type, castingPlayer.getName(), recipientPlayer.getName());
 
         //Grab the VoteManager to run a duplication check.
         //Make sure a matching vote isn't already being stored.

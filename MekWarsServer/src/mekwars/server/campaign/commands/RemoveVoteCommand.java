@@ -87,7 +87,7 @@ public class RemoveVoteCommand implements Command {
         }//end catch
 
         //break out if a player is trying to vote for himself
-        if (Username.equals(recipientName)) {
+        if (Username.equalsIgnoreCase(recipientName)) {
             CampaignMain.campaignMain.toUser("AM:You may not vote for youself.", Username, true);
             return;
         }
@@ -128,7 +128,7 @@ public class RemoveVoteCommand implements Command {
         Vote v = null;
         while (e.hasMoreElements() && !hasVoteForRecipient) {
             v = e.nextElement();
-            if (v.getRecipient().equals(recipientName)) {
+            if (v.getRecipient().equalsIgnoreCase(recipientName)) {
                 hasVoteForRecipient = true;
             }
         }//end while(more elements)

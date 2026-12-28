@@ -54,7 +54,6 @@ import mekwars.common.flags.PlayerFlags;
 import mekwars.server.util.MWPasswdRecord;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -394,10 +393,7 @@ class SPlayerTest {
         assertEquals("Militia", player.getSubFactionName());
     }
 
-    // The next test shows an error in the program. It expects the right behavior and is to be enabled with the fix.
-
     @Test
-    @Disabled("Bug: with autoPromoteSubFaction, players lose their rank although they meet its requirements")
     void playerWhoIsGoodEnoughKeepsTheRank() {
         rank("Militia", 1, 0, 0);
         rank("Guards", 2, 1500, 100);
@@ -410,6 +406,22 @@ class SPlayerTest {
         player.checkForDemotion();
 
         assertEquals("Guards", player.getSubFactionName());
+    }
+
+    @Test
+    void playerWhoLostTheRatingIsDemotedOnce() {
+        rank("Recruits", 1, 0, 0);
+        rank("Militia", 2, 0, 0);
+        rank("Guards", 3, 5000, 0);
+        campaign.set("autoPromoteSubFaction", true);
+        doReturn("").when(davion).getCompleteStatus();
+        doNothing().when(campaign.main()).doSendHouseMail(any(), anyString(), anyString());
+        player.setSubFaction("Guards");
+
+        player.checkForDemotion();
+        player.checkForDemotion();
+
+        assertEquals("Militia", player.getSubFactionName());
     }
 
     private void rank(String name, int access, int rating, int experience) {

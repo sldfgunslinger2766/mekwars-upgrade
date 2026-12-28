@@ -4035,6 +4035,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             return;
         }
 
+        // who meets the requirements of the present subfaction keeps it
+        if ((getRating() >= elo) && (getExperience() >= exp)) {
+            return;
+        }
+
         // Auto Promotes and Demotes no need to inform anyone
         if (CampaignMain.campaignMain.getBooleanConfig("autoPromoteSubFaction")) {
             SubFaction newSF = null;
@@ -4075,8 +4080,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             return;
         }
 
-        if (((elo > getRating()) || (exp > getExperience())) &&
-                  !CampaignMain.campaignMain.getBooleanConfig("disableDemotionNotification") &&
+        if (!CampaignMain.campaignMain.getBooleanConfig("disableDemotionNotification") &&
                   !CampaignMain.campaignMain.getBooleanConfig("autoPromoteSubFaction")) {
             StringBuilder message = new StringBuilder(name);
             message.append(" no longer meets the eligbility requirements for subfaction ");
