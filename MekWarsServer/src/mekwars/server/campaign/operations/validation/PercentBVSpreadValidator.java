@@ -48,8 +48,8 @@
  */
 package mekwars.server.campaign.operations.validation;
 
-import mekwars.common.campaign.operations.Operation;
 import megamek.logging.MMLogger;
+import mekwars.common.campaign.operations.Operation;
 
 /**
  * @author Spork
