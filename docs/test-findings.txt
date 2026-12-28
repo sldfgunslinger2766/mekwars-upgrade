@@ -269,37 +269,6 @@ CONFIRMED: client and dedicated host
 CONFIRMED: tracker, HPGNet and administration
 ---------------------------------------------
 
-90. Saved servers are not loaded
-    File:  HPGNet/src/mekwars/hpgnet/HPGSubscriberDeserializer.java:113
-    Wrong: Gson saves the date in another format than this class reads. The date becomes null, and loading ends with
-           a NullPointerException: after a restart, a tracker with saved servers has none.
-    Fix:   set the same date format with setDateFormat for saving and loading.
-    Test:  savedServersAreLoadedAgain in HPGNetTest
-
-91. Number of finished games
-    File:  HPGNet/src/mekwars/hpgnet/HPGSubscriberDeserializer.java:80
-    Wrong: historicalCompletedGames is saved but not loaded, so the total is lost with the next report.
-    Fix:   load it like the other two lists.
-    Test:  theTotalOfFinishedGamesSurvivesARestart in HPGNetTest
-
-92. Days until a server is removed
-    File:  HPGNet/src/mekwars/hpgnet/HPGSubscriber.java:535
-    Wrong: period.getDays() leaves out whole months: 40 days are shown as about 10.
-    Fix:   ChronoUnit.DAYS.between
-    Test:  theRowTellsTheDaysUntilRemoval in HPGSubscriberTest
-
-93. New information does not reach the page
-    File:  HPGNet/src/mekwars/hpgnet/HPGProcessingThread.java:152
-    Wrong: "UI" saves the new data, but does not make the line of the page again, as "SS" does.
-    Fix:   calculateThreatLevel() and generateHTMLString()
-    Test:  updatedInformationReachesThePage in HPGThreadTest
-
-94. Old servers are only removed once
-    File:  HPGNet/src/mekwars/hpgnet/HPGPurgeThread.java:36
-    Wrong: run() has no loop and ends after the first time.
-    Fix:   a loop with the configured time
-    Test:  purgingIsRepeated in HPGThreadTest
-
 
 READ, WITHOUT A TEST
 --------------------
@@ -343,8 +312,9 @@ READ, WITHOUT A TEST
     a) (corrected)
     b) (corrected)
     c) (corrected)
-    d) MWTracker reads "UI" as name, link, description; HPGNet as name, address, version, description.
-    e) HPGNet does not count the numbers in the first "PH" of an unknown server.
+    d) MWTracker reads "UI" as name, link, description; HPGNet as name, address, version, description. Left alone: no
+       program of MekWars sends "UI" any more, the server only sends "SS" and "PH".
+    e) (corrected)
 
 122. More observations in commands; only matters of taste are left
     a) (corrected)

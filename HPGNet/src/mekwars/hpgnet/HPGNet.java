@@ -114,6 +114,7 @@ public final class HPGNet {
 
         HPGPurgeThread purgeThread = new HPGPurgeThread(this);
         purgeThread.setName("Purge Thread");
+        purgeThread.setDaemon(true);
         purgeThread.start();
     }
 
@@ -463,6 +464,7 @@ public final class HPGNet {
         GsonBuilder builder = new GsonBuilder();
         builder.excludeFieldsWithoutExposeAnnotation();
         builder.setPrettyPrinting();
+        builder.setDateFormat(HPGSubscriberDeserializer.DATE_FORMAT);
         Gson gson = builder.create();
 
         try {

@@ -42,7 +42,6 @@ import java.time.Instant;
 import java.util.Date;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -104,7 +103,6 @@ class HPGSubscriberTest {
     }
 
     @Test
-    @Disabled("Bug: the days until removal leave out the whole months")
     void theRowTellsTheDaysUntilRemoval() {
         tracker.getConfig().setProperty("purgedays", "45");
 

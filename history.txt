@@ -4,6 +4,10 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ HPGNet: saved servers are loaded after a restart, with their finished games. Files in the older date formats load too.
+  New information of a server reaches the page at once, the first report of an unknown server counts, and the page shows
+  the right number of days until a server is removed. Silent servers get their warnings and are removed every
+  "purgefrequency" hours. Before, this happened only once after the start.
 + Black market: the earlier one of two equal bids wins, not the later one. The list of the own bids (/c mybids) works
   also if a player did not bid in every auction, and does not name the units if HiddenBMUnits is on. The client does not
   show a wrong status for another unit after an auction without a buyer.
