@@ -88,7 +88,7 @@ public class LongOperation implements Comparable<LongOperation> {
     private int showsToClear;
 
     // short ops being players
-    private java.util.Vector<ShortOperation> activeShorts;
+    private final java.util.Vector<ShortOperation> activeShorts = new java.util.Vector<>();
 
     /*
      * finally, the underpinning operation type use name instead of reference.

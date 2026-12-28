@@ -69,7 +69,6 @@ import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests who takes part in a battle that waits for more players, and in which team. */
@@ -218,7 +217,6 @@ class ShortOperationTest {
     // The next test shows an error in the program. It expects the right behavior and is to be enabled with the fix.
 
     @Test
-    @Disabled("Bug: a new faction can get the team of another one, because the players are checked by name, not by team")
     void newFactionGetsAFreeTeam() {
         when(hanse.getTeamNumber()).thenReturn(2);
         when(theodore.getTeamNumber()).thenReturn(1);

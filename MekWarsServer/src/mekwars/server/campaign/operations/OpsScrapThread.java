@@ -159,7 +159,7 @@ public class OpsScrapThread extends Thread {
          * owner's GUI shows the same.
          */
         paymentsToDate += scrapValue;
-        int maxScrapValue = maxTotalPayment - scrapValue;
+        int maxScrapValue = Math.max(0, maxTotalPayment - paymentsToDate);
         java.util.TreeMap<Integer, Integer> toReplace = new java.util.TreeMap<Integer, Integer>();
 
         // determine overages

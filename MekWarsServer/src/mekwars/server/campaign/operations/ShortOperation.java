@@ -3032,7 +3032,7 @@ public class ShortOperation implements Comparable<Object> {
      * @return Factions team number or an unused team number.
      */
     public int getFactionTeam(String factionName) {
-        int team = 1;
+        java.util.Set<Integer> takenTeams = new java.util.HashSet<>();
 
         for (String playerName : getAllPlayerNames()) {
             mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(playerName);
@@ -3040,12 +3040,13 @@ public class ShortOperation implements Comparable<Object> {
             if (factionName.equalsIgnoreCase(player.getHouseFightingFor().getName())) {
                 return player.getTeamNumber();
             }
-            // Increase the current team number incase this is the first faction
-            // memeber to join
-            // That way they will get an unused team number.
-            if (team == player.getTeamNumber()) {
-                team++;
-            }
+            takenTeams.add(player.getTeamNumber());
+        }
+
+        // the first member of a faction gets the first team that is free
+        int team = 1;
+        while (takenTeams.contains(team)) {
+            team++;
         }
         return team;
     }

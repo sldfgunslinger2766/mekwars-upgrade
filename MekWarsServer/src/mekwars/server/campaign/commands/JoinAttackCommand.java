@@ -153,7 +153,7 @@ public class JoinAttackCommand implements Command {
             return;
         }
 
-        mekwars.server.campaign.SArmy aa = ap.getArmy(armyID);
+        mekwars.server.campaign.SArmy aa = jp.getArmy(armyID);
         if (aa == null) {
             CampaignMain.campaignMain.toUser(
                   "AM:An error occured while creating your Army (The Army was null. This usually means " +

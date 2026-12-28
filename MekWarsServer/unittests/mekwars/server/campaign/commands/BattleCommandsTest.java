@@ -61,7 +61,6 @@ import mekwars.server.campaign.operations.OpsChickenThread;
 import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.campaign.util.scheduler.MWScheduler;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
@@ -240,7 +239,6 @@ class BattleCommandsTest extends CommandTestBase {
     // The next test shows an error in the program. It expects the right behavior and is to be enabled with the fix.
 
     @Test
-    @Disabled("Bug: who joins an attack fights with the army of the attacker instead of the own one")
     void alliesJoinWithTheirOwnArmy() {
         SArmy melissaArmy = army(melissa);
         when(operations.getShortOpForPlayer(hanse)).thenReturn(attack);

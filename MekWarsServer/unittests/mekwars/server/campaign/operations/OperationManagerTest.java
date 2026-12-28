@@ -67,7 +67,6 @@ import mekwars.server.campaign.bot.BotPlayerManager;
 import mekwars.server.campaign.operations.newopmanager.I_OperationManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests the list of running battles: who takes part, what it costs, and how battles are cancelled. */
@@ -225,10 +224,7 @@ class OperationManagerTest {
         assertEquals("", manager.tick());
     }
 
-    // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fix.
-
     @Test
-    @Disabled("Bug: the message that clears the team is sent to the text of the previous message, not to the player")
     void cancelledBattleClearsTheTeam() {
         manager.terminateOperation(battle(0, ShortOperation.STATUS_WAITING), I_OperationManager.TERM_NO_ATTACKERS,
               null);
@@ -238,7 +234,6 @@ class OperationManagerTest {
     }
 
     @Test
-    @Disabled("Bug: the faction gets its captured units back once for every defender")
     void capturedUnitsReturnOnce() {
         addOperation("AttackerUnitsTakenBeforeFightStarts", true);
         ShortOperation battle = battle(0, ShortOperation.STATUS_WAITING);
@@ -247,6 +242,22 @@ class OperationManagerTest {
         SUnit captured = mock(SUnit.class);
         battle.preCapturedUnits = new Vector<>(List.of(captured));
         doReturn(house).when(campaign.main()).getHouseForPlayer(any());
+
+        manager.terminateOperation(battle, I_OperationManager.TERM_NO_ATTACKERS, null);
+
+        verify(house, times(1)).addUnit(captured, true);
+    }
+
+    @Test
+    void capturedUnitsReturnToThePlanetIfNobodyDefends() {
+        addOperation("AttackerUnitsTakenBeforeFightStarts", true);
+        ShortOperation battle = battle(0, ShortOperation.STATUS_WAITING);
+        battle.getDefenders().clear();
+        SPlanet planet = mock(SPlanet.class);
+        when(planet.getOwner()).thenReturn(house);
+        when(battle.getTargetWorld()).thenReturn(planet);
+        SUnit captured = mock(SUnit.class);
+        battle.preCapturedUnits = new Vector<>(List.of(captured));
 
         manager.terminateOperation(battle, I_OperationManager.TERM_NO_ATTACKERS, null);
 

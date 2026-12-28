@@ -172,7 +172,7 @@ public class LongValidator {
             if (i.hasNext()) {s += "<br>";}
         }
 
-        return "";
+        return s;
     }
 
     /**
