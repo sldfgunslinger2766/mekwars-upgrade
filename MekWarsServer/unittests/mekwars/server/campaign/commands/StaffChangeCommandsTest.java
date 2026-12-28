@@ -69,7 +69,6 @@ import mekwars.server.campaign.commands.mod.SetEloCommand;
 import mekwars.server.campaign.commands.mod.StripAllPartsCacheCommand;
 import mekwars.server.campaign.pilot.SPilot;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
@@ -265,7 +264,6 @@ class StaffChangeCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: the parts disappear from the window of the moderator instead of that of the player")
     void playerSeesThatThePartsAreGone() {
         when(theodore.getUnitParts()).thenReturn(mock(UnitComponents.class));
 

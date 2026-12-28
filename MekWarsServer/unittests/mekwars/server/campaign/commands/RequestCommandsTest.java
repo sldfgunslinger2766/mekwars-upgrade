@@ -74,7 +74,6 @@ import mekwars.server.campaign.commands.admin.AutoFillBlackMarketSettingCommand;
 import mekwars.server.campaign.commands.mod.FixAmmoCommand;
 import mekwars.server.campaign.commands.mod.ViewPlayerPersonalPilotQueueCommand;
 import mekwars.server.campaign.pilot.SPilot;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
@@ -176,8 +175,6 @@ class RequestCommandsTest extends CommandTestBase {
         assertTrue(table.containsKey("Armor (STD)") && table.containsKey("IS (STD)"));
     }
 
-    // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fixes.
-
     @Test
     void onlyBuildTablesAreSent() throws IOException {
         Path folder = Files.createDirectories(Path.of("campaign", "requesttest"));
@@ -195,7 +192,6 @@ class RequestCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: the right ammunition is only put into the list; the slot of the unit keeps the wrong one")
     void fixedAmmunitionIsInTheSlot() throws Exception {
         BipedMek mek = mekWithAmmo("IS Ammo SRM-6");
         AmmoMounted bin = mek.getAmmo().get(0);

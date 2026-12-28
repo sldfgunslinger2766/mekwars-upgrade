@@ -52,10 +52,9 @@ package mekwars.server.campaign.commands.mod;
 import java.util.List;
 
 import megamek.common.equipment.AmmoMounted;
-import mekwars.common.util.StringUtils;
 import megamek.common.equipment.AmmoType;
 import megamek.common.units.Entity;
-import megamek.common.equipment.Mounted;
+import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -158,7 +157,7 @@ public class FixAmmoCommand implements mekwars.server.campaign.commands.Command 
             AmmoType ammo = (AmmoType) currentAmmo.get(pos).getType();
 
             if (!ammo.getInternalName().startsWith(baseAmmo.getInternalName())) {
-                unit.getEntity().getAmmo().set(pos, baseLineAmmo.get(pos));
+                currentAmmo.get(pos).changeAmmoType(baseAmmo);
             }
         }
     }

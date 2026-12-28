@@ -89,6 +89,13 @@ public class StopRepairJobCommand implements Command {
             mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(Username);
             mekwars.server.campaign.SUnit unit = player.getUnit(unitID);
 
+            if (unit == null) {
+                CampaignMain.campaignMain.toUser("FSM|You do not have a unit with ID# " + unitID + ".",
+                      Username,
+                      false);
+                return;
+            }
+
             if (!CampaignMain.campaignMain.getRTT().isBeingRepaired(unitID, location, slot, armor)) {
                 CampaignMain.campaignMain.toUser("FSM|There is no repair order for this section at the present.",
                       Username,

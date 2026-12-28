@@ -44,7 +44,6 @@ import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.UnitComponents;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests the messages that change the data of the own player. */
@@ -96,7 +95,6 @@ class PlayerCommandTest {
     }
 
     @Test
-    @Disabled("Bug: PL|CPPC has no value and is dropped, so the parts cache is never cleared")
     void theServerCanClearThePartsCache() {
         UnitComponents parts = mock(UnitComponents.class);
         when(player.getPartsCache()).thenReturn(parts);

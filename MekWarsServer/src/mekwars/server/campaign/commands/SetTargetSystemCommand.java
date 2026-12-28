@@ -67,7 +67,9 @@ public class SetTargetSystemCommand implements Command {
         int newTargetSystem = Integer.parseInt(command.nextToken());
         mekwars.server.campaign.SUnit unit = player.getUnit(unitID);
         unit.setTargetSystem(newTargetSystem);
-        CampaignMain.campaignMain.toUser("PL|STS|" + unitID + "|" + newTargetSystem + "|", Username, false);
+        // a banned system is not installed, so the client gets the one that the unit has now
+        int installedSystem = unit.getTargetSystem().getCurrentType();
+        CampaignMain.campaignMain.toUser("PL|STS|" + unitID + "|" + installedSystem + "|", Username, false);
     }
 
     public int getExecutionLevel() {return accessLevel;}

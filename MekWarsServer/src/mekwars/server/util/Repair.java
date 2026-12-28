@@ -48,7 +48,6 @@ import mekwars.common.util.StringUtils;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
-import mekwars.server.campaign.SUnit;
 
 public class Repair {
     private static final MMLogger LOGGER = MMLogger.create(Repair.class);
@@ -267,6 +266,8 @@ public class Repair {
                 for (int type = UnitUtils.ARMOR; type <= UnitUtils.ENGINES; type++) {
 
                     techType = techs.elementAt(type);
+                    levelTech = false;
+                    retireTech = false;
                     // Tech made it so he can try and level
                     die1 = CampaignMain.campaignMain.getRandomNumber(6) + 1;
                     die2 = CampaignMain.campaignMain.getRandomNumber(6) + 1;

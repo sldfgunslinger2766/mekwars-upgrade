@@ -1145,18 +1145,6 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
      * work-hour estimates are also accumulated via {@link #setWorkHours}. Repair-mode totals are
      * finally scaled up by {@link #payOutIncreaseBasedOnRoll} to price in the risk of a failed
      * roll, then floored at 0 and displayed as a whole number of C-bills.
-     * <p>
-     * Likely bugs in the repair-mode loop below: {@code pointsToRepair} is declared once outside
-     * the per-location loop and is never reset to 0 between locations, so it accumulates the
-     * total damaged-armor-point count seen so far across all locations; each subsequent
-     * {@code cost += armorCost * pointsToRepair} therefore multiplies the per-point armor cost by
-     * an ever-growing cumulative total rather than just that location's own deficit, inflating
-     * the estimate for any unit damaged in more than one location. Separately, the front-armor
-     * branch uses {@code armorCost}, but that variable is only ever assigned (via
-     * {@link CUnit#getArmorCost}) inside the rear-armor branch below it — so the very first
-     * front-armor cost computed in the loop uses the initial value 0.0 (and subsequent ones use
-     * whatever the previous location's rear-armor cost happened to be) rather than that
-     * location's own front-armor unit cost.
      */
     private void setArmorCost() {
 
@@ -1204,7 +1192,8 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
                 }
             } else {
                 if (unit.getArmor(location) < unit.getOArmor(location)) {
-                    pointsToRepair += unit.getOArmor(location) - unit.getArmor(location);
+                    pointsToRepair = unit.getOArmor(location) - unit.getArmor(location);
+                    armorCost = CUnit.getArmorCost(unit, client, location);
                     cost += armorCost * pointsToRepair;
                     cost += techCost * Math.abs(techWorkMod);
                     cost += techCost;
@@ -1212,8 +1201,9 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
                     clear = false;
                 }
 
-                if (unit.hasRearArmor(location)) {
-                    pointsToRepair += unit.getOArmor(location, true) - unit.getArmor(location, true);
+                if (unit.hasRearArmor(location)
+                          && (unit.getArmor(location, true) < unit.getOArmor(location, true))) {
+                    pointsToRepair = unit.getOArmor(location, true) - unit.getArmor(location, true);
                     armorCost = CUnit.getArmorCost(unit, client, location);
                     cost += armorCost * pointsToRepair;
                     cost += techCost * Math.abs(techWorkMod);
@@ -1241,9 +1231,8 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
      * whole-hangar mode; flat per-location tech cost in Salvage mode; per-point structure cost +
      * roll-shortfall premium + flat tech cost per damaged location in Repair mode; final scaling
      * via {@link #payOutIncreaseBasedOnRoll}). Unlike {@link #setArmorCost()}, the per-point
-     * structure cost ({@link CUnit#getStructureCost}) is computed once outside the loop (it does
-     * not vary by location) and {@code pointsToRepair} is reassigned (not accumulated) each
-     * location, so this method does not exhibit the cumulative-points bug noted there.
+     * structure cost ({@link CUnit#getStructureCost}) is computed once outside the loop, because it
+     * does not vary by location.
      */
     private void setInternalCost() {
 

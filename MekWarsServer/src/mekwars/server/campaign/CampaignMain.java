@@ -3218,15 +3218,15 @@ public final class CampaignMain implements Serializable {
 
         for (int location = 0; location < unit.locations(); location++) {
             if (unit.getArmor(location) < unit.getOArmor(location)) {
-                pointsToRepair += unit.getOArmor(location) - unit.getArmor(location);
+                pointsToRepair = unit.getOArmor(location) - unit.getArmor(location);
                 armorCost = SUnit.getArmorCost(unit, location);
                 totalArmorCost += armorCost * pointsToRepair;
                 totalArmorCost += techCost * Math.abs(techWorkMod);
                 totalArmorCost += techCost;
             }
 
-            if (unit.hasRearArmor(location)) {
-                pointsToRepair += unit.getOArmor(location, true) - unit.getArmor(location, true);
+            if (unit.hasRearArmor(location) && (unit.getArmor(location, true) < unit.getOArmor(location, true))) {
+                pointsToRepair = unit.getOArmor(location, true) - unit.getArmor(location, true);
                 armorCost = SUnit.getArmorCost(unit, location);
                 totalArmorCost += armorCost * pointsToRepair;
                 totalArmorCost += techCost * Math.abs(techWorkMod);
