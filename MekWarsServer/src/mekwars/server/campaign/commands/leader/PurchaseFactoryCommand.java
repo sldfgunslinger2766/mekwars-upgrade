@@ -48,8 +48,8 @@
 
 package mekwars.server.campaign.commands.leader;
 
-import mekwars.common.UnitFactory;
 import megamek.common.TechConstants;
+import mekwars.common.UnitFactory;
 import mekwars.server.campaign.CampaignMain;
 
 public class PurchaseFactoryCommand implements mekwars.server.campaign.commands.Command {
@@ -147,6 +147,9 @@ public class PurchaseFactoryCommand implements mekwars.server.campaign.commands.
                 break;
             case mekwars.server.campaign.SUnit.PROTOMEK:
                 buildType = UnitFactory.BUILD_PROTOMEKS;
+                break;
+            case mekwars.server.campaign.SUnit.AERO:
+                buildType = UnitFactory.BUILD_AERO;
                 break;
         }
 

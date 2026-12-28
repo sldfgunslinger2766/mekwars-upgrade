@@ -49,9 +49,12 @@
 
 package mekwars.server.campaign.commands.admin;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import megamek.logging.MMLogger;
 import mekwars.common.House;
 import mekwars.common.Planet;
-import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
 public class AdminReturnPlanetsToOriginalOwnersCommand implements mekwars.server.campaign.commands.Command {
@@ -90,6 +93,22 @@ public class AdminReturnPlanetsToOriginalOwnersCommand implements mekwars.server
                   "Are you *ABSOLUTELY SURE* you want to return planets to their original owners? This cannot be easily reversed. If so, [<a href=\"MEKWARS/c adminreturnplanetstooriginalowners#confirm#confirm\">click to re-confirm.</a>]",
                   Username,
                   true);
+            return;
+        }
+
+        // look for the owners first, so that nothing changes if one of them does not exist any more
+        List<String> planetsWithoutOwner = new ArrayList<>();
+        for (Planet planet : CampaignMain.campaignMain.getData().getAllPlanets()) {
+            String originalOwner = planet.getOriginalOwner();
+            if (CampaignMain.campaignMain.getHouseFromPartialString(originalOwner, null) == null) {
+                planetsWithoutOwner.add(planet.getName() + " (" + originalOwner + ")");
+            }
+        }
+        if (!planetsWithoutOwner.isEmpty()) {
+            CampaignMain.campaignMain.toUser("AM:No planet was returned, because the original owners of these planets" +
+                                                   " do not exist: " +
+                                                   String.join(", ", planetsWithoutOwner) +
+                                                   ". Change them with AdminSetPlanetOriginalOwner.", Username, true);
             return;
         }
 

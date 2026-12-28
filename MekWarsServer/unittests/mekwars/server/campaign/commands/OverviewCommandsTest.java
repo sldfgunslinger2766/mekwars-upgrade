@@ -36,6 +36,7 @@ package mekwars.server.campaign.commands;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
@@ -64,11 +65,11 @@ import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.commands.admin.AdminRandomlySetPlanetProductionCommand;
 import mekwars.server.campaign.commands.admin.AdminRemoveUnitsOnMarketCommand;
+import mekwars.server.campaign.commands.admin.AdminReturnPlanetsToOriginalOwnersCommand;
 import mekwars.server.campaign.commands.mod.GetPlayerUnitsCommand;
 import mekwars.server.campaign.market.Market;
 import mekwars.server.campaign.operations.OperationManager;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
@@ -246,7 +247,6 @@ class OverviewCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: the production of a faction becomes that of its last planet instead of the sum")
     void productionOfAFactionIsTheSumOfItsPlanets() {
         ConcurrentHashMap<String, SPlanet> planets = new ConcurrentHashMap<>();
         planets.put("Galax", galax);
@@ -275,5 +275,43 @@ class OverviewCommandsTest extends CommandTestBase {
             assertTrue(players.contains("<b>Davion:</b> Melissa"), players);
             assertFalse(players.contains("Kurita"), players);
         }
+    }
+
+    @Test
+    void newProductionCountsForTheFaction() {
+        ConcurrentHashMap<String, SPlanet> planets = new ConcurrentHashMap<>();
+        planets.put("Galax", galax);
+        when(davion.getPlanets()).thenReturn(planets);
+        when(kurita.getPlanets()).thenReturn(new ConcurrentHashMap<>());
+        when(galax.getCompProduction()).thenReturn(0, 7);
+        doReturn(7).when(campaign.main()).getRandomNumber(10);
+
+        send(new AdminRandomlySetPlanetProductionCommand(), "5#10#confirm#confirm", hanse);
+
+        verify(galax).setCompProduction(7);
+        verify(davion).setComponentProduction(7);
+    }
+
+    @Test
+    void planetsStayIfAnOriginalOwnerIsMissing() {
+        ConcurrentHashMap<String, SPlanet> planets = new ConcurrentHashMap<>();
+        planets.put("Galax", galax);
+        when(davion.getPlanets()).thenReturn(planets);
+        when(kurita.getPlanets()).thenReturn(new ConcurrentHashMap<>());
+        when(galax.getOriginalOwner()).thenReturn("Davion");
+        when(luthien.getOriginalOwner()).thenReturn("Rasalhague");
+        doReturn(davion).when(campaign.main()).getHouseFromPartialString("Davion", null);
+        doReturn(null).when(campaign.main()).getHouseFromPartialString("Rasalhague", null);
+
+        send(new AdminReturnPlanetsToOriginalOwnersCommand(), "confirm#confirm", hanse);
+
+        assertMessage("Luthien (Rasalhague)");
+        assertTrue(planets.containsKey("Galax"));
+        verify(galax, never()).setOwner(any(), any(), anyBoolean());
+
+        when(luthien.getOriginalOwner()).thenReturn("Davion");
+        send(new AdminReturnPlanetsToOriginalOwnersCommand(), "confirm#confirm", hanse);
+
+        verify(luthien).setOwner(kurita, davion, true);
     }
 }

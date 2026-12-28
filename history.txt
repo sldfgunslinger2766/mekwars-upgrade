@@ -4,6 +4,19 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Players can buy money with influence again, if the setting Cbills_Per_Flu is above 0. The command read a setting that
+  does not exist. Operators, please check this value.
++ RefreshFactory only works for factories of the own faction that are not ready. Before, players paid for nothing.
++ The setting GlobalRepodAllowed (off by default) also counts for players who write the command by hand.
++ ProcessHouseTicksAtSlice gives every faction with players online at most one tick per slice, not as many as fit into
+  half of the time. Factions produce much less with this setting than before; check your production settings if you
+  use it.
++ A bought Aero factory builds Aero units and not Meks. Factories that were bought before stay Mek factories.
++ Range can list only the production worlds of a faction: /c range#Distance#Faction#true
++ AdminRandomlySetPlanetProduction adds up the production of all planets of a faction, and the new values count
+  at once.
++ AdminReturnPlanetsToOriginalOwners changes nothing if the original owner of a planet does not exist any more, and
+  names these planets. Before, it stopped halfway, when all factions had lost their planets.
 + The news feed can have texts with "&" and "<", also in the name of the server and in NewsURL. Before, they broke the
   feed for all readers. Its titles have no HTML tags any more.
 + The JSON files for the Discord bot (data/discord/players) and the battle board (data/django/battles) are valid with

@@ -68,7 +68,6 @@ import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.votes.Vote;
 import mekwars.server.campaign.votes.VoteManager;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests commands for votes, subfactions, pilots, commanders, technicians, factories and searching planets. */
@@ -192,6 +191,7 @@ class OrganizationCommandsTest extends CommandTestBase {
         SUnitFactory factory = mock(SUnitFactory.class);
         when(data.getPlanetByName("Galax")).thenReturn(galax);
         when(data.getFactoryByName(galax, "Achernar")).thenReturn(factory);
+        when(galax.getOwner()).thenReturn(davion);
         when(factory.getName()).thenReturn("Achernar");
         when(factory.getTicksUntilRefresh()).thenReturn(12);
 
@@ -276,7 +276,6 @@ class OrganizationCommandsTest extends CommandTestBase {
     // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fixes.
 
     @Test
-    @Disabled("Bug: the option to list only production worlds of a faction has no effect")
     void onlyProductionWorldsAreListed() {
         doReturn(kurita).when(campaign.main()).getHouseFromPartialString("Kurita", "Hanse");
         planets(planet("Luthien", 1), planet("Pesht", 0));
@@ -288,7 +287,6 @@ class OrganizationCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: the command does not check who owns the factory, and charges also if it is ready")
     void onlyBusyFactoriesOfTheFactionAreRefreshed() {
         campaign.set("AllowFactoryRefreshForRewards", true).set("RewardPointToRefreshFactory", 7);
         SPlanet luthien = planet("Luthien", 1);
@@ -299,5 +297,33 @@ class OrganizationCommandsTest extends CommandTestBase {
         send(new RefreshFactoryCommand(), "Luthien#Works", hanse);
 
         verify(hanse, never()).addReward(anyInt());
+    }
+
+    @Test
+    void readyFactoryIsNotRefreshed() {
+        campaign.set("AllowFactoryRefreshForRewards", true).set("RewardPointToRefreshFactory", 7);
+        SPlanet galax = planet("Galax", 1);
+        SUnitFactory factory = mock(SUnitFactory.class);
+        when(galax.getOwner()).thenReturn(davion);
+        when(data.getPlanetByName("Galax")).thenReturn(galax);
+        when(data.getFactoryByName(galax, "Achernar")).thenReturn(factory);
+        when(factory.getName()).thenReturn("Achernar");
+
+        send(new RefreshFactoryCommand(), "Galax#Achernar", hanse);
+
+        assertMessage("Achernar is ready already");
+        verify(hanse, never()).addReward(anyInt());
+    }
+
+    @Test
+    void factoriesOfTheOwnerAreNotThoseOfOthersWithInfluence() {
+        doReturn(davion).when(campaign.main()).getHouseFromPartialString("Davion", "Hanse");
+        planets(planet("Luthien", 1));
+
+        send(new RangeCommand(), "10#Davion#true", hanse);
+        assertFalse(isListed("Luthien"));
+        send(new RangeCommand(), "10#Davion", hanse);
+        assertTrue(isListed("Luthien"));
+        assertTrue(campaign.messages().getLast().endsWith("</font>"));
     }
 }

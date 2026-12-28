@@ -115,6 +115,16 @@ public class RefreshFactoryCommand implements Command {
             return;
         }
 
+        if (!player.getMyHouse().equals(p.getOwner())) {
+            CampaignMain.campaignMain.toUser("AM:Your faction does not own " + p.getName() + ".", Username, true);
+            return;
+        }
+
+        if (uf.getTicksUntilRefresh() <= 0) {
+            CampaignMain.campaignMain.toUser("AM:" + uf.getName() + " is ready already.", Username, true);
+            return;
+        }
+
         int rpCost = CampaignMain.campaignMain.getIntegerConfig("RewardPointToRefreshFactory");
         int fluCost = CampaignMain.campaignMain.getIntegerConfig("FluToRefreshFactory");
         int playerRP = player.getReward();

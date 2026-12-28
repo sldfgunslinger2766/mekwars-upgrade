@@ -34,7 +34,11 @@
 
 package mekwars.server.campaign;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import megamek.logging.MMLogger;
+import mekwars.common.House;
 
 /**
  * @author urgru A barebones timing thread which calls slices in CampaignMain.
@@ -50,7 +54,8 @@ public class SliceThread extends Thread {
     long until;
     int duration;
     int sliceID = 0;
-    int lastHouseId = 0;
+    /** The position of the faction whose turn is next, in the list of all factions. */
+    private int nextHouse = 0;
 
     public SliceThread(CampaignMain main, int Duration) {
         super("sliceThread");
@@ -77,17 +82,21 @@ public class SliceThread extends Thread {
 
                     if (CampaignMain.campaignMain.getBooleanConfig("ProcessHouseTicksAtSlice")) {
                         long endTime = startTime + duration / 2;
-                        while (endTime > System.currentTimeMillis()) {
-                            if (lastHouseId > CampaignMain.campaignMain.getData().getAllHouses().size()) {
-                                lastHouseId = 0;
+                        // Every faction has one turn. If the time is over, the next slice goes on with the next faction.
+                        List<House> houses = new ArrayList<>(CampaignMain.campaignMain.getData().getAllHouses());
+                        for (int turn = 0;
+                              (turn < houses.size()) && (endTime > System.currentTimeMillis());
+                              turn++) {
+                            if (nextHouse >= houses.size()) {
+                                nextHouse = 0;
                             }
-                            SHouse house = CampaignMain.campaignMain.getHouseById(lastHouseId);
+                            SHouse house = (SHouse) houses.get(nextHouse);
+                            // before the tick, so that a faction with an error does not stop the others
+                            nextHouse++;
 
-                            if (house != null && !house.getAllOnlinePlayers().isEmpty()) {
-                                CampaignMain.campaignMain.getHouseById(lastHouseId).tick(true, sliceID);
+                            if (!house.getAllOnlinePlayers().isEmpty()) {
+                                house.tick(true, sliceID);
                             }
-
-                            lastHouseId++;
                         }
                     }
                 } catch (Exception ex) {

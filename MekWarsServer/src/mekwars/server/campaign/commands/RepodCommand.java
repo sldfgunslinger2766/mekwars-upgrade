@@ -131,6 +131,10 @@ public class RepodCommand implements Command {
             if (command.hasMoreTokens()) {
                 target = command.nextToken();
                 if (target.equals("GLOBAL")) {
+                    if (!Boolean.parseBoolean(h.getConfig("GlobalRepodAllowed"))) {
+                        CampaignMain.campaignMain.toUser("AM:Global repodding is not allowed.", Username, true);
+                        return;
+                    }
                     global = true;
                     if (command.hasMoreTokens()) {
                         target = command.nextToken();

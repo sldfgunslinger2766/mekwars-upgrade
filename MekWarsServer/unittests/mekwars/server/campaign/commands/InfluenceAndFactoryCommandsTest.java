@@ -56,7 +56,6 @@ import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.commands.leader.PurchaseFactoryCommand;
 import mekwars.server.campaign.commands.leader.ResearchTechLevelCommand;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests what players buy with influence and reward points, and what leaders buy for their faction. */
@@ -166,7 +165,6 @@ class InfluenceAndFactoryCommandsTest extends CommandTestBase {
     // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fixes.
 
     @Test
-    @Disabled("Bug: the command reads the setting C_bills_Per_Flu, which does not exist; it is Cbills_Per_Flu")
     void influenceBuysMoney() {
         campaign.set("Cbills_Per_Flu", 50);
 
@@ -177,7 +175,6 @@ class InfluenceAndFactoryCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: a leader who pays for an Aero factory gets a Mek factory")
     void aeroFactoryBuildsAero() throws IOException {
         buyFactory(Unit.AERO);
 
@@ -185,7 +182,6 @@ class InfluenceAndFactoryCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: the setting GlobalRepodAllowed is only checked by the client")
     void globalRepodCanBeForbidden() {
         campaign.set("GlobalRepodAllowed", false);
         SUnit unit = giveUnit(hanse);
