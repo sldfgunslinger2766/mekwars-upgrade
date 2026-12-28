@@ -48,13 +48,13 @@ import static org.mockito.Mockito.when;
 import java.util.LinkedList;
 
 import mekwars.common.Unit;
+import mekwars.common.campaign.targetsystems.TargetSystem;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.util.RepairTrackingThread;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests the commands for technicians, bays, pilots, reward points and transfers of money. */
@@ -172,8 +172,6 @@ class SupportCommandsTest extends CommandTestBase {
         verify(unit).setPilot(argThat(pilot -> pilot.getName().equals("Vacant")));
     }
 
-    // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fix.
-
     @Test
     void negativeNumberOfTechniciansIsNotHired() {
         send(new HireTechsCommand(), "-100", hanse);
@@ -281,7 +279,6 @@ class SupportCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: a player can stop the repairs of the units of others; the owner of the unit is not checked")
     void repairsOfOthersAreNotStopped() {
         RepairTrackingThread repairs = mock(RepairTrackingThread.class);
         doReturn(repairs).when(campaign.main()).getRTT();
@@ -292,5 +289,16 @@ class SupportCommandsTest extends CommandTestBase {
         send(new StopRepairJobCommand(), "5#1#2#false", theodore);
 
         verify(repairs, never()).stopRepair(UNIT, 1, 2, false);
+    }
+
+    @Test
+    void playerSeesTheTargetingSystemThatIsInstalled() {
+        SUnit unit = giveUnit(hanse);
+        when(unit.getTargetSystem()).thenReturn(new TargetSystem());
+
+        send(new SetTargetSystemCommand(), UNIT + "#" + TargetSystem.TS_TYPE_LONG, hanse);
+
+        verify(unit).setTargetSystem(TargetSystem.TS_TYPE_LONG);
+        assertMessage("Hanse: PL|STS|5|" + TargetSystem.TS_TYPE_STANDARD + "|");
     }
 }

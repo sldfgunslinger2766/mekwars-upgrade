@@ -55,7 +55,6 @@ import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.util.RepairTrackingThread;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests the orders to repair units and to take parts from them. */
@@ -176,10 +175,7 @@ class RepairCommandsTest extends CommandTestBase {
         assertTrue(jobs.getRepairList().get(0).getEndTime() > System.currentTimeMillis() + 30_000);
     }
 
-    // The next tests show errors in the program. They expect the right behavior and are to be enabled with the fixes.
-
     @Test
-    @Disabled("Bug: the armor points of a location are charged again for each location after it")
     void samePointCostsTheSameEverywhere() {
         entity.setArmor(ARMOR - 10, Mek.LOC_HEAD);
         int head = costOfAll();
@@ -227,5 +223,10 @@ class RepairCommandsTest extends CommandTestBase {
 
         assertTrue(jobs.getRepairList().stream()
                          .allMatch(repair -> repair.getEndTime() > System.currentTimeMillis() + 30_000));
+    }
+
+    @Test
+    void intactArmorCostsNothing() {
+        assertEquals(0, costOfAll());
     }
 }

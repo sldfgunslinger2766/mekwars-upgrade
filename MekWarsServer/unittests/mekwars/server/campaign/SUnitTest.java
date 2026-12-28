@@ -60,7 +60,6 @@ import mekwars.common.campaign.targetsystems.TargetSystem;
 import mekwars.server.campaign.pilot.SPilot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -209,10 +208,7 @@ class SUnitTest {
         assertEquals(Unit.HEAVY, unit.getWeightClass());
     }
 
-    // The next test shows an error in the program. It expects the right behavior and is to be enabled with the fix.
-
     @Test
-    @Disabled("Bug: a banned targeting system is replaced by the standard one, but installed right after that")
     void bannedTargetingSystemIsNotInstalled() {
         campaign.main().getData().getBannedTargetingSystems().add(TargetSystem.TS_TYPE_LONG);
         SUnit unit = unit(17, createMek());

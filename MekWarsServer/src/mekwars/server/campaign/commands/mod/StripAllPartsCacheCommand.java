@@ -101,7 +101,7 @@ public class StripAllPartsCacheCommand implements mekwars.server.campaign.comman
 
         p.getUnitParts().clear();
 
-        CampaignMain.campaignMain.toUser("PL|CPPC", Username);
+        CampaignMain.campaignMain.toUser("PL|CPPC", p.getName(), false);
         CampaignMain.campaignMain.doSendModMail("NOTE",
               Username + " has stripped all of " + p.getName() + "'s parts cache.");
     }

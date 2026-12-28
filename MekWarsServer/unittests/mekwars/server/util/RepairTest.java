@@ -60,7 +60,6 @@ import mekwars.server.campaign.TestCampaign;
 import mekwars.server.campaign.pilot.SPilot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests the repair of units by technicians. */
@@ -168,10 +167,7 @@ class RepairTest {
         }
     }
 
-    // The next test shows an error in the program. It expects the right behavior and is to be enabled with the fix.
-
     @Test
-    @Disabled("Bug: after one technician was promoted, all others of this repair are promoted without a roll")
     void onlyTheTechnicianWithTheGoodRollIsPromoted() {
         campaign.set("DisableTechAdvancement", false);
         Repair repair = simpleRepair();

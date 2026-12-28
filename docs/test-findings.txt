@@ -97,27 +97,10 @@ Files are in MekWarsServer/src/mekwars/server.
     Fix:   compare with the day after.
     Test:  lastDayBelongsToTheSeason in ChristmasAndSchedulerTest
 
-48. Banned targeting systems                                            campaign/SUnit.java:1534
-    Wrong: after the standard system was set, the banned one is set anyway.
-    Fix:   add "return;".
-    Test:  bannedTargetingSystemIsNotInstalled in SUnitTest
-
-49. Promotion of technicians in simple repairs                          util/Repair.java:279
-    Wrong: levelTech and retireTech are not reset for the next technician. After one good roll all others are promoted
-           too; after one bad roll all others retire.
-    Fix:   set both to false at the beginning of the loop.
-    Test:  onlyTheTechnicianWithTheGoodRollIsPromoted in RepairTest
-
 
 CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
 ---------------------------------------------------------------------------
 
-
-76. Repairs of others can be stopped
-    File:  campaign/commands/StopRepairJobCommand
-    Wrong: The command does not check that the unit belongs to the sender.
-    Fix:   stop if player.getUnit(unitID) is null.
-    Test:  repairsOfOthersAreNotStopped in SupportCommandsTest
 
 77. New rank does not reach the client
     File:  campaign/commands/SelfPromoteCommand, leader/PromotePlayerCommand
@@ -144,13 +127,6 @@ CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
 
 CONFIRMED: Common (files in Common/src/mekwars/common)
 ------------------------------------------------------
-
-58. Parts cache of the client
-    File:  commands/PlayerCommand.java:104
-    Wrong: Tasks without a value are ignored, but the server sends "PL|CPPC" without one. The client does not clear
-           its parts.
-    Fix:   handle CPPC before the check.
-    Test:  theServerCanClearThePartsCache in PlayerCommandTest
 
 59. Flags after one was removed
     File:  flags/FlagSet.java:121
@@ -216,13 +192,6 @@ CONFIRMED: more commands of the server
     Fix:   check the setting in the command.
     Test:  globalRepodCanBeForbidden in InfluenceAndFactoryCommandsTest
 
-108. Costs of the simple repair
-    File:  campaign/CampaignMain.java:3213
-    Wrong: pointsToRepair is never set back to 0 between the locations: the missing armor of the head is charged
-           again for every location after it. Rear armor is charged also if it is not damaged.
-    Fix:   "=" instead of "+=", and check the rear armor for damage.
-    Test:  samePointCostsTheSameEverywhere in RepairCommandsTest
-
 110. Own name on the no-play list
     File:  campaign/commands/NoPlayCommand
     Wrong: The name is compared in small letters with the text as it was written, so "Hanse" is accepted.
@@ -248,18 +217,6 @@ CONFIRMED: more commands of the server
     Wrong: "productionAmount = " instead of "+=": the faction gets the production of its last planet only.
     Fix:   +=
     Test:  productionOfAFactionIsTheSumOfItsPlanets in OverviewCommandsTest
-
-118. Ammunition is not fixed
-    File:  campaign/commands/mod/FixAmmoCommand
-    Wrong: The right ammunition is put into the list of the unit, but the slot keeps the wrong one. The list then has
-           ammunition that belongs to another unit.
-    Fix:   call changeAmmoType on the ammunition of the unit.
-    Test:  fixedAmmunitionIsInTheSlot in RequestCommandsTest
-
-121. Removed parts stay in the window of the player
-    File:  campaign/commands/mod/StripAllPartsCacheCommand
-    Wrong: "PL|CPPC" goes to the moderator, whose own parts disappear from the window, and not to the player.
-    Test:  playerSeesThatThePartsAreGone in StaffChangeCommandsTest
 
 
 CONFIRMED: client and dedicated host

@@ -1530,9 +1530,20 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         return Integer.valueOf(getId()).compareTo(Integer.valueOf(u.getId()));
     }
 
+    /** Returns the targeting system of this unit. */
+    public TargetSystem getTargetSystem() {
+        return targetSystem;
+    }
+
+    /**
+     * Installs a targeting system. A banned one is replaced by the standard system.
+     *
+     * @param type one of the types of {@link TargetSystem}
+     */
     public void setTargetSystem(int type) {
         if ((type != TargetSystem.TS_TYPE_STANDARD) && CampaignData.cd.targetSystemIsBanned(type)) {
             setTargetSystem(TargetSystem.TS_TYPE_STANDARD);
+            return;
         }
         try {
             targetSystem.setTargetSystem(type);

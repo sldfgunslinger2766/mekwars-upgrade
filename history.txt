@@ -4,6 +4,16 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Corrections of repairs and parts. Operators, please note that complete repairs (UseSimpleRepair) cost less now:
+  - Every missing point of armor is paid once. Before, it was charged again for each damaged location after it, and
+    intact rear armor cost work. Raise the CostPoint... settings if repairs become too cheap. The estimate in the repair
+    window of the client is corrected as well.
+  - A good or bad roll promotes or retires only the technician who made it, not all after that one.
+  - Players can no longer stop the repairs of others.
+  - Banned targeting systems are not installed. The client shows the system that the unit really has.
+  - FixAmmo changes the ammunition in the unit itself.
+  - StripAllPartsCache empties the parts window of the player concerned, not that of the moderator. This needs the new
+    client.
 + HPGNet: saved servers are loaded after a restart, with their finished games. Files in the older date formats load too.
   New information of a server reaches the page at once, the first report of an unknown server counts, and the page shows
   the right number of days until a server is removed. Silent servers get their warnings and are removed every

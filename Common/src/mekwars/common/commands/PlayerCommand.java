@@ -88,7 +88,8 @@ public class PlayerCommand extends Command {
     /**
      * Dispatches on the sub-command code following the {@code "PL"} prefix; see the class-level docs for the
      * dispatch table and notable special cases. Returns early (without the trailing GUI refresh) if there are no
-     * more tokens after the sub-command code, or if the sub-command is unrecognized ({@code default} case), or
+     * more tokens after the sub-command code (except for {@code "CPPC"}, which has no value), or if the
+     * sub-command is unrecognized ({@code default} case), or
      * for {@code "FCU"} (which triggers its own full client update instead).
      *
      * @param input the full raw protocol line, prefix included
@@ -101,7 +102,8 @@ public class PlayerCommand extends Command {
         String cmd = TokenReader.readString(stringTokenizer);
         CPlayer player = client.getPlayer();
 
-        if (!stringTokenizer.hasMoreTokens()) {
+        // clearing the parts is the only task without a value
+        if (!stringTokenizer.hasMoreTokens() && !"CPPC".equals(cmd)) {
             return;
         }
 
