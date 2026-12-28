@@ -109,6 +109,9 @@ public class ShortResolver {
 
     java.util.TreeMap<Integer, OperationEntity> livingUnits;
 
+    /** The BV of all units that were lost or damaged so badly that they are salvage, by the ID of the unit. */
+    private final java.util.Map<Integer, Integer> victimBVs = new java.util.HashMap<>();
+
     java.util.TreeMap<Integer, SPilot> pilots;
 
     java.util.TreeMap<String, OpsScrapThread> scrapThreads;// threads are put into
@@ -309,6 +312,9 @@ public class ShortResolver {
         //@salient - if "LockUnits_ForOneFightOnly", unlocks last match's army before locking this army
         unlockAllPlayerUnits();
 
+        // the chances for salvage depend on the winning side
+        determineWinningSide(so);
+
         /*
          * put together the salvage strings, and move units around. also
          * determine cost of player's salvage. save these costs so they may be
@@ -422,7 +428,7 @@ public class ShortResolver {
                 shouldApply = false;
                 int appliesTo = Integer.parseInt(element.nextToken());
                 // Using ResultsFlags, rather than PlayerFlags
-                if (this.attackersWon && (appliesTo % 2 > 1)) {
+                if (this.attackersWon && (appliesTo > 1)) {
                     // Attacker won, this applies to defender, losers are defenders
                     shouldApply = true;
                 }
@@ -1549,7 +1555,8 @@ public class ShortResolver {
                 // set the player's payString
                 payStrings.put(currName, toSave.toString());
             } else {// no money, XP, Flu or RP so set a "no pay" message
-                payStrings.put(currName, "You received no pay (money, experience, etc.) for this game.");
+                payStrings.put(currName, buildingReport +
+                                               "You received no pay (money, experience, etc.) for this game.");
             }
 
         }// end for(each player name)
@@ -1656,6 +1663,8 @@ public class ShortResolver {
             destroyedUnits.putAll(salvagableUnits);
             salvagableUnits.clear();
         }
+
+        rememberVictimBVs();
 
         //@Salient likely spot for BattleToJSON
         if (CampaignMain.campaignMain.getBooleanConfig("Django_CaptureBattleAsJson")) {
@@ -1827,8 +1836,6 @@ public class ShortResolver {
                 boolean pilotLived = (Boolean) pilotinformation[0];
                 if (!pilotLived) {
                     pilotAppend = handleDeadPilot(oldOwner, currU, currEntity, so);
-                    String workingS = (String) pilotinformation[1];
-                    pilotinformation[1] = workingS + pilotAppend;
                 } else {
                     pilotAppend = "<br>" + calculatePilotEXP(o, so, currEntity, oldOwner, true);
                 }
@@ -1932,8 +1939,6 @@ public class ShortResolver {
                 boolean pilotLived = (Boolean) pilotinformation[0];
                 if (!pilotLived) {
                     pilotAppend = handleDeadPilot(oldOwner, currU, currEntity, so);
-                    String workingS = (String) pilotinformation[1];
-                    pilotinformation[1] = workingS + pilotAppend;
                 } else {
                     pilotAppend = "<br>" + calculatePilotEXP(o, so, currEntity, oldOwner, true);
                 }
@@ -2037,8 +2042,6 @@ public class ShortResolver {
                 boolean pilotLived = (Boolean) pilotinformation[0];
                 if (!pilotLived) {
                     pilotAppend = handleDeadPilot(oldOwner, currU, currEntity, so);
-                    String workingS = (String) pilotinformation[1];
-                    pilotinformation[1] = workingS + pilotAppend;
                 } else {
                     pilotAppend = "<br>" + calculatePilotEXP(o, so, currEntity, oldOwner, true);
                 }
@@ -2176,8 +2179,7 @@ public class ShortResolver {
             boolean pilotLived = (Boolean) pilotinformation[0];
             if (!pilotLived && (newOwner == null)) {
                 String deathString = handleDeadPilot(oldOwner, currU, currEntity, so);
-                String workingS = (String) pilotinformation[1];
-                workingS += deathString;
+                pilotinformation[1] = pilotinformation[1] + deathString;
             }
 
             String pilotAppend = "";
@@ -2322,8 +2324,7 @@ public class ShortResolver {
 
             // add to unit costs tree
             if (unitCosts.containsKey(nameKey)) {
-                Integer cost = unitCosts.get(nameKey);
-                cost += costToRepair;
+                unitCosts.put(nameKey, unitCosts.get(nameKey) + costToRepair);
             } else {
                 unitCosts.put(nameKey, costToRepair);
             }
@@ -2419,6 +2420,26 @@ public class ShortResolver {
         }// end foreach(destroyed unit)
     }// end this.assembleSalvageStrings()
 
+    /** Stores the BV of the salvage and the destroyed units. Later, they can have another owner or none. */
+    private void rememberVictimBVs() {
+        victimBVs.clear();
+        for (java.util.Map<Integer, OperationEntity> victims : java.util.List.of(salvagableUnits, destroyedUnits)) {
+            for (OperationEntity victim : victims.values()) {
+                mekwars.server.campaign.SPlayer owner = CampaignMain.campaignMain.getPlayer(victim.getOwnerName());
+                mekwars.server.campaign.SUnit unit = (owner == null) ? null : owner.getUnit(victim.getID());
+                if (unit != null) {
+                    victimBVs.put(victim.getID(), unit.getBVForMatch());
+                }
+            }
+        }
+    }
+
+    /** Sets whether the attackers or the defenders have won. In a draw, nobody has. */
+    private void determineWinningSide(ShortOperation so) {
+        attackersWon = !drawGame && attackerisWinner(so);
+        defendersWon = !drawGame && !attackersWon;
+    }
+
     /**
      * Method which generates general info strings (who attacked whom, which faction won, etc) for the players and a
      * finished status description for public viewing. After these general strings are put together, the need to check
@@ -2441,17 +2462,7 @@ public class ShortResolver {
              */
             mekwars.server.campaign.SPlayer aWinner = so.getWinners().get(so.getWinners().firstKey());
             mekwars.server.campaign.SPlayer aLoser = so.getLosers().get(so.getLosers().firstKey());
-            // Draw Game
-            if (drawGame) {
-                attackersWon = false;
-                defendersWon = false;
-            } else if (attackerisWinner(so)) {
-                attackersWon = true;
-                defendersWon = false;
-            } else {
-                defendersWon = true;
-                attackersWon = false;
-            }
+            determineWinningSide(so);
 
             /*
              * Throw the entire meta-outcome out if the winner or defender trees
@@ -3965,22 +3976,22 @@ public class ShortResolver {
 
                         if (((fledSalvageChance > 0) || (fledScrappedChance > 0)) &&
                                   (oEntity.getRemovalReason() == IEntityRemovalConditions.REMOVE_IN_RETREAT)) {
-                            if (CampaignMain.campaignMain.getRandomNumber(100) <= fledSalvageChance) {
+                            if (CampaignMain.campaignMain.getRandomNumber(100) < fledSalvageChance) {
                                 oEntity.setRemovalReason(IEntityRemovalConditions.REMOVE_SALVAGEABLE);
                                 oEntity.setSalvage(true);
-                            } else if (CampaignMain.campaignMain.getRandomNumber(100) <= fledScrappedChance) {
+                            } else if (CampaignMain.campaignMain.getRandomNumber(100) < fledScrappedChance) {
                                 oEntity.setRemovalReason(IEntityRemovalConditions.REMOVE_DEVASTATED);
                             }
                         } else if (((pushedSalvageChance > 0) || (pushedScrappedChance > 0)) &&
                                          (oEntity.getRemovalReason() == IEntityRemovalConditions.REMOVE_PUSHED)) {
-                            if (CampaignMain.campaignMain.getRandomNumber(100) <= pushedSalvageChance) {
+                            if (CampaignMain.campaignMain.getRandomNumber(100) < pushedSalvageChance) {
                                 oEntity.setRemovalReason(IEntityRemovalConditions.REMOVE_SALVAGEABLE);
                                 oEntity.setSalvage(true);
-                            } else if (CampaignMain.campaignMain.getRandomNumber(100) <= pushedScrappedChance) {
+                            } else if (CampaignMain.campaignMain.getRandomNumber(100) < pushedScrappedChance) {
                                 oEntity.setRemovalReason(IEntityRemovalConditions.REMOVE_DEVASTATED);
                             }
                         } else if ((UnitUtils.getNumberOfDamagedEngineCrits(unit.getEntity()) >= 3) && (
-                              CampaignMain.campaignMain.getRandomNumber(100) <= enginedScrappedChance)) {
+                              CampaignMain.campaignMain.getRandomNumber(100) < enginedScrappedChance)) {
                             oEntity.setRemovalReason(IEntityRemovalConditions.REMOVE_DEVASTATED);
                         } else if (!oEntity.canStand() &&
                                          !separateMobilityScrapChances &&
@@ -4081,7 +4092,9 @@ public class ShortResolver {
              * units (over run) from living units, which foreach does not.
              */
             try {
-                for (OperationEntity currO : livingUnits.values()) {
+                java.util.Iterator<OperationEntity> survivors = livingUnits.values().iterator();
+                while (survivors.hasNext()) {
+                    OperationEntity currO = survivors.next();
 
                     // so.getWinners() don't get overrun
                     if (so.getWinners().containsKey(currO.getOwnerName().toLowerCase())) {
@@ -4098,10 +4111,10 @@ public class ShortResolver {
                     int currOverrunChance = baseChance - currO.getOffBoardRange();
 
                     // check for overrun
-                    if (CampaignMain.campaignMain.getRandomNumber(100) <= currOverrunChance) {
+                    if (CampaignMain.campaignMain.getRandomNumber(100) < currOverrunChance) {
 
                         // its been overrun. remove from living units.
-                        livingUnits.remove(currO);
+                        survivors.remove();
 
                         // if capture roll passes, set as salvageable
                         if (CampaignMain.campaignMain.getRandomNumber(100) < captureChance) {
@@ -5085,8 +5098,8 @@ public class ShortResolver {
 
                 // if the owner doesnt have it, its probably an autoassigned
                 // unit or mekwarrior.
-                mekwars.server.campaign.SUnit killedUnit = currEntity.getOwner().getUnit(currEntity.getID());
-                if (killedUnit == null) {
+                Integer killedBV = victimBVs.get(killed.getID());
+                if (killedBV == null) {
                     continue;
                 }
 
@@ -5107,7 +5120,7 @@ public class ShortResolver {
                 totalXPforUnit += flatKillXP;
                 int bvForBonusXP = o.getIntValue("KillBonusXPforBV");
                 if (bvForBonusXP > 0) {
-                    totalXPforUnit = (int) (totalXPforUnit + Math.floor(killedUnit.getBVForMatch() / bvForBonusXP));
+                    totalXPforUnit = (int) (totalXPforUnit + Math.floor(killedBV / bvForBonusXP));
                 }
                 // add the kill
                 realKills++;
