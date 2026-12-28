@@ -235,7 +235,7 @@ public class PilotQueues {
      *             place of a pilot with 5 gunnery and improved piloting (no 5/2, 5/3). Also check config to see if
      *             pilot XP should have a percentage chance to be cleared w/ skills.
      *
-     * @urgru 6/07/04
+     * urgru 6/07/04
      */
     public void addPilot(int type, SPilot p) {
 

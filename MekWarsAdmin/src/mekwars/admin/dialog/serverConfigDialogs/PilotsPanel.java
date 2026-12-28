@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2011
  *
  *
@@ -13,7 +46,7 @@ package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.awt.GridLayout;
 import java.io.Serial;
-
+import java.util.ResourceBundle;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -30,6 +63,8 @@ import mekwars.common.util.SpringLayoutHelper;
  * @author Spork
  */
 public class PilotsPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.PilotsPanel");
 
     /**
      *
@@ -48,89 +83,87 @@ public class PilotsPanel extends JPanel {
 
         // pilotSpring1, 8 elements
         JTextField baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Skill Change:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("% chance for a new pilot to have a maxtech skill");
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("skillChange"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("chanceForANewPilotTo.toolTip"));
         baseTextField.setName("BornSkillChance");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Skill Gain:", SwingConstants.TRAILING));
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("skillGain"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>% chance for a pilot to get a skill<br>instead of a gunnery/piloting upgrade</html>");
+              MESSAGES.getString("chanceForAPilotToGet.toolTip"));
         baseTextField.setName("SkillLevelChance");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("XP Loss:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>% chance for a pilot to lose<br>accumulated XP in the Queue</html>");
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("xpLoss"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("chanceForAPilotToLose.toolTip"));
         baseTextField.setName("ClearXPInQue");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Cost For Mek Pilot:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Cost to buy a new Mek pilot from the faction pools<HTML>");
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("costForMekPilot"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToBuyANewMek.toolTip"));
         baseTextField.setName("CostToBuyNewPilot");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Max Pilots From House:", SwingConstants.TRAILING));
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("maxPilotsFromHouse"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Cap for pilots in a players personal queue<br>if they have less they can purchase<br>from the faction pools<br>if Allow Players to Buy<br>with full Queues is checked");
+              MESSAGES.getString("capForPilotsInAPlayers.toolTip"));
         baseTextField.setName("MaxAllowedPilotsInQueueToBuyFromHouse");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Base Pilot Survival:", SwingConstants.TRAILING));
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("basePilotSurvival"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Base Survival Rate for an ejected pilot<br>If the %planet control is less then this this<br>amount is used.</html>");
+              MESSAGES.getString("baseSurvivalRateForAnEjected.toolTip"));
         baseTextField.setName("BasePilotSurvival");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Trapped In Mek Survival:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>Unique to in-Mek pilots (engine kills). Penalty" +
-                                           "<br>for being in a stationary unit when the capture" +
-                                           "<br>crews come around and sweep the field.</html>");
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("trappedInMekSurvival"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("uniqueToInMekPilotsEngine.toolTip"));
         baseTextField.setName("TrappedInMechSurvivalMod");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Convert Pilots:", SwingConstants.TRAILING));
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("convertPilots"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>% Chance that captured pilots are converted<br>and sent to faction/player pools</html>");
+              MESSAGES.getString("chanceThatCapturedPilotsAreConverted.toolTip"));
         baseTextField.setName("ChanceToConvertCapturedPilots");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Damage Per Hit:", SwingConstants.TRAILING));
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("damagePerHit"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Amount of damage the pilot will take per hit they receive in game<br>NOTE: This amount will be translated back into CBT hits<br>When sent back to the clients.</html>");
+              MESSAGES.getString("amountOfDamageThePilotWill.toolTip"));
         baseTextField.setName("AmountOfDamagePerPilotHit");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Cost For Proto Pilot:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<HTML>Cost to buy a new Proto pilot from the faction pools<HTML>");
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("costForProtoPilot"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("costToBuyANewProto.toolTip"));
         baseTextField.setName("CostToBuyNewProtoPilot");
         pilotOptionsSpring1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel("Pilot Skil Sell Back Mod:", SwingConstants.TRAILING));
+        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("pilotSkilSellBackMod"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Sets what percent of the original cost the pilot gets back in exp<br>when a skill is sold.<br>NOTE: This is a double filed .5 = 50%</html>");
+              MESSAGES.getString("setsWhatPercentOfTheOriginal.toolTip"));
         baseTextField.setName("PilotUpgradeSellBackPercent");
         pilotOptionsSpring1.add(baseTextField);
 
         // PilotSpring2 - 8 elements
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Total Skill to Retire:", SwingConstants.TRAILING));
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("totalSkillToRetire"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Total skill (Piloting + Gunnery) of pilot must be equal to or less than this number in order to retire for free.</html>");
+              MESSAGES.getString("totalSkillPilotingGunneryOfPilot.toolTip"));
         baseTextField.setName("TotalSkillForFreeRetirement");
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Early Retire Cost:", SwingConstants.TRAILING));
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("earlyRetireCost"), SwingConstants.TRAILING));
         baseTextField.setToolTipText("<html>" +
                                            client.moneyOrFluMessage(true, true, -1) +
                                            " cost PER LEVEL to retire a pilot before free. For<br>" +
@@ -143,64 +176,59 @@ public class PilotsPanel extends JPanel {
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Retired Pilot Takes Mek Chance:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html> Chance a retiring pilot takes his unit with him.</html>");
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("retiredPilotTakesMekChance"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("chanceARetiringPilotTakesHis.toolTip"));
         baseTextField.setName("RetiredPilotTakesMechChance");
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Best Gunnery:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Best Gunnery Skill allowed.");
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("bestGunnery"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("bestGunnerySkillAllowed.toolTip"));
         baseTextField.setName("BestGunnerySkill");
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Best Piloting", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Best Piloting skill allowed.");
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("bestPiloting"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("bestPilotingSkillAllowed.toolTip"));
         baseTextField.setName("BestPilotingSkill");
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Best Total Pilot", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Lowest skill total (Gunnery + Piloting = Total) allowed.");
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("bestTotalPilot"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("lowestSkillTotalGunneryPilotingTotal.toolTip"));
         baseTextField.setName("BestTotalPilot");
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Base level Up Roll", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Basic 1dX required used for level up. If roll<br>" +
-                                           "is less than pilot XP, pilot gains a level.</html>");
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("baseLevelUpRoll"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("basic1dxRequiredUsedForLevel.toolTip"));
         baseTextField.setName("BaseRollToLevel");
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Roll Multiplier", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("<html>" +
-                                           "Base * Multiplier * (10 - total skill). If Base is 1000, and<br>" +
-                                           "multiplier is 2, and skill is 3/4 (7), pilot will need to roll<br>" +
-                                           "lower than his XP on 1d6000 (1000Base * 2Multi * 3Levels = 6000).</html>");
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("rollMultiplier"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("baseMultiplier10TotalSkillIf.toolTip"));
         baseTextField.setName("MultiplierPerPreviousLevel");
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Health per Tick", SwingConstants.TRAILING));
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("healthPerTick"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>The number of points a pilot will heal in one tick<br>NOTE: with PPQ on pilots must be in the queue to heal<br>With PPQ off pilots will heal while in their units.</html>");
+              MESSAGES.getString("theNumberOfPointsAPilot.toolTip"));
         baseTextField.setName("PilotAmountHealedPerTick");
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("MedTech per Tick", SwingConstants.TRAILING));
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("medtechPerTick"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>The number of points a pilot will heal in one tick if they have the medtech skill<br>NOTE: with PPQ on pilots must be in the queue to heal<br>With PPQ off pilots will heal while in their units.</html>");
+              MESSAGES.getString("theNumberOfPointsAPilot.toolTip2"));
         baseTextField.setName("MedTechAmountHealedPerTick");
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel("Max Pilot Upgrades:", SwingConstants.TRAILING));
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("maxPilotUpgrades"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Set the maximum numbers of skills a player can give a pilot.<br>Set to -1 for unlimited.</html>");
+              MESSAGES.getString("setTheMaximumNumbersOfSkills.toolTip"));
         baseTextField.setName("MaxPilotUpgrades");
         pilotOptionsSpring2.add(baseTextField);
 
@@ -208,126 +236,117 @@ public class PilotsPanel extends JPanel {
         SpringLayoutHelper.setupSpringGrid(pilotOptionsSpring2, 2);
 
         // pilot cboxes
-        JCheckBox baseCheckBox = new JCheckBox("Elite BV Mod");
-        baseCheckBox.setToolTipText("Increase BV of units which are <2/X or X/<2 above FASA levels.");
+        JCheckBox baseCheckBox = new JCheckBox(MESSAGES.getString("eliteBvMod"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("increaseBvOfUnitsWhichAre.toolTip"));
         baseCheckBox.setName("ElitePilotsBVMod");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("MaxTech Skills");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("maxtechSkills"));
         baseCheckBox.setName("PilotSkills");
-        baseCheckBox.setToolTipText("Allow MaxTech pilot skills (Manuv. Ace, Pain Resist, etc)");
+        baseCheckBox.setToolTipText(MESSAGES.getString("allowMaxtechPilotSkillsManuvAce.toolTip"));
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Unlevel@Queue");
-        baseCheckBox.setToolTipText("<HTML>" +
-                                          "Unchecking allows Pilots to keep skills and XP in queue<br>" +
-                                          "after their rides die.</HTML>");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("unlevelQueue"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("uncheckingAllowsPilotsToKeepSkills.toolTip"));
         baseCheckBox.setName("ReduceSkillsInQue");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Green Pilots");
-        baseCheckBox.setToolTipText("Check in order to allow green pilots. 4/6, 5/5, etc.");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowGreenPilots"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkInOrderToAllowGreen.toolTip"));
         baseCheckBox.setName("AllowGreenPilots");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Vet Pilots");
-        baseCheckBox.setToolTipText("Check in order to allow vet pilots. 3/5, 4/4, etc.");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowVetPilots"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("checkInOrderToAllowVet.toolTip"));
         baseCheckBox.setName("AllowVetPilots");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow PPQ");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowPpq"));
         baseCheckBox.setToolTipText(
-              "<HTML>Allow Personal Pilot Queues<br>Players are allowed to keep their own pilots instead of them going to the faction pools</HTML>");
+              MESSAGES.getString("allowPersonalPilotQueuesPlayersAre.toolTip"));
         baseCheckBox.setName("AllowPersonalPilotQueues");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Extra Pilots");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowExtraPilots"));
         baseCheckBox.setToolTipText(
-              "<HTML>When checked the players can buy<br>pilots from the faction pool<br>even if they already have pilots of that<br>type/class in their pools</HTML>");
+              MESSAGES.getString("whenCheckedThePlayersCanBuy.toolTip"));
         baseCheckBox.setName("AllowPlayerToBuyPilotsFromHouseWhenPoolIsFull");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Downed Pilots Roll");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("downedPilotsRoll"));
         baseCheckBox.setToolTipText(
-              "<HTML>When checked a downed pilot must make a survival roll<br>to see if they make it home<br>or are captured</HTML>");
+              MESSAGES.getString("whenCheckedADownedPilotMust.toolTip"));
         baseCheckBox.setName("DownPilotsMustRollForSurvival");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Retirement");
-        baseCheckBox.setToolTipText("Allow players to retire their pilots.");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowRetirement"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("allowPlayersToRetireTheirPilots.toolTip"));
         baseCheckBox.setName("PilotRetirementAllowed");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Early Retirement");
-        baseCheckBox.setToolTipText("Allow players to pay a fee in order to retire their pilots earlier than normal.");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("earlyRetirement"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("allowPlayersToPayAFee.toolTip"));
         baseCheckBox.setName("EarlyRetirementAllowed");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Elite Retirements");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("eliteRetirements"));
         baseCheckBox.setToolTipText(
-              "<html>Randomly retire elite pilots who can't level any more. Rolls to retire are<br>" +
-                    "against the same target as their final level up. This automated retirement is separate<br>" +
-                    "from player-initiated retirement and will work even if \"Allow Retirement\" is disabled.</html>");
+              MESSAGES.getString("randomlyRetireElitePilotsWhoCan.toolTip"));
         baseCheckBox.setName("RandomRetirementOfElites");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("MegaMek Pilot Names");
-        baseCheckBox.setToolTipText("<html>New pilots get names from MegaMek that fit their faction, with a callsign.<br>"
-                                          + "Disable to use the files in data/pilotnames on the server.</html>");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("megamekPilotNames"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("newPilotsGetNamesFromMegamek.toolTip"));
         baseCheckBox.setName("UseMegaMekPilotNames");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Common Names Only");
-        baseCheckBox.setToolTipText("<html>Pilot names are only pulled from the Pilotnames.txt, not from the files of the "
-                                          + "factions.<br>Has no effect with MegaMek Pilot Names.</html>");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("commonNamesOnly"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("pilotNamesAreOnlyPulledFrom.toolTip"));
         baseCheckBox.setName("UseCommonPilotNameFileOnly");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Random Pilot Levels");
-        baseCheckBox.setToolTipText("<html>" +
-                                          "Disable to use RPG style pilot levelling. Pilots must gain<br>" +
-                                          "Base * Multiplier * (10-Skill) XP to reach next level.<br>" +
-                                          "Random roll to level up is removed - only raw XP is used.</html>");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("randomPilotLevels"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("disableToUseRpgStylePilot.toolTip"));
         baseCheckBox.setName("UseRandomPilotLevelups");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Pilot Damage Transfers");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("pilotDamageTransfers"));
         baseCheckBox.setToolTipText(
-              "<html>If a pilot takes damage in a game it'll transfer back to the campaign<br>and the pilot will need to heal up.</html>");
+              MESSAGES.getString("ifAPilotTakesDamageIn.toolTip"));
         baseCheckBox.setName("AllowPilotDamageToTransfer");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Crews Stay With Units");
-        baseCheckBox.setToolTipText("<html>If Checked Crews stay with thier units after being donated.</html>");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("crewsStayWithUnits"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedCrewsStayWithThier.toolTip"));
         baseCheckBox.setName("CrewsStayWithUnits");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("All Pilots Level");
-        baseCheckBox.setToolTipText("<html>If Checked Then even losing pilots will have a chance to level.</html>");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allPilotsLevel"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedThenEvenLosingPilots.toolTip"));
         baseCheckBox.setName("LosingPilotsCheckToLevel");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Players Level Pilots");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("playersLevelPilots"));
         baseCheckBox.setToolTipText(
-              "<html>If Checked Then pilots do not check for leveling after each Operation<br> instead they players can buy skills and attributes with the pilots exp.</html>");
+              MESSAGES.getString("ifCheckedThenPilotsDoNot.toolTip"));
         baseCheckBox.setName("PlayersCanBuyPilotUpgrades");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Pilots Must level Evenly");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("pilotsMustLevelEvenly"));
         baseCheckBox.setToolTipText(
-              "<html>If Checked then players must level their pilots skills via stair step.<br>This means no more then 1 difference between gunnery and piloting<br>unless the Pilot has NAG or NAP.</html>");
+              MESSAGES.getString("ifCheckedThenPlayersMustLevel.toolTip"));
         baseCheckBox.setName("PilotsMustLevelEvenly");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Players Demote Pilots");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("playersDemotePilots"));
         baseCheckBox.setToolTipText(
-              "<html>If Checked, as well as Players Level Pilots, Then players can sell back pilots skills.</html>");
+              MESSAGES.getString("ifCheckedAsWellAsPlayers.toolTip"));
         baseCheckBox.setName("PlayersCanSellPilotUpgrades");
         pilotCBoxGrid.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Asymmetric Levelling");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowAsymmetricLevelling"));
         baseCheckBox.setToolTipText(
-              "<html>If checked, pilots will be able to level up asymmetrically (2/5, 1/5, 4/2, etc)</html>");
+              MESSAGES.getString("ifCheckedPilotsWillBeAble.toolTip"));
         baseCheckBox.setName("AllowAsymmetricPilotLevels");
         pilotCBoxGrid.add(baseCheckBox);
 

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2011
  *
  *
@@ -13,7 +46,7 @@ package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.awt.GridLayout;
 import java.io.Serial;
-
+import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
@@ -34,6 +67,8 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
  * @author jtighe
  */
 public class AutoProdPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.AutoProdPanel");
 
     /**
      *
@@ -51,13 +86,13 @@ public class AutoProdPanel extends JPanel {
 
         // Choose Classic or New
         ButtonGroup autoProdType = new ButtonGroup();
-        JRadioButton apTypeClassic = new JRadioButton("Use Classic Autoproduction");
-        apTypeClassic.setToolTipText("Autoproduction is controlled only by weight");
+        JRadioButton apTypeClassic = new JRadioButton(MESSAGES.getString("useClassicAutoproduction"));
+        apTypeClassic.setToolTipText(MESSAGES.getString("autoproductionIsControlledOnlyByWeight.toolTip"));
         apTypeClassic.setName("UseAutoProdClassic");
         autoProdType.add(apTypeClassic);
 
-        JRadioButton apTypeNew = new JRadioButton("Use New Autoproduction");
-        apTypeNew.setToolTipText("Autoproduction done by type and weight");
+        JRadioButton apTypeNew = new JRadioButton(MESSAGES.getString("useNewAutoproduction"));
+        apTypeNew.setToolTipText(MESSAGES.getString("autoproductionDoneByTypeAndWeight.toolTip"));
         apTypeNew.setName("UseAutoProdNew");
         autoProdType.add(apTypeNew);
 
@@ -81,35 +116,35 @@ public class AutoProdPanel extends JPanel {
         JPanel apClassicPanel = new JPanel();
         apClassicPanel.setBorder(BorderFactory.createEtchedBorder(EtchedBorder.RAISED));
         apClassicPanel.setLayout(new BoxLayout(apClassicPanel, BoxLayout.Y_AXIS));
-        JLabel l = new JLabel("Classic AP");
+        JLabel l = new JLabel(MESSAGES.getString("classicAp"));
         apClassicPanel.add(l);
         JPanel apClassicBoxPanel = new JPanel();
 
         JTextField baseTextField = new JTextField(5);
-        apClassicBoxPanel.add(new JLabel("Lights to AP:", SwingConstants.TRAILING));
+        apClassicBoxPanel.add(new JLabel(MESSAGES.getString("lightsToAp"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "Number of units worth of stored components to trigger an AP attempt for light units");
+              MESSAGES.getString("numberOfUnitsWorthOfStored.toolTip"));
         baseTextField.setName("APAtMaxLightUnits");
         apClassicBoxPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        apClassicBoxPanel.add(new JLabel("Mediums to AP:", SwingConstants.TRAILING));
+        apClassicBoxPanel.add(new JLabel(MESSAGES.getString("mediumsToAp"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "Number of units worth of stored components to trigger an AP attempt for medium units");
+              MESSAGES.getString("numberOfUnitsWorthOfStored.toolTip2"));
         baseTextField.setName("APAtMaxMediumUnits");
         apClassicBoxPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        apClassicBoxPanel.add(new JLabel("Heavies to AP:", SwingConstants.TRAILING));
+        apClassicBoxPanel.add(new JLabel(MESSAGES.getString("heaviesToAp"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "Number of units worth of stored components to trigger an AP attempt for heavy units");
+              MESSAGES.getString("numberOfUnitsWorthOfStored.toolTip3"));
         baseTextField.setName("APAtMaxHeavyUnits");
         apClassicBoxPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        apClassicBoxPanel.add(new JLabel("Assaults to AP:", SwingConstants.TRAILING));
+        apClassicBoxPanel.add(new JLabel(MESSAGES.getString("assaultsToAp"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "Number of units worth of stored components to trigger an AP attempt for assault units");
+              MESSAGES.getString("numberOfUnitsWorthOfStored.toolTip4"));
         baseTextField.setName("APAtMaxAssaultUnits");
         apClassicBoxPanel.add(baseTextField);
 
@@ -118,8 +153,8 @@ public class AutoProdPanel extends JPanel {
         JPanel failureRatePanel = new JPanel();
 
         baseTextField = new JTextField(5);
-        failureRatePanel.add(new JLabel("AP Failure Rate:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("% of autoproduction attempts which fail and destroy components");
+        failureRatePanel.add(new JLabel(MESSAGES.getString("apFailureRate"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("ofAutoproductionAttemptsWhichFailAnd.toolTip"));
         baseTextField.setName("AutoProductionFailureRate");
         failureRatePanel.add(baseTextField);
         apClassicPanel.add(failureRatePanel);
@@ -131,29 +166,29 @@ public class AutoProdPanel extends JPanel {
         JPanel apNewPanel = new JPanel();
         apNewPanel.setLayout(new VerticalLayout());
         apNewPanel.setBorder(BorderFactory.createEtchedBorder(EtchedBorder.RAISED));
-        apNewPanel.add(new JLabel("New Autoproduction Model"));
+        apNewPanel.add(new JLabel(MESSAGES.getString("newAutoproductionModel")));
 
         JPanel apNewBoxPanel = new JPanel();
         apNewBoxPanel.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 5));
         apNewBoxPanel.setLayout(new GridLayout(0, 9));
         apNewBoxPanel.add(new JLabel(" "));
-        apNewBoxPanel.add(new JLabel("Light"));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("light")));
         apNewBoxPanel.add(new JLabel(" "));
-        apNewBoxPanel.add(new JLabel("Medium"));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("medium")));
         apNewBoxPanel.add(new JLabel(" "));
-        apNewBoxPanel.add(new JLabel("Heavy"));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("heavy")));
         apNewBoxPanel.add(new JLabel(" "));
-        apNewBoxPanel.add(new JLabel("Assault"));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("assault")));
         apNewBoxPanel.add(new JLabel(" "));
         apNewBoxPanel.add(new JLabel(" "));
-        apNewBoxPanel.add(new JLabel("Units"));
-        apNewBoxPanel.add(new JLabel("Failure"));
-        apNewBoxPanel.add(new JLabel("Units"));
-        apNewBoxPanel.add(new JLabel("Failure"));
-        apNewBoxPanel.add(new JLabel("Units"));
-        apNewBoxPanel.add(new JLabel("Failure"));
-        apNewBoxPanel.add(new JLabel("Units"));
-        apNewBoxPanel.add(new JLabel("Failure"));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("units")));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("failure")));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("units")));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("failure")));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("units")));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("failure")));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("units")));
+        apNewBoxPanel.add(new JLabel(MESSAGES.getString("failure")));
 
         for (int i = 0; i < Unit.MAX_BUILD; i++) {
             for (int j = 0; j <= Unit.ASSAULT; j++) {
@@ -184,17 +219,17 @@ public class AutoProdPanel extends JPanel {
 
         JPanel checkBoxPanel = new JPanel();
         checkBoxPanel.setBorder(BorderFactory.createEtchedBorder());
-        checkBoxPanel.add(new JLabel("Scrap Oldest Units First:", SwingConstants.TRAILING));
+        checkBoxPanel.add(new JLabel(MESSAGES.getString("scrapOldestUnitsFirst"), SwingConstants.TRAILING));
         JCheckBox baseCheckBox = new JCheckBox();
         baseCheckBox.setName("ScrapOldestUnitsFirst");
         baseCheckBox.setToolTipText(
-              "<html>If checked, bay units will be scrapped/sold in order of unitID<br>If not checked, the unit chosen will be random.</html>");
+              MESSAGES.getString("ifCheckedBayUnitsWillBe.toolTip"));
         checkBoxPanel.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox();
         baseCheckBox.setName("OnlyUseOriginalFactoriesForAutoprod");
-        baseCheckBox.setToolTipText("<html>If checked, autoproduction will only happen from originally-owned factories.");
-        checkBoxPanel.add(new JLabel("Restrict Autoproduction to Faction-original factories"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedAutoproductionWillOnlyHappen.toolTip"));
+        checkBoxPanel.add(new JLabel(MESSAGES.getString("restrictAutoproductionToFactionOriginalFactories")));
         checkBoxPanel.add(baseCheckBox);
 
         add(apTopPanel);

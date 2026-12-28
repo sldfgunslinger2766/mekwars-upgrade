@@ -34,6 +34,7 @@
 package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -46,6 +47,8 @@ import mekwars.common.util.SpringLayoutHelper;
 
 
 public class PathsPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.PathsPanel");
 
     /**
      *
@@ -63,50 +66,50 @@ public class PathsPanel extends JPanel {
 
         JTextField baseTextField = new JTextField(5);
 
-        pathsSubPanel.add(new JLabel("ELO Ranking Path:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Path to Ranking.htm");
+        pathsSubPanel.add(new JLabel(MESSAGES.getString("eloRankingPath"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("pathToRankingHtm.toolTip"));
         baseTextField.setName("RankingPath");
         pathsSubPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pathsSubPanel.add(new JLabel("EXP Ranking Path:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Path to EXPRanking.htm");
+        pathsSubPanel.add(new JLabel(MESSAGES.getString("expRankingPath"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("pathToExprankingHtm.toolTip"));
         baseTextField.setName("EXPRankingPath");
         pathsSubPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pathsSubPanel.add(new JLabel("News Path:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Path to News.rdf (News Feed)");
+        pathsSubPanel.add(new JLabel(MESSAGES.getString("newsPath"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("pathToNewsRdfNewsFeed.toolTip"));
         baseTextField.setName("NewsPath");
         pathsSubPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pathsSubPanel.add(new JLabel("News URL:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("URL to News.rdf");
+        pathsSubPanel.add(new JLabel(MESSAGES.getString("newsUrl"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("urlToNewsRdf.toolTip"));
         baseTextField.setName("NewsURL");
         pathsSubPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pathsSubPanel.add(new JLabel("House Rank Path:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Path to House Ranking file");
+        pathsSubPanel.add(new JLabel(MESSAGES.getString("houseRankPath"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("pathToHouseRankingFile.toolTip"));
         baseTextField.setName("HouseRankPath");
         pathsSubPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pathsSubPanel.add(new JLabel("XML Planet Path:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Path to up-to-date DynPlanets.xml for IS-Map-Generators");
+        pathsSubPanel.add(new JLabel(MESSAGES.getString("xmlPlanetPath"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("pathToUpToDateDynplanets.toolTip"));
         baseTextField.setName("XMLPlanetPath");
         pathsSubPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pathsSubPanel.add(new JLabel("Mechstat Path:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Path to Mechstats.htm");
+        pathsSubPanel.add(new JLabel(MESSAGES.getString("mechstatPath"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("pathToMechstatsHtm.toolTip"));
         baseTextField.setName("MechstatPath");
         pathsSubPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pathsSubPanel.add(new JLabel("HTML Who Path:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Path to who.html");
+        pathsSubPanel.add(new JLabel(MESSAGES.getString("htmlWhoPath"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("pathToWhoHtml.toolTip"));
         baseTextField.setName("HTMLWhoPath");
         pathsSubPanel.add(baseTextField);
 
@@ -125,9 +128,9 @@ public class PathsPanel extends JPanel {
 
         // thats all the path naming options. put the HTML CBox here, as it
         // was in the old UI, for now. Should be moved eventually.
-        JCheckBox baseCheckBox = new JCheckBox("Enable HTML Output");
+        JCheckBox baseCheckBox = new JCheckBox(MESSAGES.getString("enableHtmlOutput"));
 
-        baseCheckBox.setToolTipText("Uncheck to disable html output [ranking, etc.]");
+        baseCheckBox.setToolTipText(MESSAGES.getString("uncheckToDisableHtmlOutputRanking.toolTip"));
         baseCheckBox.setName("HTMLOUTPUT");
         pathsBox.add(baseCheckBox);
 

@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2011
  *
  *
@@ -12,6 +45,7 @@
 package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -28,6 +62,8 @@ import mekwars.common.util.SpringLayoutHelper;
  * @author jtighe
  */
 public class DirectSellPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.DirectSellPanel");
 
     @Serial
     private static final long serialVersionUID = 3795966693108854838L;
@@ -48,156 +84,156 @@ public class DirectSellPanel extends JPanel {
         JPanel buySellSpring = new JPanel(new SpringLayout());
 
         JTextField baseTextField = new JTextField(5);
-        MekSpring.add(new JLabel("Light Mek PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a Mek.");
+        MekSpring.add(new JLabel(MESSAGES.getString("lightMekPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip"));
         baseTextField.setName("SellDirectLightMekPrice");
         MekSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        MekSpring.add(new JLabel("Medium Mek PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a Mek.");
+        MekSpring.add(new JLabel(MESSAGES.getString("mediumMekPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip"));
         baseTextField.setName("SellDirectMediumMekPrice");
         MekSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        MekSpring.add(new JLabel("Heavy Mek PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a Mek.");
+        MekSpring.add(new JLabel(MESSAGES.getString("heavyMekPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip"));
         baseTextField.setName("SellDirectHeavyMekPrice");
         MekSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        MekSpring.add(new JLabel("Assault Mek PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a Mek.");
+        MekSpring.add(new JLabel(MESSAGES.getString("assaultMekPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip"));
         baseTextField.setName("SellDirectAssaultMekPrice");
         MekSpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(MekSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        VehicleSpring.add(new JLabel("Light Vehicle PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a Vehicle.");
+        VehicleSpring.add(new JLabel(MESSAGES.getString("lightVehiclePricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip2"));
         baseTextField.setName("SellDirectLightVehiclePrice");
         VehicleSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        VehicleSpring.add(new JLabel("Medium Vehicle PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a Vehicle.");
+        VehicleSpring.add(new JLabel(MESSAGES.getString("mediumVehiclePricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip2"));
         baseTextField.setName("SellDirectMediumVehiclePrice");
         VehicleSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        VehicleSpring.add(new JLabel("Heavy Vehicle PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a Vehicle.");
+        VehicleSpring.add(new JLabel(MESSAGES.getString("heavyVehiclePricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip2"));
         baseTextField.setName("SellDirectHeavyVehiclePrice");
         VehicleSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        VehicleSpring.add(new JLabel("Assault Vehicle PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a Vehicle.");
+        VehicleSpring.add(new JLabel(MESSAGES.getString("assaultVehiclePricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip2"));
         baseTextField.setName("SellDirectAssaultVehiclePrice");
         VehicleSpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(VehicleSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        InfantrySpring.add(new JLabel("Light Infantry PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a Infantry.");
+        InfantrySpring.add(new JLabel(MESSAGES.getString("lightInfantryPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip3"));
         baseTextField.setName("SellDirectLightInfantryPrice");
         InfantrySpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        InfantrySpring.add(new JLabel("Medium Infantry PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a Infantry.");
+        InfantrySpring.add(new JLabel(MESSAGES.getString("mediumInfantryPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip3"));
         baseTextField.setName("SellDirectMediumInfantryPrice");
         InfantrySpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        InfantrySpring.add(new JLabel("Heavy Infantry PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a Infantry.");
+        InfantrySpring.add(new JLabel(MESSAGES.getString("heavyInfantryPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip3"));
         baseTextField.setName("SellDirectHeavyInfantryPrice");
         InfantrySpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        InfantrySpring.add(new JLabel("Assault Infantry PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a Infantry.");
+        InfantrySpring.add(new JLabel(MESSAGES.getString("assaultInfantryPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip3"));
         baseTextField.setName("SellDirectAssaultInfantryPrice");
         InfantrySpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(InfantrySpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        BattleArmorSpring.add(new JLabel("Light BattleArmor PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a BattleArmor.");
+        BattleArmorSpring.add(new JLabel(MESSAGES.getString("lightBattlearmorPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip4"));
         baseTextField.setName("SellDirectLightBattleArmorPrice");
         BattleArmorSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        BattleArmorSpring.add(new JLabel("Medium BattleArmor PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a BattleArmor.");
+        BattleArmorSpring.add(new JLabel(MESSAGES.getString("mediumBattlearmorPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip4"));
         baseTextField.setName("SellDirectMediumBattleArmorPrice");
         BattleArmorSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        BattleArmorSpring.add(new JLabel("Heavy BattleArmor PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a BattleArmor.");
+        BattleArmorSpring.add(new JLabel(MESSAGES.getString("heavyBattlearmorPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip4"));
         baseTextField.setName("SellDirectHeavyBattleArmorPrice");
         BattleArmorSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        BattleArmorSpring.add(new JLabel("Assault BattleArmor PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a BattleArmor.");
+        BattleArmorSpring.add(new JLabel(MESSAGES.getString("assaultBattlearmorPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip4"));
         baseTextField.setName("SellDirectAssaultBattleArmorPrice");
         BattleArmorSpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(BattleArmorSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        AeroSpring.add(new JLabel("Light Aero PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a Aero.");
+        AeroSpring.add(new JLabel(MESSAGES.getString("lightAeroPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip5"));
         baseTextField.setName("SellDirectLightAeroPrice");
         AeroSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        AeroSpring.add(new JLabel("Medium Aero PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a Aero.");
+        AeroSpring.add(new JLabel(MESSAGES.getString("mediumAeroPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip5"));
         baseTextField.setName("SellDirectMediumAeroPrice");
         AeroSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        AeroSpring.add(new JLabel("Heavy Aero PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a Aero.");
+        AeroSpring.add(new JLabel(MESSAGES.getString("heavyAeroPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip5"));
         baseTextField.setName("SellDirectHeavyAeroPrice");
         AeroSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        AeroSpring.add(new JLabel("Assault Aero PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a Aero.");
+        AeroSpring.add(new JLabel(MESSAGES.getString("assaultAeroPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip5"));
         baseTextField.setName("SellDirectAssaultAeroPrice");
         AeroSpring.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(AeroSpring, 4, 2);
 
         baseTextField = new JTextField(5);
-        ProtoMekSpring.add(new JLabel("Light ProtoMek PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a ProtoMek.");
+        ProtoMekSpring.add(new JLabel(MESSAGES.getString("lightProtomekPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip6"));
         baseTextField.setName("SellDirectLightProtoMekPrice");
         ProtoMekSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        ProtoMekSpring.add(new JLabel("Medium ProtoMek PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a ProtoMek.");
+        ProtoMekSpring.add(new JLabel(MESSAGES.getString("mediumProtomekPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip6"));
         baseTextField.setName("SellDirectMediumProtoMekPrice");
         ProtoMekSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        ProtoMekSpring.add(new JLabel("Heavy ProtoMek PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a ProtoMek.");
+        ProtoMekSpring.add(new JLabel(MESSAGES.getString("heavyProtomekPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip6"));
         baseTextField.setName("SellDirectHeavyProtoMekPrice");
         ProtoMekSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        ProtoMekSpring.add(new JLabel("Assault ProtoMek PriceMod:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Amount added to PriceMod to direct sell a ProtoMek.");
+        ProtoMekSpring.add(new JLabel(MESSAGES.getString("assaultProtomekPricemod"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("amountAddedToPricemodToDirect.toolTip6"));
         baseTextField.setName("SellDirectAssaultProtoMekPrice");
         ProtoMekSpring.add(baseTextField);
 
@@ -216,7 +252,7 @@ public class DirectSellPanel extends JPanel {
         buySellSpring2.setLayout(new BoxLayout(buySellSpring2, BoxLayout.Y_AXIS));
 
         // finalize layout
-        JCheckBox baseCheckBox = new JCheckBox("Use Direct Sell");
+        JCheckBox baseCheckBox = new JCheckBox(MESSAGES.getString("useDirectSell"));
         baseCheckBox.setName("UseDirectSell");
 
         buySellSpring2.add(baseCheckBox);

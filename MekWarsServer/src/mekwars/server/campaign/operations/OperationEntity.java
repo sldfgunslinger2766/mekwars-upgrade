@@ -49,10 +49,10 @@
 
 package mekwars.server.campaign.operations;
 
-import mekwars.common.Unit;
 import megamek.common.interfaces.IEntityRemovalConditions;
 import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
+import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
 
@@ -281,7 +281,7 @@ public class OperationEntity {
     }
 
     /**
-     * @param new CT internals to set. used to kill offboard artillery in ShortResolver
+     * @param newInternals CT internals to set. used to kill offboard artillery in ShortResolver
      */
     public void setCTint(int newInternals) {
         CTint = newInternals;
@@ -406,7 +406,7 @@ public class OperationEntity {
     }
 
     /**
-     * @param boolean isSalvage. Used to set salvage to false when overrun.
+     * @param newSalvage used to set salvage to false when overrun.
      */
     public void setSalvage(boolean newSalvage) {
         isSalvage = newSalvage;

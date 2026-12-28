@@ -52,7 +52,7 @@
  * which hire and maintain units simultaneousnly (previously had to present the users with 2 links, one for each command
  * operation).
  *
- * @urgru
+ * urgru
  */
 
 package mekwars.server.campaign.commands.helpers;

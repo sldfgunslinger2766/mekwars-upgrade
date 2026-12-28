@@ -1,0 +1,27 @@
+name: JavaDoc Generation on PR
+
+on:
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  java_doc_pr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out MekWars
+        uses: actions/checkout@v7
+        with:
+          path: mekwars
+          persist-credentials: false
+
+      - name: Set up the MegaMek suite
+        uses: ./mekwars/.github/actions/suite-setup
+
+      - name: Build with Gradle
+        working-directory: mekwars
+        run: ./gradlew javadoc

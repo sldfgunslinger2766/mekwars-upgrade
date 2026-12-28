@@ -249,7 +249,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * (int,boolean) version of remove unit whenever possible in order to intelligently pass select the army update
      * option. ISeller assumes true and sends updates to all armies.
      *
-     * @urgru 1.2.06
+     * urgru 1.2.06
      */
     public String removeUnit(SUnit unitToRemove, boolean sendHouseStatusUpdate) {
         this.removeUnit(unitToRemove.getId(), true);
@@ -419,7 +419,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * kicker. A cap to this cost can be configured; however, it must be a multiple of the per-tech additive (eg, if the
      * additive is .04, 1.20 would be a valid cap, but 1.30 wouldn't).
      *
-     * @urgru 7/26/04
+     * urgru 7/26/04
      */
     private void doPayTechniciansMath() {
 
@@ -605,7 +605,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * black market -- not an expecially graceful solution; however, the alternative is allowing units on the BM to be
      * scrapped mid-auction).
      *
-     * @urgru 8/2/04
+     * urgru 8/2/04
      */
     public int setRandomUnmaintained() {
 
@@ -1388,7 +1388,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * (getWeightedArmyNumber) is called. Should be triggered by anything which changes army BV or army numbers - game
      * resolution and EXM, etc.
      *
-     * @urgru 11/12/04
+     * urgru 11/12/04
      */
     public void resetWeightedArmyNumber() {
         weightedArmyNumber = -1;
@@ -1647,7 +1647,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     /**
-     * @return if the player is eligible for welfare light meks from faction bays. due to lack of mechs in bay and they
+     * @return if the player is eligible for welfare light meks from faction bays. due to lack of Meks in bay and they
      *       are all light
      *
      * @author Jason Tighe aka Torren
@@ -1682,7 +1682,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     /**
-     * @return if enabled, this method will initiate the Restock Phase (currency injection) if hangar is below a certain
+     * If enabled, this method will initiate the Restock Phase (currency injection) if hangar is below a certain
      *       threshold. This occurs AFTER a match.
      *
      * @author Salient
@@ -2344,7 +2344,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     /**
-     * @ Salient for free build, mek tokens iterate up to the server limit. Updates CPlayer.
+     * Salient: for free build, mek tokens iterate up to the server limit. Updates CPlayer.
      */
     public void addMekToken(int i) {
 
@@ -3626,7 +3626,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
              * ExclusionList so strip/error messages can be sent back to the
              * player properly. Uber-Hacky, but functional.
              *
-             * @urgru 4.2.05
+             * urgru 4.2.05
              */
             exclusionList.setOwnerName(name);
 

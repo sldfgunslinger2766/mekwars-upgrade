@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2011
  *
  *
@@ -14,7 +47,7 @@ package mekwars.admin.dialog.serverConfigDialogs;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.io.Serial;
-
+import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -29,6 +62,8 @@ import mekwars.common.VerticalLayout;
  * @author Salient - contains link area options options
  */
 public class LinksPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.LinksPanel");
 
     @Serial
     private static final long serialVersionUID = -4629994177197981829L;
@@ -73,29 +108,29 @@ public class LinksPanel extends JPanel {
 
         panel0.add(new JLabel(description));
 
-        panel1.setBorder(BorderFactory.createTitledBorder("Link Area Options"));
+        panel1.setBorder(BorderFactory.createTitledBorder(MESSAGES.getString("linkAreaOptions.title")));
 
-        JCheckBox baseCheckBox = new JCheckBox("Enable Link Area");
-        baseCheckBox.setToolTipText("<HTML>Must be enabled if you wish to use this feature.</HTML>");
+        JCheckBox baseCheckBox = new JCheckBox(MESSAGES.getString("enableLinkArea"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("mustBeEnabledIfYouWish.toolTip"));
         baseCheckBox.setName("Enable_Link_Area");
         panel1.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Enable Button1");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("enableButton1"));
         baseCheckBox.setName("Enable_Link1_Button");
         panel1.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Enable Button2");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("enableButton2"));
         baseCheckBox.setName("Enable_Link2_Button");
         panel1.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Enable Button3");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("enableButton3"));
         baseCheckBox.setName("Enable_Link3_Button");
         panel1.add(baseCheckBox);
 
-        JLabel baseLabel = new JLabel("Area Label:");
+        JLabel baseLabel = new JLabel(MESSAGES.getString("areaLabel"));
         JTextField baseTextField = new JTextField(10);
         baseTextField.setToolTipText(
-              "<HTML>The area label displayed to the user, should be able to use html tags if you wish to change font</HTML>");
+              MESSAGES.getString("theAreaLabelDisplayedToThe.toolTip"));
         baseTextField.setName("Link_Area_Label");
         panel1.add(baseLabel);
         panel1.add(baseTextField);
@@ -103,28 +138,28 @@ public class LinksPanel extends JPanel {
         panel2.setLayout(new FlowLayout(FlowLayout.CENTER));
         panel2a.setLayout(new GridLayout(3, 1, 0, 5));
         panel2b.setLayout(new GridLayout(3, 1));
-        panel2.setBorder(BorderFactory.createTitledBorder("Icon Location and File Names (Size 30x30 or less)"));
+        panel2.setBorder(BorderFactory.createTitledBorder(MESSAGES.getString("iconLocationAndFileNamesSize.title")));
 
-        baseLabel = new JLabel("Link1 Icon:");
+        baseLabel = new JLabel(MESSAGES.getString("link1Icon"));
         baseLabel.setHorizontalAlignment(JLabel.RIGHT);
         baseTextField = new JTextField(30);
-        baseTextField.setToolTipText("<HTML>Icon size should be 30x30 or less </HTML>");
+        baseTextField.setToolTipText(MESSAGES.getString("iconSizeShouldBe30x30Or.toolTip"));
         baseTextField.setName("Link1_Icon");
         panel2a.add(baseLabel);
         panel2b.add(baseTextField);
 
-        baseLabel = new JLabel("Link2 Icon:");
+        baseLabel = new JLabel(MESSAGES.getString("link2Icon"));
         baseLabel.setHorizontalAlignment(JLabel.RIGHT);
         baseTextField = new JTextField(30);
-        baseTextField.setToolTipText("<HTML> Icon size should be 30x30 or less  </HTML>");
+        baseTextField.setToolTipText(MESSAGES.getString("iconSizeShouldBe30x30Or.toolTip2"));
         baseTextField.setName("Link2_Icon");
         panel2a.add(baseLabel);
         panel2b.add(baseTextField);
 
-        baseLabel = new JLabel("Link3 Icon:");
+        baseLabel = new JLabel(MESSAGES.getString("link3Icon"));
         baseLabel.setHorizontalAlignment(JLabel.RIGHT);
         baseTextField = new JTextField(30);
-        baseTextField.setToolTipText("<HTML> Icon size should be 30x30 or less   </HTML>");
+        baseTextField.setToolTipText(MESSAGES.getString("iconSizeShouldBe30x30Or.toolTip3"));
         baseTextField.setName("Link3_Icon");
         panel2a.add(baseLabel);
         panel2b.add(baseTextField);
@@ -135,28 +170,28 @@ public class LinksPanel extends JPanel {
         panel3.setLayout(new FlowLayout(FlowLayout.CENTER));
         panel3a.setLayout(new GridLayout(3, 1, 0, 5));
         panel3b.setLayout(new GridLayout(3, 1));
-        panel3.setBorder(BorderFactory.createTitledBorder("Set URL destination for buttons"));
+        panel3.setBorder(BorderFactory.createTitledBorder(MESSAGES.getString("setUrlDestinationForButtons.title")));
 
-        baseLabel = new JLabel("Link1 URL:");
+        baseLabel = new JLabel(MESSAGES.getString("link1Url"));
         baseLabel.setHorizontalAlignment(JLabel.RIGHT);
         baseTextField = new JTextField(30);
-        baseTextField.setToolTipText("<HTML>  </HTML>");
+        baseTextField.setToolTipText(MESSAGES.getString("text.toolTip"));
         baseTextField.setName("Link1_URL");
         panel3a.add(baseLabel);
         panel3b.add(baseTextField);
 
-        baseLabel = new JLabel("Link2 URL:");
+        baseLabel = new JLabel(MESSAGES.getString("link2Url"));
         baseLabel.setHorizontalAlignment(JLabel.RIGHT);
         baseTextField = new JTextField(30);
-        baseTextField.setToolTipText("<HTML>  </HTML>");
+        baseTextField.setToolTipText(MESSAGES.getString("text.toolTip"));
         baseTextField.setName("Link2_URL");
         panel3a.add(baseLabel);
         panel3b.add(baseTextField);
 
-        baseLabel = new JLabel("Link3 URL:");
+        baseLabel = new JLabel(MESSAGES.getString("link3Url"));
         baseLabel.setHorizontalAlignment(JLabel.RIGHT);
         baseTextField = new JTextField(30);
-        baseTextField.setToolTipText("<HTML>  </HTML>");
+        baseTextField.setToolTipText(MESSAGES.getString("text.toolTip"));
         baseTextField.setName("Link3_URL");
         panel3a.add(baseLabel);
         panel3b.add(baseTextField);
@@ -167,13 +202,13 @@ public class LinksPanel extends JPanel {
         panel4.setLayout(new FlowLayout(FlowLayout.CENTER));
         panel4a.setLayout(new GridLayout(1, 1, 0, 5));
         panel4b.setLayout(new GridLayout(1, 1));
-        panel4.setBorder(BorderFactory.createTitledBorder("Rules Panel"));
+        panel4.setBorder(BorderFactory.createTitledBorder(MESSAGES.getString("rulesPanel.title")));
 
-        baseLabel = new JLabel("Rules Location:");
+        baseLabel = new JLabel(MESSAGES.getString("rulesLocation"));
         baseLabel.setHorizontalAlignment(JLabel.RIGHT);
         baseTextField = new JTextField(30);
         baseTextField.setToolTipText(
-              "<HTML>Needs to be a basic HTML. Linking to remote host may slow client load time </HTML>");
+              MESSAGES.getString("needsToBeABasicHtml.toolTip"));
         baseTextField.setName("Rules_Location");
         panel4a.add(baseLabel);
         panel4b.add(baseTextField);

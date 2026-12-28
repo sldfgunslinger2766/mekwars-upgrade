@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2011
  *
  *
@@ -12,6 +45,7 @@
 package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -27,6 +61,8 @@ import mekwars.common.VerticalLayout;
  * @author Salient - contains link area options options
  */
 public class FreeBuildPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.FreeBuildPanel");
 
     @Serial
     private static final long serialVersionUID = -4626004177199981829L;
@@ -53,105 +89,105 @@ public class FreeBuildPanel extends JPanel {
         JPanel panel3a = new JPanel();
         JPanel panel3b = new JPanel();
 
-        panel0.setBorder(BorderFactory.createTitledBorder("Free Build"));
+        panel0.setBorder(BorderFactory.createTitledBorder(MESSAGES.getString("freeBuild.title")));
 
         panel0.add(new JLabel(description));
 
-        panel1.setBorder(BorderFactory.createTitledBorder("SOL Free Build"));
+        panel1.setBorder(BorderFactory.createTitledBorder(MESSAGES.getString("solFreeBuild.title")));
 
-        JCheckBox baseCheckBox = new JCheckBox("Allow Sol Free Build");
+        JCheckBox baseCheckBox = new JCheckBox(MESSAGES.getString("allowSolFreeBuild"));
         baseCheckBox.setToolTipText(
-              "<HTML>Allows new players to create their own units based<br> on the build table of your choice, starting units should be set to 0</HTML>");
+              MESSAGES.getString("allowsNewPlayersToCreateTheir.toolTip"));
         baseCheckBox.setName("Sol_FreeBuild");
         panel1.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Use All Tables");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useAllTables"));
         baseCheckBox.setToolTipText(
-              "<HTML>Lets Sol players build from all build tables instead of defining a table.</HTML>");
+              MESSAGES.getString("letsSolPlayersBuildFromAll.toolTip"));
         baseCheckBox.setName("Sol_FreeBuild_UseAll");
         panel1.add(baseCheckBox);
 
         JTextField baseTextField = new JTextField(30);
-        panel1.add(new JLabel("Build Table Name:", SwingConstants.TRAILING));
+        panel1.add(new JLabel(MESSAGES.getString("buildTableName"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>Set name of build table for new players to build units from.<br>default is Common, or you can create a new set of build tables if you'd like(ex Starter) <br>Starter_Light Starter_Medium and so on. Frequency is irrelavant, if creating a new build table, just set frequency to 1. </HTML>");
+              MESSAGES.getString("setNameOfBuildTableFor.toolTip"));
         baseTextField.setName("Sol_FreeBuild_BuildTable");
         panel1.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        panel1.add(new JLabel("Build Limit", SwingConstants.TRAILING));
+        panel1.add(new JLabel(MESSAGES.getString("buildLimit"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>How many units are players allowed to build. Zero or less disables limit.</html>");
+              MESSAGES.getString("howManyUnitsArePlayersAllowed.toolTip"));
         baseTextField.setName("FreeBuild_Limit");
         panel1.add(baseTextField);
 
-        panel2.setBorder(BorderFactory.createTitledBorder("Post Defection Free Build"));
+        panel2.setBorder(BorderFactory.createTitledBorder(MESSAGES.getString("postDefectionFreeBuild.title")));
 
-        baseCheckBox = new JCheckBox("Allow Free Build Post Defection");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowFreeBuildPostDefection"));
         baseCheckBox.setToolTipText(
-              "<HTML>Set this if you want players to be able to build free units after defection. Uses house table.</HTML>");
+              MESSAGES.getString("setThisIfYouWantPlayers.toolTip"));
         baseCheckBox.setName("FreeBuild_PostDefection");
         panel2.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Limit Post Defection Only");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("limitPostDefectionOnly"));
         baseCheckBox.setToolTipText(
-              "<HTML>Set this if you want SOL free build to work without limits, and only limit free build after defection</HTML>");
+              MESSAGES.getString("setThisIfYouWantSol.toolTip"));
         baseCheckBox.setName("FreeBuild_LimitPostDefOnly");
         panel2.add(baseCheckBox);
 
-        panel3.setBorder(BorderFactory.createTitledBorder("Misc Options"));
+        panel3.setBorder(BorderFactory.createTitledBorder(MESSAGES.getString("miscOptions.title")));
         panel3.setLayout(new VerticalLayout(5, VerticalLayout.CENTER, VerticalLayout.TOP));
 
-        baseCheckBox = new JCheckBox("Enforce token usage before going Active");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("enforceTokenUsageBeforeGoingActive"));
         baseCheckBox.setToolTipText(
-              "<HTML>Set this if you want to disable going active if player has free meks remaining</HTML>");
+              MESSAGES.getString("setThisIfYouWantTo.toolTip"));
         baseCheckBox.setName("FreeBuild_LimitGoActive");
         panel3a.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Allow Dupes");
-        baseCheckBox.setToolTipText("<HTML>Can only create 1 of each variant</HTML>");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowDupes"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("canOnlyCreate1OfEach.toolTip"));
         baseCheckBox.setName("FreeBuild_AllowDuplicates");
         panel3a.add(baseCheckBox);
 
-        baseCheckBox = new JCheckBox("Use Dupe Limits");
-        baseCheckBox.setToolTipText("<HTML>Set how many dupes are allowed</HTML>");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("useDupeLimits"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("setHowManyDupesAreAllowed.toolTip"));
         baseCheckBox.setName("FreeBuild_DupeLimits");
         panel3a.add(baseCheckBox);
 
-        panel3b.add(new JLabel("Dupe Limits -> ", SwingConstants.TRAILING));
+        panel3b.add(new JLabel(MESSAGES.getString("dupeLimits"), SwingConstants.TRAILING));
 
         baseTextField = new JTextField(5);
-        panel3b.add(new JLabel("Meks", SwingConstants.TRAILING));
+        panel3b.add(new JLabel(MESSAGES.getString("meks"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>(-1 for no limit) number of duplicate mek models that can be chosen using freebuild mektokens </HTML>");
+              MESSAGES.getString("1ForNoLimitNumberOf.toolTip"));
         baseTextField.setName("FreeBuild_NumOfDuplicateMeks");
         panel3b.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        panel3b.add(new JLabel("Vees", SwingConstants.TRAILING));
+        panel3b.add(new JLabel(MESSAGES.getString("vees"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>(-1 for no limit) number of duplicate vee models that can be chosen using freebuild mektokens </HTML>");
+              MESSAGES.getString("1ForNoLimitNumberOf.toolTip2"));
         baseTextField.setName("FreeBuild_NumOfDuplicateVees");
         panel3b.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        panel3b.add(new JLabel("Inf", SwingConstants.TRAILING));
+        panel3b.add(new JLabel(MESSAGES.getString("inf"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>(-1 for no limit) number of duplicate inf models that can be chosen using freebuild mektokens </HTML>");
+              MESSAGES.getString("1ForNoLimitNumberOf.toolTip3"));
         baseTextField.setName("FreeBuild_NumOfDuplicateInf");
         panel3b.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        panel3b.add(new JLabel("BA", SwingConstants.TRAILING));
+        panel3b.add(new JLabel(MESSAGES.getString("ba"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>(-1 for no limit) number of duplicate BA models that can be chosen using freebuild mektokens </HTML>");
+              MESSAGES.getString("1ForNoLimitNumberOf.toolTip4"));
         baseTextField.setName("FreeBuild_NumOfDuplicateBA");
         panel3b.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        panel3b.add(new JLabel("Aero", SwingConstants.TRAILING));
+        panel3b.add(new JLabel(MESSAGES.getString("aero"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<HTML>(-1 for no limit) number of duplicate Aero models that can be chosen using freebuild mektokens </HTML>");
+              MESSAGES.getString("1ForNoLimitNumberOf.toolTip5"));
         baseTextField.setName("FreeBuild_NumOfDuplicateAero");
         panel3b.add(baseTextField);
 

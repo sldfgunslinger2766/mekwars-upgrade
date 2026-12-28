@@ -78,7 +78,7 @@ public class GameOptionsCommand extends Command {
      * Parsed options are keyed by name in a temporary map, so a duplicate option name later in the payload
      * overwrites an earlier one; the client's existing game options are cleared before the new set (built from
      * the map's values) is added. After building the options, they are written to disk via
-     * {@link GameOptions#saveOptions(java.util.Collection)} and {@link IClient#setWaiting(boolean)} is called
+     * {@code GameOptions.saveOptions}, and {@link IClient#setWaiting(boolean)} is called
      * with {@code false}, presumably unblocking a client that was waiting on this data during login/game setup.
      *
      * @param input the raw, delimited protocol line for this command; see {@link Command#decode(String)}

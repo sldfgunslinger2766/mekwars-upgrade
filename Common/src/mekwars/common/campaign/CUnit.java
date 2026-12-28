@@ -106,7 +106,7 @@ public class CUnit extends Unit {
     private IClient client;
     /** Pre-rendered HTML fragment describing the unit's quirks, for display in tooltips/panels. */
     private String htmlQuirkList = " ";
-    /** Raw "&"-delimited list of quirk names currently applied to the unit. */
+    /** Raw "{@literal &}"-delimited list of quirk names currently applied to the unit. */
     private String quirkList = " ";
 
     // CONSTRUCTORS
@@ -627,12 +627,12 @@ public class CUnit extends Unit {
 
     //@salient this method is only accessible when quirks are enabled.
     /**
-     * Decodes the unit's quirk payload ("!"-delimited: HTML display fragment, then "&"-delimited quirk name
+     * Decodes the unit's quirk payload ("!"-delimited: HTML display fragment, then "{@literal &}"-delimited quirk name
      * list) and applies each named quirk (other than the "none" sentinel) as a {@code true}-valued option on the
      * underlying entity's {@link Quirks}. Only invoked from {@link #setData(String)} when the "EnableQuirks"
      * server config is on.
      *
-     * @param data "!"-delimited payload: HTML quirks fragment, then "&"-delimited quirk name list
+     * @param data "!"-delimited payload: HTML quirks fragment, then "{@literal &}"-delimited quirk name list
      */
     private void setUnitQuirks(String data) {
         StringTokenizer stringTokenizer = new StringTokenizer(data, "!");
@@ -664,7 +664,7 @@ public class CUnit extends Unit {
         return htmlQuirkList;
     }
 
-    /** @return the raw "&"-delimited list of quirk names currently applied to this unit */
+    /** @return the raw "{@literal &}"-delimited list of quirk names currently applied to this unit */
     public String getQuirksList() {
         return quirkList;
     }
@@ -673,10 +673,10 @@ public class CUnit extends Unit {
     //but I'll leave it in case one day someone needs it.
     /**
      * Debug/verification helper: walks the underlying entity's {@link Quirks} groups and rebuilds an
-     * "&"-joined list of every quirk currently set to {@code true}. Not used by production code paths; kept
+     * "{@literal &}"-joined list of every quirk currently set to {@code true}. Not used by production code paths; kept
      * around for manually sanity-checking that {@link #setUnitQuirks(String)} applied quirks correctly.
      *
-     * @return "&"-joined list of active quirk names
+     * @return "{@literal &}"-joined list of active quirk names
      */
     public String quirkCheck() {
         StringJoiner quirksList = new StringJoiner("&");

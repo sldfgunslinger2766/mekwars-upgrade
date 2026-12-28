@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2005
  *
  * original author - nmorris (urgru@users.sourceforge.net)
@@ -24,6 +57,7 @@ package mekwars.common.gui.dialogs;
  */
 
 import java.io.Serial;
+import java.util.ResourceBundle;
 import java.util.Vector;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JFrame;
@@ -43,6 +77,8 @@ import mekwars.common.util.SpringLayoutHelper;
  * command to the server; pressing Cancel (or closing) simply disposes the dialog without side effects.
  */
 public class SellUnitDialog extends javax.swing.JDialog implements java.awt.event.ActionListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.dialogs.SellUnitDialog");
 
     /**
      * Serialization id for this {@link javax.swing.JDialog} subclass.
@@ -160,12 +196,12 @@ public class SellUnitDialog extends javax.swing.JDialog implements java.awt.even
         javax.swing.JPanel sellTextSpring = new javax.swing.JPanel(new javax.swing.SpringLayout());
 
         sellTextSpring.add(new javax.swing.JLabel("Minimum Bid:", javax.swing.SwingConstants.TRAILING));
-        minBidText.setToolTipText("Minimum bid you're willing to accept for the unit.");
+        minBidText.setToolTipText(MESSAGES.getString("minimumBidYouReWillingTo.toolTip"));
         minBidText.setText(client.getServerConfigs("MinBMSalesPrice"));
         sellTextSpring.add(minBidText);
 
         sellTextSpring.add(new javax.swing.JLabel("Sale Ticks:", javax.swing.SwingConstants.TRAILING));
-        ticksText.setToolTipText("Number of ticks the unit will remain on sale.");
+        ticksText.setToolTipText(MESSAGES.getString("numberOfTicksTheUnitWill.toolTip"));
         ticksText.setText(client.getServerConfigs("MinBMSalesTicks"));
         sellTextSpring.add(ticksText);
 

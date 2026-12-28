@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2008
  *
  * Original author - Torren (torren@users.sourceforge.net)
@@ -13,6 +46,7 @@
 package mekwars.common.gui.dialogs;
 
 import java.io.Serial;
+import java.util.ResourceBundle;
 
 import mekwars.common.Unit;
 import mekwars.common.campaign.CUnit;
@@ -38,6 +72,8 @@ import mekwars.common.util.SpringLayoutHelper;
  */
 public class PromotePilotDialog extends javax.swing.JFrame
       implements java.awt.event.ActionListener, java.awt.event.KeyListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.dialogs.PromotePilotDialog");
 
     /**
      * Required by {@link java.io.Serializable}; this dialog is never actually serialized over the wire.
@@ -94,18 +130,18 @@ public class PromotePilotDialog extends javax.swing.JFrame
         okayButton.addActionListener(this);
 
         if (demoting) {
-            okayButton.setText("Sell");
-            okayButton.setToolTipText("Sell Pilot Skill.");
+            okayButton.setText(MESSAGES.getString("sell"));
+            okayButton.setToolTipText(MESSAGES.getString("sellPilotSkill.toolTip"));
             okayButton.setMnemonic('S');
         } else {
-            okayButton.setToolTipText("Buy Pilot Skill.");
+            okayButton.setToolTipText(MESSAGES.getString("buyPilotSkill.toolTip"));
             okayButton.setMnemonic('B');
         }
 
         javax.swing.JButton cancelButton = new javax.swing.JButton("Close");
         cancelButton.setActionCommand(cancelCommand);
         cancelButton.addActionListener(this);
-        cancelButton.setToolTipText("Close dialog");
+        cancelButton.setToolTipText(MESSAGES.getString("closeDialog.toolTip"));
         cancelButton.setDefaultCapable(true);
 
         loadPanel();

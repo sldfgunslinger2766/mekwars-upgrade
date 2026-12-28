@@ -49,11 +49,11 @@
 
 package mekwars.server.campaign.pilot.skills;
 
+import megamek.common.units.Entity;
+import megamek.common.units.Mek;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
-import megamek.common.units.Entity;
-import megamek.common.units.Mek;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -68,7 +68,7 @@ public class PainResistanceSkill extends SPilotSkill {
     public PainResistanceSkill(int id) {
         super(id, "Pain Resistance", "PR");
         setDescription(
-              "When making consciousness rolls, 1 is added to all rolls. Also, damage received from ammo explosions is reduced to 1. Note: This ability is only used for BattleMechs.");
+              "When making consciousness rolls, 1 is added to all rolls. Also, damage received from ammo explosions is reduced to 1. Note: This ability is only used for BattleMeks.");
     }
 
     @Override

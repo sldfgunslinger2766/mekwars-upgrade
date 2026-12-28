@@ -34,6 +34,7 @@
 package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -44,6 +45,8 @@ import javax.swing.SwingConstants;
 import mekwars.common.VerticalLayout;
 
 public class DiscordAndDjangoPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.DiscordAndDjangoPanel");
 
     @Serial
     private static final long serialVersionUID = -4629994177197999929L;
@@ -81,40 +84,40 @@ public class DiscordAndDjangoPanel extends JPanel {
 
         panel0.add(new JLabel(desc));
 
-        panel1.setBorder(BorderFactory.createTitledBorder("Discord Webhooks"));
+        panel1.setBorder(BorderFactory.createTitledBorder(MESSAGES.getString("discordWebhooks.title")));
 
-        JCheckBox baseCheckBox = new JCheckBox("Enable Discord Webhooks");
+        JCheckBox baseCheckBox = new JCheckBox(MESSAGES.getString("enableDiscordWebhooks"));
         baseCheckBox.setName("DiscordEnable");
-        baseCheckBox.setToolTipText("Enable rankings and game output to be sent to a Discord channel");
+        baseCheckBox.setToolTipText(MESSAGES.getString("enableRankingsAndGameOutputTo.toolTip"));
         panel1.add(baseCheckBox);
 
         JTextField baseTextField = new JTextField(25);
-        panel1.add(new JLabel("Discord Webhook Address", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Address for the webhook to which game results and such should be sent.");
+        panel1.add(new JLabel(MESSAGES.getString("discordWebhookAddress"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("addressForTheWebhookToWhich.toolTip"));
         baseTextField.setName("DiscordWebHookAddress");
         panel1.add(baseTextField);
 
         panel2.setLayout(new VerticalLayout(5, VerticalLayout.CENTER, VerticalLayout.TOP));
-        panel2.setBorder(BorderFactory.createTitledBorder("Discord Bot Options"));
+        panel2.setBorder(BorderFactory.createTitledBorder(MESSAGES.getString("discordBotOptions.title")));
 
-        baseCheckBox = new JCheckBox("Enable Player Data Capture (JSON)");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("enablePlayerDataCaptureJson"));
         baseCheckBox.setToolTipText(
-              "<HTML>This allows the saving of player data to a JSON file for the discord bot to read from</HTML>");
+              MESSAGES.getString("thisAllowsTheSavingOfPlayer.toolTip"));
         baseCheckBox.setName("Enable_BotPlayerInfo");
         panel2a.add(baseCheckBox);
 
 
-        baseCheckBox = new JCheckBox("Enable Bot Chat Capture (TXT)");
-        baseCheckBox.setToolTipText("<HTML>Logs all chat to a file which the discord bot can read from</HTML>");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("enableBotChatCaptureTxt"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("logsAllChatToAFile.toolTip"));
         baseCheckBox.setName("Enable_Bot_Chat");
         panel2a.add(baseCheckBox);
 
 
-        JLabel baseLabel = new JLabel("Chat Buffer Location:");
+        JLabel baseLabel = new JLabel(MESSAGES.getString("chatBufferLocation"));
         baseLabel.setHorizontalAlignment(JLabel.RIGHT);
         baseTextField = new JTextField(30);
         baseTextField.setToolTipText(
-              "<HTML>Location of file to use with bot, the code 'should' generate this file if it does not exit </HTML>");
+              MESSAGES.getString("locationOfFileToUseWith.toolTip"));
         baseTextField.setName("Bot_Buffer_Location");
         panel2b.add(baseLabel);
         panel2b.add(baseTextField);
@@ -122,14 +125,14 @@ public class DiscordAndDjangoPanel extends JPanel {
         panel2.add(panel2a);
         panel2.add(panel2b);
 
-        panel3.setBorder(BorderFactory.createTitledBorder("DJANGO Battle Board Options"));
+        panel3.setBorder(BorderFactory.createTitledBorder(MESSAGES.getString("djangoBattleBoardOptions.title")));
         panel3.setLayout(new VerticalLayout(5, VerticalLayout.CENTER, VerticalLayout.TOP));
 
         panel3.add(new JLabel(desc2));
 
-        baseCheckBox = new JCheckBox("Battle Save (JSON)");
+        baseCheckBox = new JCheckBox(MESSAGES.getString("battleSaveJson"));
         baseCheckBox.setToolTipText(
-              "<HTML>Saves battles to json for django battle board at data/django/battles/ </HTML>");
+              MESSAGES.getString("savesBattlesToJsonForDjango.toolTip"));
         baseCheckBox.setName("Django_CaptureBattleAsJson");
         panel3.add(baseCheckBox);
 

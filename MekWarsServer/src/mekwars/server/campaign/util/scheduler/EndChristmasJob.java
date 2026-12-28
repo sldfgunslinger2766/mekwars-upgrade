@@ -35,6 +35,7 @@ package mekwars.server.campaign.util.scheduler;
 
 import static org.quartz.JobBuilder.newJob;
 import static org.quartz.TriggerBuilder.newTrigger;
+
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import org.quartz.Job;
@@ -84,8 +85,6 @@ public class EndChristmasJob implements Job {
 
     /**
      * A method to stop execution of this job and remove it from the scheduler.  Called when rescheduling Christmas.
-     *
-     * @param userName
      */
     public static void stop() {
         TriggerKey key = new TriggerKey("endChristmasTrigger", "ChristmasGroup");

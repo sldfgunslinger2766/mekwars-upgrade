@@ -36,7 +36,7 @@ package mekwars.admin.dialog;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.HashMap;
-
+import java.util.ResourceBundle;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -52,6 +52,8 @@ import mekwars.common.campaign.targetsystems.TargetTypeOutOfBoundsException;
 import mekwars.common.util.SpringLayoutHelper;
 
 public class BannedTargetingDialog implements ActionListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.BannedTargetingDialog");
 
     private final static String okayCommand = "Add";
     private final static String cancelCommand = "Close";
@@ -64,15 +66,15 @@ public class BannedTargetingDialog implements ActionListener {
     public BannedTargetingDialog(IClient client) {
         this.client = client;
 
-        JButton okayButton = new JButton("Save");
+        JButton okayButton = new JButton(MESSAGES.getString("save"));
         okayButton.setActionCommand(okayCommand);
-        JButton cancelButton = new JButton("Close");
+        JButton cancelButton = new JButton(MESSAGES.getString("close"));
         cancelButton.setActionCommand(cancelCommand);
 
         okayButton.addActionListener(this);
         cancelButton.addActionListener(this);
-        okayButton.setToolTipText("Save");
-        cancelButton.setToolTipText("Exit without saving changes");
+        okayButton.setToolTipText(MESSAGES.getString("save"));
+        cancelButton.setToolTipText(MESSAGES.getString("exitWithoutSavingChanges.toolTip"));
 
         JPanel banPanel = new JPanel();//player name, etc
 

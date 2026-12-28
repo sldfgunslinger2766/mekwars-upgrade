@@ -46,6 +46,7 @@ import java.awt.event.WindowEvent;
 import java.io.Serial;
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.ResourceBundle;
 import java.util.regex.PatternSyntaxException;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
@@ -95,6 +96,8 @@ import mekwars.common.util.UnitUtils;
  * user in the meantime.
  */
 public class NewUnitViewerDialog extends JDialog implements Runnable, KeyListener, ActionListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.dialogs.NewUnitViewerDialog");
     /** Plain unit browser/inspector mode; selecting a unit has no side effect beyond closing the dialog. */
     public static final int UNIT_VIEWER = 0;
     /** Mode for picking a unit to attach an OmniMek variant price/BV/fluff modifier to. */
@@ -248,10 +251,10 @@ public class NewUnitViewerDialog extends JDialog implements Runnable, KeyListene
         btnAdvSearch = new JButton();
         btnResetSearch = new JButton();
 
-        JLabel lblType = new JLabel("Type");
-        JLabel lblWeight = new JLabel("Weight Class");
-        JLabel lblUnitType = new JLabel("Unit Type");
-        JLabel lblFilter = new JLabel("Filter");
+        JLabel lblType = new JLabel(MESSAGES.getString("type"));
+        JLabel lblWeight = new JLabel(MESSAGES.getString("weightClass"));
+        JLabel lblUnitType = new JLabel(MESSAGES.getString("unitType"));
+        JLabel lblFilter = new JLabel(MESSAGES.getString("filter"));
         lblImage = new JLabel();
 
         getContentPane().setLayout(new GridBagLayout());
@@ -423,7 +426,7 @@ public class NewUnitViewerDialog extends JDialog implements Runnable, KeyListene
 
         panelSearchButtons.setLayout(new GridBagLayout());
 
-        btnAdvSearch.setText("Advanced Search"); //$NON-NLS-1$
+        btnAdvSearch.setText(MESSAGES.getString("advancedSearch")); //$NON-NLS-1$
         btnAdvSearch.addActionListener(this);
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -432,7 +435,7 @@ public class NewUnitViewerDialog extends JDialog implements Runnable, KeyListene
         gridBagConstraints.anchor = GridBagConstraints.WEST;
         panelSearchButtons.add(btnAdvSearch, gridBagConstraints);
 
-        btnResetSearch.setText("Reset"); //$NON-NLS-1$
+        btnResetSearch.setText(MESSAGES.getString("reset")); //$NON-NLS-1$
         btnResetSearch.addActionListener(this);
         btnResetSearch.setEnabled(false);
         gridBagConstraints = new GridBagConstraints();
@@ -453,19 +456,19 @@ public class NewUnitViewerDialog extends JDialog implements Runnable, KeyListene
 
         panelOKButtons.setLayout(new GridBagLayout());
 
-        btnSelect.setText("Select");
+        btnSelect.setText(MESSAGES.getString("select"));
         btnSelect.addActionListener(this);
         panelOKButtons.add(btnSelect, new GridBagConstraints());
 
-        btnSelectClose.setText("Select & Close");
+        btnSelectClose.setText(MESSAGES.getString("selectClose"));
         btnSelectClose.addActionListener(this);
         panelOKButtons.add(btnSelectClose, new GridBagConstraints());
 
-        btnClose.setText("Close");
+        btnClose.setText(MESSAGES.getString("close"));
         btnClose.addActionListener(this);
         panelOKButtons.add(btnClose, new GridBagConstraints());
 
-        btnShowBV.setText("Show BV Calculation"); //$NON-NLS-1$
+        btnShowBV.setText(MESSAGES.getString("showBvCalculation")); //$NON-NLS-1$
         btnShowBV.addActionListener(this);
         panelOKButtons.add(btnShowBV, new GridBagConstraints());
 
@@ -768,7 +771,7 @@ public class NewUnitViewerDialog extends JDialog implements Runnable, KeyListene
             tScroll.setPreferredSize(size);
             JOptionPane.showMessageDialog(null,
                   tScroll,
-                  "BV",
+                  MESSAGES.getString("bv"),
                   JOptionPane.INFORMATION_MESSAGE,
                   null);
         } else if (actionEvent.getSource().equals(btnAdvSearch)) {
@@ -990,5 +993,3 @@ public class NewUnitViewerDialog extends JDialog implements Runnable, KeyListene
         this.selectorSizeWidth = selectorSizeWidth;
     }
 }
-
-

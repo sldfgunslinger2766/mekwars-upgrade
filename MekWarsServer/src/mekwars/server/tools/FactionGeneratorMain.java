@@ -47,10 +47,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import jakarta.annotation.Nullable;
 import megamek.MMConstants;
 import megamek.client.ui.clientGUI.GUIPreferences;
 import mekwars.common.gui.ClientTheme;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Starts the faction generator: with a window if there are no arguments, and otherwise on the command line. Run it in

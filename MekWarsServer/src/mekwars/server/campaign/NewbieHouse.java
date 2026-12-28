@@ -93,7 +93,7 @@ public class NewbieHouse extends NonConqHouse {
     /**
      * @return int number of bays given to SOLies
      *
-     * @urgru 8/18/04
+     * urgru 8/18/04
      *       <p>
      *       Override the getBaysProvided from SHouse and return NewbieHouseBays from the campaignconfig.txt
      */
@@ -259,7 +259,7 @@ public class NewbieHouse extends NonConqHouse {
      * <p>
      * Retuns a string which is (sometimes) added to the enroll/reset messages sent to the player.
      *
-     * @urgru 12/29/04
+     * urgru 12/29/04
      */
     public String getNewSOLUnits(SPlayer p, String houseName) {
 
@@ -284,7 +284,7 @@ public class NewbieHouse extends NonConqHouse {
         int numHInf = CampaignMain.campaignMain.getIntegerConfig("SOLHeavyInf");
         int numAInf = CampaignMain.campaignMain.getIntegerConfig("SOLAssaultInf");
 
-        //protomechs
+        //ProtoMeks
         int numLPM = CampaignMain.campaignMain.getIntegerConfig("SOLLightProtoMek");
         int numMPM = CampaignMain.campaignMain.getIntegerConfig("SOLMediumProtoMek");
         int numHPM = CampaignMain.campaignMain.getIntegerConfig("SOLHeavyProtoMek");

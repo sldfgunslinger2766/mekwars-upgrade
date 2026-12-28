@@ -1,0 +1,48 @@
+// Makes a Windows program (.exe) that starts the jar next to it, like MegaMek, MegaMekLab and MekHQ do. Apply this after
+// runnable-jar.gradle, and set ext.windowsProgram first:
+//
+//   name     the name of the program, without ".exe"
+//   title    what Windows shows for it
+//   header   'gui', or 'console' for a program that writes to a console
+//   memory   the largest heap in MB; the same as in the start scripts and in distributions.gradle
+//   options  more options for Java; also the same
+//
+// It uses the Java in "runtime" that every folder and archive has, or else an installed one.
+
+apply plugin: 'edu.sc.seis.launch4j'
+
+launch4j {
+    mainClassName = application.mainClass
+    outfile = "${windowsProgram.name}.exe"
+    headerType = windowsProgram.header
+    icon = file("${rootDir}/../mm-data/data/images/misc/megamek.ico").path
+    jarTask = project.tasks.jar
+    // The jar stays outside, so that the updater can replace it. Its manifest lists the libraries.
+    dontWrapJar = true
+    copyConfigurable = []
+    classpath = [jar.archiveFileName.get()]
+
+    // settings and data are read relative to the folder of the program
+    chdir = '.'
+    bundledJrePath = 'runtime/windows-x64;%JAVA_HOME%;%PATH%'
+    requires64Bit = true
+    jreMinVersion = '21'
+    maxHeapSize = windowsProgram.memory
+    // "java -jar" takes the packages to open from the manifest, but this starts the main class
+    jvmOptions = ['-XX:-UseBASE64Intrinsics', '--add-opens=java.base/java.util=ALL-UNNAMED',
+                  '--add-opens=java.base/java.util.concurrent=ALL-UNNAMED'] + windowsProgram.options
+    stayAlive = (windowsProgram.header == 'console')
+
+    version = mekwarsVersion
+    textVersion = mekwarsVersion
+    windowTitle = windowsProgram.title
+    productName = 'MekWars'
+    internalName = windowsProgram.name
+    fileDescription = windowsProgram.title
+    companyName = 'MegaMek Development Team'
+    copyright = '2026 MegaMek Development Team.'
+    trademarks = 'MechWarrior, BattleMech, `Mech and AeroTech - The Topps Company, Inc. Catalyst Game Labs - InMediaRes Productions, LLC.'
+    downloadUrl = 'https://adoptium.net/temurin/releases/?version=21'
+    messagesJreNotFoundError = 'Java was not found. Unpack MekWars again to restore the runtime folder, or install Java 21.'
+    messagesJreVersionError = 'MekWars needs Java 21 or newer. Unpack MekWars again to restore the runtime folder, or install Java 21.'
+}

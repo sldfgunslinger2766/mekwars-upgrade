@@ -50,6 +50,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.event.ActionEvent;
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JOptionPane;
@@ -81,6 +82,7 @@ import mekwars.common.util.UnitUtils;
  */
 
 public class CHQPanel extends JPanel {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.panels.CHQPanel");
 
     @Serial
     private static final long serialVersionUID = -5137503055464771160L;
@@ -244,11 +246,11 @@ public class CHQPanel extends JPanel {
         JPanel hqButtonSpring = new JPanel(new SpringLayout());
         pnlMeksButtons.removeAll();
 
-        btnAddLance.setText("Create New Army");
+        btnAddLance.setText(MESSAGES.getString("createNewArmy"));
         btnAddLance.addActionListener(this::btnAddLanceActionPerformed);
         hqButtonSpring.add(btnAddLance);
 
-        btnRemoveAllArmies.setText("Remove All Armies");
+        btnRemoveAllArmies.setText(MESSAGES.getString("removeAllArmies"));
         btnRemoveAllArmies.addActionListener(this::btnRemoveAllArmiesActionPerformed);
         hqButtonSpring.add(btnRemoveAllArmies);
 
@@ -259,7 +261,7 @@ public class CHQPanel extends JPanel {
         CPlayer player = client.getPlayer();
         if (player != null) {
             if (player.getMyHouse().getName().equalsIgnoreCase(client.getServerConfigs("NewbieHouseName"))) {
-                newbieResetUnitsButton.setText("Reset Units");
+                newbieResetUnitsButton.setText(MESSAGES.getString("resetUnits"));
                 newbieResetUnitsButton.addActionListener(this::newbieResetUnitsButtonActionPerformed);
                 hqButtonSpring.add(newbieResetUnitsButton);
                 numButtons++;
@@ -267,18 +269,18 @@ public class CHQPanel extends JPanel {
         }
 
         if (useAdvanceRepairs) {
-            repairAllUnitsButton.setText("Repair All Units");
+            repairAllUnitsButton.setText(MESSAGES.getString("repairAllUnits"));
             repairAllUnitsButton.addActionListener(this::repairAllUnitsButtonActionPerformed);
             hqButtonSpring.add(repairAllUnitsButton);
             numButtons++;
 
-            reloadAllUnitsButton.setText("Reload All Units");
+            reloadAllUnitsButton.setText(MESSAGES.getString("reloadAllUnits"));
             reloadAllUnitsButton.addActionListener(this::reloadAllUnitsButtonActionPerformed);
             hqButtonSpring.add(reloadAllUnitsButton);
             numButtons++;
         }
 
-        setCamoButton.setText("Change Camo");
+        setCamoButton.setText(MESSAGES.getString("changeCamo"));
         setCamoButton.addActionListener(this::setCamoButtonActionPerformed);
         hqButtonSpring.add(setCamoButton);
 
@@ -286,7 +288,7 @@ public class CHQPanel extends JPanel {
         if (player != null) {
             if (player.getMyHouse().getName().equalsIgnoreCase(client.getServerConfigs("NewbieHouseName"))
                       && client.getServerConfigs("Sol_FreeBuild").equalsIgnoreCase("true")) {
-                solFreeBuildButton.setText("Create Unit");
+                solFreeBuildButton.setText(MESSAGES.getString("createUnit"));
                 solFreeBuildButton.addActionListener(this::solFreeBuildButtonActionPerformed);
                 hqButtonSpring.add(solFreeBuildButton);
                 numButtons++;
@@ -294,7 +296,7 @@ public class CHQPanel extends JPanel {
             //also spawn button if post defection option is set
             if (!player.getMyHouse().getName().equalsIgnoreCase(client.getServerConfigs("NewbieHouseName"))
                       && client.getServerConfigs("FreeBuild_PostDefection").equalsIgnoreCase("true")) {
-                solFreeBuildButton.setText("Create Unit");
+                solFreeBuildButton.setText(MESSAGES.getString("createUnit"));
                 solFreeBuildButton.addActionListener(this::solFreeBuildButtonActionPerformed);
                 hqButtonSpring.add(solFreeBuildButton);
                 numButtons++;
@@ -329,8 +331,8 @@ public class CHQPanel extends JPanel {
         }
         //get confirm
         int result = JOptionPane.showConfirmDialog(client.getMainFrame(),
-              "Are you sure you want to remove all of your armies?",
-              "Remove all armies?",
+              MESSAGES.getString("areYouSureYouWantTo"),
+              MESSAGES.getString("removeAllArmies2"),
               JOptionPane.YES_NO_OPTION);
         if (result == JOptionPane.NO_OPTION) {
             return;        //Baruk Khazad! 20151204 - end block 1
@@ -372,8 +374,8 @@ public class CHQPanel extends JPanel {
     private void reloadAllUnitsButtonActionPerformed(ActionEvent evt) {
         if (!client.getPlayer().getHangar().isEmpty()) {
             int result = JOptionPane.showConfirmDialog(client.getMainFrame(),
-                  "Are you sure you want to reload all the ammo on all your units?",
-                  "Reload all units?",
+                  MESSAGES.getString("areYouSureYouWantTo2"),
+                  MESSAGES.getString("reloadAllUnits2"),
                   JOptionPane.YES_NO_OPTION);
 
             if (result == JOptionPane.YES_OPTION) {

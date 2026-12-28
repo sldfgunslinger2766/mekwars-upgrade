@@ -63,7 +63,7 @@ package mekwars.server.MWChatServer.commands;
 /**
  * An object that can process a message that came from the client side.
  *
- * @see com.lyrisoft.chat.server.remote.command
+ * Originally: com.lyrisoft.chat.server.remote.command
  */
 public interface ICommandProcessorRemote {
     /**
@@ -82,7 +82,7 @@ public interface ICommandProcessorRemote {
      * to type, not the actual parameters according to the protocol. (The client program knows how to add implicit
      * paramaters, such as the time argument for ping)
      *
-     * @param name the name to use in constructing the usage line
+     * @param myName the name to use in constructing the usage line
      *
      * @return the usage line
      */
@@ -104,7 +104,7 @@ public interface ICommandProcessorRemote {
      *
      * @return the minimum access level required to carry out this command.
      *
-     * @see com.lyrisoft.chat.server.remote.IAuthenticator
+     * Originally: com.lyrisoft.chat.server.remote.IAuthenticator
      */
     public int accessRequired();
 

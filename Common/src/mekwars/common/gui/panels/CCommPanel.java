@@ -53,6 +53,7 @@ import java.awt.event.MouseListener;
 import java.io.Serial;
 import java.io.StringReader;
 import java.util.List;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import javax.swing.*;
 import javax.swing.event.ChangeEvent;
@@ -84,6 +85,7 @@ import mekwars.common.util.StringUtils;
  * fire user-configurable chat macros (see {@link #processFunctionKeyCommand(String)}).
  */
 public class CCommPanel extends JPanel implements ChangeListener, ComponentListener, MouseListener {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.panels.CCommPanel");
     /** Tab index/id for the main (global faction) chat channel. */
     public static final int CHANNEL_MAIN = 0;
     /** Tab index/id for the house (sub-faction) mail channel. */
@@ -235,7 +237,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
          * Instead of making 6 HyperLinkListeners, make one here and use it for
          * all tabs.
          *
-         * @urgru 7.17.05
+         * urgru 7.17.05
          */
         MMNetHyperLinkListener chatHLL = new MMNetHyperLinkListener(this.client);
 
@@ -1012,7 +1014,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
      */
     public void createModTab() {
         String tabText = "Mod Mail";
-        CommTPane.addTab(tabText, null, ModMailPanel, "Mod Communication Channel (Alt + O)");
+        CommTPane.addTab(tabText, null, ModMailPanel, MESSAGES.getString("modCommunicationChannelAltO"));
         int index = CommTPane.indexOfComponent(ModMailPanel);
         int mnemo = CommTPane.getTitleAt(index).indexOf("O");
 
@@ -1035,7 +1037,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
     public void createErrorTab() {
         String tabText = "Error Log";
 
-        CommTPane.addTab(tabText, null, ErrorLogPanel, "Error Log Channel (Alt + R)");
+        CommTPane.addTab(tabText, null, ErrorLogPanel, MESSAGES.getString("errorLogChannelAltR"));
         int index = CommTPane.indexOfComponent(ErrorLogPanel);
         int mnemo = CommTPane.getTitleAt(index).indexOf("R");
         if (mnemo == -1) {mnemo = CommTPane.getTitleAt(index).indexOf("r");}
@@ -1330,7 +1332,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
 
             pane.requestFocusInWindow();
             // Information
-            JMenuItem copy = new JMenuItem("Copy");
+            JMenuItem copy = new JMenuItem(MESSAGES.getString("copy"));
 
             if (pane.getSelectionStart() == pane.getSelectionEnd()) {copy.setActionCommand("");} else {
                 copy.setActionCommand(pane.getSelectedText());
@@ -1346,7 +1348,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
 
             clipboard.addSeparator();
 
-            copy = new JMenuItem("Select All");
+            copy = new JMenuItem(MESSAGES.getString("selectAll"));
             copy.setActionCommand(pane.getName());
             copy.addActionListener(actionEvent -> {
                 int index = MathUtility.parseInt(actionEvent.getActionCommand(), 0);
@@ -1374,7 +1376,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         // offer to close error tab
         if (CommTPane.getSelectedIndex() == CommTPane.indexOfComponent(ErrorLogPanel)) {
             JPopupMenu popup = new JPopupMenu();
-            JMenuItem info = new JMenuItem("Close");
+            JMenuItem info = new JMenuItem(MESSAGES.getString("close"));
             info.addActionListener(actionEvent -> CommTPane.remove(CommTPane.getSelectedComponent()));
             popup.add(info);
             popup.show(mouseEvent.getComponent(), mouseEvent.getX(), mouseEvent.getY());
@@ -1385,7 +1387,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
                   CommTPane.getSelectedComponent() instanceof JPanel panel) {
             if (panel.getName().startsWith("Mail Tab ")) {
                 JPopupMenu popup = new JPopupMenu();
-                JMenuItem info = new JMenuItem("Close");
+                JMenuItem info = new JMenuItem(MESSAGES.getString("close"));
                 info.addActionListener(actionEvent -> CommTPane.remove(CommTPane.getSelectedComponent()));
                 popup.add(info);
                 popup.show(mouseEvent.getComponent(), mouseEvent.getX(), mouseEvent.getY());
@@ -1406,7 +1408,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
      */
     private @Nonnull JPopupMenu getClipboard() {
         JPopupMenu clipboard = new JPopupMenu();
-        JMenuItem copy = new JMenuItem("Cut");
+        JMenuItem copy = new JMenuItem(MESSAGES.getString("cut"));
 
         copy.addActionListener(actionEvent -> {
             StringSelection stringSelection = new StringSelection(chatField.getSelectedText());
@@ -1424,7 +1426,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
 
         clipboard.add(copy);
 
-        copy = new JMenuItem("Copy");
+        copy = new JMenuItem(MESSAGES.getString("copy"));
         copy.addActionListener(actionEvent -> {
             StringSelection stringSelection = new StringSelection(chatField.getSelectedText());
             Clipboard clipboard3 = Toolkit.getDefaultToolkit().getSystemClipboard();
@@ -1433,7 +1435,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
 
         clipboard.add(copy);
 
-        copy = new JMenuItem("Paste");
+        copy = new JMenuItem(MESSAGES.getString("paste"));
         copy.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent actionEvent) {
                 Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
@@ -1453,7 +1455,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
 
         clipboard.add(copy);
 
-        copy = new JMenuItem("Delete");
+        copy = new JMenuItem(MESSAGES.getString("delete"));
         copy.addActionListener(actionEvent -> {
             try {
                 String newText = chatField.getText(0, chatField.getSelectionStart());
@@ -1469,7 +1471,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
 
         clipboard.addSeparator();
 
-        copy = new JMenuItem("Select All");
+        copy = new JMenuItem(MESSAGES.getString("selectAll"));
         copy.addActionListener(actionEvent -> chatField.selectAll());
 
         clipboard.add(copy);

@@ -88,7 +88,7 @@ public class OperationLoader {
      * <p>
      * - See Properties javadoc for additional commenting info.
      *
-     * @urgru 5/30/05
+     * urgru 5/30/05
      */
     public Operation loadOpValues(String opName) {
         Properties opValues = new Properties();
@@ -126,7 +126,7 @@ public class OperationLoader {
      * NOTE: addition of modops to standard Op's mod treemaps is handled in OperationManager.java, shortly after this
      * load method.
      *
-     * @urgru 6/10/05
+     * urgru 6/10/05
      */
     public ModifyingOperation loadModOpValues(String opName) {
 

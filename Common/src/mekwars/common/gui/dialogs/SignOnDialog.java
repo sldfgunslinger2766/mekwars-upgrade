@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -17,6 +50,8 @@
 
 package mekwars.common.gui.dialogs;
 
+import java.util.ResourceBundle;
+
 import mekwars.common.campaign.clientutils.protocol.IClient;
 
 /**
@@ -34,6 +69,7 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
  * pressing Enter in the last field (Data Port) automatically triggers the OK button.
  */
 public final class SignOnDialog implements java.awt.event.ActionListener {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.dialogs.SignOnDialog");
 
     // Action-command strings identifying which field/button fired an ActionEvent; used only to decide which
     // field to move focus to next (see actionPerformed).
@@ -100,14 +136,14 @@ public final class SignOnDialog implements java.awt.event.ActionListener {
         cancelButton.addActionListener(this);
 
         // Set tool tips (balloon help)
-        usernameLabel.setToolTipText("Username for remote systems");
-        passwordLabel.setToolTipText("Password for remote systems");
-        ipaddressLabel.setToolTipText("IP address for remote systems");
-        chatPortLabel.setToolTipText("Port which server uses to host chat");
-        dataPortLabel.setToolTipText("Port which server uses to host data");
-        okayButton.setToolTipText("Use this username and password");
-        cancelButton.setToolTipText("Quit MekWars");
-        ipaddressField.setToolTipText("IP address for remote systems");
+        usernameLabel.setToolTipText(MESSAGES.getString("usernameForRemoteSystems.toolTip"));
+        passwordLabel.setToolTipText(MESSAGES.getString("passwordForRemoteSystems.toolTip"));
+        ipaddressLabel.setToolTipText(MESSAGES.getString("ipAddressForRemoteSystems.toolTip"));
+        chatPortLabel.setToolTipText(MESSAGES.getString("portWhichServerUsesToHost.toolTip"));
+        dataPortLabel.setToolTipText(MESSAGES.getString("portWhichServerUsesToHost.toolTip2"));
+        okayButton.setToolTipText(MESSAGES.getString("useThisUsernameAndPassword.toolTip"));
+        cancelButton.setToolTipText(MESSAGES.getString("quitMekwars.toolTip"));
+        ipaddressField.setToolTipText(MESSAGES.getString("ipAddressForRemoteSystems.toolTip"));
 
         // Create the panel holding the labels and text fields
         javax.swing.JPanel textPanel = new javax.swing.JPanel(new java.awt.GridLayout(5, 4), false);

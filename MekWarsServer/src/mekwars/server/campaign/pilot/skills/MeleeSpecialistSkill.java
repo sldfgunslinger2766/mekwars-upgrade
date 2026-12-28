@@ -53,12 +53,12 @@
  */
 package mekwars.server.campaign.pilot.skills;
 
-import mekwars.common.MegaMekPilotOption;
-import mekwars.common.Unit;
-import mekwars.common.campaign.pilot.Pilot;
 import megamek.common.battleArmor.BattleArmor;
 import megamek.common.units.Entity;
 import megamek.common.units.Mek;
+import mekwars.common.MegaMekPilotOption;
+import mekwars.common.Unit;
+import mekwars.common.campaign.pilot.Pilot;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -69,7 +69,7 @@ public class MeleeSpecialistSkill extends SPilotSkill {
     public MeleeSpecialistSkill(int id) {
         super(id, "Melee Specialist", "MS");
         setDescription(
-              "Enables the unit to do 1 additional point of damage with physical attacks and subtracts one from the attacker movement modifier (to a minimum of zero). Note: This ability is only used for BattleMechs.");
+              "Enables the unit to do 1 additional point of damage with physical attacks and subtracts one from the attacker movement modifier (to a minimum of zero). Note: This ability is only used for BattleMeks.");
     }
 
     public MeleeSpecialistSkill() {

@@ -164,7 +164,6 @@ public class MekStatistics implements Cloneable, Comparable<MekStatistics> {
     /**
      * @return Integer
      *
-     * @hibernate.property
      */
     public int getOriginalBV() {
         if (OriginalBV == 0 && getMekFileName() != null) {
@@ -198,7 +197,6 @@ public class MekStatistics implements Cloneable, Comparable<MekStatistics> {
     /**
      * @return Integer
      *
-     * @hibernate.property
      */
     public int getGamesPlayed() {
         return gamesPlayed;
@@ -216,7 +214,6 @@ public class MekStatistics implements Cloneable, Comparable<MekStatistics> {
     /**
      * @return Integer
      *
-     * @hibernate.property
      */
     public int getGamesWon() {
         return gamesWon;
@@ -233,7 +230,6 @@ public class MekStatistics implements Cloneable, Comparable<MekStatistics> {
     /**
      * @return Integer
      *
-     * @hibernate.property
      */
     public int getMekSize() {
         return mekSize;
@@ -246,7 +242,6 @@ public class MekStatistics implements Cloneable, Comparable<MekStatistics> {
     /**
      * @return Integer
      *
-     * @hibernate.property
      */
     public int getTimesScrapped() {
         return timesScrapped;
@@ -267,7 +262,6 @@ public class MekStatistics implements Cloneable, Comparable<MekStatistics> {
     /**
      * @return Integer
      *
-     * @hibernate.property
      */
     public long getLastTimeUpdated() {
         return lastTimeUpdated;
@@ -291,7 +285,6 @@ public class MekStatistics implements Cloneable, Comparable<MekStatistics> {
     /**
      * @return Integer
      *
-     * @hibernate.property
      */
     public int getCurrentGamesPlayed() {
         return currentGamesPlayed;
@@ -304,7 +297,6 @@ public class MekStatistics implements Cloneable, Comparable<MekStatistics> {
     /**
      * @return Integer
      *
-     * @hibernate.property
      */
     public int getCurrentGamesWon() {
         return currentGamesWon;

@@ -80,7 +80,7 @@ import mekwars.common.util.UnitFileNames;
  * <p>
  * {@link BuildTableFile} describes the files.
  *
- * @originalauthor Helge Richter
+ * Original author: Helge Richter
  */
 
 public class BuildTable {
@@ -202,7 +202,7 @@ public class BuildTable {
 
     /**
      * @param faction The Faction (i.e. - founder, Davion)
-     * @param size    The weight class (i.e. - Light)
+     * @param weightclass The weight class (i.e. - Light)
      * @param dir     The Directory (i.e. - standard, rare)
      * @param Type    The Type of Entity (i.e. - Unit.MEK, Unit.VEHICLE)
      *

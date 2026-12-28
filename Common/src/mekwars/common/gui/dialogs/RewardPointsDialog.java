@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -18,6 +51,7 @@
 package mekwars.common.gui.dialogs;
 
 import java.util.Objects;
+import java.util.ResourceBundle;
 
 import mekwars.common.House;
 import mekwars.common.Planet;
@@ -54,6 +88,8 @@ import mekwars.common.util.UnitUtils;
  * {@code refreshFactory} chat command to the server.
  */
 public final class RewardPointsDialog implements java.awt.event.ActionListener, java.awt.event.KeyListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.dialogs.RewardPointsDialog");
 
     /** Action command for the "OK" button. */
     private final static String okayCommand = "Okay";
@@ -262,8 +298,8 @@ public final class RewardPointsDialog implements java.awt.event.ActionListener, 
 
         okayButton.addActionListener(this);
         cancelButton.addActionListener(this);
-        okayButton.setToolTipText("Save Options");
-        cancelButton.setToolTipText("Exit without saving changes");
+        okayButton.setToolTipText(MESSAGES.getString("saveOptions.toolTip"));
+        cancelButton.setToolTipText(MESSAGES.getString("exitWithoutSavingChanges.toolTip"));
         factionComboBox.addActionListener(this);
         rewardsComboBox.addActionListener(this);
         weightComboBox.addActionListener(this);
@@ -290,36 +326,36 @@ public final class RewardPointsDialog implements java.awt.event.ActionListener, 
         javax.swing.JLabel rewardLabel = new javax.swing.JLabel("Reward Type:",
               javax.swing.SwingConstants.TRAILING);
         comboPanel.add(rewardLabel);
-        rewardsComboBox.setToolTipText("Select your Reward Type");
+        rewardsComboBox.setToolTipText(MESSAGES.getString("selectYourRewardType.toolTip"));
         comboPanel.add(rewardsComboBox);
 
         comboPanel.add(factionLabel);
-        factionComboBox.setToolTipText("Select the faction build table you wish to use");
+        factionComboBox.setToolTipText(MESSAGES.getString("selectTheFactionBuildTableYou.toolTip"));
         comboPanel.add(factionComboBox);
 
         comboPanel.add(unitLabel);
-        unitComboBox.setToolTipText("Select the Unit Type");
+        unitComboBox.setToolTipText(MESSAGES.getString("selectTheUnitType.toolTip"));
         comboPanel.add(unitComboBox);
 
         comboPanel.add(weightLabel);
-        weightComboBox.setToolTipText("Unit Weight Class");
+        weightComboBox.setToolTipText(MESSAGES.getString("unitWeightClass.toolTip"));
         comboPanel.add(weightComboBox);
 
         comboPanel.add(pUnitsLabel);
-        pUnitsComboBox.setToolTipText("Unit");
+        pUnitsComboBox.setToolTipText(MESSAGES.getString("unit.toolTip"));
         comboPanel.add(pUnitsComboBox);
 
         comboPanel.add(repodLabel);
-        rePodComboBox.setToolTipText("Repod Selection Type");
+        rePodComboBox.setToolTipText(MESSAGES.getString("repodSelectionType.toolTip"));
         comboPanel.add(rePodComboBox);
 
         comboPanel.add(refreshLabel);
-        refreshComboBox.setToolTipText("Refresh Factory");
+        refreshComboBox.setToolTipText(MESSAGES.getString("refreshFactory.toolTip"));
         comboPanel.add(refreshComboBox);
 
         if (this.client.isUsingAdvanceRepairs()) {
             comboPanel.add(techComboLabel);
-            techComboBox.setToolTipText("Tech Selection Type");
+            techComboBox.setToolTipText(MESSAGES.getString("techSelectionType.toolTip"));
             techComboBox.setSelectedIndex(0);
             comboPanel.add(techComboBox);
         }
@@ -338,7 +374,7 @@ public final class RewardPointsDialog implements java.awt.event.ActionListener, 
         costPanel.add(costLabel);
         rewardPanel.add(costPanel);
 
-        costLabel.setText("Result: no expenditure");
+        costLabel.setText(MESSAGES.getString("resultNoExpenditure"));
 
         try {
             factionComboBox.setSelectedItem(this.client.getPlayer().getHouse());

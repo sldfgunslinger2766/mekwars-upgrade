@@ -39,6 +39,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
 import java.io.Serial;
+import java.util.ResourceBundle;
 import java.util.stream.Stream;
 import javax.swing.AbstractAction;
 import javax.swing.JPanel;
@@ -74,6 +75,7 @@ import mekwars.common.gui.CMainFrame;
  */
 
 public class CMainPanel extends JPanel implements ChangeListener, ComponentListener {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.panels.CMainPanel");
     private static final MMLogger LOGGER = MMLogger.create(CMainPanel.class);
 
     @Serial
@@ -251,10 +253,10 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
         if (client.getConfig().isParam("BME_TAB_VISIBLE") &&
                   Boolean.parseBoolean(client.getServerConfigs("UsePartsBlackMarket"))) {
             BMETabbed = new JTabbedPane(SwingConstants.BOTTOM);
-            BMETabbed.addTab("Ammo", new CBMPartsPanel(client, BMEquipment.PART_AMMO));
-            BMETabbed.addTab("Armor", new CBMPartsPanel(client, BMEquipment.PART_ARMOR));
-            BMETabbed.addTab("Weapons", new CBMPartsPanel(client, BMEquipment.PART_WEAPON));
-            BMETabbed.addTab("Misc", new CBMPartsPanel(client, BMEquipment.PART_MISC));
+            BMETabbed.addTab(MESSAGES.getString("ammo"), new CBMPartsPanel(client, BMEquipment.PART_AMMO));
+            BMETabbed.addTab(MESSAGES.getString("armor"), new CBMPartsPanel(client, BMEquipment.PART_ARMOR));
+            BMETabbed.addTab(MESSAGES.getString("weapons"), new CBMPartsPanel(client, BMEquipment.PART_WEAPON));
+            BMETabbed.addTab(MESSAGES.getString("misc"), new CBMPartsPanel(client, BMEquipment.PART_MISC));
             BMESelect = new CMainPanel.CSelectTabAction(BMETabbed);
             tabText = client.getConfig().getParam("BME_TAB_NAME");
             mnemonicText = client.getConfig().getParam("BME_MNEMONIC");
@@ -844,10 +846,10 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
                   Boolean.parseBoolean(client.getServerConfigs("UsePartsBlackMarket"))) {
             if (BMETabbed == null) {
                 BMETabbed = new JTabbedPane(SwingConstants.BOTTOM);
-                BMETabbed.addTab("Ammo", new CBMPartsPanel(client, BMEquipment.PART_AMMO));
-                BMETabbed.addTab("Armor", new CBMPartsPanel(client, BMEquipment.PART_ARMOR));
-                BMETabbed.addTab("Weapons", new CBMPartsPanel(client, BMEquipment.PART_WEAPON));
-                BMETabbed.addTab("Misc", new CBMPartsPanel(client, BMEquipment.PART_MISC));
+                BMETabbed.addTab(MESSAGES.getString("ammo"), new CBMPartsPanel(client, BMEquipment.PART_AMMO));
+                BMETabbed.addTab(MESSAGES.getString("armor"), new CBMPartsPanel(client, BMEquipment.PART_ARMOR));
+                BMETabbed.addTab(MESSAGES.getString("weapons"), new CBMPartsPanel(client, BMEquipment.PART_WEAPON));
+                BMETabbed.addTab(MESSAGES.getString("misc"), new CBMPartsPanel(client, BMEquipment.PART_MISC));
                 BMESelect = new CMainPanel.CSelectTabAction(BMETabbed);
             }
 

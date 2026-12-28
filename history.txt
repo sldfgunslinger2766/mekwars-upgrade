@@ -4,6 +4,9 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Windows: the client, the dedicated host and the server also have a program (.exe) that starts them.
+  Only startClient.bat looks for updates of the client before the start.
++ The license is now explained in LICENSE; the texts are in LICENSE.code and LICENSE.assets.
 + Long messages with letters like "u" with dots arrive completely.
 + One incomplete report does not stop the web page of the tracker or HPGNet any more, and texts of servers are always
   shown as text, never as HTML.

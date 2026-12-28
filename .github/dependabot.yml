@@ -1,23 +1,9 @@
-# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+# https://docs.github.com/en/code-security/supply-chain-security/keeping-your-dependencies-updated-automatically/keeping-your-actions-up-to-date-with-dependabot
 
 version: 2
 updates:
-  # Actions used by the workflows
+  # Maintain dependencies for GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-
-  # Libraries of all modules. MegaMek, MegaMekLab and MekHQ are sibling checkouts, not published artifacts.
-  - package-ecosystem: "gradle"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 5
-    ignore:
-      - dependency-name: "org.megamek:*"
-    groups:
-      minor-and-patch:
-        update-types:
-          - "minor"
-          - "patch"
+      interval: "daily"

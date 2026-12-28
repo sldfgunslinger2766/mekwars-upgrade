@@ -47,7 +47,6 @@
 
 package mekwars.server.dataProvider.commands;
 
-import java.util.Date;
 
 import mekwars.common.CampaignData;
 import mekwars.common.persistence.BinWriter;
@@ -59,7 +58,7 @@ import mekwars.server.dataProvider.ServerCommand;
 public class OpList implements mekwars.server.dataProvider.ServerCommand {
 
     /**
-     * @see ServerCommand#execute(Date, java.io.PrintWriter, mekwars.common.CampaignData)
+     * @see ServerCommand#execute
      */
     public void execute(java.util.Date timestamp, BinWriter out, CampaignData data) throws Exception {
         java.io.FileInputStream configFile = new java.io.FileInputStream("./data/operations/OpList.txt");

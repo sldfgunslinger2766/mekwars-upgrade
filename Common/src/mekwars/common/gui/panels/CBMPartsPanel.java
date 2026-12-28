@@ -41,6 +41,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.Serial;
+import java.util.ResourceBundle;
 import javax.swing.JButton;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -66,6 +67,7 @@ import mekwars.common.util.SpringLayoutHelper;
  */
 
 public class CBMPartsPanel extends JPanel {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.panels.CBMPartsPanel");
 
     /** Serialization version identifier. */
     @Serial
@@ -75,7 +77,7 @@ public class CBMPartsPanel extends JPanel {
     /** Connection/session handle used to send buy commands and read player/money state. */
     private final IClient client;
     /** Triggers the buy flow for the currently-selected part; disabled until a valid row is selected. */
-    private final JButton btnBuy = new JButton("Buy");
+    private final JButton btnBuy = new JButton(MESSAGES.getString("buy"));
     /** Container that lays out {@link #btnBuy} (and any future buttons) in a spring layout. */
     private final JPanel pnlBuyButtons = new JPanel();
     /** The player's campaign, used to resolve a table row's internal part name to a real {@link BMEquipment}. */
@@ -147,7 +149,7 @@ public class CBMPartsPanel extends JPanel {
         pnlBuy.setLayout(new GridBagLayout());
 
         JScrollPane spMarket = new JScrollPane();
-        spMarket.setToolTipText("Click on the column header to sort.");
+        spMarket.setToolTipText(MESSAGES.getString("clickOnTheColumnHeaderTo.toolTip"));
         spMarket.setPreferredSize(new Dimension(300, 370));
         tblMarket.setDoubleBuffered(true);
         spMarket.setViewportView(tblMarket);
@@ -221,7 +223,7 @@ public class CBMPartsPanel extends JPanel {
             //generate a new option dialog
             String playerAmountString = JOptionPane.showInputDialog(client.getMainFrame(),
                   String.format("<HTML><center>How many units of %s would you like to buy?", bme.getEquipmentName()),
-                  "Amount to Buy",
+                  MESSAGES.getString("amountToBuy"),
                   JOptionPane.PLAIN_MESSAGE);
 
             //Clicked Cancel
@@ -246,7 +248,7 @@ public class CBMPartsPanel extends JPanel {
 
             } catch (Exception ex) {
                 //Trap the error
-                JOptionPane.showConfirmDialog(client.getMainFrame(), "Invalid Syntax Try Again.");
+                JOptionPane.showConfirmDialog(client.getMainFrame(), MESSAGES.getString("invalidSyntaxTryAgain"));
                 return;
             }
             client.sendChat(String.format("%sc buyparts#%s#%s", IClient.CAMPAIGN_PREFIX, bme.getEquipmentInternalName(), playerAmountString));
@@ -269,7 +271,7 @@ public class CBMPartsPanel extends JPanel {
         if (part != null) {
             bme = theCampaign.getBlackMarketParts().get(part);
         }
-        
+
         return bme;
     }
 

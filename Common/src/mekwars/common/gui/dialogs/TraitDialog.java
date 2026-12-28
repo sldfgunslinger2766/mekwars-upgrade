@@ -57,6 +57,7 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStreamReader;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import java.util.TreeSet;
 import javax.swing.*;
@@ -87,6 +88,7 @@ import mekwars.common.util.SpringLayoutHelper;
  * (see {@link #getResults(String, String)} and {@link #actionPerformed(ActionEvent)}).
  */
 public final class TraitDialog implements ActionListener, KeyListener {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.dialogs.TraitDialog");
     private final static MMLogger LOGGER = MMLogger.create(TraitDialog.class);
 
     /** Action command for the "Add" button: submit the currently edited trait to the server. */
@@ -103,7 +105,7 @@ public final class TraitDialog implements ActionListener, KeyListener {
     private final static String delimiter = "*";
     //store the client backlink for other things to use
     private final IClient client;
-    private final JButton cancelButton = new JButton("Close");
+    private final JButton cancelButton = new JButton(MESSAGES.getString("close"));
 
     // One 3-column numeric text field per PilotSkill this dialog can modify. Each field holds the
     // chance modifier for that skill (as a plain integer; "0" means "no effect"/unset) and is
@@ -189,7 +191,7 @@ public final class TraitDialog implements ActionListener, KeyListener {
 
         //Set the tooltips and actions for dialogue buttons
         //
-        JButton okayButton = new JButton("Add");
+        JButton okayButton = new JButton(MESSAGES.getString("add"));
         okayButton.setActionCommand(okayCommand);
         cancelButton.setActionCommand(cancelCommand);
         factionComboBox.setActionCommand(factionCommand);
@@ -197,19 +199,19 @@ public final class TraitDialog implements ActionListener, KeyListener {
 
         okayButton.addActionListener(this);
         cancelButton.addActionListener(this);
-        JButton removeButton = new JButton("Remove");
+        JButton removeButton = new JButton(MESSAGES.getString("remove"));
         removeButton.addActionListener(this);
-        okayButton.setToolTipText("Save Trait");
+        okayButton.setToolTipText(MESSAGES.getString("saveTrait.toolTip"));
         String windowName = "Trait Editor";
 
         if (player) {
-            cancelButton.setToolTipText("Exit");
+            cancelButton.setToolTipText(MESSAGES.getString("exit.toolTip"));
             windowName = "Trait Viewer";
         } else {
-            cancelButton.setToolTipText("Exit without saving changes");
+            cancelButton.setToolTipText(MESSAGES.getString("exitWithoutSavingChanges.toolTip"));
         }
 
-        removeButton.setToolTipText("Delete Trait");
+        removeButton.setToolTipText(MESSAGES.getString("deleteTrait.toolTip"));
         traitComboBox.addActionListener(this);
         factionComboBox.addActionListener(this);
 
@@ -229,135 +231,135 @@ public final class TraitDialog implements ActionListener, KeyListener {
 
         //TEXT FIELDS
         //tab names
-        JLabel factionLabel = new JLabel("faction:", SwingConstants.TRAILING);
+        JLabel factionLabel = new JLabel(MESSAGES.getString("faction"), SwingConstants.TRAILING);
         comboPanel.add(factionLabel);
-        factionComboBox.setToolTipText("Select a faction");
+        factionComboBox.setToolTipText(MESSAGES.getString("selectAFaction.toolTip"));
         comboPanel.add(factionComboBox);
 
-        JLabel traitLabel = new JLabel("Trait:", SwingConstants.TRAILING);
+        JLabel traitLabel = new JLabel(MESSAGES.getString("trait"), SwingConstants.TRAILING);
         comboPanel.add(traitLabel);
 
-        if (player) {traitComboBox.setToolTipText("Select a trait.");} else {
-            traitComboBox.setToolTipText("Select a trait or enter a new one.");
+        if (player) {traitComboBox.setToolTipText(MESSAGES.getString("selectATrait.toolTip"));} else {
+            traitComboBox.setToolTipText(MESSAGES.getString("selectATraitOrEnterA.toolTip"));
         }
 
         comboPanel.add(traitComboBox);
 
-        JLabel asTechLabel = new JLabel("AT:", SwingConstants.TRAILING);
+        JLabel asTechLabel = new JLabel(MESSAGES.getString("at"), SwingConstants.TRAILING);
         skillPanel.add(asTechLabel);
-        asTechText.setToolTipText("<html>AsTech<br>Modifies the chance for a pilot to receive this skill</html>");
+        asTechText.setToolTipText(MESSAGES.getString("astechModifiesTheChanceForA.toolTip"));
         asTechText.setEditable(!player);
         skillPanel.add(asTechText);
 
-        JLabel dodgeManeuverLabel = new JLabel("DM:", SwingConstants.TRAILING);
+        JLabel dodgeManeuverLabel = new JLabel(MESSAGES.getString("dm"), SwingConstants.TRAILING);
         skillPanel.add(dodgeManeuverLabel);
         dodgeManeuverText.setToolTipText(
-              "<html>Dodge Maneuver<br>Modifies the chance for a pilot to receive this skill</html>");
+              MESSAGES.getString("dodgeManeuverModifiesTheChanceFor.toolTip"));
         dodgeManeuverText.setEditable(!player);
         skillPanel.add(dodgeManeuverText);
 
-        JLabel enhancedInterfaceLabel = new JLabel("EI:", SwingConstants.TRAILING);
+        JLabel enhancedInterfaceLabel = new JLabel(MESSAGES.getString("ei"), SwingConstants.TRAILING);
         skillPanel.add(enhancedInterfaceLabel);
         enhancedInterfaceText.setToolTipText(
-              "<html>Enhanced Interface<br>Modifies the chance for a pilot to receive this skill</html>");
+              MESSAGES.getString("enhancedInterfaceModifiesTheChanceFor.toolTip"));
         enhancedInterfaceText.setEditable(!player);
         skillPanel.add(enhancedInterfaceText);
 
-        JLabel giftedLabel = new JLabel("GT:", SwingConstants.TRAILING);
+        JLabel giftedLabel = new JLabel(MESSAGES.getString("gt"), SwingConstants.TRAILING);
         skillPanel.add(giftedLabel);
-        giftedText.setToolTipText("<html>Gifted<br>Modifies the chance for a pilot to receive this skill</html>");
+        giftedText.setToolTipText(MESSAGES.getString("giftedModifiesTheChanceForA.toolTip"));
         giftedText.setEditable(!player);
         skillPanel.add(giftedText);
 
         JLabel gunneryLaserLabel = new JLabel("G/L:", SwingConstants.TRAILING);
         skillPanel.add(gunneryLaserLabel);
         gunneryLaserText.setToolTipText(
-              "<html>Gunnery Laser<br>Modifies the chance for a pilot to receive this skill</html>");
+              MESSAGES.getString("gunneryLaserModifiesTheChanceFor.toolTip"));
         gunneryLaserText.setEditable(!player);
         skillPanel.add(gunneryLaserText);
 
         JLabel gunneryBallisticLabel = new JLabel("G/B:", SwingConstants.TRAILING);
         skillPanel.add(gunneryBallisticLabel);
         gunneryBallisticText.setToolTipText(
-              "<html>Gunnery Ballistic<br>Modifies the chance for a pilot to receive this skill</html>");
+              MESSAGES.getString("gunneryBallisticModifiesTheChanceFor.toolTip"));
         gunneryBallisticText.setEditable(!player);
         skillPanel.add(gunneryBallisticText);
 
         JLabel gunneryMissileLabel = new JLabel("G/M:", SwingConstants.TRAILING);
         skillPanel.add(gunneryMissileLabel);
         gunneryMissileText.setToolTipText(
-              "<html>Gunnery Missile<br>Modifies the chance for a pilot to receive this skill</html>");
+              MESSAGES.getString("gunneryMissileModifiesTheChanceFor.toolTip"));
         gunneryMissileText.setEditable(!player);
         skillPanel.add(gunneryMissileText);
 
-        JLabel ironManLabel = new JLabel("IM:", SwingConstants.TRAILING);
+        JLabel ironManLabel = new JLabel(MESSAGES.getString("im"), SwingConstants.TRAILING);
         skillPanel.add(ironManLabel);
-        ironManText.setToolTipText("<html>Iron Man<br>Modifies the chance for a pilot to receive this skill</html>");
+        ironManText.setToolTipText(MESSAGES.getString("ironManModifiesTheChanceFor.toolTip"));
         ironManText.setEditable(!player);
         skillPanel.add(ironManText);
 
-        JLabel maneuveringAceLabel = new JLabel("MA:", SwingConstants.TRAILING);
+        JLabel maneuveringAceLabel = new JLabel(MESSAGES.getString("ma"), SwingConstants.TRAILING);
         skillPanel.add(maneuveringAceLabel);
         maneuveringAceText.setToolTipText(
-              "<html>Maneuvering Ace<br>Modifies the chance for a pilot to receive this skill</html>");
+              MESSAGES.getString("maneuveringAceModifiesTheChanceFor.toolTip"));
         maneuveringAceText.setEditable(!player);
         skillPanel.add(maneuveringAceText);
 
-        JLabel medtechLabel = new JLabel("MT:", SwingConstants.TRAILING);
+        JLabel medtechLabel = new JLabel(MESSAGES.getString("mt"), SwingConstants.TRAILING);
         skillPanel.add(medtechLabel);
-        medtechText.setToolTipText("<html>Medtech<br>Modifies the chance for a pilot to receive this skill</html>");
+        medtechText.setToolTipText(MESSAGES.getString("medtechModifiesTheChanceForA.toolTip"));
         medtechText.setEditable(!player);
         skillPanel.add(medtechText);
 
-        JLabel meleeSpecialistLabel = new JLabel("MS:", SwingConstants.TRAILING);
+        JLabel meleeSpecialistLabel = new JLabel(MESSAGES.getString("ms"), SwingConstants.TRAILING);
         skillPanel.add(meleeSpecialistLabel);
         meleeSpecialistText.setToolTipText(
-              "<html>Melee Specialist<br>Modifies the chance for a pilot to receive this skill</html>");
+              MESSAGES.getString("meleeSpecialistModifiesTheChanceFor.toolTip"));
         meleeSpecialistText.setEditable(!player);
         skillPanel.add(meleeSpecialistText);
 
-        JLabel NAGLabel = new JLabel("NAG:", SwingConstants.TRAILING);
+        JLabel NAGLabel = new JLabel(MESSAGES.getString("nag"), SwingConstants.TRAILING);
         skillPanel.add(NAGLabel);
         NAGText.setToolTipText(
-              "<html>Natural Aptitude: Gunnery<br>Modifies the chance for a pilot to receive this skill</html>");
+              MESSAGES.getString("naturalAptitudeGunneryModifiesTheChance.toolTip"));
         NAGText.setEditable(!player);
         skillPanel.add(NAGText);
 
-        JLabel NAPLabel = new JLabel("NAP:", SwingConstants.TRAILING);
+        JLabel NAPLabel = new JLabel(MESSAGES.getString("nap"), SwingConstants.TRAILING);
         skillPanel.add(NAPLabel);
         NAPText.setToolTipText(
-              "<html>Natural Aptitude: Piloting<br>Modifies the chance for a pilot to receive this skill</html>");
+              MESSAGES.getString("naturalAptitudePilotingModifiesTheChance.toolTip"));
         NAPText.setEditable(!player);
         skillPanel.add(NAPText);
 
-        JLabel painResistanceLabel = new JLabel("PR:", SwingConstants.TRAILING);
+        JLabel painResistanceLabel = new JLabel(MESSAGES.getString("pr"), SwingConstants.TRAILING);
         skillPanel.add(painResistanceLabel);
         painResistanceText.setToolTipText(
-              "<html>Pain Resistance<br>Modifies the chance for a pilot to receive this skill</html>");
+              MESSAGES.getString("painResistanceModifiesTheChanceFor.toolTip"));
         painResistanceText.setEditable(!player);
         skillPanel.add(painResistanceText);
 
-        JLabel quickStudyLabel = new JLabel("QS:", SwingConstants.TRAILING);
+        JLabel quickStudyLabel = new JLabel(MESSAGES.getString("qs"), SwingConstants.TRAILING);
         skillPanel.add(quickStudyLabel);
-        quickStudyText.setToolTipText("<html>Quick Study</html>");
+        quickStudyText.setToolTipText(MESSAGES.getString("quickStudy.toolTip"));
         quickStudyText.setEditable(!player);
         skillPanel.add(quickStudyText);
 
-        JLabel survivalistSkillLabel = new JLabel("SV:", SwingConstants.TRAILING);
+        JLabel survivalistSkillLabel = new JLabel(MESSAGES.getString("sv"), SwingConstants.TRAILING);
         skillPanel.add(survivalistSkillLabel);
-        survivalistSkillText.setToolTipText("<html>Survivalist</html>");
+        survivalistSkillText.setToolTipText(MESSAGES.getString("survivalist.toolTip"));
         survivalistSkillText.setEditable(!player);
         skillPanel.add(survivalistSkillText);
 
-        JLabel tacticalGeniusLabel = new JLabel("TG:", SwingConstants.TRAILING);
+        JLabel tacticalGeniusLabel = new JLabel(MESSAGES.getString("tg"), SwingConstants.TRAILING);
         skillPanel.add(tacticalGeniusLabel);
-        tacticalGeniusText.setToolTipText("<html>Tactical Genius</html>");
+        tacticalGeniusText.setToolTipText(MESSAGES.getString("tacticalGenius.toolTip"));
         tacticalGeniusText.setEditable(!player);
         skillPanel.add(tacticalGeniusText);
 
-        JLabel weaponSpecialistLabel = new JLabel("WS:", SwingConstants.TRAILING);
+        JLabel weaponSpecialistLabel = new JLabel(MESSAGES.getString("ws"), SwingConstants.TRAILING);
         skillPanel.add(weaponSpecialistLabel);
-        weaponSpecialistText.setToolTipText("<html>Weapon Specialist</html>");
+        weaponSpecialistText.setToolTipText(MESSAGES.getString("weaponSpecialist.toolTip"));
         weaponSpecialistText.setEditable(!player);
         skillPanel.add(weaponSpecialistText);
 
@@ -614,7 +616,7 @@ public final class TraitDialog implements ActionListener, KeyListener {
 
                 if (faction != null && trait != null) {
                     if (trait.trim().isEmpty()) {
-                        JOptionPane.showMessageDialog(null, "You did not enter a trait name!");
+                        JOptionPane.showMessageDialog(null, MESSAGES.getString("youDidNotEnterATrait"));
                         return;
                     }
 
@@ -634,13 +636,13 @@ public final class TraitDialog implements ActionListener, KeyListener {
 
                 if (faction != null && trait != null) {
                     if (trait.isEmpty()) {
-                        JOptionPane.showMessageDialog(null, "You have to select a trait before you can remove it!");
+                        JOptionPane.showMessageDialog(null, MESSAGES.getString("youHaveToSelectATrait"));
                         return;
                     }
 
                     int choice = JOptionPane.showConfirmDialog(null,
-                          "Are you sure you want to remove this trait?",
-                          "Remove it?",
+                          MESSAGES.getString("areYouSureYouWantTo"),
+                          MESSAGES.getString("removeIt"),
                           JOptionPane.YES_NO_OPTION);
                     if (choice == JOptionPane.OK_OPTION) {
                         client.sendChat(String.format("%sc removetrait#%s#%s#CONFIRM", IClient.CAMPAIGN_PREFIX, faction, trait.trim()));

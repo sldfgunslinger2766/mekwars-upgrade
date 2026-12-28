@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2007
  *
  *
@@ -26,8 +59,8 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.util.Hashtable;
 import java.util.Objects;
+import java.util.ResourceBundle;
 import java.util.TreeSet;
-
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
@@ -43,14 +76,16 @@ import mekwars.common.util.SpringLayoutHelper;
 
 
 public final class FactionToFactionRewardPointMultiplierDialog implements ActionListener, KeyListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.FactionToFactionRewardPointMultiplierDialog");
 
     private final static String okayCommand = "okay";
     private final static String cancelCommand = "cancel";
 
     private final JTextField multiplierText = new JTextField(5);
 
-    private final JButton okayButton = new JButton("OK");
-    private final JButton cancelButton = new JButton("Cancel");
+    private final JButton okayButton = new JButton(MESSAGES.getString("ok"));
+    private final JButton cancelButton = new JButton(MESSAGES.getString("cancel"));
 
     private final JDialog dialog;
     private final JOptionPane pane;
@@ -90,9 +125,9 @@ public final class FactionToFactionRewardPointMultiplierDialog implements Action
 
         //finalize the layout.
         mainBoxPanel.add(faction1);
-        mainBoxPanel.add(new JLabel(" to "));
+        mainBoxPanel.add(new JLabel(MESSAGES.getString("to")));
         mainBoxPanel.add(faction2);
-        mainBoxPanel.add(new JLabel(" multipler "));
+        mainBoxPanel.add(new JLabel(MESSAGES.getString("multipler")));
         mainBoxPanel.add(multiplierText);
 
         SpringLayoutHelper.setupSpringGrid(mainBoxPanel, 5);
@@ -109,8 +144,8 @@ public final class FactionToFactionRewardPointMultiplierDialog implements Action
          */
 
         // Set tool tips (balloon help)
-        okayButton.setToolTipText("Save Options");
-        cancelButton.setToolTipText("Exit without saving options");
+        okayButton.setToolTipText(MESSAGES.getString("saveOptions.toolTip"));
+        cancelButton.setToolTipText(MESSAGES.getString("exitWithoutSavingOptions.toolTip"));
 
         //Create the panel that will hold the entire UI
         JPanel mainConfigPanel = new JPanel();

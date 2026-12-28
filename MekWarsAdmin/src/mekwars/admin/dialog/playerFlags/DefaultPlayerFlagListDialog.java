@@ -39,6 +39,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.Serial;
+import java.util.ResourceBundle;
 import java.util.Vector;
 import javax.swing.*;
 import javax.swing.event.TableModelEvent;
@@ -50,13 +51,15 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.flags.PlayerFlags;
 
 public class DefaultPlayerFlagListDialog extends JDialog implements ActionListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.playerFlags.DefaultPlayerFlagListDialog");
 
     @Serial
     private static final long serialVersionUID = -6517948686402015985L;
 
     private final IClient mwClient;
     private final PlayerFlags flags = new PlayerFlags();
-    private final JButton addButton = new JButton("Add");
+    private final JButton addButton = new JButton(MESSAGES.getString("add"));
     private final Vector<String> pendingFlags = new Vector<>();
     private final Vector<String> deletedFlags = new Vector<>();
     private final JTable flagTable;
@@ -77,7 +80,7 @@ public class DefaultPlayerFlagListDialog extends JDialog implements ActionListen
         }
 
         popup = new JPopupMenu();
-        JMenuItem delItem = new JMenuItem("Delete");
+        JMenuItem delItem = new JMenuItem(MESSAGES.getString("delete"));
         delItem.setActionCommand("Del");
         delItem.addActionListener(this);
         popup.add(delItem);
@@ -111,12 +114,12 @@ public class DefaultPlayerFlagListDialog extends JDialog implements ActionListen
         JPanel bottomPanel = new JPanel();
         bottomPanel.add(addButton);
 
-        JButton saveButton = new JButton("Save");
+        JButton saveButton = new JButton(MESSAGES.getString("save"));
         saveButton.setActionCommand("Save");
         saveButton.addActionListener(this);
         bottomPanel.add(saveButton);
 
-        JButton cancelButton = new JButton("Cancel");
+        JButton cancelButton = new JButton(MESSAGES.getString("cancel"));
         cancelButton.setActionCommand("Cancel");
         cancelButton.addActionListener(this);
         bottomPanel.add(cancelButton);
@@ -161,14 +164,14 @@ public class DefaultPlayerFlagListDialog extends JDialog implements ActionListen
     public void actionPerformed(ActionEvent event) {
         String command = event.getActionCommand();
         if (command.equalsIgnoreCase("Add")) {
-            String input = JOptionPane.showInputDialog("New Player Flag Name");
+            String input = JOptionPane.showInputDialog(MESSAGES.getString("newPlayerFlagName"));
             // now validate the input
             if (!input.trim().isEmpty()) {
                 input = input.trim().toUpperCase();
                 // Replace all spaces with underscores - spaces are causing issues
                 input = input.replace(' ', '_');
                 if (flags.getFlagNames().contains(input) || pendingFlags.contains(input)) {
-                    JOptionPane.showMessageDialog(this, "Flag already exists");
+                    JOptionPane.showMessageDialog(this, MESSAGES.getString("flagAlreadyExists"));
                 } else {
                     // We'll add the flag to a list that needs to be sent to the
                     // server after we're done here.

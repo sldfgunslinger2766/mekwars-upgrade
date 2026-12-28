@@ -551,7 +551,7 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
      *
      * @param axis may be either X_AXIS or Y_AXIS
      *
-     * @returns the span the view would like to be rendered into. Typically the view is told to render into the
+     * @return the span the view would like to be rendered into. Typically the view is told to render into the
      *       span that is returned, although there is no guarantee. The parent may choose to resize or break the view.
      */
     @Override
@@ -570,7 +570,7 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
      *
      * @param axis may be either X_AXIS or Y_AXIS
      *
-     * @returns the desired alignment.  This should be a value between 0.0 and 1.0 where 0 indicates alignment at
+     * @return the desired alignment.  This should be a value between 0.0 and 1.0 where 0 indicates alignment at
      *       the origin and 1.0 indicates alignment to the full span away from the origin.  An alignment of 0.5 would be
      *       the center of the view.
      */

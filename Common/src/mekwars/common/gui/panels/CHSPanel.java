@@ -43,6 +43,7 @@ import java.io.File;
 import java.io.Serial;
 import java.util.Arrays;
 import java.util.Iterator;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import java.util.TreeMap;
 import java.util.Vector;
@@ -63,8 +64,8 @@ import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.HSMek;
-import mekwars.common.gui.UnitDetails;
 import mekwars.common.gui.MyHTMLEditorKit;
+import mekwars.common.gui.UnitDetails;
 import mekwars.common.gui.listeners.BuyPopupListener;
 import mekwars.common.gui.listeners.MMNetHyperLinkListener;
 import mekwars.common.util.SpringLayoutHelper;
@@ -88,6 +89,7 @@ import mekwars.common.util.UnitUtils;
  * re-render the HTML from the current state of those maps.
  */
 public class CHSPanel extends JPanel {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.panels.CHSPanel");
     private static final MMLogger LOGGER = MMLogger.create(CHSPanel.class);
 
     @Serial
@@ -170,7 +172,7 @@ public class CHSPanel extends JPanel {
 
         // button to buy new units
         JButton buyNewButton = new JButton();
-        buyNewButton.setText("Buy New");
+        buyNewButton.setText(MESSAGES.getString("buyNew"));
         buyNewButton.addActionListener(this::buyNewButtonActionPerformed);
         buyNewButton.addMouseListener(new MouseAdapter() {
             @Override
@@ -182,7 +184,7 @@ public class CHSPanel extends JPanel {
 
         // button to buy used units
         JButton buyUsedButton = new JButton();
-        buyUsedButton.setText("Buy Used");
+        buyUsedButton.setText(MESSAGES.getString("buyUsed"));
         buyUsedButton.addActionListener(this::buyUsedButtonActionPerformed);
         buyUsedButton.addMouseListener(new MouseAdapter() {
             @Override
@@ -264,191 +266,191 @@ public class CHSPanel extends JPanel {
         JPopupMenu buy = new JPopupMenu();
         JMenuItem menuItem;
 
-        tmenu = new JMenu("Mek");
+        tmenu = new JMenu(MESSAGES.getString("mek"));
         buy.add(tmenu);
-        menuItem = new JMenuItem("Light Mek");
+        menuItem = new JMenuItem(MESSAGES.getString("lightMek"));
         menuItem.setActionCommand(String.format("BUY|LIGHT|%s", Unit.MEK));
         menuItem.addActionListener(myPopup);
         tmenu.add(menuItem);
 
-        menuItem = new JMenuItem("Medium Mek");
+        menuItem = new JMenuItem(MESSAGES.getString("mediumMek"));
         menuItem.setActionCommand(String.format("BUY|MEDIUM|%s", Unit.MEK));
         menuItem.addActionListener(myPopup);
         tmenu.add(menuItem);
 
-        menuItem = new JMenuItem("Heavy Mek");
+        menuItem = new JMenuItem(MESSAGES.getString("heavyMek"));
         menuItem.setActionCommand(String.format("BUY|HEAVY|%s", Unit.MEK));
         menuItem.addActionListener(myPopup);
         tmenu.add(menuItem);
 
-        menuItem = new JMenuItem("Assault Mek");
+        menuItem = new JMenuItem(MESSAGES.getString("assaultMek"));
         menuItem.setActionCommand(String.format("BUY|ASSAULT|%s", Unit.MEK));
         menuItem.addActionListener(myPopup);
         tmenu.add(menuItem);
 
         if (Boolean.parseBoolean(client.getServerConfigs("UseVehicle"))) {
-            tmenu = new JMenu("Vehicle");
+            tmenu = new JMenu(MESSAGES.getString("vehicle"));
             buy.add(tmenu);
-            menuItem = new JMenuItem("Light Vehicle");
+            menuItem = new JMenuItem(MESSAGES.getString("lightVehicle"));
             menuItem.setActionCommand(String.format("BUY|LIGHT|%s", Unit.VEHICLE));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Medium Vehicle");
+            menuItem = new JMenuItem(MESSAGES.getString("mediumVehicle"));
             menuItem.setActionCommand(String.format("BUY|MEDIUM|%s", Unit.VEHICLE));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Heavy Vehicle");
+            menuItem = new JMenuItem(MESSAGES.getString("heavyVehicle"));
             menuItem.setActionCommand(String.format("BUY|HEAVY|%s", Unit.VEHICLE));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Assault Vehicle");
+            menuItem = new JMenuItem(MESSAGES.getString("assaultVehicle"));
             menuItem.setActionCommand(String.format("BUY|ASSAULT|%s", Unit.VEHICLE));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
         }
 
         if (Boolean.parseBoolean(client.getServerConfigs("UseInfantry"))) {
-            tmenu = new JMenu("Infantry");
+            tmenu = new JMenu(MESSAGES.getString("infantry"));
             buy.add(tmenu);
-            menuItem = new JMenuItem("Light Infantry");
+            menuItem = new JMenuItem(MESSAGES.getString("lightInfantry"));
             menuItem.setActionCommand(String.format("BUY|LIGHT|%s", Unit.INFANTRY));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Medium Infantry");
+            menuItem = new JMenuItem(MESSAGES.getString("mediumInfantry"));
             menuItem.setActionCommand(String.format("BUY|MEDIUM|%s", Unit.INFANTRY));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Heavy Infantry");
+            menuItem = new JMenuItem(MESSAGES.getString("heavyInfantry"));
             menuItem.setActionCommand(String.format("BUY|HEAVY|%s", Unit.INFANTRY));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Assault Infantry");
+            menuItem = new JMenuItem(MESSAGES.getString("assaultInfantry"));
             menuItem.setActionCommand(String.format("BUY|ASSAULT|%s", Unit.INFANTRY));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
         }
 
         if (Boolean.parseBoolean(client.getServerConfigs("UseProtoMek"))) {
-            tmenu = new JMenu("ProtoMek");
+            tmenu = new JMenu(MESSAGES.getString("protomek"));
             buy.add(tmenu);
-            menuItem = new JMenuItem("Light ProtoMek");
+            menuItem = new JMenuItem(MESSAGES.getString("lightProtomek"));
             menuItem.setActionCommand(String.format("BUY|LIGHT|%s", Unit.PROTOMEK));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Medium ProtoMek");
+            menuItem = new JMenuItem(MESSAGES.getString("mediumProtomek"));
             menuItem.setActionCommand(String.format("BUY|MEDIUM|%s", Unit.PROTOMEK));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Heavy ProtoMek");
+            menuItem = new JMenuItem(MESSAGES.getString("heavyProtomek"));
             menuItem.setActionCommand(String.format("BUY|HEAVY|%s", Unit.PROTOMEK));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Assault ProtoMek");
+            menuItem = new JMenuItem(MESSAGES.getString("assaultProtomek"));
             menuItem.setActionCommand(String.format("BUY|ASSAULT|%s", Unit.PROTOMEK));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
         }
 
         if (Boolean.parseBoolean(client.getServerConfigs("UseBattleArmor"))) {
-            tmenu = new JMenu("Battle Armor");
+            tmenu = new JMenu(MESSAGES.getString("battleArmor"));
             buy.add(tmenu);
-            menuItem = new JMenuItem("Light Battle Armor");
+            menuItem = new JMenuItem(MESSAGES.getString("lightBattleArmor"));
             menuItem.setActionCommand(String.format("BUY|LIGHT|%s", Unit.BATTLEARMOR));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Medium Battle Armor");
+            menuItem = new JMenuItem(MESSAGES.getString("mediumBattleArmor"));
             menuItem.setActionCommand(String.format("BUY|MEDIUM|%s", Unit.BATTLEARMOR));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Heavy Battle Armor");
+            menuItem = new JMenuItem(MESSAGES.getString("heavyBattleArmor"));
             menuItem.setActionCommand(String.format("BUY|HEAVY|%s", Unit.BATTLEARMOR));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Assault Battle Armor");
+            menuItem = new JMenuItem(MESSAGES.getString("assaultBattleArmor"));
             menuItem.setActionCommand(String.format("BUY|ASSAULT|%s", Unit.BATTLEARMOR));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
         }
 
         if (Boolean.parseBoolean(client.getServerConfigs("UseAero"))) {
-            tmenu = new JMenu("Aero");
+            tmenu = new JMenu(MESSAGES.getString("aero"));
             buy.add(tmenu);
-            menuItem = new JMenuItem("Light Aero");
+            menuItem = new JMenuItem(MESSAGES.getString("lightAero"));
             menuItem.setActionCommand(String.format("BUY|LIGHT|%s", Unit.AERO));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Medium Aero");
+            menuItem = new JMenuItem(MESSAGES.getString("mediumAero"));
             menuItem.setActionCommand(String.format("BUY|MEDIUM|%s", Unit.AERO));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Heavy Aero");
+            menuItem = new JMenuItem(MESSAGES.getString("heavyAero"));
             menuItem.setActionCommand(String.format("BUY|HEAVY|%s", Unit.AERO));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Assault Aero");
+            menuItem = new JMenuItem(MESSAGES.getString("assaultAero"));
             menuItem.setActionCommand(String.format("BUY|ASSAULT|%s", Unit.AERO));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
         }
 
         if (Boolean.parseBoolean(client.getServerConfigs("AllowPersonalPilotQueues"))) {
-            tmenu = new JMenu("Pilots");
+            tmenu = new JMenu(MESSAGES.getString("pilots"));
             buy.add(tmenu);
-            JMenu smenu = new JMenu("Mek");
-            menuItem = new JMenuItem("Light Pilot");
+            JMenu smenu = new JMenu(MESSAGES.getString("mek"));
+            menuItem = new JMenuItem(MESSAGES.getString("lightPilot"));
             menuItem.setActionCommand(String.format("BUYP|%s|%s", Unit.MEK, Unit.LIGHT));
             menuItem.addActionListener(myPopup);
             smenu.add(menuItem);
 
-            menuItem = new JMenuItem("Medium Pilot");
+            menuItem = new JMenuItem(MESSAGES.getString("mediumPilot"));
             menuItem.setActionCommand(String.format("BUYP|%s|%s", Unit.MEK, Unit.MEDIUM));
             menuItem.addActionListener(myPopup);
             smenu.add(menuItem);
 
-            menuItem = new JMenuItem("Heavy Pilot");
+            menuItem = new JMenuItem(MESSAGES.getString("heavyPilot"));
             menuItem.setActionCommand(String.format("BUYP|%s|%s", Unit.MEK, Unit.HEAVY));
             menuItem.addActionListener(myPopup);
             smenu.add(menuItem);
 
-            menuItem = new JMenuItem("Assault Pilot");
+            menuItem = new JMenuItem(MESSAGES.getString("assaultPilot"));
             menuItem.setActionCommand(String.format("BUYP|%s|%s", Unit.MEK, Unit.ASSAULT));
             menuItem.addActionListener(myPopup);
             smenu.add(menuItem);
             tmenu.add(smenu);
 
             if (Boolean.parseBoolean(client.getServerConfigs("UseProtoMek"))) {
-                smenu = new JMenu("Proto");
-                menuItem = new JMenuItem("Light Pilot");
+                smenu = new JMenu(MESSAGES.getString("proto"));
+                menuItem = new JMenuItem(MESSAGES.getString("lightPilot"));
                 menuItem.setActionCommand(String.format("BUYP|%s|%s", Unit.PROTOMEK, Unit.LIGHT));
                 menuItem.addActionListener(myPopup);
                 smenu.add(menuItem);
 
-                menuItem = new JMenuItem("Medium Pilot");
+                menuItem = new JMenuItem(MESSAGES.getString("mediumPilot"));
                 menuItem.setActionCommand(String.format("BUYP|%s|%s", Unit.PROTOMEK, Unit.MEDIUM));
                 menuItem.addActionListener(myPopup);
                 smenu.add(menuItem);
 
-                menuItem = new JMenuItem("Heavy Pilot");
+                menuItem = new JMenuItem(MESSAGES.getString("heavyPilot"));
                 menuItem.setActionCommand(String.format("BUYP|%s|%s", Unit.PROTOMEK, Unit.HEAVY));
                 menuItem.addActionListener(myPopup);
                 smenu.add(menuItem);
 
-                menuItem = new JMenuItem("Assault Pilot");
+                menuItem = new JMenuItem(MESSAGES.getString("assaultPilot"));
                 menuItem.setActionCommand(String.format("BUYP|%s|%s", Unit.PROTOMEK, Unit.ASSAULT));
                 menuItem.addActionListener(myPopup);
                 smenu.add(menuItem);
@@ -472,143 +474,143 @@ public class CHSPanel extends JPanel {
         JPopupMenu buy = new JPopupMenu();
         JMenuItem menuItem;
 
-        tmenu = new JMenu("Mek");
+        tmenu = new JMenu(MESSAGES.getString("mek"));
         buy.add(tmenu);
-        menuItem = new JMenuItem("Light Mek");
+        menuItem = new JMenuItem(MESSAGES.getString("lightMek"));
         menuItem.setActionCommand(String.format("BUYU|LIGHT|%s", Unit.MEK));
         menuItem.addActionListener(myPopup);
         tmenu.add(menuItem);
 
-        menuItem = new JMenuItem("Medium Mek");
+        menuItem = new JMenuItem(MESSAGES.getString("mediumMek"));
         menuItem.setActionCommand(String.format("BUYU|MEDIUM|%s", Unit.MEK));
         menuItem.addActionListener(myPopup);
         tmenu.add(menuItem);
 
-        menuItem = new JMenuItem("Heavy Mek");
+        menuItem = new JMenuItem(MESSAGES.getString("heavyMek"));
         menuItem.setActionCommand(String.format("BUYU|HEAVY|%s", Unit.MEK));
         menuItem.addActionListener(myPopup);
         tmenu.add(menuItem);
 
-        menuItem = new JMenuItem("Assault Mek");
+        menuItem = new JMenuItem(MESSAGES.getString("assaultMek"));
         menuItem.setActionCommand(String.format("BUYU|ASSAULT|%s", Unit.MEK));
         menuItem.addActionListener(myPopup);
         tmenu.add(menuItem);
 
         if (Boolean.parseBoolean(client.getServerConfigs("UseVehicle"))) {
-            tmenu = new JMenu("Vehicle");
+            tmenu = new JMenu(MESSAGES.getString("vehicle"));
             buy.add(tmenu);
-            menuItem = new JMenuItem("Light Vehicle");
+            menuItem = new JMenuItem(MESSAGES.getString("lightVehicle"));
             menuItem.setActionCommand(String.format("BUYU|LIGHT|%s", Unit.VEHICLE));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Medium Vehicle");
+            menuItem = new JMenuItem(MESSAGES.getString("mediumVehicle"));
             menuItem.setActionCommand(String.format("BUYU|MEDIUM|%s", Unit.VEHICLE));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Heavy Vehicle");
+            menuItem = new JMenuItem(MESSAGES.getString("heavyVehicle"));
             menuItem.setActionCommand(String.format("BUYU|HEAVY|%s", Unit.VEHICLE));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Assault Vehicle");
+            menuItem = new JMenuItem(MESSAGES.getString("assaultVehicle"));
             menuItem.setActionCommand(String.format("BUYU|ASSAULT|%s", Unit.VEHICLE));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
         }
         if (Boolean.parseBoolean(client.getServerConfigs("UseInfantry"))) {
-            tmenu = new JMenu("Infantry");
+            tmenu = new JMenu(MESSAGES.getString("infantry"));
             buy.add(tmenu);
-            menuItem = new JMenuItem("Light Infantry");
+            menuItem = new JMenuItem(MESSAGES.getString("lightInfantry"));
             menuItem.setActionCommand(String.format("BUYU|LIGHT|%s", Unit.INFANTRY));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Medium Infantry");
+            menuItem = new JMenuItem(MESSAGES.getString("mediumInfantry"));
             menuItem.setActionCommand(String.format("BUYU|MEDIUM|%s", Unit.INFANTRY));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Heavy Infantry");
+            menuItem = new JMenuItem(MESSAGES.getString("heavyInfantry"));
             menuItem.setActionCommand(String.format("BUYU|HEAVY|%s", Unit.INFANTRY));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Assault Infantry");
+            menuItem = new JMenuItem(MESSAGES.getString("assaultInfantry"));
             menuItem.setActionCommand(String.format("BUYU|ASSAULT|%s", Unit.INFANTRY));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
         }
 
         if (Boolean.parseBoolean(client.getServerConfigs("UseProtoMek"))) {
-            tmenu = new JMenu("ProtoMek");
+            tmenu = new JMenu(MESSAGES.getString("protomek"));
             buy.add(tmenu);
-            menuItem = new JMenuItem("Light ProtoMek");
+            menuItem = new JMenuItem(MESSAGES.getString("lightProtomek"));
             menuItem.setActionCommand(String.format("BUYU|LIGHT|%s", Unit.PROTOMEK));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Medium Infantry");
+            menuItem = new JMenuItem(MESSAGES.getString("mediumInfantry"));
             menuItem.setActionCommand(String.format("BUYU|MEDIUM|%s", Unit.PROTOMEK));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Heavy Infantry");
+            menuItem = new JMenuItem(MESSAGES.getString("heavyInfantry"));
             menuItem.setActionCommand(String.format("BUYU|HEAVY|%s", Unit.PROTOMEK));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Assault Infantry");
+            menuItem = new JMenuItem(MESSAGES.getString("assaultInfantry"));
             menuItem.setActionCommand(String.format("BUYU|ASSAULT|%s", Unit.PROTOMEK));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
         }
 
         if (Boolean.parseBoolean(client.getServerConfigs("UseBattleArmor"))) {
-            tmenu = new JMenu("Battle Armor");
+            tmenu = new JMenu(MESSAGES.getString("battleArmor"));
             buy.add(tmenu);
-            menuItem = new JMenuItem("Light Battle Armor");
+            menuItem = new JMenuItem(MESSAGES.getString("lightBattleArmor"));
             menuItem.setActionCommand(String.format("BUYU|LIGHT|%s", Unit.BATTLEARMOR));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Medium Battle Armor");
+            menuItem = new JMenuItem(MESSAGES.getString("mediumBattleArmor"));
             menuItem.setActionCommand(String.format("BUYU|MEDIUM|%s", Unit.BATTLEARMOR));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Heavy Battle Armor");
+            menuItem = new JMenuItem(MESSAGES.getString("heavyBattleArmor"));
             menuItem.setActionCommand(String.format("BUYU|HEAVY|%s", Unit.BATTLEARMOR));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Assault Battle Armor");
+            menuItem = new JMenuItem(MESSAGES.getString("assaultBattleArmor"));
             menuItem.setActionCommand(String.format("BUYU|ASSAULT|%s", Unit.BATTLEARMOR));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
         }
 
         if (Boolean.parseBoolean(client.getServerConfigs("UseAero"))) {
-            tmenu = new JMenu("Aero");
+            tmenu = new JMenu(MESSAGES.getString("aero"));
             buy.add(tmenu);
 
-            menuItem = new JMenuItem("Light Aero");
+            menuItem = new JMenuItem(MESSAGES.getString("lightAero"));
             menuItem.setActionCommand(String.format("BUYU|LIGHT|%s", Unit.AERO));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Medium Aero");
+            menuItem = new JMenuItem(MESSAGES.getString("mediumAero"));
             menuItem.setActionCommand(String.format("BUYU|MEDIUM|%s", Unit.AERO));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Heavy Aero");
+            menuItem = new JMenuItem(MESSAGES.getString("heavyAero"));
             menuItem.setActionCommand(String.format("BUYU|HEAVY|%s", Unit.AERO));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
 
-            menuItem = new JMenuItem("Assault Aero");
+            menuItem = new JMenuItem(MESSAGES.getString("assaultAero"));
             menuItem.setActionCommand(String.format("BUYU|ASSAULT|%s", Unit.AERO));
             menuItem.addActionListener(myPopup);
             tmenu.add(menuItem);
@@ -710,7 +712,7 @@ public class CHSPanel extends JPanel {
     }
 
     /**
-     * Change the component display for a given weight & type combo. Called from FactionStatusScreenUpdateCommand.java
+     * Change the component display for a given weight and type combo. Called from FactionStatusScreenUpdateCommand.java
      * when client receives FactionStatusScreenUpdateCommand|CC| command. Because components are so simple, change is
      * always used and there are no adds/removes.
      *

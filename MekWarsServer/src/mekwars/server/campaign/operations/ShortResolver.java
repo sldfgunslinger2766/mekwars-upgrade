@@ -53,19 +53,19 @@
  */
 package mekwars.server.campaign.operations;
 
+import megamek.common.interfaces.IEntityRemovalConditions;
+import megamek.common.units.Entity;
+import megamek.common.units.Infantry;
+import megamek.common.units.Mek;
+import megamek.logging.MMLogger;
 import mekwars.common.House;
 import mekwars.common.Unit;
 import mekwars.common.UnitFactory;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
-import mekwars.common.util.StringUtils;
 import mekwars.common.threads.ThreadManager;
+import mekwars.common.util.StringUtils;
 import mekwars.common.util.UnitUtils;
-import megamek.common.units.Entity;
-import megamek.common.interfaces.IEntityRemovalConditions;
-import megamek.common.units.Infantry;
-import megamek.common.units.Mek;
-import megamek.logging.MMLogger;
 import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.bot.BotPlayers;
@@ -2427,7 +2427,7 @@ public class ShortResolver {
      * values are loaded from the passed Operation and checked/applied. Some have commented that this is too procedural
      * and not very OO; however, it works. Anyone who cares to beautify the process is more than welcome to do so.
      *
-     * @urgru 8.26.05
+     * urgru 8.26.05
      */
     private void assembleDescriptionStrings(Operation o, ShortOperation so) {
 
@@ -3382,7 +3382,7 @@ public class ShortResolver {
                              * Try every factory on the world, at random, until
                              * we've taken what we can. This may mean getting
                              * inf or vehs on a planet than can produce assault
-                             * mechs.
+                             * Meks.
                              */
                             factoriesSearched.clear();
                             factoriesSearched.addAll(target.getUnitFactories());

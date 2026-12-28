@@ -186,7 +186,7 @@ public class VoteManager {
      * @param type   vote type to look for
      *
      * @return Vector of votes
-     *       <player>
+     *
      *       Takes results of getAllVotesBy(Player) and filters by vote type.
      */
     public Vector<Vote> getAllVotesBy(SPlayer player, int type) {
@@ -227,7 +227,7 @@ public class VoteManager {
     /**
      *
      * @param player player for whom votes should be removed
-     *               <player>
+     * <p>
      *               Removes all votes for a player. alled by Sfaction when a player is removed.
      */
     public void removeAllVotesForPlayer(SPlayer player) {
@@ -269,7 +269,7 @@ public class VoteManager {
     /**
      *
      * @param player player whose votes should be removed
-     *               <player>
+     * <p>
      *               Removes all votes cast by a player. Called by Sfaction when a player is removed.
      */
     public void removeAllVotesByPlayer(SPlayer player) {

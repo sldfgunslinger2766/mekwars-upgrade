@@ -47,6 +47,7 @@ import java.awt.geom.Rectangle2D;
 import java.awt.image.FilteredImageSource;
 import java.util.Enumeration;
 import java.util.LinkedList;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import java.util.TreeMap;
 import java.util.Vector;
@@ -58,6 +59,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
 import javax.swing.event.MouseInputAdapter;
 
+import jakarta.annotation.Nonnull;
 import megamek.codeUtilities.MathUtility;
 import megamek.common.units.Entity;
 import megamek.common.units.Infantry;
@@ -70,8 +72,8 @@ import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.gui.AttackMenu;
-import mekwars.common.gui.UnitDetails;
 import mekwars.common.gui.MekInfo;
+import mekwars.common.gui.UnitDetails;
 import mekwars.common.gui.dialogs.AdvancedRepairDialog;
 import mekwars.common.gui.dialogs.BulkRepairDialog;
 import mekwars.common.gui.dialogs.CustomUnitDialog;
@@ -79,7 +81,6 @@ import mekwars.common.gui.dialogs.PromotePilotDialog;
 import mekwars.common.gui.filters.AlphaFilter;
 import mekwars.common.gui.panels.CHQPanel;
 import mekwars.common.util.UnitUtils;
-import org.jspecify.annotations.NonNull;
 
 /**
  * Mouse/action handler attached to the unit ("Mek") table shown on the {@link CHQPanel} (the player's
@@ -106,6 +107,8 @@ import org.jspecify.annotations.NonNull;
  * commands to the server and relying on a subsequent GUI refresh to reflect the new state.
  */
 public class MekTableMouseAdapter extends MouseInputAdapter implements ActionListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.adapters.MekTableMouseAdapter");
 
     /** The HQ panel that owns the unit table this adapter is attached to; provides access to the client, player, and table model. */
     private final CHQPanel chqPanel;
@@ -286,9 +289,9 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
 
             // --- Branch 1: hangar column-header cell -> hangar sort-order submenus ("PHQS"/"SHQS"/"THQS" commands) ---
             if ((col == 0) && (row >= chqPanel.getMekTable().getRowsForArmies())) {
-                JMenu primeSortMenu = new JMenu("Sort (1st)");
-                JMenu secondarySortMenu = new JMenu("Sort (2nd)");
-                JMenu tertiarySortMenu = new JMenu("Sort (3rd)");
+                JMenu primeSortMenu = new JMenu(MESSAGES.getString("sort1st"));
+                JMenu secondarySortMenu = new JMenu(MESSAGES.getString("sort2nd"));
+                JMenu tertiarySortMenu = new JMenu(MESSAGES.getString("sort3rd"));
 
                 popup.add(primeSortMenu);
                 popup.add(secondarySortMenu);
@@ -377,7 +380,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                         // "Attack Options" opens the commander's attack-check dialog for this army; disabled
                         // unless the player is STATUS_ACTIVE, unless the server config "ProbeInReserve" allows
                         // checking eligibility while in reserve.
-                        menuItem = new JMenuItem("Attack Options");
+                        menuItem = new JMenuItem(MESSAGES.getString("attackOptions"));
                         menuItem.setActionCommand(String.format("AO|%s", lid));
                         menuItem.addActionListener(this);
                         boolean canCheckFromReserve = MathUtility.parseBoolean(chqPanel.getClient()
@@ -390,7 +393,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
 
                         // "Check Access" prompts (via CAA handler) for an operation name and asks the server
                         // whether this army is eligible to participate in it.
-                        menuItem = new JMenuItem("Check Access");
+                        menuItem = new JMenuItem(MESSAGES.getString("checkAccess"));
                         menuItem.setActionCommand(String.format("CAA|%s", lid));
                         menuItem.addActionListener(this);
                         popup.add(menuItem);
@@ -402,15 +405,15 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                                                                                .getServerConfigs("AllowLimiters"),
                               false);
                         if (limitsAllowed) {
-                            JMenu limitMenu = new JMenu("Limits");
+                            JMenu limitMenu = new JMenu(MESSAGES.getString("limits"));
                             popup.add(limitMenu);
 
-                            menuItem = new JMenuItem("Set Lower Unit Limit");
+                            menuItem = new JMenuItem(MESSAGES.getString("setLowerUnitLimit"));
                             menuItem.setActionCommand(String.format("SLUL|%s", lid));
                             menuItem.addActionListener(this);
                             limitMenu.add(menuItem);
 
-                            menuItem = new JMenuItem("Set Upper Unit Limit");
+                            menuItem = new JMenuItem(MESSAGES.getString("setUpperUnitLimit"));
                             menuItem.setActionCommand(String.format("SUUL|%s", lid));
                             menuItem.addActionListener(this);
                             limitMenu.add(menuItem);
@@ -421,7 +424,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                         // Only show when Force Size is used.
                         if (MathUtility.parseBoolean(chqPanel.getClient().getServerConfigs("UseOperationsRule"),
                               false)) {
-                            menuItem = new JMenuItem("Force Size To Face");
+                            menuItem = new JMenuItem(MESSAGES.getString("forceSizeToFace"));
                             popup.add(menuItem);
                             menuItem.setActionCommand(String.format("SFS|%s", lid));
                             menuItem.addActionListener(this);
@@ -438,7 +441,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     // The Lock/Unlock Army items are always both added, but only one is ever visible: whichever
                     // state (locked/unlocked) is NOT the army's current state is hidden via setVisible(false)
                     // immediately below its add() call.
-                    menuItem = new JMenuItem("Lock Army");
+                    menuItem = new JMenuItem(MESSAGES.getString("lockArmy"));
                     menuItem.setActionCommand(String.format("LA|%s", lid));
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
@@ -447,7 +450,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                         menuItem.setVisible(false);
                     }
 
-                    menuItem = new JMenuItem("Unlock Army");
+                    menuItem = new JMenuItem(MESSAGES.getString("unlockArmy"));
                     menuItem.setActionCommand(String.format("ULA|%s", lid));
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
@@ -457,13 +460,13 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     }
 
                     // Deletes the army outright (after confirmation in the main-frame handler).
-                    menuItem = new JMenuItem("Remove Army");
+                    menuItem = new JMenuItem(MESSAGES.getString("removeArmy"));
                     menuItem.setActionCommand(String.format("RA|%s", lid));
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
 
                     // Prompts for a new name for this army.
-                    menuItem = new JMenuItem("Rename Army");
+                    menuItem = new JMenuItem(MESSAGES.getString("renameArmy"));
                     menuItem.setActionCommand(String.format("NA|%s", lid));
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
@@ -472,7 +475,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     // visible depending on current disabled state. NOTE: both items share the SAME action
                     // command ("DAA|<lid>"), so both dispatch to the identical DAA case in actionPerformed
                     // (jMenuCommanderDisableArmy_actionPerformed), which must itself toggle the state.
-                    menuItem = new JMenuItem("Disable Army");
+                    menuItem = new JMenuItem(MESSAGES.getString("disableArmy"));
                     menuItem.setActionCommand(String.format("DAA|%s", lid));
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
@@ -481,7 +484,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                         menuItem.setVisible(false);
                     }
 
-                    menuItem = new JMenuItem("Enable Army");
+                    menuItem = new JMenuItem(MESSAGES.getString("enableArmy"));
                     menuItem.setActionCommand(String.format("DAA|%s", lid));
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
@@ -495,7 +498,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     // sort submenu is constructed here; the "SAS"/"TAS" (secondary/tertiary army sort) cases
                     // handled in actionPerformed have no corresponding menu item and are effectively dead
                     // code from the UI's perspective.
-                    JMenu primeSortMenu = new JMenu("Sort (1st)");
+                    JMenu primeSortMenu = new JMenu(MESSAGES.getString("sort1st"));
 
                     popup.add(primeSortMenu);
 
@@ -532,7 +535,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
 
                     // "Show To Faction" broadcasts this army's roster to the player's faction chat channel
                     // (server command "sth#a#<armyId>"); disabled when the army has no units.
-                    menuItem = new JMenuItem("Show To Faction");
+                    menuItem = new JMenuItem(MESSAGES.getString("showToFaction"));
                     menuItem.setActionCommand(String.format("SATH|%s", lid));
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
@@ -558,11 +561,11 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                      *     iterates and sends a challenge message for every one of the player's armies.
                      * Both branches are disabled entirely if this army currently has no units.
                      */
-                    JMenu challengeMenu = new JMenu("Request Match");
+                    JMenu challengeMenu = new JMenu(MESSAGES.getString("requestMatch"));
                     popup.add(challengeMenu);
 
-                    JMenu allArmies = new JMenu("All Armies");
-                    JMenu singleArmy = new JMenu("This Army");
+                    JMenu allArmies = new JMenu(MESSAGES.getString("allArmies"));
+                    JMenu singleArmy = new JMenu(MESSAGES.getString("thisArmy"));
 
                     challengeMenu.add(singleArmy);
                     challengeMenu.add(allArmies);
@@ -573,11 +576,11 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     }
 
                     // Mode 1: "BV Only" -- one "None" (no operation filter) entry plus one entry per legal operation.
-                    JMenu submenu = new JMenu("Unit");
+                    JMenu submenu = new JMenu(MESSAGES.getString("unit"));
 
-                    JMenu requestMenu = new JMenu("BV Only");
+                    JMenu requestMenu = new JMenu(MESSAGES.getString("bvOnly"));
 
-                    menuItem = new JMenuItem("None");
+                    menuItem = new JMenuItem(MESSAGES.getString("none"));
                     menuItem.setActionCommand(String.format("MPC|1|%s|none", lid));
                     menuItem.addActionListener(this);
                     requestMenu.add(menuItem);
@@ -591,8 +594,8 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
 
                     submenu.add(requestMenu);
 
-                    requestMenu = new JMenu("Unit Count and BV");
-                    menuItem = new JMenuItem("None");
+                    requestMenu = new JMenu(MESSAGES.getString("unitCountAndBv"));
+                    menuItem = new JMenuItem(MESSAGES.getString("none"));
                     menuItem.setActionCommand(String.format("MPC|2|%s|none", lid));
                     menuItem.addActionListener(this);
                     requestMenu.add(menuItem);
@@ -606,8 +609,8 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
 
                     submenu.add(requestMenu);
 
-                    requestMenu = new JMenu("Unit Classes and BV");
-                    menuItem = new JMenuItem("None");
+                    requestMenu = new JMenu(MESSAGES.getString("unitClassesAndBv"));
+                    menuItem = new JMenuItem(MESSAGES.getString("none"));
                     menuItem.setActionCommand(String.format("MPC|3|%s|none", lid));
                     menuItem.addActionListener(this);
                     requestMenu.add(menuItem);
@@ -622,9 +625,9 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     submenu.add(requestMenu);
                     singleArmy.add(submenu);
 
-                    submenu = new JMenu("Total Weight");
-                    requestMenu = new JMenu("Total Weight");
-                    menuItem = new JMenuItem("None");
+                    submenu = new JMenu(MESSAGES.getString("totalWeight"));
+                    requestMenu = new JMenu(MESSAGES.getString("totalWeight"));
+                    menuItem = new JMenuItem(MESSAGES.getString("none"));
                     menuItem.setActionCommand(String.format("MPC|4|%s|none", lid));
                     menuItem.addActionListener(this);
                     requestMenu.add(menuItem);
@@ -638,8 +641,8 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
 
                     submenu.add(requestMenu);
 
-                    requestMenu = new JMenu("Total Weight with BV");
-                    menuItem = new JMenuItem("None");
+                    requestMenu = new JMenu(MESSAGES.getString("totalWeightWithBv"));
+                    menuItem = new JMenuItem(MESSAGES.getString("none"));
                     menuItem.setActionCommand(String.format("MPC|5|%s|none", lid));
                     menuItem.addActionListener(this);
                     requestMenu.add(menuItem);
@@ -653,8 +656,8 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
 
                     submenu.add(requestMenu);
 
-                    requestMenu = new JMenu("Total Weight and Unit Count");
-                    menuItem = new JMenuItem("None");
+                    requestMenu = new JMenu(MESSAGES.getString("totalWeightAndUnitCount"));
+                    menuItem = new JMenuItem(MESSAGES.getString("none"));
                     menuItem.setActionCommand(String.format("MPC|6|%s|none", lid));
                     menuItem.addActionListener(this);
                     requestMenu.add(menuItem);
@@ -668,8 +671,8 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
 
                     submenu.add(requestMenu);
 
-                    requestMenu = new JMenu("Total Weight, Unit Count and BV");
-                    menuItem = new JMenuItem("None");
+                    requestMenu = new JMenu(MESSAGES.getString("totalWeightUnitCountAndBv"));
+                    menuItem = new JMenuItem(MESSAGES.getString("none"));
                     menuItem.setActionCommand(String.format("MPC|7|%s|none", lid));
                     menuItem.addActionListener(this);
                     requestMenu.add(menuItem);
@@ -684,9 +687,9 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     submenu.add(requestMenu);
                     singleArmy.add(submenu);
 
-                    submenu = new JMenu("Unit Types");
-                    requestMenu = new JMenu("Unit Types");
-                    menuItem = new JMenuItem("None");
+                    submenu = new JMenu(MESSAGES.getString("unitTypes"));
+                    requestMenu = new JMenu(MESSAGES.getString("unitTypes"));
+                    menuItem = new JMenuItem(MESSAGES.getString("none"));
                     menuItem.setActionCommand(String.format("MPC|8|%s|none", lid));
                     menuItem.addActionListener(this);
                     requestMenu.add(menuItem);
@@ -700,8 +703,8 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
 
                     submenu.add(requestMenu);
 
-                    requestMenu = new JMenu("Unit Types with BV");
-                    menuItem = new JMenuItem("None");
+                    requestMenu = new JMenu(MESSAGES.getString("unitTypesWithBv"));
+                    menuItem = new JMenuItem(MESSAGES.getString("none"));
                     menuItem.setActionCommand(String.format("MPC|9|%s|none", lid));
                     menuItem.addActionListener(this);
                     requestMenu.add(menuItem);
@@ -716,9 +719,9 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     submenu.add(requestMenu);
                     singleArmy.add(submenu);
 
-                    submenu = new JMenu("Unit Models");
-                    requestMenu = new JMenu("Unit Models");
-                    menuItem = new JMenuItem("None");
+                    submenu = new JMenu(MESSAGES.getString("unitModels"));
+                    requestMenu = new JMenu(MESSAGES.getString("unitModels"));
+                    menuItem = new JMenuItem(MESSAGES.getString("none"));
                     menuItem.setActionCommand(String.format("MPC|10|%s|none", lid));
                     menuItem.addActionListener(this);
                     requestMenu.add(menuItem);
@@ -732,8 +735,8 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
 
                     submenu.add(requestMenu);
 
-                    requestMenu = new JMenu("Unit Models with BV");
-                    menuItem = new JMenuItem("None");
+                    requestMenu = new JMenu(MESSAGES.getString("unitModelsWithBv"));
+                    menuItem = new JMenuItem(MESSAGES.getString("none"));
                     menuItem.setActionCommand(String.format("MPC|11|%s|none", lid));
                     menuItem.addActionListener(this);
                     requestMenu.add(menuItem);
@@ -748,9 +751,9 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     submenu.add(requestMenu);
                     singleArmy.add(submenu);
 
-                    submenu = new JMenu("Actual Weight");
-                    requestMenu = new JMenu("Actual Unit Weights");
-                    menuItem = new JMenuItem("None");
+                    submenu = new JMenu(MESSAGES.getString("actualWeight"));
+                    requestMenu = new JMenu(MESSAGES.getString("actualUnitWeights"));
+                    menuItem = new JMenuItem(MESSAGES.getString("none"));
                     menuItem.setActionCommand(String.format("MPC|12|%s|none", lid));
                     menuItem.addActionListener(this);
                     requestMenu.add(menuItem);
@@ -764,8 +767,8 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
 
                     submenu.add(requestMenu);
 
-                    requestMenu = new JMenu("Actual Unit Weights with BV");
-                    menuItem = new JMenuItem("None");
+                    requestMenu = new JMenu(MESSAGES.getString("actualUnitWeightsWithBv"));
+                    menuItem = new JMenuItem(MESSAGES.getString("none"));
                     menuItem.setActionCommand(String.format("MPC|13|%s|none", lid));
                     menuItem.addActionListener(this);
                     requestMenu.add(menuItem);
@@ -783,78 +786,78 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     // --- "All Armies" branch: same MPC modes, but with operation always "none" and
                     // armyId hard-coded to -1 so actionPerformed's MPC case loops over every army the
                     // player owns instead of scoping to a single lid. ---
-                    submenu = new JMenu("Unit");
+                    submenu = new JMenu(MESSAGES.getString("unit"));
 
-                    menuItem = new JMenuItem("BV Only");
+                    menuItem = new JMenuItem(MESSAGES.getString("bvOnly"));
                     // All armies so set the lid to -1;
                     menuItem.setActionCommand("MPC|1|-1|none");
                     menuItem.addActionListener(this);
                     submenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Unit Count and BV");
+                    menuItem = new JMenuItem(MESSAGES.getString("unitCountAndBv"));
                     menuItem.setActionCommand("MPC|2|-1|none");
                     menuItem.addActionListener(this);
                     submenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Unit Classes and BV");
+                    menuItem = new JMenuItem(MESSAGES.getString("unitClassesAndBv"));
                     menuItem.setActionCommand("MPC|3|-1|none");
                     menuItem.addActionListener(this);
                     submenu.add(menuItem);
                     allArmies.add(submenu);
 
-                    submenu = new JMenu("Total Weight");
-                    menuItem = new JMenuItem("Total Weight");
+                    submenu = new JMenu(MESSAGES.getString("totalWeight"));
+                    menuItem = new JMenuItem(MESSAGES.getString("totalWeight"));
                     menuItem.setActionCommand("MPC|4|-1|none");
                     menuItem.addActionListener(this);
                     submenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Total Weight with BV");
+                    menuItem = new JMenuItem(MESSAGES.getString("totalWeightWithBv"));
                     menuItem.setActionCommand("MPC|5|-1|none");
                     menuItem.addActionListener(this);
                     submenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Total Weight and Unit Count");
+                    menuItem = new JMenuItem(MESSAGES.getString("totalWeightAndUnitCount"));
                     menuItem.setActionCommand("MPC|6|-1|none");
                     menuItem.addActionListener(this);
                     submenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Total Weight, Unit Count and BV");
+                    menuItem = new JMenuItem(MESSAGES.getString("totalWeightUnitCountAndBv"));
                     menuItem.setActionCommand("MPC|7|-1|none");
                     menuItem.addActionListener(this);
                     submenu.add(menuItem);
                     allArmies.add(submenu);
 
-                    submenu = new JMenu("Unit Types");
-                    menuItem = new JMenuItem("Unit Types");
+                    submenu = new JMenu(MESSAGES.getString("unitTypes"));
+                    menuItem = new JMenuItem(MESSAGES.getString("unitTypes"));
                     menuItem.setActionCommand("MPC|8|-1|none");
                     menuItem.addActionListener(this);
                     submenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Unit Types with BV");
+                    menuItem = new JMenuItem(MESSAGES.getString("unitTypesWithBv"));
                     menuItem.setActionCommand("MPC|9|-1|none");
                     menuItem.addActionListener(this);
                     submenu.add(menuItem);
                     allArmies.add(submenu);
 
-                    submenu = new JMenu("Unit Models");
-                    menuItem = new JMenuItem("Unit Models");
+                    submenu = new JMenu(MESSAGES.getString("unitModels"));
+                    menuItem = new JMenuItem(MESSAGES.getString("unitModels"));
                     menuItem.setActionCommand("MPC|10|-1|none");
                     menuItem.addActionListener(this);
                     submenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Unit Models with BV");
+                    menuItem = new JMenuItem(MESSAGES.getString("unitModelsWithBv"));
                     menuItem.setActionCommand("MPC|11|-1|none");
                     menuItem.addActionListener(this);
                     submenu.add(menuItem);
                     allArmies.add(submenu);
 
-                    submenu = new JMenu("Actual Weight");
-                    menuItem = new JMenuItem("Actual Unit Weights");
+                    submenu = new JMenu(MESSAGES.getString("actualWeight"));
+                    menuItem = new JMenuItem(MESSAGES.getString("actualUnitWeights"));
                     menuItem.setActionCommand("MPC|12|-1|none");
                     menuItem.addActionListener(this);
                     submenu.add(menuItem);
 
-                    menuItem = new JMenuItem("Actual Unit Weights with BV");
+                    menuItem = new JMenuItem(MESSAGES.getString("actualUnitWeightsWithBv"));
                     menuItem.setActionCommand("MPC|13|-1|none");
                     menuItem.addActionListener(this);
                     submenu.add(menuItem);
@@ -884,7 +887,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                  * ProtoMek/Infantry) submenus, further split into chunks of 10 if a class has more than 10
                  * candidates. The whole Add menu is disabled if no eligible units were found (hasUnitsFree).
                  */
-                JMenu addMenu = new JMenu("Add");
+                JMenu addMenu = new JMenu(MESSAGES.getString("add"));
                 if ((!chqPanel.getClient().getPlayer().getHangar().isEmpty()) && !cArmy.isLocked()) {
                     Vector<CUnit> mekArray = chqPanel.getClient().getPlayer().getHangar();
                     if (!mekArray.isEmpty()) {
@@ -993,9 +996,9 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                                 if (i < 4) {
                                     menuX = new JMenu(Unit.getWeightClassDesc(i));
                                 } else if (i == 4) {// proto
-                                    menuX = new JMenu("Proto");
+                                    menuX = new JMenu(MESSAGES.getString("proto"));
                                 } else {// BA, can assume i = 5.
-                                    menuX = new JMenu("Infantry");
+                                    menuX = new JMenu(MESSAGES.getString("infantry"));
                                 }
 
                                 // if adding proto or infantry menu, check
@@ -1045,7 +1048,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                      * candidate master found. The menu itself is only shown later if cUnit actually has some
                      * C3 equipment (see the `if (cUnit.getC3Level() != Unit.C3_NONE)` check further below).
                      */
-                    JMenu linkMenu = new JMenu("Link");
+                    JMenu linkMenu = new JMenu(MESSAGES.getString("link"));
                     if ((!cArmy.getUnits().isEmpty()) && !cArmy.isLocked()) {
                         Vector<CUnit> Masters = new Vector<>(1, 1);
                         Enumeration<Unit> c3M = cArmy.getUnits().elements();
@@ -1103,7 +1106,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                      * hangar and replaced by the chosen hangar unit, in one operation.
                      */
                     if ((!chqPanel.getClient().getPlayer().getHangar().isEmpty()) && !cArmy.isLocked()) {
-                        JMenu jm = new JMenu("Exchange");
+                        JMenu jm = new JMenu(MESSAGES.getString("exchange"));
                         popup.add(jm);
                         Vector<CUnit> meks = chqPanel.getClient().getPlayer().getHangar();
                         if (!meks.isEmpty()) {
@@ -1218,9 +1221,9 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                                     if (i < 4) {
                                         menuX = new JMenu(Unit.getWeightClassDesc(i));
                                     } else if (i == 4) {// proto
-                                        menuX = new JMenu("Proto");
+                                        menuX = new JMenu(MESSAGES.getString("proto"));
                                     } else {// BA, assume an i of 5.
-                                        menuX = new JMenu("Infantry");
+                                        menuX = new JMenu(MESSAGES.getString("infantry"));
                                     }
 
                                     // if adding proto or infantry menu,
@@ -1269,7 +1272,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                          * own slot); dispatches "RPU|<lid>|<unitId>|<targetIndex>" to reorder the army roster.
                          */
                         if (cArmy.getAmountOfUnits() > 1) {
-                            JMenu positionMenu = new JMenu("Position");
+                            JMenu positionMenu = new JMenu(MESSAGES.getString("position"));
                             popup.add(positionMenu);
                             int currPos = 0;
                             for (Unit unit : cArmy.getUnits()) {
@@ -1293,7 +1296,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     // "Unlink" appears only if this unit is currently part of a C3/C3i network; sends
                     // "LCN|<lid>|<unitId>|-1" (master id -1 signals disconnect).
                     if (cUnit.hasBeenC3LinkedTo(cArmy) || (cArmy.getC3Network().get(cUnit.getId()) != null)) {
-                        menuItem = new JMenuItem("Unlink");
+                        menuItem = new JMenuItem(MESSAGES.getString("unlink"));
                         menuItem.setActionCommand(String.format("LCN|%s|%s|-1", lid, cUnit.getId()));
                         menuItem.addActionListener(this);
                         popup.add(menuItem);
@@ -1304,14 +1307,14 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
 
                     // Add Show Mek Option
                     // "View Unit" opens the read-only UnitDetails window for this unit/entity.
-                    menuItem = new JMenuItem("View Unit");
+                    menuItem = new JMenuItem(MESSAGES.getString("viewUnit"));
                     menuItem.setActionCommand(String.format("SM|%s|%s", row, col));
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
 
                     // Add Customize Unit Option
                     // "Customize Unit" opens the CustomUnitDialog editor (loadout/equipment changes).
-                    menuItem = new JMenuItem("Customize Unit");
+                    menuItem = new JMenuItem(MESSAGES.getString("customizeUnit"));
                     menuItem.setActionCommand(String.format("CMU|%s|%s", row, col));
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
@@ -1321,10 +1324,10 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     // unit's current isAutoEject() state.
                     if (cUnit.getEntity() instanceof Mek mek) {
                         if (mek.isAutoEject()) {
-                            menuItem = new JMenuItem("Disable Auto Eject");
+                            menuItem = new JMenuItem(MESSAGES.getString("disableAutoEject"));
                             menuItem.setActionCommand(String.format("DAE|%s|%s", row, col));
                         } else {
-                            menuItem = new JMenuItem("Enable Auto Eject");
+                            menuItem = new JMenuItem(MESSAGES.getString("enableAutoEject"));
                             menuItem.setActionCommand(String.format("EAE|%s|%s", row, col));
                         }
                         menuItem.addActionListener(this);
@@ -1338,10 +1341,10 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     // matches on the exact command token, neither menu item's command ever matches a case,
                     // so clicking "Set Commander"/"Remove Commander" currently does nothing.
                     if (cArmy.isCommander(cUnit.getId())) {
-                        menuItem = new JMenuItem("Remove Commander");
+                        menuItem = new JMenuItem(MESSAGES.getString("removeCommander"));
                         menuItem.setActionCommand(String.format("REMOVEUNITCOMMANDER|%s|%s|%s", row, col, lid));
                     } else {
-                        menuItem = new JMenuItem("Set Commander");
+                        menuItem = new JMenuItem(MESSAGES.getString("setCommander"));
                         menuItem.setActionCommand(String.format("SETUNITCOMMANDER|%s|%s|%s", row, col, lid));
                     }
                     menuItem.addActionListener(this);
@@ -1359,13 +1362,13 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                 if (cm != null) {
                     // Branch 4: the hangar cell contains a unit -> full hangar-unit context menu.
 
-                    menuItem = new JMenuItem("View Unit");
+                    menuItem = new JMenuItem(MESSAGES.getString("viewUnit"));
                     menuItem.setActionCommand(String.format("SM|%s|%s", row, col));
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
 
                     // Add Customize Unit Option
-                    menuItem = new JMenuItem("Customize Unit");
+                    menuItem = new JMenuItem(MESSAGES.getString("customizeUnit"));
                     menuItem.setActionCommand(String.format("CMU|%s|%s", row, col));
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
@@ -1373,24 +1376,24 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     // "Repairs" submenu only appears under the advanced-repairs ruleset (chqPanel.useAdvanceRepairs()).
                     if (chqPanel.useAdvanceRepairs()) {
 
-                        JMenu repairs = new JMenu("Repairs");
+                        JMenu repairs = new JMenu(MESSAGES.getString("repairs"));
                         // Repair/Bulk Repair (or, under "UseSimpleRepair", a single simplified "Repair
                         // Unit" item) only appear if the unit actually has armor or critical damage.
                         if (UnitUtils.hasArmorDamage(cm.getEntity()) ||
                                   UnitUtils.hasCriticalDamage(cm.getEntity())) {
                             if (!Boolean.parseBoolean(chqPanel.getClient().getServerConfigs("UseSimpleRepair"))) {
                                 // Add repair unit option
-                                menuItem = new JMenuItem("Repair Unit");
+                                menuItem = new JMenuItem(MESSAGES.getString("repairUnit"));
                                 menuItem.setActionCommand(String.format("ARU|%s|%s", row, col));
                                 menuItem.addActionListener(this);
                                 repairs.add(menuItem);
 
-                                menuItem = new JMenuItem("Bulk Repair");
+                                menuItem = new JMenuItem(MESSAGES.getString("bulkRepair"));
                                 menuItem.setActionCommand(String.format("BUR|%s|%s", row, col));
                                 menuItem.addActionListener(this);
                                 repairs.add(menuItem);
                             } else {
-                                menuItem = new JMenuItem("Repair Unit");
+                                menuItem = new JMenuItem(MESSAGES.getString("repairUnit"));
                                 menuItem.setActionCommand(String.format("SUR|%s|%s", row, col));
                                 menuItem.addActionListener(this);
                                 repairs.add(menuItem);
@@ -1402,12 +1405,12 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                         // Meks/Vehicles.
                         if (MathUtility.parseBoolean(chqPanel.getClient().getServerConfigs("UsePartsRepair"), false) &&
                                   ((cm.getType() == Unit.MEK) || (cm.getType() == Unit.VEHICLE))) {
-                            menuItem = new JMenuItem("Salvage Unit Crits");
+                            menuItem = new JMenuItem(MESSAGES.getString("salvageUnitCrits"));
                             menuItem.setActionCommand(String.format("SUC|%s|%s", row, col));
                             menuItem.addActionListener(this);
                             repairs.add(menuItem);
 
-                            menuItem = new JMenuItem("Bulk Salvage");
+                            menuItem = new JMenuItem(MESSAGES.getString("bulkSalvage"));
                             menuItem.setActionCommand(String.format("BSU|%s|%s", row, col));
                             menuItem.addActionListener(this);
                             repairs.add(menuItem);
@@ -1416,7 +1419,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                         // Shown only if this unit currently has an active repair job in progress.
                         if (UnitUtils.isRepairing(cm.getEntity())) {
                             // Add display repair job option
-                            menuItem = new JMenuItem("Display Repair Jobs");
+                            menuItem = new JMenuItem(MESSAGES.getString("displayRepairJobs"));
                             menuItem.setActionCommand(String.format("DRJ|%s|%s", row, col));
                             menuItem.addActionListener(this);
                             repairs.add(menuItem);
@@ -1429,13 +1432,13 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                                   ((chqPanel.getClient().getSMT() != null) &&
                                          chqPanel.getClient().getSMT().hasQueuedOrders(cm.getId()))) {
                             // Add display pending job option
-                            menuItem = new JMenuItem("Display Pending Work Orders");
+                            menuItem = new JMenuItem(MESSAGES.getString("displayPendingWorkOrders"));
                             menuItem.setActionCommand(String.format("DPWO|%s|%s", row, col));
                             menuItem.addActionListener(this);
                             repairs.add(menuItem);
 
                             // Add stop all pending jobs
-                            menuItem = new JMenuItem("Stop All Pending Work Orders");
+                            menuItem = new JMenuItem(MESSAGES.getString("stopAllPendingWorkOrders"));
                             menuItem.setActionCommand(String.format("SAPWO|%s|%s", row, col));
                             menuItem.addActionListener(this);
                             repairs.add(menuItem);
@@ -1443,7 +1446,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
 
                         // Shown only if the unit is missing some ammo (not fully loaded on all ammo bins).
                         if (!UnitUtils.hasAllAmmo(cm.getEntity())) {
-                            menuItem = new JMenuItem("Reload All Ammo");
+                            menuItem = new JMenuItem(MESSAGES.getString("reloadAllAmmo"));
                             menuItem.setActionCommand(String.format("RAA|%s|%s", row, col));
                             menuItem.addActionListener(this);
                             repairs.add(menuItem);
@@ -1460,10 +1463,10 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     // for hangar units).
                     if (cm.getEntity() instanceof Mek mek) {
                         if (mek.isAutoEject()) {
-                            menuItem = new JMenuItem("Disable Auto-eject");
+                            menuItem = new JMenuItem(MESSAGES.getString("disableAutoEject2"));
                             menuItem.setActionCommand(String.format("DAE|%s|%s", row, col));
                         } else {
-                            menuItem = new JMenuItem("Enable Auto-eject");
+                            menuItem = new JMenuItem(MESSAGES.getString("enableAutoEject2"));
                             menuItem.setActionCommand(String.format("EAE|%s|%s", row, col));
                         }
 
@@ -1478,10 +1481,10 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     // elsewhere.
                     if (!chqPanel.useAdvanceRepairs()) {
                         if (cm.getStatus() == Unit.STATUS_UNMAINTAINED) {
-                            menuItem = new JMenuItem("Maintain");
+                            menuItem = new JMenuItem(MESSAGES.getString("maintain"));
                             menuItem.setActionCommand(String.format("MM|%s", cm.getId()));
                         } else {
-                            menuItem = new JMenuItem("Unmaintained");
+                            menuItem = new JMenuItem(MESSAGES.getString("unmaintained"));
                             menuItem.setActionCommand(String.format("UMM|%s", cm.getId()));
                         }
 
@@ -1490,7 +1493,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     }
                     // "RePod Unit" only appears for OmniMeks/OmniVehicles; re-rolls/reassigns the unit's pod-mounted equipment.
                     if (cm.isOmni()) {
-                        menuItem = new JMenuItem("RePod Unit");
+                        menuItem = new JMenuItem(MESSAGES.getString("repodUnit"));
                         menuItem.setActionCommand(String.format("RM|%s", cm.getId()));
                         menuItem.addActionListener(this);
                         popup.add(menuItem);
@@ -1503,12 +1506,12 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                      * per-transaction rules (e.g. black market unit-type/faction/clan restrictions below). The
                      * submenu itself is only attached to the popup if numItems ends up > 0.
                      */
-                    JMenu transactionsMenu = new JMenu("Transactions");
+                    JMenu transactionsMenu = new JMenu(MESSAGES.getString("transactions"));
                     int numItems = 0;
                     if (!cm.isChristmasUnit() ||
                               MathUtility.parseBoolean(chqPanel.getClient().getServerConfigs("Christmas_AllowDonate")
                                     , false)) {
-                        menuItem = new JMenuItem("Donate Unit");
+                        menuItem = new JMenuItem(MESSAGES.getString("donateUnit"));
                         menuItem.setActionCommand(String.format("DO|%s", cm.getId()));
                         menuItem.addActionListener(this);
                         transactionsMenu.add(menuItem);
@@ -1517,7 +1520,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     if (!cm.isChristmasUnit() ||
                               MathUtility.parseBoolean(chqPanel.getClient().getServerConfigs("Christmas_AllowScrap"),
                                     false)) {
-                        menuItem = new JMenuItem("Scrap Unit");
+                        menuItem = new JMenuItem(MESSAGES.getString("scrapUnit"));
                         menuItem.setActionCommand(String.format("S|%s", cm.getId()));
                         menuItem.addActionListener(this);
                         transactionsMenu.add(menuItem);
@@ -1527,7 +1530,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     if (chqPanel.getPlayer().getHouse()
                               .equalsIgnoreCase(chqPanel.getClient().getServerConfigs("NewbieHouseName")) &&
                               MathUtility.parseBoolean(chqPanel.getClient().getServerConfigs("Sol_FreeBuild"), false)) {
-                        menuItem = new JMenuItem("Delete Unit");
+                        menuItem = new JMenuItem(MESSAGES.getString("deleteUnit"));
                         menuItem.setActionCommand(String.format("DL|%s", cm.getId()));
                         menuItem.addActionListener(this);
                         transactionsMenu.add(menuItem);
@@ -1537,7 +1540,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     if (!cm.isChristmasUnit() ||
                               MathUtility.parseBoolean(chqPanel.getClient().getServerConfigs("Christmas_AllowTransfer"),
                                     false)) {
-                        menuItem = new JMenuItem("Transfer Unit");
+                        menuItem = new JMenuItem(MESSAGES.getString("transferUnit"));
                         menuItem.setActionCommand(String.format("TM|%s", cm.getId()));
                         menuItem.addActionListener(this);
                         transactionsMenu.add(menuItem);
@@ -1606,14 +1609,14 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     }
 
                     if (canSellUnit && (cm.getStatus() != Unit.STATUS_FOR_SALE)) {
-                        menuItem = new JMenuItem("Sell on BM");
+                        menuItem = new JMenuItem(MESSAGES.getString("sellOnBm"));
                         menuItem.setActionCommand(String.format("AB|%s", cm.getId()));
                         menuItem.addActionListener(this);
                         transactionsMenu.add(menuItem);
                     }
 
                     if (cm.getStatus() == Unit.STATUS_FOR_SALE) {
-                        menuItem = new JMenuItem("Recall from BM");
+                        menuItem = new JMenuItem(MESSAGES.getString("recallFromBm"));
                         menuItem.setActionCommand(String.format("RFM|%s", cm.getId()));
                         menuItem.addActionListener(this);
                         transactionsMenu.add(menuItem);
@@ -1621,7 +1624,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
 
                     if (MathUtility.parseBoolean(chqPanel.getClient().getServerConfigs("UseDirectSell"), false) &&
                               (cm.getStatus() != Unit.STATUS_FOR_SALE)) {
-                        menuItem = new JMenuItem("Direct Sell Unit");
+                        menuItem = new JMenuItem(MESSAGES.getString("directSellUnit"));
                         menuItem.setActionCommand(String.format("DSU|%s", cm.getId()));
                         menuItem.addActionListener(this);
                         transactionsMenu.add(menuItem);
@@ -1629,16 +1632,16 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
 
                     // "Pilot" submenu: retire/rename/promote/demote the unit's assigned pilot, plus (further
                     // below) the personal pilot-queue exchange/assign feature.
-                    JMenu pilotMenu = new JMenu("Pilot");
+                    JMenu pilotMenu = new JMenu(MESSAGES.getString("pilot"));
                     popup.add(pilotMenu);
                     // Cannot Retire or rename Vacant pilots.
                     if (!cm.hasVacantPilot()) {
-                        menuItem = new JMenuItem("Retire");
+                        menuItem = new JMenuItem(MESSAGES.getString("retire"));
                         menuItem.setActionCommand(String.format("RT|%s", cm.getId()));
                         menuItem.addActionListener(this);
                         pilotMenu.add(menuItem);
 
-                        menuItem = new JMenuItem("Rename");
+                        menuItem = new JMenuItem(MESSAGES.getString("rename"));
                         menuItem.setActionCommand(String.format("RP|%s", cm.getId()));
                         menuItem.addActionListener(this);
                         pilotMenu.add(menuItem);
@@ -1647,7 +1650,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                         // upgrades; Demote further requires selling upgrades to be allowed on top of buying.
                         if (MathUtility.parseBoolean(chqPanel.getClient().getServerConfigs(
                               "PlayersCanBuyPilotUpgrades"), false)) {
-                            menuItem = new JMenuItem("Promote Pilot");
+                            menuItem = new JMenuItem(MESSAGES.getString("promotePilot"));
                             menuItem.setActionCommand(String.format("PP|%s", cm.getId()));
                             menuItem.addActionListener(this);
                             pilotMenu.add(menuItem);
@@ -1655,7 +1658,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                             if (MathUtility.parseBoolean(chqPanel.getClient()
                                                                .getServerConfigs("PlayersCanSellPilotUpgrades"),
                                   false)) {
-                                menuItem = new JMenuItem("Demote Pilot");
+                                menuItem = new JMenuItem(MESSAGES.getString("demotePilot"));
                                 menuItem.setActionCommand(String.format("DP|%s", cm.getId()));
                                 menuItem.addActionListener(this);
                                 pilotMenu.add(menuItem);
@@ -1675,18 +1678,18 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                         // load possible pilots
                         LinkedList<Pilot> pilots = chqPanel.getPlayer().getPersonalPilotQueue()
                                                          .getPilotQueue(cm.getType(), cm.getWeightClass());
-                        JMenu exchangeMenu = new JMenu("Exchange");
+                        JMenu exchangeMenu = new JMenu(MESSAGES.getString("exchange"));
 
                         // option to remove pilot if that hasn't been done
                         // already
                         if (!cm.hasVacantPilot()) {
                             pilotMenu.addSeparator();
-                            menuItem = new JMenuItem("Remove");
+                            menuItem = new JMenuItem(MESSAGES.getString("remove"));
                             menuItem.setActionCommand(String.format("EXP|%s|-1", cm.getId()));
                             menuItem.addActionListener(this);
                             pilotMenu.add(menuItem);
                         } else {
-                            exchangeMenu = new JMenu("Assign");
+                            exchangeMenu = new JMenu(MESSAGES.getString("assign"));
                         }
 
                         /*
@@ -1715,14 +1718,14 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     popup.addSeparator();
 
                     // Broadcasts this unit's stats to the player's faction chat channel (server command "sth#u#<id>").
-                    menuItem = new JMenuItem("Show To Faction");
+                    menuItem = new JMenuItem(MESSAGES.getString("showToFaction"));
                     menuItem.setActionCommand(String.format("SUTH|%s", cm.getId()));
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
 
                     // "Remove From All" (RFAA) pulls this unit out of every army it currently sits in,
                     // returning it to hangar-only status.
-                    menuItem = new JMenuItem("Remove From All");
+                    menuItem = new JMenuItem(MESSAGES.getString("removeFromAll"));
                     menuItem.setActionCommand(String.format("RFAA|%s", cm.getId()));
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
@@ -1753,10 +1756,10 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     if (hangerNum == chqPanel.getClient().getPlayer().getHangar().size()) {// only
                         // show in first free cell
                         if (chqPanel.useAdvanceRepairs()) {
-                            menuItem = new JMenuItem("Sell Excess Bays");
+                            menuItem = new JMenuItem(MESSAGES.getString("sellExcessBays"));
                             menuItem.setActionCommand("SEB");
                         } else {
-                            menuItem = new JMenuItem("Fire Excess Techs");
+                            menuItem = new JMenuItem(MESSAGES.getString("fireExcessTechs"));
                             menuItem.setActionCommand("FET");
                         }
                         menuItem.addActionListener(this);
@@ -1778,7 +1781,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
      * @param j zero-based page index within the category; displayed as {@code j + 1}
      * @return a new, empty {@link JMenu} with the appropriate numbered label
      */
-    private static @NonNull JMenu getMenuX(int i, int j) {
+    private static @Nonnull JMenu getMenuX(int i, int j) {
         JMenu menuX;
         if (i < 4) {
             menuX = new JMenu(String.format("%s %s", Unit.getWeightClassDesc(i), j + 1));
@@ -1823,7 +1826,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
      * @return a formatted label such as {@code "Jenny Doe (4/5, Small Arms) Hits: 1"} for a Mek pilot, or
      *         {@code "Jenny Doe (4)"} for non-Mek crew
      */
-    private static @NonNull String getPilotString(CUnit cm, Pilot pilot) {
+    private static @Nonnull String getPilotString(CUnit cm, Pilot pilot) {
         String pilotString;
         String skills = pilot.getSkillString(true);
         if (cm.getType() == Unit.MEK) {
@@ -2785,7 +2788,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                       String.format("Are you sure you want to reload all the ammo on this unit %s?", chqPanel.getClient()
                                                                                              .getPlayer()
                                                                                              .getName()),
-                      "Reload it?",
+                      MESSAGES.getString("reloadIt"),
                       JOptionPane.YES_NO_OPTION);
                 if (result == JOptionPane.YES_OPTION) {
                     chqPanel.getClient()
@@ -2930,8 +2933,8 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
             case "S" -> {
                 int num = MathUtility.parseInt(stringTokenizer.nextToken(), 0);
                 int result = JOptionPane.showConfirmDialog(chqPanel.getClient().getMainFrame(),
-                      "Are you sure you want to scrap this unit?",
-                      "Scrap it?",
+                      MESSAGES.getString("areYouSureYouWantTo"),
+                      MESSAGES.getString("scrapIt"),
                       JOptionPane.YES_NO_OPTION);
                 if (result == JOptionPane.YES_OPTION) {
                     chqPanel.getClient().sendChat(String.format("%sc scrap#%s", IClient.CAMPAIGN_PREFIX, num));
@@ -2952,8 +2955,8 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
             case "UMM" -> {
                 int num = MathUtility.parseInt(stringTokenizer.nextToken(), 0);
                 int result = JOptionPane.showConfirmDialog(chqPanel.getClient().getMainFrame(),
-                      "Are you sure you want to stop maintaining this unit?",
-                      "Un-maintain?",
+                      MESSAGES.getString("areYouSureYouWantTo2"),
+                      MESSAGES.getString("unMaintain"),
                       JOptionPane.YES_NO_OPTION);
                 if (result == JOptionPane.YES_OPTION) {
                     chqPanel.getClient()
@@ -2965,8 +2968,8 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
             case "DO" -> {
                 int mid = MathUtility.parseInt(stringTokenizer.nextToken(), 0);
                 int result = JOptionPane.showConfirmDialog(chqPanel.getClient().getMainFrame(),
-                      "Are you sure you want to donate this unit?",
-                      "Donate?",
+                      MESSAGES.getString("areYouSureYouWantTo3"),
+                      MESSAGES.getString("donate"),
                       JOptionPane.YES_NO_OPTION);
                 if (result == JOptionPane.YES_OPTION) {
                     chqPanel.getClient().sendChat(String.format("%sc donate#%s", IClient.CAMPAIGN_PREFIX, mid));

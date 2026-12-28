@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2007
  *
  *
@@ -24,6 +57,7 @@ import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.Hashtable;
+import java.util.ResourceBundle;
 import javax.swing.*;
 
 import megamek.logging.MMLogger;
@@ -34,13 +68,15 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.SpringLayoutHelper;
 
 public final class SubFactionConfigurationDialog implements ActionListener {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.SubFactionConfigurationDialog");
     private static final MMLogger LOGGER = MMLogger.create(SubFactionConfigurationDialog.class);
 
     private final static String okayCommand = "okay";
     private final static String cancelCommand = "cancel";
 
-    private final JButton okayButton = new JButton("OK");
-    private final JButton cancelButton = new JButton("Cancel");
+    private final JButton okayButton = new JButton(MESSAGES.getString("ok"));
+    private final JButton cancelButton = new JButton(MESSAGES.getString("cancel"));
     private final Hashtable<String, String> configChanges = new Hashtable<>();
     JTabbedPane ConfigPane = new JTabbedPane(SwingConstants.TOP);
     IClient client;
@@ -98,27 +134,27 @@ public final class SubFactionConfigurationDialog implements ActionListener {
 
         //and then the various springs. MU first.
         JTextField baseTextField = new JTextField(5);
-        mainTextBoxSpring.add(new JLabel("Name:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Sub faction name.");
+        mainTextBoxSpring.add(new JLabel(MESSAGES.getString("name"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("subFactionName.toolTip"));
         baseTextField.setName("Name");
         mainTextBoxSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        mainTextBoxSpring.add(new JLabel("Access Level:", SwingConstants.TRAILING));
+        mainTextBoxSpring.add(new JLabel(MESSAGES.getString("accessLevel"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
-              "<html>Sub faciton access level<br>This is used to determine what ops can be accessed</html>");
+              MESSAGES.getString("subFacitonAccessLevelThisIs.toolTip"));
         baseTextField.setName("AccessLevel");
         mainTextBoxSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        mainTextBoxSpring.add(new JLabel("Min Elo:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Min ELO needed to join this subfaction");
+        mainTextBoxSpring.add(new JLabel(MESSAGES.getString("minElo"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("minEloNeededToJoinThis.toolTip"));
         baseTextField.setName("MinELO");
         mainTextBoxSpring.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        mainTextBoxSpring.add(new JLabel("Min Exp:", SwingConstants.TRAILING));
-        baseTextField.setToolTipText("Min Exp required to join this subfaciton");
+        mainTextBoxSpring.add(new JLabel(MESSAGES.getString("minExp"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("minExpRequiredToJoinThis.toolTip"));
         baseTextField.setName("MinExp");
         mainTextBoxSpring.add(baseTextField);
 
@@ -163,10 +199,10 @@ public final class SubFactionConfigurationDialog implements ActionListener {
          */
 
         // Set tool tips (balloon help)
-        okayButton.setToolTipText("Save Options");
-        cancelButton.setToolTipText("Exit without saving options");
+        okayButton.setToolTipText(MESSAGES.getString("saveOptions.toolTip"));
+        cancelButton.setToolTipText(MESSAGES.getString("exitWithoutSavingOptions.toolTip"));
 
-        ConfigPane.addTab("Configs", null, mainBoxPanel, "Configs");
+        ConfigPane.addTab(MESSAGES.getString("configs"), null, mainBoxPanel, MESSAGES.getString("configs"));
 
         //Create the panel that will hold the entire UI
         JPanel mainConfigPanel = new JPanel();

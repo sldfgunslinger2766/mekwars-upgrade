@@ -1,4 +1,37 @@
 /*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+/*
  * MekWars - Copyright (C) 2004
  *
  * Derived from MegaMekNET (http://www.sourceforge.net/projects/megameknet)
@@ -22,6 +55,7 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Image;
 import java.io.File;
+import java.util.ResourceBundle;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -34,6 +68,7 @@ import javax.swing.JSeparator;
 import javax.swing.SwingConstants;
 
 public class SplashWindow {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.updaters.SplashWindow");
 
     public final int STATUS_INITIALIZING = 0;
     public final int STATUS_FETCHING_DATA = 1;
@@ -56,7 +91,7 @@ public class SplashWindow {
 
         splashWindow = new JFrame();
         splashWindow.setUndecorated(true);
-        splashWindow.setTitle("MekWars client Update");
+        splashWindow.setTitle(MESSAGES.getString("mekwarsClientUpdate.title"));
         progressBar = new JProgressBar(0, 9);
         progressBar.setMaximumSize(new Dimension(350, 10));
         progressBar.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -72,7 +107,7 @@ public class SplashWindow {
         splashImage.setImage(tempImage);
 
         // format the label
-        JLabel imageLabel = new JLabel("<HTML><CENTER>Updating MekWars client<br>Please Wait</CENTER></HTML>",
+        JLabel imageLabel = new JLabel(MESSAGES.getString("updatingMekwarsClientPleaseWait"),
               splashImage,
               SwingConstants.CENTER);
         imageLabel.setVerticalTextPosition(SwingConstants.BOTTOM);
@@ -81,7 +116,7 @@ public class SplashWindow {
         imageLabel.setIconTextGap(6);
 
         // create a version label
-        versionLabel = new JLabel("<HTML><CENTER><b>Initializing<br>●</b></CENTER></HTML>", SwingConstants.CENTER);
+        versionLabel = new JLabel(MESSAGES.getString("initializing"), SwingConstants.CENTER);
 
         // place the labels in a panel
         JPanel windowPanel = new JPanel();
@@ -146,4 +181,3 @@ public class SplashWindow {
     }
 
 }
-

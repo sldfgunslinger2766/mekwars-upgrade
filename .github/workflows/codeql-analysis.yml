@@ -1,0 +1,43 @@
+# Works only if the default setup of CodeQL is off (Settings, Advanced Security): GitHub refuses the results of this
+# workflow otherwise.
+name: "CodeQL"
+
+permissions:
+  security-events: write
+  contents: read
+  actions: read
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: "41 3 * * 2"
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        language: [ java-kotlin, actions ]
+      fail-fast: false
+
+    steps:
+      - name: Check out MekWars
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-and-quality
+          dependency-caching: true
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4.39.7

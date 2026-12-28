@@ -33,9 +33,9 @@
 
 package mekwars.server.campaign.util.scheduler;
 
+import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
 import mekwars.common.House;
-import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import org.quartz.JobDetail;
 import org.quartz.JobExecutionContext;
@@ -60,8 +60,6 @@ public class MWScheduler implements ScheduleHandler {
 
     /**
      * Exists solely to defeat instantiation.
-     *
-     * @return
      */
     protected MWScheduler() {}
 
