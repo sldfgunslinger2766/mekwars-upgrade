@@ -63,6 +63,7 @@ public class Command extends CommandBase implements ICommands {
     /**
      * @return true if this message should be distributed to other clients
      */
+    @Override
     public boolean process(mekwars.server.MWChatServer.MWChatClient client, String[] args) {
         boolean isSignedOn = client.isAuthenticated()
                                    && (client.getServer().getClient(client.getUserId()) == client);

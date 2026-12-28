@@ -99,6 +99,7 @@ public class CUserListModel extends AbstractListModel<CUser> {
         Users.addAll(users);
     }
 
+    @Override
     public synchronized int getSize() {
         return Users.size();
     }
@@ -112,6 +113,7 @@ public class CUserListModel extends AbstractListModel<CUser> {
      * @param index position in sorted order
      * @return the user at that position, or {@code null} if {@code index} is out of range
      */
+    @Override
     public synchronized CUser getElementAt(int index) {
         if (index < Users.size()) {
             return new ArrayList<>(Users).get(index);

@@ -378,6 +378,7 @@ public class UserActivityInfluenceJob implements Job, MWRepeatingJob, JobIdentif
      * @param frequency the new frequency in seconds
      * @param userName  the name of the user to change the job for
      */
+    @Override
     public void rescheduleJob(int frequency, String userName) {
         TriggerKey key = getKey(userName);
         Trigger trigger = newTrigger()

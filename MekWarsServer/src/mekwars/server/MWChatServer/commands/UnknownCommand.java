@@ -62,6 +62,7 @@ package mekwars.server.MWChatServer.commands;
 
 
 public class UnknownCommand extends CommandBase {
+    @Override
     public boolean process(mekwars.server.MWChatServer.MWChatClient client, String[] args) {
         client.generalError(mekwars.server.MWChatServer.Translator.getMessage("unknown_command"));
         return false;

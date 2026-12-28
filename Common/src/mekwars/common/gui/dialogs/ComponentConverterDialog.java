@@ -325,6 +325,7 @@ public final class ComponentConverterDialog implements java.awt.event.ActionList
      * source (only {@link #factionCombo} in practice) triggers {@link #requestComponents(String)}
      * for the newly-selected faction, but only for mods/admins.
      */
+    @Override
     public void actionPerformed(java.awt.event.ActionEvent e) {
         String command = e.getActionCommand();
         if (command.equals(okayCommand)) {

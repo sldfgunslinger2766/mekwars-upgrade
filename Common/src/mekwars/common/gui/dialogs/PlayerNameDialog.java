@@ -298,6 +298,7 @@ public class PlayerNameDialog extends JDialog implements ActionListener {
      * still returns a value after {@code setVisible(false)} returns). An empty resolved name simply returns
      * without doing anything, leaving the dialog open.
      */
+    @Override
     public void actionPerformed(java.awt.event.ActionEvent event) {
 
         String command = event.getActionCommand();

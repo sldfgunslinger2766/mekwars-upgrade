@@ -62,8 +62,10 @@ public class SetSMOTDCommand implements mekwars.server.campaign.commands.Command
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "Message";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -82,7 +84,9 @@ public class SetSMOTDCommand implements mekwars.server.campaign.commands.Command
         CampaignMain.campaignMain.toUser("You set a new Server MOTD. Have a nice day.", Username);
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

@@ -69,14 +69,17 @@ package mekwars.server.MWChatServer.auth;
  * Interface for objects that will handle authentication.  The server will delegate signOn calls to us.
  */
 public class NullRoomAuthenticator implements IRoomAuthenticator {
+    @Override
     public boolean isCreateAllowed(mekwars.server.MWChatServer.MWChatClient client, String room, String password) {
         return true;
     }
 
+    @Override
     public int getAccessLevel(mekwars.server.MWChatServer.MWChatClient client, mekwars.server.MWChatServer.RoomServer room) {
         return client.getAccessLevel();
     }
 
+    @Override
     public mekwars.server.MWChatServer.MWChatClient getNextOp(mekwars.server.MWChatServer.RoomServer room) {
         return room.getOldestClient();
     }

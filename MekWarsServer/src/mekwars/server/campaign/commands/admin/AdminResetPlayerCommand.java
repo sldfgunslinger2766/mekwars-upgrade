@@ -56,8 +56,10 @@ public class AdminResetPlayerCommand implements mekwars.server.campaign.commands
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Player Name/Faction Name/All#CONFIRM";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -156,7 +158,9 @@ public class AdminResetPlayerCommand implements mekwars.server.campaign.commands
         CampaignMain.campaignMain.forceSavePlayers(Username);
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

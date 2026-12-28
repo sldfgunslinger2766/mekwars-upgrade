@@ -58,10 +58,12 @@ public class AdminRandomlySetPlanetProductionCommand implements mekwars.server.c
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "min#max[set to 0 to reset all planets to 0]";
 
+    @Override
     public String getSyntax() {
         return syntax;
     }
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         // access level check
@@ -141,10 +143,12 @@ public class AdminRandomlySetPlanetProductionCommand implements mekwars.server.c
 
     }
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }

@@ -210,10 +210,12 @@ public class BlackMarketModel extends AbstractTableModel {
 
     }
 
+    @Override
     public int getRowCount() {
         return this.sortedMeks.size();
     }
 
+    @Override
     public int getColumnCount() {
         return this.columnNames.length;
     }
@@ -233,6 +235,7 @@ public class BlackMarketModel extends AbstractTableModel {
      *       through the JTable, since it isn't a real column — see {@link #AUCTION_ID})</li>
      * </ul>
      */
+    @Override
     public Object getValueAt(int row, int col) {
         if (row < 0) {
             return "";

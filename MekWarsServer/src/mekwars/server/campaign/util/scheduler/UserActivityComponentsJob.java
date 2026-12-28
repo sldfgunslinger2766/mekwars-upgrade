@@ -242,6 +242,7 @@ public class UserActivityComponentsJob implements Job, MWRepeatingJob, JobIdenti
      * @param seconds the frequency of the job
      * @param context the JobExecutionContext containins the information required by the job
      */
+    @Override
     public void rescheduleByContext(int seconds, JobExecutionContext context) {
         JobDataMap data = context.getJobDetail().getJobDataMap();
         String playerName = data.getString(PLAYER_NAME);
@@ -264,6 +265,7 @@ public class UserActivityComponentsJob implements Job, MWRepeatingJob, JobIdenti
      * @param frequency how often (in seconds) the player will count for production
      * @param userName  the user we are rescheduling
      */
+    @Override
     public void rescheduleJob(int frequency, String userName) {
         TriggerKey key = getKey(userName);
         Trigger trigger = newTrigger()
@@ -284,6 +286,7 @@ public class UserActivityComponentsJob implements Job, MWRepeatingJob, JobIdenti
      *
      * @return the TriggerKey identifying the player's components job
      */
+    @Override
     public TriggerKey getKey(String userName) {
         return new TriggerKey(userName + "_compsTrigger", "ActivityGroup");
     }

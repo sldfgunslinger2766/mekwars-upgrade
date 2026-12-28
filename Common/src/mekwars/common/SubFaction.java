@@ -172,6 +172,7 @@ public class SubFaction {
      *
      * @return the encoded settings string, or {@code "# #"} if there are no settings.
      */
+    @Override
     public String toString() {
         StringBuilder result = new StringBuilder();
 

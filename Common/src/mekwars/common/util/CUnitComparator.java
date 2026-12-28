@@ -105,6 +105,7 @@ public class CUnitComparator implements java.util.Comparator<CUnit> {
      * @return a negative, zero, or positive value per the {@link java.util.Comparator} contract, based on the
      *     selected field
      */
+    @Override
     public int compare(CUnit lhs, CUnit rhs) {
         switch (sortOrder) {
             case HQ_SORT_NAME: //the name

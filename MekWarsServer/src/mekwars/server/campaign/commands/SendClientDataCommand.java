@@ -52,6 +52,7 @@ public class SendClientDataCommand implements Command {
 
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         try {
@@ -85,10 +86,13 @@ public class SendClientDataCommand implements Command {
         }
     }//end process
 
+    @Override
     public int getExecutionLevel() {return 0;}
 
+    @Override
     public void setExecutionLevel(int i) {}
 
+    @Override
     public String getSyntax() {return syntax;}
 
 }//end AttackFromReserveCommand

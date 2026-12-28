@@ -56,6 +56,7 @@ public class SelfPromoteCommand implements Command {
     int accessLevel = 2;
     String syntax = "/selfpromote SubFactionName";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
         if (!CampaignMain.campaignMain.getBooleanConfig("Self_Promote_Subfaction")) {
             CampaignMain.campaignMain.toUser("AM: Self Promotion is Disabled " + ".", Username, true);
@@ -149,14 +150,17 @@ public class SelfPromoteCommand implements Command {
 
     }
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }
 
+    @Override
     public String getSyntax() {
         return syntax;
     }

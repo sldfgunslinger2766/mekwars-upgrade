@@ -90,6 +90,7 @@ public class FreeBuildCreateUnitCommand implements Command {
     private mekwars.server.campaign.SHouse house;
     private mekwars.server.campaign.SUnit unit;
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         initVars(Username);
@@ -122,10 +123,13 @@ public class FreeBuildCreateUnitCommand implements Command {
 
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
+    @Override
     public String getSyntax() {return syntax;}
 
     private void initVars(String Username) {

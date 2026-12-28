@@ -57,9 +57,11 @@ public class AdminReloadHTMLSanitizerConfigsCommand implements mekwars.server.ca
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "";
 
+    @Override
     public String getSyntax() {return syntax;}
 
     //calculate faction rankings by comparing with original owner
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -78,7 +80,9 @@ public class AdminReloadHTMLSanitizerConfigsCommand implements mekwars.server.ca
         CampaignMain.campaignMain.toUser("You have reloaded the HTML Sanitizer configs", Username, true);
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

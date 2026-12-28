@@ -129,6 +129,7 @@ public class BannedTargetingDialog implements ActionListener {
         return client.getTargetSystemBanStatus(type);
     }
 
+    @Override
     public void actionPerformed(ActionEvent e) {
         String command = e.getActionCommand();
         if (command.equals(okayCommand)) {

@@ -66,6 +66,7 @@ public class UnenrollCommand implements Command {
     int accessLevel = 0;
     String syntax = "";
 
+    @Override
     public void process(StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -173,14 +174,17 @@ public class UnenrollCommand implements Command {
               String.format("%s unenrolled from the campaign (IP: %s).", Username, ip));
     }//end process
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }
 
+    @Override
     public String getSyntax() {
         return syntax;
     }

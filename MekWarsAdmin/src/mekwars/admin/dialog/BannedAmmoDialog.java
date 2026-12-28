@@ -184,6 +184,7 @@ public final class BannedAmmoDialog implements ActionListener {
 
     }
 
+    @Override
     public void actionPerformed(ActionEvent e) {
         String command = e.getActionCommand();
         Hashtable<String, AmmoType.Munitions> munitionTypes = client.getData().getMunitionsByName();

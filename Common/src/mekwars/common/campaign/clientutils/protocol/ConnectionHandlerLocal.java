@@ -97,6 +97,7 @@ public class ConnectionHandlerLocal implements IConnectionHandler {
      * Queue an outgoing message. Handed off to {@link #_writer}'s internal queue; actual transmission happens
      * asynchronously on the writer thread.
      */
+    @Override
     public void queueMessage(String message) {
         _writer.queueMessage(message);
     }
@@ -105,6 +106,7 @@ public class ConnectionHandlerLocal implements IConnectionHandler {
      * Writes a message directly to the socket's output stream and flushes immediately, bypassing the writer
      * thread's queue entirely.
      */
+    @Override
     public void sendImmediately(String message) {
         _out.println(message);
         _out.flush();
@@ -118,6 +120,7 @@ public class ConnectionHandlerLocal implements IConnectionHandler {
      *               connection was closed; pass false when the listener itself already knows (e.g. it initiated the
      *               shutdown) to avoid a redundant/re-entrant notification
      */
+    @Override
     public void shutdown(boolean notify) {
         _reader.pleaseStop();
         _writer.pleaseStop();
@@ -136,6 +139,7 @@ public class ConnectionHandlerLocal implements IConnectionHandler {
      * Registers the listener to receive incoming-message/socket-closed notifications, wires it into the reader
      * thread, and starts the reader thread running.
      */
+    @Override
     public void setListener(IConnectionListener listener) {
         _listener = listener;
         _reader.setListener(listener);

@@ -268,6 +268,7 @@ public class BuildTable {
             @Serial
             private static final long serialVersionUID = 6521858792316925120L;
 
+            @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }

@@ -85,6 +85,7 @@ public abstract class CGUICommand extends javax.swing.AbstractAction implements 
         prefix = MWClient.PROTOCOL_PREFIX;
     }
 
+    @Override
     public boolean check(String tname) {
         if (tname.startsWith(guiPrefix)) {
             tname = tname.substring(guiPrefix.length());
@@ -93,18 +94,22 @@ public abstract class CGUICommand extends javax.swing.AbstractAction implements 
     }
 
     // execute command
+    @Override
     public boolean execute(String input) {
         return true;
     }
 
+    @Override
     public String getName() {
         return name;
     }
 
+    @Override
     public String getAlias() {
         return alias;
     }
 
+    @Override
     public boolean isAlias() {
         return (alias != null && !alias.equals(""));
     }

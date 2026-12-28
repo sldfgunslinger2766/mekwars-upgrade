@@ -64,6 +64,7 @@ public class BuyPartsCommand implements Command {
     int accessLevel = 0;
     String syntax = "";
 
+    @Override
     public void process(StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -159,10 +160,13 @@ public class BuyPartsCommand implements Command {
         CampaignMain.campaignMain.getPartsMarket().updatePartsBlackMarketAllPlayers();
     }//end process()
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
+    @Override
     public String getSyntax() {return syntax;}
 
 }//end BuyPartsCommand()

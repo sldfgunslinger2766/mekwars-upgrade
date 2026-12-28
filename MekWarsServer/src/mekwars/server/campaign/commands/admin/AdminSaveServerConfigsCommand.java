@@ -51,10 +51,12 @@ public class AdminSaveServerConfigsCommand implements Command {
     int accessLevel = IAuthenticator.ADMIN;
     String syntax = "";
 
+    @Override
     public String getSyntax() {
         return syntax;
     }
 
+    @Override
     public void process(StringTokenizer command, String Username) {
         //access level check
         int userLevel = CampaignMain.campaignMain.getServer().getUserLevel(Username);
@@ -72,10 +74,12 @@ public class AdminSaveServerConfigsCommand implements Command {
 
     }//end process
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }

@@ -73,6 +73,7 @@ public class BuyPopupListener extends MouseAdapter implements ActionListener {
      * the command; if fewer are supplied, {@link StringTokenizer#nextToken()} throws
      * {@link java.util.NoSuchElementException}.
      */
+    @Override
     public void actionPerformed(ActionEvent actionEvent) {
         String actionCommand = actionEvent.getActionCommand();
         StringTokenizer stringTokenizer = new StringTokenizer(actionCommand, "|");

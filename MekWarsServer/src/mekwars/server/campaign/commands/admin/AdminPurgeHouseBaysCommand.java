@@ -57,10 +57,12 @@ public class AdminPurgeHouseBaysCommand implements mekwars.server.campaign.comma
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Faction Name#[ALL]unittype#[ALL]unitsize";
 
+    @Override
     public String getSyntax() {
         return syntax;
     }
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         // access level check
@@ -132,10 +134,12 @@ public class AdminPurgeHouseBaysCommand implements mekwars.server.campaign.comma
         CampaignMain.campaignMain.doSendModMail("NOTE", Username + " has purged bays for " + h.getName());
     }
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }

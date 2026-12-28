@@ -251,6 +251,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      *
      * urgru 1.2.06
      */
+    @Override
     public String removeUnit(SUnit unitToRemove, boolean sendHouseStatusUpdate) {
         this.removeUnit(unitToRemove.getId(), true);
         String penaltyString = buildHangarPenaltyString();
@@ -265,6 +266,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      *
      * @return the desired unit, or null.
      */
+    @Override
     public SUnit getUnit(int id) {
 
         for (SUnit currU : units) {
@@ -2206,6 +2208,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * Add money to a player. Money is always modified relative to a previous amount (this.fromString is an expetion,
      * but sets the value directly), so there is no need for a public SPlayer.setMoney() method.
      */
+    @Override
     public void addMoney(int i) {
 
         // holder, amount to store.
@@ -2229,6 +2232,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     /**
      * Get the amount of money the player currently has on hand. Required for IBuyer.
      */
+    @Override
     public int getMoney() {
         return money;
     }
@@ -2238,6 +2242,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * updates to a client; however, in some instances (ex: when giving units to a SOL player), bandwidth is saved by
      * doing a single PS| at the end of a series of adds.
      */
+    @Override
     public String addUnit(SUnit sUnit, boolean isNew, boolean sendUpdates) {
 
         if (isNew) {
@@ -2311,6 +2316,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * Method required for ISeller compliance. Used to distinguish between human controlled actors (this class) and
      * factions/automated actors (SHouse).
      */
+    @Override
     public boolean isHuman() {
         return true;
     }
@@ -2584,6 +2590,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     // NAME GET/SET METHODS
+    @Override
     public String getName() {
         return name;
     }
@@ -2785,6 +2792,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     // Comparable
+    @Override
     public int compareTo(Object o) {
         mekwars.server.campaign.SPlayer p = (mekwars.server.campaign.SPlayer) o;
         if (getRating() > p.getRating()) {

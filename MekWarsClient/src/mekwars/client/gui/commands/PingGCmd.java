@@ -79,5 +79,6 @@ public class PingGCmd extends CGUICommand {
         return false;
     }
 
+    @Override
     public void actionPerformed(java.awt.event.ActionEvent e) {}
 }

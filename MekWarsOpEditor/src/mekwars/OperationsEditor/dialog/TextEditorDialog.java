@@ -147,10 +147,12 @@ public class TextEditorDialog extends JDialog implements ActionListener, KeyList
         pack();
     }
 
+    @Override
     public void keyTyped(KeyEvent ke) {
 
     }
 
+    @Override
     public void keyPressed(KeyEvent ke) {
         if (ke.getKeyCode() == KeyEvent.VK_ESCAPE) {
             actionPerformed(new ActionEvent(bCancel, ActionEvent.ACTION_PERFORMED, ""));
@@ -159,6 +161,7 @@ public class TextEditorDialog extends JDialog implements ActionListener, KeyList
         }
     }
 
+    @Override
     public void actionPerformed(ActionEvent ae) {
         if (ae.getSource() == bCancel) {
             dispose();
@@ -169,6 +172,7 @@ public class TextEditorDialog extends JDialog implements ActionListener, KeyList
         }
     }
 
+    @Override
     public void keyReleased(KeyEvent arg0) {
         // TODO Auto-generated method stub
 

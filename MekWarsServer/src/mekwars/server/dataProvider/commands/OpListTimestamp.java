@@ -57,6 +57,7 @@ import megamek.logging.MMLogger;
 public class OpListTimestamp implements mekwars.server.dataProvider.ServerCommand {
     private static final MMLogger LOGGER = MMLogger.create(OpListTimestamp.class);
 
+    @Override
     public void execute(java.util.Date timestamp, BinWriter out, CampaignData data) throws Exception {
 
         String oplistTimestamp = "-1";

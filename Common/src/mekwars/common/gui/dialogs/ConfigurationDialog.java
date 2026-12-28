@@ -1888,6 +1888,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
      *
      * @param e the event fired by the OK button, Cancel button, or Camo button
      */
+    @Override
     public void actionPerformed(java.awt.event.ActionEvent e) {
         String command = e.getActionCommand();
         if (command.equals(okayCommand)) {

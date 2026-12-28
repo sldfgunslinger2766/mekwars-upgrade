@@ -97,6 +97,7 @@ public class ActivationThread extends Thread {
      * always worked. Any exception during the sleep/icon updates (including
      * {@link InterruptedException}) is silently swallowed.
      */
+    @Override
     public synchronized void run() {
         button.setRolloverIcon(null);
         for (int count = 0; count < 2; count++) {

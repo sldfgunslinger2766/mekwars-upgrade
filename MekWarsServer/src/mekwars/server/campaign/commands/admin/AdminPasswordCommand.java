@@ -64,10 +64,12 @@ public class AdminPasswordCommand implements mekwars.server.campaign.commands.Co
                           " EXAMPLE: /c adminpassword#remove#urgru<br>" +
                           " EXAMPLE: /c adminpassword#level#urgru#200";
 
+    @Override
     public String getSyntax() {
         return syntax;
     }
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -149,10 +151,12 @@ public class AdminPasswordCommand implements mekwars.server.campaign.commands.Co
         }
     }
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }

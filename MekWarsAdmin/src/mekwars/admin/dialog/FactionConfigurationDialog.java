@@ -4561,6 +4561,7 @@ public final class FactionConfigurationDialog implements ActionListener {
 
     }
 
+    @Override
     public void actionPerformed(ActionEvent e) {
         String command = e.getActionCommand();
         if (command.equals(okayCommand)) {

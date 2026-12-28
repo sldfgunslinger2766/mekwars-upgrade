@@ -60,6 +60,7 @@ public class OpList implements mekwars.server.dataProvider.ServerCommand {
     /**
      * @see ServerCommand#execute
      */
+    @Override
     public void execute(java.util.Date timestamp, BinWriter out, CampaignData data) throws Exception {
         java.io.FileInputStream configFile = new java.io.FileInputStream("./data/operations/OpList.txt");
         java.io.BufferedReader config = new java.io.BufferedReader(new java.io.InputStreamReader(configFile));

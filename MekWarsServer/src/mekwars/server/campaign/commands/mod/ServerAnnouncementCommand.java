@@ -62,8 +62,10 @@ public class ServerAnnouncementCommand implements mekwars.server.campaign.comman
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "Message";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -80,7 +82,9 @@ public class ServerAnnouncementCommand implements mekwars.server.campaign.comman
         CampaignMain.campaignMain.getServer().sendChat("AM:" + Username + ": " + command.nextToken());
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

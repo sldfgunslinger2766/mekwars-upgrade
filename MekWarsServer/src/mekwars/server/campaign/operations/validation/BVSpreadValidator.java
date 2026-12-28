@@ -69,6 +69,7 @@ public abstract class BVSpreadValidator implements I_SpreadValidator {
     private int validatorClass;
     private boolean debug = false;
 
+    @Override
     public boolean validate(mekwars.server.campaign.SArmy a, Operation o) {
         setMinActual(a, o);
         setMaxActual(a, o);
@@ -84,7 +85,10 @@ public abstract class BVSpreadValidator implements I_SpreadValidator {
         } else {
             return false;
         }
-    }    public void setMaxActual(mekwars.server.campaign.SArmy a, Operation o) {
+    }
+
+    @Override
+    public void setMaxActual(mekwars.server.campaign.SArmy a, Operation o) {
         maxActualBV = BVSpreadCalculator.calcMax(a,
               o.getBooleanValue("CountSupportUnitsForSpread"),
               o.getBooleanValue("CountInfForSpread"),
@@ -111,7 +115,10 @@ public abstract class BVSpreadValidator implements I_SpreadValidator {
             spreadError = I_SpreadValidator.ERROR_UNKNOWN;
         }
         setError(spreadError);
-    }    public void setMinActual(mekwars.server.campaign.SArmy a, Operation o) {
+    }
+
+    @Override
+    public void setMinActual(mekwars.server.campaign.SArmy a, Operation o) {
         minActualBV = BVSpreadCalculator.calcMin(a,
               o.getBooleanValue("CountSupportUnitsForSpread"),
               o.getBooleanValue("CountInfForSpread"),
@@ -132,7 +139,10 @@ public abstract class BVSpreadValidator implements I_SpreadValidator {
         s.append("\tSpread: " + getSpread() + "\n");
         s.append("\tErrorLevel Returned: " + getError());
         LOGGER.debug(s.toString());
-    }    public void setMaxAllowed(int max) {
+    }
+
+    @Override
+    public void setMaxAllowed(int max) {
         maxAllowedSpread = max;
     }
 
@@ -144,30 +154,39 @@ public abstract class BVSpreadValidator implements I_SpreadValidator {
      */
     protected void setValidatorClass(int type) {
         validatorClass = type;
-    }    public void setMinAllowed(int min) {
+    }
+
+    @Override
+    public void setMinAllowed(int min) {
         minAllowedSpread = min;
     }
 
+    @Override
     public int getMaxAllowed() {
         return maxAllowedSpread;
     }
 
+    @Override
     public int getMinAllowed() {
         return minAllowedSpread;
     }
 
+    @Override
     public int getMinActual() {
         return minActualBV;
     }
 
+    @Override
     public int getMaxActual() {
         return maxActualBV;
     }
 
+    @Override
     public int getSpreadType() {
         return validatorType;
     }
 
+    @Override
     public void setSpreadType(int type) {
         validatorType = type;
     }
@@ -183,16 +202,19 @@ public abstract class BVSpreadValidator implements I_SpreadValidator {
 
 
 
+    @Override
     public int getError() {
         return error;
     }
 
 
 
+    @Override
     public void setDebug(boolean d) {
         debug = d;
     }
 
+    @Override
     public int getSpread() {
         return getMaxActual() - getMinActual();
     }
@@ -201,6 +223,7 @@ public abstract class BVSpreadValidator implements I_SpreadValidator {
 
 
 
+    @Override
     public boolean getDebug() {
         return debug;
     }

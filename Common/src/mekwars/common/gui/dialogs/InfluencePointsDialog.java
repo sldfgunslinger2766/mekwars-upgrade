@@ -263,12 +263,14 @@ public final class InfluencePointsDialog implements java.awt.event.ActionListene
     /**
      * Unused; required by {@link java.awt.event.KeyListener} but this dialog only reacts on key release.
      */
+    @Override
     public void keyTyped(java.awt.event.KeyEvent e) {
     }
 
     /**
      * Unused; required by {@link java.awt.event.KeyListener} but this dialog only reacts on key release.
      */
+    @Override
     public void keyPressed(java.awt.event.KeyEvent e) {
     }
 
@@ -280,6 +282,7 @@ public final class InfluencePointsDialog implements java.awt.event.ActionListene
      * that propagates out of the key listener (typically just logged/swallowed by the AWT event dispatcher,
      * but the cost preview will not update).
      */
+    @Override
     public void keyReleased(java.awt.event.KeyEvent e) {
         String selection = (String) rewardsComboBox.getSelectedItem();
         cost = Integer.parseInt(amountText.getText());
@@ -312,6 +315,7 @@ public final class InfluencePointsDialog implements java.awt.event.ActionListene
      *     {@link #amountLabel}/{@link #amountText}) are visible via {@link #makeVisible}.</li>
      * </ul>
      */
+    @Override
     public void actionPerformed(java.awt.event.ActionEvent e) {
         String command = e.getActionCommand();
 

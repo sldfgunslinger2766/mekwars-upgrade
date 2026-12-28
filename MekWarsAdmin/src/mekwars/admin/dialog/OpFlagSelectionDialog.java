@@ -135,6 +135,7 @@ public class OpFlagSelectionDialog extends JDialog implements ActionListener {
         nameField = new JTextField();//field for user input
         nameField.addCaretListener(new CaretListener() {
 
+            @Override
             public void caretUpdate(CaretEvent e) {
                 new Thread() {
                     @Override
@@ -264,6 +265,7 @@ public class OpFlagSelectionDialog extends JDialog implements ActionListener {
     /**
      * OK or CANCEL buttons pressed. Handle any changes and then close the dialouge.
      */
+    @Override
     public void actionPerformed(ActionEvent event) {
 
         String command = event.getActionCommand();

@@ -55,6 +55,7 @@ public class ServerVersionCommand implements Command {
 
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
         CampaignMain.campaignMain.toUser("AM:The current server version is " + mekwars.server.MWServ.SERVER_VERSION,
               Username,
@@ -62,10 +63,13 @@ public class ServerVersionCommand implements Command {
     }
 
     //conforming methods
+    @Override
     public int getExecutionLevel() {return 0;}
 
+    @Override
     public void setExecutionLevel(int i) {}
 
+    @Override
     public String getSyntax() {return syntax;}
 
 }

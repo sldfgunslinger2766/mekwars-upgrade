@@ -57,8 +57,10 @@ public class AdminMovePlanetCommand implements mekwars.server.campaign.commands.
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Planet Name#X Coord#Y Coord";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -95,7 +97,9 @@ public class AdminMovePlanetCommand implements mekwars.server.campaign.commands.
         CampaignMain.campaignMain.toUser("Planet Moved", Username);
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

@@ -44,8 +44,10 @@ public class RemoveFactionPilotCommand implements mekwars.server.campaign.comman
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Faction Name#Type[Mek,Vehicle,Infantry,Proto,BattleArmor,Aero]/ALL#Position[Not used if ALL is selected]";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -101,7 +103,9 @@ public class RemoveFactionPilotCommand implements mekwars.server.campaign.comman
               Username + " has removed pilots from " + h.getName() + "'s pilot queue");
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

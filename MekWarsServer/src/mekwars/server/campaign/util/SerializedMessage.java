@@ -67,6 +67,7 @@ public class SerializedMessage {
         message.append(delimiter);
     }
 
+    @Override
     public String toString() {
         return getMessage();
     }

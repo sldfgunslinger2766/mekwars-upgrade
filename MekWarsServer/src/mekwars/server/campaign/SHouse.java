@@ -1978,6 +1978,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     }
 
     // Getter and Setter
+    @Override
     public int getMoney() {
         return Money;
     }
@@ -1989,10 +1990,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     /**
      * Pass-though method. <code>boolean isNew</code> is unused in SHouse; however, it is needed to comply with IBuyer.
      */
+    @Override
     public String addUnit(SUnit unit, boolean isNew, boolean sendUpdate) {
         return this.addUnit(unit, sendUpdate);
     }
 
+    @Override
     public String removeUnit(SUnit unitToRemove, boolean sendUpdate) {
 
         java.util.Vector<mekwars.server.campaign.SUnit> Weightclass = this.getHangar(unitToRemove.getType())
@@ -2831,6 +2834,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     }
 
     // Comparable
+    @Override
     public int compareTo(Object o) {
         mekwars.server.campaign.SHouse h = (mekwars.server.campaign.SHouse) o;
         if (getMoney() > h.getMoney()) {
@@ -2841,6 +2845,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return getName().compareTo(h.getName());
     }
 
+    @Override
     public void addMoney(int amount) {
         setMoney(getMoney() + amount);
     }
@@ -2852,6 +2857,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * NOTE: This should be used sparingly. Outside of the Market and various admin commands, there are ALWAYS better
      * ways to get a unit from SHouse.
      */
+    @Override
     public SUnit getUnit(int unitIDtoFind) {
 
         // for all types and weight classes
@@ -2879,6 +2885,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * Method required for ISeller compliance. Used to distinguish between human controlled actors (SPlayer class) and
      * factions/automated actors (this).
      */
+    @Override
     public boolean isHuman() {
         return false;
     }

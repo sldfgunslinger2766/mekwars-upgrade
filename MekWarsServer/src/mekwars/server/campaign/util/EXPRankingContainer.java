@@ -65,6 +65,7 @@ public class EXPRankingContainer implements Comparable<Object> {
         return player.getFluffText();
     }
 
+    @Override
     public int compareTo(Object o) {
         mekwars.server.campaign.util.EXPRankingContainer p = (mekwars.server.campaign.util.EXPRankingContainer) o;
         if (this.getExperience() > p.getExperience()) {return 1;} else if (this.getExperience() < p.getExperience()) {

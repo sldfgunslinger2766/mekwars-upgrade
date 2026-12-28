@@ -168,6 +168,7 @@ public class AdminMapPopupMenu extends JMenu {
         item = new JMenuItem(MESSAGES.getString("createPlanet"));
         item.addActionListener(new ActionListener() {
 
+            @Override
             public void actionPerformed(ActionEvent ex) {
                 String planetName = JOptionPane.showInputDialog(AdminMapPopupMenu.this.client.getMainFrame(),
                       MESSAGES.getString("planetName"));

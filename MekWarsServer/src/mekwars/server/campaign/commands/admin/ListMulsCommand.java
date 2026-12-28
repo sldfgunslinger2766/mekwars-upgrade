@@ -65,8 +65,10 @@ public class ListMulsCommand implements mekwars.server.campaign.commands.Command
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Option Box[True/False]";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -115,7 +117,9 @@ public class ListMulsCommand implements mekwars.server.campaign.commands.Command
         CampaignMain.campaignMain.toUser(fileNames.toString(), Username, false);
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

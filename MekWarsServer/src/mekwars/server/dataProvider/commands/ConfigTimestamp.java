@@ -64,6 +64,7 @@ import megamek.logging.MMLogger;
 public class ConfigTimestamp implements mekwars.server.dataProvider.ServerCommand {
     private static final MMLogger LOGGER = MMLogger.create(ConfigTimestamp.class);
 
+    @Override
     public void execute(java.util.Date timestamp, BinWriter out, CampaignData data) throws Exception {
 
         String serverConfigTimestamp = "-1";

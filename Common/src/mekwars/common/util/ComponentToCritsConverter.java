@@ -134,6 +134,7 @@ public class ComponentToCritsConverter {
     /**
      * @return this rule serialized using {@code "|"} as the field separator; see {@link #toString(String)}.
      */
+    @Override
     public String toString() {
         return this.toString("|");
     }

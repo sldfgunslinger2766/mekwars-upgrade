@@ -341,6 +341,7 @@ public class Influences implements MutableSerializable {
      *
      * @see MutableSerializable#encodeMutableFields(BinWriter, CampaignData)
      */
+    @Override
     public void encodeMutableFields(BinWriter out, CampaignData dataProvider) {
         out.println(influences.size(), "influences.size");
         for (Integer i : influences.keySet()) {
@@ -357,6 +358,7 @@ public class Influences implements MutableSerializable {
      * @param dataProvider unused directly; part of the {@link MutableSerializable} contract.
      * @throws IOException if the underlying stream read fails.
      */
+    @Override
     public void decodeMutableFields(BinReader in, CampaignData dataProvider) throws IOException {
         int s = in.readInt("influences.size");
         influences.clear();

@@ -236,6 +236,7 @@ public class TerrainSelectionDialog extends JDialog implements ActionListener {
     /**
      * OK or CANCEL buttons pressed. Handle any changes and then close the dialouge.
      */
+    @Override
     public void actionPerformed(ActionEvent event) {
 
         String command = event.getActionCommand();

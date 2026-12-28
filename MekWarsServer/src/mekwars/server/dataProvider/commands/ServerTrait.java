@@ -67,6 +67,7 @@ public class ServerTrait implements mekwars.server.dataProvider.ServerCommand {
     /**
      * @see ServerCommand#execute
      */
+    @Override
     public void execute(java.util.Date timestamp, BinWriter out, CampaignData data)
           throws Exception {
         String factionName = "common";

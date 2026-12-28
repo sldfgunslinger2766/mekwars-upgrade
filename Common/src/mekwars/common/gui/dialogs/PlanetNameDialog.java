@@ -487,6 +487,7 @@ public class PlanetNameDialog extends JDialog implements ActionListener {
      * behavior and not changed here. If no planet matches the resolved name, {@link #planetName}
      * is explicitly cleared to {@code null} before falling through to {@code dispose()}.
      */
+    @Override
     public void actionPerformed(ActionEvent event) {
 
         String command = event.getActionCommand();

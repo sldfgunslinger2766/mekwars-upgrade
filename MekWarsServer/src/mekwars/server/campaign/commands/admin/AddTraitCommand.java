@@ -58,8 +58,10 @@ public class AddTraitCommand implements mekwars.server.campaign.commands.Command
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Faction#TraitName#Skill$Skill$Skill$Skill";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -122,8 +124,10 @@ public class AddTraitCommand implements mekwars.server.campaign.commands.Command
               Username + " has added trait " + traitName + " with skills " + skillList + ".");
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
 }

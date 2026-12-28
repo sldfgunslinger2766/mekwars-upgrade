@@ -103,6 +103,7 @@ public class CArmyComparator implements Comparator<CArmy> {
      * @param rhs the second army to compare
      * @return a negative, zero, or positive value per the {@link Comparator} contract, based on the selected field
      */
+    @Override
     public int compare(CArmy lhs, CArmy rhs) {
         switch (sortOrder) {
             case ARMY_SORT_NAME: //the name

@@ -57,8 +57,10 @@ public class ModRefreshFactoryCommand implements mekwars.server.campaign.command
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "Planet Name#Factory Name";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -111,7 +113,9 @@ public class ModRefreshFactoryCommand implements mekwars.server.campaign.command
               Username + " has refreshed factory " + uf.getName() + " on planet " + p.getName() + "!");
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

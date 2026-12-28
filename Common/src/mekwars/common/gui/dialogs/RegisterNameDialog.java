@@ -199,6 +199,7 @@ public final class RegisterNameDialog implements java.awt.event.ActionListener {
         dialog.dispose();
     }
 
+    @Override
     public void actionPerformed(java.awt.event.ActionEvent e) {
 
         String command = e.getActionCommand();

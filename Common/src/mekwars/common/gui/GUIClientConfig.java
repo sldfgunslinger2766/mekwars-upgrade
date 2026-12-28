@@ -639,6 +639,7 @@ public class GUIClientConfig implements IClientConfig, Serializable {
      *
      * @return an ImageIcon. Null if no match.
      */
+    @Override
     public javax.swing.ImageIcon getImage(String image) {
         return images.get(image);
     }
@@ -655,6 +656,7 @@ public class GUIClientConfig implements IClientConfig, Serializable {
      *
      * @return {@code true} if at least one right/left status-icon option (other than "commander") is enabled
      */
+    @Override
     public boolean isUsingStatusIcons() {
 
         if (Boolean.parseBoolean(getParam("RIGHTPILOTEJECT"))) {
@@ -712,6 +714,7 @@ public class GUIClientConfig implements IClientConfig, Serializable {
      * @param width     target width, in pixels, to scale the image to
      * @param height    target height, in pixels, to scale the image to
      */
+    @Override
     public void loadImage(String imagename, String image, int width, int height) {
         if (imagename.isEmpty()) {
             return;

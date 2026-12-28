@@ -112,6 +112,7 @@ final public class Terrain {
      * Serializes this terrain (name plus all contained environments) into the {@code "TE$name$..."}-delimited string
      * format consumed by {@link #Terrain(String)}.
      */
+    @Override
     public String toString() {
         StringBuilder result = new StringBuilder("TE$");
         result.append(Name).append("$");

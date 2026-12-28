@@ -248,6 +248,7 @@ public class CommandNameDialog extends JDialog implements ActionListener {
     /**
      * OK or CANCEL buttons pressed. Handle any changes and then close the dialog.
      */
+    @Override
     public void actionPerformed(ActionEvent event) {
 
         String command = event.getActionCommand();

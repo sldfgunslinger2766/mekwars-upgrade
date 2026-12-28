@@ -71,8 +71,10 @@ public class BuildTableValidatorCommand implements mekwars.server.campaign.comma
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "[Standard/Reward/Rare]";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -114,8 +116,10 @@ public class BuildTableValidatorCommand implements mekwars.server.campaign.comma
         CampaignMain.campaignMain.toUser("SM|" + results.toString(), Username, false);
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
     private String validate(String folderName, String Username) {

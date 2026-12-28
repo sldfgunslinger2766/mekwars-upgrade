@@ -56,8 +56,10 @@ public class HardTerminateCommand implements mekwars.server.campaign.commands.Co
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "Game Number";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -111,8 +113,10 @@ public class HardTerminateCommand implements mekwars.server.campaign.commands.Co
 
     }//end process()
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
 }//end ModCancelCommand

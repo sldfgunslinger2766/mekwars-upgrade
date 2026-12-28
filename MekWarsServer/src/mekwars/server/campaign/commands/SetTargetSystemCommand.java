@@ -40,6 +40,7 @@ public class SetTargetSystemCommand implements Command {
     int accessLevel = 0;
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
         if (accessLevel != 0) {
             int userLevel = CampaignMain.campaignMain.getServer().getUserLevel(Username);
@@ -78,10 +79,13 @@ public class SetTargetSystemCommand implements Command {
         CampaignMain.campaignMain.toUser("PL|STS|" + unitID + "|" + installedSystem + "|", Username, false);
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
+    @Override
     public String getSyntax() {return syntax;}
 
 

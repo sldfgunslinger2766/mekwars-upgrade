@@ -60,8 +60,10 @@ public class ModFullRepairCommand implements mekwars.server.campaign.commands.Co
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Player Name#Unit ID";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -119,7 +121,9 @@ public class ModFullRepairCommand implements mekwars.server.campaign.commands.Co
         CampaignMain.campaignMain.toUser("PL|UU|" + m.getId() + "|" + m.toString(true), targetName, false);
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }//end ModFullRepairCommand

@@ -316,6 +316,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         setVisible(true);
     }
 
+    @Override
     public void actionPerformed(ActionEvent e) {
         changesMade = true;
         if (!getTitle().contains("*")) {
@@ -4326,6 +4327,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
 
     }
 
+    @Override
     public void keyTyped(KeyEvent arg0) {
 
         if ((arg0.getKeyCode() >= 32) && (arg0.getKeyCode() <= 126)) {
@@ -4336,6 +4338,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         }
     }
 
+    @Override
     public void keyPressed(KeyEvent arg0) {
         if ((arg0.getKeyCode() >= 32) && (arg0.getKeyCode() <= 126)) {
             changesMade = true;
@@ -4345,6 +4348,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         }
     }
 
+    @Override
     public void keyReleased(KeyEvent arg0) {
         if ((arg0.getKeyCode() >= 32) && (arg0.getKeyCode() <= 126)) {
             changesMade = true;
@@ -4614,6 +4618,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         mwclient.sendChat(String.format("%sc setoperation#short#%s", IClient.CAMPAIGN_PREFIX, opData.toString()));
     }
 
+    @Override
     public void mouseClicked(MouseEvent arg0) {
 
         if (arg0.getButton() == MouseEvent.BUTTON3) {
@@ -4623,21 +4628,25 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
 
     }
 
+    @Override
     public void mousePressed(MouseEvent arg0) {
         // TODO Auto-generated method stub
 
     }
 
+    @Override
     public void mouseReleased(MouseEvent arg0) {
         // TODO Auto-generated method stub
 
     }
 
+    @Override
     public void mouseEntered(MouseEvent arg0) {
         // TODO Auto-generated method stub
 
     }
 
+    @Override
     public void mouseExited(MouseEvent arg0) {
         // TODO Auto-generated method stub
 

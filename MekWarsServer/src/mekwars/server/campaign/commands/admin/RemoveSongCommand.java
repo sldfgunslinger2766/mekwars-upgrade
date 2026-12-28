@@ -57,8 +57,10 @@ public class RemoveSongCommand implements mekwars.server.campaign.commands.Comma
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Song Name";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -114,7 +116,9 @@ public class RemoveSongCommand implements mekwars.server.campaign.commands.Comma
               Username + " has removed " + songName + " from the song list!");
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

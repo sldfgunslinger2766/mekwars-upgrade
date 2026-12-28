@@ -325,6 +325,7 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
      *
      * @param e the button click or combo-box selection event
      */
+    @Override
     public void actionPerformed(ActionEvent e) {
         String command = e.getActionCommand();
 
@@ -741,10 +742,12 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
     }
 
     /** Unused; part of {@link KeyListener}. */
+    @Override
     public void keyTyped(KeyEvent arg0) {
     }
 
     /** Unused; part of {@link KeyListener}. */
+    @Override
     public void keyPressed(KeyEvent arg0) {
     }
 
@@ -753,6 +756,7 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
      *
      * @param arg0 the key-release event; only {@link KeyEvent#VK_ESCAPE} is handled
      */
+    @Override
     public void keyReleased(KeyEvent arg0) {
 
         if (arg0.getKeyCode() == KeyEvent.VK_ESCAPE) {
@@ -767,6 +771,7 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
      *
      * @param arg0 the spinner change event
      */
+    @Override
     public void stateChanged(ChangeEvent arg0) {
 
         int location = Integer.parseInt(((JSpinner) arg0.getSource()).getName());

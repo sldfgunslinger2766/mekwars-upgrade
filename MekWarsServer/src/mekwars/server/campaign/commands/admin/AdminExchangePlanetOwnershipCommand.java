@@ -56,8 +56,10 @@ public class AdminExchangePlanetOwnershipCommand implements mekwars.server.campa
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "planet#winner#loser#amount";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -137,7 +139,9 @@ public class AdminExchangePlanetOwnershipCommand implements mekwars.server.campa
                     ".");
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

@@ -69,6 +69,7 @@ public class SignOn extends CommandBase implements ICommands {
 
     private int nobody_id = 0;
 
+    @Override
     public boolean process(mekwars.server.MWChatServer.MWChatClient client, String[] args) {
         // command, name, password and protocol version; the color is optional
         if (args.length < 4) {

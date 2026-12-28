@@ -408,10 +408,12 @@ public final class TraitDialog implements ActionListener, KeyListener {
     }
 
     /** No-op; required by {@link KeyListener} but this dialog only reacts to key-release events. */
+    @Override
     public void keyTyped(KeyEvent keyEvent) {
     }
 
     /** No-op; required by {@link KeyListener} but this dialog only reacts to key-release events. */
+    @Override
     public void keyPressed(KeyEvent keyEvent) {
     }
 
@@ -425,6 +427,7 @@ public final class TraitDialog implements ActionListener, KeyListener {
      * ({@link #loadFactionTraits(String)}); otherwise (the trait combo box changed) reloads the
      * modifier fields for the newly selected trait ({@link #populateTraits(String, String)}).
      */
+    @Override
     public void keyReleased(KeyEvent keyEvent) {
 
         String faction = (String) factionComboBox.getSelectedItem();
@@ -606,6 +609,7 @@ public final class TraitDialog implements ActionListener, KeyListener {
      *   <li>{@code traitCommand} — a new trait was chosen; repopulates the modifier fields for it.</li>
      * </ul>
      */
+    @Override
     public void actionPerformed(ActionEvent actionEvent) {
         String command = actionEvent.getActionCommand();
 

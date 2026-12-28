@@ -55,8 +55,10 @@ public class SetPlanetConquerPointsCommand implements mekwars.server.campaign.co
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Planet Name#Amount";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -98,7 +100,9 @@ public class SetPlanetConquerPointsCommand implements mekwars.server.campaign.co
 
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

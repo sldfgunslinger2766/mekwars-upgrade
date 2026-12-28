@@ -379,14 +379,17 @@ public class NewUnitViewerDialog extends JDialog implements Runnable, KeyListene
         txtFilter.setPreferredSize(new Dimension(200, 28));
 
         txtFilter.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
             public void insertUpdate(DocumentEvent e) {
                 filterUnits();
             }
 
+            @Override
             public void removeUpdate(DocumentEvent e) {
                 filterUnits();
             }
 
+            @Override
             public void changedUpdate(DocumentEvent e) {
                 filterUnits();
             }
@@ -609,6 +612,7 @@ public class NewUnitViewerDialog extends JDialog implements Runnable, KeyListene
      * table alphabetically by chassis, hides the {@link #unitLoadingDialog}, surfaces a failure report dialog if
      * any unit files failed to parse, and finally sizes and shows this dialog.
      */
+    @Override
     public void run() {
         // Loading meks can take a while, so it will have its own thread. This prevents the UI from freezing and
         // allows the "Please wait..." dialog to behave properly on various Java VMs.
@@ -696,6 +700,7 @@ public class NewUnitViewerDialog extends JDialog implements Runnable, KeyListene
     }
 
     /** Unused; required by {@link KeyListener} but this dialog only reacts to key-press events. */
+    @Override
     public void keyTyped(KeyEvent keyEvent) {
     }
 
@@ -707,6 +712,7 @@ public class NewUnitViewerDialog extends JDialog implements Runnable, KeyListene
      *
      * @param keyEvent the key press event from {@link #tableUnits}
      */
+    @Override
     public void keyPressed(KeyEvent keyEvent) {
         if (keyEvent.getKeyCode() == KeyEvent.VK_ENTER) {
             ActionEvent event = new ActionEvent(btnSelect, ActionEvent.ACTION_PERFORMED, "");
@@ -744,6 +750,7 @@ public class NewUnitViewerDialog extends JDialog implements Runnable, KeyListene
      *
      * @param actionEvent the triggering UI event; its source identifies which control fired
      */
+    @Override
     public void actionPerformed(ActionEvent actionEvent) {
         if (actionEvent.getSource().equals(comboType) ||
                   actionEvent.getSource().equals(comboWeight) ||

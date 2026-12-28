@@ -57,6 +57,7 @@ public class UnitPositionCommand implements Command {
 
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //get the player
@@ -174,9 +175,12 @@ public class UnitPositionCommand implements Command {
     }
 
     //conforming methods
+    @Override
     public int getExecutionLevel() {return 0;}
 
+    @Override
     public void setExecutionLevel(int i) {}
 
+    @Override
     public String getSyntax() {return syntax;}
 }

@@ -201,6 +201,7 @@ public class UnitSelectionDialog extends javax.swing.JDialog implements java.awt
      * Any other action command (i.e. Cancel) disposes of the dialog without setting a unit ID,
      * leaving {@link #getUnitID()} at its default of "-1".
      */
+    @Override
     public void actionPerformed(java.awt.event.ActionEvent event) {
 
         String command = event.getActionCommand();

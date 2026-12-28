@@ -163,6 +163,7 @@ public class MWClientInfo implements java.io.Serializable, Comparable<MWClientIn
         this.country = country;
     }
 
+    @Override
     public int compareTo(mekwars.server.MWClientInfo info) {
         return this.name.compareTo(info.getName());
     }

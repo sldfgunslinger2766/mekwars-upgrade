@@ -156,6 +156,7 @@ public class MMNetHyperLinkListener implements HyperlinkListener {
      * <p>These names are part of the protocol: the server and other classes write them into the links. They must
      * stay as they are when code is renamed.
      */
+    @Override
     public void hyperlinkUpdate(HyperlinkEvent event) {
         if (event.getEventType() == HyperlinkEvent.EventType.ENTERED) {
             isHovering = true;

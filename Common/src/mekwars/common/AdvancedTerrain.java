@@ -650,6 +650,7 @@ final public class AdvancedTerrain {
      * {@code CloneNotSupportedException}, and without an {@code @Override} annotation — it works because it never
      * calls {@code super.clone()}, but static analysis tools may flag the missing {@code @Override}.
      */
+    @Override
     public AdvancedTerrain clone() {
         AdvancedTerrain clone = new AdvancedTerrain();
         clone.setAtmosphere(atmosphere);

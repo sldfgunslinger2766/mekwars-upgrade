@@ -59,6 +59,7 @@ public class ViewFactionPartsCacheCommand implements Command {
     int accessLevel = CampaignMain.campaignMain.getIntegerConfig("factionLeaderLevel");
     String syntax = "";
 
+    @Override
     public void process(StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -89,14 +90,17 @@ public class ViewFactionPartsCacheCommand implements Command {
         CampaignMain.campaignMain.toUser(results, Username, false);
     }
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int executionLevel) {
         accessLevel = executionLevel;
     }
 
+    @Override
     public String getSyntax() {
         return syntax;
     }

@@ -56,10 +56,12 @@ public class GetComponentConversionCommand implements mekwars.server.campaign.co
     int accessLevel = CampaignMain.campaignMain.getIntegerConfig("factionLeaderLevel");
     String syntax = "[house name option Staff only]";
 
+    @Override
     public String getSyntax() {
         return syntax;
     }
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -90,10 +92,12 @@ public class GetComponentConversionCommand implements mekwars.server.campaign.co
         CampaignMain.campaignMain.toUser(results.toString(), Username, false);
     }
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }

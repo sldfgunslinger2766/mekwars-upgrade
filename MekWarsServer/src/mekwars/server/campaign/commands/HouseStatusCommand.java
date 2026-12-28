@@ -58,6 +58,7 @@ public class HouseStatusCommand implements Command {
     int accessLevel = 0;
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -96,9 +97,12 @@ public class HouseStatusCommand implements Command {
         CampaignMain.campaignMain.toUser("SM|" + result, Username, false);
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
+    @Override
     public String getSyntax() {return syntax;}
 }

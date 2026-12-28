@@ -56,10 +56,12 @@ public class DemotePlayerCommand implements mekwars.server.campaign.commands.Com
     int accessLevel = CampaignMain.campaignMain.getIntegerConfig("factionLeaderLevel");
     String syntax = "";
 
+    @Override
     public String getSyntax() {
         return syntax;
     }
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -159,10 +161,12 @@ public class DemotePlayerCommand implements mekwars.server.campaign.commands.Com
         }
     }
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }

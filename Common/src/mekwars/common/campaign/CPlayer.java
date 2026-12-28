@@ -305,6 +305,7 @@ public class CPlayer extends Player {
     }
 
     /** @return the player's display name */
+    @Override
     public String getName() {
         return Name;
     }

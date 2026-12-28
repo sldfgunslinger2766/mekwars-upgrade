@@ -94,6 +94,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
 
     //METHODS
 
+    @Override
     public void loadOperations() {
         /*
          * Check for the operations directories.
@@ -180,6 +181,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * <p>
      * If both players are disconnected, kill game.
      */
+    @Override
     public void doDisconnectCheckOnPlayer(String name) {
 
         //see if the player is real
@@ -241,6 +243,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     /**
      * Method which returns the ShortOperation in which a player is participating.
      */
+    @Override
     public ShortOperation getShortOpForPlayer(mekwars.server.campaign.SPlayer p) {
         for (ShortOperation currSO : this.getRunningOps().values()) {
             if (currSO.hasPlayer(p) && currSO.getStatus() != ShortOperation.STATUS_FINISHED) {return currSO;}
@@ -271,6 +274,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     /**
      * Method which passes Terminates w/o an ignore boolean into the full termination method.
      */
+    @Override
     public void terminateOperation(ShortOperation so, int termCode, mekwars.server.campaign.SPlayer terminator) {
         this.terminateOperation(so, termCode, terminator, false);
     }
@@ -278,6 +282,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     /**
      * Method which returns a complete set of running operations. Used by /c ops (nea /c operations)
      */
+    @Override
     public java.util.TreeMap<Integer, mekwars.server.campaign.operations.ShortOperation> getRunningOps() {
         return runningOperations;
     }
@@ -297,6 +302,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * @param ignoreStatus - use true to terminate reporting and finished games. should only be passed from /c
      *                     hardterminate.
      */
+    @Override
     public void terminateOperation(ShortOperation so, int termCode, mekwars.server.campaign.SPlayer terminator,
           boolean ignoreStatus) {
 
@@ -491,6 +497,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     /**
      * Method which fetches an Operation (paramater collection) from the ops TreeMap.
      */
+    @Override
     public Operation getOperation(String name) {
         return ops.get(name);
     }
@@ -501,6 +508,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * ShortResolver should call for all players when a game finishes, and this class should call for all players
      * whenver terminating a game.
      */
+    @Override
     public void clearAllDisconnectionTracks(ShortOperation shortOperation) {
         for (String currN : shortOperation.getAllPlayerNames()) {
             String lowerName = currN.toLowerCase();
@@ -518,6 +526,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * Method which checks to see whether a reconnecting player should have a DisconnectionThread halted and ShortOp
      * SPlayer/Sarmy references refreshed.
      */
+    @Override
     public void doReconnectCheckOnPlayer(String name) {
 
         //see if the player is real
@@ -568,6 +577,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
         so.sendReconnectInfoToPlayer(p);
     }
 
+    @Override
     public java.util.TreeMap<String, Operation> getOperations() {
         return ops;
     }
@@ -588,6 +598,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * In short - validateShortAttack takes care of 90% of the work necessary to get an Attack running. The analagous
      * defender call need only be used for SPlayers who activated after validateShortAttack was called ...
      */
+    @Override
     public String validateShortAttack(
           mekwars.server.campaign.SPlayer ap, mekwars.server.campaign.SArmy aa, Operation o, mekwars.server.campaign.SPlanet target, int longID,
           boolean joiningAttack) {
@@ -608,6 +619,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * <p>
      * See validateShortAttack() for a detailed explaination of how/why this works.
      */
+    @Override
     public String validateShortDefense(mekwars.server.campaign.SPlayer dp, mekwars.server.campaign.SArmy da, Operation o,
           mekwars.server.campaign.SPlanet target) {
         java.util.ArrayList<Integer> failures = this.shortValidator.validateShortDefender(dp, da, o, target);
@@ -619,6 +631,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * Conduit method. Takes ShortOperation, Operation, and a report String from CampaignMain and sends them to the
      * ShortResolver.
      */
+    @Override
     public void resolveShortAttack(Operation operation, ShortOperation shortOperation, String report) {
         synchronized (this.shortResolver) {
             this.shortResolver.resolveShortAttack(operation, shortOperation, report);
@@ -633,6 +646,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * Conduit method. Takes ShortOperation, Operation, a winner and a loser from a DisconnectionThread and sends them
      * to ShortResolver
      */
+    @Override
     public void resolveShortAttack(Operation operation, ShortOperation shortOperation, String winnerName,
           String loserName) {
         synchronized (this.shortResolver) {
@@ -646,6 +660,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * SPlayer ap and Operation o are sent for convenience. They could be derived from the ShortOperation with ease, but
      * they're already in the validator, so ...
      */
+    @Override
     public void addShortOperation(ShortOperation so, mekwars.server.campaign.SPlayer ap, Operation o) {
 
         //nullcheck, just in case.
@@ -688,6 +703,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * Method which returns the ID of a specific long operation. It is assumed that hasLongOnPlanet or
      * hasSpecificLongOnPlanet will precede this in order to ensure a useful ID value.
      */
+    @Override
     public int getLongID(mekwars.server.campaign.SHouse h, mekwars.server.campaign.SPlanet p) {
 
         java.util.Iterator<mekwars.server.campaign.operations.LongOperation> i = activeLongOps.values().iterator();
@@ -716,6 +732,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     /**
      * Method which checks to see if a Faction has a long operation running on a given world.
      */
+    @Override
     public boolean hasLongOnPlanet(mekwars.server.campaign.SHouse h, mekwars.server.campaign.SPlanet p) {
 
         java.util.Iterator<mekwars.server.campaign.operations.LongOperation> i = activeLongOps.values().iterator();
@@ -732,6 +749,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * Method which checks to see if a faction has a long operation of a specific type running on a given world. This is
      * similar to hasLongOnPlanet, but has different uses.
      */
+    @Override
     public boolean hasSpecificLongOnPlanet(mekwars.server.campaign.SHouse h, mekwars.server.campaign.SPlanet p, Operation o) {
 
         java.util.Iterator<mekwars.server.campaign.operations.LongOperation> i = activeLongOps.values().iterator();
@@ -780,6 +798,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * If removing this player leaves no possible defenders, the attack should be terminated. This will usually happen
      * when a player deactivates or joins another game.
      */
+    @Override
     public void removePlayerFromAllPossibleDefenderLists(String playerName, boolean penalize) {
 
         //remove the defender from all possible ops. if no players
@@ -804,6 +823,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * the player from an attacker lists means there are no attackers left, cancel the game and return all influence,
      * etc.
      */
+    @Override
     public void removePlayerFromAllAttackerLists(mekwars.server.campaign.SPlayer p, ShortOperation so, boolean verbose) {
 
         java.util.ArrayList<mekwars.server.campaign.operations.ShortOperation> toTerminate = new java.util.ArrayList<mekwars.server.campaign.operations.ShortOperation>();
@@ -863,6 +883,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * remove player from a set of multiplayer games when another game is changed from "waiting" to "inprogress"
      * status.
      */
+    @Override
     public void removePlayerFromAllDefenderLists(mekwars.server.campaign.SPlayer p, ShortOperation so, boolean verbose) {
 
         for (ShortOperation currO : this.getRunningOps().values()) {
@@ -916,6 +937,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * Method which is called from CampaignMain on ticks. Cleans up resolved operations (short and long) and prepares a
      * display string. This also releases the op numbers for future use.
      */
+    @Override
     public String tick() {
 
         java.util.TreeMap<Long, mekwars.server.campaign.operations.ShortOperation> timeSort = new java.util.TreeMap<Long, mekwars.server.campaign.operations.ShortOperation>();
@@ -955,6 +977,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * Method which checks whether or not a player is registered as an attacker. Used by AttackCommand to ensure that a
      * player does not multilaunch.
      */
+    @Override
     public int playerIsAnAttacker(mekwars.server.campaign.SPlayer p) {
         for (ShortOperation currO : this.getRunningOps().values()) {
             if (currO.getAttackers().get(p.getName().toLowerCase()) != null &&
@@ -966,6 +989,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     /**
      * Method which checks whether or not a player is registered as a defender.
      */
+    @Override
     public int playerIsADefender(mekwars.server.campaign.SPlayer p) {
         for (ShortOperation currO : this.getRunningOps().values()) {
             if (currO.getDefenders().get(p.getName().toLowerCase()) != null &&
@@ -982,6 +1006,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * Used by ShortValidator to determine whether or not a player is under attack and to stop counterattacks if they're
      * not allowed by a given operation.
      */
+    @Override
     public boolean playerHasActiveChickenThread(mekwars.server.campaign.SPlayer p) {
         for (ShortOperation currSO : this.getRunningOps().values()) {
             if (currSO.getChickenThreads().containsKey(p.getName().toLowerCase())) {return true;}
@@ -993,6 +1018,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * Method which returns th scrap threads. Used by ShortResolvers to add threads and by ScrapCommand to determine
      * whether scraps should stipper payments to player or by player.
      */
+    @Override
     public java.util.TreeMap<String, mekwars.server.campaign.operations.OpsScrapThread> getScrapThreads() {
         return scrapThreads;
     }
@@ -1000,6 +1026,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     /**
      * Method which determines the first available ID for a new ShortOperation.
      */
+    @Override
     public int getFreeShortID() {
         int i = 0;
         while (true) {
@@ -1011,6 +1038,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     /**
      * Method which determines the first available ID for a new LongOperation
      */
+    @Override
     public int getFreeLongID() {
         int i = 0;
         while (true) {
@@ -1025,6 +1053,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      * SArmies legalOperations also need to be checked with a short validator, checkOperations() should be piped through
      * this class and into the validator.
      */
+    @Override
     public ShortValidator getShortValidator() {
         return shortValidator;
     }
@@ -1032,6 +1061,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     /**
      * Conduit method.
      */
+    @Override
     public void checkOperations(mekwars.server.campaign.SArmy a, boolean display) {
         shortValidator.checkOperations(a, display, ops);
     }
@@ -1042,6 +1072,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      *
      * @return
      */
+    @Override
     public boolean hasMULOnlyOps() {
         return MULOnlyArmiesOpsLoad;
     }

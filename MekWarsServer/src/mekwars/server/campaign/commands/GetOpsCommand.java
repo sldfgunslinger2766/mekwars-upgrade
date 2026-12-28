@@ -166,14 +166,17 @@ public class GetOpsCommand implements Command {
         }
     }
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }
 
+    @Override
     public String getSyntax() {return syntax;}
 
     private static boolean hasSha256Checksums(java.io.File file) {

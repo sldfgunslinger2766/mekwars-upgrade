@@ -41,6 +41,7 @@ public class SetPlayerFlagsCommand implements Command {
     ;
     String syntax = "/c SetPlayerFlags#Player#FlagName#[true|false|toggle]...";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         int userLevel = CampaignMain.campaignMain.getServer().getUserLevel(Username);
@@ -84,14 +85,17 @@ public class SetPlayerFlagsCommand implements Command {
         CampaignMain.campaignMain.toUser("AM: Flags set for " + pName, Username, true);
     }
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }
 
+    @Override
     public String getSyntax() {
         return syntax;
     }

@@ -63,6 +63,7 @@ public class PlanetNameComparator implements java.util.Comparator<mekwars.server
      *
      * @see java.util.Comparator#compare(java.lang.Object, java.lang.Object)
      */
+    @Override
     public int compare(mekwars.server.campaign.SPlanet p1, mekwars.server.campaign.SPlanet p2) {
         return p1.getName().compareTo(p2.getName());
     }

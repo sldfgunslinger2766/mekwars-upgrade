@@ -71,6 +71,7 @@ public class AdminGetUnitComponentsCommand implements Command {
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "TargetPlayer#Option[BreakDownUnit,DisplayParts,AddParts]#Unit[ID,FileName]";
 
+    @Override
     public void process(StringTokenizer command, String Username) {
 
         // access level check
@@ -164,14 +165,17 @@ public class AdminGetUnitComponentsCommand implements Command {
         }
     }
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int executionLevel) {
         accessLevel = executionLevel;
     }
 
+    @Override
     public String getSyntax() {
         return syntax;
     }

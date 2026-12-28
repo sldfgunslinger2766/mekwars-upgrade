@@ -60,6 +60,7 @@ public class CodeTestCommand implements Command {
     int accessLevel = IAuthenticator.ADMIN;
     String syntax = "start or stop";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
         if (accessLevel != 0) {
             int userLevel = CampaignMain.campaignMain.getServer().getUserLevel(Username);
@@ -120,9 +121,12 @@ public class CodeTestCommand implements Command {
         }
     }
 
+    @Override
     public int getExecutionLevel() {return 200;}
 
+    @Override
     public void setExecutionLevel(int i) {}
 
+    @Override
     public String getSyntax() {return syntax;}
 }

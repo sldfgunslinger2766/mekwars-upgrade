@@ -55,15 +55,19 @@ public class LoginCommand implements Command {
 
     String syntax = "";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
         CampaignMain.campaignMain.getPlayer(Username);
         CampaignMain.campaignMain.doLoginPlayer(Username);
     }
 
     //conforming methods
+    @Override
     public int getExecutionLevel() {return 0;}
 
+    @Override
     public void setExecutionLevel(int i) {}
 
+    @Override
     public String getSyntax() {return syntax;}
 }

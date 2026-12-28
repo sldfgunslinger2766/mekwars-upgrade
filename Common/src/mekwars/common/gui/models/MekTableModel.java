@@ -100,6 +100,7 @@ public class MekTableModel extends AbstractTableModel {
     // should be based on the number of meks you can own
     /** @return total grid rows: all army blocks ({@link #getRowsForArmies()}) followed by the
      *  hangar block ({@link #getRowsForHangar()}). */
+    @Override
     public int getRowCount() {
         int hangarRows = getRowsForHangar();
         int armyRows = getRowsForArmies();
@@ -108,6 +109,7 @@ public class MekTableModel extends AbstractTableModel {
 
     /** @return number of unit columns (from the {@code UNIT_AMOUNT} server config) plus one for the
      *  leading army/label column. */
+    @Override
     public int getColumnCount() {
         return Integer.parseInt(chqPanel.getClient().getConfigParam("UNIT_AMOUNT")) + 1;
     }
@@ -134,6 +136,7 @@ public class MekTableModel extends AbstractTableModel {
      * "LEFT_COMMANDER" icon-based indicator config is enabled (i.e. this text marker is only a
      * fallback for when no icon already conveys commander status).
      */
+    @Override
     public String getValueAt(int row, int col) {
         if (row < 0) {
             return "";

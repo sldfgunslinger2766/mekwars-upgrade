@@ -1538,6 +1538,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
      *
      * @author Spork
      */
+    @Override
     public int compareTo(mekwars.server.campaign.SUnit u) {
         return Integer.valueOf(getId()).compareTo(Integer.valueOf(u.getId()));
     }

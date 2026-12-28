@@ -1174,6 +1174,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
      * defaults ({@code null}). Focus is always returned to the chat input field afterward so the user can keep
      * typing without clicking back into it.
      */
+    @Override
     public void stateChanged(ChangeEvent changeEvent) {
         int index = CommTPane.getSelectedIndex();
         if (changeEvent.getSource() == CommTPane) // watch CommTPane changes
@@ -1211,6 +1212,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
      * channel's pane (or, if {@code getScrollPane}/{@code getEditorPane} return null for that mismatched constant,
      * simply skip a tab that should have been scrolled).
      */
+    @Override
     public void componentResized(ComponentEvent componentEvent) {
         for (int i = 0; i < CommTPane.getTabCount(); i++) {
 
@@ -1279,14 +1281,17 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
     }
 
     /** No-op {@link ComponentListener} callback; this panel doesn't react to being moved. */
+    @Override
     public void componentMoved(ComponentEvent componentEvent) {
     }
 
     /** No-op {@link ComponentListener} callback; this panel doesn't react to being shown. */
+    @Override
     public void componentShown(ComponentEvent componentEvent) {
     }
 
     /** No-op {@link ComponentListener} callback; this panel doesn't react to being hidden. */
+    @Override
     public void componentHidden(ComponentEvent componentEvent) {
     }
 
@@ -1320,6 +1325,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
      * maintainer grouping the {@link MouseListener} implementation methods together, not a reference to an actual
      * "receiver interface" type.
      */
+    @Override
     public void mouseClicked(MouseEvent mouseEvent) {
 
         // only close from right clicks
@@ -1437,6 +1443,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
 
         copy = new JMenuItem(MESSAGES.getString("paste"));
         copy.addActionListener(new ActionListener() {
+            @Override
             public void actionPerformed(ActionEvent actionEvent) {
                 Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
                 String clipping;
@@ -1479,18 +1486,22 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
     }
 
     /** No-op {@link MouseListener} callback; only {@link #mouseClicked(MouseEvent)} is used. */
+    @Override
     public void mousePressed(MouseEvent mouseEvent) {
     }
 
     /** No-op {@link MouseListener} callback; only {@link #mouseClicked(MouseEvent)} is used. */
+    @Override
     public void mouseReleased(MouseEvent mouseEvent) {
     }
 
     /** No-op {@link MouseListener} callback; only {@link #mouseClicked(MouseEvent)} is used. */
+    @Override
     public void mouseEntered(MouseEvent mouseEvent) {
     }
 
     /** No-op {@link MouseListener} callback; only {@link #mouseClicked(MouseEvent)} is used. */
+    @Override
     public void mouseExited(MouseEvent mouseEvent) {
     }
 
@@ -1712,6 +1723,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         }
 
         /** Selects the next enabled tab after the current one, wrapping to index 0 if needed. No-op if fewer than 2 tabs exist. */
+        @Override
         public void actionPerformed(ActionEvent actionEvent) {
             int count = CommTPane.getTabCount();
 
@@ -1743,6 +1755,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         }
 
         /** Selects the enabled tab before the current one, wrapping to the last tab if needed. No-op if fewer than 2 tabs exist. */
+        @Override
         public void actionPerformed(ActionEvent actionEvent) {
             int count = CommTPane.getTabCount();
 
@@ -1781,6 +1794,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         }
 
         /** Selects {@link #Tab}, but only if it's currently an enabled tab (no-op otherwise, e.g. if since removed). */
+        @Override
         public void actionPerformed(ActionEvent actionEvent) {
             if (CommTPane.isEnabledAt(CommTPane.indexOfComponent(Tab))) {
                 CommTPane.setSelectedComponent(Tab);
@@ -1793,6 +1807,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         @Serial
         private static final long serialVersionUID = -9057337706669800548L;
 
+        @Override
         public void actionPerformed(ActionEvent actionEvent) {
             processFunctionKeyCommand(client.getConfigParam("F1BIND"));
         }
@@ -1803,6 +1818,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         @Serial
         private static final long serialVersionUID = 2756143179187978156L;
 
+        @Override
         public void actionPerformed(ActionEvent actionEvent) {
             processFunctionKeyCommand(client.getConfigParam("F2BIND"));
         }
@@ -1813,6 +1829,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         @Serial
         private static final long serialVersionUID = -4939591054092680536L;
 
+        @Override
         public void actionPerformed(ActionEvent actionEvent) {
             processFunctionKeyCommand(client.getConfigParam("F3BIND"));
         }
@@ -1823,6 +1840,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         @Serial
         private static final long serialVersionUID = -6563867639119041768L;
 
+        @Override
         public void actionPerformed(ActionEvent actionEvent) {
             processFunctionKeyCommand(client.getConfigParam("F4BIND"));
         }
@@ -1833,6 +1851,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         @Serial
         private static final long serialVersionUID = 6214466835711778622L;
 
+        @Override
         public void actionPerformed(ActionEvent actionEvent) {
             processFunctionKeyCommand(client.getConfigParam("F5BIND"));
         }

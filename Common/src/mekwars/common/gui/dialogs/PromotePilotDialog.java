@@ -726,6 +726,7 @@ public class PromotePilotDialog extends javax.swing.JFrame
      *
      * @param e the triggering button click or checkbox toggle event
      */
+    @Override
     public void actionPerformed(java.awt.event.ActionEvent e) {
         String command = e.getActionCommand();
 
@@ -855,6 +856,7 @@ public class PromotePilotDialog extends javax.swing.JFrame
      *
      * @param arg0 the key-typed event for this window
      */
+    @Override
     public void keyTyped(java.awt.event.KeyEvent arg0) {
 
         if (arg0.getKeyCode() == java.awt.event.KeyEvent.VK_ESCAPE) {
@@ -866,10 +868,12 @@ public class PromotePilotDialog extends javax.swing.JFrame
     }
 
     /** Unused; required by {@link java.awt.event.KeyListener}. */
+    @Override
     public void keyPressed(java.awt.event.KeyEvent arg0) {
     }
 
     /** Unused; required by {@link java.awt.event.KeyListener}. */
+    @Override
     public void keyReleased(java.awt.event.KeyEvent arg0) {
     }
 }// end BulkRepairDialog.java

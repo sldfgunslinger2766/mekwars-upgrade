@@ -66,8 +66,10 @@ public class RetrieveAllMulsCommand implements mekwars.server.campaign.commands.
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "FileName";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -117,7 +119,9 @@ public class RetrieveAllMulsCommand implements mekwars.server.campaign.commands.
         }
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

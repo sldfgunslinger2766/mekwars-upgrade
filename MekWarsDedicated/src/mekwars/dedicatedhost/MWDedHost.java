@@ -528,6 +528,7 @@ public final class MWDedHost extends GameHost implements IClient {
      *
      * @param newStatus
      */
+    @Override
     public void changeStatus(int newStatus) {
         Status = newStatus;
     }
@@ -589,16 +590,19 @@ public final class MWDedHost extends GameHost implements IClient {
         return myServer;
     }
 
+    @Override
     public void systemMessage(String message) {
         // TODO Auto-generated method stub
 
     }
 
+    @Override
     public void errorMessage(String message) {
         // TODO Auto-generated method stub
 
     }
 
+    @Override
     public void processIncoming(String incoming) {
         IProtCommand pcommand = null;
 
@@ -631,6 +635,7 @@ public final class MWDedHost extends GameHost implements IClient {
         return ProtCommands.get(command);
     }
 
+    @Override
     public void connectionLost() {
 
         Status = STATUS_DISCONNECTED;
@@ -670,6 +675,7 @@ public final class MWDedHost extends GameHost implements IClient {
         }
     }
 
+    @Override
     public void connectionEstablished() {
 
         LastPing = System.currentTimeMillis() / 1000;
@@ -710,6 +716,7 @@ public final class MWDedHost extends GameHost implements IClient {
         return "4";
     }
 
+    @Override
     public void startHost(boolean dedicated, boolean deploy, boolean loadSavegame) {
 
         // reread the config to allow the user to change setting during runtime
@@ -801,6 +808,7 @@ public final class MWDedHost extends GameHost implements IClient {
         }
     }
 
+    @Override
     public boolean isDedicated() {
         return true;
     }
@@ -832,10 +840,12 @@ public final class MWDedHost extends GameHost implements IClient {
      * Info (TI|TIMETILLNEXT) SP = Show PopupWindow SM = Show Miscellaneous
      * (Puts text into Misc Tab)
      */
+    @Override
     public synchronized void doParseDataInput(String input) {
         doParseDataHelper(input);
     }
 
+    @Override
     public synchronized void parseDedDataInput(String data) {
 
         // Debug info
@@ -1463,6 +1473,7 @@ public final class MWDedHost extends GameHost implements IClient {
                      || (getUser(playerName).getUserLevel() >= MODERATOR_LEVEL);
     }
 
+    @Override
     public void setLastPing(long lastping) {
 
         LastPing = lastping;
@@ -1590,6 +1601,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
     }
 
+    @Override
     public void getServerConfigData() {
         try {
             dataFetcher.getServerConfigData(this);
@@ -1635,6 +1647,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
     }
 
+    @Override
     public DedConfig getConfig() {
         return (DedConfig) (Config);
     }
@@ -1667,6 +1680,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
     }
 
+    @Override
     public String getConfigParam(String p) {
         String tparam = "";
 
@@ -1692,6 +1706,7 @@ public final class MWDedHost extends GameHost implements IClient {
         return (tparam);
     }
 
+    @Override
     public void setUsername(String s) {
         myUsername = s.trim();
     }
@@ -1706,10 +1721,12 @@ public final class MWDedHost extends GameHost implements IClient {
 
     }
 
+    @Override
     public int getMyStatus() {
         return Status;
     }
 
+    @Override
     public synchronized List<CUser> getUsers() {
         return Users;
     }
@@ -1744,6 +1761,7 @@ public final class MWDedHost extends GameHost implements IClient {
     /**
      * Return the directory, where all cache files can go into. The dirname depends on the server you connect.
      */
+    @Override
     public String getCacheDir() {
         // if (cacheDir == null) {
         // first access. Check if need to create directory.
@@ -1773,6 +1791,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
     }
 
+    @Override
     public void setConfig() {
         Config = new DedConfig(false);
     }
@@ -1821,6 +1840,7 @@ public final class MWDedHost extends GameHost implements IClient {
         return null;
     }
 
+    @Override
     public void setPassword(String s) {
         password = s;
     }
@@ -1915,6 +1935,7 @@ public final class MWDedHost extends GameHost implements IClient {
         return false;
     }
 
+    @Override
     public String getShortTime() {
         StringTokenizer s = new StringTokenizer(new Date().toString());
         s.nextElement();
@@ -1934,6 +1955,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
     }
 
+    @Override
     public Vector<IBasicOption> getGameOptions() {
         return GameOptions;
     }
@@ -1962,6 +1984,7 @@ public final class MWDedHost extends GameHost implements IClient {
     }
 
     // Stop & send the close game event to the Server
+    @Override
     public void stopHost() {
 
         serverSend("CG");// send close game to server
@@ -1976,10 +1999,12 @@ public final class MWDedHost extends GameHost implements IClient {
         myServer = null;
     }
 
+    @Override
     public boolean isServerRunning() {
         return myServer != null;
     }
 
+    @Override
     public void goodbye() {
         SignOff = true;
         if (Status != STATUS_DISCONNECTED) {
@@ -2032,10 +2057,12 @@ public final class MWDedHost extends GameHost implements IClient {
     }
 
     // IClient interface
+    @Override
     public void connectToServer() {
         connectToServer(Config.getParam("SERVERIP"), Config.getIntParam("SERVERPORT"));
     }
 
+    @Override
     public void connectToServer(String ip, int port) {
         if ((myUsername == null) || myUsername.equals("")) {
             errorMessage("Username not set.");
@@ -2046,6 +2073,7 @@ public final class MWDedHost extends GameHost implements IClient {
         Connector.connect(ip, port);
     }
 
+    @Override
     public String getStatus() {
         if (Status == STATUS_DISCONNECTED) {
             return ("Not connected");
@@ -2065,6 +2093,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
     }
 
+    @Override
     public Dimension getMapSize() {
         return MapSize;
     }
@@ -2082,6 +2111,7 @@ public final class MWDedHost extends GameHost implements IClient {
         return buildingTemplate;
     }
 
+    @Override
     public void setBuildingTemplate(Buildings buildingTemplate) {
         this.buildingTemplate = buildingTemplate;
     }
@@ -2147,6 +2177,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
     }
 
+    @Override
     public void retrieveOpData(String type, String data) {
 
         StringTokenizer st = new StringTokenizer(data, "#");
@@ -2175,6 +2206,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
     }
 
+    @Override
     public void updateParam(StringTokenizer ST) {
         try {
             getConfig().setParam(ST.nextToken(), ST.nextToken());
@@ -2212,6 +2244,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
     }
 
+    @Override
     public void retrieveMul(String data) {
 
         StringTokenizer st = new StringTokenizer(data, "#");
@@ -2262,10 +2295,12 @@ public final class MWDedHost extends GameHost implements IClient {
         return "";
     }
 
+    @Override
     public String getLastQuery() {
         return LastQuery;
     }
 
+    @Override
     public void setLastQuery(String name) {
         LastQuery = name;
     }
@@ -2339,6 +2374,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
     }
 
+    @Override
     public void closingGame(String hostName) {
 
         // update battles tab for all players, via server
@@ -2379,11 +2415,13 @@ public final class MWDedHost extends GameHost implements IClient {
 
     }
 
+    @Override
     public boolean isUsingAdvanceRepairs() {
         return Boolean.parseBoolean(getserverConfigs("UseAdvanceRepair")) ||
                      Boolean.parseBoolean(getserverConfigs("UseSimpleRepair"));
     }
 
+    @Override
     protected void sendServerGameUpdate() {
         // Report the mek stat
 
@@ -2419,6 +2457,7 @@ public final class MWDedHost extends GameHost implements IClient {
         return serverConfigs.getProperty(key).trim();
     }
 
+    @Override
     protected void sendGameReport() {
         if (myServer == null) {
             return;
@@ -2541,6 +2580,7 @@ public final class MWDedHost extends GameHost implements IClient {
         }
     }
 
+    @Override
     public synchronized CUser getUser(String name) {
 
         for (CUser currUser : Users) {
@@ -2717,6 +2757,7 @@ public final class MWDedHost extends GameHost implements IClient {
      * INNER CLASSES
      */
     static class AutoSaveFilter implements FilenameFilter {
+        @Override
         public boolean accept(File dir, String name) {
             // MegaMek saves every round as Round-N-autosave, and the last state as autosave
             return name.matches("(Round-\\d+-)?autosave.*");
@@ -2729,6 +2770,7 @@ public final class MWDedHost extends GameHost implements IClient {
             super();
         }
 
+        @Override
         public void run() {
             long twoHours = 2 * 60 * 60 * 1000;
             try {

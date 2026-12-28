@@ -64,6 +64,7 @@ public class ViewPlayerPartsCommand implements Command {
     int accessLevel = IAuthenticator.MODERATOR;
     String syntax = "Player Name";
 
+    @Override
     public void process(StringTokenizer command, String Username) {
 
         if (accessLevel != IAuthenticator.NONE) {
@@ -104,14 +105,17 @@ public class ViewPlayerPartsCommand implements Command {
               String.format("%s has viewed %s's parts cache.", Username, player.getName()));
     }
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int executionLevel) {
         accessLevel = executionLevel;
     }
 
+    @Override
     public String getSyntax() {
         return syntax;
     }

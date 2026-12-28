@@ -418,10 +418,12 @@ public final class RewardPointsDialog implements java.awt.event.ActionListener, 
     }
 
     /** No-op; required by {@link java.awt.event.KeyListener} but this dialog only reacts to key-release events on {@link #amountText}. */
+    @Override
     public void keyTyped(java.awt.event.KeyEvent e) {
     }
 
     /** No-op; required by {@link java.awt.event.KeyListener} but this dialog only reacts to key-release events on {@link #amountText}. */
+    @Override
     public void keyPressed(java.awt.event.KeyEvent e) {
     }
 
@@ -432,6 +434,7 @@ public final class RewardPointsDialog implements java.awt.event.ActionListener, 
      * input validation here: if {@code amountText} is empty or non-numeric,
      * {@link Integer#parseInt(String)} will throw an uncaught {@link NumberFormatException}.
      */
+    @Override
     public void keyReleased(java.awt.event.KeyEvent e) {
         String selection = (String) rewardsComboBox.getSelectedItem();
         cost = Integer.parseInt(amountText.getText());
@@ -484,6 +487,7 @@ public final class RewardPointsDialog implements java.awt.event.ActionListener, 
      *   <li>{@code repairCommand} — shows the fixed repair cost from server config.</li>
      * </ul>
      */
+    @Override
     public void actionPerformed(java.awt.event.ActionEvent e) {
         String command = e.getActionCommand();
 

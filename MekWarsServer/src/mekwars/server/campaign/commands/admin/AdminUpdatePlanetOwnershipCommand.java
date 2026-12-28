@@ -61,8 +61,10 @@ public class AdminUpdatePlanetOwnershipCommand implements mekwars.server.campaig
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Planet Name#Faction Name#amount";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -123,7 +125,9 @@ public class AdminUpdatePlanetOwnershipCommand implements mekwars.server.campaig
               Username + " updated " + houseName + " ownership of " + planet.getName() + " to " + ownerShip + ".");
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

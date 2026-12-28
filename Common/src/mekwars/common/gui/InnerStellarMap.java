@@ -487,6 +487,7 @@ public class InnerStellarMap extends JComponent
      *
      * @see MouseListener#mouseClicked(MouseEvent)
      */
+    @Override
     public void mouseClicked(MouseEvent e) {
 
         if (e.getButton() == MouseEvent.BUTTON3) {
@@ -859,6 +860,7 @@ public class InnerStellarMap extends JComponent
      *
      * @see MouseListener#mousePressed(MouseEvent)
      */
+    @Override
     public void mousePressed(MouseEvent mouseEvent) {
         mouseMod = mouseEvent.getButton();
 
@@ -871,17 +873,20 @@ public class InnerStellarMap extends JComponent
     }
 
     /** Clears the tracked mouse button state, ending any in-progress pan drag. */
+    @Override
     public void mouseReleased(MouseEvent mouseEvent) {
         mouseMod = 0;
     }
 
     /** Tracks the mouse entering the component so drag deltas have a valid starting point. */
+    @Override
     public void mouseEntered(MouseEvent mouseEvent) {
         // mp.requestFocus();
         lastMousePos = new Point(mouseEvent.getX(), mouseEvent.getY());
     }
 
     /** Clears the tracked mouse position when the cursor leaves the component. */
+    @Override
     public void mouseExited(MouseEvent mouseEvent) {
         lastMousePos = null;
     }
@@ -1203,6 +1208,7 @@ public class InnerStellarMap extends JComponent
      *
      * @see MouseMotionListener#mouseDragged(MouseEvent)
      */
+    @Override
     public void mouseDragged(MouseEvent mouseEvent) {
         if (mouseMod != java.awt.event.MouseEvent.BUTTON3) {
             return;
@@ -1227,6 +1233,7 @@ public class InnerStellarMap extends JComponent
      *
      * @see MouseMotionListener#mouseMoved(MouseEvent)
      */
+    @Override
     public void mouseMoved(MouseEvent mouseEvent) {
 
         if (lastMousePos == null) {
@@ -1307,6 +1314,7 @@ public class InnerStellarMap extends JComponent
      *
      * @see MouseWheelListener#mouseWheelMoved(MouseWheelEvent)
      */
+    @Override
     public void mouseWheelMoved(MouseWheelEvent mouseWheelEvent) {
         mapPanel.getSlider().setValue(mapPanel.getSlider().getValue() + mouseWheelEvent.getWheelRotation() * 3);
         if (selectedPlanet != null) {
@@ -1368,6 +1376,7 @@ public class InnerStellarMap extends JComponent
      *
      * @see ActionListener#actionPerformed(ActionEvent)
      */
+    @Override
     public void actionPerformed(ActionEvent actionEvent) {
 
         mapPanel.repaint();

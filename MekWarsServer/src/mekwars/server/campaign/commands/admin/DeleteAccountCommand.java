@@ -56,8 +56,10 @@ public class DeleteAccountCommand implements mekwars.server.campaign.commands.Co
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Name#ScrapUnits[true/false]";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -114,8 +116,10 @@ public class DeleteAccountCommand implements mekwars.server.campaign.commands.Co
 
     }//end process()
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
 }

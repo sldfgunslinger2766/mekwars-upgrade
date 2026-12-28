@@ -62,12 +62,16 @@ public class AdminSpoofCommand implements mekwars.server.campaign.commands.Comma
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Target Name#command#[command options]";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}//cannot be changed
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check

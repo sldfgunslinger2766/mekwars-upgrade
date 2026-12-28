@@ -58,6 +58,7 @@ import mekwars.server.MWServ;
  * a chat connection.
  */
 public class ServerVersion implements mekwars.server.dataProvider.ServerCommand {
+    @Override
     public void execute(java.util.Date timestamp, BinWriter out, CampaignData data) throws Exception {
         out.println(MWServ.SERVER_VERSION, "ServerVersion");
     }

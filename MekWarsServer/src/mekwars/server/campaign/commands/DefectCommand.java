@@ -56,6 +56,7 @@ public class DefectCommand implements Command {
     int accessLevel = 0;
     String syntax = "";
 
+    @Override
     public void process(StringTokenizer command, String Username) {
         if (accessLevel != 0) {
             int userLevel = CampaignMain.campaignMain.getServer().getUserLevel(Username);
@@ -735,14 +736,17 @@ public class DefectCommand implements Command {
 
     }// end process()
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }
 
+    @Override
     public String getSyntax() {
         return syntax;
     }

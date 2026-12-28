@@ -66,8 +66,10 @@ public class AdminUploadBuildTableCommand implements mekwars.server.campaign.com
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "[rare/reward/standard]/Build Table File Name";
 
+    @Override
     public String getSyntax() {return syntax;}
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
@@ -122,7 +124,9 @@ public class AdminUploadBuildTableCommand implements mekwars.server.campaign.com
 
     }
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 }

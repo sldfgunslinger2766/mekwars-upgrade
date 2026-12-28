@@ -59,6 +59,7 @@ import megamek.logging.MMLogger;
 public class BannedAmmoTimeStamp implements mekwars.server.dataProvider.ServerCommand {
     private static final MMLogger LOGGER = MMLogger.create(BannedAmmoTimeStamp.class);
 
+    @Override
     public void execute(java.util.Date timestamp, BinWriter out, CampaignData data) throws Exception {
 
         String bannedAmmoTimestamp = "-1";

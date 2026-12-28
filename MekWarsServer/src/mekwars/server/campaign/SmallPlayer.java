@@ -134,6 +134,7 @@ public final class SmallPlayer implements Comparable<Object> {
      * Comparable - used in Statistics to construct ranking
      * pages. If ratings are equal, sort in alpha order.
      */
+    @Override
     public int compareTo(Object o) {
         mekwars.server.campaign.SmallPlayer p = (mekwars.server.campaign.SmallPlayer) o;
         if (this.getRating() > p.getRating()) {return 1;} else if (this.getRating() < p.getRating()) {return -1;}

@@ -273,6 +273,7 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
 
     }
 
+    @Override
     public void actionPerformed(ActionEvent e) {
         String command = e.getActionCommand();
 
@@ -1334,12 +1335,15 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
         this.planets.setBorder(ClientTheme.createLineBorder());
     }
 
+    @Override
     public void keyTyped(KeyEvent e) {
     }
 
+    @Override
     public void keyPressed(KeyEvent arg0) {
     }
 
+    @Override
     public void keyReleased(KeyEvent e) {
         if (e.getComponent() == null) {
             return;

@@ -56,10 +56,12 @@ public class SetComponentConversionCommand implements mekwars.server.campaign.co
     int accessLevel = CampaignMain.campaignMain.getIntegerConfig("factionLeaderLevel");
     String syntax = "Crit Name#Weight#Type#Max Production#House[Optional Staff Only]";
 
+    @Override
     public String getSyntax() {
         return syntax;
     }
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -116,10 +118,12 @@ public class SetComponentConversionCommand implements mekwars.server.campaign.co
                     "  crits.");
     }
 
+    @Override
     public int getExecutionLevel() {
         return accessLevel;
     }
 
+    @Override
     public void setExecutionLevel(int i) {
         accessLevel = i;
     }

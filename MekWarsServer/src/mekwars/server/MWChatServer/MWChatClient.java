@@ -206,6 +206,7 @@ public class MWChatClient implements IConnectionListener, ICommands {
      *
      * @see CommandProcessorRemote#process
      */
+    @Override
     public void incomingMessage(String msg) {
         CommandProcessorRemote.process(msg, this);
     }
@@ -215,6 +216,7 @@ public class MWChatClient implements IConnectionListener, ICommands {
      *
      * @see MWChatServer#signOff
      */
+    @Override
     public void socketClosed() {
         // tell the server that the user is gone
         _server.signOff(this);

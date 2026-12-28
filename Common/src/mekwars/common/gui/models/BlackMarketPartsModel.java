@@ -170,6 +170,7 @@ public class BlackMarketPartsModel extends AbstractTableModel {
         }
     }
 
+    @Override
     public int getRowCount() {
         if (sortedComponents == null) {
             return 0;
@@ -178,6 +179,7 @@ public class BlackMarketPartsModel extends AbstractTableModel {
         return sortedComponents.size();
     }
 
+    @Override
     public int getColumnCount() {
         return columnNames.length;
     }
@@ -197,6 +199,7 @@ public class BlackMarketPartsModel extends AbstractTableModel {
      *       (not through the JTable, since it isn't a real column — see {@link #INTERNAL_PART})</li>
      * </ul>
      */
+    @Override
     public Object getValueAt(int row, int col) {
         if (row < 0) {
             return "";

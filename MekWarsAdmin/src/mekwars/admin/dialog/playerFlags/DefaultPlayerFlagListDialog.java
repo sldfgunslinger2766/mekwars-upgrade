@@ -128,10 +128,12 @@ public class DefaultPlayerFlagListDialog extends JDialog implements ActionListen
         mainPanel.add(bottomPanel);
 
         flagTable.addMouseListener(new MouseAdapter() {
+            @Override
             public void mousePressed(MouseEvent e) {
                 maybeShowPopup(e);
             }
 
+            @Override
             public void mouseReleased(MouseEvent e) {
                 maybeShowPopup(e);
             }
@@ -161,6 +163,7 @@ public class DefaultPlayerFlagListDialog extends JDialog implements ActionListen
         }
     }
 
+    @Override
     public void actionPerformed(ActionEvent event) {
         String command = event.getActionCommand();
         if (command.equalsIgnoreCase("Add")) {
@@ -234,10 +237,12 @@ public class DefaultPlayerFlagListDialog extends JDialog implements ActionListen
             setColumnIdentifiers(columnNames);
         }
 
+        @Override
         public boolean isCellEditable(int row, int col) {
             return col != 0;
         }
 
+        @Override
         public Class getColumnClass(int c) {
             return getValueAt(0, c).getClass();
         }
@@ -252,6 +257,7 @@ public class DefaultPlayerFlagListDialog extends JDialog implements ActionListen
             this.pendingFlags = pendingFlags;
         }
 
+        @Override
         public void tableChanged(TableModelEvent e) {
             int firstRow = e.getFirstRow();
 

@@ -706,6 +706,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
      * typing immediately.
      */
     // change listener
+    @Override
     public void stateChanged(ChangeEvent changeEvent) {
         if (MainTPane.getSelectedIndex() == -1) {
             return;
@@ -721,6 +722,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
      * panel is resized, since Swing split panes otherwise tend to keep a stale/relative divider position that no
      * longer matches the configured layout after a resize.
      */
+    @Override
     public void componentResized(ComponentEvent componentEvent) {
         TabSPane.setDividerLocation(panelDivider);
         SideSPane.setDividerLocation(playerPanelDivider);
@@ -728,12 +730,14 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
     }
 
     /** {@link ComponentListener} callback; intentionally a no-op (move events don't affect layout here). */
+    @Override
     public void componentMoved(ComponentEvent componentEvent) {}
 
     /**
      * {@link ComponentListener} callback: re-applies the three config-defined divider locations when this panel is
      * shown (e.g. after being hidden while disconnected), for the same reason as {@link #componentResized}.
      */
+    @Override
     public void componentShown(ComponentEvent componentEvent) {
         TabSPane.setDividerLocation(panelDivider);
         SideSPane.setDividerLocation(playerPanelDivider);
@@ -742,6 +746,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
 
     /** {@link ComponentListener} callback; intentionally a no-op (nothing needs to react to being hidden). */
     // component listener
+    @Override
     public void componentHidden(ComponentEvent componentEvent) {}
 
     // component listener
@@ -1003,6 +1008,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
 
         public CTabForwardAction() {}
 
+        @Override
         public void actionPerformed(ActionEvent actionEvent) {
             int count = MainTPane.getTabCount();
 
@@ -1035,6 +1041,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
 
         public CTabBackwardAction() {}
 
+        @Override
         public void actionPerformed(ActionEvent actionEvent) {
             int count = MainTPane.getTabCount();
 
@@ -1076,6 +1083,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             Tab = tab;
         }
 
+        @Override
         public void actionPerformed(ActionEvent actionEvent) {
             try {
                 if (MainTPane.isEnabledAt(MainTPane.indexOfComponent(Tab))) {

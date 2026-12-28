@@ -69,6 +69,7 @@ public final class VickreyAuction implements IAuction {
      * <p>
      * - If several people bid, winner pays next-highest + 1. - In only one person bids, winner pays the minimum.
      */
+    @Override
     public MarketBid getWinner(MarketListing listing, boolean hiddenBM) {
 
         MarketBid winningBid = null;

@@ -141,12 +141,14 @@ public class VerticalLayout implements LayoutManager {
     /**
      * Not used by this class
      */
+    @Override
     public void addLayoutComponent(String name, Component comp) {}
     //-----------------------------------------------------------------------------
 
     /**
      * Not used by this class
      */
+    @Override
     public void removeLayoutComponent(Component comp) {}
 
     //-----------------------------------------------------------------------------
@@ -156,6 +158,7 @@ public class VerticalLayout implements LayoutManager {
      * @return the preferred size to lay out {@code parent}'s components, computed by summing preferred component
      *       heights (plus gaps) and taking the widest preferred component width.
      */
+    @Override
     public Dimension preferredLayoutSize(Container parent) {return layoutSize(parent, false);}
 
     //-----------------------------------------------------------------------------
@@ -168,6 +171,7 @@ public class VerticalLayout implements LayoutManager {
      * the same value as {@link #preferredLayoutSize(Container)} (each component's <em>preferred</em> size is used,
      * not its minimum size) — the {@code minimum} flag on {@link #layoutSize} is effectively dead here.
      */
+    @Override
     public Dimension minimumLayoutSize(Container parent) {return layoutSize(parent, false);}
     //----------------------------------------------------------------------------
 
@@ -213,6 +217,7 @@ public class VerticalLayout implements LayoutManager {
      *
      * @param parent the container to lay out.
      */
+    @Override
     public void layoutContainer(Container parent) {
         Insets insets = parent.getInsets();
         synchronized (parent.getTreeLock()) {
@@ -251,6 +256,7 @@ public class VerticalLayout implements LayoutManager {
     /**
      * @return a debug string identifying this layout's class name and configured gap/alignment/anchor values.
      */
+    @Override
     public String toString() {
         return getClass().getName() +
                      "[verticalGap=" +

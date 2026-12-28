@@ -207,6 +207,7 @@ public final class SignOnDialog implements java.awt.event.ActionListener {
      *
      * @param e the event fired by one of the text fields or the OK/Cancel buttons
      */
+    @Override
     public void actionPerformed(java.awt.event.ActionEvent e) {
         String command = e.getActionCommand();
         switch (command) {

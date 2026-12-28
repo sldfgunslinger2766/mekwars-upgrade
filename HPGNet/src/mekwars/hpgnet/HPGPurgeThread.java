@@ -67,6 +67,7 @@ public class HPGPurgeThread extends Thread {
     /**
      * Start running the purge thread
      */
+    @Override
     public synchronized void run() {
 
         /*

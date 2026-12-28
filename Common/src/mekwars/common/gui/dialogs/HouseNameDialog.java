@@ -281,6 +281,7 @@ public class HouseNameDialog extends JDialog implements ActionListener {
      * a result. If {@code addBlank} is false, an empty resolved name simply returns without doing anything
      * (leaving the dialog open).
      */
+    @Override
     public void actionPerformed(ActionEvent event) {
 
         String command = event.getActionCommand();

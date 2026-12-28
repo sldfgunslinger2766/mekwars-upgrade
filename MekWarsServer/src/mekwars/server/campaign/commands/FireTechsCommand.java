@@ -59,6 +59,7 @@ public class FireTechsCommand implements Command {
     int accessLevel = 0;
     String syntax = "Syntax: /firetechs numberOfTech#techType";
 
+    @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
         if (accessLevel != 0) {
@@ -162,10 +163,13 @@ public class FireTechsCommand implements Command {
 
     }//end process()
 
+    @Override
     public int getExecutionLevel() {return accessLevel;}
 
+    @Override
     public void setExecutionLevel(int i) {accessLevel = i;}
 
+    @Override
     public String getSyntax() {return syntax;}
 
     private void fireAdvanceTechs(java.util.StringTokenizer command, String Username) {

@@ -130,6 +130,7 @@ public class ResultsFlags extends PlayerFlags {
      * loads.
      *
      */
+    @Override
     public void loadPersonal(String data) {
         if (data.equalsIgnoreCase(" ")) {
             return;
@@ -160,6 +161,7 @@ public class ResultsFlags extends PlayerFlags {
      * Sets a named flag to true or false
      *
      */
+    @Override
     public void setFlag(String name, boolean value) {
         int flag = getFlagKey(name);
 
@@ -174,6 +176,7 @@ public class ResultsFlags extends PlayerFlags {
      * Clears a single flag, removing it from the names and flags
      *
      */
+    @Override
     public void clearFlag(String name) {
         int id = getFlagKey(name);
 
@@ -193,6 +196,7 @@ public class ResultsFlags extends PlayerFlags {
      *
      * @return String flag settings - name, ID, and value
      */
+    @Override
     public String export() {
         StringBuilder toReturn = new StringBuilder();
 

@@ -78,6 +78,7 @@ public class Server extends Thread {
      * Starts the server. It blocks forever, so make sure to run this in an extra thread.
      *
      */
+    @Override
     public void run() {
         LOGGER.info("DataProvider: startup...");
         logClientFiles();

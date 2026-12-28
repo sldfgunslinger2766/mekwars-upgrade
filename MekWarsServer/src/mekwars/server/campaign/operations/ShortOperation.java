@@ -2840,6 +2840,7 @@ public class ShortOperation implements Comparable<Object> {
     /**
      * compareTo required for compliance with Comparable interface.
      */
+    @Override
     public int compareTo(Object o) {
 
         if (o instanceof mekwars.server.campaign.operations.ShortOperation) {
