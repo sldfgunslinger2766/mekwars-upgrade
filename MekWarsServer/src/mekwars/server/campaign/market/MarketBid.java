@@ -49,6 +49,8 @@
 
 package mekwars.server.campaign.market;
 
+import java.util.Objects;
+
 /**
  * Simple object which stores a bid's two variables: amount and time placed. Bidder name is saved here for use in the
  * Market's auctionType; however, the MarketListing used a player name key in lieu of the stored bidder name.
@@ -70,7 +72,8 @@ public final class MarketBid implements Comparable<Object> {
     }
 
     /**
-     * Implement comparable in order to make post-auction bid sorting simpler.
+     * Implement comparable in order to make post-auction bid sorting simpler: the higher bid comes first, and the
+     * earlier one of two equal bids.
      */
     public int compareTo(Object o) {
 
@@ -81,7 +84,9 @@ public final class MarketBid implements Comparable<Object> {
             return 1;
         }
 
-        if (this.bidTime > compareBid.getTime()) {return -1;} else if (this.bidTime < compareBid.getTime()) {return 1;}
+        if (this.bidTime != compareBid.getTime()) {
+            return Long.compare(this.bidTime, compareBid.getTime());
+        }
 
         /*
          * In the event of an exact time-of-submission tie, pick
@@ -125,8 +130,11 @@ public final class MarketBid implements Comparable<Object> {
         if (o instanceof mekwars.server.campaign.market.MarketBid == false) {return false;}
 
         mekwars.server.campaign.market.MarketBid compareBid = (mekwars.server.campaign.market.MarketBid) o;
-        if (this.bidAmount == compareBid.getAmount() && this.bidTime == compareBid.getAmount()) {return true;}
+        return (this.bidAmount == compareBid.getAmount()) && (this.bidTime == compareBid.getTime());
+    }
 
-        return false;
+    @Override
+    public int hashCode() {
+        return Objects.hash(bidAmount, bidTime);
     }
 }

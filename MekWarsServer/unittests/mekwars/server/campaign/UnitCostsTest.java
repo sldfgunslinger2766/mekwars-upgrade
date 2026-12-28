@@ -42,7 +42,6 @@ import megamek.common.loaders.MekSummary;
 import megamek.common.loaders.MekSummaryCache;
 import megamek.common.units.EntityWeightClass;
 import mekwars.common.Unit;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -95,11 +94,11 @@ class UnitCostsTest {
     }
 
     @Test
-    @Disabled("Bug: super heavy units are counted as light ones and raise the highest cost of light units")
     void superHeavyUnitDoesNotCountAsLight() {
         load(summary("Mek", EntityWeightClass.WEIGHT_LIGHT, 100),
               summary("Mek", EntityWeightClass.WEIGHT_SUPER_HEAVY, 90000));
 
         assertEquals(100, costs.getMaxCostValue(Unit.LIGHT, Unit.MEK));
+        assertEquals(90000, costs.getMaxCostValue(Unit.ASSAULT, Unit.MEK));
     }
 }

@@ -42,7 +42,6 @@ import java.util.TreeMap;
 
 import mekwars.common.BMEquipment;
 import mekwars.common.campaign.clientutils.protocol.IClient;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests the table of the parts on the black market. */
@@ -72,7 +71,6 @@ class BlackMarketPartsModelTest {
     }
 
     @Test
-    @Disabled("Bug: the last parts of a kind stay listed after they are gone from the market")
     void soldOutPartsLeaveTheTable() {
         add("Gun", BMEquipment.PART_WEAPON, 2);
         BlackMarketPartsModel model = model(BMEquipment.PART_WEAPON);

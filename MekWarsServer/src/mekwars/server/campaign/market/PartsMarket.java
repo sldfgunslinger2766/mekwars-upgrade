@@ -176,7 +176,7 @@ public class PartsMarket {
 
                         if (bmEquipment.getAmount() < masterEq.getMaxProduction()) {
                             int difference = masterEq.getMaxProduction() - bmEquipment.getAmount();
-                            int amountIncrease = Math.min(1,
+                            int amountIncrease = Math.max(1,
                                   Math.min(difference / 2,
                                         CampaignMain.campaignMain.getRandomNumber(difference + 1)));
                             bmEquipment.setAmount(bmEquipment.getAmount() + amountIncrease);
@@ -187,7 +187,7 @@ public class PartsMarket {
                         bmEquipment.setCostUp(false);
                         if (bmEquipment.getAmount() < masterEq.getMaxProduction()) {
                             int difference = masterEq.getMaxProduction() - bmEquipment.getAmount();
-                            int amountIncrease = Math.min(1,
+                            int amountIncrease = Math.max(1,
                                   Math.min(difference / 2,
                                         CampaignMain.campaignMain.getRandomNumber(difference) + 1));
                             bmEquipment.setAmount(bmEquipment.getAmount() + amountIncrease);

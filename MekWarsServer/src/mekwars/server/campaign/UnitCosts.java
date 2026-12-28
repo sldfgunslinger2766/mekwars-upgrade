@@ -49,12 +49,12 @@
 
 package mekwars.server.campaign;
 
-import mekwars.common.Unit;
 import megamek.common.loaders.MekSummary;
 import megamek.common.loaders.MekSummaryCache;
 import megamek.common.units.EntityWeightClass;
 import megamek.common.units.UnitType;
 import megamek.logging.MMLogger;
+import mekwars.common.Unit;
 
 /**
  * @version 2016.10.26
@@ -125,7 +125,7 @@ public class UnitCosts {
         return switch (unit.getWeightClass()) {
             case EntityWeightClass.WEIGHT_MEDIUM -> Unit.MEDIUM;
             case EntityWeightClass.WEIGHT_HEAVY -> Unit.HEAVY;
-            case EntityWeightClass.WEIGHT_ASSAULT -> Unit.ASSAULT;
+            case EntityWeightClass.WEIGHT_ASSAULT, EntityWeightClass.WEIGHT_SUPER_HEAVY -> Unit.ASSAULT;
             default -> Unit.LIGHT;
         };
     }

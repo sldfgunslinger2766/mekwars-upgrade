@@ -125,11 +125,6 @@ public class BlackMarketPartsModel extends AbstractTableModel {
     /**
      * Rebuilds {@link #sortedComponents} from {@link #components}, keeping only entries whose
      * {@link BMEquipment#getEquipmentType()} matches {@link #type}.
-     * <p>
-     * Quirk: if the filtered result ({@code tempTree}) is empty, {@link #sortedComponents} is left
-     * untouched rather than cleared — so if every part of this type is sold or removed from the
-     * black market, the table keeps showing the previous (now stale) list of parts instead of
-     * becoming empty.
      */
     private void filter() {
         TreeMap<String, BMEquipment> tempTree = new TreeMap<>();
@@ -142,10 +137,8 @@ public class BlackMarketPartsModel extends AbstractTableModel {
             }
         }
 
-        if (!tempTree.isEmpty()) {
-            sortedComponents.clear();
-            sortedComponents.addAll(tempTree.values());
-        }
+        sortedComponents.clear();
+        sortedComponents.addAll(tempTree.values());
     }
 
     /** Re-filters {@link #components} into {@link #sortedComponents} and notifies listeners that the

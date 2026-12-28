@@ -4,6 +4,15 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Black market: the earlier one of two equal bids wins, not the later one. The list of the own bids (/c mybids) works
+  also if a player did not bid in every auction, and does not name the units if HiddenBMUnits is on. The client does not
+  show a wrong status for another unit after an auction without a buyer.
++ Parts on the black market, operators please check your limits: the stock grows by up to half of the missing parts per
+  tick, and reaches the maximum production. Before, it grew by one part at most and stopped one below the maximum. An
+  empty stock with a maximum of 100 is now almost full after about 10 ticks.
++ The parts window becomes empty when the last kind of part in it is taken off the market.
++ Super heavy units count as assault units, not as light ones: in the calculated price ranges, for the costs and build
+  tables of research, and for units created without a valid weight class. Units in saved campaigns keep their class.
 + Operation editor: 20 fields had names that the server does not know, so what was entered there had no effect.
   They work now: vehicles, aerospace units and grouped ProtoMeks, which units count for the BV spread, the percentage
   BV spread of the defender, players without conquest, repodding of omni units, and the depth of deep deployment.

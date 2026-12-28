@@ -38,7 +38,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests the order and equality of bids on the market. */
@@ -61,7 +60,6 @@ class MarketBidTest {
     }
 
     @Test
-    @Disabled("Bug: of two equal bids, the later one comes first; the earliest should win a tie")
     void earlierOfTwoEqualBidsComesFirst() {
         assertTrue(bid("a", 10, 100).compareTo(bid("b", 10, 200)) < 0);
     }
@@ -73,7 +71,6 @@ class MarketBidTest {
     }
 
     @Test
-    @Disabled("Bug: equals compares the time of one bid with the amount of the other")
     void bidsWithSameAmountAndTimeAreEqual() {
         assertEquals(bid("a", 10, 500), bid("a", 10, 500));
     }

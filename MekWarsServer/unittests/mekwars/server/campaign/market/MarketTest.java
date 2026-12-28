@@ -57,7 +57,6 @@ import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.TestCampaign;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
@@ -215,7 +214,6 @@ class MarketTest {
     }
 
     @Test
-    @Disabled("Bug: the list of bids fails with a NullPointerException if the player has not bid on every auction")
     void bidListLeavesOutAuctionsWithoutABid() {
         market.addListing("Seller", unit, 500, 3);
 
@@ -306,7 +304,6 @@ class MarketTest {
     }
 
     @Test
-    @Disabled("Bug: the seller of an unsold unit gets a status update with the auction number instead of the unit ID")
     void unsoldUnitIsTheOnlyOneWhoseStatusChanges() {
         market.addListing("Seller", unit, 500, 0);
         campaign.messages().clear();
@@ -331,5 +328,17 @@ class MarketTest {
 
         verify(newbies).removeUnit(unit, false);
         assertNull(market.getListingByID(0));
+    }
+
+    @Test
+    void bidListDoesNotNameTheUnitsOfAHiddenMarket() {
+        campaign.set("HiddenBMUnits", true);
+        market.addListing("Seller", unit, 500, 3);
+        market.getListingByID(0).placeBid("Bidder", 700);
+
+        String bids = market.getPlayerBidsString("Bidder");
+
+        assertTrue(bids.contains("You bid 700 for Light Mek (Auction #0)"), bids);
+        assertFalse(bids.contains("Atlas"), bids);
     }
 }
