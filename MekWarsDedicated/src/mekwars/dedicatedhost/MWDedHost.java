@@ -677,7 +677,7 @@ public final class MWDedHost extends GameHost implements IClient {
     public void connectionEstablished() {
 
         LastPing = System.currentTimeMillis() / 1000;
-        LOGGER.error("Connected. Signing on.");
+        LOGGER.info("Connected. Signing on.");
 
         String VersionSubID = new java.rmi.dgc.VMID().toString();
         StringTokenizer ST = new StringTokenizer(VersionSubID, ":");
@@ -2603,8 +2603,7 @@ public final class MWDedHost extends GameHost implements IClient {
             List<String> winners = myGame.getWinners();
 
             //TODO: Winners is sometimes coming up empty.  Let's see why
-            LOGGER.error("Finding winners:");
-            LOGGER.error(winners.toString());
+            LOGGER.info("Finding winners: {}", winners);
 
             for (String winner : winners) {
                 StringTokenizer st = new StringTokenizer(winner, "~");
@@ -2699,7 +2698,10 @@ public final class MWDedHost extends GameHost implements IClient {
                 stopHost();
                 Thread.sleep(5000);
             }// give people time to vacate
-            catch (Exception ex) {
+            catch (InterruptedException ex) {
+                // normal after a battle: this is a thread of the MegaMek server, which stopHost() ends
+                LOGGER.debug("The host is stopped, restarting without a further pause.");
+            } catch (Exception ex) {
                 LOGGER.error(ex, "");
             }
             restartDed();

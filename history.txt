@@ -11,6 +11,10 @@ New MM 0.49
 + The client says so if the player enters no number for technicians, bays or the limits of an army. The window for the
   upper limit shows that limit, not the lower one. A wrong number of columns in the settings no longer keeps the
   settings after it from being saved.
++ The button to activate and deactivate is visible after the start of the client unless the player has hidden it, and
+  the filters of the map are kept. Before, both settings were read under another name than they were saved.
++ The client and the dedicated host no longer log normal messages as errors, and the client no longer warns about a
+  missing sound whenever a player joins or leaves.
 + The server log has one line for the start and one for the end of a tick, no longer marked as errors.
 + Many small corrections of old code that CodeQL reported: files are closed also after errors, and commands no longer
   fail if a file such as songs.txt is missing.

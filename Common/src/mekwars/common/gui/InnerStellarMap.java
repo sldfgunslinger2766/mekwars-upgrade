@@ -136,6 +136,8 @@ public class InnerStellarMap extends JComponent
     /** Human-readable labels for each filter toggle, in the same order as the {@code FILTER_*} indices. */
     private static final String[] filterStr = { "All", "", "Factories", "Facilities", "Faction", "Disputed",
                                                 "Contested" };
+    /** Name of the client setting with the state of all filters, separated by {@code "$"}. */
+    private static final String FILTER_SETTING = "MAP_FILTER_1";
     /** Index: show all planets, ignoring the other filter toggles. */
     private static final int FILTER_ALL = 0;
     /** Index: unused placeholder entry (rendered as a menu separator; label is intentionally blank). */
@@ -253,7 +255,7 @@ public class InnerStellarMap extends JComponent
         // (currFilter < filterStr.length can still be true); in that case nextToken() below will throw
         // NoSuchElementException. In practice this only happens if the "$"-delimited MAP_FILTER_1 config
         // value has fewer tokens than filterStr.length entries.
-        StringTokenizer tokenizer = new StringTokenizer(this.client.getConfigParam("MAP_FILTER_1"), "$");
+        StringTokenizer tokenizer = new StringTokenizer(this.client.getConfigParam(FILTER_SETTING), "$");
         int currFilter = FILTER_ALL;
         while (tokenizer.hasMoreElements() || currFilter < filterStr.length) {
             String nextToken = tokenizer.nextToken();
@@ -1380,11 +1382,7 @@ public class InnerStellarMap extends JComponent
      * Shared handler registered on every {@link #display} and {@link #filter} checkbox menu item. On any toggle, it
      * repaints the map, copies every display checkbox's selected state back into {@code conf.getDisplay()}, and
      * copies every filter checkbox's selected state back into {@link #filterSettings} while rebuilding a
-     * {@code "$"}-delimited string of those settings.
-     * <p>
-     * NOTE (apparent bug): the rebuilt filter string is saved under the config key {@code "MAP_FILTER"}, but the
-     * constructor reads filter settings back from the differently-named key {@code "MAP_FILTER_1"} — so filter
-     * changes made here are saved to a config key that is never read back on the next load.
+     * {@code "$"}-delimited string of those settings, which is saved as {@link #FILTER_SETTING}.
      *
      * @see ActionListener#actionPerformed(ActionEvent)
      */
@@ -1411,7 +1409,7 @@ public class InnerStellarMap extends JComponent
             filterString.append(filterSettings[i]).append("$");
         }
 
-        client.getConfig().setParam("MAP_FILTER", filterString.toString());
+        client.getConfig().setParam(FILTER_SETTING, filterString.toString());
         client.getConfig().saveConfig();
     }
 

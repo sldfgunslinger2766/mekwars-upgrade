@@ -234,7 +234,7 @@ public final class MWClient extends GameHost implements IClient {
 
         try {
             java.lang.management.RuntimeMXBean rt = java.lang.management.ManagementFactory.getRuntimeMXBean();
-            LOGGER.error("RT Info: " + rt.getName());
+            LOGGER.info("RT Info: {}", rt.getName());
         } catch (Exception ex) {
             LOGGER.error(ex, "");
         }
@@ -1017,7 +1017,7 @@ public final class MWClient extends GameHost implements IClient {
     public void connectionEstablished() {
 
         LastPing = System.currentTimeMillis() / 1000;
-        LOGGER.error("Connected. Signing on.");
+        LOGGER.info("Connected. Signing on.");
 
         String VersionSubID = new java.rmi.dgc.VMID().toString();
         java.util.StringTokenizer ST = new java.util.StringTokenizer(VersionSubID, ":");
@@ -2655,7 +2655,8 @@ public final class MWClient extends GameHost implements IClient {
     // is set
     public void doPlaySound(String filename, boolean inThread) {
 
-        if (SoundMuted) {
+        // some events, such as players joining, have no sound unless the player's settings name one
+        if (SoundMuted || (filename == null) || filename.isBlank()) {
             return;
         }
 
