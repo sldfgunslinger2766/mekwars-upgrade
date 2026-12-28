@@ -463,6 +463,14 @@ public class UnitFactory implements Serializable {
     }
 
     /**
+     * @return the countdown to save. Unlike {@link #getTicksUntilRefresh()}, it is the same whether the factory is locked
+     *       or not.
+     */
+    protected int getSavedTicksUntilRefresh() {
+        return ticksUntilRefresh;
+    }
+
+    /**
      * @param ticksUntilRefresh The ticksUntilRefresh to set.
      */
     public void setTicksUntilRefresh(int ticksUntilRefresh) {

@@ -164,7 +164,7 @@ public class RequestDonatedCommand implements Command {
                                         .getConfig("CanBuyUsed" +
                                                          Unit.getWeightClassDesc(weightclass) +
                                                          Unit.getTypeClassDesc(type_id)))) {
-
+            house.addUnit(u, false);// add the retrieved mek back to the pool
             CampaignMain.campaignMain.toUser("AM:Sorry as a member of " +
                                                    p.getSubFactionName() +
                                                    " you are unable to purchase this unit.", Username);

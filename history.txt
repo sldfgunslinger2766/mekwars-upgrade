@@ -4,6 +4,11 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ A locked factory keeps its refresh time in the saved campaign. Factories that never became ready again are repaired
+  when the campaign is loaded.
++ The rules of a faction for making parts from components are kept at a restart. Check them if you use UsePartsRepair:
+  rules that were saved before, but had no effect since the last start, work again.
++ A used unit stays in the faction bay if the subfaction of the player may not buy it. Before, it disappeared.
 + Login and logout of a player no longer overlap when the player reconnects quickly. Before, the end of the old
   connection could log out the new one, or stop all logins until the server was restarted.
 + Direct sales with IPCheck on also check the room of the buyer, unmaintained units and active armies.

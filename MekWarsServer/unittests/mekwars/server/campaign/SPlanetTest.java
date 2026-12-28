@@ -48,7 +48,6 @@ import mekwars.common.Unit;
 import mekwars.common.UnitFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /** Tests who owns a planet, its factories, and saving. */
@@ -203,7 +202,6 @@ class SPlanetTest {
     // The next test shows an error in the program. It expects the right behavior and is to be enabled with the fix.
 
     @Test
-    @Disabled("Bug: a factory that is locked when the campaign is saved is never ready again after it is unlocked")
     void lockedFactoryKeepsItsRefreshTime() {
         SUnitFactory factory = addFactory("Works", "Heavy", UnitFactory.BUILD_MEK);
         factory.setTicksUntilRefresh(12);
@@ -215,6 +213,23 @@ class SPlanetTest {
         loaded.setLock(false);
 
         assertEquals(12, loaded.getTicksUntilRefresh());
+    }
+
+    @Test
+    void refreshTimeOfOldSavesIsRepaired() {
+        SUnitFactory factory = addFactory("Works", "Heavy", UnitFactory.BUILD_MEK);
+        factory.setTicksUntilRefresh(Integer.MAX_VALUE);
+
+        SUnitFactory unlocked = new SUnitFactory();
+        unlocked.fromString(factory.toString(), planet, new Random(0));
+        assertEquals(0, unlocked.getTicksUntilRefresh());
+
+        factory.setLock(true);
+        SUnitFactory locked = new SUnitFactory();
+        locked.fromString(factory.toString(), planet, new Random(0));
+        assertEquals(Integer.MAX_VALUE, locked.getTicksUntilRefresh(), "a locked factory is never ready");
+        locked.setLock(false);
+        assertEquals(9999, locked.getTicksUntilRefresh());
     }
 
     private SUnitFactory addFactory(String name, String size, int type) {

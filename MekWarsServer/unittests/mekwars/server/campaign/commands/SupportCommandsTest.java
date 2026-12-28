@@ -253,7 +253,6 @@ class SupportCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: a used unit disappears if the subfaction of the player may not buy it")
     void refusedUnitStaysInTheFaction() {
         campaign.set("UseAdvanceRepair", false);
         SUnit unit = mock(SUnit.class);

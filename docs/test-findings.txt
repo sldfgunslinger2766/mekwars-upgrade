@@ -93,18 +93,6 @@ Paths from here on start in MekWarsServer/src/mekwars/server.
     Fix:   check for BattleArmor before Infantry.
     Test:  battleArmorIsNotInfantry in SArmyTest
 
-17. Locked factories                                                    campaign/SUnitFactory.java, toString
-    Wrong: getTicksUntilRefresh returns 2147483647 for a locked factory, and this number is saved. After a restart the
-           factory never becomes ready again, even if an administrator unlocks it.
-    Fix:   save the real value of the field.
-    Test:  lockedFactoryKeepsItsRefreshTime in SPlanetTest
-
-18. Rules for making parts from components                              campaign/SHouse.java:496
-    Wrong: the rules (ComponentToCritsConverter) are read from the save, but not put into the list. After each start,
-           every faction has the default rule again.
-    Fix:   getComponentConverter().put(converter.getCritName().trim(), converter); the name is saved with a space.
-    Test:  rulesForPartsAreSaved in SHouseTest
-
 19. Mercenary contracts without an employer                             campaign/mercenaries/MercHouse.java, toString
     Wrong: contracts are stored by the name of the mercenary, but removed by the name of the employing player.
     Fix:   remove them by getPlayerName(), or with removeIf on the values.
@@ -266,13 +254,6 @@ Files are in MekWarsServer/src/mekwars/server.
 CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
 ---------------------------------------------------------------------------
 
-
-73. Used units disappear
-    File:  campaign/commands/RequestDonatedCommand:163
-    Wrong: The unit is taken out of the faction bay first. If the subfaction of the player may not buy it, it is not
-           put back.
-    Fix:   check the subfaction before getEntity, or call house.addUnit as the other refusals do.
-    Test:  refusedUnitStaysInTheFaction in SupportCommandsTest
 
 75. Joining an attack
     File:  campaign/commands/JoinAttackCommand
