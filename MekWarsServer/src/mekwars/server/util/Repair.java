@@ -324,7 +324,8 @@ public class Repair {
                                                                    +
                                                                    " tech.", Username, false);
                         } else if (player.getTotalTechs().elementAt(techType) > 0) {
-                            // AvailableTech was already removed so just move the tech to the next level
+                            // unlike the repair of single parts, this one did not take the tech from the available ones
+                            player.addAvailableTechs(techType, -1);
                             player.addAvailableTechs(techType + 1, 1);
                             // Now remove the tech from its old class and move it to its new class
                             player.addTotalTechs(techType, -1);

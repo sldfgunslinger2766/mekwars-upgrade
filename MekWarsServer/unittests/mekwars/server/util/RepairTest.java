@@ -40,7 +40,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
-import static org.mockito.Mockito.atMost;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -179,7 +178,11 @@ class RepairTest {
 
         repair.finishRepair();
 
-        verify(hanse, atMost(1)).addTotalTechs(eq(UnitUtils.TECH_REG), eq(1));
+        verify(hanse).addTotalTechs(UnitUtils.TECH_GREEN, -1);
+        verify(hanse).addTotalTechs(UnitUtils.TECH_REG, 1);
+        // nobody was taken out for the repair, so the available ones change like the total
+        verify(hanse).addAvailableTechs(UnitUtils.TECH_GREEN, -1);
+        verify(hanse).addAvailableTechs(UnitUtils.TECH_REG, 1);
         verify(hanse, never()).addTotalTechs(eq(UnitUtils.TECH_VET), anyInt());
     }
 

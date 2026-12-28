@@ -17,7 +17,8 @@ New MM 0.49
   - Traits no longer help pilots to gain skills that are not meant for their type of unit, such as Dodge in a tank.
   - Selling the second level of Astech gives back that level only, not the whole skill.
   - A pilot who repairs the own unit completely (UseSimpleRepair) is free again afterwards, can improve in Astech, and no
-    longer lets the repair fail with a bad roll. A stopped complete repair does not give an additional technician.
+    longer lets the repair fail with a bad roll. A stopped complete repair does not give an additional technician,
+    and neither does the promotion of a technician after one.
   - Players see only the repair jobs of their own units.
   - Extra repod costs that were entered with the name of a unit file count again, and are also charged.
   - The news feed is in UTF-8, so that letters like "é" are correct.
