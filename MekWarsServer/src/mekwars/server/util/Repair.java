@@ -266,6 +266,14 @@ public class Repair {
                 for (int type = UnitUtils.ARMOR; type <= UnitUtils.ENGINES; type++) {
 
                     techType = techs.elementAt(type);
+                    pilotIsRepairing = techType == UnitUtils.TECH_PILOT;
+                    boolean canAdvance = !disableTechAdvancement;
+                    if (pilotIsRepairing) {
+                        // pilots work as well as their Astech skill allows, as in the repair of single parts
+                        PilotSkill astech = pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID);
+                        techType = (astech == null) ? UnitUtils.TECH_GREEN : astech.getLevel();
+                        canAdvance = canAdvance && (astech != null);
+                    }
                     levelTech = false;
                     retireTech = false;
                     // Tech made it so he can try and level
@@ -275,7 +283,7 @@ public class Repair {
                     // MWLogger.errLog("tech level roll: "+(die1+die2)+"
                     // base: "+(10+techType));
 
-                    if (!disableTechAdvancement) {
+                    if (canAdvance) {
                         if (((die1 + die2) >= (10 + techType)) && !pilotIsRepairing && !repairTech) {
                             levelTech = true;
                         } else if (((die1 + die2) >= (11 + techType)) && pilotIsRepairing) {

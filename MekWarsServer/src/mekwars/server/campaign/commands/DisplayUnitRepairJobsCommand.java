@@ -78,6 +78,11 @@ public class DisplayUnitRepairJobsCommand implements Command {
 
         try {
             int unitid = Integer.parseInt(command.nextToken());
+            if (CampaignMain.campaignMain.getPlayer(Username).getUnit(unitid) == null) {
+                CampaignMain.campaignMain.toUser("FSM|You do not have a unit with ID#" + unitid + ".", Username, false);
+                return;
+            }
+
             String data = CampaignMain.campaignMain.getRTT().unitRepairTimes(unitid);
             if (data != null) {CampaignMain.campaignMain.toUser("FSM|" + data, Username, false);} else {
                 mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(Username);

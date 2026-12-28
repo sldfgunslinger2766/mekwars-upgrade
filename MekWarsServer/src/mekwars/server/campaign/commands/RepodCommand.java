@@ -51,6 +51,7 @@
 
 package mekwars.server.campaign.commands;
 
+import java.util.List;
 import java.util.Map;
 
 import megamek.common.units.Entity;
@@ -323,7 +324,7 @@ public class RepodCommand implements Command {
                                             int repodFluMod = Integer.parseInt(h.getConfig(repodInfluCfg));
                                             int repodCompMod = Integer.parseInt(h.getConfig(repodCompCfg));
 
-                                            String mods = getVariantMods(cm);
+                                            String mods = getVariantMods(cm, Filename);
                                             if (mods != null) {
                                                 java.util.StringTokenizer modlist = new java.util.StringTokenizer(mods,
                                                       "$");
@@ -412,16 +413,22 @@ public class RepodCommand implements Command {
 
     /**
      * Finds the extra costs of a variant, both for the offer and for the payment. The unit selector of the
-     * administrators stores them by MegaMek's name of the unit, which can differ from the model name.
+     * administrators stores them by MegaMek's name of the unit, which can differ from the model name. Those who write
+     * the command by hand can also use the name of the unit file.
      *
-     * @param variant the unit after the repod
+     * @param variant  the unit after the repod
+     * @param fileName the name of its unit file
      *
      * @return money, components and influence, separated by $, or null if the variant has no extra costs
      */
-    private static String getVariantMods(SUnit variant) {
+    private static String getVariantMods(SUnit variant, String fileName) {
         Map<String, String> modifiers = CampaignMain.campaignMain.getOmniVariantMods();
-        String mods = modifiers.get(variant.getEntity().getShortNameRaw());
-        return (mods != null) ? mods : modifiers.get(variant.getModelName());
+        for (String name : List.of(variant.getEntity().getShortNameRaw(), variant.getModelName(), fileName)) {
+            if (modifiers.containsKey(name)) {
+                return modifiers.get(name);
+            }
+        }
+        return null;
     }
 
     private void createOmni(
@@ -474,7 +481,7 @@ public class RepodCommand implements Command {
             String repodRefreshCfg = "RepodRefreshTime" + Unit.getWeightClassDesc(m.getWeightClass());
             int repodMoneyMod = 0, repodCompMod = 0, repodFluMod = 0;
 
-            String mods = getVariantMods(cm);
+            String mods = getVariantMods(cm, Filename);
             if (mods != null) {
                 java.util.StringTokenizer modList = new java.util.StringTokenizer(mods, "$");
                 repodMoneyMod = Integer.parseInt(modList.nextToken());

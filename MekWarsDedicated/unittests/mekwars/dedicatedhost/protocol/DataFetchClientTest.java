@@ -74,6 +74,8 @@ class DataFetchClientTest {
 
     private final List<String> requests = new CopyOnWriteArrayList<>();
     private final Map<String, List<String>> answers = new ConcurrentHashMap<>();
+    /** The server closes the connection after its answer to this command. */
+    private volatile String brokenAnswer = "";
     private ServerSocket server;
     private DataFetchClient fetcher;
 
@@ -85,6 +87,7 @@ class DataFetchClientTest {
         thread.start();
         fetcher = new DataFetchClient(server.getLocalPort(), 5_000);
         fetcher.setData("127.0.0.1", cache.toString());
+        answers.put("ServerVersion", List.of("ServerVersion=1.0"));
     }
 
     @AfterEach
@@ -98,20 +101,22 @@ class DataFetchClientTest {
             try (Socket socket = server.accept()) {
                 BufferedReader in = new BufferedReader(
                       new InputStreamReader(socket.getInputStream(), Charset.defaultCharset()));
-                String command = in.readLine();
-                in.readLine();
-                if (command == null) {
-                    continue;
-                }
-                String name = command.substring("cmd=".length());
-                requests.add(name);
                 PrintStream out = new PrintStream(socket.getOutputStream(), false, Charset.defaultCharset());
-                List<String> answer = answers.get(name);
-                if (answer != null) {
+                String command;
+                while ((command = in.readLine()) != null) {
+                    in.readLine();
+                    String name = command.substring("cmd=".length());
+                    requests.add(name);
+                    if (!answers.containsKey(name)) {
+                        break;
+                    }
                     out.println("lasttimestamp=20260101000000");
-                    answer.forEach(out::println);
+                    answers.get(name).forEach(out::println);
+                    out.flush();
+                    if (name.equals(brokenAnswer)) {
+                        break;
+                    }
                 }
-                out.flush();
             } catch (IOException ex) {
                 // the test is over, or the client has hung up
             }
@@ -211,5 +216,17 @@ class DataFetchClientTest {
 
         assertEquals("new", host.serverConfigs.getProperty("Key"));
         assertEquals(List.of("#Timestamp=456", "Key=new"), Files.readAllLines(cache.resolve("campaignconfig.txt")));
+    }
+
+    @Test
+    void anAnswerThatBreaksOffDoesNotReplaceTheSavedFile() throws IOException {
+        Files.write(cache.resolve("OpList.txt"), List.of("#Timestamp=1", "Raid"));
+        answers.put("OpListTimestamp", List.of("OpListTimestamp=2"));
+        answers.put("OpList", List.of("ListLine=#Timestamp=2"));
+        brokenAnswer = "OpList";
+
+        fetcher.checkForMostRecentOpList();
+
+        assertEquals(List.of("#Timestamp=1", "Raid"), Files.readAllLines(cache.resolve("OpList.txt")));
     }
 }

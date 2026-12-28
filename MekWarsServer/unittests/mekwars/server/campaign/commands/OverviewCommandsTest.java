@@ -313,5 +313,6 @@ class OverviewCommandsTest extends CommandTestBase {
         send(new AdminReturnPlanetsToOriginalOwnersCommand(), "confirm#confirm", hanse);
 
         verify(luthien).setOwner(kurita, davion, true);
+        verify(davion).removePlanet(galax);
     }
 }

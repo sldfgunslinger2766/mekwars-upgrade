@@ -232,4 +232,21 @@ class PilotTrainingCommandsTest extends CommandTestBase {
         demote("Juggling");
         assertEquals(1000, pilot.getExperience());
     }
+
+    @Test
+    void astechIsSoldLevelByLevel() {
+        campaign.set("chanceforATforMek", 10).set("UseAdvanceRepair", true);
+        promote("Astech");
+        promote("Astech");
+        assertEquals(1, pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel());
+        assertEquals(1000 - 10 - 20, pilot.getExperience());
+
+        demote("Astech");
+        assertEquals(0, pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel());
+        assertEquals(1000 - 10 - 20 + 10, pilot.getExperience());
+
+        demote("Astech");
+        assertFalse(pilot.getSkills().has(PilotSkill.AsTechSkillID));
+        assertEquals(1000 - 10 - 20 + 10 + 5, pilot.getExperience());
+    }
 }

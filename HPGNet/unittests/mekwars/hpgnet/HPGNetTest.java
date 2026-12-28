@@ -38,6 +38,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -201,5 +203,20 @@ class HPGNetTest {
         restarted.loadAllFromDisk();
 
         assertEquals(date, restarted.getSubscriber("Alpha").getLastUpdated());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "{\"name\":\"Al", "{}", "[]"})
+    void damagedFilesAreLeftOut(String content) throws IOException {
+        Files.writeString(folder.resolve("Alpha.dat"), content);
+        HPGNet tracker = TestTracker.in(folder);
+        doNothing().when(tracker).addToLog(any(Exception.class));
+        tracker.save(TestTracker.subscriber(tracker, "Beta"));
+
+        tracker.loadAllFromDisk();
+
+        assertEquals(1, tracker.getSubscribers().size());
+        assertNotNull(tracker.getSubscriber("Beta"));
+        assertEquals(content, Files.readString(folder.resolve("Alpha.dat")), "somebody may want to repair it");
     }
 }

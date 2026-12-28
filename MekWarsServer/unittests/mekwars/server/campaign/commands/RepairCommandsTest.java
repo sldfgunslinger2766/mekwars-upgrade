@@ -229,4 +229,32 @@ class RepairCommandsTest extends CommandTestBase {
     void intactArmorCostsNothing() {
         assertEquals(0, costOfAll());
     }
+
+    @Test
+    void playersSeeOnlyTheRepairsOfTheirUnits() {
+        damage(Mek.LOC_LEFT_ARM);
+        repairAll(UnitUtils.TECH_GREEN, 7);
+
+        send(new DisplayUnitRepairJobsCommand(), String.valueOf(UNIT), theodore);
+        assertMessage("Theodore: FSM|You do not have a unit with ID#5");
+
+        send(new DisplayUnitRepairJobsCommand(), String.valueOf(UNIT), hanse);
+        assertMessage("is undergoing a complete repair cycle");
+    }
+
+    @Test
+    void pilotIsOnlyBusyIfTheRepairBegins() {
+        damage(Mek.LOC_LEFT_ARM);
+        int pilotId = unit.getPilot().getPilotId();
+        when(unit.getLastCombatPilot()).thenReturn(pilotId);
+        when(hanse.getAvailableTechs()).thenReturn(new Vector<>(List.of(0, 0, 0, 0)));
+        send(new SimpleRepairCommand(), UNIT + "#4#7" + "#0#7".repeat(5), hanse);
+        assertMessage("You do not have any Green techs");
+        verify(unit, never()).setPilotIsRepairing(true);
+
+        repairAll(UnitUtils.TECH_PILOT, 7);
+
+        verify(unit).setPilotIsRepairing(true);
+        assertEquals(1, jobs.getRepairList().size());
+    }
 }

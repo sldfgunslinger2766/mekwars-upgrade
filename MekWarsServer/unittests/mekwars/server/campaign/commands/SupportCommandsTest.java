@@ -33,6 +33,7 @@
 
 package mekwars.server.campaign.commands;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -300,5 +301,12 @@ class SupportCommandsTest extends CommandTestBase {
 
         verify(unit).setTargetSystem(TargetSystem.TS_TYPE_LONG);
         assertMessage("Hanse: PL|STS|5|" + TargetSystem.TS_TYPE_STANDARD + "|");
+    }
+
+    @Test
+    void targetingSystemNeedsAnOwnUnit() {
+        assertDoesNotThrow(() -> send(new SetTargetSystemCommand(), "77#1", hanse));
+
+        assertMessage("You do not have a unit with ID#77");
     }
 }

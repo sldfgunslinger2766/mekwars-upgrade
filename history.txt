@@ -4,6 +4,31 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Corrections, operators please note:
+  - Players cannot refresh a factory that an administrator has locked. Before, this ended the lock.
+  - The Christmas season does not start again if the server starts after its end. Christmas presents have the correct
+    weight class, also those that players have already. Before, they counted one class too high.
+  - Super heavy units in saved campaigns count as assault units.
+  - AdminReturnPlanetsToOriginalOwners no longer gives factions the warehouses of their planets twice. Too many
+    warehouses are gone after a restart.
+  - AdminSetPlanetOriginalOwner only accepts factions that exist, and saves their full name.
+  - AddParts, RemoveParts and StripAllPartsCache save the player at once, and say so if there is no such player, as
+    ViewPlayerParts does.
+  - Traits no longer help pilots to gain skills that are not meant for their type of unit, such as Dodge in a tank.
+  - Selling the second level of Astech gives back that level only, not the whole skill.
+  - A pilot who repairs the own unit completely (UseSimpleRepair) is free again afterwards, can improve in Astech, and no
+    longer lets the repair fail with a bad roll. A stopped complete repair does not give an additional technician.
+  - Players see only the repair jobs of their own units.
+  - Extra repod costs that were entered with the name of a unit file count again, and are also charged.
+  - The news feed is in UTF-8, so that letters like "é" are correct.
++ The client and the dedicated host keep their saved configuration and lists if the server does not send the new ones
+  completely, and no longer wait two seconds after each of them.
++ Texts and pictures of terrains show the same hills, on the scale from 0 to 100 that the maps use. Before, the text
+  called every land "plain".
++ A host cannot be set to a number of players that is not a number. Old saves of single rounds (Round-N-autosave) are
+  deleted after two hours like the other automatic saves; rename those that you want to keep.
++ HPGNet starts if a saved file is empty or damaged, and leaves out that server until it reports again. A server can
+  change the capital letters of its name.
 + Players who meet the requirements of their subfaction (MinELO and MinExp) keep it. Before, with autoPromoteSubFaction
   on, they were demoted by one subfaction after every battle.
 + The client learns the new subfaction at once after a promotion, not only at the next login.

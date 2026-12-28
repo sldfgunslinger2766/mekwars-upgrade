@@ -56,6 +56,7 @@ import megamek.common.options.PilotOptions;
 import megamek.common.units.Crew;
 import megamek.common.units.CrewType;
 import megamek.common.units.Entity;
+import megamek.common.units.EntityWeightClass;
 import megamek.common.units.Infantry;
 import megamek.common.units.Mek;
 import megamek.common.units.Tank;
@@ -657,11 +658,9 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         mekwars.server.campaign.SUnit cm = new mekwars.server.campaign.SUnit(fluff, filename, weight);
 
         if (refigureWeightClass) {
-            cm.setWeightClass(cm.getEntity().getWeightClass());
-            LOGGER.debug("Setting " +
-                                    cm.getEntity().getModel() +
-                                    " to weight class " +
-                                    cm.getEntity().getWeightClass());
+            // MegaMek counts the weight classes from another number than MekWars
+            cm.setWeightClass(Unit.getEntityWeight(cm.getEntity()));
+            LOGGER.debug("Setting {} to weight class {}", cm.getEntity().getModel(), cm.getWeightClass());
         }
 
         SPilot pilot = null;
@@ -989,6 +988,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
             setRepairCosts(TokenReader.readInt(ST), TokenReader.readInt(ST));
 
             setChristmasUnit(TokenReader.readBoolean(ST));
+            correctWeightClass();
 
             // quirks might be changed by SO, drop old quirks, then reset them.
             if (ST.hasMoreTokens()) {TokenReader.readString(ST);}
@@ -1000,6 +1000,18 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
             LOGGER.error("Unable to Load SUnit: " + s);
             // the unit should still be good return what did get set
             return s;
+        }
+    }
+
+    /**
+     * Corrects the weight class of saved units. Older versions saved super heavy units as light ones, and Christmas
+     * presents one class too high.
+     */
+    private void correctWeightClass() {
+        boolean isLightSuperHeavy = (unitEntity.getWeightClass() == EntityWeightClass.WEIGHT_SUPER_HEAVY) &&
+                                          (getWeightClass() == Unit.LIGHT);
+        if (isLightSuperHeavy || isChristmasUnit()) {
+            setWeightClass(Unit.getEntityWeight(unitEntity));
         }
     }
 

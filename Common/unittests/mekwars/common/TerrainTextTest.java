@@ -47,6 +47,8 @@ import mekwars.common.persistence.BinWriter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /** Tests saving terrains as text. */
 class TerrainTextTest {
@@ -168,8 +170,22 @@ class TerrainTextTest {
     @Test
     void picturesHaveCorrectPaths() {
         PlanetEnvironment environment = new PlanetEnvironment();
+        environment.setHillyness(40);
 
         assertTrue(environment.toImageAbsolutePathDescription().contains("/data/images/hill1.gif'"));
-        assertTrue(environment.toImageDescription().contains("<img src='data/images/hill0.gif'"));
+        assertTrue(environment.toImageDescription().contains("<img src='data/images/hill1.gif'"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, 3, 0, plain", "19, 3, 0, plain", "20, 3, 1, uneven", "50, 3, 2, hilly", "80, 3, 2, hilly",
+          "81, 3, 3, mountainous", "75, 0, 0, plain"})
+    void textAndPicturesShowTheSameHills(int hilliness, int range, int picture, String text) {
+        PlanetEnvironment environment = new PlanetEnvironment();
+        environment.setHillyness(hilliness);
+        environment.setHillElevationRange(range);
+
+        assertTrue(environment.toDescription().contains("The landscape is " + text));
+        assertTrue(environment.toImageDescription().contains("hill" + picture + ".gif"));
+        assertTrue(environment.toImageAbsolutePathDescription().contains("hill" + picture + ".gif"));
     }
 }

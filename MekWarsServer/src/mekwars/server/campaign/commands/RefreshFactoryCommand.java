@@ -120,6 +120,12 @@ public class RefreshFactoryCommand implements Command {
             return;
         }
 
+        // the lock of an administrator works through the ticks, so a refresh would end it
+        if (uf.isLocked()) {
+            CampaignMain.campaignMain.toUser("AM:" + uf.getName() + " is locked by the staff.", Username, true);
+            return;
+        }
+
         if (uf.getTicksUntilRefresh() <= 0) {
             CampaignMain.campaignMain.toUser("AM:" + uf.getName() + " is ready already.", Username, true);
             return;

@@ -33,6 +33,7 @@
 
 package mekwars.server.campaign.commands;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -45,6 +46,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -56,8 +58,10 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.PilotQueues;
 import mekwars.server.campaign.ReserveProposal;
 import mekwars.server.campaign.SArmy;
+import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
+import mekwars.server.campaign.commands.admin.AdminSetPlanetOriginalOwnerCommand;
 import mekwars.server.campaign.commands.admin.ChangeNameCommand;
 import mekwars.server.campaign.commands.admin.RemoveFactionPilotCommand;
 import mekwars.server.campaign.commands.admin.StripUnitsCommand;
@@ -67,6 +71,7 @@ import mekwars.server.campaign.commands.mod.GrantTechPointsCommand;
 import mekwars.server.campaign.commands.mod.RemovePartsCommand;
 import mekwars.server.campaign.commands.mod.SetEloCommand;
 import mekwars.server.campaign.commands.mod.StripAllPartsCacheCommand;
+import mekwars.server.campaign.commands.mod.ViewPlayerPartsCommand;
 import mekwars.server.campaign.pilot.SPilot;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -270,5 +275,43 @@ class StaffChangeCommandsTest extends CommandTestBase {
         send(new StripAllPartsCacheCommand(), "Theodore#CONFIRM", hanse);
 
         assertMessage("Theodore: PL|CPPC");
+    }
+
+    @Test
+    void partsOfUnknownPlayersAreNotChanged() {
+        for (Command command : List.of(new AddPartsCommand(), new RemovePartsCommand())) {
+            assertDoesNotThrow(() -> send(command, "Nobody#Gyro#3", hanse));
+        }
+        assertDoesNotThrow(() -> send(new StripAllPartsCacheCommand(), "Nobody#CONFIRM", hanse));
+        assertDoesNotThrow(() -> send(new ViewPlayerPartsCommand(), "Nobody", hanse));
+
+        assertEquals(4, campaign.messages().stream().filter(text -> text.contains("Could not find this player")).count());
+    }
+
+    @Test
+    void changedPartsAreSaved() {
+        UnitComponents parts = new UnitComponents();
+        parts.add("Gyro", 3);
+        when(theodore.getUnitParts()).thenReturn(parts);
+
+        send(new AddPartsCommand(), "Theodore#Gyro#3", hanse);
+        send(new RemovePartsCommand(), "Theodore#Gyro#1", hanse);
+        send(new StripAllPartsCacheCommand(), "Theodore#CONFIRM", hanse);
+
+        verify(theodore, times(3)).setSave();
+    }
+
+    @Test
+    void originalOwnerIsAnExistingFaction() {
+        SPlanet galax = mock(SPlanet.class);
+        doReturn(galax).when(campaign.main()).getPlanetFromPartialString("Galax", "Hanse");
+        doReturn(davion).when(campaign.main()).getHouseFromPartialString("Dav", "Hanse");
+        doReturn(null).when(campaign.main()).getHouseFromPartialString("Rasalhague", "Hanse");
+
+        send(new AdminSetPlanetOriginalOwnerCommand(), "Galax#Rasalhague", hanse);
+        verify(galax, never()).setOriginalOwner(anyString());
+
+        send(new AdminSetPlanetOriginalOwnerCommand(), "Galax#Dav", hanse);
+        verify(galax).setOriginalOwner("Davion");
     }
 }

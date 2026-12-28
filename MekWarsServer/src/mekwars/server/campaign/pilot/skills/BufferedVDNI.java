@@ -47,11 +47,11 @@
  */
 package mekwars.server.campaign.pilot.skills;
 
+import megamek.common.units.Entity;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
-import megamek.common.units.Entity;
 import mekwars.server.campaign.CampaignMain;
 
 public class BufferedVDNI extends SPilotSkill {
@@ -69,12 +69,17 @@ public class BufferedVDNI extends SPilotSkill {
     }
 
     @Override
+    public boolean isMeantFor(int unitType) {
+        return (unitType == Unit.MEK) || (unitType == Unit.VEHICLE);
+    }
+
+    @Override
     public int getChance(int unitType, Pilot p) {
         if (p.getSkills().has(PilotSkill.BufferedVDNIID)) {
             return 0;
         }
 
-        if ((unitType != Unit.MEK) && (unitType != Unit.VEHICLE)) {
+        if (!isMeantFor(unitType)) {
             return 0;
         }
 

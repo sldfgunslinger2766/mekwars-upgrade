@@ -74,12 +74,17 @@ public class VDNI extends SPilotSkill {
     }
 
     @Override
+    public boolean isMeantFor(int unitType) {
+        return (unitType == Unit.MEK) || (unitType == Unit.VEHICLE);
+    }
+
+    @Override
     public int getChance(int unitType, Pilot p) {
         if (p.getSkills().has(this)) {
             return 0;
         }
 
-        if ((unitType != Unit.MEK) && (unitType != Unit.VEHICLE)) {
+        if (!isMeantFor(unitType)) {
             return 0;
         }
 

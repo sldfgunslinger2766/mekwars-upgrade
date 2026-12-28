@@ -279,7 +279,11 @@ public class ChristmasHandler {
     private void schedule(java.util.Date start, java.util.Date end) {
         setStartDate(start);
         setEndDate(end);
-        StartChristmasJob.submit();
+        // A job whose time is over runs at once. Both together would run in any order, and could start an old season
+        // again.
+        if (new java.util.Date().before(dayAfter(end))) {
+            StartChristmasJob.submit();
+        }
         EndChristmasJob.submit();
     }
 

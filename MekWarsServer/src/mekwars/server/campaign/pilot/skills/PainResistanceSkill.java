@@ -79,12 +79,17 @@ public class PainResistanceSkill extends SPilotSkill {
     }
 
     @Override
+    public boolean isMeantFor(int unitType) {
+        return unitType == Unit.MEK;
+    }
+
+    @Override
     public int getChance(int unitType, Pilot p) {
         if (p.getSkills().has(this)) {
             return 0;
         }
 
-        if (unitType != Unit.MEK) {
+        if (!isMeantFor(unitType)) {
             return 0;
         }
 

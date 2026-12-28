@@ -80,7 +80,7 @@ class RepodCostsTest extends CommandTestBase {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Orion (Hunter) Prime", "Orion Prime"})
+    @ValueSource(strings = {"Orion (Hunter) Prime", "Orion Prime", FILE})
     void extraCostsAreShownAndCharged(String name) {
         campaign.set("RepodUsesFactory", false).set("UseCommonTableForRepod", false).set("RandomRepodOnly", false)
               .set("UsePartsRepair", false).set("DoesRepodCost", true).set("RepodUsesComp", true)

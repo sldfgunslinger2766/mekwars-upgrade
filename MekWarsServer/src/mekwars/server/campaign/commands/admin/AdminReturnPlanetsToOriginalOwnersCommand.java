@@ -114,7 +114,10 @@ public class AdminReturnPlanetsToOriginalOwnersCommand implements mekwars.server
 
         for (House currH : CampaignMain.campaignMain.getData().getAllHouses()) {
             mekwars.server.campaign.SHouse h = (mekwars.server.campaign.SHouse) currH;
-            h.getPlanets().clear();
+            // also takes away the warehouses and the unit support of the planets, which addPlanet adds again
+            for (mekwars.server.campaign.SPlanet planet : new ArrayList<>(h.getPlanets().values())) {
+                h.removePlanet(planet);
+            }
             h.setComponentProduction(0);
 
         }

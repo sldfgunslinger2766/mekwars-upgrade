@@ -91,7 +91,13 @@ public class AddPartsCommand implements mekwars.server.campaign.commands.Command
             return;
         }
 
+        if (p == null) {
+            CampaignMain.campaignMain.toUser("AM:Could not find this player.", Username);
+            return;
+        }
+
         p.updatePartsCache(part, amount);
+        p.setSave();
 
         CampaignMain.campaignMain.doSendModMail("NOTE",
               Username + " has added " + amount + " " + part + " to " + p.getName() + ".");

@@ -127,6 +127,17 @@ public abstract class SPilotSkill extends PilotSkill {
      */
     public abstract int getChance(int unitType, Pilot pilot);
 
+    /**
+     * Says whether pilots of a type of unit can gain this skill, whatever the settings and their traits are.
+     *
+     * @param unitType the type, such as {@code Unit.MEK}
+     *
+     * @return {@code false} if the skill is not meant for this type
+     */
+    public boolean isMeantFor(int unitType) {
+        return true;
+    }
+
     public abstract int getBVMod(Entity unit);
 
     public int getBVMod(Entity unit, SPilot pilot) {

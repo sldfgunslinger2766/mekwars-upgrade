@@ -48,6 +48,8 @@
  */
 package mekwars.server.util.rss;
 
+import java.nio.charset.StandardCharsets;
+
 import megamek.logging.MMLogger;
 import mekwars.common.util.HtmlUtil;
 import mekwars.server.campaign.CampaignMain;
@@ -69,7 +71,7 @@ public class Feed {
 
     public Feed() {
         StringBuilder sb = new StringBuilder();
-        sb.append("<?xml version=\"1.0\" encoding=\"ISO-8859-1\" ?>\n");
+        sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n");
         sb.append("<rss version=\"2.0\" xmlns:atom=\"http://www.w3.org/2005/Atom\">\n");
         header = sb.toString();
 
@@ -100,7 +102,7 @@ public class Feed {
         try {
             java.io.FileOutputStream out = new java.io.FileOutputStream(CampaignMain.campaignMain.getConfig(
                   "NewsPath"));
-            java.io.PrintStream ps = new java.io.PrintStream(out);
+            java.io.PrintStream ps = new java.io.PrintStream(out, false, StandardCharsets.UTF_8);
             ps.println(header);
             ps.println(getChannel());
 

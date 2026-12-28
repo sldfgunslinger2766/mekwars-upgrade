@@ -99,7 +99,13 @@ public class StripAllPartsCacheCommand implements mekwars.server.campaign.comman
             return;
         }
 
+        if (p == null) {
+            CampaignMain.campaignMain.toUser("AM:Could not find this player.", Username);
+            return;
+        }
+
         p.getUnitParts().clear();
+        p.setSave();
 
         CampaignMain.campaignMain.toUser("PL|CPPC", p.getName(), false);
         CampaignMain.campaignMain.doSendModMail("NOTE",

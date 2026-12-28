@@ -242,4 +242,12 @@ class PublishedFilesTest {
         when(unit.getID()).thenReturn(id);
         return unit;
     }
+
+    @Test
+    void feedCanHaveLettersOfOtherLanguages() throws Exception {
+        new Feed().addMessage(new FeedMessage("J\u00e4ger\u2019s \u015amier\u0107", "Battle", "text"));
+
+        assertEquals("J\u00e4ger\u2019s \u015amier\u0107",
+              readNews().getElementsByTagName("title").item(1).getTextContent());
+    }
 }

@@ -145,9 +145,14 @@ public class SPilotSkills {
     /**
      * @param traitMods what the trait of the pilot adds to the chance, by the ID of the skill
      *
-     * @return the chance to gain the skill. A trait does not help with a skill that the pilot has already.
+     * @return the chance to gain the skill. A trait does not help with a skill that the pilot has already, or that
+     *       is not meant for the type of unit.
      */
     private static int getChance(SPilotSkill skill, Hashtable<Integer, Integer> traitMods, int unitType, SPilot pilot) {
+        if (!skill.isMeantFor(unitType)) {
+            return 0;
+        }
+
         int chance = skill.getChance(unitType, pilot);
         if ((chance == 0) && pilot.getSkills().has(skill)) {
             return 0;
