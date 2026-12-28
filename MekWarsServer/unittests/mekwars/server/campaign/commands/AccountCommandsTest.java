@@ -41,13 +41,20 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.lang.reflect.Field;
+import java.util.Hashtable;
+import java.util.List;
+import java.util.Map;
 import java.util.Vector;
 import java.util.concurrent.ConcurrentHashMap;
 
 import mekwars.common.SubFaction;
+import mekwars.server.MWChatServer.MWChatClient;
+import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.commands.leader.DemotePlayerCommand;
 import mekwars.server.campaign.commands.leader.PromotePlayerCommand;
 import mekwars.server.campaign.votes.VoteManager;
@@ -149,13 +156,47 @@ class AccountCommandsTest extends CommandTestBase {
     }
 
     @Test
-    @Disabled("Bug: the length of the password is never refused: shorter than 3 and longer than 11 at the same time")
     void passwordHasALength() {
         prepareRegistration("melissa");
         try (MockedStatic<MWPasswd> passwords = mockStatic(MWPasswd.class)) {
-            send(new RegisterCommand(), "Melissa,x", melissa);
-            passwords.verify(() -> MWPasswd.writeRecord(anyString(), anyInt(), eq("x")), never());
+            for (String password : List.of("x", "abc", "12345678901")) {
+                send(new RegisterCommand(), "Melissa," + password, melissa);
+                assertMessage("between 4 and 10 characters");
+            }
+            passwords.verify(() -> MWPasswd.writeRecord(anyString(), anyInt(), anyString()), never());
+
+            send(new RegisterCommand(), "Melissa,abcd", melissa);
+            send(new RegisterCommand(), "Melissa,1234567890", melissa);
+            passwords.verify(() -> MWPasswd.writeRecord(eq("melissa"), anyInt(), anyString()), times(2));
         }
+    }
+
+    @Test
+    void onlyAccountCommandsWorkBeforeTheLogin() {
+        when(campaign.server().getClient("Melissa")).thenReturn(mock(MWChatClient.class));
+        doReturn(false).when(campaign.main()).isLoggedIn("Melissa");
+
+        for (String text : List.of("c mail#Hanse,please login", "c scrap#5#enroll", "c loginx", "c ")) {
+            campaign.messages().clear();
+            campaign.main().fromUser(text, "Melissa");
+            assertMessage("not logged in");
+        }
+    }
+
+    @Test
+    void playersLogInBeforeOtherCommands() throws Exception {
+        when(campaign.server().getClient("Melissa")).thenReturn(mock(MWChatClient.class));
+        doReturn(false).when(campaign.main()).isLoggedIn("Melissa");
+        Command login = mock(Command.class);
+        Field commands = CampaignMain.class.getDeclaredField("commands");
+        commands.setAccessible(true);
+        commands.set(campaign.main(), new Hashtable<>(Map.of("LOGIN", login, "ENROLL", login, "REGISTER", login)));
+
+        for (String text : List.of("c login", "c Enroll", "c register#Melissa,secret")) {
+            campaign.main().fromUser(text, "Melissa");
+        }
+
+        verify(login, times(3)).process(any(), eq("Melissa"));
     }
 
     @Test

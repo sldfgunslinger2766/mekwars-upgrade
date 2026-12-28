@@ -211,11 +211,6 @@ CONFIRMED: sign-on, operations, units and repairs
 -------------------------------------------------
 Files are in MekWarsServer/src/mekwars/server.
 
-40. Sign-on without a password field                                    MWChatServer/commands/SignOn.java:80
-    Wrong: args[2] is used before the number of arguments is checked. The connection is cut without an answer.
-    Fix:   check the length first; at least four fields are needed (line 128 uses args[3]).
-    Test:  incompleteSignOnIsAnswered in SignOnTest
-
 41. Team after a cancelled battle
     File:  campaign/operations/OperationManager.java:370, 415
     Wrong: "PL|STN|-1" is sent to a player whose name is the text of the message before, so nobody gets it.
@@ -292,13 +287,6 @@ CONFIRMED: commands (tests in MekWarsServer/unittests/.../campaign/commands)
     Fix:   (a || b) && c
     Test:  wreckIsPaidToAPoorPlayer in TradeCommandsTest
 
-
-71. Length of the password
-    File:  campaign/commands/RegisterCommand
-    Wrong: "length < 3 && length > 11" is never true, so passwords of any length are accepted. The message says 4 to
-           10.
-    Fix:   length < 4 || length > 10
-    Test:  passwordHasALength in AccountCommandsTest
 
 73. Used units disappear
     File:  campaign/commands/RequestDonatedCommand:163
@@ -617,10 +605,6 @@ READ, WITHOUT A TEST
     c) PlanetEnvironment.binOut does not send the probability of the environment.
     d) StringUtils.aOrAn makes two spaces ("A  Mek").
     e) CPlayer.updateOperations: a message that was cut off adds an operation "-1".
-
-67. Commands before the login                                           campaign/CampaignMain.java, fromUser
-    Players who are not logged in may send any command whose text contains "login", "enroll" and so on anywhere, not
-    only these commands. Other checks still apply.
 
 80. Smaller observations in the server commands; not tested            campaign/commands
     a) CodeTestCommand can be used by everybody: its level is always shown as 200, but the check uses 0. With "start"

@@ -49,6 +49,7 @@ import java.util.Hashtable;
 import java.util.List;
 import java.util.Properties;
 import java.util.Random;
+import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.TreeSet;
 import java.util.Vector;
@@ -113,6 +114,8 @@ import mekwars.server.util.rss.FeedMessage;
 
 public final class CampaignMain implements Serializable {
     private static final MMLogger LOGGER = MMLogger.create(CampaignMain.class);
+    /** The only commands that players can use before they log in to the campaign. */
+    private static final Set<String> COMMANDS_WITHOUT_LOGIN = Set.of("ENROLL", "UNENROLL", "LOGIN", "REGISTER");
 
     @Serial
     private static final long serialVersionUID = -8671163467590633378L;
@@ -507,23 +510,16 @@ public final class CampaignMain implements Serializable {
             return;
         }
 
-        /*
-         * Only a few commands should be accepted from a logged-out player. Unless the command is enrolled, login, or
-         *  register, return without further processing. Register won't succeed unless a player has a campaign account.
-         */
-        if (!isLoggedIn(Username) &&
-                  (!text.toUpperCase().contains("ENROLL")) &&
-                  (!text.toUpperCase().contains("LOGIN")) &&
-                  (!text.toUpperCase().contains("REGISTER")) &&
-                  (!text.toUpperCase().contains("GET_SERVER_CONFIGS")) &&
-                  (!text.toUpperCase().contains("SET_CLIENT_VERSION")) &&
-                  (!text.toUpperCase().contains("GET_SAVED_MAIL"))) {
+        text = text.substring(2);
+        StringTokenizer stringTokenizer = new StringTokenizer(text, "#");
+
+        // Register won't succeed unless a player has a campaign account.
+        String commandName = text.split("#", 2)[0].toUpperCase();
+        if (!isLoggedIn(Username) && !COMMANDS_WITHOUT_LOGIN.contains(commandName)) {
             toUser("You are not logged in!", Username, true);
             return;
         }
 
-        text = text.substring(2);
-        StringTokenizer stringTokenizer = new StringTokenizer(text, "#");
         if (stringTokenizer.hasMoreElements()) {
             // check command type
             String task = ((String) stringTokenizer.nextElement()).toUpperCase();
