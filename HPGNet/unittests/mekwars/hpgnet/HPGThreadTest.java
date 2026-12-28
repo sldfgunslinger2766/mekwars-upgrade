@@ -40,7 +40,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -51,10 +53,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ConcurrentModificationException;
 import java.util.Date;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -114,7 +116,6 @@ class HPGThreadTest {
     }
 
     @Test
-    @Disabled("Bug: after a UI report the page still shows the old address and description")
     void updatedInformationReachesThePage() throws IOException {
         receive("SS%Alpha%http://a%1.0%Fun");
 
@@ -160,12 +161,9 @@ class HPGThreadTest {
         assertNull(tracker.getSubscriber("Old"));
         assertNotNull(tracker.getSubscriber("New"));
         assertFalse(Files.exists(folder.resolve("Old.dat")));
-        purge.interrupt();
-        purge.join(5_000);
     }
 
     @Test
-    @Disabled("Bug: servers are purged only once after the start, not again and again")
     void purgingIsRepeated() throws InterruptedException {
         silentSince("Old", 40);
         HPGPurgeThread purge = new HPGPurgeThread(tracker);
@@ -179,5 +177,62 @@ class HPGThreadTest {
         purge.join(1_000);
 
         assertTrue(purge.isAlive());
+    }
+
+    @Test
+    void theFirstReportOfAnUnknownServerCounts() throws IOException {
+        receive("PH%Beta%7%2%1");
+
+        HPGSubscriber subscriber = tracker.getSubscriber("Beta");
+        assertEquals(7, subscriber.getMaxPlayers());
+        assertEquals(2, subscriber.getMaxGames());
+        assertEquals(1, subscriber.getTotalGames());
+    }
+
+    @Test
+    void theSecondPurgeRemovesServersToo() throws InterruptedException {
+        silentSince("Old", 40);
+        HPGPurgeThread purge = startPurge();
+        waitFor(() -> !Files.exists(folder.resolve("Old.dat")));
+        silentSince("Older", 50);
+
+        // end the wait between two purges
+        purge.interrupt();
+        waitFor(() -> !Files.exists(folder.resolve("Older.dat")));
+
+        assertNull(tracker.getSubscriber("Older"));
+    }
+
+    @Test
+    void aPurgeRenewsTheWarningsOnThePage() throws InterruptedException {
+        HPGSubscriber quiet = silentSince("Quiet", 20);
+
+        startPurge();
+
+        verify(tracker, timeout(5_000)).generateHTML();
+        assertTrue(quiet.getTrackerEntry().startsWith("<tr class='yellow'>"), quiet.getTrackerEntry());
+        assertTrue(Files.exists(folder.resolve("Quiet.dat")));
+    }
+
+    @Test
+    void aFailedPurgeDoesNotBlockReportsOrLaterPurges() throws InterruptedException {
+        doThrow(new ConcurrentModificationException()).when(tracker).generateHTML();
+
+        HPGPurgeThread purge = startPurge();
+        verify(tracker, timeout(5_000)).generateHTML();
+        waitFor(() -> !tracker.isPurging());
+
+        assertFalse(tracker.isPurging());
+        purge.interrupt();
+        verify(tracker, timeout(5_000).times(2)).generateHTML();
+    }
+
+    /** Starts the purge thread and ends its wait of ten minutes before the first purge. */
+    private HPGPurgeThread startPurge() {
+        HPGPurgeThread purge = new HPGPurgeThread(tracker);
+        purge.setDaemon(true);
+        purge.start();
+        purge.interrupt();
+        return purge;
     }
 }

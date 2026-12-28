@@ -52,7 +52,6 @@ package mekwars.hpgnet;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.Instant;
-import java.time.Period;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
@@ -566,18 +565,18 @@ public class HPGSubscriber implements Comparable<HPGSubscriber>, Serializable {
         ZonedDateTime today = ZonedDateTime.ofInstant(instant, zoneId);
         ZonedDateTime purgeDate = subDate.plus(purgeDays, ChronoUnit.DAYS);
 
-        Period period = Period.between(today.toLocalDate(), purgeDate.toLocalDate()); // How long until the purge
-        String dayOrDays = period.getDays() > 1 ? "days" : "day";
+        long days = ChronoUnit.DAYS.between(today.toLocalDate(), purgeDate.toLocalDate()); // How long until the purge
+        String dayOrDays = days > 1 ? "days" : "day";
         StringBuilder sb = new StringBuilder("<td><div class='date'>");
         sb.append(data);
         sb.append(
               "</div><div class='yellow'><image src='images/yellow.png' title='This entry will be removed from the tracker in ");
-        sb.append(period.getDays());
+        sb.append(days);
         sb.append(" ");
         sb.append(dayOrDays);
         sb.append("'></div>");
         sb.append("<div class='red'><image src='images/red.png' title='This entry will be removed from the tracker in ");
-        sb.append(period.getDays());
+        sb.append(days);
         sb.append(" ");
         sb.append(dayOrDays);
         sb.append("'></div></td>");

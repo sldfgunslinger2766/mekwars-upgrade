@@ -53,6 +53,8 @@ import java.lang.reflect.Type;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
+import java.util.Locale;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializationContext;
@@ -60,6 +62,7 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import megamek.logging.MMLogger;
 
 /**
  *
@@ -73,6 +76,10 @@ import com.google.gson.JsonParseException;
  */
 
 public class HPGSubscriberDeserializer implements JsonDeserializer<HPGSubscriber> {
+    /** The format of the dates in the saved files. */
+    static final String DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ssZ";
+
+    private static final MMLogger LOGGER = MMLogger.create(HPGSubscriberDeserializer.class);
 
     @Override
     public HPGSubscriber deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context)
@@ -143,17 +150,38 @@ public class HPGSubscriberDeserializer implements JsonDeserializer<HPGSubscriber
             sub.addHistoricalGamesElement(e.getAsInt());
         }
 
-        SimpleDateFormat format = new SimpleDateFormat("MMM d, yyyy h:mm:ss a");
-        Date date = null;
-        try {
-            date = format.parse(lastUpdated);
-        } catch (ParseException e) {
-            e.printStackTrace();
+        final JsonElement historicalCompletedGames = obj.get("historicalCompletedGames");
+        // older files do not have this list
+        if ((historicalCompletedGames != null) && historicalCompletedGames.isJsonArray()) {
+            for (JsonElement games : historicalCompletedGames.getAsJsonArray()) {
+                sub.addHistoricalCompletedGamesElement(games.getAsInt());
+            }
         }
 
-        sub.setLastUpdated(date);
+        sub.setLastUpdated(readDate(lastUpdated));
 
         return sub;
+    }
+
+    /**
+     * Reads the date of a saved server. Older files have it in the default format of the Java version of that time, with
+     * or without a second comma, and with different spaces before AM or PM.
+     *
+     * @param text the saved date
+     *
+     * @return the date, or now if it cannot be read: a server that is gone is removed later in any case
+     */
+    private static Date readDate(String text) {
+        String withNormalSpaces = text.replace('\u202f', ' ').replace('\u00a0', ' ');
+        for (String format : List.of(DATE_FORMAT, "MMM d, yyyy, h:mm:ss a", "MMM d, yyyy h:mm:ss a")) {
+            try {
+                return new SimpleDateFormat(format, Locale.US).parse(withNormalSpaces);
+            } catch (ParseException e) {
+                LOGGER.trace("The date {} does not have the format {}", text, format);
+            }
+        }
+        LOGGER.warn("Cannot read the date {} of a saved server. It counts as updated now.", text);
+        return new Date();
     }
 
 }

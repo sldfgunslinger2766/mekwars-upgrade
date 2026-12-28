@@ -225,6 +225,8 @@ public class HPGProcessingThread extends Thread {
                 }
 
                 sub.setLastUpdated(new Date());
+                sub.calculateThreatLevel();
+                sub.generateHTMLString();
                 tracker.save(sub);
             }
 
@@ -255,13 +257,11 @@ public class HPGProcessingThread extends Thread {
                 sub.setLegacy(true);
                 //sub.setCompletedGames(Integer.parseInt(completedGames));
 
+                sub.update(Integer.parseInt(numPlayers),
+                      Integer.parseInt(numGames),
+                      Integer.parseInt(completedGames));
                 if (isNew) {
-                    sub.update(0, 0, 0);
                     tracker.registerNewSubscriber(sub);
-                } else {
-                    sub.update(Integer.parseInt(numPlayers),
-                          Integer.parseInt(numGames),
-                          Integer.parseInt(completedGames));
                 }
 
                 sub.setLastUpdated(new Date());

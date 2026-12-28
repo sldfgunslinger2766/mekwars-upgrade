@@ -50,6 +50,7 @@
 package mekwars.hpgnet;
 
 import java.util.Vector;
+import java.util.concurrent.TimeUnit;
 
 public class HPGPurgeThread extends Thread {
 
@@ -74,6 +75,17 @@ public class HPGPurgeThread extends Thread {
          */
         this.extendedWait(600000);
 
+        // the thread is a daemon, so the loop ends with the program
+        while (true) {
+            purge();
+
+            int hours = Integer.parseInt(tracker.getConfig().getProperty("purgefrequency", "12"));
+            extendedWait(TimeUnit.HOURS.toMillis(Math.max(1, hours)));
+        }
+    }
+
+    /** Removes the servers that were silent for too long, and renews the warnings of the others on the page. */
+    private void purge() {
         if (tracker.isBusy()) {
             this.extendedWait(90000);
         }
@@ -83,29 +95,31 @@ public class HPGPurgeThread extends Thread {
          */
         tracker.getPurgingThreads().add(this);
 
-        Vector<HPGSubscriber> toDelete = new Vector<>();
+        try {
+            Vector<HPGSubscriber> toDelete = new Vector<>();
 
-        for (HPGSubscriber sub : tracker.getSubscribers()) {
-            sub.calculateThreatLevel();
-            if (sub.getThreatLevel() == HPGSubscriber.THREAT_LEVEL_PURGE) {
-                toDelete.add(sub);
+            for (HPGSubscriber sub : tracker.getSubscribers()) {
+                sub.calculateThreatLevel();
+                // silent servers send no reports that would renew their warning on the page
+                sub.generateHTMLString();
+                if (sub.getThreatLevel() == HPGSubscriber.THREAT_LEVEL_PURGE) {
+                    toDelete.add(sub);
+                }
             }
-        }
 
-        if (!toDelete.isEmpty()) {
             for (HPGSubscriber sub : toDelete) {
                 tracker.delete(sub);
             }
+
+            tracker.generateHTML();
+        } catch (RuntimeException ex) {
+            // such as a report that changed the list at the same time; the next purge tries again
+            tracker.addToLog("- purge failed.");
+            tracker.addToLog(ex);
+        } finally {
+            // reports are only processed while nothing is purged
+            tracker.getPurgingThreads().remove(this);
         }
-
-        /*
-         * Unblock and sleep for 12 hours
-         */
-        tracker.getPurgingThreads().remove(this);
-
-        int hours = Integer.parseInt(tracker.getConfig().getProperty("purgefrequency", "12"));
-        int waitTime = hours * 60 * 60 * 1000;
-        extendedWait(waitTime);
     }
 
     /**

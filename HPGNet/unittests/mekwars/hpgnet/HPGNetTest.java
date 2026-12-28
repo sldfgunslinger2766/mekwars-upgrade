@@ -42,11 +42,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.GregorianCalendar;
 
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Tests the list of servers of the tracker: its files and the page it writes. */
 class HPGNetTest {
@@ -141,7 +145,6 @@ class HPGNetTest {
     }
 
     @Test
-    @Disabled("Bug: saved servers cannot be loaded, because the date is written in another format than it is read in")
     void savedServersAreLoadedAgain() {
         HPGNet tracker = TestTracker.in(folder);
         HPGSubscriber subscriber = TestTracker.subscriber(tracker, "Alpha");
@@ -155,7 +158,6 @@ class HPGNetTest {
     }
 
     @Test
-    @Disabled("Bug: the history of finished games is saved but not read, so the total is lost at the next report")
     void theTotalOfFinishedGamesSurvivesARestart() throws IOException {
         // a file with a date in the format that is read
         Files.writeString(folder.resolve("Alpha.dat"), """
@@ -171,5 +173,33 @@ class HPGNetTest {
         subscriber.update(1, 1, 2);
 
         assertEquals(7, subscriber.getTotalGames());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Jan 1, 2026 1:00:00 PM", "Jan 1, 2026, 1:00:00\u202fPM", "Jan 1, 2026, 1:00:00 PM"})
+    void datesOfOlderFilesAreRead(String date) throws IOException {
+        Files.writeString(folder.resolve("Alpha.dat"), """
+              {"name":"Alpha","historicalPlayers":[1],"historicalGames":[1],"isLegacy":true,"lastUpdated":"%s"}
+              """.formatted(date));
+        HPGNet tracker = TestTracker.in(folder);
+
+        tracker.loadAllFromDisk();
+
+        assertEquals(new GregorianCalendar(2026, Calendar.JANUARY, 1, 13, 0).getTime(),
+              tracker.getSubscriber("Alpha").getLastUpdated());
+    }
+
+    @Test
+    void savedDateIsReadAgain() {
+        HPGNet tracker = TestTracker.in(folder);
+        HPGSubscriber subscriber = TestTracker.subscriber(tracker, "Alpha");
+        Date date = new GregorianCalendar(2026, Calendar.MARCH, 4, 5, 6, 7).getTime();
+        subscriber.setLastUpdated(date);
+        tracker.save(subscriber);
+
+        HPGNet restarted = TestTracker.in(folder);
+        restarted.loadAllFromDisk();
+
+        assertEquals(date, restarted.getSubscriber("Alpha").getLastUpdated());
     }
 }
