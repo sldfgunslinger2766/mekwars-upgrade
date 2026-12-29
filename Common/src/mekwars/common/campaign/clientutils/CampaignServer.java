@@ -34,6 +34,7 @@
 package mekwars.common.campaign.clientutils;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.ResourceBundle;
@@ -41,6 +42,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import megamek.common.Player;
 import megamek.common.net.connections.AbstractConnection;
+import megamek.common.net.events.DisconnectedEvent;
+import megamek.common.net.events.PacketReceivedEvent;
+import megamek.common.net.listeners.ConnectionListener;
 import megamek.common.net.packets.InvalidPacketDataException;
 import megamek.common.net.packets.Packet;
 import megamek.logging.MMLogger;
@@ -61,6 +65,8 @@ public class CampaignServer extends Server {
     /** A player can be here before the campaign server has announced them */
     private static final long ADMISSION_WAIT_MILLIS = 5_000;
     private static final long ADMISSION_CHECK_MILLIS = 100;
+    /** Instead of the key of a message, if the player needs none */
+    private static final String SILENT = "";
 
     /**
      * @param password    the password of the game, or an empty text
@@ -71,6 +77,51 @@ public class CampaignServer extends Server {
      */
     public CampaignServer(String password, int port, CampaignGameManager gameManager) throws IOException {
         super(password, port, gameManager);
+        filterPauses();
+    }
+
+    /**
+     * MegaMek pauses the game for everyone who is connected, even before they have joined, and does not ask
+     * {@link #handle}. The only way to prevent it is to put a filter in front of its listener for new connections.
+     */
+    private void filterPauses() {
+        try {
+            Field field = Server.class.getDeclaredField("connectionListener");
+            field.setAccessible(true);
+            field.set(this, new PauseFilter((ConnectionListener) field.get(this)));
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            LOGGER.error(exception, "Observers can pause this battle, because MegaMek has changed");
+        }
+    }
+
+    /** Passes on everything but the pauses of those who may not pause the game. */
+    private final class PauseFilter extends ConnectionListener {
+        private final ConnectionListener listener;
+
+        private PauseFilter(ConnectionListener listener) {
+            this.listener = listener;
+        }
+
+        @Override
+        public void disconnected(DisconnectedEvent event) {
+            listener.disconnected(event);
+        }
+
+        @Override
+        public void packetReceived(PacketReceivedEvent event) {
+            boolean isPause = switch (event.getPacket().command()) {
+                case PAUSE, UNPAUSE -> true;
+                default -> false;
+            };
+            int connectionId = event.getConnection().getId();
+            Player player = isPause ? getPlayer(connectionId) : null;
+            boolean isPending = getPendingConnection(connectionId) != null;
+            if (!isPause || ((player != null) && !isPending && !getCampaignGameManager().mayOnlyWatch(player))) {
+                listener.packetReceived(event);
+            } else if ((player != null) && !isPending) {
+                sendServerChat(connectionId, MESSAGES.getString("observer.forbidden"));
+            }
+        }
     }
 
     /**
@@ -107,13 +158,33 @@ public class CampaignServer extends Server {
         String refusal = switch (packet.command()) {
             case LOAD_GAME -> "command.forbidden";
             case CHAT -> findChatRefusal(player, packet);
-            default -> null;
+            case CLOSE_CONNECTION -> null;
+            case PLAYER_READY -> findReadyRefusal(player);
+            case PLAYER_UPDATE -> {
+                if (getCampaignGameManager().mayOnlyWatch(player)) {
+                    // the client sends it on its own, so there is nothing to tell; it could change the team
+                    yield SILENT;
+                }
+                yield null;
+            }
+            default -> getCampaignGameManager().mayOnlyWatch(player) ? "observer.forbidden" : null;
         };
+        if (SILENT.equals(refusal)) {
+            return false;
+        }
         if (refusal != null) {
             LOGGER.info("Refused {} from {}: {}", packet.command(), player.getName(), refusal);
             sendServerChat(connectionId, MESSAGES.getString(refusal));
         }
         return refusal == null;
+    }
+
+    private String findReadyRefusal(Player player) {
+        if (!getCampaignGameManager().isNeverAwaited(player)) {
+            return null;
+        }
+        // during the battle the client can send it after every report, so one message in the lounge is enough
+        return getGame().getPhase().isLounge() ? "observer.ready" : SILENT;
     }
 
     private String findChatRefusal(Player player, Packet packet) {
@@ -133,9 +204,12 @@ public class CampaignServer extends Server {
     private boolean admit(AbstractConnection connection, Packet packet) {
         String name;
         boolean isBot;
+        String ticket;
         try {
             name = packet.getStringValue(0);
             isBot = packet.getBooleanValue(1);
+            // clients of MegaMek itself send none
+            ticket = (packet.data().length > 2) ? packet.getStringValue(2) : "";
         } catch (InvalidPacketDataException exception) {
             LOGGER.warn("Refused {}, who has no valid name", connection.getInetAddress());
             connection.close();
@@ -143,30 +217,33 @@ public class CampaignServer extends Server {
         }
 
         long end = System.nanoTime() + (getAdmissionWait() * 1_000_000);
-        boolean isAdmitted = isAdmitted(connection, name, isBot);
+        boolean isAdmitted = isAdmitted(connection, name, isBot, ticket);
         try {
             while (!isAdmitted && (System.nanoTime() < end) && !connection.isClosed()) {
                 Thread.sleep(ADMISSION_CHECK_MILLIS);
-                isAdmitted = isAdmitted(connection, name, isBot);
+                isAdmitted = isAdmitted(connection, name, isBot, ticket);
             }
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
         }
         if (!isAdmitted) {
-            LOGGER.warn("Refused {} from {}: the campaign server has not announced this player, or the name is in use",
+            LOGGER.warn("Refused {} from {}: not announced by the campaign server, wrong ticket, or the name is in use",
                   name, connection.getInetAddress());
             connection.close();
+        } else if (isBot) {
+            getCampaignGameManager().rememberBot(name, getAddress(connection));
         }
         return isAdmitted;
     }
 
-    private boolean isAdmitted(AbstractConnection connection, String name, boolean isBot) {
+    private boolean isAdmitted(AbstractConnection connection, String name, boolean isBot, String ticket) {
         if (isBot) {
-            return isLoopback(connection) || isAddressOfFighter(connection);
+            return getCampaignGameManager().mayBotUse(name, getAddress(connection))
+                         && (isLoopback(connection) || isAddressOfFighter(connection));
         }
         boolean isNameInUse = getGame().getPlayersList().stream()
                                     .anyMatch(player -> !player.isGhost() && player.getName().equalsIgnoreCase(name));
-        return !isNameInUse && getCampaignGameManager().mayJoin(name);
+        return !isNameInUse && getCampaignGameManager().mayJoin(name, ticket);
     }
 
     /** Players run their bots on their own computer. */

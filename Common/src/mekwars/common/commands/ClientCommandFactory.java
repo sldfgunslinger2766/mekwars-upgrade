@@ -42,8 +42,10 @@ import jakarta.annotation.Nullable;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.operations.BattleRole;
+import mekwars.common.campaign.operations.BattleTicket;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
+import mekwars.common.campaign.operations.MapAllowance;
 
 /**
  * Creates the handler for each kind of message that the server sends over the chat connection.
@@ -74,9 +76,11 @@ public final class ClientCommandFactory {
         HANDLERS.put("GMEP", GameMapEdgePlacementCommand::new);
         HANDLERS.put(GameMasterPermission.TOKEN, GameMasterPermissionCommand::new);
         HANDLERS.put(BattleRole.TOKEN, BattleRoleCommand::new);
+        HANDLERS.put(BattleTicket.TOKEN, BattleTicketCommand::new);
         HANDLERS.put("GO", GameOptionsCommand::new);
         HANDLERS.put("HS", FactionStatusScreenUpdateCommand::new);
         HANDLERS.put(HiddenUnitsLimit.TOKEN, HiddenUnitsLimitCommand::new);
+        HANDLERS.put(MapAllowance.TOKEN, MapAllowanceCommand::new);
         HANDLERS.put("KI", KickIdelersCommand::new);
         HANDLERS.put("LPU", ListPlayerUnitsCommand::new);
         HANDLERS.put("NU", NewUserCommand::new);

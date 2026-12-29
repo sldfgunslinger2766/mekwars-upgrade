@@ -38,8 +38,9 @@ package mekwars.common.campaign.operations;
  *
  * @param playerName the name of the player
  * @param role       what the player may do
+ * @param ticket     the secret that the player must show to the host, so that nobody else can use the name
  */
-public record BattleRole(String playerName, Role role) {
+public record BattleRole(String playerName, Role role, String ticket) {
     /** What a player can be in a battle */
     public enum Role {
         /** Takes part in an operation. */
@@ -54,6 +55,7 @@ public record BattleRole(String playerName, Role role) {
     public static final String TOKEN = "BTR";
 
     private static final String SEPARATOR = "|";
+    private static final int PARTS = 3;
 
     /**
      * @param message what {@link #toMessage()} returned, without the token
@@ -61,24 +63,25 @@ public record BattleRole(String playerName, Role role) {
      * @return the role; nobody may join because of an invalid message
      */
     public static BattleRole parse(String message) {
-        int separator = message.lastIndexOf(SEPARATOR);
-        if (separator < 0) {
-            return new BattleRole(message.trim(), Role.NONE);
+        String[] parts = message.split("\\" + SEPARATOR, -1);
+        String playerName = parts[0].trim();
+        if (parts.length != PARTS) {
+            return new BattleRole(playerName, Role.NONE, "");
         }
-        String value = message.substring(separator + 1).trim();
+        String value = parts[1].trim();
         Role role = Role.NONE;
         for (Role candidate : Role.values()) {
             if (candidate.name().equals(value)) {
                 role = candidate;
             }
         }
-        return new BattleRole(message.substring(0, separator).trim(), role);
+        return new BattleRole(playerName, role, parts[2].trim());
     }
 
     /**
      * @return the message for the host
      */
     public String toMessage() {
-        return TOKEN + SEPARATOR + playerName + SEPARATOR + role;
+        return TOKEN + SEPARATOR + playerName + SEPARATOR + role + SEPARATOR + ticket;
     }
 }

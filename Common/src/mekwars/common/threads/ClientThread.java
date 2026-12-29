@@ -236,7 +236,8 @@ public class ClientThread extends Thread implements CloseClientListener {
         boolean playerUpdate = false;
         boolean nightGame = false;
         CArmy currA = client.getPlayer().getLockedArmy();
-        mmClient = new BattleClient(myName, serverip, serverPort);
+        BattleClient battleClient = new BattleClient(myName, serverip, serverPort);
+        mmClient = battleClient;
         mmClient.addCloseClientListener(this);
 
         try {
@@ -293,6 +294,7 @@ public class ClientThread extends Thread implements CloseClientListener {
         Vector<IBasicOption> xmlGameOptions = client.getGameOptions();
 
         try {
+            battleClient.setTicket(client.awaitBattleTicket(serverName));
             mmClient.connect();
         } catch (Exception ex) {
             mmClient = null;

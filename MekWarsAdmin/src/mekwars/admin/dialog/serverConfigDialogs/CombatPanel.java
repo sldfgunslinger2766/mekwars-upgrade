@@ -297,6 +297,12 @@ public class CombatPanel extends JPanel {
         baseTextField.setName("GameMasterMinLevel");
         combatSpring3.add(baseTextField);
 
+        baseTextField = new JTextField(5);
+        combatSpring3.add(new JLabel(MESSAGES.getString("mapRegenerationsPerPlayer"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("mapRegenerationsPerPlayer.toolTip"));
+        baseTextField.setName("MapRegenerationsPerPlayer");
+        combatSpring3.add(baseTextField);
+
         // pack the springs.
         SpringLayoutHelper.setupSpringGrid(combatSpring1, 2);
         SpringLayoutHelper.setupSpringGrid(combatSpring2, 2);

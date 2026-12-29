@@ -175,7 +175,7 @@ class CampaignGameManagerTest {
           "/localsave C:\\battle folder, command.fileName", "/save battle_1.sav, -", "/save, -", "/defeat, -",
           "/victory, -", "Hello /reset, -" })
     void fightersRunHarmlessCommands(String text, String refusal) {
-        manager.setBattleRole(new BattleRole("Attacker", BattleRole.Role.FIGHTER));
+        manager.setBattleRole(new BattleRole("Attacker", BattleRole.Role.FIGHTER, "secret"));
 
         assertEquals(refusal, manager.findCommandRefusal(attacker, text));
     }
@@ -183,7 +183,7 @@ class CampaignGameManagerTest {
     @ParameterizedTest
     @ValueSource(strings = { "/roll", "/who", "/help", "/reset", "/victory", "/gm", "/unknown", "/" })
     void observersRunNoCommands(String text) {
-        manager.setBattleRole(new BattleRole("Referee", BattleRole.Role.OBSERVER));
+        manager.setBattleRole(new BattleRole("Referee", BattleRole.Role.OBSERVER, "secret"));
 
         assertEquals("command.observer", manager.findCommandRefusal(referee, text));
         assertNull(manager.findCommandRefusal(referee, "Good luck"));
@@ -191,7 +191,7 @@ class CampaignGameManagerTest {
 
     @Test
     void observerWithPermissionBecomesGameMasterAndRunsCommands() {
-        manager.setBattleRole(new BattleRole("Referee", BattleRole.Role.OBSERVER));
+        manager.setBattleRole(new BattleRole("Referee", BattleRole.Role.OBSERVER, "secret"));
         permit("Referee", true);
         assertNull(manager.findCommandRefusal(referee, "/gm"));
         assertEquals("command.observer", manager.findCommandRefusal(referee, "/roll"));
@@ -204,12 +204,14 @@ class CampaignGameManagerTest {
 
     @Test
     void onlyAnnouncedPlayersMayJoin() {
-        assertFalse(manager.mayJoin("Attacker"));
-        manager.setBattleRole(new BattleRole("attacker", BattleRole.Role.FIGHTER));
-        assertTrue(manager.mayJoin("Attacker"));
+        assertFalse(manager.mayJoin("Attacker", "secret"));
+        manager.setBattleRole(new BattleRole("attacker", BattleRole.Role.FIGHTER, "secret"));
+        assertTrue(manager.mayJoin("Attacker", "secret"));
+        assertFalse(manager.mayJoin("Attacker", "guess"));
+        assertFalse(manager.mayJoin("Attacker", ""));
         assertFalse(manager.isObserver(attacker));
-        manager.setBattleRole(new BattleRole("Attacker", BattleRole.Role.NONE));
-        assertFalse(manager.mayJoin("Attacker"));
+        manager.setBattleRole(new BattleRole("Attacker", BattleRole.Role.NONE, "secret"));
+        assertFalse(manager.mayJoin("Attacker", "secret"));
     }
 
     @Test

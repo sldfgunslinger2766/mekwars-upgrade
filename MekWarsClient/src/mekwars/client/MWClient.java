@@ -102,6 +102,7 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.operations.BattleRole;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
+import mekwars.common.campaign.operations.MapAllowance;
 import mekwars.common.commands.AcknowledgeSignOnPlayerCommand;
 import mekwars.common.commands.ClientCommandFactory;
 import mekwars.common.commands.CommPCmd;
@@ -1171,6 +1172,7 @@ public final class MWClient extends GameHost implements IClient {
                 autoArmy = new java.util.ArrayList<CUnit>();
             }
             LOGGER.info("Joining own game!");
+            clearBattleTicket(myUsername);
 
             ClientThread MMGameThread = new ClientThread(myUsername,
                   myUsername,
@@ -1241,6 +1243,7 @@ public final class MWClient extends GameHost implements IClient {
          * and call doParseDataHelper() directly.
          */
         if (data.startsWith(HiddenUnitsLimit.TOKEN + "|") || data.startsWith(GameMasterPermission.TOKEN + "|") || data.startsWith(BattleRole.TOKEN + "|")
+                  || data.startsWith(MapAllowance.TOKEN + "|")
                   || data.startsWith("US|") || data.startsWith("NU|")
                   || data.startsWith("UG|") || data.startsWith("RGTS|")
                   || data.startsWith("DSD|") || data.startsWith("USD|")) {
@@ -2727,6 +2730,7 @@ public final class MWClient extends GameHost implements IClient {
                 autoArmy = myPlayer.getAutoArmy();
             }
 
+            clearBattleTicket(hostName);
             mekwars.common.threads.ClientThread tmpThread = new mekwars.common.threads.ClientThread(Config.getParam(
                   "NAME"),
                   hostName, serverip, serverport, this, meks, autoArmy);
