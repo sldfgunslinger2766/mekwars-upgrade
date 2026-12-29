@@ -165,6 +165,55 @@ class BattleCommandsTest extends CommandTestBase {
         verify(attack, never()).addDefender(any(), any(), anyString());
     }
 
+    private ShortOperation fightBot() {
+        ShortOperation battle = mock(ShortOperation.class);
+        when(battle.getName()).thenReturn("Raid");
+        when(battle.isBotBattle()).thenReturn(true);
+        when(battle.getStatus()).thenReturn(ShortOperation.STATUS_IN_PROGRESS);
+        when(operations.getShortOpForPlayer(theodore)).thenReturn(battle);
+        when(theodore.getDutyStatus()).thenReturn(SPlayer.STATUS_FIGHTING);
+        return battle;
+    }
+
+    @Test
+    void playerLeavesABotForAPlayer() {
+        invite();
+        fightBot();
+        send(new DefendCommand(), "3#1#0", theodore);
+        verify(bots, never()).leaveBattle(any());
+
+        when(raid.getBooleanValue("LeaveBotBattleAllowed")).thenReturn(true);
+        when(bots.leaveBattle(theodore)).thenReturn(true);
+        send(new DefendCommand(), "3#1#0", theodore);
+
+        verify(bots).leaveBattle(theodore);
+        verify(attack).addDefender(theodore, theodoreArmy, "");
+    }
+
+    @Test
+    void battleWithTheBotGoesOnIfSomebodyElseDefends() {
+        invite();
+        fightBot();
+        when(raid.getBooleanValue("LeaveBotBattleAllowed")).thenReturn(true);
+        when(attack.claimDefense()).thenReturn(false);
+
+        send(new DefendCommand(), "3#1#0", theodore);
+
+        verify(bots, never()).leaveBattle(any());
+    }
+
+    @Test
+    void decidedBattleWithABotCannotBeLeft() {
+        invite();
+        fightBot();
+        when(raid.getBooleanValue("LeaveBotBattleAllowed")).thenReturn(true);
+
+        send(new DefendCommand(), "3#1#0", theodore);
+
+        verify(attack).releaseDefense();
+        verify(attack, never()).addDefender(any(), any(), anyString());
+    }
+
     @Test
     void uninvitedArmyMustFit() {
         send(new DefendCommand(), "3#1#0", theodore);

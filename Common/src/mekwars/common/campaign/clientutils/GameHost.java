@@ -62,9 +62,11 @@ import megamek.logging.MMLogger;
 import megamek.server.Server;
 import mekwars.common.MMGame;
 import mekwars.common.campaign.Buildings;
+import mekwars.common.campaign.bot.PlayerBots;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.operations.BattleRole;
+import mekwars.common.campaign.operations.BotSurrenderRule;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.commands.IProtCommand;
@@ -107,11 +109,15 @@ public abstract class GameHost implements GameListener, IGameHost {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.common.campaign.clientutils.GameHost");
 
-    protected Server myServer = null;
+    protected volatile Server myServer = null;
     /** How many units each side may hide; the campaign server sends it */
     private volatile HiddenUnitsLimit hiddenUnitsLimit = HiddenUnitsLimit.UNLIMITED;
     /** Runs the hosted game, or the last one; {@code null} before the first */
     private volatile CampaignGameManager gameManager;
+    /** Whether the campaign server has the result of the battle that was decided last */
+    private boolean isResultReported = false;
+    /** Whether the host is about to close */
+    private volatile boolean isClosing = false;
     /** Map of hostname to {@link MMGame} for every MekWars game server known to this host. */
     protected TreeMap<String, MMGame> servers = new TreeMap<>();// hostname,mmgame
     /** Nothing uses this buffer; pass incoming data to {@code doParseDataInput} instead. */
@@ -204,6 +210,9 @@ public abstract class GameHost implements GameListener, IGameHost {
      * When the battle begins, this also prepares the deployment of hidden units; see {@link HiddenDeployment}.
      */
     public void gamePhaseChange(GamePhaseChangeEvent e) {
+        if (e.getNewPhase().isVictory()) {
+            setResultReported(false);
+        }
         if ((myServer != null) && e.getNewPhase().isExchange()) {
             // the players have left the lounge, and MegaMek has not planned the deployment yet
             prepareHiddenUnits();
@@ -219,7 +228,9 @@ public abstract class GameHost implements GameListener, IGameHost {
              * ISU's. Removals happen ASAP, even if the removal condition and final condition of the unit are
              * different (i.e. - remove on Engine crits even when a CT core comes later in the round).
              */
-            sendServerGameUpdate();
+            if (myServer != null) {
+                sendServerGameUpdate();
+            }
 
         }// end try
         catch (Exception ex) {
@@ -258,6 +269,16 @@ public abstract class GameHost implements GameListener, IGameHost {
     }
 
     /**
+     * @param rule when bots may give up the battle on this host
+     */
+    public void setBotSurrenderRule(BotSurrenderRule rule) {
+        CampaignGameManager manager = gameManager;
+        if (manager != null) {
+            manager.setBotSurrenderRule(rule);
+        }
+    }
+
+    /**
      * @param role what a player may do in the battle on this host
      */
     public void setBattleRole(BattleRole role) {
@@ -278,6 +299,7 @@ public abstract class GameHost implements GameListener, IGameHost {
      * @throws IOException if the port is not available
      */
     protected Server createServer(String password, int port) throws IOException {
+        setResultReported(false);
         return new CampaignServer(password, port, createGameManager());
     }
 
@@ -390,7 +412,7 @@ public abstract class GameHost implements GameListener, IGameHost {
 
     /**
      * {@link GameListener} callback fired whenever an entity leaves play (destroyed, ejected, captured, fled, etc.).
-     * Skips reporting for units owned by any "War Bot" (bot-controlled) player. For every other removal, it serializes
+     * Skips reporting for units of the bot of a player, which the campaign does not know. For every other removal, it serializes
      * the entity's in-progress status (see {@link SerializeEntity#serializeEntity}) and sends it to the campaign server
      * as an "IPU" (in-progress update) command via {@link #serverSend(String)}. See the caveat above: because only the
      * first removal condition is reported, a unit that is both head-killed and later CT-cored in the same resolution
@@ -403,7 +425,7 @@ public abstract class GameHost implements GameListener, IGameHost {
 
         // get the entity
         Entity removedE = e.getEntity();
-        if (removedE.getOwner().getName().startsWith("War Bot")) {
+        if (PlayerBots.isBotOfPlayer(removedE.getOwner())) {
             return;
         }
 
@@ -472,12 +494,61 @@ public abstract class GameHost implements GameListener, IGameHost {
 
     /**
      * {@link GameListener} callback fired when the game ends in victory. Triggers the final game report via
-     * {@link #sendGameReport()} and logs that the game has ended.
+     * {@link #reportResult()} and logs that the game has ended.
      */
     @Override
     public void gameVictory(PostGameResolution event) {
-        sendGameReport();
+        reportResult();
         LOGGER.info("GAME END");
+    }
+
+    /** Sends the result of the battle to the campaign server, unless it has it already. */
+    protected void reportResult() {
+        if (setResultReported(true)) {
+            return;
+        }
+        try {
+            sendGameReport();
+        } catch (RuntimeException exception) {
+            // it can be tried again before the host closes
+            setResultReported(false);
+            throw exception;
+        }
+    }
+
+    /**
+     * Sends the result of a battle that is decided but not reported yet. MegaMek reports it only when all players have
+     * left the screen with the result, so closing the host before that would lose it. Call this before the host closes.
+     */
+    protected void reportBeforeClosing() {
+        Server server = myServer;
+        if ((server == null) || !server.getGame().getPhase().isVictory()) {
+            return;
+        }
+        isClosing = true;
+        try {
+            reportResult();
+        } catch (RuntimeException exception) {
+            LOGGER.error(exception, "Unable to report the result of the battle");
+        } finally {
+            isClosing = false;
+        }
+    }
+
+    /**
+     * @return {@code true} if the host is about to close, so that it must not restart after its report
+     */
+    protected boolean isClosing() {
+        return isClosing;
+    }
+
+    /**
+     * @return the previous value
+     */
+    private synchronized boolean setResultReported(boolean isReported) {
+        boolean wasReported = isResultReported;
+        isResultReported = isReported;
+        return wasReported;
     }
 
     /**

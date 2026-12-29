@@ -42,6 +42,7 @@ import jakarta.annotation.Nullable;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.operations.BattleRole;
+import mekwars.common.campaign.operations.BotSurrenderRule;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 
@@ -76,6 +77,7 @@ public final class ClientCommandFactory {
         HANDLERS.put(BattleRole.TOKEN, BattleRoleCommand::new);
         HANDLERS.put("GO", GameOptionsCommand::new);
         HANDLERS.put("HS", FactionStatusScreenUpdateCommand::new);
+        HANDLERS.put(BotSurrenderRule.TOKEN, BotSurrenderCommand::new);
         HANDLERS.put(HiddenUnitsLimit.TOKEN, HiddenUnitsLimitCommand::new);
         HANDLERS.put("KI", KickIdelersCommand::new);
         HANDLERS.put("LPU", ListPlayerUnitsCommand::new);

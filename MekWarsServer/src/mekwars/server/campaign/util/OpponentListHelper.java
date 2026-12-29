@@ -129,38 +129,8 @@ public class OpponentListHelper {
                     continue;
                 }
 
-                //if the player is immune, skip him
-                if (CampaignMain.campaignMain.getImmunityThread().isImmune(currPlayer)) {
+                if (!isPossibleOpponent(searchPlayer, currPlayer)) {
                     continue;
-                }
-
-                //if player has no armies, skip him
-                if (currPlayer.getArmies().isEmpty()) {
-                    continue;
-                }
-
-                //check exclusion status of the players.
-                if (currPlayer.getExclusionList().checkExclude(searchPlayer.getName()) != ExclusionList.NO_EXCLUSION) {
-                    continue;
-                }
-
-                if (searchPlayer.getExclusionList().checkExclude(currPlayer.getName()) != ExclusionList.NO_EXCLUSION) {
-                    continue;
-                }
-
-                //check for same IP if account involvement is barred
-                if (CampaignMain.campaignMain.getBooleanConfig("IPCheck")) {
-                    try {
-                        String p1 = CampaignMain.campaignMain.getServer()
-                                          .getIP(searchPlayer.getName())
-                                          .toString();
-                        String p2 = CampaignMain.campaignMain.getServer().getIP(currPlayer.getName()).toString();
-                        if (p1.equals(p2)) {
-                            continue;
-                        }
-                    } catch (Exception e) {
-                        LOGGER.error(e, "Exception while checking players' IPs in OLH.");
-                    }
                 }
 
                 /*
@@ -234,6 +204,32 @@ public class OpponentListHelper {
         }//end for(all houses)
 
     }//end getOpponentsForAll()
+
+    /**
+     * @param searchPlayer a player
+     * @param player       another player
+     *
+     * @return {@code true} if the players may fight each other, as far as their armies match. Immunity, exclusion and
+     *       the same address prevent it.
+     */
+    public static boolean isPossibleOpponent(SPlayer searchPlayer, SPlayer player) {
+        CampaignMain campaign = CampaignMain.campaignMain;
+        boolean isExcluded =
+              (player.getExclusionList().checkExclude(searchPlayer.getName()) != ExclusionList.NO_EXCLUSION)
+                    || (searchPlayer.getExclusionList().checkExclude(player.getName()) != ExclusionList.NO_EXCLUSION);
+        if (campaign.getImmunityThread().isImmune(player) || player.getArmies().isEmpty() || isExcluded) {
+            return false;
+        }
+        if (campaign.getBooleanConfig("IPCheck")) {
+            try {
+                String address = campaign.getServer().getIP(searchPlayer.getName()).toString();
+                return !address.equals(campaign.getServer().getIP(player.getName()).toString());
+            } catch (Exception exception) {
+                LOGGER.error(exception, "Exception while checking players' IPs in OLH.");
+            }
+        }
+        return true;
+    }
 
     /**
      * Method that removes all opponent lists for a player, and removes his armies from another player's opp lists.

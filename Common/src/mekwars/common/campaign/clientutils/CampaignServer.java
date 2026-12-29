@@ -40,7 +40,9 @@ import java.util.ResourceBundle;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import megamek.common.Player;
+import megamek.common.game.BotHonorReport;
 import megamek.common.net.connections.AbstractConnection;
+import megamek.common.net.enums.PacketCommand;
 import megamek.common.net.packets.InvalidPacketDataException;
 import megamek.common.net.packets.Packet;
 import megamek.logging.MMLogger;
@@ -104,6 +106,9 @@ public class CampaignServer extends Server {
         if (player == null) {
             return true;
         }
+        if (isHandledForBots(player, packet)) {
+            return false;
+        }
         String refusal = switch (packet.command()) {
             case LOAD_GAME -> "command.forbidden";
             case CHAT -> findChatRefusal(player, packet);
@@ -114,6 +119,23 @@ public class CampaignServer extends Server {
             sendServerChat(connectionId, MESSAGES.getString(refusal));
         }
         return refusal == null;
+    }
+
+    /**
+     * @return {@code true} if MegaMek must not get the packet
+     */
+    private boolean isHandledForBots(Player player, Packet packet) {
+        CampaignGameManager manager = getCampaignGameManager();
+        if (packet.data().length == 0) {
+            return false;
+        }
+        Object content = packet.getObject(0);
+        if ((packet.command() == PacketCommand.PRINCESS_DISHONORED) && player.isBot()
+                  && (content instanceof BotHonorReport report)) {
+            manager.setWithdrawingUnits(player, report.withdrawingUnitIds());
+        }
+        return (packet.command() == PacketCommand.CHAT) && (content instanceof String text)
+                     && manager.handleDefeat(player, text);
     }
 
     private String findChatRefusal(Player player, Packet packet) {

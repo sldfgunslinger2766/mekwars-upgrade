@@ -51,6 +51,7 @@ package mekwars.server.campaign.commands;
 
 import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.bot.BotBattleGuests;
 
 public class CheckAttackCommand implements Command {
 
@@ -143,7 +144,8 @@ public class CheckAttackCommand implements Command {
             Desc += arm.getID() + " (" + arm.getBV() + " BV) ";
             Desc += " may attack: </td><td>&nbsp;</td><td>&nbsp;</td></tr>";
 
-            java.util.Enumeration<mekwars.server.campaign.SArmy> targets = arm.getOpponents().elements();
+            java.util.Enumeration<mekwars.server.campaign.SArmy> targets = java.util.Collections.enumeration(
+                  BotBattleGuests.getOpponents(arm, p));
             while (targets.hasMoreElements()) {
                 mekwars.server.campaign.SArmy currTarget = targets.nextElement();
                 mekwars.server.campaign.SPlayer currTargetP = CampaignMain.campaignMain.getPlayer(currTarget.getPlayerName());
@@ -182,7 +184,8 @@ public class CheckAttackCommand implements Command {
                     if (usingOpRules) {Desc += " (" + arm.getBV() + " BV)";}
                     Desc += ": </td>";
 
-                    java.util.Enumeration<mekwars.server.campaign.SArmy> targets = arm.getOpponents().elements();
+                    java.util.Enumeration<mekwars.server.campaign.SArmy> targets = java.util.Collections.enumeration(
+                          BotBattleGuests.getOpponents(arm, p));
                     while (targets.hasMoreElements()) {
                         mekwars.server.campaign.SArmy currTarget = targets.nextElement();
                         mekwars.server.campaign.SPlayer currTargetP = CampaignMain.campaignMain.getPlayer(currTarget.getPlayerName());

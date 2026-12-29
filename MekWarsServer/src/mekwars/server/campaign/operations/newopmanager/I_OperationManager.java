@@ -54,6 +54,8 @@ public interface I_OperationManager {
     int TERM_NO_REMAINING_PLAYERS = 4;
     /** The host of a battle with a bot did not start, or ended without a result */
     int TERM_BOT_HOST_ENDED = 5;
+    /** The player left the battle with a bot to defend against another player */
+    int TERM_LEFT_BOT = 6;
 
     String tick();
 

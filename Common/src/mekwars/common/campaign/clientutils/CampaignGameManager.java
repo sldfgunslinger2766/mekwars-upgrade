@@ -33,6 +33,7 @@
 
 package mekwars.common.campaign.clientutils;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -42,8 +43,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 import megamek.common.Player;
+import megamek.common.game.Game;
+import megamek.server.commands.DefeatCommand;
 import megamek.server.totalWarfare.TWGameManager;
 import mekwars.common.campaign.operations.BattleRole;
+import mekwars.common.campaign.operations.BotSurrenderRule;
 import mekwars.common.campaign.operations.GameMasterPermission;
 
 /**
@@ -79,6 +83,8 @@ public class CampaignGameManager extends TWGameManager {
     private final Map<String, BattleRole.Role> roles = new ConcurrentHashMap<>();
     /** The names of the players who may become the game master, in lower case */
     private final Set<String> permittedPlayers = ConcurrentHashMap.newKeySet();
+
+    private final BotSurrender surrender = new BotSurrender(this::isObserver);
 
     /**
      * @param listener learns who gets or loses the role of the game master
@@ -196,6 +202,105 @@ public class CampaignGameManager extends TWGameManager {
             return "gameMaster.notPermitted";
         }
         return (getGame().getEntitiesOwnedBy(player) > 0) ? "gameMaster.hasUnits" : null;
+    }
+
+    /**
+     * @param rule when bots may give up this battle
+     */
+    public void setBotSurrenderRule(BotSurrenderRule rule) {
+        surrender.setRule(rule);
+    }
+
+    /**
+     * @param bot     a bot in this battle
+     * @param unitIds the units that it withdraws
+     */
+    void setWithdrawingUnits(Player bot, Set<Integer> unitIds) {
+        surrender.setWithdrawingUnits(bot.getId(), unitIds);
+    }
+
+    /** Lets the bots decide whether they give up, before MegaMek looks for a winner at the end of a round. */
+    @Override
+    public boolean victory() {
+        letBotsVote();
+        return super.victory();
+    }
+
+    private void letBotsVote() {
+        Game game = getGame();
+        Set<Player> beatenBots = surrender.findBeatenBots(game);
+        List<Player> others = surrender.getFighters(game).stream().filter(player -> !beatenBots.contains(player))
+                                    .toList();
+        if (!beatenBots.isEmpty() && BotSurrender.isOneSide(others)) {
+            claimVictory(others.getFirst());
+        }
+        if (!game.isForceVictory()) {
+            return;
+        }
+        for (Player bot : surrender.getFighters(game)) {
+            if (bot.isBot() && !bot.admitsDefeat() && !isClaimedFor(bot)) {
+                List<Player> leaders = surrender.getLeaders(game, bot);
+                boolean isGivingUp = leaders.isEmpty() ? beatenBots.contains(bot) :
+                                           leaders.stream().allMatch(Player::admitsDefeat);
+                if (isGivingUp) {
+                    bot.setAdmitsDefeat(true);
+                    sendServerChat(DefeatCommand.getAdmitsDefeat(bot.getName()));
+                }
+            }
+        }
+    }
+
+    private boolean isClaimedFor(Player player) {
+        Game game = getGame();
+        boolean isInTeam = player.getTeam() != Player.TEAM_NONE;
+        return game.isForceVictory() && (isInTeam ? (game.getVictoryTeam() == player.getTeam()) :
+                                               (game.getVictoryPlayerId() == player.getId()));
+    }
+
+    /** A new claim takes back what the players have said, so there must be only one. */
+    private void claimVictory(Player winner) {
+        if (!isClaimedFor(winner)) {
+            forceVictory(winner, false, false);
+        }
+    }
+
+    /**
+     * Handles the command with which a player or a bot admits defeat, as far as bots are concerned.
+     *
+     * @param player who admits defeat
+     * @param text   a line of the chat
+     *
+     * @return {@code true} if MegaMek must not get the command
+     */
+    boolean handleDefeat(Player player, String text) {
+        Game game = getGame();
+        if (!text.trim().toLowerCase(Locale.ROOT).equals("/" + DefeatCommand.commandName)
+                  || game.getPhase().isLounge() || isObserver(player)) {
+            return false;
+        }
+        if (player.isBot()) {
+            // bots always say this when a player claims the victory; letBotsVote decides about it
+            announceRefusal(player);
+            return true;
+        }
+        List<Player> enemies = surrender.getFighters(game).stream().filter(player::isEnemyOf).toList();
+        boolean isAgainstBots = BotSurrender.isOneSide(enemies) && enemies.stream().allMatch(Player::isBot);
+        if (isAgainstBots) {
+            // nobody has to confirm it
+            claimVictory(enemies.getFirst());
+            player.setAdmitsDefeat(true);
+            sendServerChat(DefeatCommand.getAdmitsDefeat(player.getName()));
+        }
+        return isAgainstBots;
+    }
+
+    private void announceRefusal(Player bot) {
+        boolean isLed = !surrender.getLeaders(getGame(), bot).isEmpty();
+        BotSurrender.Refusal refusal = isLed ? null : surrender.findRefusal(getGame(), bot);
+        if (refusal != null) {
+            sendServerChat(String.format(MESSAGES.getString(refusal.messageKey()), bot.getName(),
+                  surrender.getRule().minimumRounds()));
+        }
     }
 
     private static String getKey(String playerName) {

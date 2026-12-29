@@ -55,6 +55,8 @@ import mekwars.common.UnitFactory;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.bot.BotBattleGuests;
+import mekwars.server.campaign.bot.BotMessages;
 
 public class OpsChickenThread extends Thread {
     private static final MMLogger LOGGER = MMLogger.create(OpsChickenThread.class);
@@ -171,6 +173,11 @@ public class OpsChickenThread extends Thread {
                 }
                 return;
             }
+            if (isFightingBot()) {
+                // the player may stay in that battle
+                continue;
+            }
+
             // not stopped. add a leech.
             pdefender.leechCount++;
 
@@ -202,6 +209,12 @@ public class OpsChickenThread extends Thread {
 
         }// end the never ending while loop.
     }// end run()
+
+    /** Players who fight a bot are asked too if they may leave that battle, but do not have to. */
+    private boolean isFightingBot() {
+        mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(pdefender.getName());
+        return (player != null) && (BotBattleGuests.findBattle(player) != null);
+    }
 
     public String generateAttackLinks() {
         /*
@@ -262,6 +275,9 @@ public class OpsChickenThread extends Thread {
 
             hasAnArmy = true;
         }
+        if (isFightingBot()) {
+            toSend.append(BotMessages.get("leaveBattle"));
+        }
         return toSend.toString();
     }
 
@@ -290,7 +306,7 @@ public class OpsChickenThread extends Thread {
 
         // if the stop signal was sent while we were
         // waiting, return and end.
-        if (!shouldContinue) {return;}
+        if (!shouldContinue || isFightingBot()) {return;}
 
         // new players lose nothing, but get a warning.
         if (pdefender.getMyHouse().isNewbieHouse()) {

@@ -390,6 +390,11 @@ public class ShortOperation implements Comparable<Object> {
         return isDefenseClaimed.compareAndSet(false, true);
     }
 
+    /** Lets others defend, because the player who took the defense cannot. */
+    public void releaseDefense() {
+        isDefenseClaimed.set(false);
+    }
+
     /**
      * @return {@code true} if a bot player defends
      */
@@ -1458,39 +1463,7 @@ public class ShortOperation implements Comparable<Object> {
                 gameOptions.append("|exclusive_db_deployment|false");
             }
 
-            // Check if this operation is using victory conditions. If so then
-            // Send the pertinent data.
-            if (((operation.getIntValue("NumberOfVictoryConditions") > 0) &&
-                       (operation.getBooleanValue("UseDestroyEnemyBV"))) ||
-                      operation.getBooleanValue("UseBVRatioPercent") ||
-                      operation.getBooleanValue("UseUnitCommander") ||
-                      operation.getBooleanValue("UseGameTurnLimit") ||
-                      operation.getBooleanValue("UseKillCount")) {
-                gameOptions.append("|check_victory|true");
-                gameOptions.append("|achieve_conditions|");
-                gameOptions.append(operation.getValue("NumberOfVictoryConditions"));
-                gameOptions.append("|use_bv_destroyed|");
-                gameOptions.append(operation.getValue("UseDestroyEnemyBV"));
-                gameOptions.append("|bv_destroyed_percent|");
-                gameOptions.append(operation.getValue("DestroyEnemyBV"));
-                gameOptions.append("|use_bv_ratio|");
-                gameOptions.append(operation.getValue("UseBVRatioPercent"));
-                gameOptions.append("|bv_ratio_percent|");
-                gameOptions.append(operation.getValue("BVRatioPercent"));
-                gameOptions.append("|commander_killed|");
-                gameOptions.append(operation.getValue("UseUnitCommander"));
-                gameOptions.append("|use_game_turn_limit|");
-                gameOptions.append(operation.getValue("UseGameTurnLimit"));
-                gameOptions.append("|game_turn_limit|");
-                gameOptions.append(operation.getValue("GameTurnLimit"));
-                gameOptions.append("|use_kill_count|");
-                gameOptions.append(operation.getValue("UseKillCount"));
-                gameOptions.append("|game_kill_count|");
-                gameOptions.append(operation.getValue("KillCount"));
-            } else {
-                gameOptions.append(
-                      "|check_victory|true|use_bv_destroyed|false|use_bv_ratio|false|use_game_turn_limit|false|use_kill_count|false");
-            }
+            gameOptions.append(VictoryOptions.get(operation, isBotBattle()));
 
             // if you're using bots then turn off exclusive db deployment.
             if (operation.getBooleanValue("BotControlsAll") || operation.getBooleanValue("BotsAllOnSameTeam")) {
@@ -1611,6 +1584,7 @@ public class ShortOperation implements Comparable<Object> {
                 // send options
                 CampaignMain.campaignMain.toUser(gameOptions.toString(), currN, false);
                 CampaignMain.campaignMain.getServer().sendHiddenUnitsLimit(currN);
+                CampaignMain.campaignMain.getServer().sendBotSurrenderRule(currN);
                 CampaignMain.campaignMain.getServer().sendGameMasterPermission(currN);
                 CampaignMain.campaignMain.getServer().sendBattleRole(currN);
 

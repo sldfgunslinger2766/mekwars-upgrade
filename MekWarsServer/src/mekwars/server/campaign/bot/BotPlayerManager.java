@@ -102,8 +102,12 @@ public class BotPlayerManager {
         private final String attackerName;
         private final long startTime = System.currentTimeMillis();
         private @Nullable BotHost host;
+        /** When the host was first seen to be connected to the campaign server; 0 before that */
+        private long signOnTime = 0;
         private boolean isReady = false;
         private boolean isBotRemoved = false;
+        /** The player went to fight another player, so the host has not failed */
+        private volatile boolean isLeft = false;
         /** When the host or the operation was first seen to have ended; 0 before that */
         private long hostEndTime = 0;
         private long operationEndTime = 0;
@@ -450,11 +454,32 @@ public class BotPlayerManager {
             if (campaign.getServer().isHosting(hostName)) {
                 battle.isReady = true;
                 campaign.toUser(BotMessages.get("ready", hostName), battle.attackerName);
-            } else if ((now - battle.startTime) > TimeUnit.SECONDS.toMillis(settings.getStartTimeout())) {
+                return;
+            }
+            if ((battle.signOnTime == 0)
+                      && hostName.equalsIgnoreCase(campaign.getServer().getUser(hostName).getName())) {
+                battle.signOnTime = now;
+            }
+            if (isLate(now, battle.startTime, battle.signOnTime, settings.getStartTimeout())) {
                 LOGGER.error("{} did not open the battle in time.", hostName);
                 cancel(operation, battle, "hostFailed");
             }
         }
+    }
+
+    /**
+     * A host first connects to the campaign server and then reads its units, which can take minutes on a busy computer.
+     * It has the whole time for each of the two.
+     *
+     * @param now            the time in milliseconds
+     * @param startTime      when the host was started
+     * @param signOnTime     when it was connected to the campaign server, or 0 if it is not yet
+     * @param timeoutSeconds the time for each step
+     *
+     * @return {@code true} if the host takes too long
+     */
+    static boolean isLate(long now, long startTime, long signOnTime, int timeoutSeconds) {
+        return (now - Math.max(startTime, signOnTime)) > TimeUnit.SECONDS.toMillis(timeoutSeconds);
     }
 
     private void onHostEnd(ShortOperation operation, Battle battle, long now) {
@@ -484,6 +509,26 @@ public class BotPlayerManager {
         }
     }
 
+    /**
+     * Ends the battle of a player with a bot at once, so that the player can fight another player. There is no result:
+     * the player gets the costs of the attack back, and nothing happens to the units.
+     *
+     * @param player who accepts the attack of another player
+     *
+     * @return {@code false} if the player still fights, because the battle has just been decided
+     */
+    public boolean leaveBattle(SPlayer player) {
+        ShortOperation operation = BotBattleGuests.findBattle(player);
+        if (operation != null) {
+            Battle battle = battles.get(operation);
+            if (battle != null) {
+                battle.isLeft = true;
+            }
+            campaign.getOpsManager().terminateOperation(operation, I_OperationManager.TERM_LEFT_BOT, null);
+        }
+        return player.getDutyStatus() == SPlayer.STATUS_ACTIVE;
+    }
+
     private void letBotWin(ShortOperation operation, Battle battle) {
         campaign.toUser(BotMessages.get("attackerLeft", battle.bot.getName()), battle.attackerName);
         campaign.getOpsManager().resolveShortAttack(getKind(operation), operation, battle.bot.getName(),
@@ -502,6 +547,9 @@ public class BotPlayerManager {
         long now = System.currentTimeMillis();
         if (battle.operationEndTime == 0) {
             battle.operationEndTime = now;
+            if (battle.isLeft && (battle.host != null)) {
+                battle.host.stop();
+            }
         }
         long passedTime = now - battle.operationEndTime;
         if (!battle.isBotRemoved && (passedTime > RELEASE_MILLISECONDS)) {
@@ -514,7 +562,7 @@ public class BotPlayerManager {
                                      && (passedTime < LONGEST_AFTERMATH_MILLISECONDS);
         if (battle.isBotRemoved && !isHostNeeded) {
             if (battle.host != null) {
-                hosts.remove(battle.host, !isFinished);
+                hosts.remove(battle.host, !isFinished && !battle.isLeft);
             }
             battles.remove(operation);
         }
@@ -524,12 +572,15 @@ public class BotPlayerManager {
      * @param operation  an operation
      * @param reportedBy the user who sent a report about it
      *
-     * @return {@code false} if it is a battle with a bot and the report is not from its host
+     * @return {@code false} if it is a battle with a bot and the report is not from its host, or if the host of a bot
+     *       reports about another battle, to which a player has gone
      */
     public boolean isReportAccepted(ShortOperation operation, String reportedBy) {
+        if (!operation.isBotBattle()) {
+            return !BotHostManager.isHostName(reportedBy);
+        }
         Battle battle = battles.get(operation);
-        return !operation.isBotBattle()
-                     || ((battle != null) && (battle.host != null)
-                               && battle.host.battle().hostName().equalsIgnoreCase(reportedBy));
+        return (battle != null) && (battle.host != null)
+                     && battle.host.battle().hostName().equalsIgnoreCase(reportedBy);
     }
 }

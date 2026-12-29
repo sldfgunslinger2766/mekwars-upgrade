@@ -179,6 +179,7 @@ public class BotHostManager {
               battle.botName(),
               battle.attackerName(),
               battle.startingEdge(),
+              settings.getType(),
               settings.getBehavior(),
               battle.conventionalMines(),
               battle.vibraMines(),

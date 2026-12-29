@@ -210,8 +210,6 @@ public class MWChatServer implements ICommands {
     protected void validateUserId(String user) throws Exception {
         if (getName().toLowerCase().equals(user.toLowerCase())) {throw new Exception(user + " is a reserved name");}
 
-        if (user.toLowerCase().startsWith("war bot")) {throw new Exception(ACCESS_DENIED);}
-
         char[] chars = user.toLowerCase().toCharArray();
         for (int i = 0; i < chars.length; i++) {
             char ch = chars[i];

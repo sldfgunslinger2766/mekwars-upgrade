@@ -65,6 +65,7 @@ import mekwars.common.campaign.operations.Operation;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.threads.ThreadManager;
 import mekwars.common.util.StringUtils;
+import mekwars.common.util.UnitFileNames;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
@@ -3967,7 +3968,7 @@ public class ShortResolver {
                                       oEntity.isSalvagable()) {
                                 unit = new mekwars.server.campaign.SUnit(oEntity.getID(),
                                       "Salvaged Support Unit",
-                                      oEntity.getUnitFileName());
+                                      UnitFileNames.toFileName(oEntity.getUnitFileName()));
                                 CampaignMain.campaignMain.getPlayer(oEntity.getOwnerName()).addUnit(unit, true);
                             } else {
                                 continue;

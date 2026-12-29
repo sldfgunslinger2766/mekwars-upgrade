@@ -322,7 +322,8 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
             if (so.getStatus() == ShortOperation.STATUS_IN_PROGRESS &&
                       (termCode != TERM_TERM_COMMAND) &&
                       (termCode != TERM_NO_REMAINING_PLAYERS) &&
-                      (termCode != TERM_BOT_HOST_ENDED)) {
+                      (termCode != TERM_BOT_HOST_ENDED) &&
+                      (termCode != TERM_LEFT_BOT)) {
                 return;
             }
         }
@@ -353,6 +354,10 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
 
             case TERM_BOT_HOST_ENDED:
                 message += " because the battle with the bot did not take place";
+                break;
+
+            case TERM_LEFT_BOT:
+                message += " because you defend against another player. The battle with the bot has no result, and your units are undamaged. You can close its window";
                 break;
         }
 
