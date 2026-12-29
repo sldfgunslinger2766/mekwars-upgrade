@@ -1,0 +1,120 @@
+MEKHQ AND MEKWARS: GALACTIC MAP AND PLANETS COMPARED
+Written on 2026-12-28. A comparison only; nothing here has been started or decided.
+From reading the code of both programs. The map windows were not opened for it.
+
+
+IN SHORT
+========
+MekHQ's map is an atlas: canon history, astronomy and travel.
+MekWars' map is a game board: who controls what, and where you can attack.
+
+The two already share a source: MekWars' map generator reads MekHQ's planet data. It keeps only one year, and only the
+values that battles need.
+
+
+WORLDS
+======
+Unit
+  MekHQ    A star system with several planets, moons and land masses
+  MekWars  One "planet" per system, with the climate of the main planet
+
+Time
+  MekHQ    Owner, population, industry etc. change by date
+  MekWars  A snapshot of one year; afterwards only play or staff change it
+
+Owner
+  MekHQ    A list of factions, with no shares
+  MekWars  Influence points per faction (100 by default). The most points owns the world; a tie is disputed
+
+Economy
+  MekHQ    Ratings for technology, industry, raw materials, output and agriculture; population;
+           HPG (interstellar communication)
+  MekWars  Unit factories, components, warehouses
+
+Terrain
+  MekHQ    Temperature, water, gravity, air, life
+  MekWars  Weighted "continents" with terrain, plus gravity, air and weather chances
+
+Storage
+  MekHQ    Read-only data files, plus the campaign's own changes
+  MekWars  Seeded from planets.xml, then saved by the server and sent to the clients
+
+Extras
+  MekHQ    Star type, recharge stations, days to the jump point, capitals, hiring halls
+  MekWars  Home worlds, conquerable or not, operation flags, minimum ownership, board size
+
+
+MAP WINDOW
+==========
+Size
+  MekHQ    About 10,300 lines, plus a separate view of a star system
+  MekWars  About 1,500 lines
+
+Color modes
+  MekHQ    12: faction, technology, industry, raw materials, output, agriculture, population, HPG, recharge stations,
+           academies, hiring halls, disease outbreaks
+  MekWars  Faction only
+
+Background
+  MekHQ    Territories drawn from ownership
+  MekWars  A fixed picture or hand-made lines, which do not follow conquests
+
+Drawing
+  MekHQ    Position index and cached layers
+  MekWars  Goes through every planet on every repaint
+
+Only here
+  MekHQ    Routes, reachability, distance measuring, legend
+  MekWars  Influence bars, factories, warehouses, attack ranges, recent changes, attack and staff menus
+
+
+DISTANCE
+========
+MekHQ    Plans real routes with jumps of 30 light years, recharge times and access rules.
+MekWars  Has no travel. You can attack if your faction holds enough of the target, or of any world within the range of
+         the operation (OperationRange, 30 light years by default).
+
+
+WHAT COULD BE REUSED (recommended order)
+========================================
+1. Planet facts
+   Look up MekHQ's system for each world and show its star, population, industry and HPG. Low risk. Each world needs the
+   ID of its MekHQ system stored with it, because the generator renames some worlds.
+
+2. Territories and color modes
+   Use MekHQ's approach, but color by the live influence of MekWars.
+
+3. Industry ratings
+   Use them to set factories and component production when a map is generated.
+
+4. Jump routes
+   Only if supply lines or travel time are wanted. That would be a new game rule.
+
+Not recommended: moving MekHQ's map window over as it is. It is tied to MekHQ's Campaign class and main window, and has
+none of the influence or attack features of MekWars.
+Keep: influence. MekHQ has no equivalent.
+
+Suggested start: 1, then 2, on a branch of their own.
+
+
+OPEN QUESTION FOR YOU
+=====================
+Should canon history keep running after a campaign starts?
+  Recommendation: not for ownership, because it would overwrite what players have conquered. Population and industry
+  could follow the game year.
+
+
+WHERE TO LOOK IN THE CODE
+=========================
+MekHQ (C:\mekwars-upgrade\mekhq\MekHQ\src\mekhq)
+  campaign/universe/PlanetarySystem.java, Planet.java, Systems.java    systems and planets
+  campaign/universe/FactionBorders.java, FactionBorderTracker.java     borders
+  campaign/RouteAlternativesPlanner.java, NavigationRouteAnalysis.java jump routes
+  gui/InterstellarMapPanel.java, PlanetarySystemMapPanel.java          map windows
+
+MekWars (C:\mekwars-upgrade\mekwars)
+  Common/src/mekwars/common/Planet.java, Influences.java               planets and ownership
+  Common/src/mekwars/common/Continent.java, AdvancedTerrain.java       terrain and climate
+  Common/src/mekwars/common/gui/InnerStellarMap.java                   map window
+  MekWarsServer/src/mekwars/server/tools/CanonSystemReader.java        reads MekHQ's systems for the generator
+  MekWarsServer/src/mekwars/server/campaign/operations/ShortValidator.java   attack range
