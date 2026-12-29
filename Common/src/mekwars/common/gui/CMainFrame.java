@@ -191,6 +191,8 @@ public class CMainFrame extends JFrame {
      * ATTACK/GAME Menu is a class unto itself and needs constant update calls.
      */
     /** The dynamically-populated Attack/Game menu; a separate component class since its contents change with game state. */
+    /** An update of the attack menu is waiting for the thread of the window */
+    private volatile boolean isAttackMenuUpdatePending;
     AttackMenu jMenuAttackMenu;
     // HOST Menu
     JMenu jMenuHost = new JMenu();
@@ -3339,6 +3341,10 @@ How much do you wish to offer? (%s)
      * @param data a {@code '#'}-delimited list of MUL file names, as sent by the server
      */
     public void showMulFileList(String data) {
+        WindowThread.run(() -> showMulFileListNow(data));
+    }
+
+    private void showMulFileListNow(String data) {
 
         java.util.StringTokenizer mulList = new java.util.StringTokenizer(data, "#");
 
@@ -3401,21 +3407,26 @@ How much do you wish to offer? (%s)
     }
 
     /**
-     * Refreshes the dynamic Attack/Game menu's contents. Guards against the
+     * Refreshes the dynamic Attack/Game menu's contents, a little later in the
+     * thread of the window, so that any thread can call it. Guards against the
      * menu not existing yet: during login, this can be invoked before
      * {@link #jMenuAttackMenu} has been constructed, so a null check with a
      * warning log avoids a {@link NullPointerException} in that window.
      */
     public void updateAttackMenu() {
-
-        // the login call of UOE occurs before the menu is
-        // created. return to stop NPE's.
-        if (jMenuAttackMenu == null) {
-            LOGGER.warn("Attack Menu is Null!");
+        // the last of several updates in a row is enough
+        if (isAttackMenuUpdatePending) {
             return;
         }
-
-        jMenuAttackMenu.updateMenuItems(true);
+        isAttackMenuUpdatePending = true;
+        SwingUtilities.invokeLater(() -> {
+            isAttackMenuUpdatePending = false;
+            if (jMenuAttackMenu == null) {
+                LOGGER.warn("Attack Menu is Null!");
+                return;
+            }
+            jMenuAttackMenu.updateMenuItems(true);
+        });
     }
 
     /**
@@ -3533,6 +3544,10 @@ How much do you wish to offer? (%s)
      * @param data a {@code '#'}-delimited list of MUL file names, as sent by the server
      */
     public void createArmyFromMul(String data) {
+        WindowThread.run(() -> createArmyFromMulNow(data));
+    }
+
+    private void createArmyFromMulNow(String data) {
         PlayerNameDialog playerDialog = new PlayerNameDialog(client, "Choose a Player.", PlayerNameDialog.ANY_PLAYER);
         playerDialog.setVisible(true);
         String player = playerDialog.getPlayerName();

@@ -39,6 +39,7 @@ package mekwars.common.commands;
 import java.util.StringTokenizer;
 
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.WindowThread;
 import mekwars.common.gui.dialogs.AdvancedRepairDialog;
 
 /**
@@ -75,11 +76,8 @@ public class AdvancedRepairDialogCommand extends Command {
         StringTokenizer stringTokenizer = decode(input);
         int unitID = Integer.parseInt(stringTokenizer.nextToken());
 
-        if (stringTokenizer.hasMoreElements()) {
-            new AdvancedRepairDialog(client, unitID, true);
-        } else {
-            new AdvancedRepairDialog(client, unitID, false);
-        }
+        boolean isSalvage = stringTokenizer.hasMoreElements();
+        WindowThread.run(() -> new AdvancedRepairDialog(client, unitID, isSalvage));
     }
 
     /**
