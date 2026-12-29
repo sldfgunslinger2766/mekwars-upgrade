@@ -113,6 +113,7 @@ public final class CampaignMonths {
         PlayerMonth month = player.getPlayerMonth();
         month.openDowntime();
         player.setSave();
+        MonthHistory.add(player.getName(), getText("historyBattle", String.valueOf(month.getNumber())));
         tell(player, getText("downtime", String.valueOf(month.getNumber()), next(month)));
         sendMonth(player);
         return true;
@@ -129,6 +130,7 @@ public final class CampaignMonths {
             tell(player, getText("disabled"));
         } else if (month.advance()) {
             player.setSave();
+            MonthHistory.add(player.getName(), getText("historyAdvanced", String.valueOf(month.getNumber())));
             tell(player, getText("advanced", String.valueOf(month.getNumber())));
             sendMonth(player);
         } else {
@@ -151,6 +153,7 @@ public final class CampaignMonths {
             tell(player, getText("sitOutOnDuty"));
         } else if (month.sitOut()) {
             player.setSave();
+            MonthHistory.add(player.getName(), getText("historySatOut", String.valueOf(month.getNumber())));
             tell(player, getText("satOut", String.valueOf(month.getNumber()), next(month)));
             sendMonth(player);
         } else {
@@ -171,6 +174,20 @@ public final class CampaignMonths {
         PlayerMonth month = player.getPlayerMonth();
         String key = month.isDowntime() ? "statusDowntime" : (canSitOut(month) ? "statusReadySitOut" : "statusReady");
         tell(player, getText(key, String.valueOf(month.getNumber()), next(month)));
+    }
+
+    /**
+     * Gives a player the months that the staff has given to everyone or to their faction in the meantime. This is
+     * necessary at login, and at logout because the player may have changed the faction.
+     *
+     * @param player the player
+     */
+    public static void receiveGroupMonths(SPlayer player) {
+        int added = isEnabled() ? MonthGrants.receive(player) : 0;
+        if (added > 0) {
+            tell(player, getText("groupMonths", String.valueOf(added),
+                  String.valueOf(player.getPlayerMonth().getNumber())));
+        }
     }
 
     /**

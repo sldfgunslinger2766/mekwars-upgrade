@@ -349,7 +349,7 @@ class SPlayerTest {
         assertEquals(true, loaded.getPlayerMonth().hasSatOut());
 
         SPlayer old = new SPlayer();
-        old.fromString(saved.replace("&cm:14:false:true", ""));
+        old.fromString(saved.replaceFirst("&cm:14:false:true[-:0-9]*", ""));
         assertEquals(1, old.getPlayerMonth().getNumber());
         assertEquals(true, old.getPlayerMonth().isDowntime());
         assertEquals("Hanse", old.getName());

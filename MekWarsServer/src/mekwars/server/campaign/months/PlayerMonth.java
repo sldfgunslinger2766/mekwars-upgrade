@@ -47,10 +47,16 @@ public final class PlayerMonth {
     private static final String SAVE_PREFIX = "cm:";
     private static final String SAVE_SEPARATOR = ":";
     private static final int SAVED_VALUES = 4;
+    private static final int SAVED_VALUES_WITH_GROUPS = 7;
+    private static final int UNKNOWN = -1;
 
     private int number = 1;
     private boolean isDowntime = true;
     private boolean hasSatOut = false;
+    /** How many months for everyone and for the faction this player has received; see {@link MonthGrants}. */
+    private int receivedForEveryone = UNKNOWN;
+    private int factionId = UNKNOWN;
+    private int receivedForFaction = UNKNOWN;
 
     /**
      * @return the number of the month, from 1
@@ -108,10 +114,63 @@ public final class PlayerMonth {
     }
 
     /**
+     * Begins a downtime by order of the staff. Unlike a battle, it does not allow the player to sit out again.
+     *
+     * @return {@code false} if there already was a downtime, and nothing changed
+     */
+    synchronized boolean reopenDowntime() {
+        if (isDowntime) {
+            return false;
+        }
+        isDowntime = true;
+        return true;
+    }
+
+    /**
+     * @param months how many months pass, without a change between downtime and ready
+     */
+    synchronized void add(int months) {
+        number += months;
+    }
+
+    /**
+     * @param number the corrected number of the month, from 1
+     */
+    synchronized void setNumber(int number) {
+        this.number = number;
+    }
+
+    /**
+     * Adds the months for the groups of the player that they have not received yet. Without earlier numbers, or in a
+     * new faction, the player only remembers the present ones.
+     *
+     * @param forEveryone      all months for everyone so far
+     * @param currentFactionId the faction of the player
+     * @param forFaction       all months for this faction so far
+     *
+     * @return how many months were added
+     */
+    synchronized int receive(int forEveryone, int currentFactionId, int forFaction) {
+        int added = 0;
+        if (receivedForEveryone != UNKNOWN) {
+            added += Math.max(0, forEveryone - receivedForEveryone);
+        }
+        if ((receivedForFaction != UNKNOWN) && (factionId == currentFactionId)) {
+            added += Math.max(0, forFaction - receivedForFaction);
+        }
+        receivedForEveryone = forEveryone;
+        factionId = currentFactionId;
+        receivedForFaction = forFaction;
+        number += added;
+        return added;
+    }
+
+    /**
      * @return the month as text for the file of the player
      */
     public synchronized String toSaveText() {
-        return SAVE_PREFIX + number + SAVE_SEPARATOR + isDowntime + SAVE_SEPARATOR + hasSatOut;
+        return SAVE_PREFIX + number + SAVE_SEPARATOR + isDowntime + SAVE_SEPARATOR + hasSatOut + SAVE_SEPARATOR
+                     + receivedForEveryone + SAVE_SEPARATOR + factionId + SAVE_SEPARATOR + receivedForFaction;
     }
 
     /**
@@ -134,6 +193,13 @@ public final class PlayerMonth {
             int savedNumber = Integer.parseInt(values[1]);
             if ((values.length < SAVED_VALUES) || (savedNumber < 1)) {
                 throw new IllegalArgumentException("incomplete or impossible");
+            }
+            if (values.length >= SAVED_VALUES_WITH_GROUPS) {
+                int savedForEveryone = Integer.parseInt(values[4]);
+                int savedFactionId = Integer.parseInt(values[5]);
+                receivedForFaction = Integer.parseInt(values[6]);
+                receivedForEveryone = savedForEveryone;
+                factionId = savedFactionId;
             }
             number = savedNumber;
             isDowntime = Boolean.parseBoolean(values[2]);

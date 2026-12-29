@@ -1204,6 +1204,7 @@ public final class CampaignMain implements Serializable {
                   Username,
                   false);
 
+            CampaignMonths.receiveGroupMonths(toLogin);
             CampaignMonths.sendMonth(toLogin);
 
             // Send him the Tick Counter
@@ -1269,6 +1270,7 @@ public final class CampaignMain implements Serializable {
         // set save, then log the player out of his house
         //start Baruk Khazad! 20151110  put IF wrapper around setSave() so deleted players can be told to logout without being saved(which basically recreates their account
         if (bSavePlayerOrNot) {
+            CampaignMonths.receiveGroupMonths(toLogout);
             toLogout.setSave();
         }
         //end Baruk Khazad! 20151110
@@ -1383,6 +1385,9 @@ public final class CampaignMain implements Serializable {
         commands.put("ADMINRESETPLAYER", new AdminResetPlayerCommand());
         commands.put("ADMINRESTARTTRACKERTHREAD", new AdminRestartTrackerThreadCommand());
         commands.put("ADMINRETURNPLANETSTOORIGINALOWNERS", new AdminReturnPlanetsToOriginalOwnersCommand());
+        commands.put("ADMINADVANCEMONTHALL", new AdminAdvanceMonthAllCommand());
+        commands.put("ADMINADVANCEMONTHFACTION", new AdminAdvanceMonthFactionCommand());
+        commands.put("ADMINSETMONTH", new AdminSetMonthCommand());
         commands.put("ADMINSAVE", new AdminSaveCommand());
         commands.put("ADMINSAVEBLACKMARKETCONFIGS", new AdminSaveBlackMarketConfigsCommand());
         commands.put("ADMINSAVECOMMANDLEVELS", new AdminSaveCommandLevelsCommand());
@@ -1557,6 +1562,9 @@ public final class CampaignMain implements Serializable {
         commands.put("MODERATORMAIL", new ModeratorMailCommand());
         commands.put("MM", new ModeratorMailCommand());
         //
+        commands.put("MODADVANCEMONTH", new ModAdvanceMonthCommand());
+        commands.put("MODCAMPAIGNMONTH", new ModCampaignMonthCommand());
+        commands.put("MODOPENDOWNTIME", new ModOpenDowntimeCommand());
         commands.put("MODDEACTIVATE", new ModDeactivateCommand());
         commands.put("MODGAMES", new ModGamesCommand());
         commands.put("MODFULLREPAIR", new ModFullRepairCommand());
