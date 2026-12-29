@@ -71,6 +71,7 @@ import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
 import mekwars.common.MMGame;
 import mekwars.common.campaign.clientutils.GameHost;
+import mekwars.common.campaign.operations.BattleRole;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.util.ErrorReporting;
@@ -81,6 +82,7 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.DefaultServerOptions;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotHostManager;
+import mekwars.server.campaign.operations.BattleAccess;
 import mekwars.server.campaign.operations.GameMasterTools;
 import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.tools.ServerWizardLauncher;
@@ -887,6 +889,19 @@ public class MWServ {
     }
 
     /**
+     * Tells the hosts that a player has joined what the player may do there.
+     *
+     * @param playerName the name of the player
+     */
+    public void sendBattleRole(String playerName) {
+        for (MMGame game : games.values()) {
+            if (game.getCurrentPlayers().stream().anyMatch(playerName::equalsIgnoreCase)) {
+                clientSend(BattleAccess.getRole(playerName, game.getHostName()).toMessage(), game.getHostName());
+            }
+        }
+    }
+
+    /**
      * Records who gets or loses the role of the game master in a battle, for the moderators and in the log.
      *
      * @param hostName the name of the host that reports it
@@ -934,12 +949,20 @@ public class MWServ {
                 MMGame toUpdate = games.get(st.nextToken());
                 if (toUpdate != null) {
                     doRemoveUserFromGame(name, toUpdate);
+                    // a player who still takes part in an operation can come back
+                    clientSend(BattleAccess.getRole(name, toUpdate.getHostName()).toMessage(), toUpdate.getHostName());
                 }
             } else if (task.equals("JG")) {// join a specified host. JG|HostName
 
                 String hostName = st.nextToken();
                 MMGame toUpdate = games.get(hostName);
                 if (toUpdate != null) {
+                    BattleRole role = BattleAccess.getRole(name, hostName);
+                    clientSend(role.toMessage(), toUpdate.getHostName());
+                    if (role.role() == BattleRole.Role.NONE) {
+                        clientSend("PM|SERVER|" + BattleAccess.getRefusal(), name);
+                        return;
+                    }
                     if (toUpdate.getCurrentPlayers().add(name)) {
                         myCommunicator.broadcastComm("SL|JG|" + toUpdate.getHostName() + "|" + name);
                     }

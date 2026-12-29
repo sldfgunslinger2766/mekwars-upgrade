@@ -41,6 +41,7 @@ import java.util.function.Function;
 import jakarta.annotation.Nullable;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.operations.BattleRole;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 
@@ -72,6 +73,7 @@ public final class ClientCommandFactory {
         HANDLERS.put("FSM", FSM::new);
         HANDLERS.put("GMEP", GameMapEdgePlacementCommand::new);
         HANDLERS.put(GameMasterPermission.TOKEN, GameMasterPermissionCommand::new);
+        HANDLERS.put(BattleRole.TOKEN, BattleRoleCommand::new);
         HANDLERS.put("GO", GameOptionsCommand::new);
         HANDLERS.put("HS", FactionStatusScreenUpdateCommand::new);
         HANDLERS.put(HiddenUnitsLimit.TOKEN, HiddenUnitsLimitCommand::new);

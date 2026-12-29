@@ -1090,6 +1090,7 @@ public class DefaultServerOptions {
         defaults.setProperty("DonateUnitsUponUnenrollment", "false");
 
         // Show Op name to the Defender.
+        defaults.setProperty("AllowObservers", "true");
         defaults.setProperty("AllowGameMasterTools", "false");
         defaults.setProperty("GameMasterMinLevel", "100");
         defaults.setProperty("DisplayOperationName", "false");

@@ -34,13 +34,16 @@
 package mekwars.common.campaign.clientutils;
 
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 
 import megamek.common.Player;
 import megamek.server.totalWarfare.TWGameManager;
+import mekwars.common.campaign.operations.BattleRole;
 import mekwars.common.campaign.operations.GameMasterPermission;
 
 /**
@@ -63,6 +66,17 @@ public class CampaignGameManager extends TWGameManager {
     }
 
     private final GameMasterListener listener;
+    /** Commands that replace the battle by another one */
+    private static final Set<String> FORBIDDEN_COMMANDS = Set.of("load", "localload");
+    /** Commands that end the battle or remove a player without asking anyone */
+    private static final Set<String> GAME_MASTER_COMMANDS = Set.of("reset", "kick");
+    /** Commands with the name of a file on the host */
+    private static final Set<String> SAVE_COMMANDS = Set.of("save", "localsave");
+    private static final String BECOME_GAME_MASTER = "gm";
+    private static final Pattern FILE_NAME = Pattern.compile("[\\w.()-]+");
+
+    /** What the players may do, by their name in lower case. Others may not join. */
+    private final Map<String, BattleRole.Role> roles = new ConcurrentHashMap<>();
     /** The names of the players who may become the game master, in lower case */
     private final Set<String> permittedPlayers = ConcurrentHashMap.newKeySet();
 
@@ -85,6 +99,61 @@ public class CampaignGameManager extends TWGameManager {
             permittedPlayers.remove(getKey(permission.playerName()));
             revokeInvalidGameMaster();
         }
+    }
+
+    /**
+     * @param role what the campaign server lets a player do in this battle
+     */
+    public void setBattleRole(BattleRole role) {
+        roles.put(getKey(role.playerName()), role.role());
+    }
+
+    /**
+     * @param playerName the name of a player who is not a bot
+     *
+     * @return {@code true} if the campaign server lets the player join
+     */
+    public boolean mayJoin(String playerName) {
+        return roles.getOrDefault(getKey(playerName), BattleRole.Role.NONE) != BattleRole.Role.NONE;
+    }
+
+    /**
+     * @param player a player in the battle
+     *
+     * @return {@code true} if the player neither takes part in an operation nor is a bot
+     */
+    public boolean isObserver(Player player) {
+        return !player.isBot() && (roles.get(getKey(player.getName())) != BattleRole.Role.FIGHTER);
+    }
+
+    /**
+     * @param player who has entered the text
+     * @param text   a line of the chat, which is a command if it starts with a slash
+     *
+     * @return the key of the message that says why the player may not run the command, or {@code null}
+     */
+    public String findCommandRefusal(Player player, String text) {
+        if (!text.startsWith("/")) {
+            return null;
+        }
+        // the same way in which MegaMek reads it
+        String[] words = text.split("\\s+");
+        String command = words[0].substring(1).toLowerCase(Locale.ROOT);
+        if (FORBIDDEN_COMMANDS.contains(command)) {
+            return "command.forbidden";
+        }
+        if (!player.isGameMaster()) {
+            boolean canBecomeGameMaster = command.equals(BECOME_GAME_MASTER)
+                                                && permittedPlayers.contains(getKey(player.getName()));
+            if (isObserver(player) && !canBecomeGameMaster) {
+                return "command.observer";
+            }
+            if (GAME_MASTER_COMMANDS.contains(command)) {
+                return "command.gameMaster";
+            }
+        }
+        boolean hasFileName = SAVE_COMMANDS.contains(command) && (words.length > 1);
+        return (hasFileName && !FILE_NAME.matcher(words[1]).matches()) ? "command.fileName" : null;
     }
 
     /** Takes the role from a game master who may not have it, for example one who has got units since. */

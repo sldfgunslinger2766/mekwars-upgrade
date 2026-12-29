@@ -56,6 +56,7 @@ import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.IClientConfig;
 import mekwars.common.campaign.clientutils.IClientUser;
+import mekwars.common.campaign.operations.BattleRole;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.gui.CMainFrame;
@@ -590,6 +591,11 @@ public interface IClient {
      * @param permission whether a player may become the game master in the battle that this client hosts
      */
     void setGameMasterPermission(GameMasterPermission permission);
+
+    /**
+     * @param role what a player may do in the battle that this client hosts
+     */
+    void setBattleRole(BattleRole role);
 
     /**
      * Sets the current planetary environment and map dimensions/medium for the game about to be played.

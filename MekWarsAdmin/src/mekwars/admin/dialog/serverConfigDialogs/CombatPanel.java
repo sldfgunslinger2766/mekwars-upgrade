@@ -174,6 +174,11 @@ public class CombatPanel extends JPanel {
         baseCheckBox.setName("ForcedDeactivation");
         combatCBoxGrid.add(baseCheckBox);
 
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowObservers"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("allowObservers.toolTip"));
+        baseCheckBox.setName("AllowObservers");
+        combatCBoxGrid.add(baseCheckBox);
+
         baseCheckBox = new JCheckBox(MESSAGES.getString("allowGameMasterTools"));
         baseCheckBox.setToolTipText(MESSAGES.getString("allowGameMasterTools.toolTip"));
         baseCheckBox.setName("AllowGameMasterTools");

@@ -58,6 +58,7 @@ import java.util.HashMap;
 import java.util.List;
 
 import mekwars.common.campaign.CUser;
+import mekwars.common.campaign.operations.BattleRole;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import org.junit.jupiter.api.BeforeEach;
@@ -119,11 +120,14 @@ class MWDedHostCommandTest {
         set("commands", new HashMap<>());
         doNothing().when(host).setGameMasterPermission(any());
         doNothing().when(host).setHiddenUnitsLimit(any());
+        doNothing().when(host).setBattleRole(any());
 
         host.parseDedDataInput("GMP|Referee|true");
         host.parseDedDataInput("HUL|3|2");
+        host.parseDedDataInput("BTR|Hanse|FIGHTER");
 
         verify(host).setGameMasterPermission(new GameMasterPermission("Referee", true));
+        verify(host).setBattleRole(new BattleRole("Hanse", BattleRole.Role.FIGHTER));
         verify(host).setHiddenUnitsLimit(new HiddenUnitsLimit(HiddenUnitsLimit.Type.UNITS, 2));
     }
 

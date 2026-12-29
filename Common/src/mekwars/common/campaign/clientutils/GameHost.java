@@ -35,6 +35,7 @@ package mekwars.common.campaign.clientutils;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.Enumeration;
 import java.util.ResourceBundle;
@@ -63,6 +64,7 @@ import mekwars.common.MMGame;
 import mekwars.common.campaign.Buildings;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.operations.BattleRole;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.commands.IProtCommand;
@@ -253,6 +255,30 @@ public abstract class GameHost implements GameListener, IGameHost {
         if (manager != null) {
             manager.setGameMasterPermission(permission);
         }
+    }
+
+    /**
+     * @param role what a player may do in the battle on this host
+     */
+    public void setBattleRole(BattleRole role) {
+        CampaignGameManager manager = gameManager;
+        if (manager != null) {
+            manager.setBattleRole(role);
+        }
+    }
+
+    /**
+     * Starts a new battle, which only the players can join whom the campaign server announces.
+     *
+     * @param password the password of the game, or an empty text
+     * @param port     the port for the players
+     *
+     * @return the server of the battle
+     *
+     * @throws IOException if the port is not available
+     */
+    protected Server createServer(String password, int port) throws IOException {
+        return new CampaignServer(password, port, createGameManager());
     }
 
     private void prepareHiddenUnits() {
