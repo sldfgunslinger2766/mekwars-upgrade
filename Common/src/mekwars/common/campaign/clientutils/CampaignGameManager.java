@@ -33,15 +33,24 @@
 
 package mekwars.common.campaign.clientutils;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 
 import megamek.common.Player;
+import megamek.common.net.enums.PacketCommand;
+import megamek.common.net.packets.Packet;
+import megamek.server.Server;
 import megamek.server.totalWarfare.TWGameManager;
+import mekwars.common.campaign.operations.BattleRole;
 import mekwars.common.campaign.operations.GameMasterPermission;
+import mekwars.common.campaign.operations.MapAllowance;
 
 /**
  * Runs a battle of the campaign. It differs from MegaMek's own game manager in who can be the game master: only players
@@ -63,6 +72,20 @@ public class CampaignGameManager extends TWGameManager {
     }
 
     private final GameMasterListener listener;
+    /** Commands that replace the battle by another one */
+    private static final Set<String> FORBIDDEN_COMMANDS = Set.of("load", "localload");
+    /** Commands that end the battle or remove a player without asking anyone */
+    private static final Set<String> GAME_MASTER_COMMANDS = Set.of("reset", "kick");
+    /** Commands with the name of a file on the host */
+    private static final Set<String> SAVE_COMMANDS = Set.of("save", "localsave");
+    private static final String BECOME_GAME_MASTER = "gm";
+    private static final Pattern FILE_NAME = Pattern.compile("[\\w.()-]+");
+
+    /** What the players may do, by their name in lower case. Others may not join. */
+    private final Map<String, BattleRole> roles = new ConcurrentHashMap<>();
+    /** The addresses from which bots have joined, by the name of the bot */
+    private final Map<String, String> botAddresses = new ConcurrentHashMap<>();
+    private final BattleMaps maps = new BattleMaps(this);
     /** The names of the players who may become the game master, in lower case */
     private final Set<String> permittedPlayers = ConcurrentHashMap.newKeySet();
 
@@ -85,6 +108,200 @@ public class CampaignGameManager extends TWGameManager {
             permittedPlayers.remove(getKey(permission.playerName()));
             revokeInvalidGameMaster();
         }
+    }
+
+    /**
+     * @param role what the campaign server lets a player do in this battle
+     */
+    public void setBattleRole(BattleRole role) {
+        roles.put(getKey(role.playerName()), role);
+    }
+
+    /**
+     * @param allowance how many new maps a player may ask for
+     */
+    public void setMapAllowance(MapAllowance allowance) {
+        maps.setAllowance(allowance);
+    }
+
+    private BattleRole.Role getRole(String playerName) {
+        BattleRole role = roles.get(getKey(playerName));
+        return (role == null) ? BattleRole.Role.NONE : role.role();
+    }
+
+    /**
+     * @param playerName the name of somebody who is not a bot
+     * @param ticket     the secret that proves the name
+     *
+     * @return {@code true} if the campaign server lets the player join, and this is the player
+     */
+    public boolean mayJoin(String playerName, String ticket) {
+        BattleRole role = roles.get(getKey(playerName));
+        return (role != null) && (role.role() != BattleRole.Role.NONE) && !role.ticket().isEmpty()
+                     && MessageDigest.isEqual(role.ticket().getBytes(StandardCharsets.UTF_8),
+              ticket.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * Decides whether a bot can have a name. MegaMek gives everyone the seat of a disconnected player with the same name,
+     * so a bot gets only the seat of a bot from the same computer, and never one of a player.
+     *
+     * @param botName the name of the bot
+     * @param address the address of its computer
+     *
+     * @return {@code true} if the name is free, or the bot comes back
+     */
+    public boolean mayBotUse(String botName, String address) {
+        if (getRole(botName) != BattleRole.Role.NONE) {
+            return false;
+        }
+        for (Player player : getGame().getPlayersList()) {
+            if (player.isGhost() && player.getName().equalsIgnoreCase(botName)) {
+                return player.isBot() && address.equals(botAddresses.get(botName));
+            }
+        }
+        return true;
+    }
+
+    /**
+     * @param botName the name of a bot that joins
+     * @param address the address of its computer
+     */
+    public void rememberBot(String botName, String address) {
+        botAddresses.put(botName, address);
+    }
+
+    /**
+     * @param player a player in the battle
+     *
+     * @return {@code true} if the player neither takes part in an operation nor is a bot
+     */
+    public boolean isObserver(Player player) {
+        return !player.isBot() && (getRole(player.getName()) != BattleRole.Role.FIGHTER);
+    }
+
+    /**
+     * @param player a player in the battle
+     *
+     * @return {@code true} if the player may only watch: an observer who is not the game master
+     */
+    public boolean mayOnlyWatch(Player player) {
+        return isObserver(player) && !player.isGameMaster();
+    }
+
+    @Override
+    public void handlePacket(int connectionId, Packet packet) {
+        Player player = getGame().getPlayer(connectionId);
+        if ((player != null) && (packet.command() == PacketCommand.LOBBY_GENERATE_BOARD)) {
+            maps.request(player);
+        } else if ((player != null) && maps.isForbidden(player, packet)) {
+            maps.refuse(player, packet);
+        } else {
+            super.handlePacket(connectionId, packet);
+        }
+    }
+
+    /** Lets MegaMek build the map in the lounge, without a limit. */
+    void buildMap(int playerId) {
+        super.handlePacket(playerId, new Packet(PacketCommand.LOBBY_GENERATE_BOARD));
+    }
+
+    /** Ignores answers of players who may only watch: the questions of MegaMek are for the fighters. */
+    @Override
+    public void handleCfrPacket(Server.ReceivedPacket receivedPacket) {
+        Player player = getGame().getPlayer(receivedPacket.getConnectionId());
+        if ((player != null) && !mayOnlyWatch(player)) {
+            super.handleCfrPacket(receivedPacket);
+        }
+    }
+
+    /** Marks observers in the lounge, because MegaMek waits there for everyone who is not marked. */
+    private void updateObserver(Player player) {
+        boolean isWatching = mayOnlyWatch(player);
+        if (!player.isBot() && (player.isObserver() != isWatching)) {
+            player.setObserver(isWatching);
+            transmitPlayerUpdate(player);
+        }
+    }
+
+    /**
+     * @param player a player in the battle
+     *
+     * @return {@code true} if nobody waits for the player, so that it does not matter whether the player is ready
+     */
+    public boolean isNeverAwaited(Player player) {
+        if (!mayOnlyWatch(player)) {
+            return false;
+        }
+        // MegaMek has no observers while it shows the result; whoever had units there must still be able to close it
+        return getGame().getPhase().isVictory() ? !hasFought(player) : player.isObserver();
+    }
+
+    private boolean hasFought(Player player) {
+        return (player.getInitialEntityCount() > 0) || (getGame().getEntitiesOwnedBy(player) > 0);
+    }
+
+    @Override
+    public void sendCurrentInfo(int connectionId) {
+        Player player = getGame().getPlayer(connectionId);
+        if ((player != null) && getGame().getPhase().isLounge()) {
+            updateObserver(player);
+        }
+        super.sendCurrentInfo(connectionId);
+    }
+
+    /** Does not wait for observers, and shows the players the map before the battle begins. */
+    @Override
+    protected void checkReady() {
+        if (getGame().getPhase().isLounge()) {
+            getGame().getPlayersList().forEach(this::updateObserver);
+            if (!isEmptyLobby() && maps.showBeforeStart()) {
+                return;
+            }
+        } else if (getGame().getPhase().isVictory()) {
+            for (Player player : getGame().getPlayersList()) {
+                if (isNeverAwaited(player)) {
+                    player.setDone(true);
+                }
+            }
+        }
+        super.checkReady();
+    }
+
+    @Override
+    public void resetGame() {
+        maps.clearMap();
+        super.resetGame();
+    }
+
+    /**
+     * @param player who has entered the text
+     * @param text   a line of the chat, which is a command if it starts with a slash
+     *
+     * @return the key of the message that says why the player may not run the command, or {@code null}
+     */
+    public String findCommandRefusal(Player player, String text) {
+        if (!text.startsWith("/")) {
+            return null;
+        }
+        // the same way in which MegaMek reads it
+        String[] words = text.split("\\s+");
+        String command = words[0].substring(1).toLowerCase(Locale.ROOT);
+        if (FORBIDDEN_COMMANDS.contains(command)) {
+            return "command.forbidden";
+        }
+        if (!player.isGameMaster()) {
+            boolean canBecomeGameMaster = command.equals(BECOME_GAME_MASTER)
+                                                && permittedPlayers.contains(getKey(player.getName()));
+            if (isObserver(player) && !canBecomeGameMaster) {
+                return "command.observer";
+            }
+            if (GAME_MASTER_COMMANDS.contains(command)) {
+                return "command.gameMaster";
+            }
+        }
+        boolean hasFileName = SAVE_COMMANDS.contains(command) && (words.length > 1);
+        return (hasFileName && !FILE_NAME.matcher(words[1]).matches()) ? "command.fileName" : null;
     }
 
     /** Takes the role from a game master who may not have it, for example one who has got units since. */

@@ -1611,7 +1611,9 @@ public class ShortOperation implements Comparable<Object> {
                 // send options
                 CampaignMain.campaignMain.toUser(gameOptions.toString(), currN, false);
                 CampaignMain.campaignMain.getServer().sendHiddenUnitsLimit(currN);
+                CampaignMain.campaignMain.getServer().sendMapAllowance(currN);
                 CampaignMain.campaignMain.getServer().sendGameMasterPermission(currN);
+                CampaignMain.campaignMain.getServer().sendBattleRole(currN);
 
                 // send terrain
                 if (aTerrain != null) {

@@ -35,12 +35,16 @@ package mekwars.common.campaign.clientutils;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.Enumeration;
+import java.util.Locale;
+import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import java.util.TreeMap;
 import java.util.Vector;
+import java.util.concurrent.ConcurrentHashMap;
 
 import megamek.common.enums.GamePhase;
 import megamek.common.event.*;
@@ -63,8 +67,11 @@ import mekwars.common.MMGame;
 import mekwars.common.campaign.Buildings;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.operations.BattleRole;
+import mekwars.common.campaign.operations.BattleTicket;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
+import mekwars.common.campaign.operations.MapAllowance;
 import mekwars.common.commands.IProtCommand;
 
 /**
@@ -110,6 +117,10 @@ public abstract class GameHost implements GameListener, IGameHost {
     private volatile HiddenUnitsLimit hiddenUnitsLimit = HiddenUnitsLimit.UNLIMITED;
     /** Runs the hosted game, or the last one; {@code null} before the first */
     private volatile CampaignGameManager gameManager;
+    private static final long TICKET_WAIT_MILLIS = 5_000;
+    private static final long TICKET_CHECK_MILLIS = 50;
+    /** The secrets with which this player joins hosts, by the name of the host in lower case */
+    private final Map<String, String> battleTickets = new ConcurrentHashMap<>();
     /** Map of hostname to {@link MMGame} for every MekWars game server known to this host. */
     protected TreeMap<String, MMGame> servers = new TreeMap<>();// hostname,mmgame
     /** Nothing uses this buffer; pass incoming data to {@code doParseDataInput} instead. */
@@ -253,6 +264,74 @@ public abstract class GameHost implements GameListener, IGameHost {
         if (manager != null) {
             manager.setGameMasterPermission(permission);
         }
+    }
+
+    /**
+     * @param role what a player may do in the battle on this host
+     */
+    public void setBattleRole(BattleRole role) {
+        CampaignGameManager manager = gameManager;
+        if (manager != null) {
+            manager.setBattleRole(role);
+        }
+    }
+
+    /**
+     * @param allowance how many new maps a player may ask for in the battle on this host
+     */
+    public void setMapAllowance(MapAllowance allowance) {
+        CampaignGameManager manager = gameManager;
+        if (manager != null) {
+            manager.setMapAllowance(allowance);
+        }
+    }
+
+    /**
+     * @param ticket the secret with which this player joins the battle on a host
+     */
+    public void setBattleTicket(BattleTicket ticket) {
+        battleTickets.put(ticket.hostName().toLowerCase(Locale.ROOT), ticket.ticket());
+    }
+
+    /**
+     * Forgets the ticket for a host. Call this before joining, because a restarted campaign server has new tickets.
+     *
+     * @param hostName the name of the host
+     */
+    protected void clearBattleTicket(String hostName) {
+        battleTickets.remove(hostName.toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * Waits a moment for the campaign server, which sends the ticket when the player joins the host.
+     *
+     * @param hostName the name of the host
+     *
+     * @return the secret for this host, or an empty text if none arrived
+     *
+     * @throws InterruptedException if the thread is interrupted
+     */
+    public String awaitBattleTicket(String hostName) throws InterruptedException {
+        String key = hostName.toLowerCase(Locale.ROOT);
+        long end = System.nanoTime() + (TICKET_WAIT_MILLIS * 1_000_000);
+        while (!battleTickets.containsKey(key) && (System.nanoTime() < end)) {
+            Thread.sleep(TICKET_CHECK_MILLIS);
+        }
+        return battleTickets.getOrDefault(key, "");
+    }
+
+    /**
+     * Starts a new battle, which only the players can join whom the campaign server announces.
+     *
+     * @param password the password of the game, or an empty text
+     * @param port     the port for the players
+     *
+     * @return the server of the battle
+     *
+     * @throws IOException if the port is not available
+     */
+    protected Server createServer(String password, int port) throws IOException {
+        return new CampaignServer(password, port, createGameManager());
     }
 
     private void prepareHiddenUnits() {

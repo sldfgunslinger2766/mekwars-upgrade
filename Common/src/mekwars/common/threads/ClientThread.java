@@ -60,6 +60,7 @@ import megamek.common.enums.GamePhase;
 import megamek.common.enums.Gender;
 import megamek.common.icons.Camouflage;
 import megamek.common.loaders.MapSettings;
+import megamek.common.net.packets.Packet;
 import megamek.common.options.IBasicOption;
 import megamek.common.planetaryConditions.Light;
 import megamek.common.planetaryConditions.PlanetaryConditions;
@@ -79,6 +80,7 @@ import mekwars.common.Unit;
 import mekwars.common.campaign.Buildings;
 import mekwars.common.campaign.CArmy;
 import mekwars.common.campaign.CUnit;
+import mekwars.common.campaign.clientutils.BattleClient;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.UnitUtils;
 
@@ -234,7 +236,8 @@ public class ClientThread extends Thread implements CloseClientListener {
         boolean playerUpdate = false;
         boolean nightGame = false;
         CArmy currA = client.getPlayer().getLockedArmy();
-        mmClient = new Client(myName, serverip, serverPort);
+        BattleClient battleClient = new BattleClient(myName, serverip, serverPort);
+        mmClient = battleClient;
         mmClient.addCloseClientListener(this);
 
         try {
@@ -291,6 +294,7 @@ public class ClientThread extends Thread implements CloseClientListener {
         Vector<IBasicOption> xmlGameOptions = client.getGameOptions();
 
         try {
+            battleClient.setTicket(client.awaitBattleTicket(serverName));
             mmClient.connect();
         } catch (Exception ex) {
             mmClient = null;
@@ -350,7 +354,15 @@ public class ClientThread extends Thread implements CloseClientListener {
              */
             if (client.isUsingBots()) {
                 String name = MESSAGES.getString("run.WarBotName", mmClient.getLocalPlayer().getId());
-                bot = new Princess(name, mmClient.getHost(), mmClient.getPort());
+                Princess princess = new Princess(name, mmClient.getHost(), mmClient.getPort()) {
+                    @Override
+                    protected boolean handleGameSpecificPacket(Packet packet) {
+                        return BattleClient.isFileRequest(packet.command()) || super.handleGameSpecificPacket(packet);
+                    }
+                };
+                // without it, the bot waits forever when a unit walks onto the map
+                princess.startPrecognition();
+                bot = princess;
                 bot.getGame().addGameListener(new BotGUI(new JFrame(), bot));
                 try {
                     bot.connect();
