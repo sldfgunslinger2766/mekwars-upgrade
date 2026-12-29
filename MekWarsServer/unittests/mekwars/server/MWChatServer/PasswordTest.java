@@ -45,11 +45,13 @@ import static org.mockito.Mockito.when;
 
 import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.MWChatServer.auth.PasswdAuthenticator;
+import mekwars.server.MWChatServer.auth.SignOnThrottle;
 import mekwars.server.MWChatServer.commands.ICommands;
 import mekwars.server.MWChatServer.translator.jcrypt;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.TestCampaign;
+import mekwars.server.util.ConnectionLimits;
 import mekwars.server.util.MWPasswd;
 import mekwars.server.util.MWPasswdRecord;
 import org.junit.jupiter.api.AfterEach;
@@ -61,6 +63,8 @@ class PasswordTest {
     private static final int LEVEL = 100;
 
     private final MWChatServer server = mock(MWChatServer.class);
+    private final SignOnThrottle throttle =
+          new SignOnThrottle(new ConnectionLimits(1, 1, 1, 1, 100, 60));
     private TestCampaign campaign;
     private SPlayer hanse;
 
@@ -113,7 +117,7 @@ class PasswordTest {
     @Test
     void damagedPasswordOpensNothing() {
         MWPasswdRecord record = MWPasswd.getRecord("Hanse");
-        PasswdAuthenticator open = new PasswdAuthenticator(server, true, false);
+        PasswdAuthenticator open = new PasswdAuthenticator(server, true, false, throttle);
 
         for (String damaged : new String[] { null, "", "x", "$pbkdf2-sha256$", "$pbkdf2-sha256$120000$?$?" }) {
             record.setPasswd(damaged);
@@ -131,7 +135,7 @@ class PasswordTest {
 
     @Test
     void playerGetsTheLevelOfTheAccount() throws Exception {
-        PasswdAuthenticator authenticator = new PasswdAuthenticator(server, false, false);
+        PasswdAuthenticator authenticator = new PasswdAuthenticator(server, false, false, throttle);
 
         assertEquals(LEVEL, authenticator.authenticate(client("Hanse"), "secret").getAccess());
         assertThrows(Exception.class, () -> authenticator.authenticate(client("Hanse"), "wrong"));
@@ -139,8 +143,8 @@ class PasswordTest {
 
     @Test
     void strangersAreGuestsIfTheServerAllowsIt() throws Exception {
-        PasswdAuthenticator open = new PasswdAuthenticator(server, true, false);
-        PasswdAuthenticator closed = new PasswdAuthenticator(server, false, false);
+        PasswdAuthenticator open = new PasswdAuthenticator(server, true, false, throttle);
+        PasswdAuthenticator closed = new PasswdAuthenticator(server, false, false, throttle);
 
         assertEquals(IAuthenticator.GUEST, open.authenticate(client("Theodore"), "").getAccess());
         assertThrows(Exception.class, () -> closed.authenticate(client("Theodore"), ""));

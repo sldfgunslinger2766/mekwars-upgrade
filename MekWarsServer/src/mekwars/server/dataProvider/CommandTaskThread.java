@@ -47,6 +47,7 @@ import java.util.Date;
 import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
 import mekwars.common.persistence.BinWriter;
+import mekwars.server.MWChatServer.LimitedLineReader;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.dataProvider.commands.All;
 
@@ -57,6 +58,9 @@ import mekwars.server.dataProvider.commands.All;
 public class CommandTaskThread extends Thread {
     private final static MMLogger LOGGER = MMLogger.create(CommandTaskThread.class);
 
+    private static final int LONGEST_LINE = 8_192;
+
+    private volatile boolean hasRequest = false;
     private Socket client;
     private CampaignData data;
 
@@ -74,6 +78,13 @@ public class CommandTaskThread extends Thread {
     }
 
     /**
+     * @return {@code true} if the client has asked for something
+     */
+    boolean hasRequest() {
+        return hasRequest;
+    }
+
+    /**
      * @see Runnable#run()
      */
     @Override
@@ -88,8 +99,10 @@ public class CommandTaskThread extends Thread {
         String timeStr;
 
         try {
-            bufferedReader = new BufferedReader(new InputStreamReader(client.getInputStream(), StandardCharsets.UTF_8));
+            bufferedReader = new LimitedLineReader(new InputStreamReader(client.getInputStream(), StandardCharsets.UTF_8),
+                  LONGEST_LINE);
             while ((cmdStr = readValue(bufferedReader, "cmd")) != null) {
+                hasRequest = true;
                 if ((out == null) && ClientFileRequest.isFileRequest(cmdStr)) {
                     new ClientFileRequest(Server.CLIENT_FILES,
                           () -> CampaignMain.campaignMain.getConfig("ForceUpdateKey"))
@@ -159,6 +172,9 @@ public class CommandTaskThread extends Thread {
             } catch (Exception e) {
                 LOGGER.error(e, "Not a socket exception: {}", e.getLocalizedMessage());
             }//end client.close() try
+        } catch (javax.net.ssl.SSLException ex) {
+            LOGGER.info("No encrypted connection with {}: {}. The client is too old, or does not trust the certificate.",
+                  client.getInetAddress(), ex.getMessage());
         } catch (java.net.SocketException ignored) {
         } catch (java.net.SocketTimeoutException ste) {
             try {

@@ -341,6 +341,7 @@ class ServerWizardTest {
         write(old.resolve("data/buildtables/standard/Common_Light.txt"), "Common_Light\nLocust LCT-1V,1\n");
         write(old.resolve("data/mails.txt"), "<EOF>");
         write(old.resolve("data/images/big.png"), "x");
+        write(old.resolve("data/certificate/server.p12"), "c");
         write(old.resolve("campaign/factions/davion.dat"), "f");
         write(old.resolve("campaign/planets/terra.dat"), "p");
         write(old.resolve("campaign/players/someone.dat"), "s");
@@ -361,6 +362,7 @@ class ServerWizardTest {
         assertFalse(Files.exists(data.resolve("buildtables/standard/Old Faction_Light.txt")));
         assertEquals("s", Files.readString(server.resolve("campaign/players/someone.dat")));
         assertFalse(Files.exists(server.resolve("campaign/backup")));
+        assertEquals("c", readData("certificate/server.p12"));
         assertTrue(Files.exists(server.resolve("mmconf/gameoptions.xml")));
         assertFalse(Files.exists(data.resolve("images")));
         // files that the old server does not have stay

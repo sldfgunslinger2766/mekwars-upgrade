@@ -8,9 +8,14 @@ application {
     mainClass = 'mekwars.updaters.MekWarsAutoUpdate'
 }
 
-// This program replaces the libraries of the client, so it must not use any of them.
+// This program replaces the libraries of the client, so it must not use any of them. Its jar has a copy of the few
+// classes that it shares with the client.
+dependencies {
+    implementation project(':MekWarsConnection')
+}
 
 jar {
+    from { project(':MekWarsConnection').sourceSets.main.output }
     manifest {
         attributes 'Main-Class': application.mainClass
         // a test of the server is in the same package, to compare the updater with the client

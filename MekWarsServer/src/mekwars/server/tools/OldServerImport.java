@@ -62,7 +62,7 @@ final class OldServerImport {
           "armies", "Providers", "discord", "mechfiles", "pilotnames", "pilotmessages", "influencemessages",
           "scrapmessages", "tasknames", "mails.txt", "accountbans.txt", "ipbans.txt", "isps.txt", "pFlags.dat",
           "blackmarketsettings.dat", "partsblackmarket.dat", "supportunits.txt", "songs.txt", "mapoverlay.txt",
-          "allchatforbot.txt", "HTMLSanitizer.cfg", "mw_who.css");
+          "allchatforbot.txt", "HTMLSanitizer.cfg", "mw_who.css", "certificate");
     private static final String GAME_OPTIONS = "gameoptions.xml";
     private static final String BACKUPS = "backup";
     private static final String CAMPAIGN_CONFIG = "campaignconfig.txt";

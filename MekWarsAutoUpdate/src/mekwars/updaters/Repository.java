@@ -40,10 +40,13 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLSocketFactory;
 
 import mekwars.updaters.utils.IOUtil;
 
@@ -57,9 +60,23 @@ public class Repository {
     private static final int READ_TIMEOUT = 30_000;
 
     String urlBase_;
+    private final SSLSocketFactory socketFactory;
 
+    /**
+     * @param urlBase the address of a folder on a web server with HTTPS, or of a local folder
+     */
     public Repository(String urlBase) {
+        this(urlBase, null);
+    }
+
+    /**
+     * @param urlBase       the address
+     * @param socketFactory opens connections to exactly the campaign server that the player trusts, or {@code null} for
+     *                      a web server, whose certificate must come from an authority
+     */
+    public Repository(String urlBase, SSLSocketFactory socketFactory) {
         urlBase_ = fixURL(urlBase) + "/";
+        this.socketFactory = socketFactory;
     }
 
     public static String fixURL(String url) {
@@ -95,6 +112,15 @@ public class Repository {
     public InputStream getBinaryFile(String filename) throws IOException, URISyntaxException {
         String path = new URI(null, null, "/" + fixURL(filename), null).toASCIIString().substring(1);
         URLConnection connection = new URI(urlBase_ + path).toURL().openConnection();
+        if (connection instanceof HttpsURLConnection secureConnection) {
+            if (socketFactory != null) {
+                secureConnection.setSSLSocketFactory(socketFactory);
+                // The factory accepts only the one certificate of this server, which does not contain its address
+                secureConnection.setHostnameVerifier((host, session) -> true);
+            }
+        } else if (connection instanceof HttpURLConnection) {
+            throw new IOException("Updates need an address with https: " + urlBase_);
+        }
         connection.setConnectTimeout(CONNECT_TIMEOUT);
         connection.setReadTimeout(READ_TIMEOUT);
         connection.setUseCaches(false);

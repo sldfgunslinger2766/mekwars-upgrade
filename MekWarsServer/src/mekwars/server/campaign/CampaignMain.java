@@ -107,6 +107,7 @@ import mekwars.server.campaign.util.scheduler.MWScheduler;
 import mekwars.server.campaign.votes.VoteManager;
 import mekwars.server.dataProvider.Server;
 import mekwars.server.util.AutomaticBackup;
+import mekwars.server.util.ConnectionLimits;
 import mekwars.server.util.MWPasswd;
 import mekwars.server.util.QuirkHandler;
 import mekwars.server.util.RepairTrackingThread;
@@ -360,7 +361,8 @@ public final class CampaignMain implements Serializable {
 
         // create & start a data provider
         int dataPort = MathUtility.parseInt(this.serv.getConfigParam("DATA_PORT"), 4867);
-        Server dataProviderServer = new Server(data, dataPort, this.serv.getConfigParam("SERVER_IP"));
+        Server dataProviderServer = new Server(data, dataPort, this.serv.getConfigParam("SERVER_IP"),
+              this.serv.getCertificate(), ConnectionLimits.of(this.serv::getConfigParam));
         Thread thread = new Thread(dataProviderServer);
         thread.start();
 

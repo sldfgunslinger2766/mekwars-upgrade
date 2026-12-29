@@ -99,6 +99,7 @@ import mekwars.common.campaign.clientutils.GameReport;
 import mekwars.common.campaign.clientutils.SerializeEntity;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.clientutils.protocol.ServerConnections;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.commands.AcknowledgeSignOnPlayerCommand;
@@ -114,6 +115,7 @@ import mekwars.common.gui.GUIClientConfig;
 import mekwars.common.gui.SplashWindow;
 import mekwars.common.gui.dialogs.InfluencePointsDialog;
 import mekwars.common.gui.dialogs.RewardPointsDialog;
+import mekwars.common.gui.dialogs.ServerTrustDialog;
 import mekwars.common.gui.dialogs.SignOnDialog;
 import mekwars.common.gui.panels.CCommPanel;
 import mekwars.common.threads.ClientThread;
@@ -833,6 +835,7 @@ public final class MWClient extends GameHost implements IClient {
                     enableSplashScreen = true;
                 }
             }
+            ServerConnections.ask(new ServerTrustDialog());
             config = new GUIClientConfig(dedicated);
 
             if (!enableSplashScreen) {

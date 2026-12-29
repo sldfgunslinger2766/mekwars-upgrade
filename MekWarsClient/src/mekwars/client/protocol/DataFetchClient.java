@@ -47,6 +47,7 @@ import mekwars.common.House;
 import mekwars.common.Influences;
 import mekwars.common.Planet;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.clientutils.protocol.ServerConnections;
 import mekwars.common.persistence.BinReader;
 import mekwars.common.persistence.BinWriter;
 import mekwars.common.util.SafeFileName;
@@ -766,15 +767,15 @@ public class DataFetchClient {
                   dataSocket.isOutputShutdown()) {
             closeDataConnection();
             LOGGER.info("Trying to connect to " + hostAddr + " at port " + dataPort);
-            dataSocket = new java.net.Socket(hostAddr, dataPort);
+            dataSocket = ServerConnections.open(hostAddr, dataPort);
             dataSocket.setKeepAlive(true);
         } else {// clean out any old data first.
             dataSocket.getOutputStream().flush();
         }
         dataSocket.setSoTimeout(timeout);
-        writeRequest(cmd);
         BinReader in = null;
         try {
+            writeRequest(cmd);
             in = new BinReader(new java.io.InputStreamReader(dataSocket.getInputStream()));
             // lastTimestamp =
             sdf.parse(in.readLine("lasttimestamp"));
@@ -821,8 +822,6 @@ public class DataFetchClient {
                 return;
             }
             LOGGER.info("Closing Socket.");
-            dataSocket.shutdownInput();
-            dataSocket.shutdownOutput();
             dataSocket.close();
             dataSocket = null;
         } catch (Exception ex) {

@@ -4,6 +4,20 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ The connections of clients and dedicated hosts to the server are encrypted (TLS 1.3): chat, passwords, data and updates.
+  OLDER CLIENTS AND HOSTS CANNOT CONNECT ANY MORE. Give all players and owners of hosts the new package; the old updater
+  cannot get it. Operators please read docs/NetworkSecurity.txt:
+  - The server makes a certificate at its first start (data/certificate/server.p12) and writes its fingerprint into the
+    log. Clients show it at the first connection, and warn if it changes later. Keep a safe and secret copy of the file.
+  - With the line SERVERCERTIFICATE in serverdata.dat, players are not asked.
+  - The battles themselves use MegaMek's connection, which is not encrypted.
++ The client and the dedicated host encrypt the passwords in data/mwconfig.txt. The key is in the home folder of the user,
+  so the password must be entered again after moving the client to another computer. Passwords no longer get into the log
+  of the client when a player registers.
++ The updater checks files with SHA-256 instead of CRC32. Lists for a web server must be made again, and UPDATEURL needs
+  an address with https.
++ The server limits connections, the time to sign on and the length of messages, and pauses after several wrong passwords.
+  The settings are in data/serverconfig.txt.
 + Operators decide who may use MegaMek's tools for game masters in battles. "Allow GM Tools In Battles" and "GM Min Level"
   are on the page "Combat" of the server configuration (AllowGameMasterTools, GameMasterMinLevel). They are off by
   default; before, any player could become the game master by a vote. A permitted player opens the battle with "View game" and enters /gm:

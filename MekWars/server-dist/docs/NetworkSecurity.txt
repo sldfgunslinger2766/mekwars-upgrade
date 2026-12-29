@@ -1,0 +1,172 @@
+SECURE CONNECTIONS
+==================
+
+For server operators. Section 3 is for players, section 4 for dedicated hosts.
+
+CONTENTS
+  1. What is protected
+  2. What you have to do
+  3. What players see
+  4. Dedicated hosts
+  5. The certificate
+  6. Limits for connections and passwords
+  7. Problems and solutions
+
+
+1. WHAT IS PROTECTED
+--------------------
+Encrypted (TLS 1.3), so that nobody on the way can read or change it:
+   - the chat port, 2347 by default: passwords, chat and all commands
+   - the data port, 4867 by default: planets, settings and updates
+
+Clients also check that they talk to the right server, by its certificate.
+
+Passwords:
+   - The server never stores a password, only a value made from it (PBKDF2)
+     with which it can check one.
+   - Clients and dedicated hosts encrypt the password in data/mwconfig.txt.
+     The key is in the home folder of the user, .mekwars/password.key.
+
+NOT encrypted:
+   - The battles. They use the connection of MegaMek to the player or host
+     that opened the battle. Do not use your MekWars password as the password
+     of a battle.
+   - The reports to the MekWars tracker, which are public anyway.
+
+Clients and hosts of older versions cannot connect.
+
+
+2. WHAT YOU HAVE TO DO
+----------------------
+ 1. Give all players and owners of dedicated hosts the new packages. The
+    updater of an older client cannot get them.
+ 2. Start the server and look for this line in logs/unified_log.log:
+
+       Fingerprint of this server, for the players: 3F:A1:...
+
+ 3. Publish the fingerprint where players trust it, for example on your web
+    site. Better: put it into serverdata.dat, which you give to the players
+    with the client package:
+
+       SERVERIP=mekwars.example.com
+       SERVERPORT=2347
+       DATAPORT=4867
+       SERVERCERTIFICATE=3F:A1:...
+
+    Then the client knows your server already and does not ask.
+ 4. Make a copy of data/certificate/server.p12 and keep it in a safe place.
+    See section 5.
+
+
+3. WHAT PLAYERS SEE
+-------------------
+At the first connection to a server, the client shows its fingerprint and asks
+whether to connect. Compare it with the one that the operator has published.
+If they are the same, click "Connect". The client does not ask again.
+
+If the client WARNS that the server has another certificate than before, do
+not connect until you have asked the operator. Either the operator has
+replaced it, or somebody else pretends to be the server and wants your
+password.
+
+The password is saved for your user on this computer only. If you copy the
+client to another computer, enter the password again.
+
+
+4. DEDICATED HOSTS
+------------------
+A dedicated host cannot ask anybody. It trusts a server at the first
+connection, and writes the fingerprint into its log. If the certificate changes
+later, it does not connect any more and says so in the log.
+
+To be safe at the first connection too, add this line to data/mwconfig.txt of
+the host before you start it. The host moves it to data/known-servers.txt.
+
+       SERVERCERTIFICATE=3F:A1:...
+
+After the certificate of the server has changed, use the same line with the new
+fingerprint, or delete the line of the server in data/known-servers.txt.
+
+If the user of the host has no home folder, or cannot write to it, choose
+another folder for the key of the password with the Java option
+-Dmekwars.keyFolder=<folder> in the start script. Without a key the host does
+not save its password.
+
+The hosts that the server starts for battles with bots need nothing of this.
+
+
+5. THE CERTIFICATE
+------------------
+data/certificate/server.p12 has the certificate and the secret key of your
+server. Whoever has this file can pretend to be your server.
+   - Do not give it to anybody. Never put it into client-files.
+   - The automatic backup of the data folder contains it. Protect your backups.
+   - Keep a copy. If the file is lost, the server makes a new certificate, and
+     every client warns its player.
+   - Take it with you when you move the server to another computer.
+
+To replace it, for example because somebody else had access to it: stop the
+server, delete the file, start the server and publish the new fingerprint.
+
+Two servers on one computer
+   Programs remember one certificate for each address. If the same client uses
+   both servers, give them the same certificate: copy server.p12.
+
+A certificate of your own
+   A certificate from an authority, such as Let's Encrypt, for the name of your
+   server works without any question, if players enter that name as the address
+   and not the IP address. The server needs it as a PKCS #12 file:
+
+       openssl pkcs12 -export -in fullchain.pem -inkey privkey.pem
+               -out own.p12
+   (one line)
+
+   Set CERTIFICATEFILE and CERTIFICATEPASSWORD in data/serverconfig.txt. Such
+   certificates end after some weeks: make a new file and restart the server
+   before that.
+
+
+6. LIMITS FOR CONNECTIONS AND PASSWORDS
+---------------------------------------
+These settings in data/serverconfig.txt keep attackers from blocking the server
+or guessing passwords. Restart the server after a change.
+
+   MAXCONNECTIONS=500
+       connections to each of the two ports at the same time
+   MAXCONNECTIONSPERADDRESS=20
+       the same, from one internet address. Increase it if many players share
+       one address. The computer of the server itself has no limit.
+   SIGNONTIMEOUT=30
+       seconds to sign on before the server hangs up
+   MAXLINELENGTH=4000000
+       characters in one message after the sign-on. Before it, 4096.
+   WRONGPASSWORDLIMIT=5
+       wrong passwords for one player from one address before a pause; four
+       times as many for all players together from one address
+   WRONGPASSWORDPAUSE=60
+       seconds of the first pause. Every further wrong password doubles it, up
+       to 16 times this value. An hour without a wrong password ends it.
+
+During a pause the player gets in as "Nobody", as with a wrong password, and
+sees how long to wait. Other addresses can still sign on as that player.
+
+If the server is behind a proxy, all players have the address of the proxy.
+Use a proxy that keeps their addresses, or increase the limits.
+
+
+7. PROBLEMS AND SOLUTIONS
+-------------------------
+"The server cannot start without its certificate"
+   The file is damaged, or CERTIFICATEPASSWORD is wrong. Restore the file from
+   your copy. If you have none, delete it to get a new one.
+
+"No encrypted connection with ..." in the log of the server
+   An older client has tried to connect, a player has clicked "Do not
+   connect", or a program searches the internet for open ports. The last is
+   normal and harmless.
+
+A player cannot connect and gets no question
+   The player has clicked "Do not connect". Start the client again.
+
+"Correct or delete this line in data/known-servers.txt"
+   Somebody has changed the file. Delete the line; the client asks again.

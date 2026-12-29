@@ -43,15 +43,19 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Set;
-import java.util.zip.CRC32;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /** Tests the list of the files of a version: reading and writing it, and finding the files to replace. */
 class VersionManifestTest {
+    private static final String SUM = "0".repeat(64);
+
     @TempDir
     private Path folder;
 
@@ -59,10 +63,12 @@ class VersionManifestTest {
         return new VersionManifest(new BufferedReader(new StringReader(String.join("\n", lines))));
     }
 
-    private static long checksum(String content) {
-        CRC32 crc = new CRC32();
-        crc.update(content.getBytes());
-        return crc.getValue();
+    private static String checksum(String content) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(content.getBytes()));
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException(ex);
+        }
     }
 
     private void write(String name, String content) throws IOException {
@@ -77,7 +83,7 @@ class VersionManifestTest {
 
     @Test
     void filesAndFoldersToCleanUpAreRead() throws IOException {
-        VersionManifest manifest = read("lib/a.jar*server/a.jar*12*34", "", "b.txt*b.txt*5", "<CLEANUP>*lib");
+        VersionManifest manifest = read("lib/a.jar*server/a.jar*" + SUM + "*34", "", "b.txt*b.txt*" + SUM, "<CLEANUP>*lib");
 
         assertEquals(List.of("lib/a.jar", "b.txt"), manifest.getClientFileStructure());
         assertEquals(List.of("lib"), manifest.getDirectoriesToCleanUp());
@@ -89,15 +95,17 @@ class VersionManifestTest {
     void invalidLinesAreRefused() {
         assertThrows(IOException.class, () -> read("a.jar*a.jar"));
         assertThrows(IOException.class, () -> read("a.jar*a.jar*xyz"));
+        // the CRC32 of older versions finds damaged files only, not wrong ones
+        assertThrows(IOException.class, () -> read("a.jar*a.jar*912344845"));
         assertThrows(IOException.class, () -> read("<CLEANUP>"));
         assertThrows(IOException.class, () -> read("<html>Not found</html>"));
     }
 
     @Test
     void theSizeOfAFileIsOptional() {
-        assertEquals(0, new FileInfo("a*b*1").getSize());
-        assertEquals("b", new FileInfo("a*b*1").getRemoteOffset());
-        assertEquals(283367, new FileInfo("a*b*1*283367").getSize());
+        assertEquals(0, new FileInfo("a*b*" + SUM).getSize());
+        assertEquals("b", new FileInfo("a*b*" + SUM).getRemoteOffset());
+        assertEquals(283367, new FileInfo("a*b*" + SUM + "*283367").getSize());
     }
 
     @Test
@@ -131,7 +139,7 @@ class VersionManifestTest {
     void settingsScriptsAndJavaAreNeverReplaced() throws IOException {
         VersionManifest manifest = read(line("StartClient.BAT", "x"), line("start.sh", "x"),
               line("runtime/bin/java", "x"), line("data/mwconfig.txt", "x"), line("data/mwconfig.txt.bak", "x"),
-              line("tools/run.bat", "x"));
+              line("data/known-servers.txt", "x"), line("tools/run.bat", "x"));
 
         List<FileInfo> changes = manifest.getDiffInfos(new AutoUpdater(folder.toString(), null));
 
@@ -170,7 +178,7 @@ class VersionManifestTest {
         write("lib/old/remove.jar", "x");
         write("data/own.txt", "x");
 
-        new AutoUpdater(folder.toString(), null).cleanUpLocalFiles(read("lib/keep.jar*lib/keep.jar*1", "<CLEANUP>*lib"));
+        new AutoUpdater(folder.toString(), null).cleanUpLocalFiles(read("lib/keep.jar*lib/keep.jar*" + SUM, "<CLEANUP>*lib"));
 
         assertTrue(Files.exists(folder.resolve("lib/keep.jar")));
         assertFalse(Files.exists(folder.resolve("lib/old/remove.jar")));
