@@ -1267,6 +1267,9 @@ public class DefaultServerOptions {
         defaults.setProperty("PlayersCanSellPilotUpgrades", "false");
         defaults.setProperty("MaxPilotUpgrades", "-1");
         defaults.setProperty("PilotUpgradeSellBackPercent", ".5");
+        defaults.setProperty("UseMekHQSkillCosts", "false");
+        defaults.setProperty("PilotUpgradesCostCBills", "false");
+        defaults.setProperty("CBillsPerPilotExp", "1");
 
         // Max Units by Weight Category
         defaults.setProperty("MaxHangarLightMek", "-1");

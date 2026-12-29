@@ -82,6 +82,9 @@ The client uses FlatLaf themes, set up in `common.gui.ClientTheme`. Do not use f
 - Many MekHQ classes need a MekHQ `Campaign`, which MekWars does not have. Data classes such as `mekhq.campaign.universe.Factions` and `Systems` work without one; call `Systems.setInstance(Systems.loadDefault())` first.
 - Most of MegaMekLab's helpers work on a MegaMek `Entity` alone (`UnitUtil`, `printing.PrintRecordSheet` and its subclasses). Record sheets need `data/images/recordsheets` and `data/fonts`; without `data/fonts` the export fails.
 - MekHQ's `Faction` and `PlanetarySystem` are not the campaign's `House` and `Planet`.
+- `PilotPersonnel.createPerson` makes a MekHQ `Person` from a pilot. Make it when needed and do not keep it: each takes about 20 KB. Without a `Campaign`, `awardXP` and `writeToXML` fail.
+- One pilot stands for the whole crew of a unit. **This has to change for the Warchest conversion**; the places are marked `TODO (Warchest)`.
+- `PilotUpgradeCost` has the prices of pilot training, for the server and the client. The Warchest conversion will need support points there.
 - Their own libraries are only on the runtime class path. A module that uses such a type directly, for example joda-money, must declare it.
 - Both read their data relative to the working directory.
 - MekHQ and MegaMek keep some options in the Java user preferences (the registry on Windows), which the tests do not isolate. Do not change `MekHQ.getMHQOptions()` in a test.

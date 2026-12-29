@@ -52,6 +52,7 @@ import mekwars.common.Unit;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.pilot.Pilot;
+import mekwars.common.campaign.pilot.PilotUpgradeCost;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.util.SpringLayoutHelper;
 
@@ -92,9 +93,9 @@ public class PromotePilotDialog extends javax.swing.JFrame
     private final boolean demoting;
     /** Panel holding the exp labels and one checkbox per purchasable/sellable skill, laid out in a spring grid. */
     private final javax.swing.JPanel MasterPanel = new javax.swing.JPanel(new javax.swing.SpringLayout());
-    /** Read-only field displaying the pilot's current experience point total. */
+    /** Read-only field displaying the pilot's experience, or the player's CBills if training costs CBills. */
     private final javax.swing.JTextField currentExp = new javax.swing.JTextField();
-    /** Read-only field displaying the running experience cost of the currently checked skill upgrades/sell-backs. */
+    /** Read-only field displaying the running cost of the currently checked skill upgrades/sell-backs. */
     private final javax.swing.JTextField expCost = new javax.swing.JTextField();
     /** The pilot being promoted/demoted; resolved from {@link #playerUnit} in {@link #loadPanel()}. */
     private Pilot pilot = null;
@@ -216,15 +217,21 @@ public class PromotePilotDialog extends javax.swing.JFrame
 
         java.awt.Dimension dim = new java.awt.Dimension(30, 10);
 
-        MasterPanel.add(new javax.swing.JLabel("Current Exp", javax.swing.SwingConstants.TRAILING));
+        boolean isPaidWithCBills = isPaidWithCBills();
+        String currency = isPaidWithCBills ? client.moneyOrFluMessage(true, true, -1) : MESSAGES.getString("exp");
+        MasterPanel.add(new javax.swing.JLabel(String.format(MESSAGES.getString("current.format"), currency),
+              javax.swing.SwingConstants.TRAILING));
         currentExp.setEditable(false);
-        currentExp.setText(Integer.toString(pilot.getExperience()));
+        currentExp.setText(Integer.toString(isPaidWithCBills ?
+                                                  client.getPlayer().getMoney() :
+                                                  pilot.getExperience()));
         currentExp.setMinimumSize(dim);
         currentExp.setPreferredSize(dim);
         currentExp.setMaximumSize(dim);
         MasterPanel.add(currentExp);
 
-        MasterPanel.add(new javax.swing.JLabel("Exp Cost", javax.swing.SwingConstants.TRAILING));
+        MasterPanel.add(new javax.swing.JLabel(String.format(MESSAGES.getString("cost.format"), currency),
+              javax.swing.SwingConstants.TRAILING));
         expCost.setEditable(false);
         expCost.setMinimumSize(dim);
         expCost.setPreferredSize(dim);
@@ -775,79 +782,60 @@ public class PromotePilotDialog extends javax.swing.JFrame
     }
 
     /**
-     * Recomputes the total experience point cost of every currently-checked skill checkbox and writes it into
-     * {@link #expCost}. Effective Gunnery/Piloting (bumped up by one if the pilot already has the corresponding
-     * Natural Aptitude skill) is used to look up the base Gunnery/Piloting upgrade price via the server's
-     * {@code BaseRollToLevel} and {@code MultiplierPerPreviousLevel} configs. Astech and Edge costs additionally
-     * scale with the pilot's current level in that skill. When {@link #demoting}, every individual cost is then
-     * scaled down by the server's {@code PilotUpgradeSellBackPercent}. Finally, if the pilot has the Gifted skill
-     * and this is a purchase (not a sell-back), the total is reduced according to the server's {@code GiftedPercent}.
+     * Recomputes the total price of every currently-checked skill checkbox and writes it into {@link #expCost}, with
+     * the same prices that the server charges (see {@link PilotUpgradeCost}). Astech and Edge costs scale with the
+     * pilot's current level in that skill. When {@link #demoting}, every individual cost is scaled down by the
+     * server's {@code PilotUpgradeSellBackPercent}, and is always experience.
      */
     private void calculateExpCost() {
 
         int cost = 0;
-        int gun = pilot.getGunnery();
-        int piloting = pilot.getPiloting();
-        if (pilot.getSkills().has(PilotSkill.NaturalAptitudeGunnerySkillID)) {
-            gun++;
-        }
-
-        if (pilot.getSkills().has(PilotSkill.NaturalAptitudePilotingSkillID)) {
-            piloting++;
-        }
+        int gunnery = pilot.getGunnery();
 
         for (Object object : MasterPanel.getComponents()) {
+            if (!(object instanceof javax.swing.JCheckBox checkBox) || !checkBox.isSelected()) {
+                continue;
+            }
+
             int pilotCost;
-            if (object instanceof javax.swing.JCheckBox checkBox) {
-                if (checkBox.isSelected()) {
-                    if (checkBox.getName().equalsIgnoreCase("gunnery") ||
-                              checkBox.getName().equalsIgnoreCase("piloting")) {
-                        int totalSkill = Math.min(9, gun + piloting);
-                        pilotCost = Integer.parseInt(client.getServerConfigs("BaseRollToLevel"));
-                        pilotCost *= Integer.parseInt(client.getServerConfigs("MultiplierPerPreviousLevel"));
-                        pilotCost *= 10 - totalSkill;
-
-                    } else if (checkBox.getName().startsWith("chanceforATfor")) {
-                        if (pilot.getSkills().has(PilotSkill.AsTechSkillID)) {
-                            int level = pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel();
-
-                            pilotCost = Integer.parseInt(client.getServerConfigs(checkBox.getName()));
-                            pilotCost *= level + 2;
-                        } else {
-                            pilotCost = Integer.parseInt(client.getServerConfigs(checkBox.getName()));
-                        }
-                    } else if (checkBox.getName().startsWith("chanceforEDfor")) {
-                        if (pilot.getSkills().has(PilotSkill.EdgeSkillID)) {
-                            int level = pilot.getSkills().getPilotSkill(PilotSkill.EdgeSkillID).getLevel();
-
-                            pilotCost = Integer.parseInt(client.getServerConfigs(checkBox.getName()));
-                            pilotCost *= level + 1;
-                        } else {
-                            pilotCost = Integer.parseInt(client.getServerConfigs(checkBox.getName()));
-                        }
-                    } else {
-                        pilotCost = Integer.parseInt(client.getServerConfigs(checkBox.getName()));
-                    }
-
-                    if (demoting) {
-                        pilotCost = (int) Math.round(((double) pilotCost) *
-                                                           Double.parseDouble(client.getServerConfigs(
-                                                                 "PilotUpgradeSellBackPercent")));
-                    }
-                    cost += pilotCost;
+            if (checkBox.getName().equalsIgnoreCase("gunnery")) {
+                pilotCost = PilotUpgradeCost.forSkill(pilot, gunnery, pilot.getPiloting(), true,
+                      playerUnit.getEntity(), client::getServerConfigs);
+                // the server trains gunnery first, which can make piloting more expensive
+                gunnery--;
+            } else if (checkBox.getName().equalsIgnoreCase("piloting")) {
+                pilotCost = PilotUpgradeCost.forSkill(pilot, gunnery, pilot.getPiloting(), false,
+                      playerUnit.getEntity(), client::getServerConfigs);
+            } else {
+                pilotCost = Integer.parseInt(client.getServerConfigs(checkBox.getName()));
+                if (checkBox.getName().startsWith("chanceforATfor")
+                          && pilot.getSkills().has(PilotSkill.AsTechSkillID)) {
+                    pilotCost *= pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel() + 2;
+                } else if (checkBox.getName().startsWith("chanceforEDfor")
+                                 && pilot.getSkills().has(PilotSkill.EdgeSkillID)) {
+                    pilotCost *= pilot.getSkills().getPilotSkill(PilotSkill.EdgeSkillID).getLevel() + 1;
                 }
             }
-        }
 
-        if (pilot.getSkills().has(PilotSkill.GiftedID) && !demoting) {
-            // BUG: (1 - GiftedPercent) is cast to int before multiplying. For any GiftedPercent strictly between
-            // 0 and 1 (the intended "discount fraction" range) this truncates to 0, zeroing out the entire cost
-            // rather than applying a partial discount. Only GiftedPercent <= 0 (multiplier truncates to 1, i.e.
-            // no discount) avoids this. Documenting actual behavior, not fixing it here.
-            cost *= (int) (1 - Double.parseDouble(client.getServerConfigs("GiftedPercent")));
+            if (demoting) {
+                pilotCost = (int) Math.round(pilotCost *
+                                                   Double.parseDouble(client.getServerConfigs(
+                                                         "PilotUpgradeSellBackPercent")));
+            } else {
+                pilotCost = PilotUpgradeCost.withDiscount(pilot, pilotCost, client::getServerConfigs);
+                if (isPaidWithCBills()) {
+                    pilotCost = PilotUpgradeCost.toCBills(pilotCost, client::getServerConfigs);
+                }
+            }
+            cost += pilotCost;
         }
 
         expCost.setText(Integer.toString(cost));
+    }
+
+    /** Sold skills always give experience, so only buying can cost CBills. */
+    private boolean isPaidWithCBills() {
+        return !demoting && PilotUpgradeCost.isPaidWithCBills(client::getServerConfigs);
     }
 
     /**

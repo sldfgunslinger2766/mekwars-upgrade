@@ -1261,6 +1261,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         }
 
         // any time the pilot changes set the unit commander flag to false.
+        // TODO (Warchest): one pilot stands for the whole crew. Needs real crews, see PilotPersonnel.
         Crew mPilot = new Crew(CrewType.SINGLE,
               p.getName(),
               1,
