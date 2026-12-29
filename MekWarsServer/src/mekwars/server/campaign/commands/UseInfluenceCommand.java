@@ -152,7 +152,7 @@ public class UseInfluenceCommand implements Command {
                 }
                 if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
                     int techCost =
-                          MathUtility.parseInt(house.getConfig(String.format("RewardPointsFor%s", UnitUtils.techDescription(
+                          MathUtility.parseInt(house.getConfig(String.format("RewardPointsFor%s", UnitUtils.techConfigName(
                                 rewardPoints))), 0);
 
                     if (player.getReward() < techCost) {

@@ -1168,7 +1168,7 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
         }
 
         if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(client.getServerConfigs(String.format("%sTechRepairCost", UnitUtils.techDescription(techType))));
+            techCost = Integer.parseInt(client.getServerConfigs(String.format("%sTechRepairCost", UnitUtils.techConfigName(techType))));
             techWorkMod = UnitUtils.getTechRoll(unit,
                   0,
                   UnitUtils.LOC_FRONT_ARMOR,
@@ -1256,7 +1256,7 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
         }
 
         if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techDescription(techType) +
+            techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techConfigName(techType) +
                                                                       "TechRepairCost"));
         }
 
@@ -1330,7 +1330,7 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
         }
 
         if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techDescription(techType) +
+            techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techConfigName(techType) +
                                                                       "TechRepairCost"));
         }
 
@@ -1425,7 +1425,7 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
         }
 
         if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techDescription(techType) +
+            techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techConfigName(techType) +
                                                                       "TechRepairCost"));
         }
 
@@ -1521,7 +1521,7 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
         }
 
         if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techDescription(techType) +
+            techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techConfigName(techType) +
                                                                       "TechRepairCost"));
         }
 
@@ -1631,7 +1631,7 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
         }
 
         if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techDescription(techType) +
+            techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techConfigName(techType) +
                                                                       "TechRepairCost"));
         }
 
@@ -1701,7 +1701,9 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
         }
         if (isSimple()) {
             ((javax.swing.JLabel) timeBox.getComponent(ENGINES)).setText("0");
-            setWorkHours(ENGINES, UnitUtils.LOC_CENTER_TORSO, 0, false, true);
+            if (found) {
+                setWorkHours(ENGINES, location, slot, false, true);
+            }
         }
         ((javax.swing.JLabel) costBox.getComponent(ENGINES)).setText(Integer.toString((int) cost));
     }
