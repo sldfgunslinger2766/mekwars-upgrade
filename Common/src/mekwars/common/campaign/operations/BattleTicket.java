@@ -60,6 +60,20 @@ public record BattleTicket(String hostName, String ticket) {
     }
 
     /**
+     * Hides the secret of a ticket, because players send their logs to others.
+     *
+     * @param message a message of the campaign server
+     *
+     * @return the message as it may stand in a log
+     */
+    public static String hideIn(String message) {
+        if (message.startsWith(TOKEN + SEPARATOR) || message.startsWith(BattleRole.TOKEN + SEPARATOR)) {
+            return message.substring(0, message.lastIndexOf(SEPARATOR) + 1) + "<hidden>";
+        }
+        return message;
+    }
+
+    /**
      * @return the message for the player
      */
     public String toMessage() {
