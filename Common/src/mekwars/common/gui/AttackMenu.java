@@ -40,6 +40,7 @@ import java.awt.event.FocusListener;
 import java.awt.event.MouseListener;
 import java.beans.PropertyChangeListener;
 import java.io.Serial;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.ResourceBundle;
 import java.util.StringTokenizer;
@@ -244,7 +245,7 @@ public class AttackMenu extends JMenu implements ActionListener {
             //choices, and his planet lists will be limited to valid
             //targets for the selected operation by PlanetNameDialog.
             if (planetName == null || planetName.trim().isEmpty() || planetName.equals("-1")) {
-                for (CArmy currA : client.getPlayer().getArmies()) {
+                for (CArmy currA : new ArrayList<>(client.getPlayer().getArmies())) {
                     allEligible.addAll(currA.getLegalOperations());
                 }
             }
@@ -264,7 +265,7 @@ public class AttackMenu extends JMenu implements ActionListener {
                 //put all eligible into a temporary tree. this weeds out
                 //duplicate entries and saves some loops through the planets.
                 TreeSet<String> tempEligible = new TreeSet<>();
-                for (CArmy currA : client.getPlayer().getArmies()) {
+                for (CArmy currA : new ArrayList<>(client.getPlayer().getArmies())) {
                     tempEligible.addAll(currA.getLegalOperations());
                 }
 
@@ -650,7 +651,7 @@ public class AttackMenu extends JMenu implements ActionListener {
 
                 //first, pick an army
                 TreeSet<String> names = new TreeSet<>();
-                for (CArmy currArmy : client.getPlayer().getArmies()) {
+                for (CArmy currArmy : new ArrayList<>(client.getPlayer().getArmies())) {
                     names.add(String.format("#%s - BV: %s", currArmy.getID(), currArmy.getBV()));
                 }
 
@@ -708,7 +709,7 @@ public class AttackMenu extends JMenu implements ActionListener {
                 String Op;
                 TreeSet<String> allEligible = new TreeSet<>();
 
-                for (CArmy currA : client.getPlayer().getArmies()) {
+                for (CArmy currA : new ArrayList<>(client.getPlayer().getArmies())) {
                     allEligible.addAll(currA.getLegalOperations());
                 }
 

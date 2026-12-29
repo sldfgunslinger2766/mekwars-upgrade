@@ -10,6 +10,9 @@ New MM 0.49
   owners of a dedicated host still reset it as before. The client saves a game from a host only if the player has asked
   for it. The campaign server and all hosts need this version: a new host admits nobody without a new server.
 + The War Bot of a player no longer stops when one of its units enters the map in the first round.
++ The client no longer freezes for good if a question of MegaMek, such as whether to record the battle, is open while the
+  server changes an army. Messages of the server no longer wait for the window, also not for an open question of the
+  client itself.
 + Operators decide who may use MegaMek's tools for game masters in battles. "Allow GM Tools In Battles" and "GM Min Level"
   are on the page "Combat" of the server configuration (AllowGameMasterTools, GameMasterMinLevel). They are off by
   default; before, any player could become the game master by a vote. A permitted player opens the battle with "View game" and enters /gm:
@@ -37,6 +40,11 @@ New MM 0.49
 + The automatic backup no longer holds up the campaign for minutes. The files of the campaign are archived during the
   tick as before, the data folder afterwards while the campaign goes on. Its archive ends in .part until it is complete.
 + Corrections, operators please note:
+  - Repairs, technicians and rewards cost what the settings say. Before, the server did not find the settings for standard
+    armor (CostPointStandard) and for regular and veteran technicians (RegTechRepairCost, VetTechRepairCost,
+    RegTechHireCost, RewardPointsForReg, RewardPointsForVet): standard armor was repaired for almost nothing, regular
+    technicians were hired for free, and a player who took one as a reward got a reward point. Please check these
+    settings. The windows for repairs show the same costs, and no time for an engine that is not damaged.
   - Players cannot refresh a factory that an administrator has locked. Before, this ended the lock.
   - The Christmas season does not start again if the server starts after its end. Christmas presents have the correct
     weight class, also those that players have already. Before, they counted one class too high.

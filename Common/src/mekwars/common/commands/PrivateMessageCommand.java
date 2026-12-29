@@ -37,7 +37,6 @@
 package mekwars.common.commands;
 
 import java.util.StringTokenizer;
-
 import javax.swing.JPanel;
 
 import megamek.codeUtilities.MathUtility;
@@ -45,6 +44,7 @@ import mekwars.common.House;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.ClientTheme;
+import mekwars.common.gui.WindowThread;
 import mekwars.common.gui.panels.CCommPanel;
 
 /**
@@ -124,7 +124,7 @@ public class PrivateMessageCommand extends Command {
                             client.addToChat(message);
                             return;
                         }
-                        client.getMainFrame().getMainPanel().getCommPanel().createMailTab(tabName);
+                        WindowThread.run(() -> client.getMainFrame().getMainPanel().getCommPanel().createMailTab(tabName));
                     }
                 }
                 //draw a faction color from the datafeed

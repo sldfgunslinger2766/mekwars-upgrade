@@ -62,6 +62,13 @@ class UnitUtilsTest {
         assertEquals(roll, UnitUtils.techBaseRoll(UnitUtils.techType(name)));
     }
 
+    @ParameterizedTest(name = "{0}: {1} in the settings, {2} for players")
+    @CsvSource({ "0, Green, Green", "1, Reg, Regular", "2, Vet, Veteran", "3, Elite, Elite", "4, '', Pilot" })
+    void techniciansHaveOneNameInTheSettingsAndOneForPlayers(int tech, String setting, String description) {
+        assertEquals(setting, UnitUtils.techConfigName(tech));
+        assertEquals(description, UnitUtils.techDescription(tech));
+    }
+
     @ParameterizedTest(name = "part {0} for faction {1}: {2}")
     @CsvSource({ "0, 0, true", "1, 0, false", "0, 1, true", "3, 1, false", "1, 3, true", "2, 0, false",
                  "0, 2, false" })
