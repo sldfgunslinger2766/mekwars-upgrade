@@ -121,6 +121,8 @@ MegaMek's game options for a battle are the text `GO|` that `ShortOperation` bui
 - `BotBattle` (dedicated host) lets Princess fight. `BotBattleSettings` (Common) is the battle file, and has the exit codes that tell the server how it ended. The garrison is a MegaMek unit list whose external IDs are the campaign's unit IDs, because `ShortResolver` finds the units by them.
 - Reports about such a battle count only from its own host, which signs on with a password made for this battle.
 
+**Campaign months** (`mekwars.server.campaign.months`, setting `UseCampaignMonths`, off by default) give every player own months, which have nothing to do with `CampaignYear`. `PlayerMonth` is the state of a player, `CampaignMonths` the rules. `CampaignMain.fromUser` asks `CampaignMonths.getRefusal` before every command: a new command with which players fight, repair, buy, sell, hire or train must be added to `DowntimeActivity` or `CampaignMonths.BATTLE_COMMANDS`. `ShortResolver` opens the downtime in both of its ways to end a battle.
+
 ### Error reports
 
 MegaMek's `MMLogger` passes every logged exception to Sentry, which ignores it until `ErrorReporting.start` (Common) was called. The server and the client call it in `MWServ.main` and `MWClient.main`. It is off unless `sentry.properties` in the folder of the program has `enabled=true` and a `dsn`; never commit a DSN. `ErrorReporting` removes private data and limits repeated errors (`ErrorReportLimit`): do not add logs or names of threads and players. `PerformanceTrace` measures the steps of a task if the file has a `traces-sample-rate`, so far only the start of the client; its names must be fixed texts. The updater must stay without it. The Gradle plugin of Sentry only adds the libraries.

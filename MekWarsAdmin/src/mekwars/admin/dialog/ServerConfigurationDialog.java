@@ -142,6 +142,7 @@ public final class ServerConfigurationDialog implements ActionListener {
         ArtilleryPanel artilleryPanel = new ArtilleryPanel();
         TechnologyResearchPanel technologyResearchPanel = new TechnologyResearchPanel(client); // Technology Reseach Panel
         BotPlayerPanel botPlayerPanel = new BotPlayerPanel();
+        CampaignMonthsPanel campaignMonthsPanel = new CampaignMonthsPanel();
         BattleValuePanel battleValuePanel = new BattleValuePanel();// mekwars BV adjustments
         SinglePlayerFactionPanel singlePlayerFactionPanel = new SinglePlayerFactionPanel(); // Single Player Faction Configs
         DisconnectionPanel disconnectionPanel = new DisconnectionPanel();
@@ -177,6 +178,7 @@ public final class ServerConfigurationDialog implements ActionListener {
         ConfigPane.addTab(MESSAGES.getString("blackMarket"), null, blackMarketPanel, MESSAGES.getString("blackMarketAccessControls"));
         ConfigPane.addTab(MESSAGES.getString("botPlayer"), null, botPlayerPanel, MESSAGES.getString("botsThatDefendTheirFaction"));
         ConfigPane.addTab(MESSAGES.getString("bvOptions"), null, battleValuePanel, MESSAGES.getString("battleValue"));
+        ConfigPane.addTab(MESSAGES.getString("campaignMonths"), null, campaignMonthsPanel, MESSAGES.getString("campaignMonths.toolTip"));
         ConfigPane.addTab(MESSAGES.getString("christmasUnits"), null, christmasPanel, MESSAGES.getString("merryChristmas"));
         ConfigPane.addTab(MESSAGES.getString("combat"), null, combatPanel, MESSAGES.getString("combat"));
         ConfigPane.addTab(MESSAGES.getString("defection"), null, defectionPanel, MESSAGES.getString("defectionConfiguration"));

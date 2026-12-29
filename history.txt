@@ -4,6 +4,12 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Campaign months: with "Use Campaign Months" on the new page "Campaign Months" of the server configuration
+  (UseCampaignMonths, off by default), every player has their own months. A battle ends with a downtime, in which the player
+  repairs, rearms, buys, sells, hires and trains. The player then advances to the next month and can fight again, but these
+  services are closed until the next downtime. "Allow Sitting Out" (AllowSittingOut) lets players take a downtime without a
+  battle, once between two battles. New commands: CampaignMonth, AdvanceMonth and SitOut. After a battle all players go to reserve.
+  Months do not depend on the campaign year. Battles without destruction take no time.
 + Operators decide who may use MegaMek's tools for game masters in battles. "Allow GM Tools In Battles" and "GM Min Level"
   are on the page "Combat" of the server configuration (AllowGameMasterTools, GameMasterMinLevel). They are off by
   default; before, any player could become the game master by a vote. A permitted player opens the battle with "View game" and enters /gm:

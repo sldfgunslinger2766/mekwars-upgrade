@@ -70,6 +70,7 @@ import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.bot.BotSettings;
+import mekwars.server.campaign.months.CampaignMonths;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.util.ELORanking;
 import mekwars.server.util.BattleToJSON;
@@ -501,7 +502,8 @@ public class ShortResolver {
 
             // set immunity && make unbusy
             CampaignMain.campaignMain.getImmunityThread().addImmunePlayer(currPlayer);
-            if (so.isFromReserve()) {
+            boolean hasDowntime = CampaignMonths.endBattle(currPlayer, nonDestructionMode);
+            if (so.isFromReserve() || hasDowntime) {
                 currPlayer.setFighting(false, true);
             } else {
                 currPlayer.setFighting(false);
@@ -520,7 +522,8 @@ public class ShortResolver {
              * need it to avoid games, so they can scrap units without cost and
              * reset in SOL.
              */
-            if (!so.isFromReserve() && CampaignMain.campaignMain.getBooleanConfig("ForcedDeactivation")) {
+            if (!so.isFromReserve() && !hasDowntime &&
+                      CampaignMain.campaignMain.getBooleanConfig("ForcedDeactivation")) {
                 currPlayer.setActive(false);
                 CampaignMain.campaignMain.toUser(
                       "You've left the front lines to repair and refit, and are now in reserve.",
@@ -803,7 +806,11 @@ public class ShortResolver {
         // set immunity && make unbusy
         LOGGER.debug("Autoreporting debug [" + so.getShortID() + "]:" + "set immunity && make unbusy");
         CampaignMain.campaignMain.getImmunityThread().addImmunePlayer(winner);
-        if (so.isFromReserve() && (winner != null)) {
+        boolean hasDowntime = (winner != null) && CampaignMonths.endBattle(winner, nonDestructionMode);
+        if (loser != null) {
+            CampaignMonths.endBattle(loser, nonDestructionMode);
+        }
+        if ((so.isFromReserve() || hasDowntime) && (winner != null)) {
             winner.setFighting(false, true);// return AFR players to reserve
         } else if (winner != null) {
             winner.setFighting(false);
@@ -817,6 +824,7 @@ public class ShortResolver {
          */
         LOGGER.debug("Autoreporting debug [" + so.getShortID() + "]:" + "send winner to reserve");
         if (!so.isFromReserve() &&
+                  !hasDowntime &&
                   CampaignMain.campaignMain.getBooleanConfig("ForcedDeactivation") &&
                   (winner != null)) {
             winner.setActive(false);

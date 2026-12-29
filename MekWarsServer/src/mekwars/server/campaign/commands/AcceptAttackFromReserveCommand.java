@@ -52,6 +52,7 @@ import mekwars.common.Unit;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.ReserveProposal;
+import mekwars.server.campaign.months.CampaignMonths;
 
 /**
  * DefendCommand is analagous to the Task system's "join" command - it allows a player to register himself as the
@@ -126,6 +127,12 @@ public class AcceptAttackFromReserveCommand implements Command {
                                      && proposal.planet().equals(target.getName());
         if (!isAsProposed) {
             CampaignMain.campaignMain.toUser("AM:Defend failed. There is no such proposal for you.", Username, true);
+            return;
+        }
+
+        // The state of the player who accepts was checked before this command, but not that of the attacker
+        if (!CampaignMonths.isReadyForBattle(ap)) {
+            CampaignMain.campaignMain.toUser(CampaignMonths.getText("opponentDowntime", ap.getName()), Username, true);
             return;
         }
 

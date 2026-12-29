@@ -71,6 +71,7 @@ import mekwars.server.campaign.market.IBuyer;
 import mekwars.server.campaign.market.ISeller;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
+import mekwars.server.campaign.months.PlayerMonth;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.util.ExclusionList;
 import mekwars.server.campaign.util.OpponentListHelper;
@@ -127,6 +128,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     private Vector<SUnit> units = new Vector<>(1, 1);
     private Vector<SArmy> armies = new Vector<>(1, 1);
     private String phaseMC = ACTIVE_MC;
+    private final PlayerMonth playerMonth = new PlayerMonth();
     private String discordID = ""; //@salient will be set by DiscordInfo
     private int scrapsThisTick = 0;
     private int donationsThisTick = 0;
@@ -2378,6 +2380,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     private String saveStatusMC() {
         SerializedMessage result = new SerializedMessage("&");
         result.append(phaseMC);
+        result.append(playerMonth.toSaveText());
         return result.toString();
     }
 
@@ -2386,6 +2389,20 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         if (st.hasMoreTokens()) {phaseMC = TokenReader.readString(st);} else {
             LOGGER.error("loadStatusMC failed! no token available for phaseMC");
         }
+        // Older files have no month
+        while (st.hasMoreTokens()) {
+            String value = st.nextToken();
+            if (PlayerMonth.isSaveText(value)) {
+                playerMonth.load(value);
+            }
+        }
+    }
+
+    /**
+     * @return the campaign month of this player, also if the server does not use months
+     */
+    public PlayerMonth getPlayerMonth() {
+        return playerMonth;
     }
 
     private void setPhaseRestockMC() {phaseMC = RESTOCK_MC;}

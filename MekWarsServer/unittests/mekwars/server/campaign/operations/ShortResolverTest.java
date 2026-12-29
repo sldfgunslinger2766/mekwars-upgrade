@@ -34,6 +34,7 @@
 package mekwars.server.campaign.operations;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.AdditionalMatchers.gt;
 import static org.mockito.AdditionalMatchers.lt;
@@ -72,6 +73,7 @@ import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.TestCampaign;
+import mekwars.server.campaign.months.PlayerMonth;
 import mekwars.server.campaign.pilot.SPilot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -411,6 +413,52 @@ class ShortResolverTest {
         verify(liao).addUnit(stolen, true);
         assertTrue(campaign.messages().contains("romano: You managed to recover the following unit Mek 9."),
               campaign.messages().toString());
+    }
+
+    @Test
+    void battleOpensTheDowntimeOfBothPlayers() {
+        useMonths();
+
+        resolve("Hanse", unit(1, "Hanse", SURVIVED), unit(2, "Romano", SURVIVED));
+
+        for (SPlayer player : List.of(hanse, romano)) {
+            assertTrue(player.getPlayerMonth().isDowntime());
+            verify(player).setFighting(false, true);
+            verify(player, never()).setFighting(false);
+            verify(player, never()).setActive(false);
+        }
+    }
+
+    @Test
+    void battleWithoutDestructionTakesNoTime() {
+        useMonths();
+        set("NoDestructionMode", true);
+
+        resolve("Hanse", unit(1, "Hanse", SURVIVED), unit(2, "Romano", SURVIVED));
+
+        assertFalse(hanse.getPlayerMonth().isDowntime());
+        verify(hanse).setFighting(false);
+    }
+
+    @Test
+    void disconnectionOpensTheDowntimeOfBothPlayers() {
+        useMonths();
+
+        new ShortResolver().resolveShortAttack(operation, battle, "Hanse", "Romano");
+
+        assertTrue(hanse.getPlayerMonth().isDowntime());
+        assertTrue(romano.getPlayerMonth().isDowntime());
+        verify(hanse).setFighting(false, true);
+    }
+
+    /** Turns on campaign months; both players are ready for battle. */
+    private void useMonths() {
+        campaign.set("UseCampaignMonths", true).set("ForcedDeactivation", true);
+        for (SPlayer player : List.of(hanse, romano)) {
+            PlayerMonth month = new PlayerMonth();
+            month.load("cm:3:false:false");
+            when(player.getPlayerMonth()).thenReturn(month);
+        }
     }
 
     @Test
