@@ -1776,14 +1776,6 @@ public final class MWDedHost extends GameHost implements IClient {
     }
 
     /**
-     * Loads server-defined "trait" files used by the campaign rules.
-     */
-    @Override
-    public void loadServerTraitFiles() {
-
-    }
-
-    /**
      * Loads/initializes the embedded MegaMek game client used to actually play battles.
      */
     @Override

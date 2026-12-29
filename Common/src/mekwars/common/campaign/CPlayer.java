@@ -1503,17 +1503,15 @@ public class CPlayer extends Player {
     /**
      * Computes how many hangar bays (technicians' worth of space) a unit of the given type/weight class would
      * consume. ProtoMeks always take 0. Foot/Anti-Mek-Foot infantry can be configured (via
-     * "FootInfTakeNoBays") to also take 0. Otherwise the base bay cost comes from server configs and, unless
-     * advance repairs are in use, is further adjusted by a per-purchase bay modifier (e.g. an AsTech skill
-     * discount). Result is clamped to be non-negative.
+     * "FootInfTakeNoBays") to also take 0. Otherwise the bay cost comes from server configs, clamped to be
+     * non-negative.
      *
      * @param typeID      unit type (see {@link Unit} type constants)
      * @param weightClass unit weight class
-     * @param bayMod      additional bay modifier (e.g. from pilot skills), applied only when not using advance repairs
      * @param model       unit model name, used to special-case foot infantry variants
      * @return number of hangar bays required, never negative
      */
-    public int getHangarSpaceRequired(int typeID, int weightClass, int bayMod, String model) {
+    public int getHangarSpaceRequired(int typeID, int weightClass, String model) {
         if (typeID == Unit.PROTOMEK) {
             return 0;
         }
@@ -1533,11 +1531,6 @@ public class CPlayer extends Player {
         int result;
         String techAmount = String.format("TechsFor%s%s", Unit.getWeightClassDesc(weightClass), Unit.getTypeClassDesc(typeID));
         result = MathUtility.parseInt(client.getServerConfigs(techAmount), 0);
-
-        // Apply Pilot Mods (AsTech skill)
-        if (!client.isUsingAdvanceRepairs()) {
-            result += bayMod;
-        }
 
         // no negative techs
         if (result < 0) {

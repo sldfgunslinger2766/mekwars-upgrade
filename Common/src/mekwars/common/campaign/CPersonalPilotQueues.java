@@ -42,6 +42,7 @@ import java.util.StringTokenizer;
 import megamek.logging.MMLogger;
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.util.TokenReader;
 
@@ -133,9 +134,9 @@ public class CPersonalPilotQueues {
      * <p>
      * Reads name, experience, gunnery, and piloting skill, then a skill count followed by that many
      * {@link PilotSkill} entries. Certain named skills carry extra payload beyond the base PilotSkill fields and are
-     * special-cased here: "Weapon Specialist" reads an extra weapon-name token, "Trait" reads an extra
-     * trait-name token, and "Edge" reads four extra booleans (TAC/KO/head-hit/explosion re-roll flags). Finally
-     * reads a kill count.
+     * special-cased here: "Weapon Specialist" reads an extra weapon-name token, abilities with a
+     * choice read an extra token with it, and "Edge" reads four extra booleans (TAC/KO/head-hit/explosion re-roll
+     * flags). Finally reads a kill count.
      *
      * @param pilotData the "#"-delimited fields describing a single pilot.
      * @return the fully reconstructed {@link Pilot}.
@@ -163,8 +164,9 @@ public class CPersonalPilotQueues {
                 pilot.setWeapon(TokenReader.readString(subTokenizer));
             }
 
-            if (skill.getName().equals("Trait")) {
-                pilot.setTraitName(TokenReader.readString(subTokenizer));
+            PilotAbility ability = PilotAbility.fromId(skill.getId());
+            if ((ability != null) && ability.hasChoice()) {
+                pilot.setAbilityChoice(skill.getId(), TokenReader.readString(subTokenizer));
             }
 
             if (skill.getName().equals("Edge")) {

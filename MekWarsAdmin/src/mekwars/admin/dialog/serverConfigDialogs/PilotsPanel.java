@@ -219,13 +219,6 @@ public class PilotsPanel extends JPanel {
         pilotOptionsSpring2.add(baseTextField);
 
         baseTextField = new JTextField(5);
-        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("medtechPerTick"), SwingConstants.TRAILING));
-        baseTextField.setToolTipText(
-              MESSAGES.getString("theNumberOfPointsAPilot.toolTip2"));
-        baseTextField.setName("MedTechAmountHealedPerTick");
-        pilotOptionsSpring2.add(baseTextField);
-
-        baseTextField = new JTextField(5);
         pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("maxPilotUpgrades"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
               MESSAGES.getString("setTheMaximumNumbersOfSkills.toolTip"));

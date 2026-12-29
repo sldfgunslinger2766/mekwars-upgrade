@@ -39,7 +39,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -52,14 +51,12 @@ import java.util.Vector;
 
 import megamek.common.units.BipedMek;
 import megamek.common.units.Mek;
-import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.TestCampaign;
 import mekwars.server.campaign.pilot.SPilot;
-import mekwars.server.campaign.pilot.skills.AstechSkill;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -204,41 +201,12 @@ class RepairTest {
     }
 
     @Test
-    void pilotIsFreeAfterACompleteRepair() {
-        campaign.set("DisableTechAdvancement", false);
-        // the worst roll, after which technicians retire
-        roll(1);
-
-        assertTrue(simpleRepair(UnitUtils.TECH_PILOT).finishRepair());
-
-        verify(unit, atLeastOnce()).setPilotIsRepairing(false);
-        verify(hanse, never()).addTotalTechs(anyInt(), anyInt());
-    }
-
-    @Test
-    void pilotsLearnFromACompleteRepair() {
-        campaign.set("DisableTechAdvancement", false).set("UseAdvanceRepair", true);
-        AstechSkill astech = new AstechSkill(PilotSkill.AsTechSkillID);
-        astech.setLevel(0);
-        SPilot pilot = new SPilot("Kai", 4, 5);
-        pilot.getSkills().add(astech);
-        when(unit.getPilot()).thenReturn(pilot);
-        roll(6);
-
-        assertTrue(simpleRepair(UnitUtils.TECH_PILOT).finishRepair());
-
-        assertEquals(2, astech.getLevel(), "two dice cannot reach more");
-        verify(hanse, never()).addTotalTechs(anyInt(), anyInt());
-    }
-
-    @Test
     void stoppedCompleteRepairGivesNoTechnician() {
         jobs.getRepairList().add(simpleRepair());
 
         jobs.stopAllRepairJobs(UNIT, hanse);
 
         assertTrue(jobs.getRepairList().isEmpty());
-        verify(unit).setPilotIsRepairing(false);
         verify(hanse, never()).addAvailableTechs(anyInt(), anyInt());
     }
 }

@@ -1324,7 +1324,6 @@ public final class CampaignMain implements Serializable {
         commands.put("ADDOMNIVARIANTMOD", new AddOmniVariantModCommand());
         commands.put("ADDPARTS", new AddPartsCommand());
         commands.put("ADDSONG", new AddSongCommand());
-        commands.put("ADDTRAIT", new AddTraitCommand());
         commands.put("ADMINADDSERVEROPFLAGS", new AdminAddServerOpFlagsCommand());
         commands.put("ADMINALLOWHOUSEDEFECTION", new AdminAllowHouseDefectionCommand());
         commands.put("ADMINCALCULATEHOUSERANKINGS", new AdminCalculateHouseRankingsCommand());
@@ -1588,7 +1587,6 @@ public final class CampaignMain implements Serializable {
         commands.put("REMOVEPILOT", new RemovePilotCommand());
         commands.put("REMOVESONG", new RemoveSongCommand());
         commands.put("REMOVESUBFACTION", new RemoveSubFactionCommand());
-        commands.put("REMOVETRAIT", new RemoveTraitCommand());
         commands.put("REMOVEVOTE", new RemoveVoteCommand());
         commands.put("REPAIRUNIT", new RepairUnitCommand());
         commands.put("REQUEST", new RequestCommand());
@@ -2860,67 +2858,6 @@ public final class CampaignMain implements Serializable {
         return count;
     }
 
-    /**
-     * Use to load a factions trait file.
-     *
-     * @param faction
-     *
-     * @return
-     *
-     * @author Torren (Jason Tighe)
-     */
-    public java.util.Vector<String> getFactionTraits(String faction) {
-        java.util.Vector<String> traits = new java.util.Vector<String>(1, 1);
-        java.io.File traitNames = new java.io.File("./data/pilotnames/" + faction.toLowerCase() + "traitnames.txt");
-
-        if (!traitNames.exists()) {
-            traitNames = new java.io.File("./data/pilotnames/commontraitnames.txt");
-        }
-
-        try {
-
-            MekWarsFileReader dis = new MekWarsFileReader(traitNames);
-            while (dis.ready()) {
-                traits.addElement(dis.readLine());
-            }
-            dis.close();
-        } catch (java.io.FileNotFoundException nf) {
-            LOGGER.error("File Not Found: " + traitNames);
-        } catch (Exception ex) {
-            LOGGER.error("Error loading Faction Traits: " + faction);
-            LOGGER.error(ex, "");
-        }
-
-        traits.trimToSize();
-        return traits;
-    }
-
-    public void saveFactionTraits(String faction, java.util.Vector<String> traits) {
-
-        java.io.File traitFile = new java.io.File("./data/pilotnames/" + faction.toLowerCase() + "traitnames.txt");
-
-        try {
-
-            if (!traitFile.exists()) {
-                traitFile.createNewFile();
-            }
-
-            java.io.FileOutputStream fos = new java.io.FileOutputStream(traitFile);
-            java.io.PrintStream p = new java.io.PrintStream(fos);
-
-            for (String tempTrait : traits) {
-                p.println(tempTrait);
-            }
-
-            p.close();
-            fos.close();
-
-        } catch (Exception ex) {
-            LOGGER.error("Error while saving trait file for faction: " + faction);
-            LOGGER.error(ex, "");
-        }
-    }
-
     public java.util.Hashtable<String, String> getOmniVariantMods() {
         return omniVariantMods;
     }
@@ -3180,7 +3117,7 @@ public final class CampaignMain implements Serializable {
     }
 
     public int getTotalRepairCosts(Entity unit, java.util.Vector<Integer> techs, java.util.Vector<Integer> rolls,
-          int pilotLevel, SHouse house) {
+          SHouse house) {
         double cost = 0;
         double totalArmorCost = 0;
         double internalCost = 0;
@@ -3197,17 +3134,13 @@ public final class CampaignMain implements Serializable {
         double techCost = 0;
         double techWorkMod = 0;
 
-        if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
-            techWorkMod = UnitUtils.getTechRoll(unit,
-                  0,
-                  UnitUtils.LOC_FRONT_ARMOR,
-                  techType,
-                  true,
-                  house.getTechLevel()) - baseRoll;
-        } else {
-            techType = pilotLevel;
-        }
+        techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
+        techWorkMod = UnitUtils.getTechRoll(unit,
+              0,
+              UnitUtils.LOC_FRONT_ARMOR,
+              techType,
+              true,
+              house.getTechLevel()) - baseRoll;
 
         techWorkMod = Math.max(techWorkMod, 0);
 
@@ -3242,20 +3175,16 @@ public final class CampaignMain implements Serializable {
         techCost = 0;
         techWorkMod = 0;
 
-        if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
-        }
+        techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
 
         for (int location = 0; location < unit.locations(); location++) {
             if (unit.getInternal(location) < unit.getOInternal(location)) {
-                if (techType != UnitUtils.TECH_PILOT) {
-                    techWorkMod = UnitUtils.getTechRoll(unit,
-                          location,
-                          UnitUtils.LOC_INTERNAL_ARMOR,
-                          techType,
-                          true,
-                          house.getTechLevel()) - baseRoll;
-                }
+                techWorkMod = UnitUtils.getTechRoll(unit,
+                      location,
+                      UnitUtils.LOC_INTERNAL_ARMOR,
+                      techType,
+                      true,
+                      house.getTechLevel()) - baseRoll;
 
                 techWorkMod = Math.max(techWorkMod, 0);
                 pointsToRepair = unit.getOInternal(location) - unit.getInternal(location);
@@ -3278,9 +3207,7 @@ public final class CampaignMain implements Serializable {
         techCost = 0;
         techWorkMod = 0;
 
-        if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
-        }
+        techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
 
         for (int location = 0; location < unit.locations(); location++) {
             for (int slot = 0; slot < unit.getNumberOfCriticalSlots(location); slot++) {
@@ -3292,14 +3219,12 @@ public final class CampaignMain implements Serializable {
                     continue;
                 }
                 if (cs.getType() == CriticalSlot.TYPE_SYSTEM && cs.getIndex() != Mek.SYSTEM_ENGINE) {
-                    if (techType != UnitUtils.TECH_PILOT) {
-                        techWorkMod = UnitUtils.getTechRoll(unit,
-                              location,
-                              slot,
-                              techType,
-                              true,
-                              house.getTechLevel()) - baseRoll;
-                    }
+                    techWorkMod = UnitUtils.getTechRoll(unit,
+                          location,
+                          slot,
+                          techType,
+                          true,
+                          house.getTechLevel()) - baseRoll;
 
                     critCost = SUnit.getCritCost(unit, cs);
                     techWorkMod = Math.max(techWorkMod, 0);
@@ -3328,9 +3253,7 @@ public final class CampaignMain implements Serializable {
         techCost = 0;
         techWorkMod = 0;
 
-        if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
-        }
+        techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
 
         for (int location = 0; location < unit.locations(); location++) {
             for (int slot = 0; slot < unit.getNumberOfCriticalSlots(location); slot++) {
@@ -3345,14 +3268,12 @@ public final class CampaignMain implements Serializable {
                     Mounted mounted = cs.getMount();
 
                     if (mounted.getType() instanceof WeaponType) {
-                        if (techType != UnitUtils.TECH_PILOT) {
-                            techWorkMod = UnitUtils.getTechRoll(unit,
-                                  location,
-                                  slot,
-                                  techType,
-                                  true,
-                                  house.getTechLevel()) - baseRoll;
-                        }
+                        techWorkMod = UnitUtils.getTechRoll(unit,
+                              location,
+                              slot,
+                              techType,
+                              true,
+                              house.getTechLevel()) - baseRoll;
 
                         critCost = SUnit.getCritCost(unit, cs);
                         techWorkMod = Math.max(techWorkMod, 0);
@@ -3383,9 +3304,7 @@ public final class CampaignMain implements Serializable {
         techCost = 0;
         techWorkMod = 0;
 
-        if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
-        }
+        techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
 
         for (int location = 0; location < unit.locations(); location++) {
             for (int slot = 0; slot < unit.getNumberOfCriticalSlots(location); slot++) {
@@ -3400,14 +3319,12 @@ public final class CampaignMain implements Serializable {
                     Mounted mounted = cs.getMount();
 
                     if (!(mounted.getType() instanceof WeaponType)) {
-                        if (techType != UnitUtils.TECH_PILOT) {
-                            techWorkMod = UnitUtils.getTechRoll(unit,
-                                  location,
-                                  slot,
-                                  techType,
-                                  true,
-                                  house.getTechLevel()) - baseRoll;
-                        }
+                        techWorkMod = UnitUtils.getTechRoll(unit,
+                              location,
+                              slot,
+                              techType,
+                              true,
+                              house.getTechLevel()) - baseRoll;
 
                         critCost = SUnit.getCritCost(unit, cs);
                         techWorkMod = Math.max(techWorkMod, 0);
@@ -3441,9 +3358,7 @@ public final class CampaignMain implements Serializable {
         int location = 0, slot = 0;
         CriticalSlot cs = null;
 
-        if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
-        }
+        techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
 
         for (int x = UnitUtils.LOC_CENTER_TORSO; x <= UnitUtils.LOC_LT; x++) {
             for (int y = 0; y < unit.getNumberOfCriticalSlots(x); y++) {
@@ -3472,9 +3387,7 @@ public final class CampaignMain implements Serializable {
             }
         }
 
-        if (techType != UnitUtils.TECH_PILOT) {
-            techWorkMod = UnitUtils.getTechRoll(unit, location, slot, techType, true, house.getTechLevel()) - baseRoll;
-        }
+        techWorkMod = UnitUtils.getTechRoll(unit, location, slot, techType, true, house.getTechLevel()) - baseRoll;
 
         critCost = SUnit.getCritCost(unit, cs);
         techWorkMod = Math.max(techWorkMod, 0);
@@ -3521,7 +3434,7 @@ public final class CampaignMain implements Serializable {
         int totalCrits = 1;
         int year = getIntegerConfig("CampaignYear");
 
-        if (techType < UnitUtils.TECH_PILOT) {
+        if (techType <= UnitUtils.TECH_ELITE) {
             techCost = mekwars.server.campaign.CampaignMain.campaignMain.getIntegerConfig(UnitUtils.techDescription(
                   techType) +
                                                                                                 "TechRepairCost");

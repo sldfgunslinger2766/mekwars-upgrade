@@ -440,11 +440,6 @@ public interface IClient {
     String getCacheDir();
 
     /**
-     * Loads server-defined "trait" files used by the campaign rules.
-     */
-    void loadServerTraitFiles();
-
-    /**
      * Loads/initializes the embedded MegaMek game client used to actually play battles.
      */
     void loadMegaMekClient();

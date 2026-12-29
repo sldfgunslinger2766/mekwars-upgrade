@@ -338,10 +338,8 @@ public class RepairTrackingThread extends Thread {
                     CampaignMain.campaignMain.toUser("FSM|Repair order cancelled.",
                           repairOrder.getUsername(),
                           false);
-                    if (repairOrder.isSimpleRepair() || (repairOrder.getTechType() == UnitUtils.TECH_PILOT)) {
-                        // a complete repair does not take technicians from the available ones
-                        unit.setPilotIsRepairing(false);
-                    } else {
+                    // a complete repair does not take technicians from the available ones
+                    if (!repairOrder.isSimpleRepair()) {
                         player.addAvailableTechs(repairOrder.getTechType(), 1);
                     }
                     repairOrder.stopRepair();
@@ -367,7 +365,7 @@ public class RepairTrackingThread extends Thread {
                 if (repairOrder.getUnitID() == unitID) {
                     try {
                         int techType = repairOrder.getTechType();
-                        if (!repairOrder.isSimpleRepair() && (techType != UnitUtils.TECH_PILOT)) {
+                        if (!repairOrder.isSimpleRepair()) {
                             player.addAvailableTechs(techType, 1);
                         }
                     } catch (Exception ex) {}
@@ -378,7 +376,6 @@ public class RepairTrackingThread extends Thread {
         }
         try {
             mekwars.server.campaign.SUnit unit = player.getUnit(unitID);
-            unit.setPilotIsRepairing(false);
             CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toString(true),
                   player.getName(),
                   false);

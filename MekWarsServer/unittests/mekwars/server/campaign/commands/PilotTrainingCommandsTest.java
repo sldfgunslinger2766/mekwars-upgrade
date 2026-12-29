@@ -43,6 +43,9 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import java.util.Vector;
 
+import megamek.common.units.BipedMek;
+import megamek.common.units.Mek;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SPlayer;
@@ -211,21 +214,6 @@ class PilotTrainingCommandsTest extends CommandTestBase {
     }
 
     @Test
-    void soldAstechNeedsTheOldNumberOfTechniciansAgain() {
-        campaign.set("chanceforATforMek", 10);
-        int bays = pilot.getBayModifier();
-        promote("Astech");
-        assertEquals(bays - 1, pilot.getBayModifier());
-
-        promote("Astech");
-        assertMessage("already has that skill");
-
-        demote("Astech");
-        assertEquals(bays, pilot.getBayModifier());
-        assertEquals(1000 - 10 + 5, pilot.getExperience());
-    }
-
-    @Test
     void unknownSkillIsRefused() {
         promote("Juggling");
         assertMessage("There is no skill Juggling");
@@ -234,19 +222,29 @@ class PilotTrainingCommandsTest extends CommandTestBase {
     }
 
     @Test
-    void astechIsSoldLevelByLevel() {
-        campaign.set("chanceforATforMek", 10).set("UseAdvanceRepair", true);
-        promote("Astech");
-        promote("Astech");
-        assertEquals(1, pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel());
-        assertEquals(1000 - 10 - 20, pilot.getExperience());
+    void abilityWithAChoiceIsBoughtWithARandomOne() {
+        campaign.set("chanceforRMforMek", 40);
+        doReturn(1).when(campaign.main()).getRandomNumber(3);
 
-        demote("Astech");
-        assertEquals(0, pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel());
-        assertEquals(1000 - 10 - 20 + 10, pilot.getExperience());
+        promote("RM");
 
-        demote("Astech");
-        assertFalse(pilot.getSkills().has(PilotSkill.AsTechSkillID));
-        assertEquals(1000 - 10 - 20 + 10 + 5, pilot.getExperience());
+        assertEquals(960, pilot.getExperience());
+        assertEquals("Long", pilot.getAbilityChoice(PilotAbility.RANGE_MASTER.getId()));
+        demote("RM");
+        assertFalse(pilot.hasAbilityChoice(PilotAbility.RANGE_MASTER.getId()));
+        assertEquals(0, pilot.getMegaMekOptions().size());
+    }
+
+    @Test
+    void sandblasterIsNotSoldToAPilotWithoutAMatchingWeapon() {
+        campaign.set("chanceforSBforMek", 40);
+        Mek mek = new BipedMek();
+        when(unit.getEntity()).thenReturn(mek);
+
+        promote("Sandblaster");
+
+        assertMessage("has no weapon for Sandblaster");
+        assertEquals(1000, pilot.getExperience());
+        assertFalse(pilot.getSkills().has(PilotAbility.SANDBLASTER.getId()));
     }
 }

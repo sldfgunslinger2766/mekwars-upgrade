@@ -165,13 +165,11 @@ class SUnitTest {
         SHouse house = mock(SHouse.class);
         when(house.getIntegerConfig("TechsForHeavyMek")).thenReturn(6);
 
-        assertEquals(4, SUnit.getHangarSpaceRequired(Unit.MEK, Unit.HEAVY, 0, "A", null));
-        assertEquals(6, SUnit.getHangarSpaceRequired(Unit.MEK, Unit.HEAVY, 0, "A", house));
-        assertEquals(5, SUnit.getHangarSpaceRequired(Unit.MEK, Unit.HEAVY, -1, "A", house));
-        assertEquals(0, SUnit.getHangarSpaceRequired(Unit.MEK, Unit.HEAVY, -9, "A", house));
-        assertEquals(9, SUnit.getHangarSpaceRequired(Unit.MEK, Unit.HEAVY, 0, "A", false, house));
-        assertEquals(0, SUnit.getHangarSpaceRequired(Unit.PROTOMEK, Unit.LIGHT, 0, "A", house));
-        assertEquals(0, SUnit.getHangarSpaceRequired(Unit.INFANTRY, Unit.LIGHT, 0, "Foot Platoon", house));
+        assertEquals(4, SUnit.getHangarSpaceRequired(Unit.MEK, Unit.HEAVY, "A", null));
+        assertEquals(6, SUnit.getHangarSpaceRequired(Unit.MEK, Unit.HEAVY, "A", house));
+        assertEquals(9, SUnit.getHangarSpaceRequired(Unit.MEK, Unit.HEAVY, "A", false, house));
+        assertEquals(0, SUnit.getHangarSpaceRequired(Unit.PROTOMEK, Unit.LIGHT, "A", house));
+        assertEquals(0, SUnit.getHangarSpaceRequired(Unit.INFANTRY, Unit.LIGHT, "Foot Platoon", house));
     }
 
     @ParameterizedTest

@@ -188,7 +188,7 @@ class RepairCommandsTest extends CommandTestBase {
     private int costOfAll() {
         Vector<Integer> techs = new Vector<>(Collections.nCopies(7, UnitUtils.TECH_GREEN));
         Vector<Integer> rolls = new Vector<>(Collections.nCopies(7, 7));
-        return campaign.main().getTotalRepairCosts(entity, techs, rolls, 0, davion);
+        return campaign.main().getTotalRepairCosts(entity, techs, rolls, davion);
     }
 
     @Test
@@ -243,18 +243,16 @@ class RepairCommandsTest extends CommandTestBase {
     }
 
     @Test
-    void pilotIsOnlyBusyIfTheRepairBegins() {
+    void pilotsAndMissingTechniciansRepairNothing() {
         damage(Mek.LOC_LEFT_ARM);
-        int pilotId = unit.getPilot().getPilotId();
-        when(unit.getLastCombatPilot()).thenReturn(pilotId);
         when(hanse.getAvailableTechs()).thenReturn(new Vector<>(List.of(0, 0, 0, 0)));
-        send(new SimpleRepairCommand(), UNIT + "#4#7" + "#0#7".repeat(5), hanse);
+        repairAll(UnitUtils.TECH_GREEN, 7);
         assertMessage("You do not have any Green techs");
-        verify(unit, never()).setPilotIsRepairing(true);
 
-        repairAll(UnitUtils.TECH_PILOT, 7);
+        // the number of the former tech type of the pilot
+        repairAll(4, 7);
+        assertMessage("These technicians or rolls are not possible");
 
-        verify(unit).setPilotIsRepairing(true);
-        assertEquals(1, jobs.getRepairList().size());
+        assertTrue(jobs.getRepairList().isEmpty());
     }
 }

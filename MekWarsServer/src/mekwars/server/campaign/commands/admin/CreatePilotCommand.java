@@ -53,7 +53,6 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.pilot.SPilotSkills;
 import mekwars.server.campaign.pilot.skills.SPilotSkill;
-import mekwars.server.campaign.pilot.skills.TraitSkill;
 
 // syntanx /c createunit#filename#flavortext#gunnery#pilot#skill1,skill2,skill3
 public class CreatePilotCommand implements mekwars.server.campaign.commands.Command {
@@ -133,9 +132,7 @@ public class CreatePilotCommand implements mekwars.server.campaign.commands.Comm
                 }
 
                 if (pSkill != null) {
-                    if (pSkill instanceof TraitSkill) {
-                        ((TraitSkill) pSkill).assignTrait(pilot);
-                    }
+                    pSkill.choose(null, pilot);
                     pSkill.addToPilot(pilot);
                     pSkill.modifyPilot(pilot);
                 }

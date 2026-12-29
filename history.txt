@@ -4,6 +4,25 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Pilots can have all special abilities that work in MegaMek, among them Jumping Jack, Range Master, Sniper and the Terrain
+  Masters: 41 new ones. All are off. Give them a chance, or a price with PlayersCanBuyPilotUpgrades, in the new table on
+  the page "Pilot Skills" of the server and faction configuration (chancefor<abbreviation>for<unit type>). The column "BV"
+  is what an ability adds to the battle value, 0 by default. The windows to buy and sell skills and the list in the help
+  menu show all abilities with the descriptions of MegaMek.
+  - Pilots choose at random what Gunnery Specialization, Range Master, Environmental Specialist, Human TRO and
+    Sandblaster apply to. Sandblaster needs a weapon that hits in clusters.
+  - The game option pilot_advantages must be on, for Edge the option edge, and neural_interface_mode for implants.
++ Removed, operators please note:
+  - The skills that only MekWars had: Astech, Gifted, Med Tech, Natural Aptitude (Gunnery and Piloting), Quick Study,
+    Survivalist and Trait. The skills Gunnery/Ballistic, Gunnery/Laser and Gunnery/Missile, which MegaMek no longer has.
+    Pilots with these skills in old saves cannot be loaded correctly.
+  - Their settings: chancefor... of these skills, GiftedPercent, MedTechAmountHealedPerTick, USEFLATGUNNERY...MODIFIER,
+    GunneryBallisticBaseBVMod, GunneryLaserBaseBVMod and GunneryMissileBaseBVMod. The commands AddTrait and
+    RemoveTrait, and the files ...traitnames.txt, which are no longer used.
+  - With Astech, the option to let pilots repair their own units.
++ Pain Shunt works in battles. Before, MegaMek did not know the name that MekWars used, and the unit could not take part.
++ An ability that MegaMek does not know no longer keeps a unit out of a battle. The log names it.
++ The base skills of a faction (its new pilots) work at once, not only after a restart of the server.
 + Operators decide who may use MegaMek's tools for game masters in battles. "Allow GM Tools In Battles" and "GM Min Level"
   are on the page "Combat" of the server configuration (AllowGameMasterTools, GameMasterMinLevel). They are off by
   default; before, any player could become the game master by a vote. A permitted player opens the battle with "View game" and enters /gm:
@@ -40,11 +59,8 @@ New MM 0.49
   - AdminSetPlanetOriginalOwner only accepts factions that exist, and saves their full name.
   - AddParts, RemoveParts and StripAllPartsCache save the player at once, and say so if there is no such player, as
     ViewPlayerParts does.
-  - Traits no longer help pilots to gain skills that are not meant for their type of unit, such as Dodge in a tank.
-  - Selling the second level of Astech gives back that level only, not the whole skill.
-  - A pilot who repairs the own unit completely (UseSimpleRepair) is free again afterwards, can improve in Astech, and no
-    longer lets the repair fail with a bad roll. A stopped complete repair does not give an additional technician,
-    and neither does the promotion of a technician after one.
+  - A stopped complete repair (UseSimpleRepair) does not give an additional technician, and neither does the promotion
+    of a technician after one.
   - Players see only the repair jobs of their own units.
   - Extra repod costs that were entered with the name of a unit file count again, and are also charged.
   - The news feed is in UTF-8, so that letters like "é" are correct.

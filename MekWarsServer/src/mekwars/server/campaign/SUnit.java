@@ -65,6 +65,7 @@ import mekwars.common.CampaignData;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.Unit;
 import mekwars.common.campaign.operations.Operation;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.campaign.targetsystems.TargetSystem;
 import mekwars.common.campaign.targetsystems.TargetTypeOutOfBoundsException;
@@ -74,8 +75,8 @@ import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.pilot.SPilotSkills;
+import mekwars.server.campaign.pilot.skills.MegaMekAbilitySkill;
 import mekwars.server.campaign.pilot.skills.SPilotSkill;
-import mekwars.server.campaign.pilot.skills.TraitSkill;
 import mekwars.server.campaign.pilot.skills.WeaponSpecialistSkill;
 import mekwars.server.campaign.util.SerializedMessage;
 import mekwars.server.util.QuirkHandler;
@@ -95,7 +96,6 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
     private Integer scrappableFor = -1;
 
     private long passesMaintenanceUntil = 0;
-    private boolean pilotIsRepairing = false;
 
     private Entity unitEntity = null;
     private int lastCombatPilot = -1;
@@ -336,7 +336,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
     /**
      * Return the number of techs/bays required for a unit of given size/type.
      */
-    public static int getHangarSpaceRequired(int typeid, int weightclass, int baymod, String model, SHouse faction) {
+    public static int getHangarSpaceRequired(int typeid, int weightclass, String model, SHouse faction) {
 
         if (typeid == Unit.PROTOMEK) {
             return 0;
@@ -362,11 +362,6 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
             result = CampaignMain.campaignMain.getIntegerConfig(techAmount);
         }
 
-        if (!CampaignMain.campaignMain.isUsingAdvanceRepair()) {
-            // skill)
-            result += baymod;
-        }
-
         // no negative techs
         if (result < 0) {
             result = 0;
@@ -375,14 +370,13 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         return result;
     }
 
-    public static int getHangarSpaceRequired(int typeid, int weightclass, int baymod, String model,
+    public static int getHangarSpaceRequired(int typeid, int weightclass, String model,
           boolean unitSupported, SHouse faction) {
         if (unitSupported) {
-            return mekwars.server.campaign.SUnit.getHangarSpaceRequired(typeid, weightclass, baymod, model, faction);
+            return mekwars.server.campaign.SUnit.getHangarSpaceRequired(typeid, weightclass, model, faction);
         }
         return (int) (mekwars.server.campaign.SUnit.getHangarSpaceRequired(typeid,
               weightclass,
-              baymod,
               model,
               faction) * CampaignMain.campaignMain.getFloatConfig("NonFactionUnitsIncreasedTechs"));
     }
@@ -394,7 +388,6 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
     public static int getHangarSpaceRequired(mekwars.server.campaign.SUnit u, SHouse faction) {
         return mekwars.server.campaign.SUnit.getHangarSpaceRequired(u.getType(),
               u.getWeightClass(),
-              u.getPilot().getBayModifier(),
               u.getModelName(),
               faction);
     }
@@ -403,13 +396,11 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         if (unitSupported) {
             return mekwars.server.campaign.SUnit.getHangarSpaceRequired(u.getType(),
                   u.getWeightClass(),
-                  u.getPilot().getBayModifier(),
                   u.getModelName(),
                   faction);
         }
         return mekwars.server.campaign.SUnit.getHangarSpaceRequired(u.getType(),
               u.getWeightClass(),
-              u.getPilot().getBayModifier(),
               u.getModelName(),
               unitSupported,
               faction);
@@ -584,7 +575,15 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
             while (skillList.hasMoreTokens()) {
                 String skill = skillList.nextToken();
 
-                if (skill.toLowerCase().startsWith("weapon_specialist")) {
+                // options with a choice come as "name value"
+                String optionName = skill.split(" ", 2)[0];
+                PilotAbility ability = PilotAbility.fromOptionName(optionName);
+
+                if ((ability != null) && ability.hasChoice()) {
+                    pilot.addMegaMekOption(new MegaMekPilotOption(ability.getOptionName(), true));
+                    pilot.getSkills().add(SPilotSkills.getPilotSkill(ability.getId()));
+                    pilot.setAbilityChoice(ability.getId(), skill.substring(optionName.length()).trim());
+                } else if (skill.toLowerCase().startsWith("weapon_specialist")) {
                     pilot.addMegaMekOption(new MegaMekPilotOption("weapon_specialist", true));
                     pilot.getSkills().add(SPilotSkills.getPilotSkill(PilotSkill.WeaponSpecialistSkillID));
                     pilot.setWeapon(skill.substring("weapon_specialist".length()).trim());
@@ -680,9 +679,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
                 } else {pSkill = SPilotSkills.getPilotSkill(skill);}
 
                 if (pSkill != null) {
-                    if (pSkill instanceof TraitSkill) {
-                        ((TraitSkill) pSkill).assignTrait(pilot);
-                    }
+                    pSkill.choose(cm.getEntity(), pilot);
                     pSkill.addToPilot(pilot);
                     pSkill.modifyPilot(pilot);
                 }
@@ -819,7 +816,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         }
 
         if (toPlayer) {
-            msg.append(getPilotIsReparing());
+            msg.append(false);// unused var
         }
         if (!toPlayer) {
             msg.append(getLastCombatPilot());
@@ -1296,6 +1293,12 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
             }
         }
 
+        for (PilotSkill skill : p.getSkills().getPilotSkills()) {
+            if ((skill instanceof MegaMekAbilitySkill abilitySkill) && abilitySkill.needsChoice(p)) {
+                abilitySkill.choose(getEntity(), p);
+            }
+        }
+
         p.setUnitType(getType());
         super.setPilot(p);
     }
@@ -1497,14 +1500,6 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         }
 
         return skillBV;
-    }
-
-    public void setPilotIsRepairing(boolean repair) {
-        pilotIsRepairing = repair;
-    }
-
-    public boolean getPilotIsReparing() {
-        return pilotIsRepairing;
     }
 
     public int getLastCombatPilot() {

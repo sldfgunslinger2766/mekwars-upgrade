@@ -18,7 +18,8 @@ One row for each pilot. A click on a column header sorts the table.
  * Unit Type and Weight Class: those of the unit, or those that a pilot in the
    queue can be assigned to
  * Gunnery and Piloting
- * Special Abilities: with the weapon of a specialist and the name of a trait.
+ * Special Abilities: with the weapon of a specialist and what the pilot has
+   chosen for other abilities, such as the range of a Range Master.
    The tooltip shows the whole list if it does not fit.
  * Experience
 
@@ -50,11 +51,6 @@ HOW IT WORKS
    not change for it. It is updated together with the headquarters.
  * CPersonalPilotQueues.getAllPilots() copies the queues, because messages of
    the server can change them while the tab is drawn.
-
-
-FIXED ALONG THE WAY
--------------------
- * The client did not read the trait of pilots in the personal queue.
 
 
 TESTS

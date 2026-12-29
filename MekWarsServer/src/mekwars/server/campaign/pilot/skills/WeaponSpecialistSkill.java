@@ -56,6 +56,7 @@ package mekwars.server.campaign.pilot.skills;
 import java.util.Enumeration;
 import java.util.Hashtable;
 
+import jakarta.annotation.Nullable;
 import megamek.common.battleValue.BVCalculator;
 import megamek.common.equipment.WeaponMounted;
 import megamek.common.units.Entity;
@@ -115,10 +116,9 @@ public class WeaponSpecialistSkill extends SPilotSkill {
 
     @Override
     public int getBVMod(Entity unit, SPilot pilot) {
-        //new bv cost for GunneryX and Weapon Specialist skills,
+        //new bv cost for the Weapon Specialist skill,
         //also known as "if it gets a 1 better gunnery with all its weapons then it should pay for the full level of gunnery"
         //the formula applies the "PilotBVSkillMultiplier" delta to (bv% of effected weapons verse all weapons)
-        //parallel code is used in GunneryLaserSkill.java, GunneryMissileSkill.java, GunneryBallisticsSkill.java, and WeaponSpecialistSkill.java
         double sumWeaponBV = 0;
         double effectedWeaponBV = 0;
         double bvSkillDelta =
@@ -131,6 +131,14 @@ public class WeaponSpecialistSkill extends SPilotSkill {
             }
         }
         return (int) (unit.calculateBattleValue(false, true) * (effectedWeaponBV / sumWeaponBV) * (bvSkillDelta - 1));
+    }
+
+    @Override
+    public boolean choose(@Nullable Entity entity, Pilot pilot) {
+        if (entity != null) {
+            assignWeapon(entity, pilot);
+        }
+        return true;
     }
 
     public void assignWeapon(Entity entity, Pilot pilot) {

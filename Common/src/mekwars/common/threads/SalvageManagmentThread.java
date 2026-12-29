@@ -47,13 +47,12 @@ import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
-import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.util.UnitUtils;
 
 /**
  * Client-side background thread that periodically processes a queue of pending unit "salvage" work
  * orders (one queue per tech skill level, see {@link UnitUtils#TECH_GREEN} through
- * {@link UnitUtils#TECH_PILOT}), simulating techs/pilots stripping parts/armor/structure off a unit
+ * {@link UnitUtils#TECH_ELITE}), simulating techs stripping parts/armor/structure off a unit
  * at a fixed cadence and sending completed salvage attempts to the server via
  * {@link IClient#sendChat(String)} (as a {@code /c salvageunit#...} campaign command).
  * <p>
@@ -71,10 +70,10 @@ public class SalvageManagmentThread extends Thread {
     private final static MMLogger LOGGER = MMLogger.create(SalvageManagmentThread.class);
     /**
      * One {@link ConcurrentLinkedQueue} per tech type, indexed by tech level constant (e.g.
-     * {@link UnitUtils#TECH_GREEN}..{@link UnitUtils#TECH_PILOT}); each queue holds pending
+     * {@link UnitUtils#TECH_GREEN}..{@link UnitUtils#TECH_ELITE}); each queue holds pending
      * "#"-delimited salvage work order strings for that tech type.
      */
-    private final Vector<ConcurrentLinkedQueue<String>> workOrders = new Vector<>(5, 1);
+    private final Vector<ConcurrentLinkedQueue<String>> workOrders = new Vector<>(4, 1);
     private final IClient client;
     /** Milliseconds between processing passes; defaults to 1000ms unless overridden by the constructor. */
     private long averageRepairTime = 1000;
@@ -82,7 +81,7 @@ public class SalvageManagmentThread extends Thread {
     /**
      * Sets the salvage-processing cadence (only if it's greater than 1000ms; otherwise the default
      * of 1000ms is kept) and initializes one empty work order queue for every tech type from
-     * {@link UnitUtils#TECH_GREEN} through {@link UnitUtils#TECH_PILOT}.
+     * {@link UnitUtils#TECH_GREEN} through {@link UnitUtils#TECH_ELITE}.
      *
      * @param repairTime desired delay in milliseconds between processing passes (ignored, keeping
      *                   the 1000ms default, if not greater than 1000)
@@ -96,7 +95,7 @@ public class SalvageManagmentThread extends Thread {
 
         this.client = client;
 
-        for (int x = 0; x <= UnitUtils.TECH_PILOT; x++) {
+        for (int x = 0; x <= UnitUtils.TECH_ELITE; x++) {
             ConcurrentLinkedQueue<String> tempVector = new ConcurrentLinkedQueue<>();
             workOrders.add(tempVector);
         }
@@ -128,11 +127,10 @@ public class SalvageManagmentThread extends Thread {
 
     /**
      * Walks each tech-type queue in {@link #workOrders} (from {@link UnitUtils#TECH_GREEN} to
-     * {@link UnitUtils#TECH_PILOT}) and, for each one that has pending orders and at least one
+     * {@link UnitUtils#TECH_ELITE}) and, for each one that has pending orders and at least one
      * available tech of that type, pops orders off the queue and either cancels them (removing them
-     * outright) if they're no longer valid — e.g. the target unit can't be found, the pilot lacks
-     * the AsTech skill, the pilot is already busy repairing, or the targeted armor/internal/critical
-     * has already been salvaged or is damaged — or leaves them queued if not yet actionable.
+     * outright) if they're no longer valid — e.g. the target unit can't be found, or the targeted
+     * armor/internal/critical has already been salvaged or is damaged — or leaves them queued if not yet actionable.
      * Valid, actionable orders are completed by sending a {@code /c salvageunit#...} chat command to
      * the server and removing the order, decrementing the count of available techs for that pass so
      * each tech only performs one salvage action per invocation.
@@ -141,10 +139,8 @@ public class SalvageManagmentThread extends Thread {
      * the {@link CUnit} being salvaged while validating/consuming its order.
      */
     private void processWorkOrders() {
-        int availableTechs = 1;
-
         synchronized (workOrders) {
-            for (int pos = UnitUtils.TECH_GREEN; pos <= UnitUtils.TECH_PILOT; pos++) {
+            for (int pos = UnitUtils.TECH_GREEN; pos <= UnitUtils.TECH_ELITE; pos++) {
 
                 //no work orders for these techs on to the next one
                 if (workOrders.elementAt(pos).size() <= 0) {
@@ -152,14 +148,12 @@ public class SalvageManagmentThread extends Thread {
                 }
 
                 //No techs for this type what so ever! buy more!
-                if (pos != UnitUtils.TECH_PILOT && client.getPlayer().getTotalTechs().get(pos) <= 0) {
+                if (client.getPlayer().getTotalTechs().get(pos) <= 0) {
                     client.systemMessage(String.format("You have pending work orders for %s techs, but have none on your pay roll.", UnitUtils.techDescription(pos)));
                     continue;
                 }
 
-                if (pos != UnitUtils.TECH_PILOT) {
-                    availableTechs = client.getPlayer().getAvailableTechs().get(pos);
-                }
+                int availableTechs = client.getPlayer().getAvailableTechs().get(pos);
 
                 //all techs are busy to keep it moving.
                 if (availableTechs <= 0) {
@@ -193,20 +187,6 @@ public class SalvageManagmentThread extends Thread {
                     }
 
                     synchronized (unit) {
-                        if (pos == UnitUtils.TECH_PILOT && !unit.getPilot().getSkills().has(PilotSkill.AsTechSkillID)) {
-                            client.systemMessage(new StringBuilder("Work order found for the pilot of ")
-                                  .append(unit.getModelName())
-                                  .append(" however the pilot cannot salvage this unit.<br>The work order has been terminated.")
-                                  .toString());
-                            workQueue.remove();
-                            continue;
-                        }
-
-                        //Pilot is busy repairing wait for the next round.
-                        if (pos == UnitUtils.TECH_PILOT && unit.getPilotIsRepairing()) {
-                            continue;
-                        }
-
                         //check to see if CS are viable before anything else.
                         if (!armor) {
                             CriticalSlot criticalSlot = unit.getEntity().getCritical(location, slot);
@@ -298,7 +278,7 @@ public class SalvageManagmentThread extends Thread {
     public void removeAllWorkOrders(int unitID) {
         String id = Integer.toString(unitID);
 
-        for (int tech = UnitUtils.TECH_GREEN; tech <= UnitUtils.TECH_PILOT; tech++) {
+        for (int tech = UnitUtils.TECH_GREEN; tech <= UnitUtils.TECH_ELITE; tech++) {
             workOrders.elementAt(tech).removeIf(repair -> repair.startsWith(String.format("%s#", id)));
         }
     }
@@ -334,7 +314,7 @@ public class SalvageManagmentThread extends Thread {
      * @return true if a matching pending work order exists
      */
     public boolean isQueued(int Location, int slot, int unitId) {
-        for (int tech = UnitUtils.TECH_GREEN; tech <= UnitUtils.TECH_PILOT; tech++) {
+        for (int tech = UnitUtils.TECH_GREEN; tech <= UnitUtils.TECH_ELITE; tech++) {
             for (String repair : workOrders.elementAt(tech)) {
                 if (repair.indexOf(Integer.toString(unitId)) == 0) {
                     StringTokenizer order = new StringTokenizer(repair, "#");
@@ -364,7 +344,7 @@ public class SalvageManagmentThread extends Thread {
     public boolean hasQueuedOrders(int unitID) {
         String id = Integer.toString(unitID);
 
-        for (int tech = UnitUtils.TECH_GREEN; tech <= UnitUtils.TECH_PILOT; tech++) {
+        for (int tech = UnitUtils.TECH_GREEN; tech <= UnitUtils.TECH_ELITE; tech++) {
             for (String repair : workOrders.elementAt(tech)) {
                 if (repair.startsWith(String.format("%s#", id))) {
                     return true;
@@ -388,7 +368,7 @@ public class SalvageManagmentThread extends Thread {
         StringBuilder data = new StringBuilder("None.");
         CUnit unit = client.getPlayer().getUnit(unitID);
 
-        for (int tech = UnitUtils.TECH_GREEN; tech <= UnitUtils.TECH_PILOT; tech++) {
+        for (int tech = UnitUtils.TECH_GREEN; tech <= UnitUtils.TECH_ELITE; tech++) {
             for (String repair : workOrders.elementAt(tech)) {
                 if (repair.indexOf(Integer.toString(unitID)) == 0) {
                     StringTokenizer order = new StringTokenizer(repair, "#");

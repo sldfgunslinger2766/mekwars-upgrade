@@ -74,10 +74,9 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
-import mekwars.server.campaign.pilot.skills.AstechSkill;
 import mekwars.server.campaign.pilot.skills.EdgeSkill;
+import mekwars.server.campaign.pilot.skills.MegaMekAbilitySkill;
 import mekwars.server.campaign.pilot.skills.SPilotSkill;
-import mekwars.server.campaign.pilot.skills.TraitSkill;
 import mekwars.server.campaign.pilot.skills.WeaponSpecialistSkill;
 import mekwars.server.campaign.util.SerializedMessage;
 
@@ -209,18 +208,6 @@ public class SPilot extends Pilot {
             // leveling Gunnery and Piloting.
             differential = 0;
         }
-        /*
-         * Adjust the differential for NaturalAptitudes. Push the differential
-         * towards the skill we want to get.
-         *
-         * Note that this "push" creates 2/4 gunners and 4/3 pilots.
-         */
-        if (getSkills().has(PilotSkill.NaturalAptitudeGunnerySkillID)) {
-            differential++;
-        }
-        if (getSkills().has(PilotSkill.NaturalAptitudePilotingSkillID)) {
-            differential--;
-        }
 
         // save BV for before and after comparison
         int oldBV = unit.getBVForMatch();
@@ -314,13 +301,14 @@ public class SPilot extends Pilot {
         if (!shouldLevelUp && !shouldLevelDown && pilotsCanGainSkills) {
 
             int chanceToGainSkill = house.getIntegerConfig("SkillLevelChance");
-            if (unit.getPilot().getSkills().has(PilotSkill.GiftedID)) {
-                chanceToGainSkill += house.getIntegerConfig("GiftedPercent");
-            }
 
             int dieRoll = CampaignMain.campaignMain.getRandomNumber(100) + 1;
             if (dieRoll < chanceToGainSkill) {
                 skillToAdd = SPilotSkills.getRandomSkill(this, unit.getType());
+                if ((skillToAdd != null) && !skillToAdd.choose(unit.getEntity(), this)) {
+                    // the unit has no weapon for this skill
+                    skillToAdd = null;
+                }
             }
         }
 
@@ -368,9 +356,8 @@ public class SPilot extends Pilot {
             }
 
             /*
-             * The natural aptitude skills sometimes make it possible to get an
-             * otherwise banned level up. Check to make sure that the
-             * piloting/gunnery level rolled isn't going to break the caps.
+             * Check to make sure that the piloting/gunnery level rolled isn't
+             * going to break the caps.
              *
              * If there is an underage, check the opposite skill and switch the
              * upgrade if possible. If a flip isn't allowed, don't return and
@@ -462,20 +449,10 @@ public class SPilot extends Pilot {
 
         if (skillToAdd != null) {
 
-            // special accommodation for WS and Trait
-            if (skillToAdd instanceof WeaponSpecialistSkill) {
-                ((WeaponSpecialistSkill) skillToAdd).assignWeapon(unit.getEntity(), this);
-            } else if (skillToAdd instanceof TraitSkill) {
-                ((TraitSkill) skillToAdd).assignTrait(this);
-            } else if (skillToAdd instanceof EdgeSkill) {
+            if (skillToAdd instanceof EdgeSkill) {
                 if (getSkills().has(PilotSkill.EdgeSkillID)) {
                     skillToAdd = (SPilotSkill) getSkills().getPilotSkill(PilotSkill.EdgeSkillID);
                     ((EdgeSkill) skillToAdd).setLevel(skillToAdd.getLevel() + 1);
-                }
-            } else if (skillToAdd instanceof AstechSkill) {
-                if (getSkills().has(PilotSkill.AsTechSkillID)) {
-                    skillToAdd = (SPilotSkill) getSkills().getPilotSkill(PilotSkill.AsTechSkillID);
-                    ((AstechSkill) skillToAdd).setLevel(skillToAdd.getLevel() + 1);
                 }
             }
 
@@ -484,10 +461,6 @@ public class SPilot extends Pilot {
             unit.setPilot(this);// refresh pilot! HACKY! CHANGE!
 
             int newBV = unit.getBVForMatch();
-
-            if (skillToAdd instanceof AstechSkill && !CampaignMain.campaignMain.isUsingAdvanceRepair()) {
-                CampaignMain.campaignMain.toUser(String.format("PL|SF|%s", owner.getFreeBays()), owner.getName(), false);
-            }
 
             String toSend = String.format(". %s gained the %s skill", getName(), skillToAdd.getName());
 
@@ -535,8 +508,8 @@ public class SPilot extends Pilot {
             if (sk instanceof WeaponSpecialistSkill) {
                 result.append(getWeapon());
             }
-            if (sk instanceof TraitSkill) {
-                result.append(getTraitName());
+            if ((sk instanceof MegaMekAbilitySkill abilitySkill) && abilitySkill.getAbility().hasChoice()) {
+                result.append(getAbilityChoice(sk.getId()));
             }
             if (sk instanceof EdgeSkill) {
                 result.append(((EdgeSkill) sk).getTac());
@@ -583,9 +556,6 @@ public class SPilot extends Pilot {
     }
 
     public void fromFileFormat(String s, String delimiter) {
-
-        TraitSkill traitSkill = null;
-
         try {
             StringTokenizer stringTokenizer = new StringTokenizer(s, delimiter);
 
@@ -601,21 +571,12 @@ public class SPilot extends Pilot {
             for (int i = 0; i < skills; i++) {
                 SPilotSkill skill = SPilotSkills.getPilotSkill(TokenReader.readInt(stringTokenizer));
                 int level = TokenReader.readInt(stringTokenizer);
-                if (skill instanceof AstechSkill) {
-                    skill = new AstechSkill(PilotSkill.AsTechSkillID);
-                }
 
                 if (skill instanceof WeaponSpecialistSkill) {
                     setWeapon(TokenReader.readString(stringTokenizer));
                 }
-                if (skill instanceof TraitSkill) {
-                    String traitName = TokenReader.readString(stringTokenizer);
-
-                    if (traitName.equalsIgnoreCase("none")) {
-                        traitSkill = (TraitSkill) skill;
-                    } else {
-                        setTraitName(traitName);
-                    }
+                if ((skill instanceof MegaMekAbilitySkill abilitySkill) && abilitySkill.getAbility().hasChoice()) {
+                    setAbilityChoice(skill.getId(), TokenReader.readString(stringTokenizer));
                 }
 
                 if (skill instanceof EdgeSkill) {
@@ -640,15 +601,6 @@ public class SPilot extends Pilot {
             setHits(TokenReader.readInt(stringTokenizer));
 
             TokenReader.readString(stringTokenizer);
-
-            /*
-             * sometimes a pilot doesn't get assigned a skill this code fixes
-             * that however, the Trait skill needs a house name other wise they
-             * default to common.
-             */
-            if (traitSkill != null) {
-                traitSkill.assignTrait(this);
-            }
 
             if (getPilotId() == -1) {
                 setPilotId(CampaignMain.campaignMain.getAndUpdateCurrentPilotID());

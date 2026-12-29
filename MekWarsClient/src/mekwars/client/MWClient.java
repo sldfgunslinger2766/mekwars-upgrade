@@ -2400,19 +2400,6 @@ public final class MWClient extends GameHost implements IClient {
     }
 
     @Override
-    public void loadServerTraitFiles() {
-        try {
-            dataFetcher.getServerTraitFiles();
-        } catch (Exception ex) {
-            if (!(ex instanceof java.net.SocketException)) {
-
-                LOGGER.error("Error loading Server Trait files");
-                LOGGER.error(ex, "");
-            }
-        }
-    }
-
-    @Override
     public void loadMegaMekClient() {
         try {
             setWaiting(true);

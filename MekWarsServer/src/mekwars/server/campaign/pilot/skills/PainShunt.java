@@ -47,6 +47,7 @@
  */
 package mekwars.server.campaign.pilot.skills;
 
+import megamek.common.options.OptionsConstants;
 import megamek.common.units.Entity;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.Unit;
@@ -64,7 +65,7 @@ public class PainShunt extends SPilotSkill {
     @Override
     public void modifyPilot(Pilot p) {
         // super.addToPilot(p);
-        p.addMegaMekOption(new MegaMekPilotOption("pain_shunt", true));
+        p.addMegaMekOption(new MegaMekPilotOption(OptionsConstants.MD_PAIN_SHUNT, true));
         p.setBVMod(p.getBVMod() + 0.01);
     }
 

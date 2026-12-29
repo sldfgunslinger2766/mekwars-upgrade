@@ -48,17 +48,17 @@ package mekwars.common.gui.dialogs;
 import java.io.Serial;
 import java.util.ResourceBundle;
 
-import mekwars.common.Unit;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.pilot.Pilot;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.util.SpringLayoutHelper;
 
 /**
  * "Pilot Promotion Dialog" &mdash; lets the player spend (or, in demoting mode, sell back) experience points to
- * buy incremental Gunnery/Piloting improvements and a large catalog of special pilot abilities (Astech, Edge,
- * Dodge Maneuver, Melee Specialist, Tactical Genius, VDNI, etc; see {@link PilotSkill}) for a single unit's pilot.
+ * buy incremental Gunnery/Piloting improvements and special pilot abilities (see {@link PilotAbility}) for a single
+ * unit's pilot.
  * <p>
  * On construction it inspects the given unit's {@link Pilot} and, for each possible skill upgrade (or, when
  * {@link #demoting} is {@code true}, downgrade/sell-back), adds a checkbox if the server config indicates that
@@ -84,6 +84,8 @@ public class PromotePilotDialog extends javax.swing.JFrame
     private final static String okayCommand = "Ok";
     /** Action command string for the "Close" cancel button. */
     private final static String cancelCommand = "Close";
+    /** The height of the list of skills from which on it scrolls. */
+    private static final int MAX_HEIGHT = 450;
     // store the client backlink for other things to use
     private final IClient client;
     /** The player's in-campaign unit whose pilot is being promoted or demoted. */
@@ -149,13 +151,23 @@ public class PromotePilotDialog extends javax.swing.JFrame
         // CREATE THE PANELS
         SpringLayoutHelper.setupSpringGrid(MasterPanel, 4);
 
+        // There can be more abilities than fit on the screen
+        javax.swing.JScrollPane scrollPane = new javax.swing.JScrollPane(MasterPanel);
+        scrollPane.setBorder(null);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        java.awt.Dimension size = scrollPane.getPreferredSize();
+        if (size.height > MAX_HEIGHT) {
+            int scrollBarWidth = scrollPane.getVerticalScrollBar().getPreferredSize().width;
+            scrollPane.setPreferredSize(new java.awt.Dimension(size.width + scrollBarWidth, MAX_HEIGHT));
+        }
+
         // Set the user's options
         Object[] options = { okayButton, cancelButton };
 
         // Create the pane containing the buttons
         // STOCK DIALOUG AND PANE
         // private JDialog dialog;
-        javax.swing.JOptionPane pane = new javax.swing.JOptionPane(MasterPanel,
+        javax.swing.JOptionPane pane = new javax.swing.JOptionPane(scrollPane,
               javax.swing.JOptionPane.PLAIN_MESSAGE,
               javax.swing.JOptionPane.OK_CANCEL_OPTION,
               null,
@@ -195,16 +207,13 @@ public class PromotePilotDialog extends javax.swing.JFrame
      * <p>
      * Then, unless the pilot has already hit the server's {@code MaxPilotUpgrades} cap (checked only when buying,
      * not demoting &mdash; note Gunnery/Piloting checkboxes above are added before this cap check and so are never
-     * blocked by it), a checkbox is added for each special pilot skill (Astech, Dodge Maneuver, Melee Specialist,
-     * Pain Resistance, Survivalist, Iron Man, Edge, Maneuvering Ace, Natural Aptitude Piloting/Gunnery, Weapon
-     * Specialist, Tactical Genius, Gunnery Missile/Ballistic/Laser, Trait, Enhanced Interface, Gifted, Quick
-     * Study, Med Tech, VDNI, Buffered VDNI, Pain Shunt) whenever:
+     * blocked by it), a checkbox is added for each {@link PilotAbility} whenever:
      * <ul>
      *     <li>the server config {@code chancefor<ABBR>for<UnitType>} for that skill is greater than zero
      *     (i.e. the skill is enabled/purchasable for this unit type at all), and</li>
      *     <li>when demoting: the pilot currently has the skill (so it can be sold back); when buying: the pilot
-     *     either doesn't have the skill yet, or (for the handful of skills with levels, like Edge and Astech)
-     *     is below its configured maximum level.</li>
+     *     either doesn't have the skill yet, or for Edge, is below its configured
+     *     maximum level.</li>
      * </ul>
      * Each checkbox's Swing "name" is set to the server config key itself (e.g. {@code "chanceforEDforMek"}), which
      * {@link #sendPromoteCommands()} later parses back out to build the campaign command, and its action listener
@@ -251,472 +260,35 @@ public class PromotePilotDialog extends javax.swing.JFrame
             return;
         }
 
-        if (demoting) {
-            if (Integer.parseInt(client.getServerConfigs(String.format("chanceforATfor%s", Unit.getTypeClassDesc(playerUnit.getType())))) >
-                      0 &&
-                      (pilot.getSkills().has(PilotSkill.AsTechSkillID))) {
-                masterCB = new javax.swing.JCheckBox("Astech");
-                masterCB.setName(String.format("chanceforATfor%s", Unit.getTypeClassDesc(playerUnit.getType())));
+        for (PilotAbility ability : PilotAbility.sortedByName()) {
+            if (isOffered(ability)) {
+                masterCB = new javax.swing.JCheckBox(ability.getDisplayName());
+                masterCB.setName(ability.getChanceSetting(playerUnit.getType()));
+                masterCB.setToolTipText("<html>" + ability.getDescription().replace("\n", "<br>") + "</html>");
+                // with a scaled screen the longest names need a little more than they ask for
+                java.awt.Dimension size = masterCB.getPreferredSize();
+                masterCB.setPreferredSize(new java.awt.Dimension(size.width + 8, size.height));
                 masterCB.addActionListener(this);
                 MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs(String.format("chanceforDMfor%s", Unit.getTypeClassDesc(playerUnit.getType())))) >
-                      0 &&
-                      pilot.getSkills().has(PilotSkill.DodgeManeuverSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Dodge Maneuver");
-                masterCB.setName(String.format("chanceforDMfor%s", Unit.getTypeClassDesc(playerUnit.getType())));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs(String.format("chanceforMSfor%s", Unit.getTypeClassDesc(playerUnit.getType())))) >
-                      0 &&
-                      pilot.getSkills().has(PilotSkill.MeleeSpecialistSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Melee Specialist");
-                masterCB.setName(String.format("chanceforMSfor%s", Unit.getTypeClassDesc(playerUnit.getType())));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs(String.format("chanceforPRfor%s", Unit.getTypeClassDesc(playerUnit.getType())))) >
-                      0 &&
-                      pilot.getSkills().has(PilotSkill.PainResistanceSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Pain Resistance");
-                masterCB.setName(String.format("chanceforPRfor%s", Unit.getTypeClassDesc(playerUnit.getType())));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs(String.format("chanceforSVfor%s", Unit.getTypeClassDesc(playerUnit.getType())))) >
-                      0 &&
-                      pilot.getSkills().has(PilotSkill.SurvivalistSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Survivalist");
-                masterCB.setName(String.format("chanceforSVfor%s", Unit.getTypeClassDesc(playerUnit.getType())));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs(String.format("chanceforIMfor%s", Unit.getTypeClassDesc(playerUnit.getType())))) >
-                      0 &&
-                      pilot.getSkills().has(PilotSkill.IronManSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Iron Man");
-                masterCB.setName(String.format("chanceforIMfor%s", Unit.getTypeClassDesc(playerUnit.getType())));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforEDfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      (pilot.getSkills().has(PilotSkill.EdgeSkillID))) {
-                masterCB = new javax.swing.JCheckBox("Edge");
-                masterCB.setName("chanceforEDfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforMAfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      pilot.getSkills().has(PilotSkill.ManeuveringAceSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Maneuvering Ace");
-                masterCB.setName("chanceforMAfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforNAPfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      pilot.getSkills().has(PilotSkill.NaturalAptitudePilotingSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Natural Aptitude Piloting");
-                masterCB.setName("chanceforNAPfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforNAGfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      pilot.getSkills().has(PilotSkill.NaturalAptitudeGunnerySkillID)) {
-                masterCB = new javax.swing.JCheckBox("Natural Aptitude Gunnery");
-                masterCB.setName("chanceforNAGfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforWSfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      pilot.getSkills().has(PilotSkill.WeaponSpecialistSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Weapon Specialist");
-                masterCB.setName("chanceforWSfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforTGfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      pilot.getSkills().has(PilotSkill.TacticalGeniusSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Tactical Genius");
-                masterCB.setName("chanceforTGfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforGMfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      pilot.getSkills().has(PilotSkill.GunneryMissileSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Gunnery Missile");
-                masterCB.addActionListener(this);
-                masterCB.setName("chanceforGMfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforGBfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      pilot.getSkills().has(PilotSkill.GunneryBallisticSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Gunnery Ballistic");
-                masterCB.setName("chanceforGBfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforGLfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      pilot.getSkills().has(PilotSkill.GunneryLaserSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Gunnery Laser");
-                masterCB.setName("chanceforGLfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforTNfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      pilot.getSkills().has(PilotSkill.TraitID)) {
-                masterCB = new javax.swing.JCheckBox("Trait");
-                masterCB.setName("chanceforTNfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforEIfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      pilot.getSkills().has(PilotSkill.EnhancedInterfaceID)) {
-                masterCB = new javax.swing.JCheckBox("Enhanced Interface");
-                masterCB.setName("chanceforEIfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforGTfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      pilot.getSkills().has(PilotSkill.GiftedID)) {
-                masterCB = new javax.swing.JCheckBox("Gifted");
-                masterCB.setName("chanceforGTfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforQSfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      pilot.getSkills().has(PilotSkill.QuickStudyID)) {
-                masterCB = new javax.swing.JCheckBox("Quick Study");
-                masterCB.setName("chanceforQSfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforMTfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      pilot.getSkills().has(PilotSkill.MedTechID)) {
-                masterCB = new javax.swing.JCheckBox("Med Tech");
-                masterCB.setName("chanceforMTfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforVDNIfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      pilot.getSkills().has(PilotSkill.VDNIID)) {
-                masterCB = new javax.swing.JCheckBox("VDNI");
-                masterCB.setName("chanceforVDNIfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforBVDNIfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      pilot.getSkills().has(PilotSkill.BufferedVDNIID)) {
-                masterCB = new javax.swing.JCheckBox("Buffered VDNI");
-                masterCB.setName("chanceforBVDNIfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforPSfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      pilot.getSkills().has(PilotSkill.PainShuntID)) {
-                masterCB = new javax.swing.JCheckBox("Pain Shunt");
-                masterCB.setName("chanceforPSfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-        } else {
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforATfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      (!pilot.getSkills().has(PilotSkill.AsTechSkillID) ||
-                             pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel() < 2)) {
-                masterCB = new javax.swing.JCheckBox("Astech");
-                masterCB.setName("chanceforATfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforDMfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.DodgeManeuverSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Dodge Maneuver");
-                masterCB.setName("chanceforDMfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforMSfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.MeleeSpecialistSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Melee Specialist");
-                masterCB.setName("chanceforMSfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforPRfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.PainResistanceSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Pain Resistance");
-                masterCB.setName("chanceforPRfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforSVfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.SurvivalistSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Survivalist");
-                masterCB.setName("chanceforSVfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforIMfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.IronManSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Iron Man");
-                masterCB.setName("chanceforIMfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforEDfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      (!pilot.getSkills().has(PilotSkill.EdgeSkillID) ||
-                             pilot.getSkills().getPilotSkill(PilotSkill.EdgeSkillID).getLevel() <
-                                   Integer.parseInt(client.getServerConfigs("MaxEdgeChanges")))) {
-                masterCB = new javax.swing.JCheckBox("Edge");
-                masterCB.setName("chanceforEDfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforMAfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.ManeuveringAceSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Maneuvering Ace");
-                masterCB.setName("chanceforMAfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforNAPfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.NaturalAptitudePilotingSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Natural Aptitude Piloting");
-                masterCB.setName("chanceforNAPfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforNAGfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.NaturalAptitudeGunnerySkillID)) {
-                masterCB = new javax.swing.JCheckBox("Natural Aptitude Gunnery");
-                masterCB.setName("chanceforNAGfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforWSfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.WeaponSpecialistSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Weapon Specialist");
-                masterCB.setName("chanceforWSfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforTGfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.TacticalGeniusSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Tactical Genius");
-                masterCB.setName("chanceforTGfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforGMfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.GunneryMissileSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Gunnery Missile");
-                masterCB.addActionListener(this);
-                masterCB.setName("chanceforGMfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforGBfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.GunneryBallisticSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Gunnery Ballistic");
-                masterCB.setName("chanceforGBfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforGLfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.GunneryLaserSkillID)) {
-                masterCB = new javax.swing.JCheckBox("Gunnery Laser");
-                masterCB.setName("chanceforGLfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforTNfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.TraitID)) {
-                masterCB = new javax.swing.JCheckBox("Trait");
-                masterCB.setName("chanceforTNfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforEIfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.EnhancedInterfaceID)) {
-                masterCB = new javax.swing.JCheckBox("Enhanced Interface");
-                masterCB.setName("chanceforEIfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforGTfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.GiftedID)) {
-                masterCB = new javax.swing.JCheckBox("Gifted");
-                masterCB.setName("chanceforGTfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforQSfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.QuickStudyID)) {
-                masterCB = new javax.swing.JCheckBox("Quick Study");
-                masterCB.setName("chanceforQSfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforMTfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.MedTechID)) {
-                masterCB = new javax.swing.JCheckBox("Med Tech");
-                masterCB.setName("chanceforMTfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforVDNIfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.VDNIID)) {
-                masterCB = new javax.swing.JCheckBox("VDNI");
-                masterCB.setName("chanceforVDNIfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforBVDNIfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.BufferedVDNIID)) {
-                masterCB = new javax.swing.JCheckBox("Buffered VDNI");
-                masterCB.setName("chanceforBVDNIfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
-            }
-
-            if (Integer.parseInt(client.getServerConfigs("chanceforPSfor" +
-                                                               Unit.getTypeClassDesc(playerUnit.getType()))) > 0 &&
-                      !pilot.getSkills().has(PilotSkill.PainShuntID)) {
-                masterCB = new javax.swing.JCheckBox("Pain Shunt");
-                masterCB.setName("chanceforPSfor" + Unit.getTypeClassDesc(playerUnit.getType()));
-                masterCB.addActionListener(this);
-                MasterPanel.add(masterCB);
-
             }
         }
+    }
+
+    /** @return {@code true} if the pilot can buy the ability or, when {@link #demoting}, sell it */
+    private boolean isOffered(PilotAbility ability) {
+        int unitType = playerUnit.getType();
+        if (!ability.getUnitTypes().contains(unitType)
+                  || (Integer.parseInt(client.getServerConfigs(ability.getChanceSetting(unitType))) <= 0)) {
+            return false;
+        }
+
+        boolean hasAbility = pilot.getSkills().has(ability.getId());
+        if (demoting || !hasAbility) {
+            return demoting == hasAbility;
+        }
+        return (ability == PilotAbility.EDGE)
+                     && (pilot.getSkills().getPilotSkill(ability.getId()).getLevel()
+                               < Integer.parseInt(client.getServerConfigs("MaxEdgeChanges")));
     }
 
     /**
@@ -776,25 +348,16 @@ public class PromotePilotDialog extends javax.swing.JFrame
 
     /**
      * Recomputes the total experience point cost of every currently-checked skill checkbox and writes it into
-     * {@link #expCost}. Effective Gunnery/Piloting (bumped up by one if the pilot already has the corresponding
-     * Natural Aptitude skill) is used to look up the base Gunnery/Piloting upgrade price via the server's
-     * {@code BaseRollToLevel} and {@code MultiplierPerPreviousLevel} configs. Astech and Edge costs additionally
-     * scale with the pilot's current level in that skill. When {@link #demoting}, every individual cost is then
-     * scaled down by the server's {@code PilotUpgradeSellBackPercent}. Finally, if the pilot has the Gifted skill
-     * and this is a purchase (not a sell-back), the total is reduced according to the server's {@code GiftedPercent}.
+     * {@link #expCost}. Gunnery and Piloting are used to look up the base Gunnery/Piloting upgrade price via the
+     * server's {@code BaseRollToLevel} and {@code MultiplierPerPreviousLevel} configs. The cost of Edge
+     * additionally scales with the pilot's current level in that skill. When {@link #demoting}, every individual
+     * cost is then scaled down by the server's {@code PilotUpgradeSellBackPercent}.
      */
     private void calculateExpCost() {
 
         int cost = 0;
         int gun = pilot.getGunnery();
         int piloting = pilot.getPiloting();
-        if (pilot.getSkills().has(PilotSkill.NaturalAptitudeGunnerySkillID)) {
-            gun++;
-        }
-
-        if (pilot.getSkills().has(PilotSkill.NaturalAptitudePilotingSkillID)) {
-            piloting++;
-        }
 
         for (Object object : MasterPanel.getComponents()) {
             int pilotCost;
@@ -807,15 +370,6 @@ public class PromotePilotDialog extends javax.swing.JFrame
                         pilotCost *= Integer.parseInt(client.getServerConfigs("MultiplierPerPreviousLevel"));
                         pilotCost *= 10 - totalSkill;
 
-                    } else if (checkBox.getName().startsWith("chanceforATfor")) {
-                        if (pilot.getSkills().has(PilotSkill.AsTechSkillID)) {
-                            int level = pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel();
-
-                            pilotCost = Integer.parseInt(client.getServerConfigs(checkBox.getName()));
-                            pilotCost *= level + 2;
-                        } else {
-                            pilotCost = Integer.parseInt(client.getServerConfigs(checkBox.getName()));
-                        }
                     } else if (checkBox.getName().startsWith("chanceforEDfor")) {
                         if (pilot.getSkills().has(PilotSkill.EdgeSkillID)) {
                             int level = pilot.getSkills().getPilotSkill(PilotSkill.EdgeSkillID).getLevel();
@@ -837,14 +391,6 @@ public class PromotePilotDialog extends javax.swing.JFrame
                     cost += pilotCost;
                 }
             }
-        }
-
-        if (pilot.getSkills().has(PilotSkill.GiftedID) && !demoting) {
-            // BUG: (1 - GiftedPercent) is cast to int before multiplying. For any GiftedPercent strictly between
-            // 0 and 1 (the intended "discount fraction" range) this truncates to 0, zeroing out the entire cost
-            // rather than applying a partial discount. Only GiftedPercent <= 0 (multiplier truncates to 1, i.e.
-            // no discount) avoids this. Documenting actual behavior, not fixing it here.
-            cost *= (int) (1 - Double.parseDouble(client.getServerConfigs("GiftedPercent")));
         }
 
         expCost.setText(Integer.toString(cost));

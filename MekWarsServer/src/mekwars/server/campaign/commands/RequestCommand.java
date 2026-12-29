@@ -393,7 +393,6 @@ public class RequestCommand implements Command {
             // requested
             int spaceTaken = mekwars.server.campaign.SUnit.getHangarSpaceRequired(type_id,
                   weightclass,
-                  0,
                   "null",
                   p.getMyHouse());
             if (spaceTaken > p.getFreeBays()) {

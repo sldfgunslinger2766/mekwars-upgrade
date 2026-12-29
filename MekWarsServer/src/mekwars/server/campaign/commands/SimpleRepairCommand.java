@@ -59,8 +59,6 @@ import megamek.common.equipment.WeaponType;
 import megamek.common.units.Entity;
 import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
-import mekwars.common.campaign.pilot.Pilot;
-import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.util.RepairTrackingThread;
@@ -110,7 +108,7 @@ public class SimpleRepairCommand implements Command {
             // The filler at the start is not checked. An impossible roll would make the time overflow.
             boolean hasValidTechs = techs.stream().skip(1)
                                           .allMatch(tech -> (tech >= UnitUtils.TECH_GREEN)
-                                                                  && (tech <= UnitUtils.TECH_PILOT));
+                                                                  && (tech <= UnitUtils.TECH_ELITE));
             boolean hasValidRolls = rolls.stream().skip(1)
                                           .allMatch(roll -> (roll >= LOWEST_ROLL) && (roll <= HIGHEST_ROLL));
             if (!hasValidTechs || !hasValidRolls) {
@@ -120,17 +118,10 @@ public class SimpleRepairCommand implements Command {
 
             mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(Username);
             mekwars.server.campaign.SUnit unit = player.getUnit(unitID);
-            Pilot pilot = unit.getPilot();
-            int ATLevel = 0;
-
-            if (pilot.getSkills().has(PilotSkill.AsTechSkillID)) {
-                ATLevel = pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel();
-            }
 
             int cost = CampaignMain.campaignMain.getTotalRepairCosts(unit.getEntity(),
                   techs,
                   rolls,
-                  ATLevel,
                   player.getMyHouse());
             int time = 0;
 
@@ -162,21 +153,8 @@ public class SimpleRepairCommand implements Command {
 
             for (int type = UnitUtils.ARMOR; type <= UnitUtils.ENGINES; type++) {
 
-                int numberOfTechs = 1;
                 int techType = techs.elementAt(type);
-                if (techType < UnitUtils.TECH_PILOT) {
-                    numberOfTechs = player.getAvailableTechs().elementAt(techType);
-                }
-
-                if (techType == UnitUtils.TECH_PILOT && unit.getPilot() != null
-                          && unit.getLastCombatPilot() != unit.getPilot().getPilotId()) {
-                    CampaignMain.campaignMain.toUser("FSM|" +
-                                                           unit.getPilot().getName() +
-                                                           " refuses to repair a unit he does not remember damaging himself!",
-                          Username,
-                          false);
-                    return;
-                }
+                int numberOfTechs = player.getAvailableTechs().elementAt(techType);
 
                 if (numberOfTechs <= 0) {
                     CampaignMain.campaignMain.toUser("FSM|You do not have any " +
@@ -195,11 +173,6 @@ public class SimpleRepairCommand implements Command {
                 return;
             }
 
-
-            // the filler at the start is no technician
-            if (techs.stream().skip(1).anyMatch(techType -> techType == UnitUtils.TECH_PILOT)) {
-                unit.setPilotIsRepairing(true);
-            }
 
             player.addMoney(-cost);
             //set Lifetime repair cost

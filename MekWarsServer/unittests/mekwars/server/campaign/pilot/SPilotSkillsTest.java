@@ -38,19 +38,18 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Vector;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import megamek.common.units.Mek;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.Unit;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.TestCampaign;
@@ -61,7 +60,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Tests what all pilot skills have in common, and the choice of a new skill. */
 class SPilotSkillsTest {
@@ -108,25 +109,14 @@ class SPilotSkillsTest {
               Arguments.of("Melee Specialist", mek),
               Arguments.of("Pain Resistance", mek),
               Arguments.of("Iron Man", mek),
-              Arguments.of("Survivalist", mek),
               Arguments.of("Edge", mek),
               Arguments.of("Enhanced Interface", mek),
               Arguments.of("VDNI", "MEK VEHICLE"),
               Arguments.of("Buffered VDNI", "MEK VEHICLE"),
-              Arguments.of("Med Tech", "MEK PROTOMEK AERO"),
               Arguments.of("Pain Shunt", "MEK VEHICLE INFANTRY BATTLEARMOR AERO"),
-              Arguments.of("Astech", ALL),
               Arguments.of("Maneuvering Ace", ALL),
-              Arguments.of("Natural Aptitude: Gunnery", ALL),
-              Arguments.of("Natural Aptitude: Piloting", ALL),
               Arguments.of("Tactical Genius", ALL),
-              Arguments.of("Gunnery/Ballistic", ALL),
-              Arguments.of("Gunnery/Laser", ALL),
-              Arguments.of("Gunnery/Missile", ALL),
-              Arguments.of("Weapon Specialist", ALL),
-              Arguments.of("Gifted", ALL),
-              Arguments.of("Quick Study", ALL),
-              Arguments.of("Trait", ALL));
+              Arguments.of("Weapon Specialist", ALL));
     }
 
     @ParameterizedTest
@@ -169,22 +159,6 @@ class SPilotSkillsTest {
 
         skill.removeFromPilot(pilot);
         assertFalse(pilot.getSkills().has(skill.getId()));
-    }
-
-    @Test
-    void traitHelpsToGainASkillThatHasNoChanceItself() {
-        SPilotSkill dodge = SPilotSkills.getPilotSkill("DM");
-        doReturn(new Vector<>(List.of("Agile*" + dodge.getId() + "*10"))).when(campaign.main()).getFactionTraits(any());
-        SPilotSkill trait = SPilotSkills.getPilotSkill(PilotSkill.TraitID);
-        pilot.setTraitName("Agile");
-        trait.addToPilot(pilot);
-        unitTypesOfSkills().forEach(
-              arguments -> chanceEverywhere(SPilotSkills.getPilotSkill((String) arguments.get()[0]), 0));
-
-        assertEquals(dodge.getId(), SPilotSkills.getRandomSkill(pilot, Unit.MEK).getId());
-
-        dodge.addToPilot(pilot);
-        assertNull(SPilotSkills.getRandomSkill(pilot, Unit.MEK), "the pilot has the skill already");
     }
 
     @Test
@@ -232,20 +206,18 @@ class SPilotSkillsTest {
         assertEquals(123, SPilotSkills.getPilotSkill(skill).getBVMod(mock(Mek.class), pilot));
     }
 
-    @ParameterizedTest
-    @CsvSource({"AT", "GT", "NAG", "NAP", "QS", "SV", "MT", "TN", "CPT"})
-    void skillsWithoutCombatEffectAddNoBattleValue(String skill) {
+    @Test
+    void clanPilotTrainingAddsNoBattleValue() {
         Mek unit = mock(Mek.class);
 
-        assertEquals(0, SPilotSkills.getPilotSkill(skill).getBVMod(unit));
-        assertEquals(0, SPilotSkills.getPilotSkill(skill).getBVMod(unit, pilot));
+        assertEquals(0, SPilotSkills.getPilotSkill("CPT").getBVMod(unit));
+        assertEquals(0, SPilotSkills.getPilotSkill("CPT").getBVMod(unit, pilot));
     }
 
     @ParameterizedTest
     @CsvSource({"DM, dodge_maneuver", "MA, maneuvering_ace", "MS, melee_specialist", "PR, pain_resistance",
-          "IM, iron_man", "TG, tactical_genius", "GB, gunnery_ballistic", "GL, gunnery_laser",
-          "GM, gunnery_missile", "WS, weapon_specialist", "EI, ei_implant", "ED, edge", "VDNI, vdni",
-          "BVDNI, bvdni", "PS, pain_shunt", "CPT, clan_pilot_training"})
+          "IM, iron_man", "TG, tactical_genius", "WS, weapon_specialist", "EI, ei_implant", "ED, edge", "VDNI, vdni",
+          "BVDNI, bvdni", "PS, artificial_pain_shunt", "CPT, clan_pilot_training"})
     void skillSetsTheOptionOfMegaMek(String skill, String option) {
         SPilotSkills.getPilotSkill(skill).modifyPilot(pilot);
 
@@ -253,11 +225,42 @@ class SPilotSkillsTest {
               pilot.getMegaMekOptions().stream().map(MegaMekPilotOption::getMegaMekName).toList());
     }
 
+    @ParameterizedTest
+    @EnumSource(PilotAbility.class)
+    void everyAbilityHasASkillWithItsNamesAndOption(PilotAbility ability) {
+        SPilotSkill skill = SPilotSkills.getPilotSkill(ability.getId());
+
+        assertEquals(ability.getId(), skill.getId());
+        assertEquals(ability.getDisplayName(), skill.getName());
+        assertEquals(ability.getAbbreviation(), skill.getAbbreviation());
+        skill.modifyPilot(pilot);
+        assertEquals(ability.getOptionName(), pilot.getMegaMekOptions().get(0).getMegaMekName());
+    }
+
+    @ParameterizedTest
+    @EnumSource(PilotAbility.class)
+    void everySettingOfAnAbilityHasADefault(PilotAbility ability) {
+        for (int type : ability.getUnitTypes()) {
+            String setting = ability.getChanceSetting(type);
+            assertTrue(campaign.main().getIntegerConfig(setting) >= 0, setting);
+        }
+        if (ability.hasFlatBattleValue()) {
+            assertEquals(0, campaign.main().getIntegerConfig(ability.getBattleValueSetting()));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {2, 5, 6, 9, 10, 11, 14, 15, 17, 18, 19})
+    void removedSkillsAreUnknown(int id) {
+        assertNull(SPilotSkills.getPilotSkill(id));
+        assertNull(PilotAbility.fromId(id));
+    }
+
     @Test
     void noSkillIsChosenWithoutAnyChance() {
-        IntStream.rangeClosed(1, 24)
-              .mapToObj(SPilotSkills::getPilotSkill)
-              .forEach(skill -> chanceEverywhere(skill, 0));
+        for (PilotAbility ability : PilotAbility.values()) {
+            chanceEverywhere(SPilotSkills.getPilotSkill(ability.getId()), 0);
+        }
 
         assertNull(SPilotSkills.getRandomSkill(pilot, Unit.MEK));
         assertNull(SPilotSkills.getPilotSkill("no such skill"));
@@ -265,9 +268,9 @@ class SPilotSkillsTest {
 
     @Test
     void skillsAreChosenByTheirShareOfTheChances() {
-        IntStream.rangeClosed(1, 24)
-              .mapToObj(SPilotSkills::getPilotSkill)
-              .forEach(skill -> chanceEverywhere(skill, 0));
+        for (PilotAbility ability : PilotAbility.values()) {
+            chanceEverywhere(SPilotSkills.getPilotSkill(ability.getId()), 0);
+        }
         chanceEverywhere(SPilotSkills.getPilotSkill("DM"), 3);
         chanceEverywhere(SPilotSkills.getPilotSkill("MS"), 1);
         Vector<SPilotSkill> chosen = new Vector<>();
@@ -279,40 +282,5 @@ class SPilotSkillsTest {
 
         assertEquals(3, chosen.stream().filter(skill -> skill.getAbbreviation().equals("DM")).count());
         assertEquals(1, chosen.stream().filter(skill -> skill.getAbbreviation().equals("MS")).count());
-    }
-
-    @Test
-    void traitOfThePilotRaisesTheChanceOfItsSkills() {
-        IntStream.rangeClosed(1, 24)
-              .mapToObj(SPilotSkills::getPilotSkill)
-              .forEach(skill -> chanceEverywhere(skill, 0));
-        chanceEverywhere(SPilotSkills.getPilotSkill("DM"), 1);
-        chanceEverywhere(SPilotSkills.getPilotSkill("MS"), 1);
-        SPilotSkills.getPilotSkill("TN").addToPilot(pilot);
-        pilot.setTraitName("Brawler");
-        Vector<String> traits = new Vector<>(List.of("Brawler*" + PilotSkill.MeleeSpecialistSkillID + "*8"));
-        doReturn(traits).when(campaign.main()).getFactionTraits(anyString());
-
-        // one share for Dodge Maneuver, nine for Melee Specialist
-        Vector<String> chosen = new Vector<>();
-        for (int roll = 0; roll < 10; roll++) {
-            doReturn(roll).when(campaign.main()).getRandomNumber(10);
-            chosen.add(SPilotSkills.getRandomSkill(pilot, Unit.MEK).getAbbreviation());
-        }
-
-        assertEquals(9, chosen.stream().filter("MS"::equals).count());
-        assertEquals(1, chosen.stream().filter("DM"::equals).count());
-    }
-
-    @Test
-    void traitDoesNotHelpWithSkillsOfOtherUnitTypes() {
-        SPilotSkill dodge = SPilotSkills.getPilotSkill("DM");
-        doReturn(new Vector<>(List.of("Agile*" + dodge.getId() + "*10"))).when(campaign.main()).getFactionTraits(any());
-        pilot.setTraitName("Agile");
-        SPilotSkills.getPilotSkill(PilotSkill.TraitID).addToPilot(pilot);
-        unitTypesOfSkills().forEach(
-              arguments -> chanceEverywhere(SPilotSkills.getPilotSkill((String) arguments.get()[0]), 0));
-
-        assertNull(SPilotSkills.getRandomSkill(pilot, Unit.VEHICLE));
     }
 }

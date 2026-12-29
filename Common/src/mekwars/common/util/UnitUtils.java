@@ -33,6 +33,9 @@
  */
 package mekwars.common.util;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.annotation.Nonnull;
 import megamek.common.CriticalSlot;
 import megamek.common.TechConstants;
@@ -48,6 +51,7 @@ import megamek.common.equipment.Mounted;
 import megamek.common.loaders.MekFileParser;
 import megamek.common.loaders.MekSummary;
 import megamek.common.loaders.MekSummaryCache;
+import megamek.common.options.IOption;
 import megamek.common.units.BipedMek;
 import megamek.common.units.Crew;
 import megamek.common.units.CrewType;
@@ -59,6 +63,7 @@ import megamek.logging.MMLogger;
 import mekwars.common.I18N.I18NMessages;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.Unit;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.util.unitdamage.UnitDamageHandlerFactory;
 
@@ -143,8 +148,6 @@ public class UnitUtils {
     public static final int TECH_VET = 2;
     /** Crew/tech skill tier: Elite. */
     public static final int TECH_ELITE = 3;
-    /** Special tech tier meaning "use the unit's assigned pilot/tech" rather than a fixed skill tier. */
-    public static final int TECH_PILOT = 4;
     /** Special tech tier meaning the repair is being paid for with reward points rather than rolled. */
     public static final int TECH_REWARD_POINTS = 5;
     // Used for simple repairs
@@ -841,7 +844,7 @@ public class UnitUtils {
      * Looks up the localized display name for one of this class's {@code TECH_*} skill-tier constants.
      *
      * @param tech one of {@link #TECH_GREEN}, {@link #TECH_REG}, {@link #TECH_VET}, {@link #TECH_ELITE},
-     *             {@link #TECH_PILOT}, or {@link #TECH_REWARD_POINTS}
+     *             or {@link #TECH_REWARD_POINTS}
      *
      * @return the localized name, or an empty string if {@code tech} does not match a known constant
      */
@@ -851,7 +854,6 @@ public class UnitUtils {
             case TECH_REG -> MESSAGES.getString("TECH_REGULAR");
             case TECH_VET -> MESSAGES.getString("TECH_VETERAN");
             case TECH_ELITE -> MESSAGES.getString("TECH_ELITE");
-            case TECH_PILOT -> MESSAGES.getString("TECH_PILOT");
             case TECH_REWARD_POINTS -> MESSAGES.getString("TECH_REWARD_POINTS");
             default -> "";
         };
@@ -871,7 +873,6 @@ public class UnitUtils {
             case "regular", "reg" -> TECH_REG;
             case "vet", "veteran" -> TECH_VET;
             case "elite" -> TECH_ELITE;
-            case "pilot" -> TECH_PILOT;
             case "reward points" -> TECH_REWARD_POINTS;
             default -> TECH_GREEN;
         };
@@ -2918,7 +2919,9 @@ public class UnitUtils {
      * count, then translates MekWars pilot options ({@link MegaMekPilotOption}) into MegaMek's crew
      * {@code PilotOptions}: the "weapon_specialist" option carries the specialized weapon name, "edge" also pulls
      * in the four "edge_when_*" trigger flags (head hit, TAC, KO, explosion) from the pilot's Edge skill and other
-     * settings, and any other option is copied through as a plain boolean value.
+     * settings, abilities with a choice carry what the pilot has chosen, and any other option is copied through as a
+     * plain boolean value. An option that MegaMek does not know is left out, so that it cannot keep the unit out of
+     * the battle.
      *
      * @param mek the MekWars unit whose pilot should be converted; if it has no pilot assigned, an empty default
      *            {@link Crew} is returned instead
@@ -2946,16 +2949,18 @@ public class UnitUtils {
         // Hits defaults to 0 so no reason to keep checking over and over again.
         pilot.setHits(mek.getPilot().getHits(), 0);
 
+        List<String> unknownOptions = new ArrayList<>();
         for (MegaMekPilotOption megaMekPilotOption : mek.getPilot().getMegaMekOptions()) {
-            if (megaMekPilotOption.getMegaMekName().equals("weapon_specialist")) {
-                pilot.getOptions().getOption(megaMekPilotOption.getMegaMekName())
-                      .setValue(mek.getPilot().getWeapon());
+            IOption option = pilot.getOptions().getOption(megaMekPilotOption.getMegaMekName());
+            PilotAbility ability = PilotAbility.fromOptionName(megaMekPilotOption.getMegaMekName());
+            if (option == null) {
+                unknownOptions.add(megaMekPilotOption.getMegaMekName());
+            } else if (megaMekPilotOption.getMegaMekName().equals("weapon_specialist")) {
+                option.setValue(mek.getPilot().getWeapon());
+            } else if ((ability != null) && ability.hasChoice()) {
+                option.setValue(mek.getPilot().getAbilityChoice(ability.getId()));
             } else if (megaMekPilotOption.getMegaMekName().equals("edge")) {
-                pilot.getOptions()
-                      .getOption(megaMekPilotOption.getMegaMekName())
-                      .setValue(mek.getPilot().getSkills()
-                                      .getPilotSkill(PilotSkill.EdgeSkillID)
-                                      .getLevel());
+                option.setValue(mek.getPilot().getSkills().getPilotSkill(PilotSkill.EdgeSkillID).getLevel());
                 pilot.getOptions().getOption("edge_when_headhit")
                       .setValue(mek.getPilot().getHeadHit());
                 pilot.getOptions().getOption("edge_when_tac")
@@ -2965,9 +2970,13 @@ public class UnitUtils {
                 pilot.getOptions().getOption("edge_when_explosion")
                       .setValue(mek.getPilot().getExplosion());
             } else {
-                pilot.getOptions().getOption(megaMekPilotOption.getMegaMekName())
-                      .setValue(megaMekPilotOption.isValue());
+                option.setValue(megaMekPilotOption.isValue());
             }
+        }
+
+        if (!unknownOptions.isEmpty()) {
+            LOGGER.warn("MegaMek does not know these abilities of {}, so they have no effect in the battle: {}",
+                  mek.getPilot().getName(), unknownOptions);
         }
 
         return pilot;

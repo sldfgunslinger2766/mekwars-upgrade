@@ -49,6 +49,7 @@
 package mekwars.server.campaign.pilot.skills;
 
 
+import jakarta.annotation.Nullable;
 import megamek.common.units.Entity;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.campaign.pilot.Pilot;
@@ -93,10 +94,7 @@ public abstract class SPilotSkill extends PilotSkill {
      */
     public void addToPilot(Pilot pilot) {
 
-        // AstechSkills follow their own Rules.
-        if (this instanceof AstechSkill) {
-            this.addToPilot(pilot);
-        } else if (this instanceof EdgeSkill) {
+        if (this instanceof EdgeSkill) {
             this.addToPilot(pilot);
         } else {
             setLevel(-1);
@@ -112,13 +110,23 @@ public abstract class SPilotSkill extends PilotSkill {
 
         Pilot changes = new Pilot("", 0, 0);
         double bvMod = changes.getBVMod();
-        int bayModifier = changes.getBayModifier();
         modifyPilot(changes);
         pilot.setBVMod(pilot.getBVMod() - (changes.getBVMod() - bvMod));
-        pilot.setBayModifier(pilot.getBayModifier() - (changes.getBayModifier() - bayModifier));
         for (MegaMekPilotOption added : changes.getMegaMekOptions()) {
             pilot.getMegaMekOptions().removeIf(option -> added.getMegaMekName().equals(option.getMegaMekName()));
         }
+    }
+
+    /**
+     * Lets the pilot choose what the skill needs, such as the weapon of a specialist. The choice is random.
+     *
+     * @param entity the unit of the pilot, or {@code null} if there is none yet
+     * @param pilot  gets the choice, but not the skill itself
+     *
+     * @return {@code false} if the skill has no use because the unit has nothing to choose from
+     */
+    public boolean choose(@Nullable Entity entity, Pilot pilot) {
+        return true;
     }
 
     /**
@@ -128,7 +136,7 @@ public abstract class SPilotSkill extends PilotSkill {
     public abstract int getChance(int unitType, Pilot pilot);
 
     /**
-     * Says whether pilots of a type of unit can gain this skill, whatever the settings and their traits are.
+     * Says whether pilots of a type of unit can gain this skill, whatever the settings are.
      *
      * @param unitType the type, such as {@code Unit.MEK}
      *

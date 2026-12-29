@@ -36,10 +36,10 @@ package mekwars.server.campaign.pilot;
 
 import java.util.Hashtable;
 import java.util.Iterator;
-import java.util.StringTokenizer;
 import java.util.Vector;
 
 import megamek.logging.MMLogger;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.skills.*;
@@ -55,63 +55,31 @@ public class SPilotSkills {
         pilotSkills.put(PilotSkill.MeleeSpecialistSkillID,
               (new MeleeSpecialistSkill(PilotSkill.MeleeSpecialistSkillID)));
         pilotSkills.put(PilotSkill.PainResistanceSkillID, (new PainResistanceSkill(PilotSkill.PainResistanceSkillID)));
-        pilotSkills.put(PilotSkill.AsTechSkillID, (new AstechSkill(PilotSkill.AsTechSkillID)));
-        pilotSkills.put(PilotSkill.NaturalAptitudeGunnerySkillID,
-              (new NaturalAptitudeGunnerySkill(PilotSkill.NaturalAptitudeGunnerySkillID)));
-        pilotSkills.put(PilotSkill.NaturalAptitudePilotingSkillID,
-              (new NaturalAptitudePilotingSkill(PilotSkill.NaturalAptitudePilotingSkillID)));
         pilotSkills.put(PilotSkill.IronManSkillID, (new IronManSkill(PilotSkill.IronManSkillID)));
-        pilotSkills.put(PilotSkill.GunneryBallisticSkillID,
-              (new GunneryBallisticSkill(PilotSkill.GunneryBallisticSkillID)));
-        pilotSkills.put(PilotSkill.GunneryLaserSkillID, (new GunneryLaserSkill(PilotSkill.GunneryLaserSkillID)));
-        pilotSkills.put(PilotSkill.GunneryMissileSkillID, (new GunneryMissileSkill(PilotSkill.GunneryMissileSkillID)));
         pilotSkills.put(PilotSkill.TacticalGeniusSkillID, (new TacticalGeniusSkill(PilotSkill.TacticalGeniusSkillID)));
         pilotSkills.put(PilotSkill.WeaponSpecialistSkillID,
               (new WeaponSpecialistSkill(PilotSkill.WeaponSpecialistSkillID)));
-        pilotSkills.put(PilotSkill.SurvivalistSkillID, (new SurvivalistSkill(PilotSkill.SurvivalistSkillID)));
-        pilotSkills.put(PilotSkill.TraitID, (new TraitSkill(PilotSkill.TraitID)));
         pilotSkills.put(PilotSkill.EnhancedInterfaceID, (new EnhancedInterfaceSkill(PilotSkill.EnhancedInterfaceID)));
-        pilotSkills.put(PilotSkill.QuickStudyID, (new QuickStudySkill(PilotSkill.QuickStudyID)));
-        pilotSkills.put(PilotSkill.GiftedID, (new GiftedSkill(PilotSkill.GiftedID)));
-        pilotSkills.put(PilotSkill.MedTechID, (new MedTechSkill(PilotSkill.MedTechID)));
         pilotSkills.put(PilotSkill.EdgeSkillID, (new EdgeSkill(PilotSkill.EdgeSkillID)));
         pilotSkills.put(PilotSkill.ClanPilotTrainingID, (new ClanPilotTrainingSkill(PilotSkill.ClanPilotTrainingID)));
         pilotSkills.put(PilotSkill.VDNIID, (new VDNI(PilotSkill.VDNIID)));
         pilotSkills.put(PilotSkill.BufferedVDNIID, (new BufferedVDNI(PilotSkill.BufferedVDNIID)));
         pilotSkills.put(PilotSkill.PainShuntID, (new PainShunt(PilotSkill.PainShuntID)));
+
+        // the other abilities of MegaMek need no rules of their own
+        for (PilotAbility ability : PilotAbility.values()) {
+            if (ability.hasFlatBattleValue()) {
+                pilotSkills.put(ability.getId(), new MegaMekAbilitySkill(ability));
+            }
+        }
     }
 
     public static SPilotSkill getRandomSkill(SPilot sPilot, int unitType) {
         int total = 0;
 
         Iterator<SPilotSkill> it = pilotSkills.values().iterator();
-        Hashtable<Integer, Integer> skillTable = new Hashtable<>();
-        if (sPilot.getSkills().has(PilotSkill.TraitID)) {
-            String trait = sPilot.getTraitName();
-
-            if (trait.contains("*")) {
-                trait = trait.substring(0, trait.indexOf("*"));
-            }
-
-            Vector<String> traitsList = CampaignMain.campaignMain.getFactionTraits(sPilot.getCurrentFaction());
-            traitsList.trimToSize();
-
-            for (String traitNames : traitsList) {
-                StringTokenizer traitName = new StringTokenizer(traitNames, "*");
-                String traitString = traitName.nextToken();
-                if (traitString.equalsIgnoreCase(trait)) {
-                    while (traitName.hasMoreElements()) {
-                        int traitID = Integer.parseInt(traitName.nextToken());
-                        int traitMod = Integer.parseInt(traitName.nextToken());
-                        skillTable.put(traitID, traitMod);
-                    }
-                }
-            }
-        }
-
-        // check for trait mods and add them
         while (it.hasNext()) {
-            total += Math.max(0, getChance(it.next(), skillTable, unitType, sPilot));
+            total += Math.max(0, getChance(it.next(), unitType, sPilot));
         }
 
         if (total == 0) {
@@ -126,7 +94,7 @@ public class SPilotSkills {
         try {
             while (it.hasNext()) {
                 SPilotSkill skill = it.next();
-                int chance = getChance(skill, skillTable, unitType, sPilot);
+                int chance = getChance(skill, unitType, sPilot);
 
                 for (int pos = 0; pos < chance; pos++) {
                     skillBuilder.add(skill);
@@ -143,21 +111,10 @@ public class SPilotSkills {
     }
 
     /**
-     * @param traitMods what the trait of the pilot adds to the chance, by the ID of the skill
-     *
-     * @return the chance to gain the skill. A trait does not help with a skill that the pilot has already, or that
-     *       is not meant for the type of unit.
+     * @return the chance to gain the skill, which is 0 if it is not meant for the type of unit
      */
-    private static int getChance(SPilotSkill skill, Hashtable<Integer, Integer> traitMods, int unitType, SPilot pilot) {
-        if (!skill.isMeantFor(unitType)) {
-            return 0;
-        }
-
-        int chance = skill.getChance(unitType, pilot);
-        if ((chance == 0) && pilot.getSkills().has(skill)) {
-            return 0;
-        }
-        return chance + traitMods.getOrDefault(skill.getId(), 0);
+    private static int getChance(SPilotSkill skill, int unitType, SPilot pilot) {
+        return skill.isMeantFor(unitType) ? skill.getChance(unitType, pilot) : 0;
     }
 
     /**
@@ -176,18 +133,13 @@ public class SPilotSkills {
     /**
      * Skills with levels must not be shared by pilots, so everybody gets a new one.
      *
-     * @return a new skill with the lowest level for Edge and Astech, otherwise the same skill
+     * @return a new skill with the lowest level for Edge, otherwise the same skill
      */
     private static SPilotSkill ownSkill(SPilotSkill skill) {
         if (skill instanceof EdgeSkill) {
             EdgeSkill edge = new EdgeSkill(PilotSkill.EdgeSkillID);
             edge.setLevel(1);
             return edge;
-        }
-        if (skill instanceof AstechSkill) {
-            AstechSkill astech = new AstechSkill(PilotSkill.AsTechSkillID);
-            astech.setLevel(-1);
-            return astech;
         }
         return skill;
     }

@@ -109,7 +109,8 @@ public class RepairUnitCommand implements Command {
             // The time doubles with every step, and the price rises: neither may overflow.
             techWorkMod = Math.clamp(techWorkMod, -MAXIMUM_WORK_MODIFIER, MAXIMUM_WORK_MODIFIER);
 
-            if ((techType < UnitUtils.TECH_GREEN) || (techType > UnitUtils.TECH_REWARD_POINTS)) {
+            boolean isTechnician = (techType >= UnitUtils.TECH_GREEN) && (techType <= UnitUtils.TECH_ELITE);
+            if (!isTechnician && (techType != UnitUtils.TECH_REWARD_POINTS)) {
                 CampaignMain.campaignMain.toUser("FSM|There are no such technicians.", Username, false);
                 return;
             }
@@ -186,18 +187,8 @@ public class RepairUnitCommand implements Command {
 
             int numberOfTechs = 1;
 
-            if (techType < UnitUtils.TECH_PILOT) {
+            if (isTechnician) {
                 numberOfTechs = player.getAvailableTechs().elementAt(techType);
-            }
-
-            if (techType == UnitUtils.TECH_PILOT && unit.getPilot() != null
-                      && unit.getLastCombatPilot() != unit.getPilot().getPilotId()) {
-                CampaignMain.campaignMain.toUser("FSM|" +
-                                                       unit.getPilot().getName() +
-                                                       " refuses to repair a unit he does not remember damaging himself!",
-                      Username,
-                      false);
-                return;
             }
 
             if (numberOfTechs <= 0) {
@@ -359,7 +350,6 @@ public class RepairUnitCommand implements Command {
                 LOGGER.error("NOTE: Repair Thread terminated! Use the restartrepairthread command to restart. If all else fails, reboot.");
                 return;
             }
-            if (techType == UnitUtils.TECH_PILOT) {unit.setPilotIsRepairing(true);}
             //charge them for the repair now.
             if (techType == UnitUtils.TECH_REWARD_POINTS) {
                 player.addReward(-cost);

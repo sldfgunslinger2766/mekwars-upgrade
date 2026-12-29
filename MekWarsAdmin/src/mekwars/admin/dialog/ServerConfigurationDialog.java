@@ -344,6 +344,9 @@ public final class ServerConfigurationDialog implements ActionListener {
                 picker.getModel().setDay(day);
                 picker.getModel().setSelected(true);
 
+            } else if ((field instanceof JScrollPane scrollPane)
+                             && (scrollPane.getViewport().getView() instanceof JPanel view)) {
+                findAndPopulateTextAndCheckBoxes(view);
             } else if (field instanceof JScrollPane) {
                 JScrollPane pane = (JScrollPane) field;
                 JTextArea area = (JTextArea) pane.getViewport().getView();
@@ -451,6 +454,9 @@ public final class ServerConfigurationDialog implements ActionListener {
                                           value +
                                           "#CONFIRM");
                 }
+            } else if ((field instanceof JScrollPane scrollPane)
+                             && (scrollPane.getViewport().getView() instanceof JPanel view)) {
+                findAndSaveConfigs(view);
             } else if (field instanceof JScrollPane) {
                 JScrollPane pane = (JScrollPane) field;
                 JTextArea area = (JTextArea) pane.getViewport().getView();

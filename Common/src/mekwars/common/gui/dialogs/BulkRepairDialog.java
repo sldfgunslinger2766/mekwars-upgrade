@@ -71,8 +71,6 @@ import megamek.common.units.Mek;
 import mekwars.common.Unit;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
-import mekwars.common.campaign.pilot.Pilot;
-import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.util.SpringLayoutHelper;
 import mekwars.common.util.UnitUtils;
 
@@ -136,7 +134,7 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
     // store the client backlink for other things to use
     /** Client connection, used to read/write config, server settings, and submit work orders/chat. */
     private final IClient client;
-    /** The CUnit wrapper for the unit this dialog was opened for (used for pilot/AsTech skill lookups). */
+    /** The CUnit wrapper for the unit this dialog was opened for (used for its ID). */
     private final CUnit playerUnit;
     /**
      * Category index for Armor. Doubles as the child-component index (via
@@ -317,9 +315,8 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
      *   <li>Anything else: assumed to be a per-category tech combo box, whose action command was
      *       set (in {@link #loadPanel()}) to the category's component index as a string. Parsing
      *       that index, this re-rolls a fresh default target roll for the newly selected tech
-     *       (via {@link UnitUtils#techBaseRoll}, special-cased when the "Pilot/AsTech" option is
-     *       chosen), and if that category's checkbox is checked, recomputes its cost; otherwise
-     *       resets its displayed cost to "0". Any exception here (e.g. the command wasn't a
+     *       (via {@link UnitUtils#techBaseRoll}), and if that category's checkbox is checked, recomputes
+     *       its cost; otherwise resets its displayed cost to "0". Any exception here (e.g. the command wasn't a
      *       parseable integer) is silently swallowed.</li>
      * </ul>
      *
@@ -398,9 +395,6 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
             try {
                 int location = Integer.parseInt(command);
                 int techType = ((JComboBox<?>) techBox.getComponent(location)).getSelectedIndex();
-                if (techType == UnitUtils.TECH_PILOT) {
-                    techType = playerUnit.getPilot().getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel();
-                }
                 ((JSpinner) rollBox.getComponent(location)).setValue(UnitUtils.techBaseRoll(techType));
 
                 if (((JCheckBox) repairBox.getComponent(location)).isSelected()) {
@@ -421,8 +415,7 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
      * <p>
      * For each of the six repair categories (added in fixed order: Armor, Structure, Weapons,
      * Equipment, Systems, Engines — matching {@link #ARMOR} through {@link #ENGINES}) this adds:
-     * a tech-level combo box (including a "Pilot" option if the pilot has the AsTech skill,
-     * letting the pilot fix their own unit), a target-roll spinner (3-12, default 8, disabled
+     * a tech-level combo box, a target-roll spinner (3-12, default 8, disabled
      * only for Salvage mode since salvage has no roll to pick), a cost label, and (Simple mode
      * only) a time label. A checkbox per category is also added to {@link #repairBox}: it starts
      * unchecked in Bulk mode (the player opts categories in) and checked in Simple/Salvage mode
@@ -434,15 +427,7 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
      * every category and the running total.
      */
     private void loadPanel() {
-        String[] techList;
-
-        Pilot pilot = playerUnit.getPilot();
-
-        if (pilot.getSkills().has(PilotSkill.AsTechSkillID)) {
-            techList = new String[] { "Green", "Reg", "Vet", "Elite", "Pilot" };
-        } else {
-            techList = new String[] { "Green", "Reg", "Vet", "Elite" };
-        }
+        String[] techList = { "Green", "Reg", "Vet", "Elite" };
 
         repairBox.add(new JLabel(MESSAGES.getString("repairType")));
         techBox.add(new JLabel(MESSAGES.getString("techType"), SwingConstants.LEFT));
@@ -787,7 +772,7 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
      * facet (front, and rear where applicable) on {@link #unit} that needs it, using the Armor
      * row's currently-selected tech level and target roll. Does nothing if the Armor checkbox is
      * unchecked. Also persists the chosen tech/roll back into the client config for next time
-     * (skipped when the "Pilot/AsTech" tech option is selected, and using separate
+     * (using separate
      * "SALVAGEARMORTECH" vs "REPAIRARMORTECH"/"REPAIRARMORROLL" keys depending on mode).
      * <p>
      * In Salvage mode, any location with remaining front or rear armor gets a work order; in
@@ -805,7 +790,7 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
         int techType = ((JComboBox<?>) techBox.getComponent(ARMOR)).getSelectedIndex();
         String baseRoll = ((JSpinner) rollBox.getComponent(ARMOR)).getValue().toString();
 
-        if (isBulk() && (techType != UnitUtils.TECH_PILOT)) {
+        if (isBulk()) {
             client.getConfig().setParam("REPAIRARMORTECH", Integer.toString(techType));
             client.getConfig().setParam("REPAIRARMORROLL", baseRoll);
         } else if (isSalvage()) {
@@ -853,7 +838,7 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
         int techType = ((JComboBox<?>) techBox.getComponent(INTERNAL)).getSelectedIndex();
         String baseRoll = ((JSpinner) rollBox.getComponent(INTERNAL)).getValue().toString();
 
-        if (isBulk() && (techType != UnitUtils.TECH_PILOT)) {
+        if (isBulk()) {
             client.getConfig().setParam("REPAIRINTERNALTECH", Integer.toString(techType));
             client.getConfig().setParam("REPAIRINTERNALROLL", baseRoll);
         } else if (isSalvage()) {
@@ -899,7 +884,7 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
         int techType = ((JComboBox<?>) techBox.getComponent(ENGINES)).getSelectedIndex();
         String baseRoll = ((JSpinner) rollBox.getComponent(ENGINES)).getValue().toString();
 
-        if (isBulk() && (techType != UnitUtils.TECH_PILOT)) {
+        if (isBulk()) {
             client.getConfig().setParam("REPAIRENGINESTECH", Integer.toString(techType));
             client.getConfig().setParam("REPAIRENGINESROLL", baseRoll);
         } else if (isSalvage()) {
@@ -961,10 +946,10 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
 
         int techType = ((JComboBox<?>) techBox.getComponent(SYSTEMS)).getSelectedIndex();
         String baseRoll = ((JSpinner) rollBox.getComponent(SYSTEMS)).getValue().toString();
-        if (!isSalvage() && (techType != UnitUtils.TECH_PILOT)) {
+        if (!isSalvage()) {
             client.getConfig().setParam("REPAIRSYSTEMSTECH", Integer.toString(techType));
             client.getConfig().setParam("REPAIRSYSTEMSROLL", baseRoll);
-        } else if (isSalvage()) {
+        } else {
             client.getConfig().setParam("SALVAGESYSTEMSTECH", Integer.toString(techType));
         }
 
@@ -1018,10 +1003,10 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
         int techType = ((JComboBox<?>) techBox.getComponent(WEAPONS)).getSelectedIndex();
         String baseRoll = ((JSpinner) rollBox.getComponent(WEAPONS)).getValue().toString();
 
-        if (!isSalvage() && (techType != UnitUtils.TECH_PILOT)) {
+        if (!isSalvage()) {
             client.getConfig().setParam("REPAIRWEAPONSTECH", Integer.toString(techType));
             client.getConfig().setParam("REPAIRWEAPONSROLL", baseRoll);
-        } else if (isSalvage()) {
+        } else {
             client.getConfig().setParam("SALVAGEWEAPONSTECH", Integer.toString(techType));
         }
 
@@ -1081,7 +1066,7 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
         int techType = ((JComboBox<?>) techBox.getComponent(EQUIPMENT)).getSelectedIndex();
         String baseRoll = ((JSpinner) rollBox.getComponent(EQUIPMENT)).getValue().toString();
 
-        if (isBulk() && (techType != UnitUtils.TECH_PILOT)) {
+        if (isBulk()) {
             client.getConfig().setParam("REPAIREQUIPMENTTECH", Integer.toString(techType));
             client.getConfig().setParam("REPAIREQUIPMENTROLL", baseRoll);
         } else if (isSalvage()) {
@@ -1138,12 +1123,10 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
      * of time (it depends on each unit's actual damage), so the label is set to "?????" and the
      * method returns early.
      * <p>
-     * Otherwise: for a non-pilot tech, looks up that tech grade's flat per-job cost from server
+     * Otherwise: looks up the tech grade's flat per-job cost from server
      * config ("&lt;TechGrade&gt;TechRepairCost") and how far its typical roll would fall short of
      * the player's chosen target roll ({@code techWorkMod}, via {@link UnitUtils#getTechRoll},
-     * floored at 0). For the "Pilot/AsTech" option, the tech type is instead resolved to the
-     * pilot's actual AsTech skill level (no roll-shortfall premium is computed for that case,
-     * so {@code techWorkMod} stays 0). In Salvage mode, every location with remaining front/rear
+     * floored at 0). In Salvage mode, every location with remaining front/rear
      * armor adds a flat per-job tech cost. In Repair mode, each location's under-armor deficit
      * (front and rear separately) adds: per-point armor material cost, an extra charge scaled by
      * how far short of the target roll the tech is expected to be, and a flat per-job tech cost;
@@ -1167,17 +1150,13 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
             return;
         }
 
-        if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(client.getServerConfigs(String.format("%sTechRepairCost", UnitUtils.techDescription(techType))));
-            techWorkMod = UnitUtils.getTechRoll(unit,
-                  0,
-                  UnitUtils.LOC_FRONT_ARMOR,
-                  techType,
-                  true,
-                  client.getData().getHouseByName(client.getPlayer().getHouse()).getTechLevel()) - baseRoll;
-        } else {
-            techType = playerUnit.getPilot().getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel();
-        }
+        techCost = Integer.parseInt(client.getServerConfigs(String.format("%sTechRepairCost", UnitUtils.techDescription(techType))));
+        techWorkMod = UnitUtils.getTechRoll(unit,
+              0,
+              UnitUtils.LOC_FRONT_ARMOR,
+              techType,
+              true,
+              client.getData().getHouseByName(client.getPlayer().getHouse()).getTechLevel()) - baseRoll;
 
         techWorkMod = Math.max(techWorkMod, 0);
 
@@ -1255,10 +1234,8 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
             return;
         }
 
-        if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techDescription(techType) +
-                                                                      "TechRepairCost"));
-        }
+        techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techDescription(techType) +
+                                                                  "TechRepairCost"));
 
         for (int location = 0; location < unit.locations(); location++) {
 
@@ -1268,15 +1245,13 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
                 clear = false;
             } else {
                 if (unit.getInternal(location) < unit.getOInternal(location)) {
-                    if (techType != UnitUtils.TECH_PILOT) {
-                        techWorkMod = UnitUtils.getTechRoll(unit,
-                              location,
-                              UnitUtils.LOC_INTERNAL_ARMOR,
-                              techType,
-                              true,
-                              client.getData().getHouseByName(client.getPlayer().getHouse()).getTechLevel()) -
-                                            baseRoll;
-                    }
+                    techWorkMod = UnitUtils.getTechRoll(unit,
+                          location,
+                          UnitUtils.LOC_INTERNAL_ARMOR,
+                          techType,
+                          true,
+                          client.getData().getHouseByName(client.getPlayer().getHouse()).getTechLevel()) -
+                                        baseRoll;
 
                     techWorkMod = Math.max(techWorkMod, 0);
                     pointsToRepair = unit.getOInternal(location) - unit.getInternal(location);
@@ -1329,10 +1304,8 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
             return;
         }
 
-        if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techDescription(techType) +
-                                                                      "TechRepairCost"));
-        }
+        techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techDescription(techType) +
+                                                                  "TechRepairCost"));
 
         for (int location = 0; location < unit.locations(); location++) {
             for (int slot = 0; slot < unit.getNumberOfCriticalSlots(location); slot++) {
@@ -1361,15 +1334,13 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
                     continue;
                 }
                 if ((cs.getType() == CriticalSlot.TYPE_SYSTEM) && (cs.getIndex() != Mek.SYSTEM_ENGINE)) {
-                    if (techType != UnitUtils.TECH_PILOT) {
-                        techWorkMod = UnitUtils.getTechRoll(unit,
-                              location,
-                              slot,
-                              techType,
-                              true,
-                              client.getData().getHouseByName(client.getPlayer().getHouse()).getTechLevel()) -
-                                            baseRoll;
-                    }
+                    techWorkMod = UnitUtils.getTechRoll(unit,
+                          location,
+                          slot,
+                          techType,
+                          true,
+                          client.getData().getHouseByName(client.getPlayer().getHouse()).getTechLevel()) -
+                                        baseRoll;
 
                     critCost = CUnit.getCritCost(unit, client, cs);
                     techWorkMod = Math.max(techWorkMod, 0);
@@ -1424,10 +1395,8 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
             return;
         }
 
-        if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techDescription(techType) +
-                                                                      "TechRepairCost"));
-        }
+        techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techDescription(techType) +
+                                                                  "TechRepairCost"));
 
         Mounted<?> lastWeapon = null;
         for (int location = 0; location < unit.locations(); location++) {
@@ -1459,16 +1428,14 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
                         Mounted<?> mounted = cs.getMount();
 
                         if ((mounted.getType() instanceof WeaponType) && !mounted.equals(lastWeapon)) {
-                            if (techType != UnitUtils.TECH_PILOT) {
-                                techWorkMod = UnitUtils.getTechRoll(unit,
-                                      location,
-                                      slot,
-                                      techType,
-                                      true,
-                                      client.getData()
-                                            .getHouseByName(client.getPlayer().getHouse())
-                                            .getTechLevel()) - baseRoll;
-                            }
+                            techWorkMod = UnitUtils.getTechRoll(unit,
+                                  location,
+                                  slot,
+                                  techType,
+                                  true,
+                                  client.getData()
+                                        .getHouseByName(client.getPlayer().getHouse())
+                                        .getTechLevel()) - baseRoll;
 
                             critCost = CUnit.getCritCost(unit, client, cs);
                             techWorkMod = Math.max(techWorkMod, 0);
@@ -1520,10 +1487,8 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
             return;
         }
 
-        if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techDescription(techType) +
-                                                                      "TechRepairCost"));
-        }
+        techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techDescription(techType) +
+                                                                  "TechRepairCost"));
 
         for (int location = 0; location < unit.locations(); location++) {
             for (int slot = 0; slot < unit.getNumberOfCriticalSlots(location); slot++) {
@@ -1556,15 +1521,13 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
                     Mounted<?> mounted = cs.getMount();
 
                     if (!(mounted.getType() instanceof WeaponType) && !mounted.equals(lastEq)) {
-                        if (techType != UnitUtils.TECH_PILOT) {
-                            techWorkMod = UnitUtils.getTechRoll(unit,
-                                  location,
-                                  slot,
-                                  techType,
-                                  true,
-                                  client.getData().getHouseByName(client.getPlayer().getHouse()).getTechLevel()) -
-                                                baseRoll;
-                        }
+                        techWorkMod = UnitUtils.getTechRoll(unit,
+                              location,
+                              slot,
+                              techType,
+                              true,
+                              client.getData().getHouseByName(client.getPlayer().getHouse()).getTechLevel()) -
+                                            baseRoll;
 
                         critCost = CUnit.getCritCost(unit, client, cs);
                         techWorkMod = Math.max(techWorkMod, 0);
@@ -1630,10 +1593,8 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
             return;
         }
 
-        if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techDescription(techType) +
-                                                                      "TechRepairCost"));
-        }
+        techCost = Integer.parseInt(client.getServerConfigs(UnitUtils.techDescription(techType) +
+                                                                  "TechRepairCost"));
 
         top_loop:
         for (int x = UnitUtils.LOC_CENTER_TORSO; x <= UnitUtils.LOC_LT; x++) {
@@ -1672,14 +1633,12 @@ public class BulkRepairDialog extends JFrame implements ActionListener, KeyListe
             }
         }
 
-        if (techType != UnitUtils.TECH_PILOT) {
-            techWorkMod = UnitUtils.getTechRoll(unit,
-                  location,
-                  slot,
-                  techType,
-                  true,
-                  client.getData().getHouseByName(client.getPlayer().getHouse()).getTechLevel()) - baseRoll;
-        }
+        techWorkMod = UnitUtils.getTechRoll(unit,
+              location,
+              slot,
+              techType,
+              true,
+              client.getData().getHouseByName(client.getPlayer().getHouse()).getTechLevel()) - baseRoll;
 
         critCost = CUnit.getCritCost(unit, client, cs);
         techWorkMod = Math.max(techWorkMod, 0);

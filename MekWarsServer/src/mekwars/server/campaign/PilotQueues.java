@@ -54,11 +54,11 @@
 package mekwars.server.campaign;
 
 import mekwars.common.Unit;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.pilot.SPilotSkills;
 import mekwars.server.campaign.pilot.skills.SPilotSkill;
-import mekwars.server.campaign.pilot.skills.TraitSkill;
 
 /**
  * The pilots that wait in a faction's barracks, in one queue for each unit type.
@@ -132,7 +132,9 @@ public class PilotQueues {
 
         while (ST.hasMoreTokens()) {
             SPilotSkill pSkill = SPilotSkills.getPilotSkill(ST.nextToken());
-            if (!pilot.getSkills().has(pSkill)) {pilot.getSkills().add(pSkill);}
+            if ((pSkill != null) && !pilot.getSkills().has(pSkill)) {
+                addSkill(pilot, pSkill);
+            }
         }
 
         return pilot;
@@ -157,24 +159,30 @@ public class PilotQueues {
         }
 
         p.setCurrentFaction(factionString);
-        if (p.getSkills().has(PilotSkill.WeaponSpecialistSkillID)
-                  && !p.getWeapon().equals("Default")) {
-
-            java.util.Iterator<PilotSkill> ski = p.getSkills().getSkillIterator();
-            while (ski.hasNext()) {
-                SPilotSkill skill = (SPilotSkill) ski.next();
-                if (skill.getName().equals("Weapon Specialist")) {
-                    p.getSkills().remove(skill);
-                    break;
-                }
-            }
-        }
+        forgetWeapons(p);
 
         if (!skipSkillChange) {
             this.addPilot(type, p);
         } else {//skip the skill adjustmebnt
             appendPilot(type, p);
         }//end else(bypass the adjustmenbt)
+    }
+
+    private static void addSkill(SPilot pilot, SPilotSkill skill) {
+        skill.choose(null, pilot);
+        skill.addToPilot(pilot);
+        skill.modifyPilot(pilot);
+    }
+
+    /**
+     * Pilots who wait for a unit no longer have the weapon they specialized in. A Weapon Specialist loses the skill, a
+     * Sandblaster chooses a weapon of the next unit.
+     */
+    private static void forgetWeapons(SPilot pilot) {
+        if (pilot.getSkills().has(PilotSkill.WeaponSpecialistSkillID) && !pilot.getWeapon().equals("Default")) {
+            SPilotSkills.getPilotSkill(PilotSkill.WeaponSpecialistSkillID).removeFromPilot(pilot);
+        }
+        pilot.setAbilityChoice(PilotAbility.SANDBLASTER.getId(), PilotAbility.NO_CHOICE);
     }
 
     private SPilot rollNewPilot(int unitType) {
@@ -207,9 +215,7 @@ public class PilotQueues {
 
             SPilotSkill skill = SPilotSkills.getRandomSkill(result, unitType);
             if (skill != null) {
-                if (skill instanceof TraitSkill) {((TraitSkill) skill).assignTrait(result);}
-                skill.addToPilot(result);
-                skill.modifyPilot(result);
+                addSkill(result, skill);
             }
         }
 
@@ -245,18 +251,7 @@ public class PilotQueues {
         }
 
         p.setCurrentFaction(factionString);
-        if (p.getSkills().has(PilotSkill.WeaponSpecialistSkillID)
-                  && !p.getWeapon().equals("Default")) {
-
-            java.util.Iterator<PilotSkill> ski = p.getSkills().getSkillIterator();
-            while (ski.hasNext()) {
-                SPilotSkill skill = (SPilotSkill) ski.next();
-                if (skill.getName().equals("Weapon Specialist")) {
-                    p.getSkills().remove(skill);
-                    break;
-                }
-            }
-        }
+        forgetWeapons(p);
 
         if (CampaignMain.campaignMain.getBooleanConfig("ReduceSkillsInQue")) {
 

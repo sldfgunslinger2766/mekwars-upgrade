@@ -62,7 +62,6 @@ import mekwars.common.House;
 import mekwars.common.Unit;
 import mekwars.common.UnitFactory;
 import mekwars.common.campaign.operations.Operation;
-import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.threads.ThreadManager;
 import mekwars.common.util.StringUtils;
 import mekwars.common.util.UnitUtils;
@@ -4483,11 +4482,6 @@ public class ShortResolver {
                     survivalChance = minChance;
                 }
 
-                // plus up his survival if he's got ill wilderness traning? huh?
-                if (currUnit.getPilot().getSkills().has(PilotSkill.SurvivalistSkillID)) {
-                    survivalChance += 20;
-                }
-
                 // survived. let the player know and return.
                 if (CampaignMain.campaignMain.getRandomNumber(100) < survivalChance) {
                     toReturn[0] = Boolean.parseBoolean("true");
@@ -4576,7 +4570,7 @@ public class ShortResolver {
                     int survivalChance = target.getInfluence()
                                                .getInfluence(currEntity.getOwner().getHouseFightingFor().getId());
 
-                    // always give them a fighting chance. no survivalist
+                    // always give them a fighting chance.
                     // adjustment.
                     int minChance = CampaignMain.campaignMain.getIntegerConfig("BasePilotSurvival");
                     if (survivalChance < minChance) {
@@ -4684,11 +4678,6 @@ public class ShortResolver {
             int minChance = CampaignMain.campaignMain.getIntegerConfig("BasePilotSurvival");
             if (survivalChance < minChance) {
                 survivalChance = minChance;
-            }
-
-            // plus up his survival if he's got ill wilderness traning? huh?
-            if (currUnit.getPilot().getSkills().has(PilotSkill.SurvivalistSkillID)) {
-                survivalChance += 20;
             }
 
             /*
@@ -5151,10 +5140,6 @@ public class ShortResolver {
         if (so.isBotBattle()) {
             totalXPforUnit = CampaignMain.campaignMain.getBotPlayerManager().getSettings()
                                    .scaleExperience(totalXPforUnit);
-        }
-
-        if (currU.getPilot().getSkills().has(PilotSkill.QuickStudyID)) {
-            totalXPforUnit = (int) (totalXPforUnit * 1.05);
         }
 
         // set experience

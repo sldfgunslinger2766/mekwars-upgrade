@@ -98,6 +98,12 @@ public class SalvageUnitCommand implements Command {
             int techType = Integer.parseInt(command.nextToken());
             boolean sendDialogUpdate = Boolean.parseBoolean(command.nextToken());
 
+            boolean isTechnician = (techType >= UnitUtils.TECH_GREEN) && (techType <= UnitUtils.TECH_ELITE);
+            if (!isTechnician && (techType != UnitUtils.TECH_REWARD_POINTS)) {
+                CampaignMain.campaignMain.toUser("FSM|There are no such technicians.", Username, false);
+                return;
+            }
+
             mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(Username);
             mekwars.server.campaign.SUnit unit = player.getUnit(unitID);
             Entity entity = unit.getEntity();
@@ -149,22 +155,7 @@ public class SalvageUnitCommand implements Command {
                 return;
             }
 
-            int numberOfTechs = 1;
-
-            if (techType < UnitUtils.TECH_PILOT) {
-                numberOfTechs = player.getAvailableTechs().elementAt(techType);
-            }
-
-            if ((techType == UnitUtils.TECH_PILOT) &&
-                      (unit.getPilot() != null) &&
-                      (unit.getLastCombatPilot() != unit.getPilot().getPilotId())) {
-                CampaignMain.campaignMain.toUser("FSM|" +
-                                                       unit.getPilot().getName() +
-                                                       " refuses to work on a unit he does not remember damaging himself!",
-                      Username,
-                      false);
-                return;
-            }
+            int numberOfTechs = isTechnician ? player.getAvailableTechs().elementAt(techType) : 1;
 
             if (numberOfTechs <= 0) {
                 CampaignMain.campaignMain.toUser("FSM|You do not have any " +
@@ -293,9 +284,6 @@ public class SalvageUnitCommand implements Command {
                       false);
                 LOGGER.error("NOTE: Repair Thread terminated! Use the restartrepairthread command to restart. If all else fails, reboot.");
                 return;
-            }
-            if (techType == UnitUtils.TECH_PILOT) {
-                unit.setPilotIsRepairing(true);
             }
             // charge them for the repair now.
             player.addMoney(-cost);

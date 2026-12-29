@@ -54,7 +54,6 @@ import javax.swing.SpringLayout;
 import javax.swing.SwingConstants;
 
 import mekwars.common.VerticalLayout;
-import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.SpringLayoutHelper;
 
 /**
@@ -68,7 +67,7 @@ public class PilotSkillsModPanel extends JPanel {
     @Serial
     private static final long serialVersionUID = 677126097682711286L;
 
-    public PilotSkillsModPanel(IClient client) {
+    public PilotSkillsModPanel() {
         super();
 
 
@@ -169,18 +168,6 @@ public class PilotSkillsModPanel extends JPanel {
         baseTextField.setName("PainShuntBaseBVMod");
         SkillModSpring.add(baseTextField);
 
-        baseTextField = new PilotSkillTextField(5);
-        SkillModSpring.add(new JLabel(MESSAGES.getString("giftedMod"), SwingConstants.TRAILING));
-        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
-            baseTextField.setToolTipText(
-                  MESSAGES.getString("noteDoubleFieldTheAmountOff.toolTip"));
-        } else {
-            baseTextField.setToolTipText(
-                  MESSAGES.getString("pilotsReceiveAnExtraXChance.toolTip"));
-        }
-        baseTextField.setName("GiftedPercent");
-        SkillModSpring.add(baseTextField);
-
         /**
          * New checkbox for TigerShark's contributed SpeedFactor
          */
@@ -191,45 +178,11 @@ public class PilotSkillsModPanel extends JPanel {
         SkillModSpring.add(new JLabel(" "));
         SkillModSpring.add(baseCheckBox);
 
-        JPanel GunneryModPanel = new JPanel();
-
-        GunneryModPanel.setLayout(new SpringLayout());
-
-        baseCheckBox = new JCheckBox(MESSAGES.getString("flatGBMod"));
-        baseCheckBox.setName("USEFLATGUNNERYBALLISTICMODIFIER");
-        GunneryModPanel.add(baseCheckBox);
-
-        baseTextField = new PilotSkillTextField(5);
-        baseTextField.setName("GunneryBallisticBaseBVMod");
-        baseTextField.setToolTipText(MESSAGES.getString("bvModPerBallisticWeapon.toolTip"));
-        GunneryModPanel.add(baseTextField);
-
-        baseCheckBox = new JCheckBox(MESSAGES.getString("flatGLMod"));
-        baseCheckBox.setName("USEFLATGUNNERYLASERMODIFIER");
-        GunneryModPanel.add(baseCheckBox);
-
-        baseTextField = new PilotSkillTextField(5);
-        baseTextField.setName("GunneryLaserBaseBVMod");
-        baseTextField.setToolTipText(MESSAGES.getString("bvModPerLaserWeapon.toolTip"));
-        GunneryModPanel.add(baseTextField);
-
-        baseCheckBox = new JCheckBox(MESSAGES.getString("flatGMMod"));
-        baseCheckBox.setName("USEFLATGUNNERYMISSILEMODIFIER");
-        GunneryModPanel.add(baseCheckBox);
-
-        baseTextField = new PilotSkillTextField(5);
-        baseTextField.setName("GunneryMissileBaseBVMod");
-        baseTextField.setToolTipText(MESSAGES.getString("bvModPerMissileWeapon.toolTip"));
-        GunneryModPanel.add(baseTextField);
-
-        SpringLayoutHelper.setupSpringGrid(GunneryModPanel, 9);
-
         SpringLayoutHelper.setupSpringGrid(SkillModSpring, 10);
 
         setLayout(new VerticalLayout(10));
 
         add(SkillModSpring);
-        add(GunneryModPanel);
 
         setBorder(BorderFactory.createTitledBorder(MESSAGES.getString("bvMods.title")));
     }

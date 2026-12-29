@@ -60,7 +60,6 @@ import mekwars.common.Player;
 import mekwars.common.SubFaction;
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
-import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.flags.PlayerFlags;
 import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitComponents;
@@ -663,7 +662,6 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
         int free = getTotalMekBays();
         int totalProtos = 0;
-        boolean advanceRep = CampaignMain.campaignMain.isUsingAdvanceRepair();
 
         /*
          * Loop through all units. Those with STATUS_OK and STATUS_FORSALE take
@@ -686,11 +684,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                 }
 
                 // proto counting
-                if ((currU.getEntity() instanceof ProtoMek) && !advanceRep) {
-                    if (!currU.getPilot().getSkills().has(PilotSkill.AsTechSkillID)) {
-                        totalProtos++;
-                    }
-                } else if (currU.getEntity() instanceof ProtoMek) {
+                if (currU.getEntity() instanceof ProtoMek) {
                     totalProtos++;
                 }
 
@@ -3142,7 +3136,6 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             return;
         }
         int health = Integer.parseInt(getMyHouse().getConfig("PilotAmountHealedPerTick")) * numberOfHeals;
-        int medtechHeal = Integer.parseInt(getMyHouse().getConfig("MedTechAmountHealedPerTick")) * numberOfHeals;
 
         if (Boolean.parseBoolean(getMyHouse().getConfig("AllowPersonalPilotQueues"))) {
             int typeList[] = { Unit.MEK, Unit.PROTOMEK, Unit.AERO };
@@ -3156,9 +3149,6 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                         int hits = pilot.getHits();
 
                         hits -= health;
-                        if (pilot.getSkills().has(PilotSkill.MedTechID)) {
-                            hits -= medtechHeal;
-                        }
 
                         pilot.setHits(Math.max(0, hits));
                     }// end For each
@@ -3175,9 +3165,6 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             int hits = pilot.getHits();
 
             hits -= health;
-            if (pilot.getSkills().has(PilotSkill.MedTechID)) {
-                hits -= medtechHeal;
-            }
 
             pilot.setHits(Math.max(0, hits));
         }// end for each
@@ -3188,7 +3175,6 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             return;
         }
         int health = Integer.parseInt(getMyHouse().getConfig("PilotAmountHealedPerTick"));
-        int medtechHeal = Integer.parseInt(getMyHouse().getConfig("MedTechAmountHealedPerTick"));
 
         if (Boolean.parseBoolean(getMyHouse().getConfig("AllowPersonalPilotQueues"))) {
             int typeList[] = { Unit.MEK, Unit.PROTOMEK, Unit.AERO };
@@ -3202,9 +3188,6 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                         int hits = pilot.getHits();
 
                         hits -= health;
-                        if (pilot.getSkills().has(PilotSkill.MedTechID)) {
-                            hits -= medtechHeal;
-                        }
 
                         pilot.setHits(Math.max(0, hits));
                     }// end For each
@@ -3220,9 +3203,6 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                 int hits = pilot.getHits();
 
                 hits -= health;
-                if (pilot.getSkills().has(PilotSkill.MedTechID)) {
-                    hits -= medtechHeal;
-                }
 
                 pilot.setHits(Math.max(0, hits));
             }// end for each

@@ -57,7 +57,7 @@ class UnitUtilsTest {
     }
 
     @ParameterizedTest(name = "{0}: roll {1}")
-    @CsvSource({ "green, 9", "reg, 7", "Veteran, 6", "elite, 5", "pilot, 4", "nonsense, 9" })
+    @CsvSource({ "green, 9", "reg, 7", "Veteran, 6", "elite, 5", "nonsense, 9" })
     void betterTechniciansNeedLowerRolls(String name, int roll) {
         assertEquals(roll, UnitUtils.techBaseRoll(UnitUtils.techType(name)));
     }

@@ -35,14 +35,12 @@ package mekwars.server.campaign.pilot.skills;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Vector;
 
 import megamek.common.battleValue.BVCalculator;
 import megamek.common.equipment.WeaponMounted;
@@ -133,43 +131,6 @@ class SpecialPilotSkillsTest {
         assertEquals(0, edge.getChance(Unit.MEK, pilot));
     }
 
-    @ParameterizedTest
-    @CsvSource({"false, -1, -1, -1", "true, -1, 0, 0", "true, 2, 0, 2", "false, 2, -1, -1"})
-    void astechHasLevelsAndBayModifierOnlyForItsRepairRules(boolean advancedRepair, int level, int bayModifier,
-          int expectedLevel) {
-        doReturn(advancedRepair).when(campaign.main()).isUsingAdvanceRepair();
-        AstechSkill astech = new AstechSkill(PilotSkill.AsTechSkillID);
-        int before = pilot.getBayModifier();
-
-        astech.setLevel(level);
-        astech.modifyPilot(pilot);
-
-        assertEquals(expectedLevel, astech.getLevel());
-        assertEquals(before + bayModifier, pilot.getBayModifier());
-    }
-
-    @ParameterizedTest
-    @CsvSource({"0, Brawler", "1, Sniper"})
-    void traitIsChosenFromThoseOfTheFaction(int roll, String expected) {
-        Vector<String> traits = new Vector<>(List.of("Brawler*3*5", "Sniper"));
-        doReturn(traits).when(campaign.main()).getFactionTraits(anyString());
-        doReturn(roll).when(campaign.main()).getRandomNumber(2);
-
-        new TraitSkill(PilotSkill.TraitID).assignTrait(pilot);
-
-        assertEquals(expected, pilot.getTraitName());
-    }
-
-    @Test
-    void factionWithoutTraitsGivesNone() {
-        doReturn(new Vector<String>()).when(campaign.main()).getFactionTraits(anyString());
-        String before = pilot.getTraitName();
-
-        new TraitSkill(PilotSkill.TraitID).assignTrait(pilot);
-
-        assertEquals(before, pilot.getTraitName());
-    }
-
     @Test
     void weaponSpecialistNeverGetsABannedWeapon() {
         campaign.set("BannedWSWeapons", "Machine Gun");
@@ -188,58 +149,6 @@ class SpecialPilotSkillsTest {
         int modifier = new WeaponSpecialistSkill(PilotSkill.WeaponSpecialistSkillID).getBVMod(unit, pilot);
 
         assertEquals(shareOfBattleValue(0.25, 2), modifier);
-    }
-
-    @ParameterizedTest
-    @CsvSource({"GB", "GL", "GM"})
-    void gunneryBonusIsPaidForTheShareOfItsWeapons(String kind) {
-        WeaponMounted matching = weapon("matching", 100);
-        WeaponMounted other = weapon("other", 300);
-        makeKind(matching, kind);
-
-        assertEquals(shareOfBattleValue(0.25, 1), gunnery(kind).getBVMod(unit(Mek.class, matching, other), pilot));
-    }
-
-    @ParameterizedTest
-    @CsvSource({"GB, Ballistic", "GL, Laser", "GM, Missile"})
-    void flatGunneryModifierCountsTheWeaponsOfItsKind(String kind, String name) {
-        campaign.set("USEFLATGUNNERY" + name.toUpperCase() + "MODIFIER", true)
-              .set("Gunnery" + name + "BaseBVMod", 20);
-        WeaponMounted first = weapon("first", 100);
-        WeaponMounted second = weapon("second", 100);
-        makeKind(first, kind);
-        makeKind(second, kind);
-
-        assertEquals(40, gunnery(kind).getBVMod(unit(Mek.class, first, second, weapon("other", 1))));
-    }
-
-    @ParameterizedTest
-    @CsvSource({"GB, Ballistic", "GL, Laser"})
-    void flatGunneryModifierLeavesOutAntiMissileSystems(String kind, String name) {
-        campaign.set("USEFLATGUNNERY" + name.toUpperCase() + "MODIFIER", true)
-              .set("Gunnery" + name + "BaseBVMod", 20);
-        WeaponMounted antiMissile = weapon("AMS", 30);
-        makeKind(antiMissile, kind);
-        when(antiMissile.getType().hasFlag(WeaponType.F_AMS)).thenReturn(true);
-
-        assertEquals(0, gunnery(kind).getBVMod(unit(Mek.class, antiMissile)));
-    }
-
-    private static void makeKind(WeaponMounted weapon, String kind) {
-        WeaponType type = weapon.getType();
-        when(type.hasFlag(switch (kind) {
-            case "GB" -> WeaponType.F_BALLISTIC;
-            case "GL" -> WeaponType.F_ENERGY;
-            default -> WeaponType.F_MISSILE;
-        })).thenReturn(true);
-    }
-
-    private static SPilotSkill gunnery(String kind) {
-        return switch (kind) {
-            case "GB" -> new GunneryBallisticSkill(PilotSkill.GunneryBallisticSkillID);
-            case "GL" -> new GunneryLaserSkill(PilotSkill.GunneryLaserSkillID);
-            default -> new GunneryMissileSkill(PilotSkill.GunneryMissileSkillID);
-        };
     }
 
     @ParameterizedTest

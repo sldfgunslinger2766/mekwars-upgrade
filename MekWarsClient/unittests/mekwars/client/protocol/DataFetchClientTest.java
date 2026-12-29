@@ -262,19 +262,6 @@ class DataFetchClientTest {
     }
 
     @Test
-    void traitFilesAreWrittenForEachFaction() throws IOException {
-        answers.put("ServerTrait", List.of("TraitLine=Davion", "TraitLine=2", "TraitLine=Brave", "TraitLine=Calm",
-              "TraitLine=../Liao", "TraitLine=1", "TraitLine=Sly"));
-
-        fetcher.getServerTraitFiles();
-
-        assertEquals(List.of("Brave", "Calm"), Files.readAllLines(cache.resolve("daviontraitnames.txt")));
-        try (var files = Files.list(cache)) {
-            assertEquals(2, files.count(), "A name from the server must not leave the cache folder");
-        }
-    }
-
-    @Test
     void noPlanetUpdateWithoutServer() throws IOException {
         server.close();
 

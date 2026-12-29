@@ -101,16 +101,6 @@ public class ExchangePilotInUnitCommand implements Command {
                     return;
                 }
 
-                if (m.getPilotIsReparing()) {
-                    CampaignMain.campaignMain.toUser(m.getPilot().getName() +
-                                                           " is currently repairing the " +
-                                                           m.getModelName() +
-                                                           " you may not remove them util the job is complete.",
-                          Username,
-                          true);
-                    return;
-                }
-
                 SPilot pilot = (SPilot) m.getPilot();
 
                 int capSize = CampaignMain.campaignMain.getIntegerConfig("MaxAllowedPilotsInQueueToBuyFromHouse");

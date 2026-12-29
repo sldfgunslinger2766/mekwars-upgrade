@@ -51,8 +51,6 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.pilot.SPilotSkills;
 import mekwars.server.campaign.pilot.skills.SPilotSkill;
-import mekwars.server.campaign.pilot.skills.TraitSkill;
-import mekwars.server.campaign.pilot.skills.WeaponSpecialistSkill;
 
 public class PromotePilotCommand implements Command {
 
@@ -149,14 +147,6 @@ public class PromotePilotCommand implements Command {
             int gun = pilot.getGunnery();
             int piloting = pilot.getPiloting();
 
-            if (pilot.getSkills().has(PilotSkill.NaturalAptitudeGunnerySkillID)) {
-                gun++;
-            }
-
-            if (pilot.getSkills().has(PilotSkill.NaturalAptitudePilotingSkillID)) {
-                piloting++;
-            }
-
             if (piloting - (gun - 1) > 1 && player.getMyHouse().getBooleanConfig("PilotsMustLevelEvenly")) {
                 CampaignMain.campaignMain.toUser(
                       "AM:You must evenly level your pilots skills. Try leveling piloting first.",
@@ -175,14 +165,6 @@ public class PromotePilotCommand implements Command {
         } else if (skill.equalsIgnoreCase("piloting")) {
             int gun = pilot.getGunnery();
             int piloting = pilot.getPiloting();
-
-            if (pilot.getSkills().has(PilotSkill.NaturalAptitudeGunnerySkillID)) {
-                gun++;
-            }
-
-            if (pilot.getSkills().has(PilotSkill.NaturalAptitudePilotingSkillID)) {
-                piloting++;
-            }
 
             if (gun - (piloting - 1) > 1 && player.getMyHouse().getBooleanConfig("PilotsMustLevelEvenly")) {
                 CampaignMain.campaignMain.toUser(
@@ -207,24 +189,7 @@ public class PromotePilotCommand implements Command {
             skill = ps.getName();
             if (pilot.getSkills().has(ps.getId())) {
                 isNextLevel = true;
-                // Astech only has levels with the advanced repair
-                if ((ps.getId() == PilotSkill.AsTechSkillID)
-                          && (pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel() >= 0)) {
-
-                    ps = (SPilotSkill) pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID);
-                    if (ps.getLevel() >= 2) {
-                        CampaignMain.campaignMain.toUser("AM:You cannot raise your pilots AstechSkill any higher!",
-                              Username);
-                        return;
-                    }
-
-                    cost = player.getMyHouse()
-                                 .getIntegerConfig("chancefor" +
-                                                         ps.getAbbreviation() +
-                                                         "for" +
-                                                         Unit.getTypeClassDesc(unit.getType()));
-                    cost *= ps.getLevel() + 2;
-                } else if (ps.getId() == PilotSkill.EdgeSkillID) {
+                if (ps.getId() == PilotSkill.EdgeSkillID) {
                     ps = (SPilotSkill) pilot.getSkills().getPilotSkill(PilotSkill.EdgeSkillID);
                     if (ps.getLevel() >= player.getMyHouse().getIntegerConfig("MaxEdgeChanges")) {
                         CampaignMain.campaignMain.toUser("AM:You cannot raise your pilots Edge any higher!",
@@ -251,10 +216,6 @@ public class PromotePilotCommand implements Command {
 
         }
 
-        if (pilot.getSkills().has(PilotSkill.GiftedID)) {
-            cost = (int) (cost * (1 - player.getMyHouse().getDoubleConfig("GiftedPercent")));
-        }
-
         if (cost <= 0) {
             CampaignMain.campaignMain.toUser("AM:" + pilot.getName() + " can not purchase that skill", Username);
             return;
@@ -268,18 +229,18 @@ public class PromotePilotCommand implements Command {
             return;
         }
 
+        // the pilot chooses at random what the skill needs, such as the weapon of a specialist
+        if ((ps != null) && !isNextLevel && !ps.choose(unit.getEntity(), pilot)) {
+            CampaignMain.campaignMain.toUser("AM:" + unit.getModelName() + " has no weapon for " + skill + ".",
+                  Username);
+            return;
+        }
+
         if (skill.equalsIgnoreCase("gunnery")) {
             pilot.setGunnery(pilot.getGunnery() - 1);
         } else if (skill.equalsIgnoreCase("piloting")) {
             pilot.setPiloting(pilot.getPiloting() - 1);
         } else {
-            // special accomidation for WS and Trait
-            if (ps instanceof WeaponSpecialistSkill) {
-                ((WeaponSpecialistSkill) ps).assignWeapon(unit.getEntity(), pilot);
-            } else if (ps instanceof TraitSkill) {
-                ((TraitSkill) ps).assignTrait(pilot);
-            }
-
             if (isNextLevel) {
                 ps.setLevel(ps.getLevel() + 1);
             } else {
