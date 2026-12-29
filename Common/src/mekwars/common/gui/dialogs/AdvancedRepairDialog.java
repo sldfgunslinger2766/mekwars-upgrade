@@ -1026,7 +1026,7 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
         critSlot = selectedSlot;
 
         if (techComboBox.getSelectedIndex() < UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(client.getServerConfigs(String.format("%sTechRepairCost", UnitUtils.techDescription(techType))));
+            techCost = Integer.parseInt(client.getServerConfigs(String.format("%sTechRepairCost", UnitUtils.techConfigName(techType))));
             techCostWorkMod = techWorkMod;
         }
 

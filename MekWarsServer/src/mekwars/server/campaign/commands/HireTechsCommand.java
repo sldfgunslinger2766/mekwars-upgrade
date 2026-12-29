@@ -201,7 +201,7 @@ public class HireTechsCommand implements Command {
             return;
         }
 
-        int hireCost = Integer.parseInt(house.getConfig(UnitUtils.techDescription(techType) + "TechHireCost"));
+        int hireCost = Integer.parseInt(house.getConfig(UnitUtils.techConfigName(techType) + "TechHireCost"));
 
         hireCost = Math.clamp((long) hireCost * numberToHire, 0, Integer.MAX_VALUE);
 

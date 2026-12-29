@@ -74,8 +74,11 @@ import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
 import mekwars.common.MMGame;
 import mekwars.common.campaign.clientutils.GameHost;
+import mekwars.common.campaign.operations.BattleRole;
+import mekwars.common.campaign.operations.BattleTicket;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
+import mekwars.common.campaign.operations.MapAllowance;
 import mekwars.common.util.ErrorReporting;
 import mekwars.connection.ServerCertificate;
 import mekwars.server.MWChatServer.MWChatClient;
@@ -85,6 +88,7 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.DefaultServerOptions;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotHostManager;
+import mekwars.server.campaign.operations.BattleAccess;
 import mekwars.server.campaign.operations.GameMasterTools;
 import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.tools.ServerWizardLauncher;
@@ -915,6 +919,27 @@ public class MWServ {
     }
 
     /**
+     * Tells the host that a player has joined how many new maps the player may ask for. Does nothing if the player has
+     * no operation or is not on a host.
+     *
+     * @param playerName the name of the player
+     */
+    public void sendMapAllowance(String playerName) {
+        SPlayer player = campaign.getPlayer(playerName);
+        ShortOperation battle = (player == null) ? null : campaign.getOpsManager().getShortOpForPlayer(player);
+        if (battle == null) {
+            return;
+        }
+        String message = new MapAllowance(playerName, battle.getShortID(),
+              campaign.getIntegerConfig(MapAllowance.LIMIT_KEY)).toMessage();
+        for (MMGame game : games.values()) {
+            if (game.getCurrentPlayers().stream().anyMatch(playerName::equalsIgnoreCase)) {
+                clientSend(message, game.getHostName());
+            }
+        }
+    }
+
+    /**
      * Tells the hosts that a player has joined whether the player may be the game master there.
      *
      * @param playerName the name of the player
@@ -924,6 +949,19 @@ public class MWServ {
         for (MMGame game : games.values()) {
             if (game.getCurrentPlayers().stream().anyMatch(playerName::equalsIgnoreCase)) {
                 clientSend(message, game.getHostName());
+            }
+        }
+    }
+
+    /**
+     * Tells the hosts that a player has joined what the player may do there.
+     *
+     * @param playerName the name of the player
+     */
+    public void sendBattleRole(String playerName) {
+        for (MMGame game : games.values()) {
+            if (game.getCurrentPlayers().stream().anyMatch(playerName::equalsIgnoreCase)) {
+                clientSend(BattleAccess.getRole(playerName, game.getHostName()).toMessage(), game.getHostName());
             }
         }
     }
@@ -976,16 +1014,26 @@ public class MWServ {
                 MMGame toUpdate = games.get(st.nextToken());
                 if (toUpdate != null) {
                     doRemoveUserFromGame(name, toUpdate);
+                    // a player who still takes part in an operation can come back
+                    clientSend(BattleAccess.getRole(name, toUpdate.getHostName()).toMessage(), toUpdate.getHostName());
                 }
             } else if (task.equals("JG")) {// join a specified host. JG|HostName
 
                 String hostName = st.nextToken();
                 MMGame toUpdate = games.get(hostName);
                 if (toUpdate != null) {
+                    BattleRole role = BattleAccess.getRole(name, hostName);
+                    clientSend(role.toMessage(), toUpdate.getHostName());
+                    if (role.role() == BattleRole.Role.NONE) {
+                        clientSend("PM|SERVER|" + BattleAccess.getRefusal(), name);
+                        return;
+                    }
+                    clientSend(new BattleTicket(toUpdate.getHostName(), role.ticket()).toMessage(), name);
                     if (toUpdate.getCurrentPlayers().add(name)) {
                         myCommunicator.broadcastComm("SL|JG|" + toUpdate.getHostName() + "|" + name);
                     }
                     sendHiddenUnitsLimit(name);
+                    sendMapAllowance(name);
                     sendGameMasterPermission(name);
                 }
 

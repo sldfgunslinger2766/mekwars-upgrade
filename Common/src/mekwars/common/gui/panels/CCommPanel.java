@@ -698,6 +698,10 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
      * @param tabName the display name (typically the other player's name) for this conversation tab
      */
     public void createMailTab(String tabName) {
+        // two messages can ask for it before the first tab is there
+        if (findMailTab(tabName) != null) {
+            return;
+        }
         JEditorPane newETab = new JEditorPane("text/html", "");
         JScrollPane newSTab = new JScrollPane();
         javax.swing.JPanel newPanel = new javax.swing.JPanel();

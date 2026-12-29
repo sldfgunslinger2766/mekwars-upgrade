@@ -174,6 +174,11 @@ public class CombatPanel extends JPanel {
         baseCheckBox.setName("ForcedDeactivation");
         combatCBoxGrid.add(baseCheckBox);
 
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowObservers"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("allowObservers.toolTip"));
+        baseCheckBox.setName("AllowObservers");
+        combatCBoxGrid.add(baseCheckBox);
+
         baseCheckBox = new JCheckBox(MESSAGES.getString("allowGameMasterTools"));
         baseCheckBox.setToolTipText(MESSAGES.getString("allowGameMasterTools.toolTip"));
         baseCheckBox.setName("AllowGameMasterTools");
@@ -290,6 +295,12 @@ public class CombatPanel extends JPanel {
         combatSpring3.add(new JLabel(MESSAGES.getString("gameMasterMinLevel"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(MESSAGES.getString("gameMasterMinLevel.toolTip"));
         baseTextField.setName("GameMasterMinLevel");
+        combatSpring3.add(baseTextField);
+
+        baseTextField = new JTextField(5);
+        combatSpring3.add(new JLabel(MESSAGES.getString("mapRegenerationsPerPlayer"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("mapRegenerationsPerPlayer.toolTip"));
+        baseTextField.setName("MapRegenerationsPerPlayer");
         combatSpring3.add(baseTextField);
 
         // pack the springs.

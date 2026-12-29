@@ -102,8 +102,10 @@ import mekwars.common.campaign.clientutils.SerializeEntity;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.clientutils.protocol.ServerConnections;
+import mekwars.common.campaign.operations.BattleRole;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
+import mekwars.common.campaign.operations.MapAllowance;
 import mekwars.common.commands.AcknowledgeSignOnPlayerCommand;
 import mekwars.common.commands.ClientCommandFactory;
 import mekwars.common.commands.CommPCmd;
@@ -762,7 +764,7 @@ public final class MWDedHost extends GameHost implements IClient {
             gpassword = "";
         }
         try {
-            myServer = new Server(gpassword, myPort, createGameManager());
+            myServer = createServer(gpassword, myPort);
         } catch (Exception ex) {
             try {
                 if (myServer == null) {
@@ -867,7 +869,8 @@ public final class MWDedHost extends GameHost implements IClient {
          * doParseDataHelper() directly.
          */
         if (data.startsWith(HiddenUnitsLimit.TOKEN + "|") ||
-                  data.startsWith(GameMasterPermission.TOKEN + "|") ||
+                  data.startsWith(GameMasterPermission.TOKEN + "|") || data.startsWith(BattleRole.TOKEN + "|")
+                  || data.startsWith(MapAllowance.TOKEN + "|") ||
                   data.startsWith("US|") ||
                   data.startsWith("NU|") ||
                   data.startsWith("UG|") ||

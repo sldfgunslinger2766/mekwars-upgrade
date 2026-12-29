@@ -1090,6 +1090,9 @@ public class DefaultServerOptions {
         defaults.setProperty("DonateUnitsUponUnenrollment", "false");
 
         // Show Op name to the Defender.
+        defaults.setProperty("AllowObservers", "true");
+        // How many new maps each player may ask for in a battle
+        defaults.setProperty("MapRegenerationsPerPlayer", "1");
         defaults.setProperty("AllowGameMasterTools", "false");
         defaults.setProperty("GameMasterMinLevel", "100");
         defaults.setProperty("DisplayOperationName", "false");

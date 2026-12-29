@@ -66,6 +66,7 @@ import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.HSMek;
 import mekwars.common.gui.MyHTMLEditorKit;
 import mekwars.common.gui.UnitDetails;
+import mekwars.common.gui.WindowThread;
 import mekwars.common.gui.listeners.BuyPopupListener;
 import mekwars.common.gui.listeners.MMNetHyperLinkListener;
 import mekwars.common.util.SpringLayoutHelper;
@@ -1539,11 +1540,10 @@ public class CHSPanel extends JPanel {
      *                     trims down to length &lt;= 1
      */
     public void showInfoWindow(String mekFile, int bv, int gunnery, int piloting, String battleDamage) {
-        Entity unitEntity;
         CUnit embeddedUnit = new CUnit();
         embeddedUnit.setUnitFilename(mekFile);
         embeddedUnit.createEntity();
-        unitEntity = embeddedUnit.getEntity();
+        Entity unitEntity = embeddedUnit.getEntity();
 
         unitEntity.setCrew(new Crew(CrewType.SINGLE,
               "",
@@ -1558,7 +1558,7 @@ public class CHSPanel extends JPanel {
             UnitUtils.applyBattleDamage(unitEntity, battleDamage, false);
         }
 
-        UnitDetails.showWithPilot(client.getMainFrame(), unitEntity);
+        WindowThread.run(() -> UnitDetails.showWithPilot(client.getMainFrame(), unitEntity));
     }
 
 }

@@ -65,7 +65,8 @@ public class GameWrapper implements GameInterface {
 
     /**
      * Determines the winning side's player names by comparing each player's team to
-     * {@link Game#getVictoryTeam()}.
+     * {@link Game#getVictoryTeam()}. MegaMek removes players who leave while it shows the result, so the owners of the
+     * units count as well.
      *
      * @return trimmed names of all players on the victorious team, or an empty list if there is no winning team.
      */
@@ -86,8 +87,23 @@ public class GameWrapper implements GameInterface {
                 result.add(player.getName().trim());
             }
         }
+        addWinningOwners(game.getEntitiesVector(), result);
+        addWinningOwners(game.getOutOfGameEntitiesVector(), result);
 
         return result;
+    }
+
+    private void addWinningOwners(List<Entity> units, List<String> winners) {
+        for (Entity unit : units) {
+            Player owner = unit.getOwner();
+            if ((owner != null) && (owner.getTeam() == game.getVictoryTeam())) {
+                String name = owner.getName().trim();
+                // the bots of players do not belong to the campaign
+                if (!winners.contains(name) && !name.startsWith("War Bot")) {
+                    winners.add(name);
+                }
+            }
+        }
     }
 
     /**
