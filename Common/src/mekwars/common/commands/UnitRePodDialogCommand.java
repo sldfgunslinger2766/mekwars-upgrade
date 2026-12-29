@@ -41,6 +41,7 @@ import java.util.StringTokenizer;
 import megamek.client.ui.dialogs.UnitLoadingDialog;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.WindowThread;
 import mekwars.common.gui.dialogs.RePodSelectorDialog;
 
 /**
@@ -69,12 +70,6 @@ public class UnitRePodDialogCommand extends Command {
      * as if it were an incoming server chat line. Otherwise, a {@link UnitLoadingDialog} is created and a
      * {@link RePodSelectorDialog} is built around it, then launched on its own {@link Thread}.
      * <p>
-     * Quirk: this method calls {@code sleep(125)} (inherited from {@link Thread}, since {@link Command} itself
-     * extends {@code Thread}) between constructing the dialog and starting the worker thread, unconditionally
-     * blocking whatever thread is executing this command for 125ms. Since {@code Command.execute} is typically
-     * invoked directly from network/dispatch code rather than from this object's own run loop, this sleep likely
-     * blocks the caller (e.g. the network read thread), not a dedicated thread for this command.
-     * <p>
      * Any exception thrown while parsing or building the dialog is caught and only logged; it is never
      * rethrown or surfaced to the user.
      *
@@ -93,14 +88,11 @@ public class UnitRePodDialogCommand extends Command {
                 client.doParseDataInput(toUser);
             } else {
                 String chassisList = stringTokenizer.nextToken();
-                UnitLoadingDialog unitLoadingDialog = new UnitLoadingDialog(client.getMainFrame());
-                RePodSelectorDialog rePodSelector = new RePodSelectorDialog(client.getMainFrame(),
-                      unitLoadingDialog,
-                      client,
-                      chassisList,
-                      unitId);
-                sleep(125);
-                new Thread(rePodSelector).start();
+                WindowThread.run(() -> {
+                    UnitLoadingDialog unitLoadingDialog = new UnitLoadingDialog(client.getMainFrame());
+                    new Thread(new RePodSelectorDialog(client.getMainFrame(), unitLoadingDialog, client, chassisList,
+                          unitId)).start();
+                });
             }
 
         } catch (Exception ex) {

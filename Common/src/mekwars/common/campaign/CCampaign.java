@@ -37,8 +37,10 @@
 package mekwars.common.campaign;
 
 import java.io.File;
+import java.util.NavigableMap;
 import java.util.StringTokenizer;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentSkipListMap;
 
 import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
@@ -72,7 +74,8 @@ public class CCampaign {
     /** Active Black Market auction listings, keyed by auction ID. Wholesale-replaced by {@link #setBMData}, incrementally updated by {@link #addBMUnit}/{@link #removeBMUnit}/{@link #changeBMUnit}. */
     private final TreeMap<Integer, CBMUnit> BlackMarket = new TreeMap<>();
     /** Tradeable equipment/parts currently available on the Black Market, keyed by part name. */
-    private final TreeMap<String, BMEquipment> BlackMarketParts = new TreeMap<>();
+    /** The messages of the server change it while the window shows it */
+    private final NavigableMap<String, BMEquipment> BlackMarketParts = new ConcurrentSkipListMap<>();
     /** Lookup table mapping a critical-slot name to the rules for converting a salvaged component into that many crits, keyed by crit name. */
     private final TreeMap<String, ComponentToCritsConverter> ComponentConverter = new TreeMap<>();
     /** The single locally-controlled player's in-campaign state (units, house, personnel, etc.). */
@@ -335,7 +338,7 @@ public class CCampaign {
     }
 
     /** @return the live map of tradeable Black Market equipment/parts, keyed by part name. */
-    public TreeMap<String, BMEquipment> getBlackMarketParts() {
+    public NavigableMap<String, BMEquipment> getBlackMarketParts() {
         return BlackMarketParts;
     }
 

@@ -65,6 +65,8 @@ The code is mid-migration to Java 21/Gradle and to `mekwars.*` packages. Remove 
 - The client needs `data/universe/factions` to open the MegaMek window, and the current unit pictures; the ones left in `MekWars/client-dist` are outdated and are left out of the build. That folder holds only files that MegaMek does not have; do not add others. The code reads the pictures' `mekset.txt`, or the old `mechset.txt` if that is missing.
 - Client and server exchange data and messages: the client's data fetching, sign-on, enrolling and chat work against a running server without a GUI, and the dedicated host signs on. The server also sends `TL|` when an operation starts; the client ignores it on purpose, because the same text arrives as chat.
 
+Handlers of messages run in the thread that reads them and hold the lock of `MWClient`. They must never wait for the window, or both can block each other for good: change windows and open dialogs with `WindowThread.run` (Common).
+
 Message tokens are mapped to handlers in `ClientCommandFactory` (Common). They are part of the protocol and must not follow class renames. When renaming a class or package, search for string literals and `Class.forName` as well as references.
 
 ## Architecture

@@ -40,6 +40,8 @@ import java.io.Serial;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.NavigableMap;
 import java.util.TreeMap;
 import javax.swing.JLabel;
 import javax.swing.JTable;
@@ -95,7 +97,7 @@ public class BlackMarketPartsModel extends AbstractTableModel {
     final String[] longValues = { "XXXXXX-XXXX-XXXXXX", "XXXXXXXXX", "XXXXXXXXX", "XXXXXXXXX", };
     /** Client connection used to reach the campaign, player, and server configuration. */
     public IClient client;
-    public TreeMap<String, BMEquipment> components; // this collection is backed
+    public NavigableMap<String, BMEquipment> components; // this collection is backed
     // by the main map, so it
     // should always be good
     /** Row-order snapshot containing only the {@link #components} entries matching {@link #type},
@@ -129,11 +131,10 @@ public class BlackMarketPartsModel extends AbstractTableModel {
     private void filter() {
         TreeMap<String, BMEquipment> tempTree = new TreeMap<>();
 
-        for (String key : components.keySet()) {
-            BMEquipment bmEquipment = components.get(key);
-
-            if (bmEquipment.getEquipmentType().equals(type)) {
-                tempTree.put(key, bmEquipment);
+        // a message of the server can remove an entry in the meantime
+        for (Map.Entry<String, BMEquipment> component : components.entrySet()) {
+            if (component.getValue().getEquipmentType().equals(type)) {
+                tempTree.put(component.getKey(), component.getValue());
             }
         }
 
