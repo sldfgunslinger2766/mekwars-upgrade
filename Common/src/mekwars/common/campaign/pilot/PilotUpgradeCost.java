@@ -34,6 +34,7 @@ package mekwars.common.campaign.pilot;
 
 import java.util.function.UnaryOperator;
 
+import megamek.codeUtilities.MathUtility;
 import megamek.common.units.Entity;
 import mekhq.campaign.personnel.skills.SkillType;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
@@ -99,7 +100,24 @@ public final class PilotUpgradeCost {
         if (!pilot.getSkills().has(PilotSkill.GiftedID)) {
             return cost;
         }
-        return (int) (cost * (1 - Double.parseDouble(settings.apply("GiftedPercent"))));
+        return (int) Math.round(cost * (100 - getGiftedPercent(settings)) / 100);
+    }
+
+    /**
+     * Reads the bonus of pilots with the skill Gifted. It is the discount for training, or the additional chance to gain a
+     * skill if players do not train their pilots. Servers may still have a fraction from the time when the discount was
+     * one, so 0.05 is the same as 5.
+     *
+     * @param settings the settings of the server
+     *
+     * @return the bonus in percent, from 0 to 100; 0 if the setting is not a number
+     */
+    public static double getGiftedPercent(UnaryOperator<String> settings) {
+        double percent = MathUtility.parseDouble(settings.apply("GiftedPercent"), 0.0);
+        if (percent < 1) {
+            percent *= 100;
+        }
+        return Math.clamp(percent, 0, 100);
     }
 
     /**

@@ -68,6 +68,7 @@ import jakarta.annotation.Nullable;
 import megamek.common.units.Infantry;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.pilot.Pilot;
+import mekwars.common.campaign.pilot.PilotUpgradeCost;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.util.TokenReader;
 import mekwars.server.campaign.CampaignMain;
@@ -315,7 +316,7 @@ public class SPilot extends Pilot {
 
             int chanceToGainSkill = house.getIntegerConfig("SkillLevelChance");
             if (unit.getPilot().getSkills().has(PilotSkill.GiftedID)) {
-                chanceToGainSkill += house.getIntegerConfig("GiftedPercent");
+                chanceToGainSkill += (int) Math.round(PilotUpgradeCost.getGiftedPercent(house::getConfig));
             }
 
             int dieRoll = CampaignMain.campaignMain.getRandomNumber(100) + 1;

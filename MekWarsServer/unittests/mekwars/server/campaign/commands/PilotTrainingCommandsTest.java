@@ -305,6 +305,16 @@ class PilotTrainingCommandsTest extends CommandTestBase {
     }
 
     @Test
+    void giftedPilotsHaveADiscountWithTheDefaultSettings() {
+        pilot.getSkills().add(new PilotSkill(PilotSkill.GiftedID, "Gifted", -1));
+
+        promote("gunnery");
+
+        assertEquals(3, pilot.getGunnery());
+        assertEquals(1000 - 95, pilot.getExperience());
+    }
+
+    @Test
     void trainingCanCostWhatMekHqAsks() {
         campaign.set("UseMekHQSkillCosts", true);
 

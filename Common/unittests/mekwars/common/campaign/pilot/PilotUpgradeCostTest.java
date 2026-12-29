@@ -88,6 +88,16 @@ class PilotUpgradeCostTest {
         assertEquals(150, PilotUpgradeCost.withDiscount(pilot, 200, settings::get));
     }
 
+    @ParameterizedTest
+    @CsvSource({ "5, 5, 190", "0.05, 5, 190", "0, 0, 200", "25, 25, 150", "150, 100, 0", "-1, 0, 200", "'', 0, 200", "x, 0, 200" })
+    void giftedPercentCanAlsoBeAFraction(String setting, double percent, int price) {
+        settings.put("GiftedPercent", setting);
+        pilot.getSkills().add(new PilotSkill(PilotSkill.GiftedID, "Gifted", -1));
+
+        assertEquals(percent, PilotUpgradeCost.getGiftedPercent(settings::get), 0.001);
+        assertEquals(price, PilotUpgradeCost.withDiscount(pilot, 200, settings::get));
+    }
+
     @Test
     void partsOfACBillAreRoundedUp() {
         settings.put(PilotUpgradeCost.CBILLS_PER_EXPERIENCE, "0.03");
