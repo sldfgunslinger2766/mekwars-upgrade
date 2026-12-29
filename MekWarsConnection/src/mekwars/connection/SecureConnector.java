@@ -115,18 +115,19 @@ public final class SecureConnector {
      * @param port           its port
      * @param connectTimeout how long to wait for an answer, in milliseconds
      *
-     * @return a factory for connections that only works with the certificate of this server
+     * @return the server, which makes sure that later connections reach the same one
      *
      * @throws IOException if the server is not trusted or does not answer
      */
-    public SSLSocketFactory confirm(String host, int port, int connectTimeout) throws IOException {
+    public TrustedServer confirm(String host, int port, int connectTimeout) throws IOException {
         String fingerprint;
         try (SSLSocket socket = (SSLSocket) connect(host, port, connectTimeout)) {
             fingerprint = Fingerprint.of(socket.getSession().getPeerCertificates()[0]);
         } catch (CertificateException ex) {
             throw new IOException("The certificate of the server is damaged", ex);
         }
-        return createFactory(new ServerCheck(host, port, KnownServers.only(fingerprint)));
+        return new TrustedServer(fingerprint,
+              createFactory(new ServerCheck(host, port, KnownServers.only(fingerprint))));
     }
 
     private SSLSocket connectOnce(String host, int port, int connectTimeout) throws IOException {

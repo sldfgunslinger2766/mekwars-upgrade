@@ -72,11 +72,11 @@ import java.util.Properties;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import javax.net.ssl.SSLSocketFactory;
 import javax.swing.JOptionPane;
 
 import mekwars.connection.KnownServers;
 import mekwars.connection.SecureConnector;
+import mekwars.connection.TrustedServer;
 import mekwars.connection.UntrustedServerException;
 
 /**
@@ -264,9 +264,9 @@ public class MekWarsAutoUpdate {
     /**
      * Makes sure that the campaign server is the one that the player trusts, before anything is loaded from it.
      *
-     * @return what opens connections to it, or {@code null} if updates come from a web server
+     * @return the server, or {@code null} if updates come from a web server
      */
-    private SSLSocketFactory confirmServer() throws IOException {
+    private TrustedServer confirmServer() throws IOException {
         if (hasUpdateUrl()) {
             return null;
         }

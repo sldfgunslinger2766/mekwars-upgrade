@@ -52,10 +52,11 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.dataProvider.commands.All;
 
 /**
+ * Answers the requests that come over one connection. {@link Server} runs it in one of its threads.
  *
  * @author Imi (immanuel.scholz@gmx.de)
  */
-public class CommandTaskThread extends Thread {
+public class CommandTaskThread implements Runnable {
     private final static MMLogger LOGGER = MMLogger.create(CommandTaskThread.class);
 
     private static final int LONGEST_LINE = 8_192;
@@ -65,16 +66,12 @@ public class CommandTaskThread extends Thread {
     private CampaignData data;
 
     /**
-     * Create a new thread to handle an incoming call
+     * @param client the connection
+     * @param data   the data of the campaign
      */
     public CommandTaskThread(Socket client, CampaignData data) {
-        super("Command Task Thread");
-        try {
-            this.client = client;
-            this.data = data;
-        } catch (Exception ex) {
-            LOGGER.error(ex, "Error created a CommandTaskThread: {}", ex.getLocalizedMessage());
-        }
+        this.client = client;
+        this.data = data;
     }
 
     /**

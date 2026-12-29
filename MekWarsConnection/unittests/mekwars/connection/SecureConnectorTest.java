@@ -50,6 +50,7 @@ import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.CopyOnWriteArrayList;
 import javax.net.ssl.SSLSocket;
+import javax.net.ssl.SSLSocketFactory;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -177,6 +178,21 @@ class SecureConnectorTest {
 
         SecureConnector other = new SecureConnector(KnownServers.only("00".repeat(32)), question -> true);
         assertThrows(IOException.class, () -> other.connect("localhost", port, TIMEOUT));
+    }
+
+    /** The update of the client uses HTTPS and must reach the server that the player has confirmed. */
+    @Test
+    void aTrustedServerIsRecognizedByItsCertificate() throws IOException {
+        TrustedServer trusted = new SecureConnector(knownServers, question -> true)
+                                      .confirm("localhost", server.getLocalPort(), TIMEOUT);
+        TrustedServer other = new TrustedServer("00".repeat(32), null);
+
+        try (SSLSocket socket = (SSLSocket) connect(question -> false);
+              SSLSocket notConnected = (SSLSocket) SSLSocketFactory.getDefault().createSocket()) {
+            assertTrue(trusted.hasCertificate(socket.getSession()));
+            assertFalse(other.hasCertificate(socket.getSession()));
+            assertFalse(trusted.hasCertificate(notConnected.getSession()));
+        }
     }
 
     @Test

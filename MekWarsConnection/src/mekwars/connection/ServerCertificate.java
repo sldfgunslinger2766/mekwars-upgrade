@@ -32,7 +32,6 @@
  */
 package mekwars.connection;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetAddress;
@@ -126,22 +125,22 @@ public final class ServerCertificate {
         ProcessBuilder builder = new ProcessBuilder(command).redirectErrorStream(true);
         // other users can see the arguments of a program, but not its environment
         builder.environment().put(PASSWORD_VARIABLE, password);
-        File log = File.createTempFile("mekwars-certificate", ".log");
+        Path log = Files.createTempFile("mekwars-certificate", ".log");
         try {
-            Process process = builder.redirectOutput(log).start();
+            Process process = builder.redirectOutput(log.toFile()).start();
             if (!process.waitFor(CREATION_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
                 process.destroyForcibly();
                 throw new IOException("Making the certificate took too long");
             }
             if (process.exitValue() != 0) {
                 throw new IOException("Unable to make a certificate: "
-                                            + Files.readString(log.toPath(), StandardCharsets.UTF_8));
+                                            + Files.readString(log, StandardCharsets.UTF_8));
             }
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             throw new IOException("Interrupted while making a certificate", ex);
         } finally {
-            Files.deleteIfExists(log.toPath());
+            Files.deleteIfExists(log);
         }
         if (newFile.getFileSystem().supportedFileAttributeViews().contains("posix")) {
             Files.setPosixFilePermissions(newFile, PosixFilePermissions.fromString("rw-------"));

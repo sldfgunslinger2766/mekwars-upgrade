@@ -48,11 +48,11 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import javax.net.ssl.SSLSocketFactory;
 
 import mekwars.connection.KnownServers;
 import mekwars.connection.SecureConnector;
 import mekwars.connection.ServerCertificate;
+import mekwars.connection.TrustedServer;
 import mekwars.updaters.AutoUpdater;
 import mekwars.updaters.Repository;
 import org.junit.jupiter.api.AfterEach;
@@ -73,7 +73,7 @@ class ClientUpdateTest {
     private Path clientFolder;
     private ServerSocket serverSocket;
     private String address;
-    private SSLSocketFactory trustedServer;
+    private TrustedServer trustedServer;
 
     @BeforeEach
     void startServer() throws IOException {
