@@ -51,6 +51,14 @@ class BattleMessagesTest {
     }
 
     @Test
+    void ticketsStayOutOfLogs() {
+        assertEquals("BTK|Galax|<hidden>", BattleTicket.hideIn(new BattleTicket("Galax", "a1b2").toMessage()));
+        assertEquals("BTR|Hanse|FIGHTER|<hidden>",
+              BattleTicket.hideIn(new BattleRole("Hanse", BattleRole.Role.FIGHTER, "a1b2").toMessage()));
+        assertEquals("CH|Hanse|Hello", BattleTicket.hideIn("CH|Hanse|Hello"));
+    }
+
+    @Test
     void hostReadsTheAllowance() {
         MapAllowance sent = new MapAllowance("Hanse", 12, 2);
 

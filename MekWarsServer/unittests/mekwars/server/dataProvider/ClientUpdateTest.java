@@ -49,6 +49,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import mekwars.connection.KnownServers;
+import mekwars.connection.SecureConnector;
+import mekwars.connection.ServerCertificate;
+import mekwars.connection.TrustedServer;
 import mekwars.updaters.AutoUpdater;
 import mekwars.updaters.Repository;
 import org.junit.jupiter.api.AfterEach;
@@ -69,15 +73,21 @@ class ClientUpdateTest {
     private Path clientFolder;
     private ServerSocket serverSocket;
     private String address;
+    private TrustedServer trustedServer;
 
     @BeforeEach
     void startServer() throws IOException {
         serverFolder = Files.createDirectory(temporaryFolder.resolve("client-files"));
         clientFolder = Files.createDirectory(temporaryFolder.resolve("client"));
-        serverSocket = new ServerSocket(0, 0, InetAddress.getLoopbackAddress());
-        address = "http://127.0.0.1:" + serverSocket.getLocalPort();
+        Path file = temporaryFolder.resolve("server.p12");
+        ServerCertificate.create(file, "password");
+        ServerCertificate certificate = ServerCertificate.load(file, "password");
+        serverSocket = certificate.createServerSocket(0, InetAddress.getLoopbackAddress());
+        address = "https://127.0.0.1:" + serverSocket.getLocalPort();
         ClientFileRequest request = new ClientFileRequest(new ClientFiles(serverFolder, VERSION), () -> "key 1");
         Thread.ofVirtual().start(() -> answerRequests(request));
+        trustedServer = new SecureConnector(KnownServers.only(certificate.getFingerprint()), server -> false)
+                              .confirm("127.0.0.1", serverSocket.getLocalPort(), 5_000);
     }
 
     private void answerRequests(ClientFileRequest request) {
@@ -86,6 +96,10 @@ class ClientUpdateTest {
                   BufferedReader in = new BufferedReader(
                         new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8))) {
                 String line = in.readLine();
+                if (line == null) {
+                    // only a look at the certificate
+                    continue;
+                }
                 assertTrue(ClientFileRequest.isFileRequest(line));
                 request.answer(line, in, socket.getOutputStream());
             } catch (IOException ex) {
@@ -110,7 +124,18 @@ class ClientUpdateTest {
     }
 
     private void update() throws IOException {
-        AutoUpdater.update(clientFolder.toString(), address, null);
+        new AutoUpdater(clientFolder.toString(), null).updateToLatestVersion(new Repository(address, trustedServer));
+    }
+
+    @Test
+    void refusesAServerWithoutItsCertificate() throws IOException {
+        write(serverFolder, "a.jar", "new");
+
+        assertThrows(IOException.class, () -> AutoUpdater.update(clientFolder.toString(), address, null));
+        assertThrows(IOException.class,
+              () -> AutoUpdater.update(clientFolder.toString(), address.replace("https", "http"), null));
+
+        assertFalse(Files.exists(clientFolder.resolve("a.jar")));
     }
 
     @Test
@@ -160,7 +185,7 @@ class ClientUpdateTest {
         Path repository = Files.createDirectory(temporaryFolder.resolve("repository"));
         write(repository, "LatestVersion.ver", "1");
         write(repository, "1/evil.txt", "evil");
-        write(repository, "1/Manifest.txt", "../evil.txt*evil.txt*1\n");
+        write(repository, "1/Manifest.txt", "../evil.txt*evil.txt*" + "0".repeat(64) + "\n");
 
         assertThrows(IOException.class,
               () -> AutoUpdater.update(clientFolder.toString(), repository.toUri().toString(), null));
@@ -173,7 +198,7 @@ class ClientUpdateTest {
         Path repository = Files.createDirectory(temporaryFolder.resolve("repository"));
         write(repository, "LatestVersion.ver", "1");
         write(repository, "1/a.jar", "damaged");
-        write(repository, "1/Manifest.txt", "a.jar*a.jar*1\n");
+        write(repository, "1/Manifest.txt", "a.jar*a.jar*" + "0".repeat(64) + "\n");
         write(clientFolder, "a.jar", "old");
 
         assertThrows(IOException.class,
@@ -187,7 +212,7 @@ class ClientUpdateTest {
         write(serverFolder, "a.jar", "content");
         write(temporaryFolder, "secret.txt", "secret");
         write(serverFolder, "logs/server.log", "secret");
-        Repository repository = new Repository(address);
+        Repository repository = new Repository(address, trustedServer);
         String version = repository.getLatestVersion().getName();
 
         assertThrows(IOException.class, () -> repository.getBinaryFile(version + "/../secret.txt"));

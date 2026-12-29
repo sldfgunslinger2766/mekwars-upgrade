@@ -99,7 +99,9 @@ import mekwars.common.campaign.clientutils.GameReport;
 import mekwars.common.campaign.clientutils.SerializeEntity;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.clientutils.protocol.ServerConnections;
 import mekwars.common.campaign.operations.BattleRole;
+import mekwars.common.campaign.operations.BattleTicket;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.campaign.operations.MapAllowance;
@@ -117,6 +119,7 @@ import mekwars.common.gui.SplashWindow;
 import mekwars.common.gui.WindowThread;
 import mekwars.common.gui.dialogs.InfluencePointsDialog;
 import mekwars.common.gui.dialogs.RewardPointsDialog;
+import mekwars.common.gui.dialogs.ServerTrustDialog;
 import mekwars.common.gui.dialogs.SignOnDialog;
 import mekwars.common.gui.panels.CCommPanel;
 import mekwars.common.threads.ClientThread;
@@ -836,6 +839,7 @@ public final class MWClient extends GameHost implements IClient {
                     enableSplashScreen = true;
                 }
             }
+            ServerConnections.ask(new ServerTrustDialog());
             config = new GUIClientConfig(dedicated);
 
             if (!enableSplashScreen) {
@@ -881,7 +885,7 @@ public final class MWClient extends GameHost implements IClient {
             String task = null;
 
             // debug info
-            LOGGER.info(input);
+            LOGGER.info(BattleTicket.hideIn(input));
 
             // Create a String Tokenizer to parse the elements of the input
             ST = new java.util.StringTokenizer(input, COMMAND_DELIMITER);

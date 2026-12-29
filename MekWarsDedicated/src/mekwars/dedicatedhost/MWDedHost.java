@@ -101,7 +101,9 @@ import mekwars.common.campaign.clientutils.IClientUser;
 import mekwars.common.campaign.clientutils.SerializeEntity;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.clientutils.protocol.ServerConnections;
 import mekwars.common.campaign.operations.BattleRole;
+import mekwars.common.campaign.operations.BattleTicket;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.campaign.operations.MapAllowance;
@@ -326,6 +328,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
         LOGGER.info("Starting MekWars client Version: " + CLIENT_VERSION);
         try {
+            ServerConnections.acceptNewServers();
             config = new DedConfig(true);
             BotBattleSettings botBattle = null;
             if ((args.length == 2) && args[0].equals(BotBattleSettings.OPTION)) {
@@ -352,6 +355,7 @@ public final class MWDedHost extends GameHost implements IClient {
     }
 
     private static void applyBotBattle(DedConfig config, BotBattleSettings battle) {
+        ServerConnections.trustOnly(battle.serverCertificate());
         config.setParam("NAME", battle.hostName());
         config.setParam("NAMEPASSWORD", battle.password());
         config.setParam("SERVERIP", battle.serverAddress());
@@ -389,7 +393,7 @@ public final class MWDedHost extends GameHost implements IClient {
             String task = null;
 
             // debug info
-            LOGGER.info(input);
+            LOGGER.info(BattleTicket.hideIn(input));
 
             // Create a String Tokenizer to parse the elements of the input
             ST = new StringTokenizer(input, COMMAND_DELIMITER);

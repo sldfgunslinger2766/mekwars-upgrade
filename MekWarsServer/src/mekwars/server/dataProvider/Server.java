@@ -39,15 +39,19 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.file.Path;
-import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.RejectedExecutionException;
-import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
+import mekwars.connection.ServerCertificate;
 import mekwars.server.MWServ;
+import mekwars.server.util.ConnectionCounter;
+import mekwars.server.util.ConnectionLimits;
+import mekwars.server.util.SocketCloser;
 
 /**
  * Starts a server which provides diffs to data files for the clients.
@@ -57,18 +61,38 @@ import mekwars.server.MWServ;
 public class Server extends Thread {
     private final static MMLogger LOGGER = MMLogger.create(Server.class);
 
+    private static final int READ_TIMEOUT = 30_000;
+    /** Clients connect again by themselves, so only a very slow download can notice this */
+    private static final int LONGEST_CONNECTION_MINUTES = 60;
+
     /** The files that the updater of the clients compares with. */
     static final ClientFiles CLIENT_FILES = new ClientFiles(Path.of("client-files"), MWServ.SERVER_VERSION);
 
     private final CampaignData data;
     private final int dataPort;
     private final String IpAddress;
-    private final ExecutorService connectionExecutor = new ThreadPoolExecutor(
-          32, 32, 30, TimeUnit.SECONDS, new ArrayBlockingQueue<>(32),
-          new ThreadPoolExecutor.AbortPolicy());
+    private final ServerCertificate certificate;
+    private final ConnectionLimits limits;
+    private final ConnectionCounter connections;
+    private final ExecutorService connectionExecutor = Executors.newCachedThreadPool(
+          Thread.ofPlatform().name("Data provider ", 1).factory());
+    /** Closes the connections of clients that ask for nothing or never end. */
+    private final ScheduledExecutorService timer = Executors.newSingleThreadScheduledExecutor(
+          Thread.ofPlatform().daemon().name("Data provider timer").factory());
 
-    public Server(CampaignData data, int dataPort, String IpAddress) {
+    /**
+     * @param data        the campaign
+     * @param dataPort    the port, which only accepts encrypted connections
+     * @param IpAddress   the address to listen on, or "-1" for all
+     * @param certificate the certificate of the server
+     * @param limits      what clients may demand
+     */
+    public Server(CampaignData data, int dataPort, String IpAddress, ServerCertificate certificate,
+          ConnectionLimits limits) {
         super("Server");
+        this.certificate = certificate;
+        this.limits = limits;
+        connections = new ConnectionCounter(limits);
         this.data = data;
         this.dataPort = dataPort;
         this.IpAddress = IpAddress;
@@ -88,12 +112,7 @@ public class Server extends Thread {
         ServerSocket server;
 
         try {
-            if (IpAddress.equals("-1")) {
-                server = new ServerSocket(dataPort, 0, null);
-            } else {
-                server = new ServerSocket(dataPort, 0, InetAddress.getByName(IpAddress));
-            }
-
+            server = openPort();
         } catch (IOException e) {
             LOGGER.error(e, "Shutting down during initial server creation because: {}", e.getLocalizedMessage());
             return;
@@ -105,12 +124,7 @@ public class Server extends Thread {
         while (true) {
             try {
                 Socket client = server.accept();
-                client.setSoTimeout(30_000);
-                try {
-                    connectionExecutor.execute(new CommandTaskThread(client, data));
-                } catch (RejectedExecutionException ex) {
-                    client.close();
-                }
+                accept(client);
             } catch (OutOfMemoryError OOM) {
                 LOGGER.error(OOM, "Out of Memory while opening data provider socket:");
 
@@ -122,11 +136,7 @@ public class Server extends Thread {
                     server.close();
                     server = null;
                     System.gc();
-                    if (IpAddress.equals("-1")) {
-                        server = new ServerSocket(dataPort, 0, null);
-                    } else {
-                        server = new ServerSocket(dataPort, 0, InetAddress.getByName(IpAddress));
-                    }
+                    server = openPort();
                 } catch (Exception ex) {
                     LOGGER.error(ex, "Shutting down on OOM Server connections because: {}", ex.getLocalizedMessage());
                     return;
@@ -139,6 +149,45 @@ public class Server extends Thread {
         }
 
     }//end run()
+
+    private ServerSocket openPort() throws IOException {
+        return certificate.createServerSocket(dataPort, IpAddress.equals("-1") ? null : InetAddress.getByName(IpAddress));
+    }
+
+    private void accept(Socket client) throws IOException {
+        InetAddress address = client.getInetAddress();
+        if (!connections.tryAdd(address)) {
+            LOGGER.debug("Too many connections, refused one from {}", address.getHostAddress());
+            SocketCloser.close(client);
+            return;
+        }
+        try {
+            client.setSoTimeout(READ_TIMEOUT);
+            SocketCloser.limitClosingTime(client);
+            CommandTaskThread task = new CommandTaskThread(client, data);
+            ScheduledFuture<?> firstRequest = timer.schedule(() -> {
+                if (!task.hasRequest()) {
+                    SocketCloser.close(client);
+                }
+            }, limits.signOnSeconds(), TimeUnit.SECONDS);
+            ScheduledFuture<?> end = timer.schedule(() -> SocketCloser.close(client), LONGEST_CONNECTION_MINUTES,
+                  TimeUnit.MINUTES);
+            connectionExecutor.execute(() -> {
+                try {
+                    task.run();
+                } finally {
+                    firstRequest.cancel(false);
+                    end.cancel(false);
+                    SocketCloser.close(client);
+                    connections.remove(address);
+                }
+            });
+        } catch (IOException | RuntimeException ex) {
+            connections.remove(address);
+            SocketCloser.close(client);
+            throw ex;
+        }
+    }
 
     /** Reads the client files once before the first client asks, and shows the operator their version. */
     private static void logClientFiles() {

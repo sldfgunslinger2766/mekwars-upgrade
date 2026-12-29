@@ -96,6 +96,8 @@ Base types are in `mekwars.common` (`House`, `Planet`, `Unit`, `Army`, `Player`)
 
 ### Client/server communication
 
+Both ports only accept TLS 1.3 (operator guide: `MekWars/server-dist/docs/NetworkSecurity.txt`). The classes for it are in the module `MekWarsConnection`, which must not have dependencies: the jar of the updater has a copy of them. The server opens its ports with `ServerCertificate`; clients and hosts connect only with `ServerConnections.open` (Common), which checks the certificate against `data/known-servers.txt` (`KnownServers`). Never use a plain `Socket` for the server. Close connections on the server with `SocketCloser`, because closing an encrypted one can block. `ConnectionLimits` are the limits for clients (`serverconfig.txt`), and `SignOnThrottle` slows down guessing passwords. `PasswordProtection` encrypts passwords in `mwconfig.txt`; do not log messages that contain one.
+
 Two separate channels:
 
 1. **Chat socket** (`mekwars.server.MWChatServer`, wrapped by `ServerWrapper`): text lines. Server to client is `TASK|arg|...` (e.g. `PL|` player updates, `CH|` chat, `SM|` misc messages), dispatched by `doParseDataHelper` through `ClientCommandFactory` to a `Command` subclass. Low-level protocol commands (ping, sign-on) are instead tab-delimited with a `/` prefix and extend `CProtCommand`.
@@ -105,7 +107,7 @@ User commands (`/c name#arg#arg`) go `MWServ.clientRecieve` → `CampaignMain.fr
 
 Note there are several unrelated `Command` types: `mekwars.server.campaign.commands.Command` (server) and `mekwars.common.commands.Command` (protocol handler).
 
-The data port also answers HTTP `GET` requests of the updater (`ClientFileRequest`), with the files in `client-files` of the server folder (`ClientFiles`), whose version is `SERVER_VERSION` and a checksum of all files. `MekWarsAutoUpdate` runs from the start script before every start of the client (`CHECK`), or from the client if its version is wrong (`PLAYER`, through `UpdaterLauncher`). It replaces the libraries of the client, so it must not use any, not even `Common`; it runs from a copy in `update-tmp` to replace itself. It asks the player first. Dedicated hosts are only updated from `UPDATEURL`. `ClientUpdateTest` tests both sides together.
+The data port also answers HTTPS `GET` requests of the updater (`ClientFileRequest`), with the files in `client-files` of the server folder (`ClientFiles`), whose version is `SERVER_VERSION` and a checksum of all files. `MekWarsAutoUpdate` runs from the start script before every start of the client (`CHECK`), or from the client if its version is wrong (`PLAYER`, through `UpdaterLauncher`). It replaces the libraries of the client, so it must not use any, not even `Common` (only `MekWarsConnection`, copied into its jar); it runs from a copy in `update-tmp` to replace itself. It asks the player first. Dedicated hosts are only updated from `UPDATEURL`. `ClientUpdateTest` tests both sides together.
 
 ### Campaign server
 

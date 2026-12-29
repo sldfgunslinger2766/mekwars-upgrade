@@ -42,6 +42,7 @@
 
 package mekwars.common.threads;
 
+import java.io.BufferedInputStream;
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -104,7 +105,8 @@ public class ReaderThread extends Thread {
         super("ConnectionHandler$ReaderThread");
 
         try {
-            _sis = s.getInputStream();
+            // every single read of an encrypted connection is slow
+            _sis = new BufferedInputStream(s.getInputStream());
         } catch (Exception ex) {
             LOGGER.error(ex, "Unable to get input stream. {}", ex.getLocalizedMessage());
         }

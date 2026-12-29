@@ -381,7 +381,7 @@ public class BotPlayerManager {
             battle.host = hosts.start(new BotHostManager.Battle(bot.getName(), attacker.getName(),
                   operation.getDefenderEdge(), operation.getDefenderConventionalMines(),
                   operation.getDefenderVibraMines(), getEntities(army)), getListeningAddress(), getServerPort(),
-                  getDataPort());
+                  getDataPort(), campaign.getServer().getCertificate().getFingerprint());
         } catch (IOException | RuntimeException exception) {
             LOGGER.error(exception, "Unable to start the battle of {}", bot.getName());
             cancel(operation, battle, "hostFailed");

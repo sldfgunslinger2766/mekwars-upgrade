@@ -41,20 +41,31 @@
 
 package mekwars.server.MWChatServer;
 
+import java.io.IOException;
+import java.net.InetAddress;
 import java.net.ServerSocket;
+import java.net.Socket;
 import java.rmi.AccessException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import megamek.logging.MMLogger;
+import mekwars.connection.ServerCertificate;
 import mekwars.server.MWChatServer.auth.Auth;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.MWChatServer.auth.IRoomAuthenticator;
 import mekwars.server.MWChatServer.auth.NullRoomAuthenticator;
 import mekwars.server.MWChatServer.auth.PasswdAuthenticator;
+import mekwars.server.MWChatServer.auth.SignOnThrottle;
 import mekwars.server.MWChatServer.commands.ICommands;
+import mekwars.server.util.ConnectionCounter;
+import mekwars.server.util.ConnectionLimits;
+import mekwars.server.util.SocketCloser;
 
 public class MWChatServer implements ICommands {
     private static final MMLogger LOGGER = MMLogger.create(MWChatServer.class);
@@ -77,7 +88,25 @@ public class MWChatServer implements ICommands {
     protected int _port = 0;
     protected int _kickBanSeconds = 60 * 60 * 24;
 
-    public MWChatServer(String IPAddress, int port) throws Exception {
+    /** Closes the connections of those who do not sign on. */
+    private final ScheduledExecutorService signOnTimer = Executors.newSingleThreadScheduledExecutor(
+          Thread.ofPlatform().daemon().name("Sign-on timer").factory());
+    private final ConnectionLimits limits;
+    private final ConnectionCounter connections;
+
+    /**
+     * Opens the port for the chat, which only accepts encrypted connections.
+     *
+     * @param IPAddress   the address to listen on; {@code null} or "-1" for all
+     * @param port        the port
+     * @param certificate the certificate of the server
+     * @param limits      what clients may demand
+     */
+    public MWChatServer(String IPAddress, int port, ServerCertificate certificate, ConnectionLimits limits)
+          throws Exception {
+        this.limits = limits;
+        connections = new ConnectionCounter(limits);
+
         Properties commandProps = new Properties();
         commandProps.setProperty("signon.class", mekwars.server.MWChatServer.commands.SignOn.class.getName());
         commandProps.setProperty("signon.access", "0");
@@ -99,7 +128,7 @@ public class MWChatServer implements ICommands {
         this._port = port;
 
         //construct authenticators
-        _authenticator = new PasswdAuthenticator(this, true, false);
+        _authenticator = new PasswdAuthenticator(this, true, false, new SignOnThrottle(limits));
         _roomAuthenticator = new NullRoomAuthenticator();
 
         this._asciiRoomNames = true;
@@ -114,9 +143,9 @@ public class MWChatServer implements ICommands {
          * urgru 12.4.05
          */
         if (IPAddress == null || IPAddress.equals("-1")) {
-            _serverSocket = new java.net.ServerSocket(_port, -1, null);
+            _serverSocket = certificate.createServerSocket(_port, null);
         } else {
-            _serverSocket = new java.net.ServerSocket(_port, -1, java.net.InetAddress.getByName(IPAddress));
+            _serverSocket = certificate.createServerSocket(_port, InetAddress.getByName(IPAddress));
         }
 
         // this is called but never initlized.
@@ -198,6 +227,7 @@ public class MWChatServer implements ICommands {
             }
         }
 
+        allowLongMessages(client);
         client.ackSignOn(auth.getUserId());
 
         return true;
@@ -425,12 +455,7 @@ public class MWChatServer implements ICommands {
         while (true) {
             try {
                 java.net.Socket s = _serverSocket.accept();
-                //s.setTcpNoDelay(true);// couldn't hurt
-                //s.setKeepAlive(false);
-                //s.setSoTimeout(15000);// 15 second timeout
-                //s.setSoLinger(false, 0);
-                // MWChatClient client =
-                createMWChatClient(s);
+                accept(s);
             } catch (java.io.IOException e) {
                 LOGGER.error(e, "");
                 try {
@@ -447,6 +472,54 @@ public class MWChatServer implements ICommands {
                 }
             }
         }
+    }
+
+    private void accept(Socket socket) throws IOException {
+        InetAddress address = socket.getInetAddress();
+        if (!connections.tryAdd(address)) {
+            LOGGER.debug("Too many connections, refused one from {}", address.getHostAddress());
+            SocketCloser.close(socket);
+            return;
+        }
+        MWChatClient client;
+        try {
+            client = createMWChatClient(socket);
+        } catch (IOException | RuntimeException ex) {
+            connections.remove(address);
+            SocketCloser.close(socket);
+            throw ex;
+        }
+        signOnTimer.schedule(() -> closeWithoutSignOn(client), limits.signOnSeconds(), TimeUnit.SECONDS);
+    }
+
+    private void closeWithoutSignOn(MWChatClient client) {
+        if (!isSignedOn(client)) {
+            LOGGER.debug("No sign-on in time from {}", client.getHost());
+            client.die();
+        }
+    }
+
+    private boolean isSignedOn(MWChatClient client) {
+        String key = clientKey(client);
+        return (key != null) && (_users.get(key) == client);
+    }
+
+    /**
+     * Lets a client send longer messages. Before the sign-on, they must be short.
+     *
+     * @param client a client that has just signed on
+     */
+    protected void allowLongMessages(MWChatClient client) {
+        client.setMaximumLineLength(limits.lineLength());
+    }
+
+    /**
+     * Called once for every connection that has ended.
+     *
+     * @param address where it came from
+     */
+    void connectionClosed(InetAddress address) {
+        connections.remove(address);
     }
 
     protected MWChatClient createMWChatClient(java.net.Socket s) throws java.io.IOException {

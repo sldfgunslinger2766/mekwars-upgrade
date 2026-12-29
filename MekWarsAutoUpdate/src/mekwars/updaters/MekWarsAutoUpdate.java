@@ -74,6 +74,11 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import javax.swing.JOptionPane;
 
+import mekwars.connection.KnownServers;
+import mekwars.connection.SecureConnector;
+import mekwars.connection.TrustedServer;
+import mekwars.connection.UntrustedServerException;
+
 /**
  * Compares the files of a client with those that its campaign server offers, and replaces the ones that differ if the
  * player agrees.
@@ -93,6 +98,7 @@ public class MekWarsAutoUpdate {
     private static final Path LOG_FILE = Path.of("logs", "mekwarsautoupdate.log");
     private static final String DEFAULT_DATA_PORT = "4867";
     private static final int MINIMUM_URL_LENGTH = 8;
+    private static final int CONNECT_TIMEOUT = 5_000;
     private static final long EXIT_TIMEOUT_SECONDS = 30;
     private static final double BYTES_PER_MEGABYTE = 1024.0 * 1024.0;
 
@@ -176,16 +182,17 @@ public class MekWarsAutoUpdate {
             return true;
         }
 
-        Repository repository = new Repository(address);
+        Repository repository;
         AutoUpdater updater = new AutoUpdater(".", null);
         Version version;
         VersionManifest manifest;
         List<FileInfo> changes;
         try {
+            repository = new Repository(address, confirmServer());
             version = repository.getLatestVersion();
             manifest = version.getManifest();
             changes = manifest.getDiffInfos(updater);
-        } catch (IOException | URISyntaxException ex) {
+        } catch (IOException | URISyntaxException | NumberFormatException ex) {
             // Servers of older versions do not offer updates. The client itself reports a server that is offline.
             LOGGER.log(System.Logger.Level.WARNING, "Cannot compare the files with " + address, ex);
             if (mode == Mode.PLAYER) {
@@ -255,12 +262,47 @@ public class MekWarsAutoUpdate {
     }
 
     /**
+     * Makes sure that the campaign server is the one that the player trusts, before anything is loaded from it.
+     *
+     * @return the server, or {@code null} if updates come from a web server
+     */
+    private TrustedServer confirmServer() throws IOException {
+        if (hasUpdateUrl()) {
+            return null;
+        }
+        KnownServers knownServers = new KnownServers(KnownServers.DEFAULT_FILE);
+        try {
+            knownServers.importFrom(config);
+        } catch (IllegalArgumentException ex) {
+            LOGGER.log(System.Logger.Level.WARNING, "The setting SERVERCERTIFICATE or a port is not valid", ex);
+        }
+        return new SecureConnector(knownServers, MekWarsAutoUpdate::askAboutServer).confirm(
+              config.getProperty("SERVERIP").trim(),
+              Integer.parseInt(config.getProperty("DATAPORT", DEFAULT_DATA_PORT).trim()), CONNECT_TIMEOUT);
+    }
+
+    private static boolean askAboutServer(UntrustedServerException server) {
+        if (GraphicsEnvironment.isHeadless()) {
+            return false;
+        }
+        Object[] options = { UpdateMessages.get("connect"), UpdateMessages.get("doNotConnect") };
+        String question = UpdateMessages.get(server.isChanged() ? "changedServer" : "newServer", server.getHost(),
+              server.getFingerprintLines());
+        int type = server.isChanged() ? JOptionPane.WARNING_MESSAGE : JOptionPane.QUESTION_MESSAGE;
+        return JOptionPane.showOptionDialog(null, question, UpdateMessages.get("title"), JOptionPane.DEFAULT_OPTION,
+              type, null, options, options[1]) == 0;
+    }
+
+    private boolean hasUpdateUrl() {
+        return config.getProperty("UPDATEURL", "").trim().length() >= MINIMUM_URL_LENGTH;
+    }
+
+    /**
      * @return the address in the setting {@code UPDATEURL}, or else that of the campaign server; empty if none is set
      */
     private String getRepositoryAddress() {
-        String url = config.getProperty("UPDATEURL", "").trim();
-        if (url.length() >= MINIMUM_URL_LENGTH) {
-            return url;
+        if (hasUpdateUrl()) {
+            return config.getProperty("UPDATEURL").trim();
         }
         String server = config.getProperty("SERVERIP", "").trim();
         // the campaign server only has files for clients
@@ -268,8 +310,7 @@ public class MekWarsAutoUpdate {
             return "";
         }
         boolean isIpv6 = server.contains(":") && !server.startsWith("[");
-        // the data port of a server only speaks plain HTTP
-        return "http://" + (isIpv6 ? "[" + server + "]" : server) + ":"
+        return "https://" + (isIpv6 ? "[" + server + "]" : server) + ":"
                      + config.getProperty("DATAPORT", DEFAULT_DATA_PORT).trim();
     }
 

@@ -64,14 +64,14 @@ class RepositoryTest {
     }
 
     /** Publishes version 1.0 with one file, whose name has a space. */
-    private void publish(String content, long checksum) throws IOException {
+    private void publish(String content, String checksum) throws IOException {
         write("repository/LatestVersion.ver", "1.0\n");
         write("repository/1.0/lib/my file.jar", content);
         write("repository/1.0/Manifest.txt", "lib/my file.jar*lib/my file.jar*" + checksum);
     }
 
-    private static long checksum(Path file) throws IOException {
-        return mekwars.updaters.utils.IOUtil.getCRC32(Files.newInputStream(file));
+    private static String checksum(Path file) throws IOException {
+        return mekwars.updaters.utils.IOUtil.getSha256(file);
     }
 
     @Test
@@ -87,7 +87,7 @@ class RepositoryTest {
 
     @Test
     void aDamagedDownloadLeavesTheFolderUnchanged() throws IOException {
-        publish("new", 1);
+        publish("new", "0".repeat(64));
         write("client/lib/my file.jar", "old");
 
         assertThrows(IOException.class, () -> AutoUpdater.update(client(), address(), null));

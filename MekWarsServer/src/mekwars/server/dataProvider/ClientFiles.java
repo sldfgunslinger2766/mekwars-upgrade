@@ -40,13 +40,15 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
-import java.util.zip.CRC32;
 
 /**
  * The files that all clients of this server must have, in the folder {@code client-files}. It has the same structure as
@@ -58,22 +60,23 @@ import java.util.zip.CRC32;
 public class ClientFiles {
     private static final long SCAN_INTERVAL_MILLIS = 10_000;
     private static final int BUFFER_SIZE = 1 << 16;
+    private static final int VERSION_BYTES = 4;
     /** Folders and files that belong to a player, or that the updater does not replace. */
     private static final Set<String> UNLISTED_FOLDERS =
           Set.of("logs", "servers", "campaign", "mmconf", "savegames", "runtime", "update-tmp");
     private static final Set<String> UNLISTED_FILES =
-          Set.of("Thumbs.db", "mwconfig.txt", "mwconfig.txt.bak", "files.txt", "Manifest.txt", "units.cache");
+          Set.of("Thumbs.db", "mwconfig.txt", "mwconfig.txt.bak", "known-servers.txt", "files.txt", "Manifest.txt", "units.cache");
 
     /**
      * The files at one time.
      *
      * @param version  the version of the files together
-     * @param manifest the list of the files, as the updater reads it: local path*server path*CRC32*size
+     * @param manifest the list of the files, as the updater reads it: local path*server path*SHA-256*size
      * @param files    the files by their path in the manifest
      */
     public record Snapshot(String version, String manifest, Map<String, Path> files) {}
 
-    private record Checksum(long size, long lastModified, long crc32) {}
+    private record Checksum(long size, long lastModified, String sha256) {}
 
     private final Path folder;
     private final String serverVersion;
@@ -118,13 +121,14 @@ public class ClientFiles {
             Checksum checksum = getChecksum(entry.getValue());
             newChecksums.put(entry.getValue(), checksum);
             manifest.append(entry.getKey()).append('*').append(entry.getKey()).append('*')
-                  .append(checksum.crc32()).append('*').append(checksum.size()).append('\n');
+                  .append(checksum.sha256()).append('*').append(checksum.size()).append('\n');
         }
         checksums = newChecksums;
 
-        CRC32 crc32 = new CRC32();
-        crc32.update(manifest.toString().getBytes(StandardCharsets.UTF_8));
-        String version = String.format("%s-%08x", serverVersion, crc32.getValue());
+        // only a name for people; the updater compares every file
+        MessageDigest digest = createDigest();
+        digest.update(manifest.toString().getBytes(StandardCharsets.UTF_8));
+        String version = serverVersion + "-" + HexFormat.of().formatHex(digest.digest(), 0, VERSION_BYTES);
         return new Snapshot(version, manifest.toString(), files);
     }
 
@@ -157,14 +161,22 @@ public class ClientFiles {
         if ((known != null) && (known.size() == attributes.size()) && (known.lastModified() == lastModified)) {
             return known;
         }
-        CRC32 crc32 = new CRC32();
+        MessageDigest digest = createDigest();
         try (InputStream in = Files.newInputStream(file)) {
             byte[] buffer = new byte[BUFFER_SIZE];
             int length;
             while ((length = in.read(buffer)) != -1) {
-                crc32.update(buffer, 0, length);
+                digest.update(buffer, 0, length);
             }
         }
-        return new Checksum(attributes.size(), lastModified, crc32.getValue());
+        return new Checksum(attributes.size(), lastModified, HexFormat.of().formatHex(digest.digest()));
+    }
+
+    private static MessageDigest createDigest() {
+        try {
+            return MessageDigest.getInstance("SHA-256");
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException("Every Java has SHA-256", ex);
+        }
     }
 }

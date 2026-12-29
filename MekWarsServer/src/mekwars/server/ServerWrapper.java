@@ -55,6 +55,7 @@ import mekwars.server.MWChatServer.commands.ICommands;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.bot.BotHostManager;
 import mekwars.server.campaign.bot.BotPlayers;
+import mekwars.server.util.ConnectionLimits;
 
 
 public class ServerWrapper extends MWChatServer {
@@ -63,7 +64,8 @@ public class ServerWrapper extends MWChatServer {
     private final Object sessionLock = new Object();
 
     public ServerWrapper(MWServ server) throws Exception {
-        super(server.getConfigParam("SERVER_IP"), MathUtility.parseInt(server.getConfigParam("SERVER_PORT"), 2350));
+        super(server.getConfigParam("SERVER_IP"), MathUtility.parseInt(server.getConfigParam("SERVER_PORT"), 2350),
+              server.getCertificate(), ConnectionLimits.of(server::getConfigParam));
         this.myServer = server;
     }
 
@@ -201,6 +203,7 @@ public class ServerWrapper extends MWChatServer {
                 _cumulativeLogins++;
             }
 
+            allowLongMessages(client);
             client.ackSignOn(auth.getUserId());
             return this.myServer.clientLogin(client.getUserId());
         }

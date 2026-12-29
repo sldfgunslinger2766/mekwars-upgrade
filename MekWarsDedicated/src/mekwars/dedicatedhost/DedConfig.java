@@ -63,6 +63,8 @@ import javax.swing.JOptionPane;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.clientutils.ClientProperties;
 import mekwars.common.campaign.clientutils.IClientConfig;
+import mekwars.common.campaign.clientutils.protocol.ServerConnections;
+import mekwars.common.util.PasswordProtection;
 
 /**
  * Class for client's configuration.
@@ -72,6 +74,7 @@ public class DedConfig implements IClientConfig {
     public static final String CONFIG_FILE = "./data/mwconfig.txt";
     public static final String CONFIG_BACKUP_FILE = "./data/mwconfig.txt.bak";
     private static final MMLogger LOGGER = MMLogger.create(DedConfig.class);
+    private static final PasswordProtection PASSWORDS = new PasswordProtection();
     private Properties config;                //config. player values.
 
     //CONSTRUCTOR
@@ -104,17 +107,23 @@ public class DedConfig implements IClientConfig {
             JOptionPane.showMessageDialog(null, MESSAGES.getString("unableToLoadMainConfigFile"));
         }
         //check for a serverdata.dat
+        boolean hasServerData = false;
         try {
             File configfile = new File("serverdata.dat");
             FileInputStream fis = new FileInputStream(configfile);
             config.load(fis);
             fis.close();
-            configfile.delete();
-            this.saveConfig();
+            hasServerData = configfile.delete();
         } catch (FileNotFoundException fnfe) {
             //Exception simply means serverdata.dat is not present.
         } catch (Exception ex) {
             LOGGER.error(ex, "");
+        }
+
+        boolean hasPlainPassword = PASSWORDS.decrypt(config);
+        boolean hasCertificate = ServerConnections.importCertificate(config);
+        if (hasServerData || hasPlainPassword || hasCertificate) {
+            saveConfig();
         }
 
         setParam("DEDICATED", "TRUE");
@@ -237,7 +246,7 @@ public class DedConfig implements IClientConfig {
 
             FileOutputStream fos = new FileOutputStream(CONFIG_BACKUP_FILE);
             PrintStream ps = new PrintStream(fos);
-            config.store(ps, "client Config Backup");
+            PASSWORDS.store(config, ps, "client Config Backup");
             fos.close();
             ps.close();
         } catch (Exception ex) {
@@ -248,7 +257,7 @@ public class DedConfig implements IClientConfig {
         try {
             FileOutputStream fos = new FileOutputStream(CONFIG_FILE);
             PrintStream ps = new PrintStream(fos);
-            config.store(ps, "client Config");
+            PASSWORDS.store(config, ps, "client Config");
             fos.close();
             ps.close();
         } catch (Exception ex) {

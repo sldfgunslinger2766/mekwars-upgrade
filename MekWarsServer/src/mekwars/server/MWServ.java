@@ -58,9 +58,12 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.net.InetAddress;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Date;
 import java.util.Hashtable;
 import java.util.Properties;
@@ -77,6 +80,7 @@ import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.campaign.operations.MapAllowance;
 import mekwars.common.util.ErrorReporting;
+import mekwars.connection.ServerCertificate;
 import mekwars.server.MWChatServer.MWChatClient;
 import mekwars.server.MWChatServer.MWChatServer;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
@@ -106,6 +110,7 @@ public class MWServ {
     private final Properties config = new Properties();
     private final Hashtable<InetAddress, String> IPLog = new Hashtable<>();
     private final CampaignMain campaign;
+    private final ServerCertificate certificate;
     private final Vector<String> ignoreList = new Vector<>(1, 1);
     private final Vector<String> factionLeaderIgnoreList = new Vector<>(1, 1);
     private ServerWrapper myCommunicator;
@@ -146,6 +151,10 @@ public class MWServ {
      * CR = Campaign Result -> Just give to CampaignMain
      */
 
+    private static final Path DEFAULT_CERTIFICATE = Path.of("data", "certificate", "server.p12");
+    /** Everybody can read this here: access to the file itself has to be restricted */
+    private static final String DEFAULT_CERTIFICATE_PASSWORD = "mekwars";
+
     MWServ(String[] argv) {
         LOGGER.info("Server Start up");
 
@@ -153,6 +162,7 @@ public class MWServ {
         LOGGER.info("Loading configuration...");
         loadConfig();
         LOGGER.info("Configuration loaded.");
+        certificate = loadCertificate();
 
         if (MathUtility.parseBoolean(getConfigParam("RESOLVE_COUNTRY"), false)) {
             ipToCountry = new IpCountry("./data/iplist.txt", "./data/countrynames.txt");
@@ -230,6 +240,38 @@ public class MWServ {
         }
 
         return "-1";
+    }
+
+    /**
+     * Reads the certificate with which the server proves to clients who it is, and makes one at the first start. Without
+     * it there are no encrypted connections, and the server accepts no others, so it ends if this fails.
+     */
+    private ServerCertificate loadCertificate() {
+        String file = getConfigParam("CERTIFICATE_FILE");
+        boolean isOwn = !file.equals("-1");
+        Path path = isOwn ? Path.of(file) : DEFAULT_CERTIFICATE;
+        String password = getConfigParam("CERTIFICATE_PASSWORD");
+        try {
+            if (!isOwn && !Files.exists(path)) {
+                ServerCertificate.create(path, DEFAULT_CERTIFICATE_PASSWORD);
+                LOGGER.info("Made a new certificate: {}. Keep a safe copy of this file.", path);
+            }
+            ServerCertificate loaded = ServerCertificate.load(path,
+                  password.equals("-1") ? DEFAULT_CERTIFICATE_PASSWORD : password);
+            LOGGER.info("Fingerprint of this server, for the players: {}", loaded.getFingerprint());
+            return loaded;
+        } catch (IOException ex) {
+            LOGGER.error(ex, "The server cannot start without its certificate {}. See docs/NetworkSecurity.txt.", path);
+            System.exit(1);
+            throw new IllegalStateException(ex);
+        }
+    }
+
+    /**
+     * @return the certificate with which this server proves to clients who it is
+     */
+    public ServerCertificate getCertificate() {
+        return certificate;
     }
 
     public Hashtable<String, String> checkAndCreateConfig(String filename) {
