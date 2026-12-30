@@ -55,6 +55,9 @@ import megamek.common.equipment.WeaponType;
 import megamek.common.units.Entity;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sets whether a machine gun of a unit uses rapid fire.
+ */
 public class SetUnitBurstCommand implements Command {
 
     int accessLevel = 0;

@@ -50,6 +50,9 @@ package mekwars.server.campaign.commands.admin;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Removes all factories from a planet.
+ */
 public class AdminRemoveAllFactoriesCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(AdminRemoveAllFactoriesCommand.class);
 

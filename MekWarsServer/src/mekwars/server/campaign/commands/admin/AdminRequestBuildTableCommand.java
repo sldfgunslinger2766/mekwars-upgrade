@@ -52,6 +52,9 @@ import megamek.logging.MMLogger;
 import mekwars.common.util.SafePath;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sends the client of an administrator the list of build tables, or the contents of one of them.
+ */
 public class AdminRequestBuildTableCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(AdminRequestBuildTableCommand.class);
 

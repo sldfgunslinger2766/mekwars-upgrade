@@ -33,6 +33,9 @@
 
 package mekwars.server.campaign.util;
 
+/**
+ * Builds a text of values with a separator after each one. The server uses it to save data and to send it to clients.
+ */
 public class SerializedMessage {
     private final String delimiter;
     private final StringBuilder message;

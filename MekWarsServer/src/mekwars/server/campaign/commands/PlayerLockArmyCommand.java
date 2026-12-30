@@ -35,6 +35,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Locks an army against changes by mistake. {@code PlayerUnlockArmy} ends this.
+ */
 public class PlayerLockArmyCommand implements Command {
     int accessLevel = 0;
     String syntax = "";

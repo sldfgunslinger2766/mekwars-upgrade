@@ -54,6 +54,9 @@ import mekwars.server.campaign.pilot.skills.SPilotSkill;
 import mekwars.server.campaign.pilot.skills.TraitSkill;
 import mekwars.server.campaign.pilot.skills.WeaponSpecialistSkill;
 
+/**
+ * Buys a new skill for a pilot, or a better level of a skill, with the experience of the pilot.
+ */
 public class PromotePilotCommand implements Command {
 
     int accessLevel = 0;

@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Shows how far a planet is from the faction of the player.
+ */
 public class CheckDistCommand implements Command {
 
     int accessLevel = 0;

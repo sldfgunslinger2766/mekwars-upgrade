@@ -53,6 +53,9 @@ import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 
+/**
+ * Buys pilots from the faction of the player, for the personal pilot queue.
+ */
 public class BuyPilotsFromHouseCommand implements Command {
 
     int accessLevel = 0;

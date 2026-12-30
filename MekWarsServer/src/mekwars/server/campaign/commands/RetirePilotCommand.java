@@ -53,6 +53,10 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 
 
+/**
+ * Retires the pilot of a unit, after a confirmation. This is free for pilots who are skilled enough; for others, the
+ * player pays a fee, if the server allows it at all.
+ */
 public class RetirePilotCommand implements Command {
 
     int accessLevel = 0;

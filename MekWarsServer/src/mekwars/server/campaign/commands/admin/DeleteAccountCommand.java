@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Deletes the account of a player. The units of the player can be scrapped with it.
+ */
 public class DeleteAccountCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

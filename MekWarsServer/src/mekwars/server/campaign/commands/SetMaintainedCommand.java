@@ -53,6 +53,9 @@ package mekwars.server.campaign.commands;
 import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Assigns technicians to a unit, so that it is maintained. It does nothing on servers with advanced repairs.
+ */
 public class SetMaintainedCommand implements Command {
 
     int accessLevel = 0;

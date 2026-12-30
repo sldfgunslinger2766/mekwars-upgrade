@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands;
 import mekwars.common.Army;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sets how many units fewer than an army its opponents may have. It needs the setting {@code AllowLimiters}.
+ */
 public class ArmyLowerLimiterCommand implements Command {
 
     int accessLevel = 0;

@@ -56,6 +56,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Gives reward points to another player.
+ */
 public class TransferRewardPointsCommand implements Command {
 
     int accessLevel = 0;

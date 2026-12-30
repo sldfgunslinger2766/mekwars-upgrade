@@ -52,6 +52,9 @@ import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
 
+/**
+ * Sends all MUL files in {@code data/armies} to the client.
+ */
 public class RetrieveAllMulsCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(RetrieveAllMulsCommand.class);
 

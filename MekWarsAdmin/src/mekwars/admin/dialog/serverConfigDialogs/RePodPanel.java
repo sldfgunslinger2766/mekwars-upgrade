@@ -63,6 +63,9 @@ import javax.swing.SwingConstants;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.SpringLayoutHelper;
 
+/**
+ * The part of the server settings for repodding, which changes the configuration of omni units.
+ */
 public class RePodPanel extends JPanel {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.RePodPanel");

@@ -50,6 +50,10 @@
 
 package mekwars.client.gui.commands;
 
+/**
+ * A command that players type into the client and that the client carries out itself. It can have a second, shorter
+ * name.
+ */
 public interface IGUICommand {
     // check if this is proper command
     public boolean check(String name);

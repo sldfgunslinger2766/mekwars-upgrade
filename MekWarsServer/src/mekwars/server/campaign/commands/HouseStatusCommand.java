@@ -53,6 +53,9 @@ import megamek.common.TechConstants;
 import mekwars.common.House;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Shows a summary of all factions: technology level, planets, bays, members and production.
+ */
 public class HouseStatusCommand implements Command {
 
     int accessLevel = 0;

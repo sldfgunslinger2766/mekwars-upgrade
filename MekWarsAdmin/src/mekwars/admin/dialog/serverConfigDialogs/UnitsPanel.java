@@ -65,6 +65,9 @@ import mekwars.common.Unit;
 import mekwars.common.VerticalLayout;
 import mekwars.common.util.SpringLayoutHelper;
 
+/**
+ * The part of the server settings for units: their costs, which types are in use, and which can lead an army.
+ */
 public class UnitsPanel extends JPanel {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.UnitsPanel");

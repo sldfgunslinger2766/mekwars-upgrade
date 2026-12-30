@@ -56,6 +56,9 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.common.House;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sets how much influence a faction has on a planet.
+ */
 public class AdminUpdatePlanetOwnershipCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sets what repodding to a variant of an omni unit costs in addition: money, components and influence.
+ */
 public class AddOmniVariantModCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

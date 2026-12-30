@@ -56,6 +56,9 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.common.House;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Removes the influence of a faction from a planet.
+ */
 public class AdminRemovePlanetOwnershipCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

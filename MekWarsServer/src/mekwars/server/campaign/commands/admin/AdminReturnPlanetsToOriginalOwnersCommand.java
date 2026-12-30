@@ -57,6 +57,9 @@ import mekwars.common.House;
 import mekwars.common.Planet;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Gives all planets back to their original owners. The administrator must confirm this twice.
+ */
 public class AdminReturnPlanetsToOriginalOwnersCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(AdminReturnPlanetsToOriginalOwnersCommand.class);
 

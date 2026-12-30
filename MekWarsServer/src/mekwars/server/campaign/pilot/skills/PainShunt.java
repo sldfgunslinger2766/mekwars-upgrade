@@ -54,6 +54,10 @@ import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * The pain shunt, an implant that keeps a pilot from feeling pain. Its effect in battle is that of MegaMek's pilot
+ * option {@code pain_shunt}.
+ */
 public class PainShunt extends SPilotSkill {
 
     public PainShunt(int id) {

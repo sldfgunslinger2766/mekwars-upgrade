@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Shows the description of a planet.
+ */
 public class PlanetCommand implements Command {
 
     int accessLevel = 0;

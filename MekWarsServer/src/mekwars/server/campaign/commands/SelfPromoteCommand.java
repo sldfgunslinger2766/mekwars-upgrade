@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands;
 import mekwars.common.SubFaction;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Lets players choose a subfaction for themselves, once. It needs the setting {@code Self_Promote_Subfaction}.
+ */
 public class SelfPromoteCommand implements Command {
 
     int accessLevel = 2;

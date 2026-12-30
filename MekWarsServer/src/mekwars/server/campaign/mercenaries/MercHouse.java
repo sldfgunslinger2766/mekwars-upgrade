@@ -58,6 +58,9 @@ import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
 
+/**
+ * A faction of mercenaries. Its players fight for the faction whose contract they have accepted.
+ */
 public class MercHouse extends SHouse {
 
 

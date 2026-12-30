@@ -47,6 +47,9 @@
 package mekwars.server.campaign.commands;
 import megamek.logging.MMLogger;
 
+/**
+ * Writes the data that a client sends about itself, such as the checksums of its programs, to the log of the server.
+ */
 public class SendClientDataCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(SendClientDataCommand.class);
 

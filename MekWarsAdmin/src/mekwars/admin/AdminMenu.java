@@ -90,6 +90,10 @@ import mekwars.common.gui.dialogs.HouseNameDialog;
 import mekwars.common.gui.dialogs.PlanetNameDialog;
 import mekwars.common.gui.dialogs.TraitDialog;
 
+/**
+ * The menu "Server Configs" of the client's main window, with the commands and settings for administrators. It offers
+ * only commands that the user level of the player allows.
+ */
 public class AdminMenu extends JMenu {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.admin.AdminMenu");
     private static final MMLogger LOGGER = MMLogger.create(AdminMenu.class);

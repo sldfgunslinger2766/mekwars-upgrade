@@ -55,6 +55,9 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sets whether a planet is a homeworld. Without a value, it reverses the present setting.
+ */
 public class AdminSetHomeWorldCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

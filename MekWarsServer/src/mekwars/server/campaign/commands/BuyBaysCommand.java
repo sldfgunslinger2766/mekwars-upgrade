@@ -53,6 +53,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Leases bays for units from the faction of the player. It only exists on servers with advanced repairs.
+ */
 public class BuyBaysCommand implements Command {
 
     int accessLevel = 0;

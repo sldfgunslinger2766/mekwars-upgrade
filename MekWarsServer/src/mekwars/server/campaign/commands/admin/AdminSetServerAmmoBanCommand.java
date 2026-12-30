@@ -54,6 +54,9 @@ import megamek.common.equipment.AmmoType;
 import mekwars.common.util.MunitionUtils;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Bans a munition on the whole server, or lifts the ban.
+ */
 public class AdminSetServerAmmoBanCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

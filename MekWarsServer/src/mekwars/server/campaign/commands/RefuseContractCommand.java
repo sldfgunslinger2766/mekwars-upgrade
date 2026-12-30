@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Refuses the contract that another player offered to a mercenary.
+ */
 public class RefuseContractCommand implements Command {
 
     int accessLevel = 0;

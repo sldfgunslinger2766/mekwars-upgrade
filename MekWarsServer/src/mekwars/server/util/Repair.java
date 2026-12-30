@@ -49,6 +49,10 @@ import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 
+/**
+ * A repair or salvage job on a unit: one part, one location of armor, or the whole unit. It knows how long the work
+ * takes, and what the result is.
+ */
 public class Repair {
     private static final MMLogger LOGGER = MMLogger.create(Repair.class);
 

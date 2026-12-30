@@ -50,6 +50,9 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sets the conquest points of a planet, which are the total of the influence that factions can have there.
+ */
 public class SetPlanetConquerPointsCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

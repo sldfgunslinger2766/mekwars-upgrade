@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Shows the status of a mercenary, including the contract.
+ */
 public class MercStatusCommand implements Command {
 
     int accessLevel = 0;

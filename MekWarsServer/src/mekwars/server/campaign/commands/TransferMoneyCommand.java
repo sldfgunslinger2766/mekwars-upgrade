@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Gives money to another player.
+ */
 public class TransferMoneyCommand implements Command {
 
     int accessLevel = 0;

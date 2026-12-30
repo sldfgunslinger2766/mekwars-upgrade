@@ -60,6 +60,10 @@ import javax.swing.JTextField;
 
 import mekwars.common.VerticalLayout;
 
+/**
+ * The part of the server settings that change the pay for a battle, depending on the ELO ratings or the experience of
+ * the players.
+ */
 public class PayoutModPanel extends JPanel {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.PayoutModPanel");

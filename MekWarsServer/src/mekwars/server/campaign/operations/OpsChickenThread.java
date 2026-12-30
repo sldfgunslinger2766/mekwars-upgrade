@@ -58,6 +58,10 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.bot.BotBattleGuests;
 import mekwars.server.campaign.bot.BotMessages;
 
+/**
+ * Waits for a player who could defend against an attack. Those who do not defend in time are punished, for example with
+ * a loss of experience, and return to reserve if this happens too often.
+ */
 public class OpsChickenThread extends Thread {
     private static final MMLogger LOGGER = MMLogger.create(OpsChickenThread.class);
 

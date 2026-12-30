@@ -49,6 +49,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sends the client the MegaMek game options of the server.
+ */
 public class GetServerMegaMekGameOptionsCommand implements Command {
 
     int accessLevel = 0;

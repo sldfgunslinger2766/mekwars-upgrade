@@ -52,6 +52,10 @@ package mekwars.server.campaign;
 import mekwars.common.Unit;
 
 
+/**
+ * The training faction, in which new players start. It gives them random units and lets them exchange these for new
+ * ones a limited number of times. Its planets cannot be conquered.
+ */
 public class NewbieHouse extends NonConqHouse {
 
     /**

@@ -59,6 +59,9 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 
+/**
+ * A contract between a mercenary and an employer: payment, duration, type, and how much of it is fulfilled.
+ */
 public class ContractInfo implements Serializable {
 
     public static final int CONTRACT_EXP = 0;

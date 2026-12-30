@@ -76,6 +76,9 @@ import mekwars.server.campaign.operations.validation.I_SpreadValidator;
 import mekwars.server.campaign.operations.validation.PercentBVSpreadValidator;
 import mekwars.server.campaign.operations.validation.StandardBVSpreadValidator;
 
+/**
+ * Checks whether a player and an army may attack or defend in an operation, and names the reasons if not.
+ */
 public class ShortValidator {
     private static final MMLogger LOGGER = MMLogger.create(ShortValidator.class);
 

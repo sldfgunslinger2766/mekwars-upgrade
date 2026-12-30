@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sends a chat message to all players in the role of the player's character.
+ */
 public class InCharacterCommand implements Command {
 
     int accessLevel = 0;

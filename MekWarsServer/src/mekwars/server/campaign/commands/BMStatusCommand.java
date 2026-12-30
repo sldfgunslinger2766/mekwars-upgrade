@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Shows the units that are for sale on the black market.
+ */
 public class BMStatusCommand implements Command {
 
     int accessLevel = 0;

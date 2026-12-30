@@ -58,6 +58,10 @@ import mekwars.common.campaign.operations.DefaultOperation;
 import mekwars.common.campaign.operations.ModifyingOperation;
 import mekwars.common.campaign.operations.Operation;
 
+/**
+ * Reads the operations and their modifiers from the files in {@code data/operations}. Settings that are missing there
+ * get their default value.
+ */
 public class OperationLoader {
     private final static MMLogger LOGGER = MMLogger.create(OperationLoader.class);
 

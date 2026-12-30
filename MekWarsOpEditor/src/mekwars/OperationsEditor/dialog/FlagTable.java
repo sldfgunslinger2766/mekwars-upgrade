@@ -53,6 +53,9 @@ import mekwars.common.flags.PlayerFlags;
 import mekwars.common.flags.ResultsFlags;
 import mekwars.common.gui.ClientTheme;
 
+/**
+ * Table with the player flags that an operation sets or requires.
+ */
 public class FlagTable extends JTable implements ActionListener {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.OperationsEditor.dialog.FlagTable");

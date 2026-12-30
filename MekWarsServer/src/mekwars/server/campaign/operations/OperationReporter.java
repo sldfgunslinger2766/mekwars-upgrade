@@ -54,6 +54,9 @@
 import megamek.logging.MMLogger;
     import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Collects the data about a battle, from its beginning to its end, for an {@link OperationReportEntry}.
+ */
     public class OperationReporter {
     private static final MMLogger LOGGER = MMLogger.create(OperationReporter.class);
 

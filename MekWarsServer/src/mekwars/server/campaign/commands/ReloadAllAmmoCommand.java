@@ -56,6 +56,9 @@ import megamek.common.units.Entity;
 import mekwars.common.util.MunitionUtils;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Reloads all ammunition of a unit. The player pays with money or, on servers that use them, with spare parts.
+ */
 public class ReloadAllAmmoCommand implements Command {
 
     int accessLevel = 0;

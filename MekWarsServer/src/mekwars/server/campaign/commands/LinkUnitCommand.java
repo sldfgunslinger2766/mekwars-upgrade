@@ -53,6 +53,9 @@ import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
 
+/**
+ * Links a unit of an army to the C3 network of another unit, or takes it out of its network.
+ */
 public class LinkUnitCommand implements Command {
 
     int accessLevel = 0;

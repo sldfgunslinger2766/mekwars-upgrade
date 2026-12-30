@@ -53,6 +53,9 @@ import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.PlayerNames;
 
+/**
+ * Renames a player who is in reserve, including the account and the saved file.
+ */
 public class ChangeNameCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

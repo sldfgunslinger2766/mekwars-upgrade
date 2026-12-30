@@ -53,6 +53,10 @@ package mekwars.server.campaign.commands.mod;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.util.ExclusionList;
 
+/**
+ * Adds a player to the no-play list of another player, or removes them from it. These two players then cannot fight
+ * each other.
+ */
 public class ModNoPlayCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;

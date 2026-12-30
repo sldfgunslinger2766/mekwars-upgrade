@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Stores the version of the client with which a player is connected.
+ */
 public class SetClientVersionCommand implements Command {
 
     String syntax = "";

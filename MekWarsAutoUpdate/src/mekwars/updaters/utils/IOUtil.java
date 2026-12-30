@@ -50,6 +50,9 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.StringTokenizer;
 
+/**
+ * Helpers to copy and read files, to calculate their checksums, and to work with paths and addresses.
+ */
 public class IOUtil {
 
     public static final int BUFFER_SIZE = 8192;

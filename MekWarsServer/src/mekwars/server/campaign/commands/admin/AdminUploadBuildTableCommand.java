@@ -53,6 +53,9 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.common.util.SafePath;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Replaces a build table with the one that the client of an administrator sends, and keeps a backup of the old one.
+ */
 public class AdminUploadBuildTableCommand implements mekwars.server.campaign.commands.Command {
 
     /*

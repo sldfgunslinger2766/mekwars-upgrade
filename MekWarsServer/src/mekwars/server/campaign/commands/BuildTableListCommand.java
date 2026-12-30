@@ -57,6 +57,9 @@ import mekwars.common.util.UnitFileNames;
 import mekwars.server.campaign.CampaignMain;
 
 
+/**
+ * Lists the folders and files of the build tables.
+ */
 public class BuildTableListCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(BuildTableListCommand.class);
     private static final java.nio.file.Path TABLES = java.nio.file.Path.of("data", "buildtables");

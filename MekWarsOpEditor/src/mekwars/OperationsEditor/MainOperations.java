@@ -53,6 +53,9 @@ package mekwars.OperationsEditor;
 import mekwars.OperationsEditor.dialog.OperationsDialog;
 import mekwars.common.gui.ClientTheme;
 
+/**
+ * The main class of the operation editor, which runs as a program of its own or from the menu of the client.
+ */
 public class MainOperations {
 
     //Main-Method

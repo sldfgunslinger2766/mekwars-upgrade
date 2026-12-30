@@ -54,6 +54,9 @@ import mekwars.common.util.SafePath;
 import mekwars.server.campaign.CampaignMain;
 
 
+/**
+ * Sends the client the list of standard build tables, or the contents of one of them.
+ */
     public class RequestBuildTableCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(RequestBuildTableCommand.class);
 

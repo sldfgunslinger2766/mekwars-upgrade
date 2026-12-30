@@ -53,6 +53,9 @@ import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.bot.BotBattleGuests;
 
+/**
+ * Shows which attacks the armies of a player could make against possible opponents.
+ */
 public class CheckAttackCommand implements Command {
 
 

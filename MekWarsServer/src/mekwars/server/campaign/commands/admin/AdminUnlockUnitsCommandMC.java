@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.server.campaign.CampaignMain;
 
 //@salient - unlocks all units - used with mini campaign
+/**
+ * Unlocks all units of a player in a mini campaign.
+ */
 public class AdminUnlockUnitsCommandMC implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

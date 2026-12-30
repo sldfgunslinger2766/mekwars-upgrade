@@ -57,6 +57,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Lists the repairs of a unit that are not finished yet.
+ */
 public class DisplayUnitRepairJobsCommand implements Command {
 
     int accessLevel = 0;

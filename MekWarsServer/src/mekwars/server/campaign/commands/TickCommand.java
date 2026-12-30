@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Shows how long it takes until the next tick, the time at which the server updates the campaign.
+ */
 public class TickCommand implements Command {
 
     int accessLevel = 0;

@@ -71,6 +71,9 @@ import mekwars.common.VerticalLayout;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.SpringLayoutHelper;
 
+/**
+ * Window in which administrators change the settings of one faction, which take precedence over those of the server.
+ */
 public final class FactionConfigurationDialog implements ActionListener {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.FactionConfigurationDialog");
