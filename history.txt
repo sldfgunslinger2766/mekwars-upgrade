@@ -33,6 +33,12 @@ New MM 0.49
   default; 0 for never). Before, there was no limit. Once the map exists, its settings can no longer be changed.
 + A player who has won and closes MegaMek before the result is sent is still the winner. Before, the report had no winner,
   and the other side could win.
++ If a player leaves a battle for good, the winner now gets the salvage. Before, the winner of the previous battle on the
+  server could get it, or the server could not book the result and the players stayed in the attack. This concerned battles
+  between players and those against bots.
++ If the result of a battle against a bot cannot be booked because of an error, the server cancels the attack after 15
+  seconds. Before, it repeated the same message every second.
++ A player or observer who joins a battle no longer ends the report or the result that the others are reading.
 + A dedicated host reads the unit files before it connects, which takes a few minutes the first time. Before, the first
   damaged unit stopped the battle on a new host for minutes.
 + The War Bot of a player no longer stops when one of its units enters the map in the first round.

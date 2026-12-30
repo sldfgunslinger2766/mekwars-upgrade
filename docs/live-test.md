@@ -12,7 +12,8 @@ problems that only exist on Linux.
 3. Signs up two new players, who register, join a faction and make an army.
 4. Plays a battle on a dedicated host (`startDedicatedHost`), one on the host of a player, and one against a bot. The
    players walk on, stand still for a round and agree on a winner. The server has to book the result.
-5. Closes the clients and checks that they saved the passwords encrypted.
+5. Leaves another battle against a bot for good. The bot has to win and get a unit, and the player has to be free again.
+6. Closes the clients and checks that they saved the passwords encrypted.
 
 It does not look at the pictures. Look at them yourself after changes of windows.
 

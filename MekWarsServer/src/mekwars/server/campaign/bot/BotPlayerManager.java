@@ -461,6 +461,9 @@ public class BotPlayerManager {
         if (battle.hostEndTime == 0) {
             battle.hostEndTime = now;
         }
+        if (waitForReport(operation, battle.hostEndTime, now)) {
+            return;
+        }
         switch (battle.host.getExitCode()) {
             case BotBattleSettings.EXIT_FINISHED -> {
                 if ((now - battle.hostEndTime) > REPORT_MILLISECONDS) {
@@ -472,6 +475,29 @@ public class BotPlayerManager {
             case BotBattleSettings.EXIT_ATTACKER_LEFT -> letBotWin(operation, battle);
             default -> cancel(operation, battle, "hostFailed");
         }
+    }
+
+    /**
+     * Ends a battle whose result could not be booked because of an error. Otherwise it would stay in this state for good,
+     * and its players with it.
+     *
+     * @param operation   the battle, whose host has ended
+     * @param hostEndTime when the host ended, in milliseconds
+     * @param now         the current time
+     *
+     * @return {@code true} if the server has begun to book the result, so that nothing else may be done
+     */
+    boolean waitForReport(ShortOperation operation, long hostEndTime, long now) {
+        if (operation.getStatus() != ShortOperation.STATUS_REPORTING) {
+            return false;
+        }
+        if ((now - hostEndTime) > REPORT_MILLISECONDS) {
+            LOGGER.error("The result of attack #{} could not be booked; see the error before this. The attack is "
+                               + "cancelled.", operation.getShortID());
+            campaign.getOpsManager().terminateOperation(operation, I_OperationManager.TERM_REPORT_ING_ERROR, null,
+                  true);
+        }
+        return true;
     }
 
     private void cancel(ShortOperation operation, Battle battle, String message) {

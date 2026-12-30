@@ -1,7 +1,7 @@
 name: Live Test on Linux
 
 # Installs MekWars on Linux as players do, starts a server, two clients and a dedicated host with their start scripts,
-# and plays three battles on a virtual screen. See docs/live-test.md. The unit tests are in ci.yml.
+# and plays four battles on a virtual screen. See docs/live-test.md. The unit tests are in ci.yml.
 #
 # It takes long, so it only runs when somebody starts it (Actions, "Live Test on Linux", "Run workflow"), and for pull
 # requests that change the test itself.
