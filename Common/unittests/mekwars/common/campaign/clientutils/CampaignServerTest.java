@@ -421,6 +421,8 @@ class CampaignServerTest {
         assertEquals(phase, getGame().getPhase());
         assertEquals(round, getGame().getCurrentRound());
         assertFalse(findPlayer("Hanse").isDone());
+        // MegaMek would go on with this incomplete game when the players leave at the end of the test
+        getGame().setPhase(GamePhase.LOUNGE);
     }
 
     @Test
