@@ -49,9 +49,12 @@
 
 package mekwars.server.campaign.commands.admin;
 
+import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.saves.SavedFile;
 
 public class AdminDestroyPlanetCommand implements mekwars.server.campaign.commands.Command {
+    private static final MMLogger LOGGER = MMLogger.create(AdminDestroyPlanetCommand.class);
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Planet Name";
@@ -87,8 +90,12 @@ public class AdminDestroyPlanetCommand implements mekwars.server.campaign.comman
         CampaignMain.campaignMain.getData().removePlanet(p.getId());
 
         //finally, remove the world's flat file
-        java.io.File fp = new java.io.File("./campaign/planets/" + p.getName().toLowerCase().trim() + ".dat");
-        if (fp.exists()) {fp.delete();}
+        try {
+            SavedFile.delete(java.nio.file.Path.of("campaign", "planets",
+                  p.getName().toLowerCase().trim() + SavedFile.ENDING));
+        } catch (java.io.IOException ex) {
+            LOGGER.error(ex, "Unable to delete the file of a planet");
+        }
 
         CampaignMain.campaignMain.updateHousePlanetUpdate();
         //server.MWLogger.modLog(Username + " unleashed the Death Star on " + p.getName() + ". Planet destroyed!");

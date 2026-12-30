@@ -53,6 +53,7 @@ package mekwars.server.campaign.commands;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.PlayerNames;
+import mekwars.server.campaign.saves.PlayerFiles;
 
 public class EnrollCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(EnrollCommand.class);
@@ -78,6 +79,12 @@ public class EnrollCommand implements Command {
             CampaignMain.campaignMain.toUser("AM:You are already enrolled in the campaign. Nice try though.",
                   Username,
                   true);
+            return;
+        }
+
+        // a new account would replace the one that cannot be read
+        if (PlayerFiles.isLocked(Username)) {
+            CampaignMain.campaignMain.toUser(PlayerFiles.getText("locked"), Username, true);
             return;
         }
 

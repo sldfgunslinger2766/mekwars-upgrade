@@ -49,7 +49,6 @@
 
 package mekwars.server.campaign.commands;
 
-import java.io.File;
 import java.util.Enumeration;
 import java.util.StringTokenizer;
 
@@ -59,6 +58,7 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.saves.PlayerFiles;
 
 public class UnenrollCommand implements Command {
     private final static MMLogger LOGGER = MMLogger.create(UnenrollCommand.class);
@@ -161,10 +161,7 @@ public class UnenrollCommand implements Command {
         removeFaction(playerFaction);
 
         //delete the player's saved info if a pfile exists
-        File fp = new File(String.format("./campaign/players/%s.dat", player.getName().toLowerCase()));
-        if (fp.exists()) {
-            fp.delete();
-        }
+        PlayerFiles.delete(player.getName());
 
         //tell the mods and add to iplog.0
         java.net.InetAddress ip = CampaignMain.campaignMain.getServer().getIP(Username);

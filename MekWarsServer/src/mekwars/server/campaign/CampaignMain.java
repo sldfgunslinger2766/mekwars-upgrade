@@ -102,6 +102,8 @@ import mekwars.server.campaign.operations.newopmanager.I_OperationManager;
 import mekwars.server.campaign.operations.newopmanager.NewOperationManager;
 import mekwars.server.campaign.pilot.PilotNames;
 import mekwars.server.campaign.pilot.SPilotSkills;
+import mekwars.server.campaign.saves.PlayerFiles;
+import mekwars.server.campaign.saves.SavedFile;
 import mekwars.server.campaign.util.*;
 import mekwars.server.campaign.util.scheduler.MWScheduler;
 import mekwars.server.campaign.votes.VoteManager;
@@ -118,6 +120,8 @@ import mekwars.server.util.rss.FeedMessage;
 
 public final class CampaignMain implements Serializable {
     private static final MMLogger LOGGER = MMLogger.create(CampaignMain.class);
+    /** The last numbers that units and pilots got */
+    private static final Path TOP_IDS = Path.of("campaign", "topserverid.dat");
     /** The only commands that players can use before they log in to the campaign. */
     private static final Set<String> COMMANDS_WITHOUT_LOGIN = Set.of("ENROLL", "UNENROLL", "LOGIN", "REGISTER");
 
@@ -660,7 +664,7 @@ public final class CampaignMain implements Serializable {
          * no online player, so try to read from a file.
          */
 
-        result = loadPlayerFile(pName, false, mute);
+        result = loadPlayerFile(pName);
 
         if (result != null) {
             lostSouls.put(pName.toLowerCase(), result);
@@ -675,66 +679,12 @@ public final class CampaignMain implements Serializable {
      * text. If you need to get a player, always use .getPlayer(String name) instead. A player who is loaded is put into
      * the CampaignMain
      */
-    private SPlayer loadPlayerFile(String name, boolean explicitName, boolean mute) {
-        if (!name.startsWith("[Dedicated]") && !BotPlayers.isBot(name)) {
-            MekWarsFileReader dis = null;
-
-            try {
-                // log the load attempt & create readers
-                LOGGER.info("Loading Player File for: {}", name);
-
-                File pFile;
-                if (explicitName) {
-                    pFile = new File(String.format("./campaign/players/%s", name));
-                } else {
-                    pFile = new File(String.format("./campaign/players/%s.dat", name.toLowerCase()));
-                }
-
-                if (!pFile.exists()) {
-                    return null;
-                }
-
-                dis = new MekWarsFileReader(pFile);
-
-                // create player from string read by dis
-                SPlayer sPlayer = new SPlayer();
-                String pString = dis.readLine();
-
-                if (pString == null) {
-                    return null;
-                }
-
-                sPlayer.fromString(pString);
-
-                return sPlayer;
-            } catch (FileNotFoundException fnf) {
-                if (!name.toLowerCase().startsWith("nobody") &&
-                          !name.equals("SERVER") &&
-                          !name.toLowerCase().startsWith("[dedicated]") &&
-                          !mute) {
-                    LOGGER.debug(fnf, "could not find a Player File for {}", name);
-                }
-
-                return null;
-            } catch (Exception ex) {
-                if (!mute) {
-                    LOGGER.error(ex, "Unable to load Player File for {}", name);
-                }
-
-                return null;
-            } finally {
-                // close the streams and return player
-                try {
-                    if (dis != null) {
-                        dis.close();
-                    }
-                } catch (Exception ex) {
-                    LOGGER.error(ex, "Failed closing the stream");
-                }
-            }
+    private SPlayer loadPlayerFile(String name) {
+        if (name.startsWith("[Dedicated]") || BotPlayers.isBot(name)) {
+            return null;
         }
-
-        return null;
+        LOGGER.info("Loading Player File for: {}", name);
+        return PlayerFiles.load(name);
     }
 
     public SPlanet getPlanetFromPartialString(String planetName, String username) {
@@ -1061,6 +1011,11 @@ public final class CampaignMain implements Serializable {
          */
         SPlayer toLogin = this.getPlayer(Username);
 
+        if (PlayerFiles.isLocked(Username)) {
+            toUser(PlayerFiles.getText("locked"), Username, true);
+            return;
+        }
+
         if (toLogin == null) {
             this.toUser("<font color=\"navy\"><br>---<br>" +
                               "It appears that you haven't signed up for this server's " +
@@ -1178,6 +1133,10 @@ public final class CampaignMain implements Serializable {
                 mekwars.server.campaign.CampaignMain.campaignMain.toUser("(Moderator Mail) Mod MOTD: " +
                                                                                mekwars.server.campaign.CampaignMain.campaignMain.getConfig(
                                                                                      "MMOTD"), Username);
+                List<String> lockedPlayers = PlayerFiles.getLocked();
+                if (!lockedPlayers.isEmpty()) {
+                    toUser(PlayerFiles.getText("staffLockedList", String.join(", ", lockedPlayers)), Username);
+                }
             }
 
             /*
@@ -2647,7 +2606,7 @@ public final class CampaignMain implements Serializable {
         for (House vh : mekwars.server.campaign.CampaignMain.campaignMain.getData().getAllHouses()) {
             SHouse currH = (SHouse) vh;
             for (SPlayer currP : currH.getAllOnlinePlayers().values()) {
-                savePlayerFile(currP);
+                PlayerFiles.save(currP);
             }
         }
 
@@ -2680,7 +2639,7 @@ public final class CampaignMain implements Serializable {
         for (House vh : mekwars.server.campaign.CampaignMain.campaignMain.getData().getAllHouses()) {
             SHouse currH = (SHouse) vh;
             for (SPlayer currP : currH.getAllOnlinePlayers().values()) {
-                savePlayerFile(currP);
+                PlayerFiles.save(currP);
                 if (Username != null) {
                     mekwars.server.campaign.CampaignMain.campaignMain.toUser("AM:" + currP.getName() + " saved",
                           Username,
@@ -2692,45 +2651,6 @@ public final class CampaignMain implements Serializable {
 
     public CampaignData getData() {
         return data;
-    }
-
-    /**
-     * Private method which writes a player to the disc. This code was housed in SPlayer; however, it is only called
-     * from CampaignMain and (from an OO standpoint) only CMain should know the hardcoded paths which are used.
-     *
-     * @author nmorris 1/13/06
-     */
-    private void savePlayerFile(SPlayer p) {
-        // bots only exist during a battle
-        if (BotPlayers.isBot(p.getName())) {
-            return;
-        }
-
-        try {
-            String fileName = p.getName().toLowerCase();
-            java.io.FileOutputStream pout = new java.io.FileOutputStream("./campaign/players/" +
-                                                                               fileName.toLowerCase() +
-                                                                               ".dat");
-            java.io.PrintStream pfile = new java.io.PrintStream(pout);
-
-            /*
-             * Put a lock on the player while saving. Do NOT allow .toString()
-             * to set a lock, or we'll get deadlocks.
-             */
-            synchronized (p) {
-                pfile.println(p.toString(false));
-            }
-
-            pfile.close();
-            pout.close();
-        } catch (java.io.FileNotFoundException fnfe) {
-            // Since we are saving to disk do nothing.
-            // The proccess is most likely already being used.
-            return;
-        } catch (Exception ex) {
-            LOGGER.error(ex, "");
-            LOGGER.error("Unable to save " + p.getName().toLowerCase());
-        }
     }
 
     public void loadBanAmmo(String line) {
@@ -2811,29 +2731,26 @@ public final class CampaignMain implements Serializable {
 
         int topID = campaignMain.getCurrentUnitID();
 
+        String text = topID + System.lineSeparator() + campaignMain.getCurrentPilotID() + System.lineSeparator();
         try {
-            java.io.FileOutputStream pout = new java.io.FileOutputStream("./campaign/topserverid.dat");
-            java.io.PrintStream unitIDFile = new java.io.PrintStream(pout);
-            unitIDFile.println(topID);
-            unitIDFile.println(campaignMain.getCurrentPilotID());
-            unitIDFile.close();
-            pout.close();
-        } catch (Exception ex) {
-            LOGGER.error(ex, "");
+            SavedFile.write(TOP_IDS, text);
+        } catch (IOException ex) {
+            LOGGER.error(ex, "Unable to save the last numbers of units and pilots");
         }
     }
 
     public void loadTopUnitID() {
-        try {
-            MekWarsFileReader dis = new MekWarsFileReader("./campaign/topserverid.dat");
-            campaignMain.setCurrentUnitID(Integer.parseInt(dis.readLine()));
-            campaignMain.setCurrentPilotID(Integer.parseInt(dis.readLine()));
-            dis.close();
-        } catch (java.io.FileNotFoundException FNFE) {
+        if (Files.notExists(TOP_IDS)) {
             // a new campaign has no such file until the first save
             LOGGER.info("No topserverid.dat found.");
-        } catch (Exception ex) {
-            LOGGER.error(ex, "");
+            return;
+        }
+        try {
+            List<String> lines = SavedFile.readOrRestore(TOP_IDS).lines().toList();
+            campaignMain.setCurrentUnitID(Integer.parseInt(lines.get(0)));
+            campaignMain.setCurrentPilotID(Integer.parseInt(lines.get(1)));
+        } catch (IOException | RuntimeException ex) {
+            LOGGER.error(ex, "Unable to load the last numbers of units and pilots");
         }
     }
 
@@ -2975,12 +2892,16 @@ public final class CampaignMain implements Serializable {
         java.io.File[] playerList = new java.io.File("./campaign/players").listFiles();
 
         for (java.io.File player : playerList) {
-            if (player.isDirectory()) {
+            if (player.isDirectory() || !player.getName().endsWith(SavedFile.ENDING)) {
                 continue;
             }
             if (player.lastModified() + days < System.currentTimeMillis()) {
                 String playerName = player.getName().substring(0, player.getName().indexOf(".dat"));
                 SPlayer p = this.getPlayer(playerName, false, true);
+                if (p == null) {
+                    // a file that cannot be read is not deleted either
+                    continue;
+                }
                 p.addExperience(100, true);
                 Command c = mekwars.server.campaign.CampaignMain.campaignMain.getServerCommands().get("UNENROLL");
                 c.process(new java.util.StringTokenizer("CONFIRM", "#"), playerName);
@@ -3705,7 +3626,7 @@ public final class CampaignMain implements Serializable {
             dis.readLine();// Time Stamp
 
             String nextLine = dis.readLine();
-            if (nextLine == null) {
+            if ((nextLine == null) || nextLine.isEmpty()) {
                 LOGGER.info("Timestamp-only planetOpFlags.dat. Skipping.");
                 return;
             }
@@ -3725,17 +3646,10 @@ public final class CampaignMain implements Serializable {
     public void savePlanetOpFlags() {
         // Save Planet Op Flags
         try {
-            java.io.FileOutputStream out = new java.io.FileOutputStream("./campaign/planetOpFlags.dat");
-            java.io.PrintStream p = new java.io.PrintStream(out);
-            p.println(System.currentTimeMillis());
-            for (String key : mekwars.server.campaign.CampaignMain.campaignMain.getData().getPlanetOpFlags().keySet()) {
-                p.print(key);
-                p.print("#");
-                p.print(mekwars.server.campaign.CampaignMain.campaignMain.getData().getPlanetOpFlags().get(key));
-                p.print("#");
-            }
-            p.close();
-            out.close();
+            StringBuilder text = new StringBuilder();
+            text.append(System.currentTimeMillis()).append(System.lineSeparator());
+            data.getPlanetOpFlags().forEach((key, name) -> text.append(key).append('#').append(name).append('#'));
+            SavedFile.write(Path.of("campaign", "planetOpFlags.dat"), text.append(System.lineSeparator()).toString());
         } catch (Exception ex) {
             LOGGER.error("Error saving Planet Op Flags.");
             LOGGER.error(ex, "");
@@ -3758,8 +3672,7 @@ public final class CampaignMain implements Serializable {
         // load each file
         for (java.io.File faction : factionFileList) {
             try {
-                MekWarsFileReader dis = new MekWarsFileReader(faction);
-                String line = dis.readLine();
+                String line = SavedFile.readOrRestore(faction.toPath()).lines().findFirst().orElseThrow();
                 SHouse h;
                 if (line.startsWith("[N][C]")) {
                     line = line.substring(6);
@@ -3778,8 +3691,9 @@ public final class CampaignMain implements Serializable {
                     h.addCommonUnitSupport();
                 }
                 addHouse(h);
-                dis.close();
             } catch (Exception ex) {
+                PlayerFiles.addMissingFaction(faction.getName());
+                LOGGER.error(ex, "Unable to load a faction");
                 LOGGER.error("Unable to load " + faction.getName());
             }
         }
@@ -3850,86 +3764,33 @@ public final class CampaignMain implements Serializable {
                 SHouse h = (SHouse) currH;
 
                 String saveName = h.getName().toLowerCase().trim() + ".dat";
-                String backupName = h.getName().toLowerCase().trim() + ".bak";
-
-                // standard save
                 try {
-
-                    java.io.File faction = new java.io.File("./campaign/factions/" + saveName);
-
-                    if (faction.exists()) {
-
-                        java.io.File backupFile = new java.io.File("./campaign/factions/" + backupName);
-                        if (backupFile.exists()) {
-                            backupFile.delete();
-                        }
-
-                        faction.renameTo(backupFile);
-                    }
-                    java.io.FileOutputStream out = new java.io.FileOutputStream(faction);
-                    java.io.PrintStream p = new java.io.PrintStream(out);
-
-                    p.println(h.toString());
-
-                    try {
-                        java.io.File factionCostMod = new java.io.File("./campaign/costmodifiers/" + saveName);
-                        if (factionCostMod.exists()) {
-
-                            java.io.File backupFile = new java.io.File("./campaign/costmodifiers/" + backupName);
-                            if (backupFile.exists()) {
-                                backupFile.delete();
-                            }
-
-                            factionCostMod.renameTo(backupFile);
-                        }
-
-                        java.io.FileOutputStream costModout = new java.io.FileOutputStream(factionCostMod);
-                        java.io.PrintStream costModp = new java.io.PrintStream(costModout);
-
-                        for (int type = 0; type < 5; type++) {
-                            for (int weight = 0; weight < 4; weight++) {
-
-                                if (h.getHouseUnitPriceMod(type, weight) != 0) {
-                                    costModp.println("Price$" +
-                                                           type +
-                                                           "$" +
-                                                           weight +
-                                                           "$" +
-                                                           h.getHouseUnitPriceMod(type, weight));
-                                }
-                                if (h.getHouseUnitFluMod(type, weight) != 0) {
-                                    costModp.println("Flu$" +
-                                                           type +
-                                                           "$" +
-                                                           weight +
-                                                           "$" +
-                                                           h.getHouseUnitFluMod(type, weight));
-                                }
-                                if (h.getHouseUnitComponentMod(type, weight) != 0) {
-                                    costModp.println("Comp$" +
-                                                           type +
-                                                           "$" +
-                                                           weight +
-                                                           "$" +
-                                                           h.getHouseUnitComponentMod(type, weight));
-                                }
-
-                            }
-                        }
-                        costModp.close();
-                        costModout.close();
-
-                    } catch (Exception ex) {
-                        LOGGER.error("Unable to save Faction: " + saveName + " cost Mods");
-                        LOGGER.error(ex, "");
-                    }
-                    p.close();
-                    out.close();
+                    SavedFile.write(Path.of("campaign", "factions", saveName), h + System.lineSeparator());
+                    SavedFile.write(Path.of("campaign", "costmodifiers", saveName), getCostModifiers(h));
                 } catch (Exception ex) {
+                    LOGGER.error(ex, "Unable to save a faction");
                     LOGGER.error("Unable to save Faction: " + saveName);
-                    LOGGER.error(ex, "");
                 }
             }
+        }
+    }
+
+    private static String getCostModifiers(SHouse faction) {
+        StringBuilder text = new StringBuilder();
+        for (int type = 0; type < 5; type++) {
+            for (int weight = 0; weight < 4; weight++) {
+                addCostModifier(text, "Price", type, weight, faction.getHouseUnitPriceMod(type, weight));
+                addCostModifier(text, "Flu", type, weight, faction.getHouseUnitFluMod(type, weight));
+                addCostModifier(text, "Comp", type, weight, faction.getHouseUnitComponentMod(type, weight));
+            }
+        }
+        return text.toString();
+    }
+
+    private static void addCostModifier(StringBuilder text, String cost, int type, int weight, int modifier) {
+        if (modifier != 0) {
+            text.append(cost).append('$').append(type).append('$').append(weight).append('$').append(modifier)
+                  .append(System.lineSeparator());
         }
     }
 
@@ -3950,8 +3811,7 @@ public final class CampaignMain implements Serializable {
         for (java.io.File planet : planetFileList) {
 
             try {
-                MekWarsFileReader dis = new MekWarsFileReader(planet);
-                String line = dis.readLine();
+                String line = SavedFile.readOrRestore(planet.toPath()).lines().findFirst().orElseThrow();
                 SPlanet p;
                 if (line.startsWith("[N]")) {
                     line = line.substring(3);
@@ -3959,11 +3819,20 @@ public final class CampaignMain implements Serializable {
                 p = new SPlanet();
                 p.fromString(line, random, data);
                 addPlanet(p);
-                dis.close();
             } catch (Exception ex) {
                 LOGGER.error("Unable to load " + planet.getName());
                 LOGGER.error(ex, "");
+                keepUnreadablePlanet(planet.toPath());
             }
+        }
+    }
+
+    /** The planet can come back from planets.xml, and its file is replaced then. */
+    private static void keepUnreadablePlanet(Path planet) {
+        try {
+            SavedFile.keepDamaged(planet);
+        } catch (IOException ex) {
+            LOGGER.error(ex, "Unable to copy the file of a planet");
         }
     }
 
@@ -4032,7 +3901,7 @@ public final class CampaignMain implements Serializable {
      */
     public void forceSavePlayer(SPlayer p) {
 
-        savePlayerFile(p);
+        PlayerFiles.save(p);
     }
 
     /**
@@ -4065,25 +3934,8 @@ public final class CampaignMain implements Serializable {
             for (Planet currP : data.getAllPlanets()) {
                 SPlanet p = (SPlanet) currP;
                 String saveName = p.getName().toLowerCase().trim() + ".dat";
-                String backupName = p.getName().toLowerCase().trim() + ".bak";
                 try {
-                    java.io.File planet = new java.io.File("./campaign/planets/" + saveName);
-
-                    if (planet.exists()) {
-
-                        java.io.File backupFile = new java.io.File("./campaign/planets/" + backupName);
-                        if (backupFile.exists()) {
-                            backupFile.delete();
-                        }
-
-                        planet.renameTo(backupFile);
-                    }
-
-                    java.io.FileOutputStream out = new java.io.FileOutputStream("./campaign/planets/" + saveName);
-                    java.io.PrintStream ps = new java.io.PrintStream(out);
-                    ps.println(p.toString());
-                    ps.close();
-                    out.close();
+                    SavedFile.write(Path.of("campaign", "planets", saveName), p + System.lineSeparator());
                 } catch (Exception ex) {
                     LOGGER.error("Unable to save planet: " + saveName);
                     LOGGER.error(ex, "");

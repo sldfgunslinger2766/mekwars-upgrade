@@ -56,8 +56,10 @@ package mekwars.server.MWChatServer.commands;
 import megamek.logging.MMLogger;
 import mekwars.common.util.StringUtils;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
+import mekwars.server.MWChatServer.auth.LockedAccountException;
 import mekwars.server.MWChatServer.auth.TooManyPasswordsException;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.saves.PlayerFiles;
 
 /**
  * @author Steve Hawkins
@@ -167,6 +169,10 @@ public class SignOn extends CommandBase implements ICommands {
             boolean isSignedOn = signOnAsNobody(client, args, ex.getMessage());
             CampaignMain.campaignMain.toUser("AM:<b>Too many wrong passwords. The server checks the next one in "
                                                    + ex.getSeconds() + " seconds.</b>", client.getUserId());
+            return isSignedOn;
+        } catch (LockedAccountException ex) {
+            boolean isSignedOn = signOnAsNobody(client, args, ex.getMessage());
+            CampaignMain.campaignMain.toUser(PlayerFiles.getText("locked"), client.getUserId(), true);
             return isSignedOn;
         } catch (NullPointerException NPE) {
             LOGGER.error("Sign On Error");

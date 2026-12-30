@@ -72,6 +72,8 @@ import mekwars.server.campaign.market.ISeller;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
 import mekwars.server.campaign.pilot.SPilot;
+import mekwars.server.campaign.saves.MissingFactionException;
+import mekwars.server.campaign.saves.PlayerFiles;
 import mekwars.server.campaign.util.ExclusionList;
 import mekwars.server.campaign.util.OpponentListHelper;
 import mekwars.server.campaign.util.SerializedMessage;
@@ -3615,6 +3617,10 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     /**
      * @param s - string from a pfile Used for sperate pfiles with faction name stuck on the end.
      *
+     * @throws IllegalArgumentException if the text cannot be read to its end. This player is incomplete then and must not
+     *                                  be used, because saving it would destroy the rest of the data.
+     * @throws MissingFactionException  if the file of the faction could not be read. The text itself is good.
+     *
      * @author jtighe
      */
     public void fromString(String s) {
@@ -3626,6 +3632,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         // print the player into the info log. only for Debug
         // MWLogger.infoLog("CSPlayer: " + s);
         isLoading = true;
+        boolean isRead = false;
 
         try {
             armies.clear();
@@ -3670,7 +3677,14 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                 CampaignMain.campaignMain.toUser("PL|SAD|" + a.toString(true, "%"), name, false);
             }
 
-            setMyHouse(CampaignMain.campaignMain.getHouseFromPartialString(TokenReader.readString(ST), null));
+            if (!ST.hasMoreTokens()) {
+                throw new IllegalArgumentException("The faction of the player is missing.");
+            }
+            String faction = TokenReader.readString(ST);
+            setMyHouse(CampaignMain.campaignMain.getHouseFromPartialString(faction, null));
+            if ((myHouse == null) && PlayerFiles.isMissingFaction(faction)) {
+                throw new MissingFactionException(faction);
+            }
 
             lastOnline = TokenReader.readLong(ST);
             // Just read it. It's not necessary to use it on the server..
@@ -3798,6 +3812,8 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             setTeamNumber(TokenReader.readInt(ST));
             subFaction = TokenReader.readString(ST);
             lastPromoted = TokenReader.readLong(ST);
+            // Older files can end here
+            isRead = true;
 
             loadFlags(CampaignMain.campaignMain.getDefaultPlayerFlags().export());
 
@@ -3852,6 +3868,12 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                 fixPilot(currU);
             }
         } catch (Exception ex) {
+            if (ex instanceof MissingFactionException missingFaction) {
+                throw missingFaction;
+            }
+            if (!isRead) {
+                throw new IllegalArgumentException("The saved player cannot be read.", ex);
+            }
             LOGGER.error(ex);
         } finally {
             isLoading = false;

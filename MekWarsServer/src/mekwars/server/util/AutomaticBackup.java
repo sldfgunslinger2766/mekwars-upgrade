@@ -60,6 +60,7 @@ import java.util.zip.ZipOutputStream;
 
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.saves.SavedFile;
 
 /**
  * Automatic Backup class to allow the Server Operators to keep backups of data files such as faction.dat planets.dat
@@ -232,7 +233,7 @@ public class AutomaticBackup extends Thread {
 
         for (int i = 0; i < files.length; i++) {
             try {
-                addFile(files[i], files[i].getName());
+                addSavedFile(files[i]);
             } catch (java.io.FileNotFoundException fnfe) {
                 LOGGER.error("Unable to backup faction file: " + files[i].getName());
             } catch (Exception ex) {
@@ -249,8 +250,8 @@ public class AutomaticBackup extends Thread {
         java.io.File[] files = folder.listFiles();
 
         try {
-            for (int i = 0; i < files.length; i++) {
-                addFile(files[i], files[i].getName());
+            for (File file : files) {
+                addSavedFile(file);
             }
         } catch (Exception ex) {
             LOGGER.error("Unable to backup planet files");
@@ -265,8 +266,8 @@ public class AutomaticBackup extends Thread {
         java.io.File[] files = folder.listFiles();
 
         try {
-            for (int i = 0; i < files.length; i++) {
-                addFile(files[i], files[i].getName());
+            for (File file : files) {
+                addSavedFile(file);
             }
         } catch (Exception ex) {
             LOGGER.error("Unable to backup player files");
@@ -290,6 +291,17 @@ public class AutomaticBackup extends Thread {
             in.transferTo(zipFile);
             zipFile.closeEntry();
         }
+    }
+
+    /** Adds a file of the campaign. Players can be saved or deleted at the same time. */
+    private void addSavedFile(File file) throws IOException {
+        if (SavedFile.isTemporary(file.getName()) || !file.exists()) {
+            return;
+        }
+        byte[] content = SavedFile.readBytes(file.toPath());
+        zipFile.putNextEntry(new java.util.zip.ZipEntry(file.getName()));
+        zipFile.write(content);
+        zipFile.closeEntry();
     }
 
     /** Adds a file of the {@code data} folder. The server is running, so the file can be gone or locked by now. */

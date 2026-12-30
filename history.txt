@@ -4,6 +4,16 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ A crash or a full disk while the server saves no longer destroys the file of a player, faction or planet. The server
+  writes a second file (.new), which then replaces the old one, and keeps the version before the last change (.bak).
+  If a file is empty or its end is missing, the server uses the .bak and keeps the damaged file (.damaged) for you. Delete
+  .damaged files when you no longer need them. If you change a saved file with an editor, its last line must end with a
+  line break.
++ If neither the file of a player nor its .bak can be read, the player is locked: nobody can sign on with the name or enroll
+  with it, and the server does not change the file. Before, the server read what it could and then saved that over the
+  file, or took the name for a new one. Moderators get a message. To unlock the player, repair the file, for example with
+  the one from the last backup, or delete it; the server need not be restarted. Players of a faction whose file cannot be
+  read are locked in the same way.
 + MekWars plays with MegaMek's bots Princess or Caspar: "Bot" on the page "Bot Player" of the server configuration
   (BotType, Princess by default). The name War Bot is gone.
 + Bots give up on their own when all their units are destroyed, crippled or withdrawing, but not before the round in
