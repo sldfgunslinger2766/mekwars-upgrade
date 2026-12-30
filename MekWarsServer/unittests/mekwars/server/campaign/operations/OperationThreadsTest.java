@@ -40,12 +40,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
+import java.util.TreeMap;
 
 import mekwars.common.campaign.operations.DefaultOperation;
 import mekwars.common.campaign.operations.Operation;
@@ -59,6 +62,9 @@ import mekwars.server.campaign.TestCampaign;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /** Tests what happens around battles: scrapping, disconnections, immunity, and the unfinished long operations. */
 class OperationThreadsTest {
@@ -110,6 +116,35 @@ class OperationThreadsTest {
         thread.playerReturned(true, 65_000);
         assertTrue(thread.playerHasReturned());
         assertEquals(List.of("Theodore: Hanse returned. He was offline for 1 min, 5 sec."), campaign.messages());
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "1, false", "2, true", "3, true" })
+    @Timeout(30)
+    void freeForAllBeginsWithTheMinimumOfPlayers(int defenders, boolean begins) {
+        Operation operation = mock(Operation.class);
+        when(operation.getBooleanValue("FreeForAllOperation")).thenReturn(true);
+        when(operation.getIntValue("MinNumberOfPlayers")).thenReturn(3);
+        when(operation.getIntValue("TimeToNondefensePenalty")).thenReturn(1);
+        when(campaign.operations().getOperation("Brawl")).thenReturn(operation);
+        ShortOperation battle = mock(ShortOperation.class);
+        when(battle.getAttackers()).thenReturn(players(1));
+        when(battle.getDefenders()).thenReturn(players(defenders));
+        when(campaign.operations().getRunningOps()).thenReturn(new TreeMap<>(Map.of(7, battle)));
+
+        new OpsChickenThread(hanse, 7, "Brawl", "").run();
+
+        verify(battle, times(begins ? 1 : 0)).changeStatus(ShortOperation.STATUS_IN_PROGRESS);
+        verify(campaign.operations(), times(begins ? 0 : 1))
+              .terminateOperation(battle, OperationManager.TERM_NO_POSSIBLE_DEFENDERS, null);
+    }
+
+    private static TreeMap<String, Integer> players(int count) {
+        TreeMap<String, Integer> players = new TreeMap<>();
+        for (int i = 0; i < count; i++) {
+            players.put("Player " + i, 1);
+        }
+        return players;
     }
 
     @Test
