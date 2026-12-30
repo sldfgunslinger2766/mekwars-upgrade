@@ -77,9 +77,13 @@ def addPrograms = { CopySpec spec, List<String> programs ->
     }
 }
 
-/** Adds the program for Windows that starts the jar; see windows-executable.gradle. */
+/**
+ * Adds the program for Windows that starts the jar; see windows-executable.gradle. This only names the task: creating
+ * it from here resolves a configuration of the other project, which Gradle forbids when IntelliJ loads the build.
+ */
 def addWindowsProgram = { CopySpec spec, String program ->
-    spec.from(tasks.getByPath(":${program}:createExe")) {
+    def programDirectory = project(":${program}").layout.buildDirectory.dir('launch4j')
+    spec.from(files(programDirectory).builtBy(":${program}:createExe")) {
         include '*.exe'
     }
 }
