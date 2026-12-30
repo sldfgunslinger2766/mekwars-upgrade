@@ -37,6 +37,9 @@ import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.saves.SavedFile;
 
+/**
+ * Renames a planet, including its saved file.
+ */
 public class AdminRenamePlanetCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(AdminRenamePlanetCommand.class);
 

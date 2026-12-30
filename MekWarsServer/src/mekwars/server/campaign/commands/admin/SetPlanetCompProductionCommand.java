@@ -55,6 +55,9 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sets how many components a planet produces.
+ */
 public class SetPlanetCompProductionCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

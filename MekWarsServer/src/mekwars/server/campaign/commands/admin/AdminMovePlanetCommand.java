@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.common.util.Position;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Moves a planet to other coordinates on the map.
+ */
 public class AdminMovePlanetCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

@@ -53,6 +53,9 @@ import mekwars.common.Unit;
 import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sells a unit directly to another player, without the black market.
+ */
 public class DirectSellUnitCommand implements Command {
 
     int accessLevel = 2;

@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands.mod;
 import mekwars.common.House;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sends a message to all players who are in a battle.
+ */
 public class NotifyFightingCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;

@@ -55,6 +55,9 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.PlayerNames;
 import mekwars.server.campaign.saves.PlayerFiles;
 
+/**
+ * Signs up a new player for the campaign, who starts in the training faction.
+ */
 public class EnrollCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(EnrollCommand.class);
 

@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands;
 import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Adds a unit to an army, removes it, or exchanges it with another one.
+ */
 public class ExchangeUnitCommand implements Command {
 
     int accessLevel = 0;

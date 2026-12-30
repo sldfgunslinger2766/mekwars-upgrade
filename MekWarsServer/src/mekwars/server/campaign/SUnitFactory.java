@@ -72,6 +72,10 @@ import mekwars.common.util.TokenReader;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.util.SerializedMessage;
 
+/**
+ * A factory on a planet that produces units for its faction. After each unit, it needs a number of ticks until it can
+ * produce again.
+ */
 public class SUnitFactory extends UnitFactory implements Serializable {
     private static final MMLogger LOGGER = MMLogger.create(SUnitFactory.class);
     /** The ticks that a factory gets when an administrator locks it. */

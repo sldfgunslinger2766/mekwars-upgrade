@@ -33,6 +33,9 @@
 
 package mekwars.server.campaign.votes;
 
+/**
+ * A vote that one player has cast for or against another.
+ */
 public class Vote {
 
     //NOTE: Abstain must always be the lowest int

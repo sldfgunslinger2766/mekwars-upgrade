@@ -50,6 +50,10 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Deletes the settings that a faction has of its own, including the saved file, so that the settings of the server
+ * apply to it again.
+ */
 public class AdminPurgeHouseConfigsCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

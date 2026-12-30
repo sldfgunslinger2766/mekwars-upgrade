@@ -41,6 +41,9 @@ import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.votes.Vote;
 import mekwars.server.campaign.votes.VoteManager;
 
+/**
+ * Casts a vote for or against another player. It needs the setting {@code VotingEnabled}.
+ */
 public class VoteCommand implements Command {
 
     int accessLevel = 0;

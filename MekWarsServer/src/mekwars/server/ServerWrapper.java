@@ -58,6 +58,9 @@ import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.util.ConnectionLimits;
 
 
+/**
+ * Connects the chat server with {@code MWServ}: it passes on the messages of users, and tells it who signs on and off.
+ */
 public class ServerWrapper extends MWChatServer {
     private final static MMLogger LOGGER = MMLogger.create(ServerWrapper.class);
     private final MWServ myServer;

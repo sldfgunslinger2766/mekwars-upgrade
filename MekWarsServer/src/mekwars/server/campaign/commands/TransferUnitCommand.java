@@ -53,6 +53,9 @@ import mekwars.common.Unit;
 import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Gives a unit to another player.
+ */
 public class TransferUnitCommand implements Command {
 
     int accessLevel = 0;

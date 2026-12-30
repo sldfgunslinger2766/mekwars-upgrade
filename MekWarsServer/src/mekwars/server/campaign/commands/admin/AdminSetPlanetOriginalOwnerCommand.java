@@ -55,6 +55,9 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sets the original owner of a planet. Without a name, this is the training faction.
+ */
 public class AdminSetPlanetOriginalOwnerCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

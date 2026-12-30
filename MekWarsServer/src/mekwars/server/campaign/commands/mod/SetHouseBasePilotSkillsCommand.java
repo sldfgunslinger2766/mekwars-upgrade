@@ -53,6 +53,9 @@ import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
 //Syntax sethousebasepilotskills house#pilotType#Gunnery#Piloting
+/**
+ * Sets the gunnery and piloting that new pilots of a faction have, for one type of units.
+ */
 public class SetHouseBasePilotSkillsCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;

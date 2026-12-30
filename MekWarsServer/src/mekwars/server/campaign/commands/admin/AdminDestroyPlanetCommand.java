@@ -53,6 +53,9 @@ import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.saves.SavedFile;
 
+/**
+ * Removes a planet from the campaign, including its saved file.
+ */
 public class AdminDestroyPlanetCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(AdminDestroyPlanetCommand.class);
 

@@ -79,6 +79,9 @@ import mekwars.common.util.SpringLayoutHelper;
  * Allows a user to sort through a list of MechSummaries and select one
  */
 
+/**
+ * Window to edit a longer text, such as a message. It opens with a right click on a text field of the operation editor.
+ */
 public class TextEditorDialog extends JDialog implements ActionListener, KeyListener {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.OperationsEditor.dialog.TextEditorDialog");

@@ -55,6 +55,10 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.util.HouseRankingHelpContainer;
 import mekwars.server.campaign.util.Statistics;
 
+/**
+ * Calculates the ranking of the factions again, by comparing their present influence with the original owners of the
+ * planets.
+ */
 public class AdminCalculateHouseRankingsCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

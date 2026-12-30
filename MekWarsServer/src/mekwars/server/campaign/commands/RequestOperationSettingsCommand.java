@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sends players the settings of their present battle again, for example after a lost connection.
+ */
 public class RequestOperationSettingsCommand implements Command {
 
     int accessLevel = 0;

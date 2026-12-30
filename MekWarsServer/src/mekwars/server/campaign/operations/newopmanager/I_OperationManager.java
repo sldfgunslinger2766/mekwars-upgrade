@@ -44,6 +44,10 @@ import mekwars.server.campaign.operations.OpsScrapThread;
 import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.campaign.operations.ShortValidator;
 
+/**
+ * Manages the operations of the campaign: who may start or join them, which ones are running, and how they end. The
+ * setting {@code UseNewOpManager} decides which class does this.
+ */
 public interface I_OperationManager {
 
     //statics

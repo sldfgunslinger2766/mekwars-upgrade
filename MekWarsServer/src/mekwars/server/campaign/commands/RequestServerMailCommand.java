@@ -55,6 +55,9 @@ package mekwars.server.campaign.commands;
 import mekwars.server.campaign.CampaignMain;
 
 // refreshfactory#planet#factory
+/**
+ * Delivers the messages that others sent to the player while they were offline.
+ */
 public class RequestServerMailCommand implements Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.GUEST;

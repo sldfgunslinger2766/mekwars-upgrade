@@ -47,6 +47,9 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.DefaultServerOptions;
 import mekwars.server.campaign.commands.Command;
 
+/**
+ * Saves the settings of the server to their file.
+ */
 public class AdminSaveServerConfigsCommand implements Command {
     int accessLevel = IAuthenticator.ADMIN;
     String syntax = "";

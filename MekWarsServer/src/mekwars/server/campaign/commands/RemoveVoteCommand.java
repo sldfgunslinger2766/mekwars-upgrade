@@ -53,6 +53,9 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.votes.Vote;
 
 
+/**
+ * Withdraws a vote that the player has cast for or against somebody.
+ */
 public class RemoveVoteCommand implements Command {
 
     int accessLevel = 0;

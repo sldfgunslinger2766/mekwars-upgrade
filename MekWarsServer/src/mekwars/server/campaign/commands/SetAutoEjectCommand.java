@@ -54,6 +54,9 @@ import megamek.common.units.Entity;
 import megamek.common.units.Mek;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sets whether the pilot of a Mek ejects automatically.
+ */
 public class SetAutoEjectCommand implements Command {
 
     int accessLevel = 0;

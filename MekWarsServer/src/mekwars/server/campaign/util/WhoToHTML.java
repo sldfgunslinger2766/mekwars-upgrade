@@ -34,6 +34,9 @@
 package mekwars.server.campaign.util;
 import megamek.logging.MMLogger;
 
+/**
+ * Writes a web page that shows which players are online. The setting {@code HTMLWhoPath} says where.
+ */
 public class WhoToHTML {
     private static final MMLogger LOGGER = MMLogger.create(WhoToHTML.class);
     private java.util.HashMap<String, mekwars.server.campaign.util.WhoToHTML.DataEntry> players = null;

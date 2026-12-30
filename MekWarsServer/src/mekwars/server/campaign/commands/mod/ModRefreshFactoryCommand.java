@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands.mod;
 import mekwars.server.campaign.CampaignMain;
 
 //modrefreshfactory#planet#factory
+/**
+ * Refreshes a factory, so that it can produce again at once.
+ */
 public class ModRefreshFactoryCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;

@@ -53,6 +53,9 @@ import java.io.File;
 import megamek.logging.MMLogger;
 
 
+/**
+ * Reads the factions of a new campaign from {@code data/factions.xml}.
+ */
 public class XMLFactionDataParser implements XMLDataResponder {
     private static final MMLogger LOGGER = MMLogger.create(XMLFactionDataParser.class);
 

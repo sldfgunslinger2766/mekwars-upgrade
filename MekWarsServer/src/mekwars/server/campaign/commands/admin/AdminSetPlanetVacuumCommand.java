@@ -52,6 +52,10 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.server.campaign.CampaignMain;
 
 // AdminSetPlanetVacuum#Planet#true/false
+/**
+ * Obsolete command that once set whether a planet has an atmosphere. It only refers to
+ * {@code SetAdvancedPlanetTerrain}, because each terrain of a planet now has its own conditions.
+ */
 public class AdminSetPlanetVacuumCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

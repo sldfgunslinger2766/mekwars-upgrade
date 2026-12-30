@@ -61,6 +61,9 @@ import mekwars.common.Unit;
 import mekwars.common.UnitFactory;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Writes all planets, as they are now, to {@code campaign/saveplanets.xml}.
+ */
 public class AdminSavePlanetsToXMLCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(AdminSavePlanetsToXMLCommand.class);
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

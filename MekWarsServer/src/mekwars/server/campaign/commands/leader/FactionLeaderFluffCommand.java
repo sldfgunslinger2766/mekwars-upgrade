@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands.leader;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Lets a leader set or clear the text that is shown with the name of a player of the same faction.
+ */
 public class FactionLeaderFluffCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = CampaignMain.campaignMain.getIntegerConfig("factionLeaderLevel");

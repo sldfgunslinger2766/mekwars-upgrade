@@ -64,6 +64,10 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.dialogs.PlanetNameDialog;
 import mekwars.common.gui.dialogs.PlayerNameDialog;
 
+/**
+ * The menu of the client's main window with the commands for moderators. It offers only commands that the user level of
+ * the player allows.
+ */
 public class ModeratorMenu extends JMenu {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.admin.ModeratorMenu");
 

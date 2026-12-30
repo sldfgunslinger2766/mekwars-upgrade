@@ -35,6 +35,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Stores the player's Discord ID. It needs the setting {@code Enable_BotPlayerInfo}.
+ */
 public class UpdateDiscordInfoCommand implements Command {
     int accessLevel = 1;
     String syntax = "updatediscordinfo id";

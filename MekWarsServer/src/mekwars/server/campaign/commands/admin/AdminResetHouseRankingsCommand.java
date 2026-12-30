@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.util.HouseRankingHelpContainer;
 
+/**
+ * Makes the present ranking of the factions the starting point that later rankings are compared with.
+ */
 public class AdminResetHouseRankingsCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

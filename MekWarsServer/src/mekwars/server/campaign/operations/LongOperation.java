@@ -63,6 +63,10 @@
 package mekwars.server.campaign.operations;
 
 // TODO: Remove "unused" once longs are running
+/**
+ * An operation that consists of several battles, such as the campaign for a planet. It counts the battles and victories
+ * of the two factions.
+ */
 @SuppressWarnings("unused")
 public class LongOperation implements Comparable<LongOperation> {
 

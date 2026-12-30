@@ -52,6 +52,10 @@ package mekwars.server.campaign.commands;
 import mekwars.common.Army;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sets the operational force size of an army: how many units its opponents are expected to have. The battle value of a
+ * larger army is shown for this case. It needs the setting {@code UseOperationsRule}.
+ */
 public class ArmyOpForceSizeCommand implements Command {
 
     int accessLevel = 0;

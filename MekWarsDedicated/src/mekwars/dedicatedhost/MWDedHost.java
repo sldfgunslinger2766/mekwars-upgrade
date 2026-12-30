@@ -132,6 +132,10 @@ import mekwars.dedicatedhost.protocol.DataFetchClient;
 // This is the client used for connecting to the master server.
 // @Author: Helge Richter (McWizard@gmx.de)
 
+/**
+ * The main class of the dedicated host, which hosts MegaMek battles without a window. It signs on to the campaign
+ * server like a client. It also runs the battles against bots.
+ */
 public final class MWDedHost extends GameHost implements IClient {
     public static final String CLIENT_VERSION = "0.8.0.0"; // change this with
     private static final MMLogger LOGGER = MMLogger.create(MWDedHost.class);
@@ -2870,6 +2874,9 @@ public final class MWDedHost extends GameHost implements IClient {
         }
     }// end PurgeAutoSaves
 
+    /**
+     * Ends the connection if the campaign server has not answered for too long, so that the host connects again.
+     */
     protected class TimeOutThread extends Thread {
 
         MWDedHost mwdedhost;

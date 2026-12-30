@@ -55,6 +55,9 @@ import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.commands.Command;
 
+/**
+ * Shows the spare parts that the faction has in store. Staff can see those of any faction.
+ */
 public class ViewFactionPartsCacheCommand implements Command {
     int accessLevel = CampaignMain.campaignMain.getIntegerConfig("factionLeaderLevel");
     String syntax = "";

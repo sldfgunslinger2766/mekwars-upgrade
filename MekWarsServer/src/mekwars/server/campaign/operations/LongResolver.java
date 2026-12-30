@@ -56,6 +56,9 @@ package mekwars.server.campaign.operations;
 //IMPORTS
 
 
+/**
+ * Meant to work out the results of long operations. It has no function yet and is not used.
+ */
 public class LongResolver {
 
     //IVARS

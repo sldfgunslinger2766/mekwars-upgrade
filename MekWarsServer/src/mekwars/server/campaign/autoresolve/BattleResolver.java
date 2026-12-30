@@ -57,6 +57,11 @@ import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.operations.ShortOperation;
 
+/**
+ * Resolves a battle on the server, without the players and without MegaMek's own game. {@code ShortOperation} uses it
+ * for operations with the setting {@code AutoResolveBattle}. The rules are simple: a fixed number of turns, after which
+ * the side with the higher battle value wins.
+ */
 public class BattleResolver {
     private static final MMLogger LOGGER = MMLogger.create(BattleResolver.class);
     private Server server;

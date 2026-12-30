@@ -89,6 +89,9 @@ import mekwars.common.util.SpringLayoutHelper;
  * @Torren 09.02.06
  */
 
+/**
+ * Window in which administrators choose the operation flags of a planet. Several can be chosen at once.
+ */
 public class OpFlagSelectionDialog extends JDialog implements ActionListener {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.OpFlagSelectionDialog");

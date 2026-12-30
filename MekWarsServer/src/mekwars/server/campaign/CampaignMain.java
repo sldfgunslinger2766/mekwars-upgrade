@@ -118,6 +118,11 @@ import mekwars.server.util.discord.DiscordMessageHandler;
 import mekwars.server.util.rss.Feed;
 import mekwars.server.util.rss.FeedMessage;
 
+/**
+ * The campaign server. It loads and saves the campaign, holds its factions, planets, players and settings, carries out
+ * the commands of users, and advances the campaign with each tick. There is only one, {@link #campaignMain}, which the
+ * rest of the server uses directly.
+ */
 public final class CampaignMain implements Serializable {
     private static final MMLogger LOGGER = MMLogger.create(CampaignMain.class);
     /** The last numbers that units and pilots got */
@@ -398,6 +403,9 @@ public final class CampaignMain implements Serializable {
         LOGGER.info("Read {} units", unitCount);
     }
 
+    /**
+     * Reads the list of support units from {@code data/supportunits.txt}. Without that file, the list stays as it is.
+     */
     public void loadSupportUnitDefinitions() {
         LOGGER.info("Entering loadSupportUnitDefinitions");
 
@@ -485,10 +493,22 @@ public final class CampaignMain implements Serializable {
         }
     }
 
+    /**
+     * Reads a setting of the campaign as a decimal number.
+     *
+     * @param key the name of the setting
+     * @return the value, or -1 if it is not a number
+     */
     public double getDoubleConfig(String key) {
         return MathUtility.parseDouble(campaignMain.getConfig(key), -1.0);
     }
 
+    /**
+     * Reads a setting of the campaign. If the operator has not set it, its default value counts.
+     *
+     * @param key the name of the setting
+     * @return the value without spaces around it, or "-1" if there is no such setting
+     */
     public String getConfig(String key) {
         if (config.getProperty(key) == null) {
             if (defaultServerOptions.getServerDefaults().getProperty(key) == null) {
@@ -501,10 +521,19 @@ public final class CampaignMain implements Serializable {
         return config.getProperty(key).trim();
     }
 
+    /**
+     * Reads a setting of the campaign as a decimal number.
+     *
+     * @param key the name of the setting
+     * @return the value, or -1 if it is not a number
+     */
     public float getFloatConfig(String key) {
         return MathUtility.parseFloat(campaignMain.getConfig(key), -1);
     }
 
+    /**
+     * Creates the operation manager. The setting {@code UseNewOpManager} decides which one.
+     */
     public void createNewOpsManager() {
         if (CampaignMain.campaignMain.getBooleanConfig("UseNewOpManager")) {
             opsManager = new NewOperationManager();
@@ -513,6 +542,14 @@ public final class CampaignMain implements Serializable {
         }
     }
 
+    /**
+     * Carries out a command that a user sent. Users who are not logged in to the campaign can only use a few commands.
+     * If a command fails, the user gets a message with its syntax.
+     *
+     * @param text the command, with two characters in front of it that are ignored, and its arguments separated by
+     *       {@code #}
+     * @param Username the name of the user
+     */
     public void fromUser(String text, String Username) {
         // if you don't have a client sign on to the server, then you do not get to send commands
         if (CampaignMain.campaignMain.getServer().getClient(Username) == null) {
@@ -580,6 +617,12 @@ public final class CampaignMain implements Serializable {
         return serv;
     }
 
+    /**
+     * Checks if a player is logged in to the campaign. Dedicated hosts always count as logged in.
+     *
+     * @param Username the name of the user
+     * @return {@code true} if the player is logged in to a faction
+     */
     public boolean isLoggedIn(String Username) {
         // always treat dedicated as logged in
         if (Username.startsWith("[Dedicated]")) {
@@ -609,6 +652,13 @@ public final class CampaignMain implements Serializable {
         return false;
     }
 
+    /**
+     * Sends a text to a user. Bot players get none.
+     *
+     * @param txt the text or protocol message
+     * @param Username the name of the user
+     * @param isChat {@code true} to show the text in the chat, {@code false} to send it as a protocol message
+     */
     public void toUser(String txt, String Username, boolean isChat) {
         // chat would be stored until the bot signs on
         if (BotPlayers.isBot(Username)) {
@@ -634,10 +684,24 @@ public final class CampaignMain implements Serializable {
         return getPlayer(pName, true, false);
     }
 
+    /**
+     * Sends a text to a user, which appears in their chat.
+     *
+     * @param txt the text
+     * @param Username the name of the user
+     */
     public void toUser(String txt, String Username) {
         toUser(txt, Username, true);
     }
 
+    /**
+     * Finds a player, whether they are logged in or not. If they are not in memory, their file is read.
+     *
+     * @param pName the name of the player
+     * @param save not used
+     * @param mute not used
+     * @return the player, or {@code null} if there is none with this name
+     */
     public SPlayer getPlayer(String pName, boolean save, boolean mute) {
 
         // Fix for Draw games.
@@ -687,6 +751,13 @@ public final class CampaignMain implements Serializable {
         return PlayerFiles.load(name);
     }
 
+    /**
+     * Finds a planet by its name or the beginning of it. Connector systems are only found by their full name.
+     *
+     * @param planetName the name, or the beginning of it
+     * @param username the user who gets a message if no planet or more than one fits, or {@code null} for no message
+     * @return the planet, or {@code null} if no planet or more than one fits
+     */
     public SPlanet getPlanetFromPartialString(String planetName, String username) {
 
         // store matches so we can tell player if there's more than one
@@ -731,6 +802,13 @@ public final class CampaignMain implements Serializable {
         return theMatch;
     }
 
+    /**
+     * Sends a message to all players of a faction who are logged in, and writes it to the log.
+     *
+     * @param sHouse the faction
+     * @param username the name shown as the sender
+     * @param text the message
+     */
     public void doSendHouseMail(SHouse sHouse, String username, String text) {
 
         // send the text to all logged-in players
@@ -856,6 +934,14 @@ public final class CampaignMain implements Serializable {
         return mekStats;
     }
 
+    /**
+     * Processes the report of a finished battle and resolves its operation. Reports are ignored if they do not belong
+     * to a running operation, or if their sender is neither a dedicated host nor a player of this battle. The battle of
+     * a bot player only accepts the report of its own host.
+     *
+     * @param s the report: the winner and the units, separated by {@code #}
+     * @param Username the name of the user or host that sent the report
+     */
     public void doProcessAutomaticReport(String s, String Username) {
 
         /*
@@ -972,6 +1058,11 @@ public final class CampaignMain implements Serializable {
         return opsManager;
     }
 
+    /**
+     * Finds all mercenary factions.
+     *
+     * @return the mercenary factions
+     */
     public java.util.Vector<MercHouse> getMercHouses() {
         java.util.Vector<MercHouse> result = new java.util.Vector<MercHouse>(1, 1);
         for (House currH : data.getAllHouses()) {
@@ -1191,6 +1282,13 @@ public final class CampaignMain implements Serializable {
         doLogoutPlayer(name, true);
     }
 
+    /**
+     * Logs a player out of the campaign and tells all others. Bot players stay, because their battles need them until
+     * the end.
+     *
+     * @param name the name of the player
+     * @param bSavePlayerOrNot {@code true} to save the player, {@code false} if their account is being deleted
+     */
     public void doLogoutPlayer(String name,
           Boolean bSavePlayerOrNot) { //Baruk Khazad! 20151110   added method parameter bSavePlayerOrNot to allow for command.DeleteAccount to skip the SavePlayer call
 
@@ -1273,6 +1371,10 @@ public final class CampaignMain implements Serializable {
         }
     }
 
+    /**
+     * Prepares the campaign when the server starts: registers all commands, makes the factions and planets from the XML
+     * files if no saved ones were read before, and saves the campaign.
+     */
     public void init() {
         LOGGER.info("SERVER STARTED");
 
@@ -1812,10 +1914,20 @@ public final class CampaignMain implements Serializable {
         toFile();
     }
 
+    /**
+     * Adds a faction to the campaign.
+     *
+     * @param s the faction
+     */
     public void addHouse(SHouse s) {
         data.addHouse(s);
     }
 
+    /**
+     * Adds a planet to the campaign. If it has no original owner, its present owner becomes the original one.
+     *
+     * @param p the planet
+     */
     public void addPlanet(SPlanet p) {
 
         if (p.getOriginalOwner().trim().isEmpty()) {
@@ -1833,6 +1945,12 @@ public final class CampaignMain implements Serializable {
         data.addPlanet(p);
     }
 
+    /**
+     * Rolls dice for a user and shows the result to all players.
+     *
+     * @param text the number of dice and their sides, such as {@code 3d6}, or an empty text for 2d6
+     * @param Username the name of the user
+     */
     public synchronized void userRoll(String text, String Username) {
 
         // added by VEGETA 2/8/2003
@@ -1918,6 +2036,12 @@ public final class CampaignMain implements Serializable {
         }
     }
 
+    /**
+     * Makes a random whole number.
+     *
+     * @param seed the upper limit, which is never reached
+     * @return a number from 0 to {@code seed} - 1, or {@code seed} itself if it is less than 1
+     */
     public int getRandomNumber(int seed) {
 
         if (seed < 1) {
@@ -1929,10 +2053,29 @@ public final class CampaignMain implements Serializable {
         return (int) Math.floor(answer);
     }
 
+    /**
+     * Adds to the statistics of a unit type.
+     *
+     * @param Filename the file of the unit
+     * @param mechsize the weight class
+     * @param gameplayed how many more battles it was in
+     * @param gamewon how many more battles it won
+     * @param scrapped how many more were scrapped
+     */
     public void addMechStat(String Filename, int mechsize, int gameplayed, int gamewon, int scrapped) {
         addMechStat(Filename, mechsize, gameplayed, gamewon, scrapped, 0);
     }
 
+    /**
+     * Adds to the statistics of a unit type, and updates its battle value there.
+     *
+     * @param Filename the file of the unit
+     * @param mechsize the weight class
+     * @param gameplayed how many more battles it was in
+     * @param gamewon how many more battles it won
+     * @param scrapped how many more were scrapped
+     * @param destroyed how many more were destroyed
+     */
     public void addMechStat(String Filename, int mechsize, int gameplayed, int gamewon, int scrapped, int destroyed) {
         MekStatistics m = null;
         if (mekStats.get(Filename) == null) {
@@ -2275,6 +2418,11 @@ public final class CampaignMain implements Serializable {
     }
 
     /* The Planetary Control Way */
+    /**
+     * Ranks the factions by their influence on all planets. Mercenaries and the training faction are left out.
+     *
+     * @return the factions with their influence, in the order of the ranking
+     */
     public java.util.TreeSet<HouseRankingHelpContainer> getHouseRanking() {
 
         java.util.Hashtable<String, HouseRankingHelpContainer> factionContainer = new java.util.Hashtable<String, HouseRankingHelpContainer>();
@@ -2370,6 +2518,12 @@ public final class CampaignMain implements Serializable {
      * Checks to see if the campaign is using advanced repairs and starts up the
      * thread if it is null
      */
+    /**
+     * Checks if units must be repaired after battles, with the advanced or the simple rules. It also starts or stops
+     * the thread for repairs if that does not fit the settings.
+     *
+     * @return {@code true} if repairs are in use
+     */
     public boolean isUsingAdvanceRepair() {
         boolean isUsing = campaignMain.getBooleanConfig("UseAdvanceRepair") ||
                                 campaignMain.getBooleanConfig("UseSimpleRepair");
@@ -2384,6 +2538,9 @@ public final class CampaignMain implements Serializable {
         return isUsing;
     }
 
+    /**
+     * Starts a new thread for repairs, if the campaign uses repairs. It does not stop the old one.
+     */
     public void restartRTT() {
         boolean isUsing = campaignMain.getBooleanConfig("UseAdvanceRepair") ||
                                 campaignMain.getBooleanConfig("UseSimpleRepair");
@@ -2394,6 +2551,12 @@ public final class CampaignMain implements Serializable {
         }
     }
 
+    /**
+     * Reads a setting of the campaign that is on or off.
+     *
+     * @param key the name of the setting
+     * @return {@code true} only if the value is "true"
+     */
     public boolean getBooleanConfig(String key) {
         try {
             return Boolean.parseBoolean(campaignMain.getConfig(key));
@@ -2402,6 +2565,12 @@ public final class CampaignMain implements Serializable {
         }
     }
 
+    /**
+     * Reads a setting of the campaign as a whole number.
+     *
+     * @param key the name of the setting
+     * @return the value, or -1 if it is not a whole number
+     */
     public long getLongConfig(String key) {
         try {
             return Long.parseLong(campaignMain.getConfig(key));
@@ -2414,10 +2583,22 @@ public final class CampaignMain implements Serializable {
         return random;
     }
 
+    /**
+     * Adds a message to the news feed, with only a title.
+     *
+     * @param s the title
+     */
     synchronized public void addToNewsFeed(String s) {
         addToNewsFeed(s, "", "");
     }
 
+    /**
+     * Adds a message to the news feed.
+     *
+     * @param title the title
+     * @param category the category
+     * @param body the text
+     */
     synchronized public void addToNewsFeed(String title, String category, String body) {
         newsFeed.addMessage(new FeedMessage(title, category, body));
     }
@@ -2434,6 +2615,12 @@ public final class CampaignMain implements Serializable {
         return config;
     }
 
+    /**
+     * Finds the price for a shot of ammunition.
+     *
+     * @param ammo the internal name of the ammunition in MegaMek
+     * @return the price, or -1 if none is set
+     */
     public double getAmmoCost(String ammo) {
 
         if (blackMarketEquipmentCostTable.containsKey(ammo) &&
@@ -2444,6 +2631,12 @@ public final class CampaignMain implements Serializable {
         return -1.0;
     }
 
+    /**
+     * Finds a chat room.
+     *
+     * @param chatRoomName the name of the room in lower case
+     * @return the chat room, or {@code null} if there is none
+     */
     public ChatRoom getChatRoom(String chatRoomName) {
         return chatRooms.get(chatRoomName);
     }
@@ -2452,6 +2645,12 @@ public final class CampaignMain implements Serializable {
         return chatRooms.values();
     }
 
+    /**
+     * Adds a chat room, or replaces the one with the same name.
+     *
+     * @param chatRoomName the name of the room
+     * @param chatRoom the chat room
+     */
     public void addChatRoom(String chatRoomName, ChatRoom chatRoom) {
         chatRooms.put(chatRoomName.toLowerCase(), chatRoom);
     }
@@ -2506,6 +2705,11 @@ public final class CampaignMain implements Serializable {
         this.currentUnitID = currentUnitID;
     }
 
+    /**
+     * Takes the next free ID for a unit.
+     *
+     * @return the ID for the new unit
+     */
     public synchronized int getAndUpdateCurrentUnitID() {
         currentUnitID++;
         return currentUnitID - 1;
@@ -2523,10 +2727,22 @@ public final class CampaignMain implements Serializable {
         return ++currentPilotID;
     }
 
+    /**
+     * Finds a faction by its name or the beginning of it, without a message if that fails.
+     *
+     * @param HouseString the name, or the beginning of it
+     * @return the faction, or {@code null} if no faction or more than one fits
+     */
     public SHouse getHouseFromPartialString(String HouseString) {
         return getHouseFromPartialString(HouseString, null);
     }
 
+    /**
+     * Finds a faction by its database ID, which is not the ID that the campaign uses.
+     *
+     * @param DBId the database ID
+     * @return the faction, or {@code null} if there is none
+     */
     public SHouse getHouseFromDBID(int DBId) {
         for (House currH : data.getAllHouses()) {
             SHouse sh = (SHouse) currH;
@@ -2537,10 +2753,23 @@ public final class CampaignMain implements Serializable {
         return null;
     }
 
+    /**
+     * Finds a faction by its ID.
+     *
+     * @param id the ID of the faction
+     * @return the faction, or {@code null} if there is none
+     */
     public SHouse getHouseById(int id) {
         return (SHouse) data.getHouse(id);
     }
 
+    /**
+     * Finds a faction by its name or the beginning of it.
+     *
+     * @param HouseString the name, or the beginning of it
+     * @param Username the user who gets a message if no faction or more than one fits, or {@code null} for no message
+     * @return the faction, or {@code null} if no faction or more than one fits
+     */
     public SHouse getHouseFromPartialString(String HouseString, String Username) {
 
         // store matches so we can tell player if there's more than one
@@ -2653,6 +2882,12 @@ public final class CampaignMain implements Serializable {
         return data;
     }
 
+    /**
+     * Reads one line of the file with the banned munitions. Lines that cannot be read are ignored, such as the one with
+     * the time.
+     *
+     * @param line the name of the faction, or "server" for all, and the munitions, separated by {@code #}
+     */
     public void loadBanAmmo(String line) {
 
         try {
@@ -2670,6 +2905,9 @@ public final class CampaignMain implements Serializable {
         // the timestamp on the first line, the first time and now dont.
     }
 
+    /**
+     * Reads the banned targeting systems from {@code campaign/bantarget.dat}, if the file exists.
+     */
     public void loadBannedTargetSystems() {
         java.io.File tsFile = new java.io.File("./campaign/bantarget.dat");
         if (!tsFile.exists()) {
@@ -2727,6 +2965,9 @@ public final class CampaignMain implements Serializable {
         }
     }
 
+    /**
+     * Saves the next free IDs of units and pilots to {@code campaign/topserverid.dat}.
+     */
     public void saveTopUnitID() {
 
         int topID = campaignMain.getCurrentUnitID();
@@ -2739,6 +2980,10 @@ public final class CampaignMain implements Serializable {
         }
     }
 
+    /**
+     * Reads the next free IDs of units and pilots from {@code campaign/topserverid.dat}. A new campaign has no such
+     * file yet.
+     */
     public void loadTopUnitID() {
         if (Files.notExists(TOP_IDS)) {
             // a new campaign has no such file until the first save
@@ -2754,6 +2999,11 @@ public final class CampaignMain implements Serializable {
         }
     }
 
+    /**
+     * Adds to the number of finished battles.
+     *
+     * @param i how many more battles were finished
+     */
     public void addGamesCompleted(int i) {
         setGamesCompleted(getGamesCompleted() + i);
     }
@@ -2766,6 +3016,12 @@ public final class CampaignMain implements Serializable {
         gamesCompleted = i;
     }
 
+    /**
+     * Counts the machine guns in a list of weapons.
+     *
+     * @param weaponList the weapons
+     * @return the number of machine guns
+     */
     public int getMachineGunCount(List<WeaponMounted> weaponList) {
         int count = 0;
 
@@ -2813,6 +3069,12 @@ public final class CampaignMain implements Serializable {
         return traits;
     }
 
+    /**
+     * Saves the traits that pilots of a faction can have to a file in {@code data/pilotnames}.
+     *
+     * @param faction the name of the faction
+     * @param traits the traits, one for each line of the file
+     */
     public void saveFactionTraits(String faction, java.util.Vector<String> traits) {
 
         java.io.File traitFile = new java.io.File("./data/pilotnames/" + faction.toLowerCase() + "traitnames.txt");
@@ -2847,6 +3109,10 @@ public final class CampaignMain implements Serializable {
         omniVariantMods = table;
     }
 
+    /**
+     * Saves the modifiers for variants of omni units to {@code campaign/omnivariantmods.dat}. Without any, the file
+     * stays as it is.
+     */
     public void saveOmniVariantMods() {
 
         if (omniVariantMods.size() < 1) {
@@ -2923,6 +3189,15 @@ public final class CampaignMain implements Serializable {
         return moneyOrFluMessage(money, shortname, amount, false);
     }
 
+    /**
+     * Writes an amount of money or influence with the name that the campaign uses for it.
+     *
+     * @param money {@code true} for money, {@code false} for influence
+     * @param shortname {@code true} for the short name, {@code false} for the long one
+     * @param amount the amount
+     * @param showSign {@code true} to put a plus or minus sign in front
+     * @return the text; without {@code showSign}, a negative amount looks like a positive one
+     */
     public String moneyOrFluMessage(boolean money, boolean shortname, int amount, boolean showSign) {
         String result = java.text.NumberFormat.getInstance().format(amount);
         String moneyShort = campaignMain.getConfig("MoneyShortName").toLowerCase();
@@ -2982,6 +3257,13 @@ public final class CampaignMain implements Serializable {
     }
 
     //@salient
+    /**
+     * Finds the name that the campaign uses for a currency.
+     *
+     * @param cType the currency: "money" or "cb", "rewards", "reward" or "rp", "influence" or "flu"
+     * @param shortDescription {@code true} for the short name, {@code false} for the long one
+     * @return the name, or {@code null} if there is no such currency
+     */
     public String getCurrencyName(String cType, boolean shortDescription) {
 
         switch (cType.toLowerCase().trim()) {
@@ -3019,6 +3301,11 @@ public final class CampaignMain implements Serializable {
         }
     }
 
+    /**
+     * Notes a player in the list of their internet provider, if they are not in it yet.
+     *
+     * @param player the player
+     */
     public void updateISPLists(SPlayer player) {
         Path providers = Path.of("data", "Providers");
         try {
@@ -3041,6 +3328,12 @@ public final class CampaignMain implements Serializable {
         }
     }
 
+    /**
+     * Adds a player to the end of the list of their internet provider, in {@code data/Providers}. It does not check if
+     * they are in it already.
+     *
+     * @param player the player
+     */
     public void saveToISPLists(SPlayer player) {
         try {
             java.io.FileOutputStream out = new java.io.FileOutputStream("./data/Providers/" +
@@ -3055,6 +3348,9 @@ public final class CampaignMain implements Serializable {
 
     }
 
+    /**
+     * Reads the modifiers for variants of omni units from {@code campaign/omnivariantmods.dat}, if the file exists.
+     */
     public void loadOmniVariantMods() {
         try {
             MekWarsFileReader dis = new MekWarsFileReader("./campaign/omnivariantmods.dat");
@@ -3075,6 +3371,12 @@ public final class CampaignMain implements Serializable {
         isArchiving = archive;
     }
 
+    /**
+     * Saves settings to a file, with the present time in the first line.
+     *
+     * @param config the settings
+     * @param fileName the path of the file
+     */
     public void saveConfigureFile(java.util.Properties config, String fileName) {
         /*
          *
@@ -3101,6 +3403,16 @@ public final class CampaignMain implements Serializable {
         return RTT;
     }
 
+    /**
+     * Calculates what it costs to repair all damage of a unit.
+     *
+     * @param unit the unit
+     * @param techs the kind of technician for each part of the unit, in the order of the constants in {@code UnitUtils}
+     * @param rolls the number that the technician must roll for each part, in the same order
+     * @param pilotLevel the level of the pilot, for parts that the pilot repairs
+     * @param house the faction, whose tech level counts
+     * @return the cost
+     */
     public int getTotalRepairCosts(Entity unit, java.util.Vector<Integer> techs, java.util.Vector<Integer> rolls,
           int pilotLevel, SHouse house) {
         double cost = 0;
@@ -3430,11 +3742,35 @@ public final class CampaignMain implements Serializable {
         return payout[roll];
     }
 
+    /**
+     * Calculates what it costs to repair one part of a unit.
+     *
+     * @param unit the unit
+     * @param critLocation the location on the unit
+     * @param critSlot the critical slot, or the kind of armor if {@code armor} is {@code true}
+     * @param techType the kind of technician
+     * @param armor {@code true} for armor or internal structure
+     * @param techWorkMod the modifier for the work of the technician, which raises the cost
+     * @return the cost
+     */
     public int getRepairCost(Entity unit, int critLocation, int critSlot, int techType, boolean armor,
           int techWorkMod) {
         return getRepairCost(unit, critLocation, critSlot, techType, armor, techWorkMod, false);
     }
 
+    /**
+     * Calculates what it costs to repair or salvage one part of a unit. With the setting {@code UseRealRepairCosts},
+     * the price of the part counts.
+     *
+     * @param unit the unit
+     * @param critLocation the location on the unit
+     * @param critSlot the critical slot, or the kind of armor if {@code armor} is {@code true}
+     * @param techType the kind of technician
+     * @param armor {@code true} for armor or internal structure
+     * @param techWorkMod the modifier for the work of the technician, which raises the cost
+     * @param salvage {@code true} to salvage the part, so that its undamaged slots count instead of the damaged ones
+     * @return the cost; in reward points if these pay for the repair
+     */
     public int getRepairCost(Entity unit, int critLocation, int critSlot, int techType, boolean armor, int techWorkMod,
           boolean salvage) {
         double totalCost = 1;
@@ -3546,6 +3882,12 @@ public final class CampaignMain implements Serializable {
         return (int) cost;
     }
 
+    /**
+     * Reads a setting of the campaign as a whole number.
+     *
+     * @param key the name of the setting
+     * @return the value, or -1 if it is not a whole number
+     */
     public int getIntegerConfig(String key) {
         try {
             return Integer.parseInt(campaignMain.getConfig(key));
@@ -3554,6 +3896,9 @@ public final class CampaignMain implements Serializable {
         }
     }
 
+    /**
+     * Saves the banned munitions of the server and of all factions to {@code campaign/banammo.dat}.
+     */
     public void saveBannedAmmo() {
 
         // Save banned ammo
@@ -3602,6 +3947,9 @@ public final class CampaignMain implements Serializable {
         return campaignMain.getData().getServerBannedAmmo();
     }
 
+    /**
+     * Saves the banned targeting systems to {@code campaign/bantarget.dat}.
+     */
     public void saveBannedTargetSystems() {
         try (java.io.PrintStream p = new java.io.PrintStream(new java.io.FileOutputStream("./campaign/bantarget.dat"))) {
             for (int ban : getData().getBannedTargetingSystems()) {
@@ -3614,6 +3962,9 @@ public final class CampaignMain implements Serializable {
         }
     }
 
+    /**
+     * Reads the operation flags for planets from {@code campaign/planetOpFlags.dat}, if the file exists.
+     */
     public void loadPlanetOpFlags() {
         java.io.File configFile = new java.io.File("./campaign/planetOpFlags.dat");
         if (!configFile.exists()) {
@@ -3643,6 +3994,9 @@ public final class CampaignMain implements Serializable {
         }
     }
 
+    /**
+     * Saves the operation flags for planets to {@code campaign/planetOpFlags.dat}.
+     */
     public void savePlanetOpFlags() {
         // Save Planet Op Flags
         try {
@@ -3656,6 +4010,10 @@ public final class CampaignMain implements Serializable {
         }
     }
 
+    /**
+     * Reads the saved factions from {@code campaign/factions}, and their changes to the prices of units from
+     * {@code campaign/costmodifiers}. A new campaign has none; its factions come from {@code factions.xml}.
+     */
     public void loadFactionData() {
         java.io.File factionFile = new java.io.File("./campaign/factions");
 
@@ -3745,6 +4103,10 @@ public final class CampaignMain implements Serializable {
     }
 
     // Save Houses
+    /**
+     * Saves all factions to {@code campaign/factions}, and their changes to the prices of units to
+     * {@code campaign/costmodifiers}. The previous files are kept as {@code .bak} files.
+     */
     public void saveFactionData() {
         java.io.File factionFile = new java.io.File("./campaign/factions");
         if (!factionFile.exists()) {
@@ -3794,6 +4156,10 @@ public final class CampaignMain implements Serializable {
         }
     }
 
+    /**
+     * Reads the saved planets from {@code campaign/planets}, and the operation flags for planets. A new campaign has no
+     * saved planets; they come from {@code planets.xml}.
+     */
     public void loadPlanetData() {
 
         loadPlanetOpFlags();
@@ -3836,6 +4202,12 @@ public final class CampaignMain implements Serializable {
         }
     }
 
+    /**
+     * Changes the access level of a player who is connected, tells all others, and saves the player.
+     *
+     * @param playerName the name of the player
+     * @param accessLevel the new access level
+     */
     public void updatePlayersAccessLevel(String playerName, int accessLevel) {
         SPlayer player = campaignMain.getPlayer(playerName);
 
@@ -3854,6 +4226,13 @@ public final class CampaignMain implements Serializable {
         forceSavePlayer(player);
     }
 
+    /**
+     * Makes the text that tells clients about a player: name, experience, rating, status, own text, faction and
+     * subfaction. The settings {@code HideActiveStatus} and {@code HideELO} hide the status and the rating.
+     *
+     * @param p the player
+     * @return the text for the protocol, or an empty text if {@code p} is {@code null}
+     */
     public String getPlayerUpdateString(SPlayer p) {
 
         StringBuffer result = new StringBuffer();
@@ -3918,11 +4297,18 @@ public final class CampaignMain implements Serializable {
         return housePlanetDate;
     }
 
+    /**
+     * Notes that the planets of the factions have changed now.
+     */
     public void updateHousePlanetUpdate() {
         housePlanetDate = new java.util.Date();
     }
 
     // Save Planets
+    /**
+     * Saves all planets to {@code campaign/planets}, and the operation flags for planets. The previous files are kept
+     * as {@code .bak} files.
+     */
     public void savePlanetData() {
         savePlanetOpFlags();
         java.io.File planetFile = new java.io.File("./campaign/planets");
@@ -3944,6 +4330,11 @@ public final class CampaignMain implements Serializable {
         }
     }
 
+    /**
+     * Saves the game options of MegaMek to {@code mmconf/gameoptions.xml}.
+     *
+     * @param gameOptions the lines of the file
+     */
     public void saveMegaMekGameOptions(java.util.StringTokenizer gameOptions) {
         java.io.File mmGameOptionsFolder = new java.io.File("./mmconf");
 
@@ -3965,6 +4356,11 @@ public final class CampaignMain implements Serializable {
 
     }
 
+    /**
+     * Writes the game options of MegaMek as a text for the protocol, including whether game masters are allowed.
+     *
+     * @return the names and values of the options, separated by {@code |}
+     */
     public String getMegaMekOptionsToString() {
         StringBuffer result = new StringBuffer();
 

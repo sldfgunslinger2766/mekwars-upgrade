@@ -75,6 +75,10 @@ import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.util.ELORanking;
 import mekwars.server.util.BattleToJSON;
 
+/**
+ * Works out what the result of a battle means for the campaign: pay, experience, salvage, repairs, pilots, and
+ * influence on the planet.
+ */
 public class ShortResolver {
     private static final MMLogger LOGGER = MMLogger.create(ShortResolver.class);
 

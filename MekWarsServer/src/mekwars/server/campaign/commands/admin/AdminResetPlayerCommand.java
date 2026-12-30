@@ -52,6 +52,10 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.saves.SavedFile;
 
+/**
+ * Resets one player, all players of a faction, or everybody, and logs them out. The administrator must confirm this
+ * with {@code CONFIRM}.
+ */
 public class AdminResetPlayerCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

@@ -53,6 +53,9 @@ import megamek.logging.MMLogger;
 import mekwars.common.UnitFactory;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Removes a factory from a planet.
+ */
 public class AdminDestroyFactoryCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(AdminDestroyFactoryCommand.class);
 

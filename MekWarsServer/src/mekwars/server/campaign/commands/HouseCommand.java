@@ -54,6 +54,9 @@ import mekwars.common.Planet;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.util.PlanetNameComparator;
 
+/**
+ * Shows the status of a faction: its players, its planets and its battles.
+ */
 public class HouseCommand implements Command {
 
     int accessLevel = 0;

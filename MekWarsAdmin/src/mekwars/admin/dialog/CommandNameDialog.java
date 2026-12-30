@@ -82,6 +82,10 @@ import mekwars.common.util.SpringLayoutHelper;
  * @Torren 11.8.05
  */
 
+/**
+ * Window that lists the commands of the server, from which an administrator chooses one. The list gets shorter while
+ * they type a name.
+ */
 public class CommandNameDialog extends JDialog implements ActionListener {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.admin.dialog.CommandNameDialog");
 

@@ -55,6 +55,9 @@ import mekwars.common.persistence.BinWriter;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.dataProvider.ServerCommand;
 
+/**
+ * Sends the client the limits of cost and production for all parts of the black market.
+ */
 public class BMSetting implements mekwars.server.dataProvider.ServerCommand {
 
     /**

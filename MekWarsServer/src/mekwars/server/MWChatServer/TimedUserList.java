@@ -42,6 +42,9 @@ package mekwars.server.MWChatServer;
 import java.util.ArrayList;
 import java.util.Iterator;
 
+/**
+ * A list of users whose entries expire after a time. The chat server uses it to keep out users who were kicked.
+ */
 public class TimedUserList {
     // we wrap, instead of subclassing b/c, we're only going to  provide a small subset of the Collection interface
     private final ArrayList<UserRecord> _users = new ArrayList<>(2);

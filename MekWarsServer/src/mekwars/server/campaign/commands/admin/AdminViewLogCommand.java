@@ -53,6 +53,9 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.common.util.SafePath;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Shows an administrator a file from the folder of the server, such as a log. It refuses files that are very large.
+ */
 public class AdminViewLogCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

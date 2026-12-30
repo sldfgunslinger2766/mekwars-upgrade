@@ -53,6 +53,10 @@ import mekwars.common.util.SafePath;
 import mekwars.server.campaign.CampaignMain;
 
 //Syntax setoperation#optype#opname#data
+/**
+ * Saves an operation file that the client of an administrator sends. It also deletes the file with the checksums, so
+ * that all clients load the operations again.
+ */
 public class SetOperationCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

@@ -137,6 +137,10 @@ import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitUtils;
 import mekwars.common.util.UpdaterLauncher;
 
+/**
+ * The main class of the client. It connects to the campaign server, passes on the messages of both sides, holds the
+ * data for the windows, and starts and hosts MegaMek battles.
+ */
 public final class MWClient extends GameHost implements IClient {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.client.MWClient");
     private static final MMLogger LOGGER = MMLogger.create(MWClient.class);

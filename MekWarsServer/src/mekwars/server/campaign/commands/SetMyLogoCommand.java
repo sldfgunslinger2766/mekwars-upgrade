@@ -53,6 +53,9 @@ package mekwars.server.campaign.commands;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.util.MWPasswd;
 
+/**
+ * Sets the address of the picture that is the logo of the player. Without an address, this is the logo of the faction.
+ */
 public class SetMyLogoCommand implements Command {
 
     int accessLevel = 0;

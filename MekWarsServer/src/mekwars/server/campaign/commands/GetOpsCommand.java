@@ -53,6 +53,9 @@ import megamek.logging.MMLogger;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sends the client the operations, or the checksums that tell whether its copies are current.
+ */
 public class GetOpsCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(GetOpsCommand.class);
 

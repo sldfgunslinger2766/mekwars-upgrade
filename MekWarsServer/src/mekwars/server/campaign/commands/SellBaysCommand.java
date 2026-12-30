@@ -53,6 +53,10 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Returns leased bays to the faction, which pays back a part of the deposit. It only exists on servers with advanced
+ * repairs.
+ */
 public class SellBaysCommand implements Command {
 
     int accessLevel = 0;

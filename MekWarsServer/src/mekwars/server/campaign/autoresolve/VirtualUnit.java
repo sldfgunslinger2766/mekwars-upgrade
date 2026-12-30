@@ -36,6 +36,9 @@ package mekwars.server.campaign.autoresolve;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 
+/**
+ * A unit in a battle that the server resolves itself, with its side, its movement and its target.
+ */
 public class VirtualUnit {
 
     private final SUnit unit;
@@ -95,6 +98,9 @@ public class VirtualUnit {
         return unit.getId();
     }
 
+    /**
+     * How a unit moves in a turn.
+     */
     public enum MovementMode {
         STANDING, WALKING, RUNNING, JUMPING
     }

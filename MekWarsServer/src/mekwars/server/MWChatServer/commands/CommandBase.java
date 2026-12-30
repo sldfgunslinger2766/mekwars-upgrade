@@ -60,6 +60,10 @@
  */
 package mekwars.server.MWChatServer.commands;
 
+/**
+ * Base for the commands of the chat protocol, such as the sign-on. It holds their help text and the user level they
+ * need.
+ */
 public abstract class CommandBase implements ICommandProcessorRemote {
     protected String _help;
     protected int _access;

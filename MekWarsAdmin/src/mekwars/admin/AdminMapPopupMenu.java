@@ -66,6 +66,10 @@ import mekwars.common.gui.InnerStellarMap;
 import mekwars.common.gui.dialogs.PlanetNameDialog;
 import mekwars.common.gui.panels.CMapPanel;
 
+/**
+ * The menu with the commands of administrators for a planet, which opens on the map. It offers only commands that the
+ * user level of the player allows.
+ */
 public class AdminMapPopupMenu extends JMenu {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.admin.AdminMapPopupMenu");
 

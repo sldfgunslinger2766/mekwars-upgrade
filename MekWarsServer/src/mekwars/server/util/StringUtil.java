@@ -41,6 +41,9 @@ import org.jsoup.nodes.Document;
 import org.jsoup.safety.Cleaner;
 import org.jsoup.safety.Safelist;
 
+/**
+ * Helpers for text: they remove dangerous HTML from what players write, and put times into words.
+ */
 public class StringUtil {
     private static final MMLogger LOGGER = MMLogger.create(StringUtil.class);
 

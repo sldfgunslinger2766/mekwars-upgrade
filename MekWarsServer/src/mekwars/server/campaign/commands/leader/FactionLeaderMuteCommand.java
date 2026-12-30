@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands.leader;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Lets a leader mute a player of the same faction in the chat, or end this.
+ */
 public class FactionLeaderMuteCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(FactionLeaderMuteCommand.class);
 

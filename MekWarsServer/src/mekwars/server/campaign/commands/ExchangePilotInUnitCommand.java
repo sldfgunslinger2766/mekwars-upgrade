@@ -52,6 +52,9 @@ import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 
+/**
+ * Exchanges the pilot of a unit with one from the personal pilot queue, or removes the pilot from the unit.
+ */
 public class ExchangePilotInUnitCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(ExchangePilotInUnitCommand.class);
 

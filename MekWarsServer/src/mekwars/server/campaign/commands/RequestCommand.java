@@ -54,6 +54,11 @@ import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 
+/**
+ * Buys a new unit from a factory of the player's faction. This costs money, influence and components of the faction.
+ * The player can name a planet and a factory, or leave the choice to the server. Players who have lost almost
+ * everything get a free unit instead.
+ */
 public class RequestCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(RequestCommand.class);
 

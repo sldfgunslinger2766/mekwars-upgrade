@@ -52,6 +52,10 @@ import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
 
+/**
+ * Adds a pilot trait with its skills to a faction, or to the common traits, or replaces the trait of that name. The
+ * administrator must confirm this with {@code CONFIRM}.
+ */
 public class AddTraitCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(AddTraitCommand.class);
 

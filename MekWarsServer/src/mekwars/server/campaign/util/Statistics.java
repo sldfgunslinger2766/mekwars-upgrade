@@ -56,6 +56,9 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.util.StringUtil;
 
 
+/**
+ * Makes the pages with statistics: the use of units, and the rankings of players and factions.
+ */
 public class Statistics {
     private static final MMLogger LOGGER = MMLogger.create(Statistics.class);
 
