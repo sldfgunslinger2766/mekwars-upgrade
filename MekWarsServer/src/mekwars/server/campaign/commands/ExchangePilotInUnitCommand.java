@@ -145,7 +145,7 @@ public class ExchangePilotInUnitCommand implements Command {
                                                            "|" +
                                                            m.getWeightClass() +
                                                            "|" +
-                                                           pilot.toFileFormat("#", true), Username, false);
+                                                           pilot.toClientText("#"), Username, false);
                     CampaignMain.campaignMain.toUser(pilot.getName() +
                                                            " was moved from your " +
                                                            m.getModelName() +
@@ -173,15 +173,15 @@ public class ExchangePilotInUnitCommand implements Command {
 
                 //m.setExperience(new Integer(0)); -- trying to decide if I want to keep it this way or the old way Torren.
 
-                //CampaignMain.cm.toUser("PL|PPQ|"+p.getPersonalPilotQueue().toString(true),Username,false);
-                CampaignMain.campaignMain.toUser("PL|UU|" + m.getId() + "|" + m.toString(true), Username, false);
+                //CampaignMain.cm.toUser("PL|PPQ|"+p.getPersonalPilotQueue().toClientText(),Username,false);
+                CampaignMain.campaignMain.toUser("PL|UU|" + m.getId() + "|" + m.toClientText(), Username, false);
 
                 java.util.Enumeration<mekwars.server.campaign.SArmy> f = p.getArmies().elements();
                 while (f.hasMoreElements()) {
                     mekwars.server.campaign.SArmy currArmy = f.nextElement();
                     if (currArmy.getUnit(m.getId()) != null) {
                         currArmy.setBV(0);//not null so recalc BV of the army
-                        CampaignMain.campaignMain.toUser("PL|SAD|" + currArmy.toString(true, "%"),
+                        CampaignMain.campaignMain.toUser("PL|SAD|" + currArmy.toClientText("%"),
                               Username,
                               false);
                         CampaignMain.campaignMain.getOpsManager()

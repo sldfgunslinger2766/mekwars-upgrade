@@ -171,13 +171,13 @@ public class BuyPilotsFromHouseCommand implements Command {
                     }
                 }
                 CampaignMain.campaignMain.toUser(toUser, Username, true);
-                //CampaignMain.cm.toUser("PL|PPQ|"+p.getPersonalPilotQueue().toString(true),Username,false);
+                //CampaignMain.cm.toUser("PL|PPQ|"+p.getPersonalPilotQueue().toClientText(),Username,false);
                 CampaignMain.campaignMain.toUser("PL|AP2PPQ|" +
                                                        unitType +
                                                        "|" +
                                                        weightClass +
                                                        "|" +
-                                                       pilot.toFileFormat("#", true), Username, false);
+                                                       pilot.toClientText("#"), Username, false);
             }
         }//end hasMoreElements
     }//end process

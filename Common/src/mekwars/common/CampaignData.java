@@ -104,6 +104,8 @@ public class CampaignData implements TerrainProvider {
      * All different Houses are stored here. key=Integer (id), value=House
      */
     private final TreeMap<Integer, House> factions = new TreeMap<>();
+    /** The highest ID that a faction had, including deleted ones */
+    private int highestHouseID = -1;
 
     /**
      * All different House ids are stored here key=String (name), value=int id
@@ -228,6 +230,7 @@ public class CampaignData implements TerrainProvider {
             faction.setId(getUnusedHouseID());
         }
 
+        reserveHouseIDs(faction.getId());
         factions.put(faction.getId(), faction);
         factionID.put(faction.getName().toLowerCase(), faction.getId());
     }
@@ -261,25 +264,29 @@ public class CampaignData implements TerrainProvider {
     }
 
     /**
-     * Retrieve an unused id for factions.
+     * Returns an ID for a new faction. It is higher than every ID so far, so that a new faction never gets the ID of a
+     * deleted one.
      *
-     * @return An House id not used yet.
-     *       <p>
-     *                                                                                                                                                                                                                                                                                                                                                                   TODO There should be no need for such function, since ID's should extracted from resource files. This
-     *                                                                                                                                                                                                                                                                                                                                                                         function will vanish if ids are part of the resource.
+     * @return the ID
      */
     public int getUnusedHouseID() {
-        int id = -1;
-        int hid;
-        for (House e : factions.values()) {
-            hid = e.getId();
-            if (hid > id) {
-                id = hid;
-            }
-        }
-        id++;
+        return highestHouseID + 1;
+    }
 
-        return id;
+    /**
+     * @return the highest ID that a faction has or had, or -1 if there was none
+     */
+    public int getHighestHouseID() {
+        return highestHouseID;
+    }
+
+    /**
+     * Keeps IDs of deleted factions from being given to new ones.
+     *
+     * @param id the highest ID that a faction had; a lower one than the present one has no effect
+     */
+    public void reserveHouseIDs(int id) {
+        highestHouseID = Math.max(highestHouseID, id);
     }
 
     /**

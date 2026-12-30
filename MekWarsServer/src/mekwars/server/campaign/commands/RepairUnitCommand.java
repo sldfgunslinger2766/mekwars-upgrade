@@ -390,7 +390,7 @@ public class RepairUnitCommand implements Command {
                         techWorkMod,
                         false));
             CampaignMain.campaignMain.toUser("FSM|" + repairMessage, Username, false);
-            CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toString(true), Username, false);
+            CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toClientText(), Username, false);
 
             //call the repair dialog again witht he new unit info set.
             if (sendDialogUpdate) {CampaignMain.campaignMain.toUser("ARD|" + unitID, Username, false);}

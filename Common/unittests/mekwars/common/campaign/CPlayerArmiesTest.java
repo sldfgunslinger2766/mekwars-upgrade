@@ -82,7 +82,7 @@ class CPlayerArmiesTest {
         sent.playerLockArmy();
         sent.disableArmy();
 
-        player.setArmyData(sent.toString(true, "%"));
+        player.setArmyData(sent.toClientText("%"));
         CArmy army = player.getArmy(2);
 
         assertEquals("Guards", army.getName());
@@ -150,7 +150,7 @@ class CPlayerArmiesTest {
         Army army = new Army();
         army.setID(id);
         army.setName(" ");
-        player.setArmyData(army.toString(true, "%"));
+        player.setArmyData(army.toClientText("%"));
     }
 
     private CUnit unit(int id) {

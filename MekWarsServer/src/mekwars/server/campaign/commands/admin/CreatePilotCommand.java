@@ -146,7 +146,7 @@ public class CreatePilotCommand implements mekwars.server.campaign.commands.Comm
         }
 
         target.getPersonalPilotQueue().addPilot(pilot, type, weight);
-        CampaignMain.campaignMain.toUser("PL|AP2PPQ|" + type + "|" + weight + "|" + pilot.toFileFormat("#", true),
+        CampaignMain.campaignMain.toUser("PL|AP2PPQ|" + type + "|" + weight + "|" + pilot.toClientText("#"),
               target.getName(),
               false);
 

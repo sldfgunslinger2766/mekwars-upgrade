@@ -199,7 +199,7 @@ public class ReloadAllAmmoCommand implements Command {
 
         }
         //unit.toString() sent's BV to zero and recalculates, so we don't need to do it in this Command class.
-        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toString(true), Username, false);
+        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(), Username, false);
 
         p.addMoney(-cost);
         CampaignMain.campaignMain.toUser("AM:Ammo set for " +

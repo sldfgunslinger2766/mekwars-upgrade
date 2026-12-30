@@ -496,7 +496,7 @@ public class ShortResolver {
             // refresh all armies and review all legal operations
             for (mekwars.server.campaign.SArmy currA : currPlayer.getArmies()) {
                 currA.setBV(0);// force BV recalculation
-                CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toString(true, "%"),
+                CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toClientText("%"),
                       currA.getPlayerName(),
                       false);
                 CampaignMain.campaignMain.getOpsManager().checkOperations(currA, true);
@@ -777,7 +777,7 @@ public class ShortResolver {
         if (winner != null) {
             for (mekwars.server.campaign.SArmy currA : winner.getArmies()) {
                 currA.setBV(0);
-                CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toString(true, "%"),
+                CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toClientText("%"),
                       currA.getPlayerName(),
                       false);
                 CampaignMain.campaignMain.getOpsManager().checkOperations(currA, true);
@@ -1762,7 +1762,7 @@ public class ShortResolver {
             // of units whic hlive through a game without any change in their
             // info is exceedingly
             // small. As such, send a unit update.
-            CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toString(true),
+            CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toClientText(),
                   ownerName,
                   false);
 
@@ -1914,7 +1914,7 @@ public class ShortResolver {
                 }
 
                 // winner recovered own unit. send update.
-                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toString(true),
+                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toClientText(),
                       oldOwnerName,
                       false);
 
@@ -2017,7 +2017,7 @@ public class ShortResolver {
                 }
 
                 // winner recovered own unit. send update.
-                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toString(true),
+                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toClientText(),
                       oldOwnerName,
                       false);
 
@@ -2120,7 +2120,7 @@ public class ShortResolver {
                 }
 
                 // winner recovered own unit. send update.
-                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toString(true),
+                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toClientText(),
                       oldOwnerName,
                       false);
 
@@ -2309,7 +2309,7 @@ public class ShortResolver {
             else {// old owner
 
                 // whether pilot lived or not, send a PL|UU
-                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toString(true),
+                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toClientText(),
                       oldOwnerName,
                       false);
 
@@ -4355,7 +4355,7 @@ public class ShortResolver {
                                                        "|" +
                                                        unit.getWeightClass() +
                                                        "|" +
-                                                       ((SPilot) unit.getPilot()).toFileFormat("#", true),
+                                                       ((SPilot) unit.getPilot()).toClientText("#"),
                       owner.getName(),
                       false);
                 owner.getPersonalPilotQueue().checkQueueAndWarn(owner.getName(), unit.getType(), unit.getWeightClass());
@@ -4438,8 +4438,7 @@ public class ShortResolver {
                                                                    "|" +
                                                                    currUnit.getWeightClass() +
                                                                    "|" +
-                                                                   ((SPilot) currUnit.getPilot()).toFileFormat("#",
-                                                                         true), pickupPlayer.getName(), false);
+                                                                   ((SPilot) currUnit.getPilot()).toClientText("#"), pickupPlayer.getName(), false);
                             pickupPlayer.getPersonalPilotQueue()
                                   .checkQueueAndWarn(pickupPlayer.getName(),
                                         currUnit.getType(),
@@ -4525,7 +4524,7 @@ public class ShortResolver {
                         pickupPlayer.getPersonalPilotQueue().addPilot(currUnit.getPilot(), currUnit.getWeightClass());
                         CampaignMain.campaignMain.toUser("PL|PPQ|" +
                                                                pickupPlayer.getPersonalPilotQueue()
-                                                                     .toString(true),
+                                                                     .toClientText(),
                               pickupPlayer.getName(),
                               false);
                     } else {
@@ -4736,7 +4735,7 @@ public class ShortResolver {
                 if (CampaignMain.campaignMain.getBooleanConfig("AllowPersonalPilotQueues")) {
                     pickupPlayer.getPersonalPilotQueue().addPilot(currUnit.getPilot(), currUnit.getWeightClass());
                     CampaignMain.campaignMain.toUser("PL|PPQ|" +
-                                                           pickupPlayer.getPersonalPilotQueue().toString(true),
+                                                           pickupPlayer.getPersonalPilotQueue().toClientText(),
                           pickupPlayer.getName(),
                           false);
                 } else {

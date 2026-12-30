@@ -125,7 +125,7 @@ public class OpsScrapThread extends Thread {
             }
 
             currU.setScrappableFor(-1);
-            CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toString(true),
+            CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toClientText(),
                   playerName,
                   false);
         }
@@ -187,7 +187,7 @@ public class OpsScrapThread extends Thread {
             }
             currU.setScrappableFor(maxScrapValue);
             salvagedUnits.put(currID, toReplace.get(currID));
-            CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toString(true),
+            CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toClientText(),
                   playerName,
                   false);
         }
@@ -223,7 +223,7 @@ public class OpsScrapThread extends Thread {
             }
 
             currU.setScrappableFor(salvagedUnits.get(currID));
-            CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toString(true),
+            CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toClientText(),
                   playerName,
                   false);
         }
@@ -272,7 +272,7 @@ public class OpsScrapThread extends Thread {
             currU.setScrappableFor(-1);
 
             if (shouldGetText) {
-                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toString(true),
+                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toClientText(),
                       playerName,
                       false);
                 scrappablesRemaining = true;

@@ -565,7 +565,7 @@ public class BotPlayerManager {
         if ((attacker != null) && (attacker.getDutyStatus() == SPlayer.STATUS_FIGHTING)) {
             attacker.setFighting(false, true);
             campaign.sendPlayerStatusUpdate(attacker, true);
-            campaign.toUser("PS|" + attacker.toString(true), battle.attackerName, false);
+            campaign.toUser("PS|" + attacker.toClientText(), battle.attackerName, false);
         }
     }
 

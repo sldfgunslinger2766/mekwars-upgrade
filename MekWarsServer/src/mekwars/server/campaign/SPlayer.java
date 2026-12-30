@@ -109,6 +109,10 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     private final ExclusionList exclusionList = new ExclusionList();
     private final UnitComponents unitParts = new UnitComponents();
     public volatile int leechCount = 0;
+    /** The start of the permanent number in the saved text */
+    public static final String ID_PREFIX = "ID";
+    /** The permanent number, or 0 if the player has none yet */
+    private int playerId = 0;
     boolean isLoading = false; // Player was getting saved multiple times
     private String name = "";
     private String fluffText = "";
@@ -427,7 +431,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             if (currA.getUnitPosition(unitid) > -1) {
                 currA.removeUnit(unitid);
                 if (sendArmyUpdate) {
-                    CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toString(true, "%"), name, false);
+                    CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toClientText("%"), name, false);
                     CampaignMain.campaignMain.getOpsManager().checkOperations(currA, true);// update
                     // legal
                     // ops
@@ -666,7 +670,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             SUnit unit = okUnitsData.elementAt(rnd);// get unit @ rnd location
             unit.setUnmaintainedStatus();// make it unmaintained
             numUnmaintained++;
-            CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toString(true), name, false);
+            CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(), name, false);
             okUnitsData.remove(rnd);// and remove it from the vector
 
         }// end while(no free bays)
@@ -1566,7 +1570,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         armies = new java.util.Vector<mekwars.server.campaign.SArmy>(1, 1);
 
         if (sendStatus) {
-            CampaignMain.campaignMain.toUser("PS|" + this.toString(true), name, false);
+            CampaignMain.campaignMain.toUser("PS|" + this.toClientText(), name, false);
         }
 
         setSave();
@@ -2392,7 +2396,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
          * above), along with total and free bay/tech info.
          */
         if (sendUpdates) {
-            CampaignMain.campaignMain.toUser("PL|HD|" + sUnit.toString(true), name, false);
+            CampaignMain.campaignMain.toUser("PL|HD|" + sUnit.toClientText(), name, false);
             CampaignMain.campaignMain.toUser("PL|SUS|" + sUnit.getId() + "#" + sUnit.getStatus(), name, false);
             CampaignMain.campaignMain.toUser("PL|SB|" + getTotalMekBays(), name, false);
             CampaignMain.campaignMain.toUser("PL|SF|" + getFreeBays(), name, false);
@@ -2527,7 +2531,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             aUnit.setLocked(false);
         }
 
-        CampaignMain.campaignMain.toUser("PS|" + this.toString(true), name, false);
+        CampaignMain.campaignMain.toUser("PS|" + this.toClientText(), name, false);
         setSave();
         CampaignMain.campaignMain.toUser("PL|SHP|" + buildHangarPenaltyString(), name, false);
 
@@ -3720,6 +3724,23 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return s;
     }
 
+    /**
+     * The number of the player, which stays the same when the player gets another name. Everything that is saved about a
+     * player in other places should use it instead of the name.
+     *
+     * @return the number, or 0 if the player was never saved, such as bots
+     */
+    public int getPlayerId() {
+        return playerId;
+    }
+
+    /**
+     * @param playerId the permanent number, from {@link CampaignMain#getAndUpdateCurrentPlayerID()}
+     */
+    public void setPlayerId(int playerId) {
+        this.playerId = playerId;
+    }
+
     // TOSTRING AND FROMSTRING METHODS
     // @salient - "Seems like instead of a boolean, this should be two separate methods.
     //            One for client. one for server."
@@ -3728,13 +3749,12 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * huge (and important) that they get a separate block.
      */
     /**
-     * Writes the player with all units and armies as a text, for their file or for their client. The fields are read by
-     * their order, so it must not change.
+     * Writes the player with all units and armies as a message to the client. The fields are read by their order, so it must
+     * not change. It must not contain anything that only the server may know, such as the password.
      *
-     * @param toClient {@code true} for the client, {@code false} for the file; the two differ in some fields
      * @return the text
      */
-    public String toString(boolean toClient) {
+    public String toClientText() {
         SerializedMessage result = new SerializedMessage("~");
         result.append("CP");
         result.append(name);
@@ -3745,49 +3765,97 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             synchronized (units) {
                 for (SUnit currU : units) {
                     currU.getPilot().setCurrentFaction(myHouse.getName());
-                    result.append(currU.toString(toClient));
+                    result.append(currU.toClientText());
                 }
             }
         }
         result.append(armies.size());
         for (int i = 0; i < armies.size(); i++) {
-            result.append(armies.elementAt(i).toString(toClient, "%"));
-        }
-        if (!toClient) {
-            if (getMyHouse() != null) {
-                result.append(getMyHouse().getName());
-            } else {
-                result.append(CampaignMain.campaignMain.getConfig("NewbieHouseName"));
-            }
-            result.append(lastOnline);
-
+            result.append(armies.elementAt(i).toClientText("%"));
         }
         result.append(getTotalMekBays());
         result.append(getFreeBays());
 
-        if (toClient) {
-            if (Boolean.parseBoolean(getMyHouse().getConfig("HideELO"))) {
-                result.append("0");
-            } else {
-                result.append(getRatingRounded());
-            }
+        if (Boolean.parseBoolean(getMyHouse().getConfig("HideELO"))) {
+            result.append("0");
         } else {
-            result.append(rating);
+            result.append(getRatingRounded());
         }
         result.append(influence);
-        if (!toClient) {
-            result.append(fluffText + " ");
-            /*
-             * In older code, player-prefered game options were saved here. This
-             * feature has been eliminated. Because of terrible coding (using
-             * the standard ~ delimiter instead of an inner delimiter like $),
-             * we can't eliminate the read in without endangering older saves.
-             * We'll just save a 0 for now. Sometime in the future, this space
-             * can be reclaimed. @urgru 12.28.05
-             */
-            //@salient - i'm going to reclaim it then for fluXProllover :)
-            result.append(getXpTillFlu());
+
+        if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
+            result.append(getBaysOwned());
+        } else {
+            result.append(technicians);
         }
+        result.append(rewardPoints);
+        result.append(getMekToken());
+
+        result.append(myHouse.getName() + " ");
+        result.append(getHouseFightingFor().getName() + " ");
+        if (getMyLogo().length() == 0) {
+            result.append(myHouse.getLogo() + " ");
+        } else {
+            result.append(getMyLogo() + " ");
+        }
+        result.append(isInvisible());
+        result.append(unitParts.toString("|"));
+        result.append(getAutoReorder());
+        result.append(exportFlags().length() > 1 ?
+                            exportFlags() :
+                            CampaignMain.campaignMain.getDefaultPlayerFlags().export());
+        result.append(saveDiscordInfo());
+        return result.getMessage();
+    }
+
+    /**
+     * Writes the player with all units and armies for the saved file, which {@link #fromString(String)} reads. The fields
+     * are read by their order, so it must not change.
+     *
+     * @return the text
+     */
+    public String toSaveText() {
+        SerializedMessage result = new SerializedMessage("~");
+        result.append("CP");
+        result.append(name);
+        result.append(money);
+        result.append(experience);
+        result.append(units.size());
+        if (units.size() > 0) {
+            synchronized (units) {
+                for (SUnit currU : units) {
+                    currU.getPilot().setCurrentFaction(myHouse.getName());
+                    result.append(currU.toSaveText());
+                }
+            }
+        }
+        result.append(armies.size());
+        for (int i = 0; i < armies.size(); i++) {
+            result.append(armies.elementAt(i).toSaveText("%"));
+        }
+        if (getMyHouse() != null) {
+            result.append(getMyHouse().getName());
+        } else {
+            result.append(CampaignMain.campaignMain.getConfig("NewbieHouseName"));
+        }
+        result.append(lastOnline);
+
+        result.append(getTotalMekBays());
+        result.append(getFreeBays());
+
+        result.append(rating);
+        result.append(influence);
+        result.append(fluffText + " ");
+        /*
+         * In older code, player-prefered game options were saved here. This
+         * feature has been eliminated. Because of terrible coding (using
+         * the standard ~ delimiter instead of an inner delimiter like $),
+         * we can't eliminate the read in without endangering older saves.
+         * We'll just save a 0 for now. Sometime in the future, this space
+         * can be reclaimed. @urgru 12.28.05
+         */
+        //@salient - i'm going to reclaim it then for fluXProllover :)
+        result.append(getXpTillFlu());
 
         if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
             result.append(getBaysOwned());
@@ -3802,78 +3870,76 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
          * 9.30.06
          */
         //@salient reclaiming this for mini campaign data
-        if (!toClient) {
-            result.append(saveStatusMC());
-        }
+        result.append(saveStatusMC());
 
         result.append(getMekToken());
 
         result.append(myHouse.getName() + " ");
-        if (toClient) {
-            result.append(getHouseFightingFor().getName() + " ");
-            if (getMyLogo().length() == 0) {
-                result.append(myHouse.getLogo() + " ");
-            } else {
-                result.append(getMyLogo() + " ");
-            }
-        } else {
-            result.append(xpTillReward);
-            result.append(getBVTracker()); //@Salient for mini campaigns
-            result.append(getPersonalPilotQueue().toString(toClient));
-            result.append(getExclusionList().adminExcludeToString("$"));
-            result.append(getExclusionList().playerExcludeToString("$"));
+        result.append(xpTillReward);
+        result.append(getBVTracker()); //@Salient for mini campaigns
+        result.append(getPersonalPilotQueue().toSaveText());
+        result.append(getExclusionList().adminExcludeToString("$"));
+        result.append(getExclusionList().playerExcludeToString("$"));
 
-            if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
-                result.append(totalTechsToString());
-                result.append(availableTechsToString());
-                result.append(baysOwned);
-            } else {
-                result.append(" ");
-                result.append(" ");
-                result.append(technicians);
-            }
-            if (getMyLogo().trim().length() == 0) {
-                result.append(myHouse.getLogo() + " ");
-            } else {
-                result.append(getMyLogo() + " ");
-            }
-            result.append(getLastAttackFromReserve());
-            result.append(getGroupAllowance());
-            if (lastISP.length() < 1) {
-                result.append(" ");
-            } else {
-                result.append(lastISP);
-            }
+        if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
+            result.append(totalTechsToString());
+            result.append(availableTechsToString());
+            result.append(baysOwned);
+        } else {
+            result.append(" ");
+            result.append(" ");
+            result.append(technicians);
+        }
+        if (getMyLogo().trim().length() == 0) {
+            result.append(myHouse.getLogo() + " ");
+        } else {
+            result.append(getMyLogo() + " ");
+        }
+        result.append(getLastAttackFromReserve());
+        result.append(getGroupAllowance());
+        if (lastISP.length() < 1) {
+            result.append(" ");
+        } else {
+            result.append(lastISP);
         }
         result.append(isInvisible());
-        if (!toClient) {
-            result.append(groupAllowance);
-            if (password != null) {
-                result.append(password.getAccess());
-                result.append(password.getPasswd());
-                result.append(password.getTime());
-            } else {
-                result.append("0");
-                result.append(" ");
-                result.append("0");
-            }
+        result.append(groupAllowance);
+        if (password != null) {
+            result.append(password.getAccess());
+            result.append(password.getPasswd());
+            result.append(password.getTime());
+        } else {
+            result.append("0");
+            result.append(" ");
+            result.append("0");
         }
         result.append(unitParts.toString("|"));
         result.append(getAutoReorder());
-        if (!toClient) {
-            result.append(getTeamNumber());
-            if (getSubFactionName().trim().isEmpty()) {
-                result.append(" ");
-            } else {
-                result.append(getSubFactionName());
-            }
-            result.append(getLastPromoted());
+        result.append(getTeamNumber());
+        if (getSubFactionName().trim().isEmpty()) {
+            result.append(" ");
+        } else {
+            result.append(getSubFactionName());
         }
+        result.append(getLastPromoted());
         result.append(exportFlags().length() > 1 ?
                             exportFlags() :
                             CampaignMain.campaignMain.getDefaultPlayerFlags().export());
         result.append(saveDiscordInfo()); //@salient adding new field to save
+        result.append(ID_PREFIX + playerId);
         return result.getMessage();
+    }
+
+    /**
+     * @param toClient {@code true} for the message to the client, {@code false} for the saved text
+     *
+     * @return the text
+     *
+     * @deprecated use {@link #toClientText()} or {@link #toSaveText()}
+     */
+    @Deprecated(since = "0.8.0", forRemoval = true)
+    public String toString(boolean toClient) {
+        return toClient ? toClientText() : toSaveText();
     }
 
     /**
@@ -3924,7 +3990,9 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                 SUnit m = new SUnit();
                 m.fromString((String) ST.nextElement());
                 units.add(m);
-                CampaignMain.campaignMain.toUser("PL|HD|" + m.toString(true), name, false);
+                // the damage and ammo are known only now, and the value also sets the crew of the entity
+                m.setBV(0);
+                m.getBV();
             }
 
             numofarmies = (Integer.parseInt((String) ST.nextElement()));
@@ -3936,7 +4004,6 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                 } else {
                     armies.add(a.getID(), a);
                 }
-                CampaignMain.campaignMain.toUser("PL|SAD|" + a.toString(true, "%"), name, false);
             }
 
             if (!ST.hasMoreTokens()) {
@@ -4087,6 +4154,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             if (ST.hasMoreTokens()) {
                 //@salient... i sure hope this doesnt break anything
                 String discordData = TokenReader.readString(ST);
+                // files of older versions have no number
+                String idText = TokenReader.readString(ST);
+                if (idText.startsWith(ID_PREFIX)) {
+                    playerId = Integer.parseInt(idText.substring(ID_PREFIX.length()));
+                }
                 if (CampaignMain.campaignMain.getBooleanConfig("Enable_BotPlayerInfo")) {
                     loadDiscordInfo(discordData);
                 }
@@ -4097,23 +4169,9 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                 password.setAccess(IAuthenticator.GUEST);
             }
 
-            CampaignMain.campaignMain.toUser("PL|SB|" + getTotalMekBays(), name, false);
-            CampaignMain.campaignMain.toUser("PL|SF|" + getFreeBays(), name, false);
-            if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
-
-                if (!this.hasRepairingUnits()) {
-                    CampaignMain.campaignMain.toUser("PL|UTT|" + totalTechsToString(), name, false);
-                    CampaignMain.campaignMain.toUser("PL|UAT|" + totalTechsToString(), name, false);
-                    updateAvailableTechs(totalTechsToString());// make
-                    // sure
-                    // techs
-                    // are
-                    // in
-                    // synch
-                } else {
-                    CampaignMain.campaignMain.toUser("PL|UTT|" + totalTechsToString(), name, false);
-                    CampaignMain.campaignMain.toUser("PL|UAT|" + availableTechsToString(), name, false);
-                }
+            if (CampaignMain.campaignMain.isUsingAdvanceRepair() && !hasRepairingUnits()) {
+                // nobody works, so all technicians are available
+                updateAvailableTechs(totalTechsToString());
             }
 
             healAllPilots();
@@ -4122,9 +4180,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
              * Check all units for bad ammo or illegal/mis-set vacant pilots.
              * This was being done at the same time as the units are unstrung,
              * but caused a null b/c fixAmmo() uses .myHouse(), which is null at
-             * that point in the unstring. If the units are changed as a result
-             * of the checks, a PL|UU is sent, as well as a PL|SAD for each army
-             * that includes the unit.
+             * that point in the unstring.
              */
             for (SUnit currU : units) {
                 fixPilot(currU);
@@ -4162,14 +4218,10 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         SPilot pilot = getMyHouse().getNewPilot(unit.getType());
         unit.setPilot(pilot);
 
-        // send an update to the player
-        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + " |" + unit.toString(true), name, false);
-
         // correct the BV of any army which contains the unit
         for (SArmy currA : armies) {
             if (currA.getUnit(unit.getId()) != null) {
                 currA.setBV(0);
-                CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toString(true, "%"), name, false);
                 CampaignMain.campaignMain.getOpsManager().checkOperations(currA, true);// update
                 // legal
                 // operations

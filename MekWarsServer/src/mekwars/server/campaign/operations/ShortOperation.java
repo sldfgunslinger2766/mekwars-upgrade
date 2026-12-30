@@ -3382,7 +3382,7 @@ public class ShortOperation implements Comparable<Object> {
                 units.addAll(preCapturedUnits);
             }
             for (mekwars.server.campaign.SUnit unit : units) {
-                returnString.append(unit.toString(true));
+                returnString.append(unit.toClientText());
                 returnString.append("|");
             }
         } else if (unitsStolenBeforeFight) {
@@ -3390,7 +3390,7 @@ public class ShortOperation implements Comparable<Object> {
             preCapturedUnits.addAll(getPreOperationUnits(o));
 
             for (mekwars.server.campaign.SUnit unit : preCapturedUnits) {
-                returnString.append(unit.toString(true));
+                returnString.append(unit.toClientText());
                 returnString.append("|");
             }
 

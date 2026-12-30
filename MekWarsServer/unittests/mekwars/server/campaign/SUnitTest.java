@@ -98,7 +98,7 @@ class SUnitTest {
         unit.setChristmasUnit(true);
         unit.getPilot().setExperience(33);
         ((SPilot) unit.getPilot()).setPilotId(9);
-        String text = unit.toString(false);
+        String text = unit.toSaveText();
 
         SUnit loaded = load(text);
 
@@ -117,7 +117,7 @@ class SUnitTest {
         assertEquals(60, loaded.getLifeTimeRepairCost());
         assertTrue(loaded.isChristmasUnit());
         assertEquals(unit, loaded);
-        assertEquals(text, loaded.toString(false));
+        assertEquals(text, loaded.toSaveText());
         assertEquals(18, campaign.main().getCurrentUnitID(), "the next new unit gets a free number");
     }
 
@@ -214,11 +214,11 @@ class SUnitTest {
     void bannedTargetingSystemIsNotInstalled() {
         campaign.main().getData().getBannedTargetingSystems().add(TargetSystem.TS_TYPE_LONG);
         SUnit unit = unit(17, createMek());
-        String text = unit.toString(false);
+        String text = unit.toSaveText();
 
         unit.setTargetSystem(TargetSystem.TS_TYPE_LONG);
 
-        assertEquals(text, unit.toString(false));
+        assertEquals(text, unit.toSaveText());
     }
 
     private static Entity createMek() {
@@ -264,15 +264,15 @@ class SUnitTest {
     void wrongWeightClassesOfSavedUnitsAreCorrected() {
         SUnit present = unit(17, createMek());
         present.setWeightClass(Unit.HEAVY);
-        assertEquals(Unit.HEAVY, load(present.toString(false)).getWeightClass(), "other units keep their class");
+        assertEquals(Unit.HEAVY, load(present.toSaveText()).getWeightClass(), "other units keep their class");
         present.setChristmasUnit(true);
-        assertEquals(Unit.MEDIUM, load(present.toString(false)).getWeightClass());
+        assertEquals(Unit.MEDIUM, load(present.toSaveText()).getWeightClass());
 
         Entity superHeavy = createMek();
         superHeavy.setWeight(150);
         SUnit unit = unit(18, superHeavy);
         unit.setWeightClass(Unit.LIGHT);
-        assertEquals(Unit.ASSAULT, load(unit.toString(false), superHeavy).getWeightClass());
+        assertEquals(Unit.ASSAULT, load(unit.toSaveText(), superHeavy).getWeightClass());
     }
 
     private static SUnit load(String text) {

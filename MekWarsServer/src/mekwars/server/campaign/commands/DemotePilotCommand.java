@@ -202,13 +202,13 @@ public class DemotePilotCommand implements Command {
                                                " for " +
                                                (int) cost +
                                                " exp.", Username);
-        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toString(true), Username, false);
+        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(), Username, false);
 
         // correct the BV of any army which contains the unit
         for (mekwars.server.campaign.SArmy army : player.getArmies()) {
             if (army.isUnitInArmy(unit)) {
                 army.setBV(0);
-                CampaignMain.campaignMain.toUser("PL|SAD|" + army.toString(true, "%"), player.getName(), false);
+                CampaignMain.campaignMain.toUser("PL|SAD|" + army.toClientText("%"), player.getName(), false);
                 CampaignMain.campaignMain.getOpsManager().checkOperations(army, true);
             }
         }

@@ -364,13 +364,9 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             setConquerable(TokenReader.readBoolean(stringTokenizer));
 
             setInHouseAttacks(TokenReader.readBoolean(stringTokenizer));
-            // Used to read the house id here but if you have to recreate a
-            // house from
-            // Pfiles this could cause issues. now we just set the ID to -1
-            // and let the server pick an id. --Torren
-
-            TokenReader.readString(stringTokenizer);
-            setId(-1);
+            // -1 if it cannot be read. CampaignMain.loadFactionData gives a new number to a faction without one, or if
+            // another faction has the same.
+            setId(TokenReader.readInt(stringTokenizer));
             String housePlayerColor = TokenReader.readString(stringTokenizer);
             try {
                 int redColor = Integer.parseInt(housePlayerColor);
@@ -2220,7 +2216,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         CampaignMain.campaignMain.toUser("CS|" + SPlayer.STATUS_RESERVE, realName, false);
 
         // send player his pilot lists and exclude lists
-        CampaignMain.campaignMain.toUser("PL|PPQ|" + p.getPersonalPilotQueue().toString(true), realName, false);
+        CampaignMain.campaignMain.toUser("PL|PPQ|" + p.getPersonalPilotQueue().toClientText(), realName, false);
         CampaignMain.campaignMain.toUser("PL|AEU|" + p.getExclusionList().adminExcludeToString("$"), realName, false);
         CampaignMain.campaignMain.toUser("PL|PEU|" + p.getExclusionList().playerExcludeToString("$"), realName, false);
 
@@ -2503,7 +2499,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             result.append(tmpVec.size());
 
             for (SUnit currU : tmpVec) {
-                result.append(currU.toString(false));
+                result.append(currU.toSaveText());
             }
         }
 
@@ -2515,7 +2511,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             result.append(tmpVec.size());
 
             for (SUnit currU : tmpVec) {
-                result.append(currU.toString(false));
+                result.append(currU.toSaveText());
             }
         }
 
@@ -2529,7 +2525,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
                 result.append(tmpVec.size());
 
                 for (SUnit currU : tmpVec) {
-                    result.append(currU.toString(false));
+                    result.append(currU.toSaveText());
                 }
             }
         }
@@ -2581,7 +2577,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             result.append(tmpVec.size());
 
             for (SUnit currU : tmpVec) {
-                result.append(currU.toString(false));
+                result.append(currU.toSaveText());
             }
         }
 
@@ -2592,7 +2588,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             tmpVec.trimToSize();
             result.append(tmpVec.size());
             for (SUnit currU : tmpVec) {
-                result.append(currU.toString(false));
+                result.append(currU.toSaveText());
             }
         }
 
@@ -2654,7 +2650,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             result.append(tmpVec.size());
 
             for (SUnit currU : tmpVec) {
-                result.append(currU.toString(false));
+                result.append(currU.toSaveText());
             }
         }
 
@@ -2689,7 +2685,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         java.util.LinkedList<SPilot> pilots = getPilotQueues().getPilotQueue(type);
         result.append(pilots.size());
         for (SPilot pilot : pilots) {
-            result.append(pilot.toFileFormat("#", false));
+            result.append(pilot.toSaveText("#"));
         }
     }
 

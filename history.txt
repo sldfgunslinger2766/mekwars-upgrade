@@ -14,6 +14,10 @@ New MM 0.49
   file, or took the name for a new one. Moderators get a message. To unlock the player, repair the file, for example with
   the one from the last backup, or delete it; the server need not be restarted. Players of a faction whose file cannot be
   read are locked in the same way.
++ Players and factions have numbers that never change. A player keeps the number after a change of name, and a number is
+  never given to anyone else, also not after the player or faction was deleted. Players of older versions get theirs when
+  the server reads their file for the first time, and the file is saved then. campaign/topserverid.dat has the last
+  numbers in its lines 3 (players) and 4 (factions). You need not do anything.
 + MekWars plays with MegaMek's bots Princess or Caspar: "Bot" on the page "Bot Player" of the server configuration
   (BotType, Princess by default). The name War Bot is gone.
 + Bots give up on their own when all their units are destroyed, crippled or withdrawing, but not before the round in

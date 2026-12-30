@@ -347,7 +347,7 @@ public class RepairTrackingThread extends Thread {
                     repairOrder.stopRepair();
                     getRepairList().removeElement(repairOrder);
                     unit.setEntity(repairOrder.getUnit());
-                    CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toString(true),
+                    CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toClientText(),
                           player.getName(),
                           false);
                     return;
@@ -379,7 +379,7 @@ public class RepairTrackingThread extends Thread {
         try {
             mekwars.server.campaign.SUnit unit = player.getUnit(unitID);
             unit.setPilotIsRepairing(false);
-            CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toString(true),
+            CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toClientText(),
                   player.getName(),
                   false);
         } catch (Exception ex) {}

@@ -142,7 +142,7 @@ public class SetUnitAmmoCommand implements Command {
                 result += " safties engaged.";
             }
             CampaignMain.campaignMain.toUser(result, Username);
-            CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toString(true),
+            CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(),
                   Username,
                   false);
         }
@@ -165,8 +165,8 @@ public class SetUnitAmmoCommand implements Command {
             unit.setEntity(en);
 
             // Don't have to set BV to 0 and recalculate in this class -
-            // unit.toString(true) does it for us.
-            CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toString(true),
+            // unit.toClientText() does it for us.
+            CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(),
                   Username,
                   false);
             p.checkAndUpdateArmies(unit);
@@ -291,7 +291,7 @@ public class SetUnitAmmoCommand implements Command {
                 mWeapon.setShotsLeft(newAmmoAmount);
                 unit.setEntity(en);
                 p.checkAndUpdateArmies(unit);
-                CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toString(true),
+                CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(),
                       Username,
                       false);
 
@@ -363,7 +363,7 @@ public class SetUnitAmmoCommand implements Command {
         mWeapon.changeAmmoType(at);
         unit.setEntity(en);
         p.checkAndUpdateArmies(unit);
-        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toString(true), Username, false);
+        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(), Username, false);
 
         CampaignMain.campaignMain.toUser("AM:Ammo set for " + unit.getModelName() + " (#" + unit.getId() + ").",
               Username,

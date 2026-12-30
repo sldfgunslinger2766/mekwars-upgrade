@@ -138,7 +138,7 @@ public class NamePilotCommand implements Command {
                                                ") was renamed. New name: " +
                                                name +
                                                ".", Username, true);
-        CampaignMain.campaignMain.toUser("PL|UU|" + u.getId() + "|" + u.toString(true), Username, false);
+        CampaignMain.campaignMain.toUser("PL|UU|" + u.getId() + "|" + u.toClientText(), Username, false);
 
     }//end process()
 
