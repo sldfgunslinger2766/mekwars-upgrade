@@ -167,6 +167,18 @@ class OperationManagerTest {
         verify(theodore, never()).setFighting(false);
     }
 
+    /** The result of a battle can fail halfway, and then nothing else would let the players go. */
+    @Test
+    void forcedEndOfAFailedReportReleasesThePlayers() {
+        ShortOperation battle = battle(0, ShortOperation.STATUS_REPORTING);
+
+        manager.terminateOperation(battle, I_OperationManager.TERM_REPORT_ING_ERROR, null, true);
+
+        assertTrue(manager.getRunningOps().isEmpty());
+        verify(hanse).setFighting(false);
+        verify(theodore).setFighting(false);
+    }
+
     @Test
     void finishedBattleIsNotCancelled() {
         for (int status : new int[] { ShortOperation.STATUS_REPORTING, ShortOperation.STATUS_FINISHED }) {

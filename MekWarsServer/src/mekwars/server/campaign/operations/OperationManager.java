@@ -449,9 +449,11 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
 
         /*
          * Players from in-progress games ought be returned to their previous status. AFR
-         * players should go reserve, standard game players should be made Active.
+         * players should go reserve, standard game players should be made Active. If the report failed, they are
+         * still fighting, too.
          */
-        if (so.getStatus() == ShortOperation.STATUS_IN_PROGRESS) {
+        if ((so.getStatus() == ShortOperation.STATUS_IN_PROGRESS)
+                  || (so.getStatus() == ShortOperation.STATUS_REPORTING)) {
 
             for (String currN : so.getAllPlayerNames()) {
 

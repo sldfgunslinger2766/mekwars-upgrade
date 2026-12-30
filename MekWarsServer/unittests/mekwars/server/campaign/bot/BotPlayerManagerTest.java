@@ -36,8 +36,13 @@ package mekwars.server.campaign.bot;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Map;
@@ -53,6 +58,7 @@ import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.TestCampaign;
 import mekwars.server.campaign.operations.OpsChickenThread;
 import mekwars.server.campaign.operations.ShortOperation;
+import mekwars.server.campaign.operations.newopmanager.I_OperationManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -162,6 +168,25 @@ class BotPlayerManagerTest {
         assertTrue(manager.isReportAccepted(battle, "Anybody"));
         when(battle.isBotBattle()).thenReturn(true);
         assertFalse(manager.isReportAccepted(battle, "Anybody"));
+    }
+
+    @Test
+    void battleWithAFailedReportIsEndedAfterAWhile() {
+        when(battle.getStatus()).thenReturn(ShortOperation.STATUS_REPORTING);
+
+        assertTrue(manager.waitForReport(battle, 1_000, 16_000));
+        verify(campaign.operations(), never()).terminateOperation(any(), anyInt(), any(), anyBoolean());
+
+        assertTrue(manager.waitForReport(battle, 1_000, 16_001));
+        verify(campaign.operations()).terminateOperation(battle, I_OperationManager.TERM_REPORT_ING_ERROR, null, true);
+    }
+
+    @Test
+    void battleWithoutAReportIsNotEndedByWaiting() {
+        when(battle.getStatus()).thenReturn(ShortOperation.STATUS_IN_PROGRESS);
+
+        assertFalse(manager.waitForReport(battle, 1_000, 60_000));
+        verify(campaign.operations(), never()).terminateOperation(any(), anyInt(), any(), anyBoolean());
     }
 
     @Test

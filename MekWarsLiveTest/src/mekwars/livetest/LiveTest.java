@@ -79,6 +79,8 @@ public final class LiveTest {
     private static final int SECONDS_FOR_ANSWER = 30;
     private static final int SECONDS_FOR_HOST = 120;
     private static final int SECONDS_FOR_BATTLE = 300;
+    /** After this time without the player, the bot wins */
+    private static final int SECONDS_TO_RETURN = 60;
     private static final int STATUS_RESERVE = 2;
     private static final int STATUS_ACTIVE = 3;
     private static final int STATUS_FIGHTING = 4;
@@ -126,6 +128,7 @@ public final class LiveTest {
                 step("Battle on a dedicated host", this::playOnDedicatedHost);
                 step("Battle on the host of a player", this::playOnPlayerHost);
                 step("Battle against a bot", this::playAgainstBot);
+                step("Leave a battle against a bot", this::leaveBot);
                 step("Close the clients", this::closeClients);
                 step("Passwords are only saved encrypted", this::checkPasswords);
             }
@@ -178,9 +181,11 @@ public final class LiveTest {
         append(folder("server").resolve("data/campaignconfig.txt"), "ImmunityTime=0", "MinActiveTime=0",
               // the first units are drawn by lot and can need more technicians than a new player has
               "MaxNegativeBaysForActivation=-1",
-              "BotDefenseEnabled=true", "BotDefenseDelay=20", "BotOnlyOperations=BotStrike", "BotHostMode=Process");
+              "BotDefenseEnabled=true", "BotDefenseDelay=20", "BotOnlyOperations=BotStrike", "BotHostMode=Process",
+              "BotHostJoinTimeout=" + SECONDS_TO_RETURN, "DisconnectionAddUnitsDestroyed=0", "DisconnectionAddUnitsSalvage=1");
         String operation = String.join("\n", "MinAttackerBV=0", "MaxAttackerBV=50000", "MaxBVDifference=50000",
-              "BaseAttackerPayExperience=20", "BaseDefenderPayExperience=20", "");
+              "BaseAttackerPayExperience=20", "BaseDefenderPayExperience=20",
+              "BaseAttackerSalvagePercent=100", "BaseDefenderSalvagePercent=100", "");
         Files.writeString(folder("server").resolve("data/operations/short/Strike.txt"), operation);
         Files.writeString(folder("server").resolve("data/operations/short/BotStrike.txt"), operation);
 
@@ -325,6 +330,10 @@ public final class LiveTest {
         return Integer.parseInt(waitForState(client, "experience=(\\d+)").group(1));
     }
 
+    private int getUnits(Program client) throws IOException, InterruptedException {
+        return Integer.parseInt(waitForState(client, " units=(\\d+)").group(1));
+    }
+
     private void activate(Program client) throws IOException, InterruptedException {
         client.send("campaign activate#" + clientVersion());
         waitForState(client, "status=" + STATUS_ACTIVE);
@@ -404,6 +413,26 @@ public final class LiveTest {
 
     private void playAgainstBot() throws IOException, InterruptedException {
         int experience = getExperience(attacker);
+        startBattleWithBot();
+        savePictures("bot");
+        attacker.send("say /victory");
+        finishBattle(attacker, experience);
+    }
+
+    /** The bot wins if the player does not return. It gets one of the units, and the player must be free again. */
+    private void leaveBot() throws IOException, InterruptedException {
+        int units = getUnits(attacker);
+        startBattleWithBot();
+        attacker.send("closebattle");
+        attacker.waitFor("GAME RESOLVED AUTOMATICALLY", SECONDS_FOR_BATTLE);
+        waitForState(attacker, "status=" + STATUS_RESERVE);
+        int remainingUnits = getUnits(attacker);
+        if (remainingUnits != (units - 1)) {
+            throw new IOException("The player had " + units + " units and now has " + remainingUnits);
+        }
+    }
+
+    private void startBattleWithBot() throws IOException, InterruptedException {
         activate(attacker);
         attacker.skipLog();
         attacker.send("campaign attack#BotStrike#0#" + PLANET);
@@ -414,9 +443,6 @@ public final class LiveTest {
         waitForLobby(attacker);
         attacker.send("ready");
         attacker.waitFor("BATTLE round 2 MOVEMENT", SECONDS_FOR_BATTLE);
-        savePictures("bot");
-        attacker.send("say /victory");
-        finishBattle(attacker, experience);
     }
 
     private static void waitForLobby(Program client) throws IOException, InterruptedException {
