@@ -70,10 +70,12 @@ import java.util.regex.Pattern;
 
 import jakarta.annotation.Nullable;
 import megamek.codeUtilities.MathUtility;
+import megamek.common.Configuration;
 import megamek.common.Player;
 import megamek.common.enums.GamePhase;
 import megamek.common.event.GameCFREvent;
 import megamek.common.game.Game;
+import megamek.common.loaders.MekSummaryCache;
 import megamek.common.options.IBasicOption;
 import megamek.common.preference.ClientPreferences;
 import megamek.common.preference.PreferenceManager;
@@ -206,6 +208,8 @@ public final class MWDedHost extends GameHost implements IClient {
 
         Users = Collections.synchronizedList(new Vector<CUser>(1, 1));
 
+        prepareUnits();
+
         createProtCommands();
         dataFetcher = new DataFetchClient(Integer.parseInt(Config.getParam("DATAPORT")),
               Integer.parseInt(Config.getParam("SOCKETTIMEOUTDELAY")));
@@ -290,6 +294,23 @@ public final class MWDedHost extends GameHost implements IClient {
         LastPing = System.currentTimeMillis() / 1000;
         TO = new TimeOutThread(this);
         TO.run();
+    }
+
+    /**
+     * Has MegaMek read all unit files. The reports about a battle need them: without this, the first damaged unit would
+     * stop the battle of a new host for minutes. A normal host connects when they are read. The host of a bot does not
+     * wait here, because the campaign server only gives it a limited time to begin.
+     */
+    private void prepareUnits() {
+        if (!Configuration.unitsDir().isDirectory()) {
+            LOGGER.warn("There are no unit files in {}. Install the data of MegaMek.", Configuration.unitsDir());
+            return;
+        }
+        MekSummaryCache units = MekSummaryCache.getInstance();
+        if (botBattle == null) {
+            LOGGER.info("Reading the unit files. The host connects when this is done. It takes a few minutes the first time.");
+            LOGGER.info("Read {} units", units.getAllMeks().length);
+        }
     }
 
     protected void createProtCommands() {
