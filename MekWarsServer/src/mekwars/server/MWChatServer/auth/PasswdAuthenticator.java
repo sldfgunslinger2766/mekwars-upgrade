@@ -44,6 +44,7 @@ package mekwars.server.MWChatServer.auth;
 import megamek.logging.MMLogger;
 import mekwars.server.MWChatServer.MWChatClient;
 import mekwars.server.MWChatServer.MWChatServer;
+import mekwars.server.campaign.saves.PlayerFiles;
 import mekwars.server.util.MWPasswd;
 import mekwars.server.util.MWPasswdRecord;
 
@@ -110,10 +111,15 @@ public class PasswdAuthenticator extends NullAuthenticator {
      * @return the account, or {@code null} if there is none with this name
      *
      * @throws TooManyPasswordsException if the password was not checked
+     * @throws LockedAccountException    if the account exists but cannot be read
      * @throws Exception                 if it is wrong
      */
     private MWPasswdRecord getRecord(String host, String userId, String password) throws Exception {
         if (MWPasswd.getRecord(userId) == null) {
+            // the password is in the file that cannot be read, so nobody can prove to be this player
+            if (PlayerFiles.isLocked(userId)) {
+                throw new LockedAccountException();
+            }
             return null;
         }
         long seconds = throttle.getSecondsToWait(host, userId);

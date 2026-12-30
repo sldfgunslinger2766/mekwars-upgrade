@@ -52,6 +52,7 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.PlayerNames;
+import mekwars.server.campaign.saves.PlayerFiles;
 
 /**
  * Renames a player who is in reserve, including the account and the saved file.
@@ -117,9 +118,8 @@ public class ChangeNameCommand implements mekwars.server.campaign.commands.Comma
 
         // The same name in other letters is the same file and the same player.
         boolean isSamePlayer = newName.equalsIgnoreCase(p.getName());
-        java.io.File newFile = new java.io.File("./campaign/players/" + newName.toLowerCase() + ".dat");
         boolean isTaken = !isSamePlayer
-                                && (newFile.exists() || (CampaignMain.campaignMain.getPlayer(newName) != null));
+                                && (PlayerFiles.exists(newName) || (CampaignMain.campaignMain.getPlayer(newName) != null));
         if (isTaken) {
             CampaignMain.campaignMain.toUser("AM:There is already a player with the name '" + newName + "'.",
                   Username,
@@ -131,13 +131,13 @@ public class ChangeNameCommand implements mekwars.server.campaign.commands.Comma
         CampaignMain.campaignMain.doLogoutPlayer(oldName);//logout, for safety ...
         p.getMyHouse().removePlayer(p, false);//delete account. dont dupe the units.
 
-        //delete old pfile
-        java.io.File fp = new java.io.File("./campaign/players/" + p.getName().toLowerCase() + ".dat");
-        if (fp.exists()) {fp.delete();}
-
-        //change the name
+        // first save the player with the new name, then delete the file with the old one
+        String savedName = p.getName();
         p.setName(newName);
         CampaignMain.campaignMain.forceSavePlayer(p);
+        if (!isSamePlayer && PlayerFiles.exists(newName)) {
+            PlayerFiles.delete(savedName);
+        }
 
         CampaignMain.campaignMain.toUser("You changed " + oldName + "'s name to '" + newName + "'.",
               Username,

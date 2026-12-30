@@ -50,6 +50,7 @@
 package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.saves.PlayerFiles;
 
 /**
  * Deletes the account of a player. The units of the player can be scrapped with it.
@@ -104,8 +105,7 @@ public class DeleteAccountCommand implements mekwars.server.campaign.commands.Co
         p.getMyHouse().removePlayer(p, !scrapUnits);
 
         //delete the pfile
-        java.io.File fp = new java.io.File("./campaign/players/" + p.getName().toLowerCase() + ".dat");
-        if (fp.exists()) {fp.delete();}
+        PlayerFiles.delete(p.getName());
 
         CampaignMain.campaignMain.toUser("You deleted " + p.getName() + "'s account.", Username, true);
         CampaignMain.campaignMain.toUser(Username + " deleted your account.", p.getName(), true);

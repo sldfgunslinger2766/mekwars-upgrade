@@ -50,6 +50,7 @@
 package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.saves.SavedFile;
 
 /**
  * Resets one player, all players of a faction, or everybody, and logs them out. The administrator must confirm this
@@ -104,7 +105,7 @@ public class AdminResetPlayerCommand implements mekwars.server.campaign.commands
 
             for (int i = 0; i < playerList.length; i++) {
                 java.io.File playerFile = playerList[i];
-                if (playerFile.isDirectory()) {continue;}
+                if (playerFile.isDirectory() || !playerFile.getName().endsWith(SavedFile.ENDING)) {continue;}
 
                 mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(playerFile.getName()
                                                                                            .substring(0,
@@ -126,7 +127,7 @@ public class AdminResetPlayerCommand implements mekwars.server.campaign.commands
 
             for (int i = 0; i < playerList.length; i++) {
                 java.io.File playerFile = playerList[i];
-                if (playerFile.isDirectory()) {continue;}
+                if (playerFile.isDirectory() || !playerFile.getName().endsWith(SavedFile.ENDING)) {continue;}
 
                 mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(playerFile.getName()
                                                                                            .substring(0,
