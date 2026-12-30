@@ -1,0 +1,23 @@
+// Plays real games with the installed programs, see docs/live-test.md. It is not a part of any program.
+plugins {
+    id 'application'
+}
+
+apply from: "${rootDir}/gradle/java-module.gradle"
+
+application {
+    mainClass = 'mekwars.livetest.LiveTest'
+}
+
+dependencies {
+    // Only to compile: the players run inside the installed client and use its own classes.
+    compileOnly project(":Common")
+    compileOnly project(":MekWarsClient")
+    compileOnly "org.megamek:megamek"
+}
+
+jar {
+    manifest {
+        attributes 'Main-Class': application.mainClass, 'Premain-Class': 'mekwars.livetest.PlayerAgent'
+    }
+}

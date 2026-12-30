@@ -376,6 +376,10 @@ class CampaignServerTest {
         TestClient observer = join("Katrina", Role.OBSERVER);
         await(observer::isConnected);
         await(() -> findPlayer("Katrina") != null);
+        // MegaMek ends the phase of the result when somebody joins during it, so wait until the server has finished
+        // with the observer: it answers the messages of a player after that
+        observer.sendDone(true);
+        await(() -> hasChat("Observers do not have to"));
         addUnit("Hanse");
         AtomicBoolean isReported = new AtomicBoolean();
         getGame().addGameListener(new GameListenerAdapter() {

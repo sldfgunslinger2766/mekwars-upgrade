@@ -33,6 +33,8 @@ New MM 0.49
   default; 0 for never). Before, there was no limit. Once the map exists, its settings can no longer be changed.
 + A player who has won and closes MegaMek before the result is sent is still the winner. Before, the report had no winner,
   and the other side could win.
++ A dedicated host reads the unit files before it connects, which takes a few minutes the first time. Before, the first
+  damaged unit stopped the battle on a new host for minutes.
 + The War Bot of a player no longer stops when one of its units enters the map in the first round.
 + The client no longer freezes for good if a question of MegaMek, such as whether to record the battle, is open while the
   server changes an army. Messages of the server no longer wait for the window, also not for an open question of the

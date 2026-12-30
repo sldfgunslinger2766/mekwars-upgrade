@@ -1,0 +1,41 @@
+# Live test
+
+The unit tests check single classes. The live test (module `MekWarsLiveTest`) plays with the installed programs, as
+people would. It is the only automatic test of the start scripts, the supplied Java and the windows, and the way to find
+problems that only exist on Linux.
+
+## What it does
+
+1. Starts a new server with `startserver`.
+2. Starts two clients with `startClient`. The updater asks whether the server is the right one, and brings back a missing
+   file.
+3. Signs up two new players, who register, join a faction and make an army.
+4. Plays a battle on a dedicated host (`startDedicatedHost`), one on the host of a player, and one against a bot. The
+   players walk on, stand still for a round and agree on a winner. The server has to book the result.
+5. Closes the clients and checks that they saved the passwords encrypted.
+
+It does not look at the pictures. Look at them yourself after changes of windows.
+
+## On GitHub
+
+"Actions", "Live Test on Linux", "Run workflow". Choose the branch. The page of the run shows the results; `live-test` at
+its end has the logs and the pictures. Pull requests that change the test run it, too.
+
+## On your computer
+
+It works on Windows as well, opens real windows and takes the ports 2346 to 2369 and 4867. Use folders of their own: the
+test changes the settings of the installed programs, and refuses a server that has a campaign.
+
+```
+./gradlew installAll :MekWarsLiveTest:jar -PmekwarsInstallDir=<new folder>
+java -jar MekWarsLiveTest/build/libs/MekWarsLiveTest.jar <new folder> <folder for the results>
+```
+
+The second client is a copy of the first, `client2`.
+
+## How it works
+
+`LiveTest` starts the programs and waits for messages in their logs. The start scripts and programs stay as they are:
+`JAVA_TOOL_OPTIONS` makes Java load `PlayerAgent` into the client and its updater. There `DialogAnswers` presses the
+buttons of questions, `PlayerCommands` does what `LiveTest` writes into `<player>.commands`, and `BattlePlayer` plays.
+Every question, all chat and every phase of a battle are in `<player>.log`.
