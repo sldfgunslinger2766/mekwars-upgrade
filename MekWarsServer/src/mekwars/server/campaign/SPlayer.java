@@ -3735,7 +3735,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     /**
-     * @param playerId the permanent number, from {@link CampaignMain#getAndUpdateCurrentPlayerID()}
+     * @param playerId the permanent number, from {@link CampaignMain#assignPlayerID(SPlayer)}
      */
     public void setPlayerId(int playerId) {
         this.playerId = playerId;
