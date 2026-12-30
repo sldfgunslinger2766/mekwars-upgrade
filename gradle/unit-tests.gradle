@@ -52,6 +52,8 @@ test {
     systemProperty 'user.country', 'US'
     // keeps the tests away from the MegaMek settings of the person who runs them
     systemProperty 'cfgfilename', 'mmconf/test-clientsettings.xml'
+    // the same for the key that encrypts saved passwords
+    systemProperty 'mekwars.keyFolder', 'test-key'
 
     testLogging {
         events 'failed'

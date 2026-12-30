@@ -561,6 +561,8 @@ public class ShortResolver {
 
         // reset any old trees/variables/etc
         resetVariables();
+        // without this, the winner of the previous battle would get the salvage
+        shortOp = so;
 
         // get the players
         mekwars.server.campaign.SPlayer winner = CampaignMain.campaignMain.getPlayer(winnerName);

@@ -63,10 +63,11 @@ import java.util.Set;
  * @param vibraMines        the number of vibrabomb minefields of the bot
  * @param hiddenPercent     how many of its units the bot hides, in percent, if the game options allow hidden units
  * @param joinTimeout       the seconds after which the host gives up if the player is not in the game
+ * @param serverCertificate the fingerprint of the certificate of the campaign server, the only one that the host trusts
  */
 public record BotBattleSettings(String hostName, String password, String serverAddress, int serverPort, int dataPort,
       int gamePort, String botName, String attackerName, int startingEdge, String botType, String behavior,
-      int conventionalMines, int vibraMines, int hiddenPercent, int joinTimeout) {
+      int conventionalMines, int vibraMines, int hiddenPercent, int joinTimeout, String serverCertificate) {
 
     /** The option of the dedicated host that is followed by the path of the settings */
     public static final String OPTION = "--bot-battle";
@@ -103,6 +104,7 @@ public record BotBattleSettings(String hostName, String password, String serverA
     private static final String VIBRA_MINES = "vibraMines";
     private static final String HIDDEN_PERCENT = "hiddenPercent";
     private static final String JOIN_TIMEOUT = "joinTimeout";
+    private static final String SERVER_CERTIFICATE = "serverCertificate";
 
     /**
      * @param file the file to write
@@ -125,6 +127,7 @@ public record BotBattleSettings(String hostName, String password, String serverA
         properties.setProperty(VIBRA_MINES, Integer.toString(vibraMines));
         properties.setProperty(HIDDEN_PERCENT, Integer.toString(hiddenPercent));
         properties.setProperty(JOIN_TIMEOUT, Integer.toString(joinTimeout));
+        properties.setProperty(SERVER_CERTIFICATE, serverCertificate);
         Path passwordFile = file.resolveSibling(PASSWORD_FILE_NAME);
         Files.deleteIfExists(passwordFile);
         if (file.getFileSystem().supportedFileAttributeViews().contains("posix")) {
@@ -168,7 +171,8 @@ public record BotBattleSettings(String hostName, String password, String serverA
               getNumber(properties, CONVENTIONAL_MINES),
               getNumber(properties, VIBRA_MINES),
               getNumber(properties, HIDDEN_PERCENT),
-              getNumber(properties, JOIN_TIMEOUT));
+              getNumber(properties, JOIN_TIMEOUT),
+              getText(properties, SERVER_CERTIFICATE));
     }
 
     private static String getText(Properties properties, String key) throws IOException {

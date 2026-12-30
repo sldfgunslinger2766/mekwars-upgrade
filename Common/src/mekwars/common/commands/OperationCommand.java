@@ -51,6 +51,7 @@ import megamek.logging.MMLogger;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.operations.DefaultOperation;
 import mekwars.common.campaign.operations.Operation;
+import mekwars.common.gui.WindowThread;
 import mekwars.common.gui.dialogs.opviewer.OperationViewerDialog;
 import mekwars.common.util.MMNetXStream;
 
@@ -96,7 +97,6 @@ public class OperationCommand extends Command {
      */
     @Override
     public void execute(String input) {
-        OperationViewerDialog operationViewerDialog;
         StringTokenizer stringTokenizer = decode(input);
         String cmd = stringTokenizer.nextToken().trim();
 
@@ -113,8 +113,7 @@ public class OperationCommand extends Command {
                 operation.writeToXmlFile(folder, fileName);
                 break;
             case "view":
-                operationViewerDialog = new OperationViewerDialog(client.getMainFrame(), client);
-                new Thread(operationViewerDialog).start();
+                showOperations();
                 break;
             case "md5":
                 // a server without operations sends an empty list
@@ -125,6 +124,10 @@ public class OperationCommand extends Command {
                 break;
         }
 
+    }
+
+    private void showOperations() {
+        WindowThread.run(() -> new Thread(new OperationViewerDialog(client.getMainFrame(), client)).start());
     }
 
     /**
@@ -170,7 +173,7 @@ public class OperationCommand extends Command {
         }
 
         if (opsToGet.isEmpty()) {
-            new Thread(new OperationViewerDialog(client.getMainFrame(), client)).start();
+            showOperations();
         } else if (opsToGet.size() == serverMd5s.size()) {
             client.sendChat(String.format("%sgetops getall", IClient.CAMPAIGN_PREFIX));
         } else {

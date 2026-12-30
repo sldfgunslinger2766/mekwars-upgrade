@@ -276,7 +276,7 @@ public class AutoUpdater {
         String path = root.relativize(localFile).toString().replace('\\', '/').toLowerCase(Locale.ROOT);
         boolean isScript = !path.contains("/") && (path.endsWith(".bat") || path.endsWith(".sh"));
         return isScript || path.startsWith("runtime/") || path.startsWith("update-tmp/")
-                     || path.startsWith("data/mwconfig.txt");
+                     || path.startsWith("data/mwconfig.txt") || path.startsWith("data/known-servers.txt");
     }
 
     public void setProgressNote(String note) {

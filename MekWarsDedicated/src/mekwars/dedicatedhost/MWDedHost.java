@@ -70,10 +70,12 @@ import java.util.regex.Pattern;
 
 import jakarta.annotation.Nullable;
 import megamek.codeUtilities.MathUtility;
+import megamek.common.Configuration;
 import megamek.common.Player;
 import megamek.common.enums.GamePhase;
 import megamek.common.event.GameCFREvent;
 import megamek.common.game.Game;
+import megamek.common.loaders.MekSummaryCache;
 import megamek.common.options.IBasicOption;
 import megamek.common.preference.ClientPreferences;
 import megamek.common.preference.PreferenceManager;
@@ -102,10 +104,13 @@ import mekwars.common.campaign.clientutils.IClientUser;
 import mekwars.common.campaign.clientutils.SerializeEntity;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.clientutils.protocol.ServerConnections;
 import mekwars.common.campaign.operations.BattleRole;
+import mekwars.common.campaign.operations.BattleTicket;
 import mekwars.common.campaign.operations.BotSurrenderRule;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
+import mekwars.common.campaign.operations.MapAllowance;
 import mekwars.common.commands.AcknowledgeSignOnPlayerCommand;
 import mekwars.common.commands.ClientCommandFactory;
 import mekwars.common.commands.CommPCmd;
@@ -208,6 +213,8 @@ public final class MWDedHost extends GameHost implements IClient {
 
         Users = Collections.synchronizedList(new Vector<CUser>(1, 1));
 
+        prepareUnits();
+
         createProtCommands();
         dataFetcher = new DataFetchClient(Integer.parseInt(Config.getParam("DATAPORT")),
               Integer.parseInt(Config.getParam("SOCKETTIMEOUTDELAY")));
@@ -294,6 +301,23 @@ public final class MWDedHost extends GameHost implements IClient {
         TO.run();
     }
 
+    /**
+     * Has MegaMek read all unit files. The reports about a battle need them: without this, the first damaged unit would
+     * stop the battle of a new host for minutes. A normal host connects when they are read. The host of a bot does not
+     * wait here, because the campaign server only gives it a limited time to begin.
+     */
+    private void prepareUnits() {
+        if (!Configuration.unitsDir().isDirectory()) {
+            LOGGER.warn("There are no unit files in {}. Install the data of MegaMek.", Configuration.unitsDir());
+            return;
+        }
+        MekSummaryCache units = MekSummaryCache.getInstance();
+        if (botBattle == null) {
+            LOGGER.info("Reading the unit files. The host connects when this is done. It takes a few minutes the first time.");
+            LOGGER.info("Read {} units", units.getAllMeks().length);
+        }
+    }
+
     protected void createProtCommands() {
         addProtCommand(new CommPCmd(this));
         addProtCommand(new PingPlayerCommand(this));
@@ -330,6 +354,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
         LOGGER.info("Starting MekWars client Version: " + CLIENT_VERSION);
         try {
+            ServerConnections.acceptNewServers();
             config = new DedConfig(true);
             BotBattleSettings botBattle = null;
             if ((args.length == 2) && args[0].equals(BotBattleSettings.OPTION)) {
@@ -356,6 +381,7 @@ public final class MWDedHost extends GameHost implements IClient {
     }
 
     private static void applyBotBattle(DedConfig config, BotBattleSettings battle) {
+        ServerConnections.trustOnly(battle.serverCertificate());
         config.setParam("NAME", battle.hostName());
         config.setParam("NAMEPASSWORD", battle.password());
         config.setParam("SERVERIP", battle.serverAddress());
@@ -393,7 +419,7 @@ public final class MWDedHost extends GameHost implements IClient {
             String task = null;
 
             // debug info
-            LOGGER.info(input);
+            LOGGER.info(BattleTicket.hideIn(input));
 
             // Create a String Tokenizer to parse the elements of the input
             ST = new StringTokenizer(input, COMMAND_DELIMITER);
@@ -896,6 +922,7 @@ public final class MWDedHost extends GameHost implements IClient {
          */
         if (data.startsWith(HiddenUnitsLimit.TOKEN + "|") || data.startsWith(BotSurrenderRule.TOKEN + "|") ||
                   data.startsWith(GameMasterPermission.TOKEN + "|") || data.startsWith(BattleRole.TOKEN + "|") ||
+                  data.startsWith(MapAllowance.TOKEN + "|") ||
                   data.startsWith("US|") ||
                   data.startsWith("NU|") ||
                   data.startsWith("UG|") ||

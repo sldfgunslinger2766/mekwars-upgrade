@@ -42,6 +42,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import mekwars.connection.KnownServers;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,6 +60,7 @@ class DedConfigTest {
         Files.deleteIfExists(CONFIG);
         Files.deleteIfExists(BACKUP);
         Files.deleteIfExists(SERVER_DATA);
+        Files.deleteIfExists(KnownServers.DEFAULT_FILE);
     }
 
     @Test
@@ -82,6 +84,30 @@ class DedConfigTest {
 
         assertEquals("3000", new DedConfig(true).getParam("PORT"));
         assertTrue(Files.exists(BACKUP));
+    }
+
+    @Test
+    void thePasswordIsEncryptedInBothFiles() throws IOException {
+        Files.write(CONFIG, List.of("NAMEPASSWORD=secret"));
+
+        assertEquals("secret", new DedConfig(true).getParam("NAMEPASSWORD"));
+
+        assertFalse(Files.readString(CONFIG).contains("secret"));
+        assertFalse(Files.readString(BACKUP).contains("secret"));
+        assertEquals("secret", new DedConfig(true).getParam("NAMEPASSWORD"));
+    }
+
+    @Test
+    void theCertificateOfTheOperatorIsTakenOver() throws IOException {
+        Files.write(CONFIG, List.of("NAMEPASSWORD=secret"));
+        new DedConfig(true);
+        Files.write(SERVER_DATA, List.of("SERVERIP=192.0.2.1", "SERVERCERTIFICATE=" + "AB".repeat(32)));
+
+        DedConfig config = new DedConfig(true);
+
+        assertEquals("", config.getParam("SERVERCERTIFICATE"));
+        assertTrue(Files.readString(KnownServers.DEFAULT_FILE).contains("192.0.2.1=AB:AB:"));
+        assertEquals("secret", new DedConfig(true).getParam("NAMEPASSWORD"));
     }
 
     @Test

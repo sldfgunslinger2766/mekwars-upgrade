@@ -43,6 +43,7 @@ import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.pilot.Pilot;
+import mekwars.common.gui.WindowThread;
 import mekwars.common.gui.dialogs.AdvancedRepairDialog;
 import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitUtils;
@@ -160,7 +161,7 @@ public class PlayerCommand extends Command {
             case "SHFF" -> player.setHouseFightingFor(TokenReader.readString(stringTokenizer));
             case "SUL" -> {
                 player.setLogo(TokenReader.readString(stringTokenizer));
-                client.getMainFrame().getMainPanel().getPlayerPanel().refresh();
+                WindowThread.run(client.getMainFrame().getMainPanel().getPlayerPanel()::refresh);
             }
             case "AP2PPQ" -> player.getPersonalPilotQueue().addPilot(stringTokenizer);
             case "RPPPQ" -> player.getPersonalPilotQueue().removePilot(stringTokenizer);
@@ -201,7 +202,7 @@ public class PlayerCommand extends Command {
                 unit.createEntity();
                 unit.setPilot(new Pilot("Jeeves", 4, 5));
                 UnitUtils.applyBattleDamage(unit.getEntity(), damage, true);
-                new AdvancedRepairDialog(client, unit, unit.getEntity(), false);
+                WindowThread.run(() -> new AdvancedRepairDialog(client, unit, unit.getEntity(), false));
             }
             case "CPPC" -> client.getPlayer().getPartsCache().clear();
             case "UDAO" -> {

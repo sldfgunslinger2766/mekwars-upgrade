@@ -35,6 +35,7 @@ package mekwars.server.campaign.operations;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 
@@ -65,7 +66,19 @@ class BattleAccessTest {
     }
 
     private static void assertRole(Role role, String hostName) {
-        assertEquals(new BattleRole("Hanse", role), BattleAccess.getRole("Hanse", hostName));
+        BattleRole actual = BattleAccess.getRole("Hanse", hostName);
+        assertEquals("Hanse", actual.playerName());
+        assertEquals(role, actual.role());
+        assertEquals(role == Role.NONE, actual.ticket().isEmpty());
+    }
+
+    @Test
+    void ticketIsTheSameUntilTheServerRestartsButNotOnOtherHosts() {
+        String ticket = BattleAccess.getRole("Hanse", HOST).ticket();
+
+        assertEquals(ticket, BattleAccess.getRole("hanse", HOST).ticket());
+        assertNotEquals(ticket, BattleAccess.getRole("Hanse", "[Dedicated] Solaris").ticket());
+        assertNotEquals(ticket, BattleAccess.getRole("Katrina", HOST).ticket());
     }
 
     @Test

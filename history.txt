@@ -14,12 +14,47 @@ New MM 0.49
 + Operations can let players leave a battle with a bot player when they accept the attack of another player
   (LeaveBotBattleAllowed, off by default). The battle with the bot then has no result, pay, losses or damage. All of
   this needs the new version of the server, the hosts and the clients. See docs/BotPlayers.txt, sections 15 and 16.
++ The connections of clients and dedicated hosts to the server are encrypted (TLS 1.3): chat, passwords, data and updates.
+  OLDER CLIENTS AND HOSTS CANNOT CONNECT ANY MORE. Give all players and owners of hosts the new package; the old updater
+  cannot get it. Operators please read docs/NetworkSecurity.txt:
+  - The server makes a certificate at its first start (data/certificate/server.p12) and writes its fingerprint into the
+    log. Clients show it at the first connection, and warn if it changes later. Keep a safe and secret copy of the file.
+  - With the line SERVERCERTIFICATE in serverdata.dat, players are not asked.
+  - The battles themselves use MegaMek's connection, which is not encrypted.
++ The client and the dedicated host encrypt the passwords in data/mwconfig.txt. The key is in the home folder of the user,
+  so the password must be entered again after moving the client to another computer. Passwords no longer get into the log
+  of the client when a player registers.
++ The updater checks files with SHA-256 instead of CRC32. Lists for a web server must be made again, and UPDATEURL needs
+  an address with https.
++ The server limits connections, the time to sign on and the length of messages, and pauses after several wrong passwords.
+  The settings are in data/serverconfig.txt.
 + Only the players whom the campaign server announces can join a battle, and their bots. "Allow Observers" on the page
   "Combat" of the server configuration (AllowObservers, on by default) decides whether others can watch it. Observers
   cannot run commands in a battle. Nobody can load another game into it, and /reset and /kick are only for game masters;
   owners of a dedicated host still reset it as before. The client saves a game from a host only if the player has asked
-  for it. The campaign server and all hosts need this version: a new host admits nobody without a new server.
+  for it. The campaign server, all hosts and all clients need this version: a new host admits only players with a ticket
+  from a new server, which old clients do not show.
++ Nobody can take the place of a disconnected player in a battle by using that name, not even with a bot. Observers can
+  no longer change anything in the lobby or pause the game: they can only join, leave and chat. They need not press
+  "I'm Done", because the battle does not wait for them.
++ Players can replace an unplayable map without a reset of the host. When all are ready, the host shows them the generated
+  map before the battle begins. Each player can have it replaced with "Generate Battlefield" in the lobby of MegaMek, as
+  often as "New Maps Per Player" on the page "Combat" of the server configuration allows (MapRegenerationsPerPlayer, 1 by
+  default; 0 for never). Before, there was no limit. Once the map exists, its settings can no longer be changed.
++ A player who has won and closes MegaMek before the result is sent is still the winner. Before, the report had no winner,
+  and the other side could win.
++ If a player leaves a battle for good, the winner now gets the salvage. Before, the winner of the previous battle on the
+  server could get it, or the server could not book the result and the players stayed in the attack. This concerned battles
+  between players and those against bots.
++ If the result of a battle against a bot cannot be booked because of an error, the server cancels the attack after 15
+  seconds. Before, it repeated the same message every second.
++ A player or observer who joins a battle no longer ends the report or the result that the others are reading.
++ A dedicated host reads the unit files before it connects, which takes a few minutes the first time. Before, the first
+  damaged unit stopped the battle on a new host for minutes.
 + The War Bot of a player no longer stops when one of its units enters the map in the first round.
++ The client no longer freezes for good if a question of MegaMek, such as whether to record the battle, is open while the
+  server changes an army. Messages of the server no longer wait for the window, also not for an open question of the
+  client itself.
 + Operators decide who may use MegaMek's tools for game masters in battles. "Allow GM Tools In Battles" and "GM Min Level"
   are on the page "Combat" of the server configuration (AllowGameMasterTools, GameMasterMinLevel). They are off by
   default; before, any player could become the game master by a vote. A permitted player opens the battle with "View game" and enters /gm:
@@ -51,6 +86,11 @@ New MM 0.49
 + The automatic backup no longer holds up the campaign for minutes. The files of the campaign are archived during the
   tick as before, the data folder afterwards while the campaign goes on. Its archive ends in .part until it is complete.
 + Corrections, operators please note:
+  - Repairs, technicians and rewards cost what the settings say. Before, the server did not find the settings for standard
+    armor (CostPointStandard) and for regular and veteran technicians (RegTechRepairCost, VetTechRepairCost,
+    RegTechHireCost, RewardPointsForReg, RewardPointsForVet): standard armor was repaired for almost nothing, regular
+    technicians were hired for free, and a player who took one as a reward got a reward point. Please check these
+    settings. The windows for repairs show the same costs, and no time for an engine that is not damaged.
   - Players cannot refresh a factory that an administrator has locked. Before, this ended the lock.
   - The Christmas season does not start again if the server starts after its end. Christmas presents have the correct
     weight class, also those that players have already. Before, they counted one class too high.

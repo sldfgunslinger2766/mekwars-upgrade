@@ -88,7 +88,7 @@ class BotSurrenderTest {
         player.setTeam(team);
         player.setBot(isBot);
         game.addPlayer(id, player);
-        manager.setBattleRole(new BattleRole(name, BattleRole.Role.FIGHTER));
+        manager.setBattleRole(new BattleRole(name, BattleRole.Role.FIGHTER, "secret"));
         return player;
     }
 

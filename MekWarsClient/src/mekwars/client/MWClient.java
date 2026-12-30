@@ -56,7 +56,6 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -64,6 +63,7 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.Vector;
+import java.util.concurrent.CopyOnWriteArrayList;
 import javax.swing.JOptionPane;
 
 import megamek.client.ui.dialogs.buttonDialogs.GameOptionsDialog;
@@ -100,10 +100,13 @@ import mekwars.common.campaign.clientutils.GameReport;
 import mekwars.common.campaign.clientutils.SerializeEntity;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.clientutils.protocol.ServerConnections;
 import mekwars.common.campaign.operations.BattleRole;
+import mekwars.common.campaign.operations.BattleTicket;
 import mekwars.common.campaign.operations.BotSurrenderRule;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
+import mekwars.common.campaign.operations.MapAllowance;
 import mekwars.common.commands.AcknowledgeSignOnPlayerCommand;
 import mekwars.common.commands.ClientCommandFactory;
 import mekwars.common.commands.CommPCmd;
@@ -115,8 +118,10 @@ import mekwars.common.gui.CMainFrame;
 import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.GUIClientConfig;
 import mekwars.common.gui.SplashWindow;
+import mekwars.common.gui.WindowThread;
 import mekwars.common.gui.dialogs.InfluencePointsDialog;
 import mekwars.common.gui.dialogs.RewardPointsDialog;
+import mekwars.common.gui.dialogs.ServerTrustDialog;
 import mekwars.common.gui.dialogs.SignOnDialog;
 import mekwars.common.gui.panels.CCommPanel;
 import mekwars.common.threads.ClientThread;
@@ -246,7 +251,7 @@ public final class MWClient extends GameHost implements IClient {
         Connector = new CConnector(this);
         Connector.setSplashWindow(splash);// may set null if ded.
 
-        Users = Collections.synchronizedList(new Vector<CUser>(1, 1));
+        Users = new CopyOnWriteArrayList<>();
 
         // Non-ded's get a GUI, show sign on dialog, etc.
         if (!isDedicated()) {
@@ -836,6 +841,7 @@ public final class MWClient extends GameHost implements IClient {
                     enableSplashScreen = true;
                 }
             }
+            ServerConnections.ask(new ServerTrustDialog());
             config = new GUIClientConfig(dedicated);
 
             if (!enableSplashScreen) {
@@ -881,7 +887,7 @@ public final class MWClient extends GameHost implements IClient {
             String task = null;
 
             // debug info
-            LOGGER.info(input);
+            LOGGER.info(BattleTicket.hideIn(input));
 
             // Create a String Tokenizer to parse the elements of the input
             ST = new java.util.StringTokenizer(input, COMMAND_DELIMITER);
@@ -1172,6 +1178,7 @@ public final class MWClient extends GameHost implements IClient {
                 autoArmy = new java.util.ArrayList<CUnit>();
             }
             LOGGER.info("Joining own game!");
+            clearBattleTicket(myUsername);
 
             ClientThread MMGameThread = new ClientThread(myUsername,
                   myUsername,
@@ -1241,7 +1248,9 @@ public final class MWClient extends GameHost implements IClient {
          * process (never have a main frame, so no null check or buffer needed)
          * and call doParseDataHelper() directly.
          */
-        if (data.startsWith(HiddenUnitsLimit.TOKEN + "|") || data.startsWith(BotSurrenderRule.TOKEN + "|") || data.startsWith(GameMasterPermission.TOKEN + "|") || data.startsWith(BattleRole.TOKEN + "|")
+        if (data.startsWith(HiddenUnitsLimit.TOKEN + "|") || data.startsWith(BotSurrenderRule.TOKEN + "|")
+                  || data.startsWith(GameMasterPermission.TOKEN + "|") || data.startsWith(BattleRole.TOKEN + "|")
+                  || data.startsWith(MapAllowance.TOKEN + "|")
                   || data.startsWith("US|") || data.startsWith("NU|")
                   || data.startsWith("UG|") || data.startsWith("RGTS|")
                   || data.startsWith("DSD|") || data.startsWith("USD|")) {
@@ -2363,7 +2372,7 @@ public final class MWClient extends GameHost implements IClient {
     }
 
     @Override
-    public synchronized List<CUser> getUsers() {
+    public List<CUser> getUsers() {
         return Users;
     }
 
@@ -2545,53 +2554,54 @@ public final class MWClient extends GameHost implements IClient {
         // Show a popup with a message
         if (!isDedicated()) {
 
-            // JOptionPane.showInternalMessageDialog(MainFrame.getContentPane(),
-            // Error);
-            final javax.swing.JDialog dialog = new javax.swing.JDialog(MainFrame, "Message");
-
-            // Add contents to it.
-            javax.swing.JLabel label = new javax.swing.JLabel("<html>" + Text + "</html>");
-            label.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-            java.awt.Container contentPane = dialog.getContentPane();
-            contentPane.setLayout(new java.awt.GridBagLayout());
-            java.awt.GridBagConstraints gridBagConstraints = new java.awt.GridBagConstraints();
-            gridBagConstraints.gridx = 0;
-            gridBagConstraints.gridy = 0;
-            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-            gridBagConstraints.ipadx = 30;
-            gridBagConstraints.weightx = 1.0;
-            gridBagConstraints.weighty = 1.0;
-            gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 10);
-            contentPane.add(label, gridBagConstraints);
-            gridBagConstraints.gridy = 1;
-            gridBagConstraints.weightx = 0;
-            gridBagConstraints.weighty = 0;
-            javax.swing.JPanel panel = new javax.swing.JPanel();
-            panel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER));
-            javax.swing.JButton okButton = new javax.swing.JButton("OK");
-            panel.add(okButton);
-            contentPane.add(panel, gridBagConstraints);
-
-            okButton.addActionListener(new java.awt.event.ActionListener() {
-                @Override
-                public void actionPerformed(java.awt.event.ActionEvent event) {
-                    dialog.setVisible(false);
-                    dialog.dispose();
-                }
-            });
-
-            // Show it.
-            java.awt.Dimension d = dialog.getPreferredSize();
-            d.setSize(d.getWidth() + 20, d.getHeight() + 40);
-            dialog.setSize(d);
-            dialog.setLocationRelativeTo(MainFrame);
-            dialog.setVisible(true);
-
+            WindowThread.run(() -> openInfoWindow(Text));
         } else {
             LOGGER.error("-----------");
             LOGGER.error(Text);
             LOGGER.error("-----------");
         }
+    }
+
+    private void openInfoWindow(String Text) {
+        final javax.swing.JDialog dialog = new javax.swing.JDialog(MainFrame, "Message");
+
+        // Add contents to it.
+        javax.swing.JLabel label = new javax.swing.JLabel("<html>" + Text + "</html>");
+        label.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        java.awt.Container contentPane = dialog.getContentPane();
+        contentPane.setLayout(new java.awt.GridBagLayout());
+        java.awt.GridBagConstraints gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.ipadx = 30;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 10);
+        contentPane.add(label, gridBagConstraints);
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.weightx = 0;
+        gridBagConstraints.weighty = 0;
+        javax.swing.JPanel panel = new javax.swing.JPanel();
+        panel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER));
+        javax.swing.JButton okButton = new javax.swing.JButton("OK");
+        panel.add(okButton);
+        contentPane.add(panel, gridBagConstraints);
+
+        okButton.addActionListener(new java.awt.event.ActionListener() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent event) {
+                dialog.setVisible(false);
+                dialog.dispose();
+            }
+        });
+
+        // Show it.
+        java.awt.Dimension d = dialog.getPreferredSize();
+        d.setSize(d.getWidth() + 20, d.getHeight() + 40);
+        dialog.setSize(d);
+        dialog.setLocationRelativeTo(MainFrame);
+        dialog.setVisible(true);
     }
 
     @Override
@@ -2727,6 +2737,7 @@ public final class MWClient extends GameHost implements IClient {
                 autoArmy = myPlayer.getAutoArmy();
             }
 
+            clearBattleTicket(hostName);
             mekwars.common.threads.ClientThread tmpThread = new mekwars.common.threads.ClientThread(Config.getParam(
                   "NAME"),
                   hostName, serverip, serverport, this, meks, autoArmy);
@@ -3099,7 +3110,7 @@ public final class MWClient extends GameHost implements IClient {
             }
         }
 
-        getMainFrame().getMainPanel().refreshBME();
+        WindowThread.run(getMainFrame().getMainPanel()::refreshBME);
     }
 
     @Override
@@ -3115,7 +3126,7 @@ public final class MWClient extends GameHost implements IClient {
             getPlayer().getPartsCache().add(key, value);
         }
 
-        getMainFrame().getMainPanel().refreshBME();
+        WindowThread.run(getMainFrame().getMainPanel()::refreshBME);
     }
 
     @Override
@@ -3188,7 +3199,7 @@ public final class MWClient extends GameHost implements IClient {
     }
 
     @Override
-    public synchronized java.util.ArrayList<String> getPartialUser(String u) {
+    public java.util.ArrayList<String> getPartialUser(String u) {
 
         String result = "";
         java.util.TreeSet<String> userNames = new java.util.TreeSet<String>();
@@ -3240,7 +3251,7 @@ public final class MWClient extends GameHost implements IClient {
     public int getTechLaborCosts(Entity unit, int techType) {
         int cost = 0;
         int techCost = Integer.parseInt(getServerConfigs(UnitUtils
-                                                               .techDescription(techType) + "TechRepairCost"));
+                                                               .techConfigName(techType) + "TechRepairCost"));
         int totalCrits = 0;
         boolean damagedEngine = false;
 
@@ -3512,36 +3523,9 @@ public final class MWClient extends GameHost implements IClient {
             clearUserCampaignData();
         }
 
-        // update the activity button
-        if (Status == mekwars.client.MWClient.STATUS_FIGHTING) {
-            // this.getMainFrame().getMainPanel().getUserListPanel().setActivityButton(false);
-            getMainFrame().getMainPanel().getUserListPanel()
-                  .setActivityButtonEnabled(false);
-        } else if (Status == mekwars.client.MWClient.STATUS_ACTIVE) {
-            if (LastStatus != mekwars.client.MWClient.STATUS_FIGHTING) {
-                getMainFrame().getMainPanel().getUserListPanel()
-                      .setActivityButton(false);
-            }
-            getMainFrame().getMainPanel().getUserListPanel()
-                  .setActivityButtonEnabled(true);
-        } else if (Status == STATUS_DISCONNECTED) {
-            getMainFrame().getMainPanel().getUserListPanel()
-                  .setActivateButtonText("Disconnected");
-            getMainFrame().getMainPanel().getUserListPanel()
-                  .setActivityButtonEnabled(false);
-        } else if (Status == mekwars.client.MWClient.STATUS_LOGGED_OUT) {
-            getMainFrame().getMainPanel().getUserListPanel()
-                  .setActivateButtonText("Login");
-            getMainFrame().getMainPanel().getUserListPanel()
-                  .setActivityButtonEnabled(true);
-        } else if (Status == mekwars.client.MWClient.STATUS_RESERVE) {
-            if (LastStatus != mekwars.client.MWClient.STATUS_LOGGED_OUT) {
-                getMainFrame().getMainPanel().getUserListPanel()
-                      .setActivityButton(true);
-            }
-            getMainFrame().getMainPanel().getUserListPanel()
-                  .setActivityButtonEnabled(true);
-        }
+        int status = Status;
+        int lastStatus = LastStatus;
+        WindowThread.run(() -> updateActivityButton(status, lastStatus));
 
         // update the CMainFrame Attack menu
         getMainFrame().updateAttackMenu();
@@ -3551,7 +3535,39 @@ public final class MWClient extends GameHost implements IClient {
         refreshGUI(REFRESH_PLAYER_PANEL);
     }
 
-    public synchronized void clearUserCampaignData() {
+    private void updateActivityButton(int status, int lastStatus) {
+        if (status == STATUS_FIGHTING) {
+            // this.getMainFrame().getMainPanel().getUserListPanel().setActivityButton(false);
+            getMainFrame().getMainPanel().getUserListPanel()
+                  .setActivityButtonEnabled(false);
+        } else if (status == STATUS_ACTIVE) {
+            if (lastStatus != STATUS_FIGHTING) {
+                getMainFrame().getMainPanel().getUserListPanel()
+                      .setActivityButton(false);
+            }
+            getMainFrame().getMainPanel().getUserListPanel()
+                  .setActivityButtonEnabled(true);
+        } else if (status == STATUS_DISCONNECTED) {
+            getMainFrame().getMainPanel().getUserListPanel()
+                  .setActivateButtonText("Disconnected");
+            getMainFrame().getMainPanel().getUserListPanel()
+                  .setActivityButtonEnabled(false);
+        } else if (status == STATUS_LOGGED_OUT) {
+            getMainFrame().getMainPanel().getUserListPanel()
+                  .setActivateButtonText("Login");
+            getMainFrame().getMainPanel().getUserListPanel()
+                  .setActivityButtonEnabled(true);
+        } else if (status == STATUS_RESERVE) {
+            if (lastStatus != STATUS_LOGGED_OUT) {
+                getMainFrame().getMainPanel().getUserListPanel()
+                      .setActivityButton(true);
+            }
+            getMainFrame().getMainPanel().getUserListPanel()
+                  .setActivityButtonEnabled(true);
+        }
+    }
+
+    public void clearUserCampaignData() {
         for (CUser currUser : Users) {
             currUser.clearCampaignData();
         }
@@ -3787,8 +3803,12 @@ public final class MWClient extends GameHost implements IClient {
         }
     }
 
+    /**
+     * The window needs this all the time, so it must not wait for the message that is being read: the list of users is
+     * safe without a lock.
+     */
     @Override
-    public synchronized CUser getUser(String name) {
+    public CUser getUser(String name) {
 
         for (CUser currUser : Users) {
             if (currUser.getName().equalsIgnoreCase(name)) {

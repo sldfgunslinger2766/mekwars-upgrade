@@ -46,16 +46,16 @@ class BattleRoleTest {
     @ParameterizedTest
     @EnumSource(Role.class)
     void hostReadsWhatTheServerSends(Role role) {
-        BattleRole sent = new BattleRole("Hanse", role);
+        BattleRole sent = new BattleRole("Hanse", role, "a1b2");
 
-        assertEquals("BTR|Hanse|" + role, sent.toMessage());
-        assertEquals(sent, BattleRole.parse("Hanse|" + role));
+        assertEquals("BTR|Hanse|" + role + "|a1b2", sent.toMessage());
+        assertEquals(sent, BattleRole.parse("Hanse|" + role + "|a1b2"));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "Hanse", "Hanse|", "Hanse|fighter", "Hanse|2" })
+    @ValueSource(strings = { "Hanse", "Hanse|", "Hanse|FIGHTER", "Hanse|fighter|", "Hanse|2|" })
     void invalidMessageAdmitsNobody(String message) {
-        assertEquals(new BattleRole("Hanse", Role.NONE), BattleRole.parse(message));
+        assertEquals(new BattleRole("Hanse", Role.NONE, ""), BattleRole.parse(message));
     }
 
     @Test

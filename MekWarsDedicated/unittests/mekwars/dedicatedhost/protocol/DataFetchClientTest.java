@@ -58,9 +58,12 @@ import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import mekwars.common.campaign.clientutils.protocol.ServerConnections;
+import mekwars.connection.ServerCertificate;
 import mekwars.dedicatedhost.DedConfig;
 import mekwars.dedicatedhost.MWDedHost;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -68,6 +71,18 @@ import org.junit.jupiter.api.io.TempDir;
 /** Tests the connection of the host to the data port, with a small local server. */
 class DataFetchClientTest {
     private static final Path OPTIONS = Path.of("mmconf", "gameoptions.xml");
+
+    @TempDir
+    private static Path certificateFolder;
+    private static ServerCertificate certificate;
+
+    @BeforeAll
+    static void createCertificate() throws IOException {
+        Path file = certificateFolder.resolve("server.p12");
+        ServerCertificate.create(file, "password");
+        certificate = ServerCertificate.load(file, "password");
+        ServerConnections.trustOnly(certificate.getFingerprint());
+    }
 
     @TempDir
     private Path cache;
@@ -81,7 +96,7 @@ class DataFetchClientTest {
 
     @BeforeEach
     void startServer() throws IOException {
-        server = new ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"));
+        server = certificate.createServerSocket(0, InetAddress.getByName("127.0.0.1"));
         Thread thread = new Thread(this::serve);
         thread.setDaemon(true);
         thread.start();

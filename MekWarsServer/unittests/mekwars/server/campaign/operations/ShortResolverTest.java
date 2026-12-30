@@ -426,6 +426,29 @@ class ShortResolverTest {
         verify(battle).changeStatus(ShortOperation.STATUS_FINISHED);
     }
 
+    /** The server resolves all battles with the same resolver, so it must not mix them up. */
+    @Test
+    void unitOfAMissingPlayerDoesNotGoToTheWinnerOfThePreviousBattle() {
+        campaign.set("DisconnectionAddUnitsDestroyed", 0).set("DisconnectionAddUnitsSalvage", 1);
+        roll(0);
+        SUnit lost = unit(2);
+        when(romano.getUnit(2)).thenReturn(lost);
+        when(defenders.getUnits()).thenReturn(new Vector<>(List.of(lost)));
+        SPlayer victor = campaign.mockPlayer("Victor", davion);
+        ShortOperation previous = mock(ShortOperation.class);
+        when(previous.getStatus()).thenReturn(ShortOperation.STATUS_FINISHED);
+        when(previous.getWinners()).thenReturn(new TreeMap<>(Map.of("victor", victor)));
+        ShortResolver resolver = new ShortResolver();
+        resolver.resolveShortAttack(operation, previous, "");
+
+        resolver.resolveShortAttack(operation, battle, "Hanse", "Romano");
+
+        verify(victor, never()).addUnit(any(SUnit.class), anyBoolean());
+        verify(romano).removeUnit(2, false);
+        verify(hanse).addUnit(lost, true);
+        verify(battle).changeStatus(ShortOperation.STATUS_FINISHED);
+    }
+
     @Test
     void winningAttackerSalvagesWithTheChanceOfAttackers() {
         roll(50);

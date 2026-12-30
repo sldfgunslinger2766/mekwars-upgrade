@@ -56,6 +56,8 @@ public class BattleClient extends Client {
     /** Where the player wants the next saved game, or {@code null} if the player has not asked for one */
     private volatile File requestedSave;
     private volatile long requestTime;
+    /** Proves to the host that this is the player whom the campaign server has announced */
+    private volatile String ticket = "";
 
     /**
      * @param name the name of the player
@@ -64,6 +66,22 @@ public class BattleClient extends Client {
      */
     public BattleClient(String name, String host, int port) {
         super(name, host, port);
+    }
+
+    /**
+     * @param ticket the secret of the campaign server for this player and this host. Set it before connecting.
+     */
+    public void setTicket(String ticket) {
+        this.ticket = ticket;
+    }
+
+    @Override
+    protected void send(Packet packet) {
+        if (packet.command() == PacketCommand.CLIENT_NAME) {
+            super.send(new Packet(PacketCommand.CLIENT_NAME, packet.getObject(0), packet.getObject(1), ticket));
+        } else {
+            super.send(packet);
+        }
     }
 
     /**

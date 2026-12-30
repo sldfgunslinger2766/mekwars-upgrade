@@ -838,6 +838,24 @@ public class UnitUtils {
     }
 
     /**
+     * Returns the name of a skill level in the settings of the server, as in {@code RegTechRepairCost} or
+     * {@code RewardPointsForVet}. It is not the name that players read, see {@link #techDescription(int)}.
+     *
+     * @param tech one of {@link #TECH_GREEN}, {@link #TECH_REG}, {@link #TECH_VET} or {@link #TECH_ELITE}
+     *
+     * @return the name in the settings, or an empty string if no settings exist for {@code tech}
+     */
+    public static String techConfigName(int tech) {
+        return switch (tech) {
+            case TECH_GREEN -> "Green";
+            case TECH_REG -> "Reg";
+            case TECH_VET -> "Vet";
+            case TECH_ELITE -> "Elite";
+            default -> "";
+        };
+    }
+
+    /**
      * Looks up the localized display name for one of this class's {@code TECH_*} skill-tier constants.
      *
      * @param tech one of {@link #TECH_GREEN}, {@link #TECH_REG}, {@link #TECH_VET}, {@link #TECH_ELITE},

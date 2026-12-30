@@ -22,6 +22,30 @@ RESOLVECOUNTRY=NO
 #------------------
 DATAPORT=4867
 
+#ENCRYPTION
+#
+#Both ports only accept encrypted connections. At its first start, the server
+#makes a certificate in data/certificate/server.p12 and writes its fingerprint
+#into the log. Give the fingerprint to your players, and keep a safe and secret
+#copy of the file. See docs/NetworkSecurity.txt.
+#
+#Only uncomment these to use a certificate of your own (PKCS #12).
+#------------------
+#CERTIFICATEFILE=./data/certificate/own.p12
+#CERTIFICATEPASSWORD=password of the file
+
+#LIMITS FOR CONNECTIONS
+#
+#They keep attackers from blocking the server or guessing passwords. The values
+#here are the defaults; docs/NetworkSecurity.txt explains them.
+#------------------
+#MAXCONNECTIONS=500
+#MAXCONNECTIONSPERADDRESS=20
+#SIGNONTIMEOUT=30
+#MAXLINELENGTH=4000000
+#WRONGPASSWORDLIMIT=5
+#WRONGPASSWORDPAUSE=60
+
 #TRACKER SETUP
 #
 #This has been moved to CampaignConfig.  Please configure it in the Tracker tab

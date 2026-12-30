@@ -61,6 +61,7 @@ import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.operations.BattleRole;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
+import mekwars.common.campaign.operations.MapAllowance;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -121,13 +122,16 @@ class MWDedHostCommandTest {
         doNothing().when(host).setGameMasterPermission(any());
         doNothing().when(host).setHiddenUnitsLimit(any());
         doNothing().when(host).setBattleRole(any());
+        doNothing().when(host).setMapAllowance(any());
 
         host.parseDedDataInput("GMP|Referee|true");
         host.parseDedDataInput("HUL|3|2");
-        host.parseDedDataInput("BTR|Hanse|FIGHTER");
+        host.parseDedDataInput("BTR|Hanse|FIGHTER|a1b2");
+        host.parseDedDataInput("MRA|Hanse|12|2");
 
         verify(host).setGameMasterPermission(new GameMasterPermission("Referee", true));
-        verify(host).setBattleRole(new BattleRole("Hanse", BattleRole.Role.FIGHTER));
+        verify(host).setBattleRole(new BattleRole("Hanse", BattleRole.Role.FIGHTER, "a1b2"));
+        verify(host).setMapAllowance(new MapAllowance("Hanse", 12, 2));
         verify(host).setHiddenUnitsLimit(new HiddenUnitsLimit(HiddenUnitsLimit.Type.UNITS, 2));
     }
 

@@ -35,6 +35,7 @@
 
 package mekwars.updaters;
 
+import java.util.Locale;
 import java.util.StringTokenizer;
 
 /**
@@ -42,16 +43,16 @@ import java.util.StringTokenizer;
  */
 public class FileInfo {
 
-    protected long crc32_;
+    private final String checksum;
     protected String remoteOffset_;
     protected String localOffset_;
     protected boolean tempFileUpToDate_ = false;
     private final long size;
 
     /**
-     * Format of string: local path*server path*crc32 of remote file, and optionally *size in bytes
+     * Format of string: local path*server path*SHA-256 of remote file, and optionally *size in bytes
      * <p>
-     * Examples: MegaMek.jar*MegaMek.jar*912344845 lib/gson.jar*lib/gson.jar*44359845*283367
+     * Example: lib/gson.jar*lib/gson.jar*9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08*283367
      *
      * @param manifestLine the string to be parsed
      */
@@ -60,7 +61,10 @@ public class FileInfo {
 
         localOffset_ = toker.nextToken();
         remoteOffset_ = toker.nextToken();
-        crc32_ = Long.parseLong(toker.nextToken());
+        checksum = toker.nextToken().toLowerCase(Locale.ROOT);
+        if (!checksum.matches("[0-9a-f]{64}")) {
+            throw new NumberFormatException("Not a SHA-256 checksum: " + checksum);
+        }
         size = toker.hasMoreTokens() ? Long.parseLong(toker.nextToken()) : 0;
     }
 
@@ -72,8 +76,11 @@ public class FileInfo {
         return localOffset_;
     }
 
-    public long getCRC32() {
-        return crc32_;
+    /**
+     * @return the SHA-256 checksum of the file
+     */
+    public String getChecksum() {
+        return checksum;
     }
 
     /**

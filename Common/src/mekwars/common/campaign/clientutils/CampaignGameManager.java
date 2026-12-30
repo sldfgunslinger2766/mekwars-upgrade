@@ -33,6 +33,8 @@
 
 package mekwars.common.campaign.clientutils;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -44,11 +46,15 @@ import java.util.regex.Pattern;
 
 import megamek.common.Player;
 import megamek.common.game.Game;
+import megamek.common.net.enums.PacketCommand;
+import megamek.common.net.packets.Packet;
+import megamek.server.Server;
 import megamek.server.commands.DefeatCommand;
 import megamek.server.totalWarfare.TWGameManager;
 import mekwars.common.campaign.operations.BattleRole;
 import mekwars.common.campaign.operations.BotSurrenderRule;
 import mekwars.common.campaign.operations.GameMasterPermission;
+import mekwars.common.campaign.operations.MapAllowance;
 
 /**
  * Runs a battle of the campaign. It differs from MegaMek's own game manager in who can be the game master: only players
@@ -80,7 +86,12 @@ public class CampaignGameManager extends TWGameManager {
     private static final Pattern FILE_NAME = Pattern.compile("[\\w.()-]+");
 
     /** What the players may do, by their name in lower case. Others may not join. */
-    private final Map<String, BattleRole.Role> roles = new ConcurrentHashMap<>();
+    private final Map<String, BattleRole> roles = new ConcurrentHashMap<>();
+    /** The addresses from which bots have joined, by the name of the bot */
+    private final Map<String, String> botAddresses = new ConcurrentHashMap<>();
+    private final BattleMaps maps = new BattleMaps(this);
+    /** Whether this thread sends a player the state of the game; loading a game does it in another thread than joining */
+    private final ThreadLocal<Boolean> isSendingCurrentInfo = ThreadLocal.withInitial(() -> false);
     /** The names of the players who may become the game master, in lower case */
     private final Set<String> permittedPlayers = ConcurrentHashMap.newKeySet();
 
@@ -111,16 +122,61 @@ public class CampaignGameManager extends TWGameManager {
      * @param role what the campaign server lets a player do in this battle
      */
     public void setBattleRole(BattleRole role) {
-        roles.put(getKey(role.playerName()), role.role());
+        roles.put(getKey(role.playerName()), role);
     }
 
     /**
-     * @param playerName the name of a player who is not a bot
-     *
-     * @return {@code true} if the campaign server lets the player join
+     * @param allowance how many new maps a player may ask for
      */
-    public boolean mayJoin(String playerName) {
-        return roles.getOrDefault(getKey(playerName), BattleRole.Role.NONE) != BattleRole.Role.NONE;
+    public void setMapAllowance(MapAllowance allowance) {
+        maps.setAllowance(allowance);
+    }
+
+    private BattleRole.Role getRole(String playerName) {
+        BattleRole role = roles.get(getKey(playerName));
+        return (role == null) ? BattleRole.Role.NONE : role.role();
+    }
+
+    /**
+     * @param playerName the name of somebody who is not a bot
+     * @param ticket     the secret that proves the name
+     *
+     * @return {@code true} if the campaign server lets the player join, and this is the player
+     */
+    public boolean mayJoin(String playerName, String ticket) {
+        BattleRole role = roles.get(getKey(playerName));
+        return (role != null) && (role.role() != BattleRole.Role.NONE) && !role.ticket().isEmpty()
+                     && MessageDigest.isEqual(role.ticket().getBytes(StandardCharsets.UTF_8),
+              ticket.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * Decides whether a bot can have a name. MegaMek gives everyone the seat of a disconnected player with the same name,
+     * so a bot gets only the seat of a bot from the same computer, and never one of a player.
+     *
+     * @param botName the name of the bot
+     * @param address the address of its computer
+     *
+     * @return {@code true} if the name is free, or the bot comes back
+     */
+    public boolean mayBotUse(String botName, String address) {
+        if (getRole(botName) != BattleRole.Role.NONE) {
+            return false;
+        }
+        for (Player player : getGame().getPlayersList()) {
+            if (player.isGhost() && player.getName().equalsIgnoreCase(botName)) {
+                return player.isBot() && address.equals(botAddresses.get(botName));
+            }
+        }
+        return true;
+    }
+
+    /**
+     * @param botName the name of a bot that joins
+     * @param address the address of its computer
+     */
+    public void rememberBot(String botName, String address) {
+        botAddresses.put(botName, address);
     }
 
     /**
@@ -129,7 +185,119 @@ public class CampaignGameManager extends TWGameManager {
      * @return {@code true} if the player neither takes part in an operation nor is a bot
      */
     public boolean isObserver(Player player) {
-        return !player.isBot() && (roles.get(getKey(player.getName())) != BattleRole.Role.FIGHTER);
+        return !player.isBot() && (getRole(player.getName()) != BattleRole.Role.FIGHTER);
+    }
+
+    /**
+     * @param player a player in the battle
+     *
+     * @return {@code true} if the player may only watch: an observer who is not the game master
+     */
+    public boolean mayOnlyWatch(Player player) {
+        return isObserver(player) && !player.isGameMaster();
+    }
+
+    @Override
+    public void handlePacket(int connectionId, Packet packet) {
+        Player player = getGame().getPlayer(connectionId);
+        if ((player != null) && (packet.command() == PacketCommand.LOBBY_GENERATE_BOARD)) {
+            maps.request(player);
+        } else if ((player != null) && maps.isForbidden(player, packet)) {
+            maps.refuse(player, packet);
+        } else {
+            super.handlePacket(connectionId, packet);
+        }
+    }
+
+    /** Lets MegaMek build the map in the lounge, without a limit. */
+    void buildMap(int playerId) {
+        super.handlePacket(playerId, new Packet(PacketCommand.LOBBY_GENERATE_BOARD));
+    }
+
+    /** Ignores answers of players who may only watch: the questions of MegaMek are for the fighters. */
+    @Override
+    public void handleCfrPacket(Server.ReceivedPacket receivedPacket) {
+        Player player = getGame().getPlayer(receivedPacket.getConnectionId());
+        if ((player != null) && !mayOnlyWatch(player)) {
+            super.handleCfrPacket(receivedPacket);
+        }
+    }
+
+    /** Marks observers in the lounge, because MegaMek waits there for everyone who is not marked. */
+    private void updateObserver(Player player) {
+        boolean isWatching = mayOnlyWatch(player);
+        if (!player.isBot() && (player.isObserver() != isWatching)) {
+            player.setObserver(isWatching);
+            transmitPlayerUpdate(player);
+        }
+    }
+
+    /**
+     * @param player a player in the battle
+     *
+     * @return {@code true} if nobody waits for the player, so that it does not matter whether the player is ready
+     */
+    public boolean isNeverAwaited(Player player) {
+        if (!mayOnlyWatch(player)) {
+            return false;
+        }
+        // MegaMek has no observers while it shows the result; whoever had units there must still be able to close it
+        return getGame().getPhase().isVictory() ? !hasFought(player) : player.isObserver();
+    }
+
+    private boolean hasFought(Player player) {
+        return (player.getInitialEntityCount() > 0) || (getGame().getEntitiesOwnedBy(player) > 0);
+    }
+
+    /** Sends a player who joins the state of the game, without ending the report that the others are reading. */
+    @Override
+    public void sendCurrentInfo(int connectionId) {
+        Player player = getGame().getPlayer(connectionId);
+        if ((player != null) && getGame().getPhase().isLounge()) {
+            updateObserver(player);
+        }
+        isSendingCurrentInfo.set(true);
+        try {
+            super.sendCurrentInfo(connectionId);
+        } finally {
+            isSendingCurrentInfo.remove();
+        }
+    }
+
+    /**
+     * MegaMek ends every phase without turns when somebody joins, because a loaded game would stop there otherwise.
+     * Reports, and the result of the battle, end when all players are done, so they need no help.
+     */
+    @Override
+    protected void endCurrentPhase() {
+        if (isSendingCurrentInfo.get() && getGame().getPhase().isReport()) {
+            return;
+        }
+        super.endCurrentPhase();
+    }
+
+    /** Does not wait for observers, and shows the players the map before the battle begins. */
+    @Override
+    protected void checkReady() {
+        if (getGame().getPhase().isLounge()) {
+            getGame().getPlayersList().forEach(this::updateObserver);
+            if (!isEmptyLobby() && maps.showBeforeStart()) {
+                return;
+            }
+        } else if (getGame().getPhase().isVictory()) {
+            for (Player player : getGame().getPlayersList()) {
+                if (isNeverAwaited(player)) {
+                    player.setDone(true);
+                }
+            }
+        }
+        super.checkReady();
+    }
+
+    @Override
+    public void resetGame() {
+        maps.clearMap();
+        super.resetGame();
     }
 
     /**

@@ -53,6 +53,7 @@ import javax.swing.JOptionPane;
 import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
 import mekwars.common.Influences;
+import mekwars.common.campaign.clientutils.protocol.ServerConnections;
 import mekwars.common.persistence.BinReader;
 import mekwars.common.persistence.BinWriter;
 import mekwars.common.util.SafeFileName;
@@ -580,15 +581,15 @@ public class DataFetchClient {
                   || dataSocket.isOutputShutdown()) {
             this.closeDataConnection();
             LOGGER.info("Trying to connect to " + hostAddr + " at port " + dataPort);
-            dataSocket = new Socket(hostAddr, dataPort);
+            dataSocket = ServerConnections.open(hostAddr, dataPort);
             dataSocket.setKeepAlive(true);
         } else {//clean out any old data first.
             dataSocket.getOutputStream().flush();
         }
         dataSocket.setSoTimeout(timeout);
-        writeRequest(cmd);
         BinReader in = null;
         try {
+            writeRequest(cmd);
             in = new BinReader(new InputStreamReader(dataSocket.getInputStream()));
             //lastTimestamp =
             sdf.parse(in.readLine("lasttimestamp"));
@@ -633,8 +634,6 @@ public class DataFetchClient {
         try {
             if (dataSocket == null) {return;}
             LOGGER.info("Closing Socket.");
-            dataSocket.shutdownInput();
-            dataSocket.shutdownOutput();
             dataSocket.close();
             dataSocket = null;
         } catch (Exception ex) {

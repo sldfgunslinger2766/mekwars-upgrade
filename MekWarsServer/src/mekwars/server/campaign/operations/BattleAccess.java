@@ -33,7 +33,14 @@
 
 package mekwars.server.campaign.operations;
 
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.security.SecureRandom;
+import java.util.HexFormat;
+import java.util.Locale;
 import java.util.ResourceBundle;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
 import mekwars.common.campaign.operations.BattleRole;
 import mekwars.common.campaign.operations.BattleRole.Role;
@@ -47,7 +54,31 @@ public final class BattleAccess {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.server.campaign.operations.messages");
 
+    private static final String TICKET_ALGORITHM = "HmacSHA256";
+    /** New for every start of the server, so old tickets are worthless then */
+    private static final byte[] TICKET_KEY = new byte[32];
+
+    static {
+        new SecureRandom().nextBytes(TICKET_KEY);
+    }
+
     private BattleAccess() {}
+
+    /**
+     * Makes the secret with which a player joins a host. It is always the same for both, so that a disconnected player
+     * can come back, and different on every host, so that a host cannot use it elsewhere.
+     */
+    private static String createTicket(String playerName, String hostName) {
+        try {
+            Mac mac = Mac.getInstance(TICKET_ALGORITHM);
+            mac.init(new SecretKeySpec(TICKET_KEY, TICKET_ALGORITHM));
+            // names cannot have the separator of the protocol
+            String text = (playerName + "|" + hostName).toLowerCase(Locale.ROOT);
+            return HexFormat.of().formatHex(mac.doFinal(text.getBytes(StandardCharsets.UTF_8)));
+        } catch (GeneralSecurityException exception) {
+            throw new IllegalStateException("Every Java has " + TICKET_ALGORITHM, exception);
+        }
+    }
 
     /**
      * Even if observers are not allowed, players can join their own host, and game masters can join every host.
@@ -59,11 +90,12 @@ public final class BattleAccess {
      */
     public static BattleRole getRole(String playerName, String hostName) {
         if (GameMasterTools.isFighting(playerName)) {
-            return new BattleRole(playerName, Role.FIGHTER);
+            return new BattleRole(playerName, Role.FIGHTER, createTicket(playerName, hostName));
         }
         boolean mayObserve = CampaignMain.campaignMain.getBooleanConfig(ALLOW_OBSERVERS_KEY)
               || playerName.equalsIgnoreCase(hostName) || GameMasterTools.getPermission(playerName).isPermitted();
-        return new BattleRole(playerName, mayObserve ? Role.OBSERVER : Role.NONE);
+        return mayObserve ? new BattleRole(playerName, Role.OBSERVER, createTicket(playerName, hostName))
+                     : new BattleRole(playerName, Role.NONE, "");
     }
 
     /**

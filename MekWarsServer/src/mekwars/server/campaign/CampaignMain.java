@@ -107,6 +107,7 @@ import mekwars.server.campaign.util.scheduler.MWScheduler;
 import mekwars.server.campaign.votes.VoteManager;
 import mekwars.server.dataProvider.Server;
 import mekwars.server.util.AutomaticBackup;
+import mekwars.server.util.ConnectionLimits;
 import mekwars.server.util.MWPasswd;
 import mekwars.server.util.QuirkHandler;
 import mekwars.server.util.RepairTrackingThread;
@@ -360,7 +361,8 @@ public final class CampaignMain implements Serializable {
 
         // create & start a data provider
         int dataPort = MathUtility.parseInt(this.serv.getConfigParam("DATA_PORT"), 4867);
-        Server dataProviderServer = new Server(data, dataPort, this.serv.getConfigParam("SERVER_IP"));
+        Server dataProviderServer = new Server(data, dataPort, this.serv.getConfigParam("SERVER_IP"),
+              this.serv.getCertificate(), ConnectionLimits.of(this.serv::getConfigParam));
         Thread thread = new Thread(dataProviderServer);
         thread.start();
 
@@ -3197,7 +3199,7 @@ public final class CampaignMain implements Serializable {
         double techWorkMod = 0;
 
         if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
+            techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techConfigName(techType) + "TechRepairCost"));
             techWorkMod = UnitUtils.getTechRoll(unit,
                   0,
                   UnitUtils.LOC_FRONT_ARMOR,
@@ -3242,7 +3244,7 @@ public final class CampaignMain implements Serializable {
         techWorkMod = 0;
 
         if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
+            techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techConfigName(techType) + "TechRepairCost"));
         }
 
         for (int location = 0; location < unit.locations(); location++) {
@@ -3278,7 +3280,7 @@ public final class CampaignMain implements Serializable {
         techWorkMod = 0;
 
         if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
+            techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techConfigName(techType) + "TechRepairCost"));
         }
 
         for (int location = 0; location < unit.locations(); location++) {
@@ -3328,7 +3330,7 @@ public final class CampaignMain implements Serializable {
         techWorkMod = 0;
 
         if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
+            techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techConfigName(techType) + "TechRepairCost"));
         }
 
         for (int location = 0; location < unit.locations(); location++) {
@@ -3383,7 +3385,7 @@ public final class CampaignMain implements Serializable {
         techWorkMod = 0;
 
         if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
+            techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techConfigName(techType) + "TechRepairCost"));
         }
 
         for (int location = 0; location < unit.locations(); location++) {
@@ -3441,7 +3443,7 @@ public final class CampaignMain implements Serializable {
         CriticalSlot cs = null;
 
         if (techType != UnitUtils.TECH_PILOT) {
-            techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techDescription(techType) + "TechRepairCost"));
+            techCost = Integer.parseInt(campaignMain.getConfig(UnitUtils.techConfigName(techType) + "TechRepairCost"));
         }
 
         for (int x = UnitUtils.LOC_CENTER_TORSO; x <= UnitUtils.LOC_LT; x++) {
@@ -3521,7 +3523,7 @@ public final class CampaignMain implements Serializable {
         int year = getIntegerConfig("CampaignYear");
 
         if (techType < UnitUtils.TECH_PILOT) {
-            techCost = mekwars.server.campaign.CampaignMain.campaignMain.getIntegerConfig(UnitUtils.techDescription(
+            techCost = mekwars.server.campaign.CampaignMain.campaignMain.getIntegerConfig(UnitUtils.techConfigName(
                   techType) +
                                                                                                 "TechRepairCost");
         }

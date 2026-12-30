@@ -58,6 +58,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.Socket;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -67,6 +68,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 import mekwars.common.campaign.clientutils.protocol.CConnector;
+import mekwars.connection.ServerCertificate;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.MWClientInfo;
 import mekwars.server.MWServ;
@@ -78,11 +80,24 @@ import mekwars.server.campaign.bot.BotHostManager;
 import mekwars.server.campaign.bot.BotPlayerManager;
 import mekwars.server.util.MWPasswd;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /** Tests who gets into the server, with the lines that a client sends. No real connections are made. */
 class SignOnTest {
+    @TempDir
+    private static Path certificateFolder;
+    private static ServerCertificate certificate;
+
+    @BeforeAll
+    static void createCertificate() throws IOException {
+        Path file = certificateFolder.resolve("server.p12");
+        ServerCertificate.create(file, "password");
+        certificate = ServerCertificate.load(file, "password");
+    }
+
     private TestCampaign campaign;
     private MWServ server;
     private ServerWrapper communicator;
@@ -93,6 +108,7 @@ class SignOnTest {
         server = campaign.server();
         when(server.getConfigParam("SERVER_IP")).thenReturn("127.0.0.1");
         when(server.getConfigParam("SERVER_PORT")).thenReturn("0");
+        when(server.getCertificate()).thenReturn(certificate);
         when(server.clientLogin(anyString())).thenReturn(true);
         MWClientInfo user = mock(MWClientInfo.class);
         when(server.getUser(anyString())).thenReturn(user);
@@ -166,6 +182,21 @@ class SignOnTest {
         assertNotEquals("Hanse", client.getUserId());
         verify(server, never()).clientLogin("Hanse");
         verify(campaign.main(), never()).doLoginPlayer("Hanse");
+    }
+
+    @Test
+    void passwordIsNotCheckedAfterTooManyWrongOnes() throws IOException {
+        for (int i = 0; i < 5; i++) {
+            signOn("Hanse", "wrong");
+        }
+
+        MWChatClient client = signOn("Hanse", "secret");
+
+        assertFalse(communicator.userExists("Hanse"));
+        assertNotEquals("Hanse", client.getUserId());
+        assertTrue(campaign.messages().getLast().contains("Too many wrong passwords"));
+        // guests have no password that somebody could guess
+        assertEquals(IAuthenticator.GUEST, signOn("Melissa", "x1").getAccessLevel());
     }
 
     @Test
