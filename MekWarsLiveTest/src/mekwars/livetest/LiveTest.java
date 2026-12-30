@@ -411,11 +411,14 @@ public final class LiveTest {
         finishBattle(defender, defenderExperience);
     }
 
+    /** An undamaged bot does not give up, so the player has to; nobody has to confirm that. */
     private void playAgainstBot() throws IOException, InterruptedException {
         int experience = getExperience(attacker);
         startBattleWithBot();
         savePictures("bot");
         attacker.send("say /victory");
+        attacker.waitFor("BATTLE CHAT .*does not give up", SECONDS_FOR_ANSWER);
+        attacker.send("say /defeat");
         finishBattle(attacker, experience);
     }
 

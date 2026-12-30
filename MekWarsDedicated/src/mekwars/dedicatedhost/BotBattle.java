@@ -36,9 +36,10 @@ package mekwars.dedicatedhost;
 import java.nio.file.Path;
 import java.util.List;
 
+import megamek.client.bot.BotClient;
+import megamek.client.bot.BotFactory;
 import megamek.client.bot.princess.BehaviorSettings;
 import megamek.client.bot.princess.BehaviorSettingsFactory;
-import megamek.client.bot.princess.Princess;
 import megamek.common.Player;
 import megamek.common.enums.GamePhase;
 import megamek.common.event.GameListenerAdapter;
@@ -51,6 +52,7 @@ import megamek.common.options.OptionsConstants;
 import megamek.common.units.Entity;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.bot.BotBattleSettings;
+import mekwars.common.campaign.bot.PlayerBots;
 
 /**
  * Lets MegaMek's bot fight one battle on this host, and then ends the program. The exit code tells the campaign server
@@ -67,10 +69,10 @@ class BotBattle implements Runnable {
     private static final long AFTERMATH_MILLISECONDS = 60_000;
 
     private final BotBattleSettings settings;
-    private final Path folder;
+    private final List<Entity> garrison;
     private final Game game;
     private final Runnable reportSender;
-    private Princess princess;
+    private BotClient bot;
     /** The game returns to the lounge as soon as the players leave the result, so the thread can miss it */
     private volatile boolean isDecided = false;
     /** MegaMek lets the host send its report only when all players have left the result */
@@ -78,13 +80,13 @@ class BotBattle implements Runnable {
 
     /**
      * @param settings     the battle
-     * @param folder       the folder with the units of the bot
+     * @param garrison     the units of the bot, see {@link #loadGarrison(Path)}
      * @param game         the game on this host
      * @param reportSender sends the result to the campaign server
      */
-    BotBattle(BotBattleSettings settings, Path folder, Game game, Runnable reportSender) {
+    BotBattle(BotBattleSettings settings, List<Entity> garrison, Game game, Runnable reportSender) {
         this.settings = settings;
-        this.folder = folder;
+        this.garrison = garrison;
         this.game = game;
         this.reportSender = reportSender;
         game.addGameListener(new GameListenerAdapter() {
@@ -107,7 +109,7 @@ class BotBattle implements Runnable {
         int exitCode = BotBattleSettings.EXIT_ERROR;
         try {
             connect();
-            addGarrison(loadGarrison(folder.resolve(BotBattleSettings.GARRISON_FILE_NAME)));
+            addGarrison(garrison);
             exitCode = waitForEnd();
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
@@ -119,13 +121,13 @@ class BotBattle implements Runnable {
     }
 
     private void connect() throws InterruptedException {
-        princess = Princess.createPrincess(settings.botName(), "127.0.0.1", settings.gamePort(),
-              getBehavior(settings.behavior()));
-        if (!princess.connect()) {
+        bot = BotFactory.createBot(PlayerBots.parseType(settings.botType()), settings.botName(), "127.0.0.1",
+              settings.gamePort(), getBehavior(settings.behavior()));
+        if (!bot.connect()) {
             throw new IllegalStateException("The bot cannot connect to its own host");
         }
         long end = System.currentTimeMillis() + CONNECT_MILLISECONDS;
-        while (princess.getLocalPlayer() == null) {
+        while (bot.getLocalPlayer() == null) {
             if (System.currentTimeMillis() > end) {
                 throw new IllegalStateException("The host did not accept the bot");
             }
@@ -159,16 +161,16 @@ class BotBattle implements Runnable {
     }
 
     private void addGarrison(List<Entity> units) {
-        Player player = princess.getLocalPlayer();
+        Player player = bot.getLocalPlayer();
         player.setTeam(DEFENDER_TEAM);
         player.setStartingPos(settings.startingEdge());
         player.setNbrMFConventional(settings.conventionalMines());
         player.setNbrMFVibra(settings.vibraMines());
-        princess.sendPlayerInfo();
+        bot.sendPlayerInfo();
         for (Entity unit : units) {
             unit.setOwner(player);
         }
-        princess.sendAddEntity(units);
+        bot.sendAddEntity(units);
         LOGGER.info("{} joined with {} units.", settings.botName(), units.size());
     }
 
@@ -182,7 +184,7 @@ class BotBattle implements Runnable {
         if (!isHidingAllowed || (settings.hiddenPercent() == 0)) {
             return;
         }
-        List<Entity> units = game.getPlayerEntities(game.getPlayer(princess.getLocalPlayerNumber()), false);
+        List<Entity> units = game.getPlayerEntities(game.getPlayer(bot.getLocalPlayerNumber()), false);
         int hiddenCount = HiddenGarrison.hide(units, settings.hiddenPercent());
         LOGGER.info("{} hides {} of {} units.", settings.botName(), hiddenCount, units.size());
     }
@@ -212,9 +214,8 @@ class BotBattle implements Runnable {
             isStarted |= !isLounge;
             if (isLounge) {
                 // changes in the lounge make all players undone
-                Player bot = princess.getLocalPlayer();
-                if (hasAttackerUnits() && !bot.isDone()) {
-                    princess.sendDone(true);
+                if (hasAttackerUnits() && !bot.getLocalPlayer().isDone()) {
+                    bot.sendDone(true);
                 }
             }
 

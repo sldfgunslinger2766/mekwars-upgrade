@@ -54,7 +54,8 @@ class BotBattleSettingsTest {
     @Test
     void isTheSameAfterSaving() throws IOException {
         BotBattleSettings settings = new BotBattleSettings("[Dedicated] Bot-1", "secret", "127.0.0.1", 2347, 4867,
-              2360, "[Bot] Free Rasalhague Republic 2", "Some Player=#", 5, "DEFAULT", 3, 4, 50, 600, "AB:CD");
+              2360, "[Bot] Free Rasalhague Republic 2", "Some Player=#", 5, "Caspar", "DEFAULT", 3, 4, 50, 600,
+              "AB:CD");
         Path file = folder.resolve(BotBattleSettings.FILE_NAME);
 
         settings.save(file);

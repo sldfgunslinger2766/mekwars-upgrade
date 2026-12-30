@@ -676,7 +676,7 @@ public final class CampaignMain implements Serializable {
      * the CampaignMain
      */
     private SPlayer loadPlayerFile(String name, boolean explicitName, boolean mute) {
-        if (!name.startsWith("[Dedicated]") && !name.startsWith("War Bot") && !BotPlayers.isBot(name)) {
+        if (!name.startsWith("[Dedicated]") && !BotPlayers.isBot(name)) {
             MekWarsFileReader dis = null;
 
             try {
@@ -710,7 +710,6 @@ public final class CampaignMain implements Serializable {
             } catch (FileNotFoundException fnf) {
                 if (!name.toLowerCase().startsWith("nobody") &&
                           !name.equals("SERVER") &&
-                          !name.toLowerCase().startsWith("war bot") &&
                           !name.toLowerCase().startsWith("[dedicated]") &&
                           !mute) {
                     LOGGER.debug(fnf, "could not find a Player File for {}", name);

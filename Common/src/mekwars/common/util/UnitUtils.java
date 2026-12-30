@@ -2805,12 +2805,36 @@ public class UnitUtils {
      * @return the matching cache entry name, or an empty string if no match is found
      */
     public static String getEntityFileName(Entity entity) {
+        return getEntityFileName(entity, MekSummaryCache.getInstance());
+    }
+
+    /**
+     * Names a unit for the report of a battle. The report must not wait for MegaMek's list of units: MegaMek drops the
+     * list when a battle begins, reading it again can take minutes, and dropping it while somebody waits for it makes
+     * them wait forever.
+     *
+     * @param entity a unit in a battle
+     *
+     * @return the unit file, or the name of the unit if the list is not there. The campaign server finds units by both.
+     */
+    public static String getReportName(Entity entity) {
+        // dropping the list does not empty this object
+        MekSummaryCache units = MekSummaryCache.getInstance();
+        String name = units.isInitialized() ? getEntityFileName(entity, units) : entity.getShortNameRaw();
+        if ((name == null) || name.isBlank()) {
+            name = String.format("%s %s", entity.getChassis(), entity.getModel()).strip();
+        }
+        // these characters separate the parts of a report
+        return name.replaceAll("[*#|]", "");
+    }
+
+    private static String getEntityFileName(Entity entity, MekSummaryCache cache) {
         String unitFile = "";
 
-        MekSummary mekSummary = MekSummaryCache.getInstance().getMek(entity.getShortNameRaw());
+        MekSummary mekSummary = cache.getMek(entity.getShortNameRaw());
 
         if (mekSummary == null) {
-            MekSummary[] units = MekSummaryCache.getInstance().getAllMeks();
+            MekSummary[] units = cache.getAllMeks();
             for (MekSummary unit : units) {
                 if (unit.getModel().trim().equalsIgnoreCase(entity.getModel().trim()) &&
                           unit.getChassis().trim().equalsIgnoreCase(entity.getChassis().trim())) {

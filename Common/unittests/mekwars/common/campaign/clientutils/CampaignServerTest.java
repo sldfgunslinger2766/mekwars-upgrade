@@ -90,19 +90,19 @@ class CampaignServerTest {
             }
 
             @Override
-            public void sendServerChat(int connectionId, String message) {
-                synchronized (chat) {
-                    chat.add(message);
-                }
-                super.sendServerChat(connectionId, message);
-            }
-
-            @Override
             public void sendServerChat(String message) {
                 synchronized (chat) {
                     chat.add(message);
                 }
                 super.sendServerChat(message);
+            }
+
+            @Override
+            public void sendServerChat(int connectionId, String message) {
+                synchronized (chat) {
+                    chat.add(message);
+                }
+                super.sendServerChat(connectionId, message);
             }
         };
     }
@@ -198,10 +198,10 @@ class CampaignServerTest {
 
     @Test
     void botsOfThisComputerJoin() {
-        connect("War Bot 1", true);
+        connect("Princess 1", true);
 
-        await(() -> findPlayer("War Bot 1") != null);
-        assertFalse(manager.isObserver(findPlayer("War Bot 1")));
+        await(() -> findPlayer("Princess 1") != null);
+        assertFalse(manager.isObserver(findPlayer("Princess 1")));
     }
 
     @Test
@@ -245,6 +245,22 @@ class CampaignServerTest {
         }
         fighter.sendChat("/who");
         await(() -> hasChat("Hanse"));
+    }
+
+    @Test
+    void botDoesNotGiveUpBecauseAPlayerSaysSo() {
+        join("Hanse", Role.FIGHTER);
+        TestClient bot = connect("Princess 1", true);
+        await(() -> findPlayer("Princess 1") != null);
+        Game battle = (Game) server.getGame();
+        battle.getOptions().getOption(OptionsConstants.VICTORY_USE_KILL_COUNT).setValue(true);
+        battle.setPhase(GamePhase.MOVEMENT);
+
+        await(bot::isConnected);
+        bot.sendChat("/defeat");
+
+        await(() -> hasChat("does not give up"));
+        assertFalse(findPlayer("Princess 1").admitsDefeat());
     }
 
     /** MegaMek keeps the seat of a player who loses the connection during the battle. */

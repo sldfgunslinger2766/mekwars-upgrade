@@ -104,6 +104,7 @@ class OperationFieldsTest {
         JPanel panel = new JPanel();
         panel.add(new TurnTimerPanel());
         panel.add(new DeploymentOptionsPanel());
+        panel.add(new BotOptionsPanel());
         return panel;
     }
 

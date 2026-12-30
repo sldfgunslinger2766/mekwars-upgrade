@@ -88,9 +88,9 @@ final class PlayerCommands implements Runnable {
             int round = 0;
             while (true) {
                 Thread.sleep(PAUSE);
-                for (ClientThread battle : new ArrayList<>(client.getMMClients())) {
-                    battlePlayer.play(battle.getMMClient());
-                }
+                // A move changes the map in the window. MegaMek may only do that in the window's own thread: in another
+                // one, both can change the same list, and the window can hang for good.
+                SwingUtilities.invokeAndWait(this::playBattles);
                 round++;
                 if ((round % CHAT_ROUNDS) == 0) {
                     SwingUtilities.invokeAndWait(this::readChat);
@@ -106,6 +106,12 @@ final class PlayerCommands implements Runnable {
             Thread.currentThread().interrupt();
         } catch (Exception ex) {
             log.add("STOPPED by an error: " + ex + " at " + ex.getStackTrace()[0]);
+        }
+    }
+
+    private void playBattles() {
+        for (ClientThread battle : new ArrayList<>(client.getMMClients())) {
+            battlePlayer.play(battle.getMMClient());
         }
     }
 

@@ -18,6 +18,8 @@ CONTENTS
  12. Examples
  13. The turn timer
  14. Hidden units
+ 15. When a bot gives up
+ 16. Leaving a bot for a player
 
 
 1. WHAT BOT PLAYERS DO
@@ -28,7 +30,7 @@ it, or the attacker waits.
 With bot players, the attacked faction can defend itself. The server makes a
 temporary player such as "[Bot] Draconis Combine", gives it a garrison from
 the build tables of its faction, and starts a dedicated host for the battle.
-MegaMek's bot, Princess, commands the garrison there. After the battle, the
+MegaMek's bot, Princess or Caspar, commands the garrison there. After the battle, the
 server resolves the operation as usual, stops the host, and removes the bot
 player and its units.
 
@@ -115,7 +117,12 @@ change the file, do it while the server is stopped.
                                           ProtoMek, BattleArmor, Aero
  BotGunnery                  4            0 (best) to 8
  BotPiloting                 5            0 (best) to 8
- BotBehavior                 DEFAULT      How Princess fights, for example
+ BotType                     Princess     Princess or Caspar. MegaMek calls Caspar
+                                          experimental. This also counts for the
+                                          bots that command the support units of
+                                          players (BotControlsAll)
+ BotMinimumRounds            0            See section 15
+ BotBehavior                 DEFAULT      How the bot fights, for example
                                           BERSERK, COWARDLY, ESCAPE, RUTHLESS
  BotHiddenUnits              false        Bots may hide units, see section 14
  BotHiddenUnitsPercent       50           How many units are hidden
@@ -135,7 +142,8 @@ change the file, do it while the server is stopped.
  BotHostPorts                2360-2369    Ports, from 1024 on
  BotMaxHosts                 2            Hosts at the same time
  BotHostMemory               2048         MB for each host, at least 512
- BotHostStartTimeout         300          Seconds until a host must be ready
+ BotHostStartTimeout         300          Seconds until a host must be connected,
+                                          and again until it has read its units
  BotHostJoinTimeout          600          Seconds to join, and to come back
                                           after leaving
 
@@ -244,7 +252,7 @@ name host.docker.internal.
    and not for attacks on unclaimed land.
  * Bots get the minefields of the operation, but no automatic artillery, gun
    emplacements or MUL armies.
- * There is no time limit for a battle. A battle in which the last units
+ * There is no time limit for a battle, but see section 15. A battle in which the last units
    cannot reach each other keeps the host busy until the player leaves; the
    bot wins then. A turn timer (section 13) limits single turns, but not the
    whole battle. The operation can do that with UseGameTurnLimit.
@@ -417,3 +425,55 @@ edge do not walk on, and deploy before the first initiative as always.
    operation prevents that it takes forever.
  * In battles between players, the client that hosts the battle must have this
    version. Otherwise hidden units never come with walk-on deployment.
+
+
+15. WHEN A BOT GIVES UP
+-----------------------
+The host decides at the end of each round. This also counts for the bots that
+command the support units of players, if no player is on their side.
+
+ * A bot gives up on its own when all units of its side are destroyed,
+   crippled, withdrawing or gone. The battle ends, and the player wins.
+ * It does not give up before the end of round BotMinimumRounds. 0 is no
+   minimum. The operation can have its own number: operation editor, tab
+   "Victory Conditions", or BotMinimumRounds in its file. -1 there, the
+   default, uses the number of the server.
+ * If a player enters /victory, the bot no longer gives up while it can still
+   fight. The chat says why.
+ * If a player enters /defeat once against bots only, the battle ends with this
+   round, and the bot wins.
+ * A bot on the side of a player does what this player does.
+
+VICTORY CONDITIONS OF MEGAMEK come first. The battle ends when they are met,
+and the bot does not give up by itself. They count in this order:
+
+ 1. The conditions of the operation (operation editor, tab "Victory
+    Conditions").
+ 2. If it has none: the conditions in the MegaMek game options of the server.
+    This is only so in battles with bot players. In battles between players,
+    these options are switched off, as before.
+
+A limit of the rounds alone (UseGameTurnLimit) does not keep a beaten bot from
+giving up, because a battle that reaches the limit is a draw.
+
+
+16. LEAVING A BOT FOR A PLAYER
+------------------------------
+With LeaveBotBattleAllowed in an operation (operation editor, tab "Victory
+Conditions", "Players may leave a bot for a player"; off by default), other
+players can still attack somebody who fights a bot in this operation. The
+player gets the usual links to defend, also with the army that is fighting.
+It also counts for proposals to attack from reserve.
+
+ * If the player accepts, the battle with the bot ends at once. It has no
+   result: no pay, no experience, no influence, no losses, no damage and no
+   used ammunition. The player gets the costs of the attack back. The window of
+   the old battle can be closed.
+ * If the player does not accept, there is no penalty while the battle with the
+   bot goes on. The attack waits as usual, and a bot can defend against it
+   after BotDefenseDelay.
+ * The usual limits for opponents count: battle value, immunity, exclusion
+   lists and the same address.
+
+ Good to know: somebody who is losing against a bot can avoid the losses if a
+ friend attacks. Leave the setting off where that matters.

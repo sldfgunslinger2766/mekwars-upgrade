@@ -94,6 +94,7 @@ import mekwars.common.campaign.CCampaign;
 import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.CUser;
+import mekwars.common.campaign.bot.PlayerBots;
 import mekwars.common.campaign.clientutils.GameHost;
 import mekwars.common.campaign.clientutils.GameReport;
 import mekwars.common.campaign.clientutils.SerializeEntity;
@@ -102,6 +103,7 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.clientutils.protocol.ServerConnections;
 import mekwars.common.campaign.operations.BattleRole;
 import mekwars.common.campaign.operations.BattleTicket;
+import mekwars.common.campaign.operations.BotSurrenderRule;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.campaign.operations.MapAllowance;
@@ -1246,7 +1248,8 @@ public final class MWClient extends GameHost implements IClient {
          * process (never have a main frame, so no null check or buffer needed)
          * and call doParseDataHelper() directly.
          */
-        if (data.startsWith(HiddenUnitsLimit.TOKEN + "|") || data.startsWith(GameMasterPermission.TOKEN + "|") || data.startsWith(BattleRole.TOKEN + "|")
+        if (data.startsWith(HiddenUnitsLimit.TOKEN + "|") || data.startsWith(BotSurrenderRule.TOKEN + "|")
+                  || data.startsWith(GameMasterPermission.TOKEN + "|") || data.startsWith(BattleRole.TOKEN + "|")
                   || data.startsWith(MapAllowance.TOKEN + "|")
                   || data.startsWith("US|") || data.startsWith("NU|")
                   || data.startsWith("UG|") || data.startsWith("RGTS|")
@@ -2749,6 +2752,7 @@ public final class MWClient extends GameHost implements IClient {
 
     @Override
     public void stopHost() {
+        reportBeforeClosing();
 
         serverSend("CG");// send close game to server
         try {
@@ -2767,6 +2771,7 @@ public final class MWClient extends GameHost implements IClient {
 
     @Override
     public void goodbye() {
+        reportBeforeClosing();
         SignOff = true;
         if (!isDedicated() && (Status > STATUS_LOGGED_OUT)) {
             getConfig().setParam(
@@ -3757,7 +3762,7 @@ public final class MWClient extends GameHost implements IClient {
         // Only send data for units currently on the board. any units removed from play will have already sent their
         // final update.
         for (Entity ent : ((Game) myServer.getGame()).getEntitiesVector()) {
-            if (ent.getOwner().getName().startsWith("War Bot")
+            if (PlayerBots.isBotOfPlayer(ent.getOwner())
                       || (!(ent instanceof MekWarrior)
                                 && !UnitUtils.hasArmorDamage(ent)
                                 && !UnitUtils.hasISDamage(ent)
@@ -3793,7 +3798,7 @@ public final class MWClient extends GameHost implements IClient {
         // "Running"
         serverSend("SHS|" + myUsername + "|Open");
 
-        if (isDedicated()) {
+        if (isDedicated() && !isClosing()) {
             checkForRestart();
         }
     }

@@ -44,6 +44,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -56,6 +57,7 @@ import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.bot.BotPlayerManager;
 import mekwars.server.campaign.operations.OperationManager;
 import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.campaign.operations.ShortValidator;
@@ -201,6 +203,33 @@ class ReserveAttackCommandsTest extends CommandTestBase {
         send(new DeclineAttackFromReserveCommand(), "Hanse", theodore);
         assertMessage("Hanse: AM:Theodore has declined your proposal");
         assertEquals(0, battlesAfterAnswer(theodore));
+    }
+
+    @Test
+    void invitedPlayerLeavesABattleWithABot() {
+        BotPlayerManager bots = mock(BotPlayerManager.class);
+        doReturn(bots).when(campaign.main()).getBotPlayerManager();
+        ShortOperation battle = mock(ShortOperation.class);
+        when(battle.getName()).thenReturn("Raid");
+        when(battle.isBotBattle()).thenReturn(true);
+        when(battle.getStatus()).thenReturn(ShortOperation.STATUS_IN_PROGRESS);
+        when(operations.getShortOpForPlayer(theodore)).thenReturn(battle);
+        when(theodore.getDutyStatus()).thenReturn(SPlayer.STATUS_FIGHTING);
+        propose();
+
+        assertEquals(0, battlesAfterAnswer(theodore));
+        verify(bots, never()).leaveBattle(any());
+
+        when(raid.getBooleanValue("LeaveBotBattleAllowed")).thenReturn(true);
+        assertEquals(0, battlesAfterAnswer(theodore), "the battle has just been decided");
+
+        when(bots.leaveBattle(theodore)).thenReturn(true);
+        assertEquals(0, battlesAfterAnswer(theodore), "the proposal has been answered");
+        verify(bots, times(1)).leaveBattle(theodore);
+
+        when(hanse.getLastAttackFromReserve()).thenReturn(0L);
+        propose();
+        assertEquals(1, battlesAfterAnswer(theodore));
     }
 
     /** Hanse proposes a battle to Theodore, just now. */

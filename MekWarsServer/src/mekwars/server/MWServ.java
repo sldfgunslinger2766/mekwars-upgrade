@@ -76,6 +76,7 @@ import mekwars.common.MMGame;
 import mekwars.common.campaign.clientutils.GameHost;
 import mekwars.common.campaign.operations.BattleRole;
 import mekwars.common.campaign.operations.BattleTicket;
+import mekwars.common.campaign.operations.BotSurrenderRule;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.campaign.operations.MapAllowance;
@@ -909,7 +910,26 @@ public class MWServ {
         if (battle == null) {
             return;
         }
-        String message = HiddenUnitsLimit.of(campaign.getOpsManager().getOperation(battle.getName())).toMessage();
+        sendToHosts(playerName,
+              HiddenUnitsLimit.of(campaign.getOpsManager().getOperation(battle.getName())).toMessage());
+    }
+
+    /**
+     * Tells the host that a player has joined when bots may give up in the operation of the player. Does nothing if the
+     * player has no operation or is not on a host.
+     *
+     * @param playerName the name of the player
+     */
+    public void sendBotSurrenderRule(String playerName) {
+        SPlayer player = campaign.getPlayer(playerName);
+        ShortOperation battle = (player == null) ? null : campaign.getOpsManager().getShortOpForPlayer(player);
+        if (battle != null) {
+            sendToHosts(playerName, BotSurrenderRule.of(campaign.getOpsManager().getOperation(battle.getName()),
+                  campaign::getConfig).toMessage());
+        }
+    }
+
+    private void sendToHosts(String playerName, String message) {
         for (MMGame game : games.values()) {
             boolean isPlayerHere = game.getCurrentPlayers().stream().anyMatch(playerName::equalsIgnoreCase);
             if (isPlayerHere) {
@@ -1033,6 +1053,7 @@ public class MWServ {
                         myCommunicator.broadcastComm("SL|JG|" + toUpdate.getHostName() + "|" + name);
                     }
                     sendHiddenUnitsLimit(name);
+                    sendBotSurrenderRule(name);
                     sendMapAllowance(name);
                     sendGameMasterPermission(name);
                 }

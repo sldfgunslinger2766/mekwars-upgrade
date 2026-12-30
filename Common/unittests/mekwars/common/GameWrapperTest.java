@@ -53,7 +53,8 @@ class GameWrapperTest {
     void playBattle() {
         addPlayer(0, "Hanse", WINNING_TEAM);
         addPlayer(1, "Theodore", WINNING_TEAM + 1);
-        addPlayer(2, "War Bot 1", WINNING_TEAM);
+        addPlayer(2, "Princess 1", WINNING_TEAM);
+        game.getPlayer(2).setBot(true);
         game.setVictoryTeam(WINNING_TEAM);
     }
 
@@ -69,7 +70,7 @@ class GameWrapperTest {
 
     @Test
     void playersOfTheTeamHaveWon() {
-        assertEquals(List.of("Hanse", "War Bot 1"), new GameWrapper(game).getWinners());
+        assertEquals(List.of("Hanse", "Princess 1"), new GameWrapper(game).getWinners());
     }
 
     /** MegaMek removes players who close it while it shows the result. */
@@ -79,5 +80,15 @@ class GameWrapperTest {
         game.removePlayer(2);
 
         assertEquals(List.of("Hanse"), new GameWrapper(game).getWinners());
+    }
+
+    /** The bot players of the campaign have units that the campaign knows. */
+    @Test
+    void botPlayerOfTheCampaignWhoHasLeftStillWins() {
+        addPlayer(3, "[Bot] Davion", WINNING_TEAM);
+        game.getPlayer(3).setBot(true);
+        game.removePlayer(3);
+
+        assertEquals(List.of("Hanse", "Princess 1", "[Bot] Davion"), new GameWrapper(game).getWinners());
     }
 }

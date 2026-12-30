@@ -57,6 +57,7 @@ import java.util.Set;
  * @param botName           the name of the bot player, as the campaign knows it
  * @param attackerName      the name of the player who fights the bot
  * @param startingEdge      the deployment zone of the bot, in the numbers of MegaMek
+ * @param botType           the name of the bot of MegaMek, Princess or Caspar
  * @param behavior          the name of the behavior settings of MegaMek's bot
  * @param conventionalMines the number of conventional minefields of the bot
  * @param vibraMines        the number of vibrabomb minefields of the bot
@@ -65,8 +66,8 @@ import java.util.Set;
  * @param serverCertificate the fingerprint of the certificate of the campaign server, the only one that the host trusts
  */
 public record BotBattleSettings(String hostName, String password, String serverAddress, int serverPort, int dataPort,
-      int gamePort, String botName, String attackerName, int startingEdge, String behavior, int conventionalMines,
-      int vibraMines, int hiddenPercent, int joinTimeout, String serverCertificate) {
+      int gamePort, String botName, String attackerName, int startingEdge, String botType, String behavior,
+      int conventionalMines, int vibraMines, int hiddenPercent, int joinTimeout, String serverCertificate) {
 
     /** The option of the dedicated host that is followed by the path of the settings */
     public static final String OPTION = "--bot-battle";
@@ -97,6 +98,7 @@ public record BotBattleSettings(String hostName, String password, String serverA
     private static final String BOT_NAME = "botName";
     private static final String ATTACKER_NAME = "attackerName";
     private static final String STARTING_EDGE = "startingEdge";
+    private static final String BOT_TYPE = "botType";
     private static final String BEHAVIOR = "behavior";
     private static final String CONVENTIONAL_MINES = "conventionalMines";
     private static final String VIBRA_MINES = "vibraMines";
@@ -119,6 +121,7 @@ public record BotBattleSettings(String hostName, String password, String serverA
         properties.setProperty(BOT_NAME, botName);
         properties.setProperty(ATTACKER_NAME, attackerName);
         properties.setProperty(STARTING_EDGE, Integer.toString(startingEdge));
+        properties.setProperty(BOT_TYPE, botType);
         properties.setProperty(BEHAVIOR, behavior);
         properties.setProperty(CONVENTIONAL_MINES, Integer.toString(conventionalMines));
         properties.setProperty(VIBRA_MINES, Integer.toString(vibraMines));
@@ -163,6 +166,7 @@ public record BotBattleSettings(String hostName, String password, String serverA
               getText(properties, BOT_NAME),
               getText(properties, ATTACKER_NAME),
               getNumber(properties, STARTING_EDGE),
+              getText(properties, BOT_TYPE),
               getText(properties, BEHAVIOR),
               getNumber(properties, CONVENTIONAL_MINES),
               getNumber(properties, VIBRA_MINES),

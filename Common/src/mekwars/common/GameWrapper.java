@@ -41,6 +41,7 @@ import megamek.common.Player;
 import megamek.common.game.Game;
 import megamek.common.units.Entity;
 import megamek.logging.MMLogger;
+import mekwars.common.campaign.bot.PlayerBots;
 
 /**
  * Adapts a MegaMek {@link Game} instance to the narrower {@link GameInterface} contract used by MekWars.
@@ -99,7 +100,7 @@ public class GameWrapper implements GameInterface {
             if ((owner != null) && (owner.getTeam() == game.getVictoryTeam())) {
                 String name = owner.getName().trim();
                 // the bots of players do not belong to the campaign
-                if (!winners.contains(name) && !name.startsWith("War Bot")) {
+                if (!winners.contains(name) && !PlayerBots.isBotOfPlayer(owner)) {
                     winners.add(name);
                 }
             }

@@ -98,6 +98,7 @@ import mekwars.common.campaign.CCampaign;
 import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.bot.BotBattleSettings;
+import mekwars.common.campaign.bot.PlayerBots;
 import mekwars.common.campaign.clientutils.GameHost;
 import mekwars.common.campaign.clientutils.IClientUser;
 import mekwars.common.campaign.clientutils.SerializeEntity;
@@ -106,6 +107,7 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.clientutils.protocol.ServerConnections;
 import mekwars.common.campaign.operations.BattleRole;
 import mekwars.common.campaign.operations.BattleTicket;
+import mekwars.common.campaign.operations.BotSurrenderRule;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.campaign.operations.MapAllowance;
@@ -187,6 +189,9 @@ public final class MWDedHost extends GameHost implements IClient {
     private final BotBattleSettings botBattle;
     /** The battle of a bot on this host, or {@code null}; the thread of the game reads it */
     private volatile BotBattle runningBattle;
+    /** The units of the bot; {@code null} until they are read */
+    private volatile @Nullable List<Entity> garrison;
+    private boolean isReadingGarrison = false;
 
 
     public MWDedHost(DedConfig config) {
@@ -743,6 +748,10 @@ public final class MWDedHost extends GameHost implements IClient {
 
     @Override
     public void startHost(boolean dedicated, boolean deploy, boolean loadSavegame) {
+        if ((botBattle != null) && (garrison == null)) {
+            readGarrison();
+            return;
+        }
 
         // reread the config to allow the user to change setting during runtime
         String ip = "127.0.0.1";
@@ -821,10 +830,31 @@ public final class MWDedHost extends GameHost implements IClient {
         cs.setStampFilenames(Boolean.parseBoolean(getserverConfigs("MMTimeStampLogFile")));
 
         if (botBattle != null) {
-            runningBattle = new BotBattle(botBattle, Path.of(""), (Game) myServer.getGame(),
-                  this::sendGameReport);
+            runningBattle = new BotBattle(botBattle, garrison, (Game) myServer.getGame(), this::reportResult);
             new Thread(runningBattle, "Bot Battle").start();
         }
+    }
+
+    /**
+     * Reads the units of the bot, and only then opens the battle, because the players are told that they can join as
+     * soon as it is open. This can take minutes on a busy computer. The thread that calls this must go on answering the
+     * campaign server, so another one does the work.
+     */
+    private synchronized void readGarrison() {
+        if (isReadingGarrison) {
+            return;
+        }
+        isReadingGarrison = true;
+        new Thread(() -> {
+            try {
+                garrison = BotBattle.loadGarrison(Path.of(BotBattleSettings.GARRISON_FILE_NAME));
+                LOGGER.info("The units of the bot are read, opening the battle.");
+                startHost(true, false, false);
+            } catch (Exception exception) {
+                LOGGER.error(exception, "Unable to prepare the battle of the bot");
+                exitIfBotBattle("The battle could not be prepared");
+            }
+        }, "Bot Garrison").start();
     }
 
     @Override
@@ -890,9 +920,9 @@ public final class MWDedHost extends GameHost implements IClient {
          * have a main frame, so no null check or buffer needed) and call
          * doParseDataHelper() directly.
          */
-        if (data.startsWith(HiddenUnitsLimit.TOKEN + "|") ||
-                  data.startsWith(GameMasterPermission.TOKEN + "|") || data.startsWith(BattleRole.TOKEN + "|")
-                  || data.startsWith(MapAllowance.TOKEN + "|") ||
+        if (data.startsWith(HiddenUnitsLimit.TOKEN + "|") || data.startsWith(BotSurrenderRule.TOKEN + "|") ||
+                  data.startsWith(GameMasterPermission.TOKEN + "|") || data.startsWith(BattleRole.TOKEN + "|") ||
+                  data.startsWith(MapAllowance.TOKEN + "|") ||
                   data.startsWith("US|") ||
                   data.startsWith("NU|") ||
                   data.startsWith("UG|") ||
@@ -2014,6 +2044,7 @@ public final class MWDedHost extends GameHost implements IClient {
     // Stop & send the close game event to the Server
     @Override
     public void stopHost() {
+        reportBeforeClosing();
 
         serverSend("CG");// send close game to server
         try {
@@ -2034,6 +2065,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
     @Override
     public void goodbye() {
+        reportBeforeClosing();
         SignOff = true;
         if (Status != STATUS_DISCONNECTED) {
             // serverSend("GB");
@@ -2457,7 +2489,7 @@ public final class MWDedHost extends GameHost implements IClient {
         // any units removed from play will have already sent thier final
         // update.
         for (Entity ent : ((Game) myServer.getGame()).getEntitiesVector()) {
-            if (ent.getOwner().getName().startsWith("War Bot")
+            if (PlayerBots.isBotOfPlayer(ent.getOwner())
                       || (!(ent instanceof MekWarrior)
                                 && !UnitUtils.hasArmorDamage(ent)
                                 && !UnitUtils.hasISDamage(ent)
@@ -2554,7 +2586,7 @@ public final class MWDedHost extends GameHost implements IClient {
         Enumeration<Entity> en = ((Game)myServer.getGame()).getDevastatedEntities();
         while (en.hasMoreElements()) {
             Entity ent = en.nextElement();
-            if (ent.getOwner().getName().startsWith("War Bot")) {
+            if (PlayerBots.isBotOfPlayer(ent.getOwner())) {
                 continue;
             }
             result.append(SerializeEntity.serializeEntity(ent, true, false, isUsingAdvanceRepairs()));
@@ -2563,7 +2595,7 @@ public final class MWDedHost extends GameHost implements IClient {
         en = ((Game)myServer.getGame()).getGraveyardEntities();
         while (en.hasMoreElements()) {
             Entity ent = en.nextElement();
-            if (ent.getOwner().getName().startsWith("War Bot")) {
+            if (PlayerBots.isBotOfPlayer(ent.getOwner())) {
                 continue;
             }
             result.append(SerializeEntity.serializeEntity(ent, true, false, isUsingAdvanceRepairs()));
@@ -2573,7 +2605,7 @@ public final class MWDedHost extends GameHost implements IClient {
         en = ((Game)myServer.getGame()).getEntities();
         while (en.hasMoreElements()) {
             Entity ent = en.nextElement();
-            if (ent.getOwner().getName().startsWith("War Bot")) {
+            if (PlayerBots.isBotOfPlayer(ent.getOwner())) {
                 continue;
             }
             result.append(SerializeEntity.serializeEntity(ent, true, false, isUsingAdvanceRepairs()));
@@ -2582,7 +2614,7 @@ public final class MWDedHost extends GameHost implements IClient {
         en = ((Game)myServer.getGame()).getRetreatedEntities();
         while (en.hasMoreElements()) {
             Entity ent = en.nextElement();
-            if (ent.getOwner().getName().startsWith("War Bot")) {
+            if (PlayerBots.isBotOfPlayer(ent.getOwner())) {
                 continue;
             }
             result.append(SerializeEntity.serializeEntity(ent, true, false, isUsingAdvanceRepairs()));
@@ -2603,7 +2635,7 @@ public final class MWDedHost extends GameHost implements IClient {
 
         // myServer.resetGame();
 
-        if (isDedicated() && (botBattle == null)) {
+        if (isDedicated() && (botBattle == null) && !isClosing()) {
             checkForRestart();
         }
     }
@@ -2664,7 +2696,7 @@ public final class MWDedHost extends GameHost implements IClient {
         Enumeration<Entity> en = myGame.getDevastatedEntities();
         while (en.hasMoreElements()) {
             Entity ent = en.nextElement();
-            if (ent.getOwner().getName().startsWith("War Bot")) {
+            if (PlayerBots.isBotOfPlayer(ent.getOwner())) {
                 continue;
             }
             result.append(SerializeEntity.serializeEntity(ent, true, false, usingAdvancedRepairs));
@@ -2673,7 +2705,7 @@ public final class MWDedHost extends GameHost implements IClient {
         en = myGame.getGraveyardEntities();
         while (en.hasMoreElements()) {
             Entity ent = en.nextElement();
-            if (ent.getOwner().getName().startsWith("War Bot")) {
+            if (PlayerBots.isBotOfPlayer(ent.getOwner())) {
                 continue;
             }
             result.append(SerializeEntity.serializeEntity(ent, true, false, usingAdvancedRepairs));
@@ -2683,7 +2715,7 @@ public final class MWDedHost extends GameHost implements IClient {
         Iterator<Entity> en2 = myGame.getEntities();
         while (en2.hasNext()) {
             Entity ent = en2.next();
-            if (ent.getOwner().getName().startsWith("War Bot")) {
+            if (PlayerBots.isBotOfPlayer(ent.getOwner())) {
                 continue;
             }
             result.append(SerializeEntity.serializeEntity(ent, true, false, usingAdvancedRepairs));
@@ -2692,7 +2724,7 @@ public final class MWDedHost extends GameHost implements IClient {
         en = myGame.getRetreatedEntities();
         while (en.hasMoreElements()) {
             Entity ent = en.nextElement();
-            if (ent.getOwner().getName().startsWith("War Bot")) {
+            if (PlayerBots.isBotOfPlayer(ent.getOwner())) {
                 continue;
             }
             result.append(SerializeEntity.serializeEntity(ent, true, false, usingAdvancedRepairs));

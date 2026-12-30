@@ -168,6 +168,36 @@ class BotPlayerManagerTest {
         assertTrue(manager.isReportAccepted(battle, "Anybody"));
         when(battle.isBotBattle()).thenReturn(true);
         assertFalse(manager.isReportAccepted(battle, "Anybody"));
+        when(battle.isBotBattle()).thenReturn(false);
+        assertFalse(manager.isReportAccepted(battle, "[Dedicated] Bot-1"), "the player has left its battle");
+    }
+
+    @Test
+    void leftBattleIsCancelled() {
+        when(battle.isBotBattle()).thenReturn(true);
+        when(battle.getStatus()).thenReturn(ShortOperation.STATUS_IN_PROGRESS);
+        when(campaign.operations().getShortOpForPlayer(hanse)).thenReturn(battle);
+        when(campaign.operations().getOperation("Raid")).thenReturn(
+              new Operation("Raid", new DefaultOperation(), settings("LeaveBotBattleAllowed", "true")));
+        when(hanse.getDutyStatus()).thenReturn(SPlayer.STATUS_ACTIVE);
+
+        assertTrue(manager.leaveBattle(hanse));
+
+        verify(campaign.operations()).terminateOperation(battle, I_OperationManager.TERM_LEFT_BOT, null);
+    }
+
+    private static Properties settings(String key, String value) {
+        Properties settings = new Properties();
+        settings.setProperty(key, value);
+        return settings;
+    }
+
+    @Test
+    void hostHasTimeToReadItsUnitsAfterTheSignOn() {
+        assertFalse(BotPlayerManager.isLate(301_000, 1_000, 0, 300));
+        assertTrue(BotPlayerManager.isLate(301_001, 1_000, 0, 300));
+        assertFalse(BotPlayerManager.isLate(500_000, 1_000, 200_000, 300));
+        assertTrue(BotPlayerManager.isLate(500_001, 1_000, 200_000, 300));
     }
 
     @Test
