@@ -1,5 +1,5 @@
 # Checks out MegaMek, MegaMekLab, MekHQ and mm-data next to MekWars, and sets up Java and Gradle. The build needs them as
-# sibling folders. If the author of a pull request has a branch with the same name in their fork of one of these
+# sibling folders. It takes the release in suite-release.properties, so that new commits there cannot break this build. If the author of a pull request has a branch with the same name in their fork of one of these
 # repositories, that branch is used, so that a change across repositories can be tested together.
 name: Set up the MegaMek suite
 description: Checks out the sibling repositories and sets up Java and Gradle
@@ -12,13 +12,14 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Find the right branches
+    - name: Find the right versions
       id: find
       shell: bash
       env:
         EVENT_NAME: ${{ github.event_name }}
         PR_FORK_OWNER: ${{ github.event.pull_request.head.repo.owner.login }}
         PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        RELEASE_FILE: ${{ github.action_path }}/suite-release.properties
       run: |
         fork_owner=
         head_ref=
@@ -29,18 +30,22 @@ runs:
 
         for repository in mm-data megamek megameklab mekhq; do
           source="MegaMek/${repository}"
-          branch=main
+          ref="$(sed -n "s/^${repository}=//p" "$RELEASE_FILE" | tr -d '\r')"
+          if [[ ! "$ref" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::suite-release.properties has no commit for ${repository}"
+            exit 1
+          fi
           # Only consider fork branches for unprivileged pull_request events.
           # A branch called main is not meant for this pull request.
           if [[ -n "$head_ref" && "$head_ref" != main ]] && GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code --heads \
               "https://github.com/${fork_owner}/${repository}.git" "refs/heads/${head_ref}" > /dev/null 2>&1; then
             source="${fork_owner}/${repository}"
-            branch="$head_ref"
+            ref="$head_ref"
           fi
-          echo "${repository}: ${source}, ${branch}"
+          echo "${repository}: ${source}, ${ref}"
           {
             echo "${repository}-repository=${source}"
-            echo "${repository}-branch=${branch}"
+            echo "${repository}-ref=${ref}"
           } >> "$GITHUB_OUTPUT"
         done
 
@@ -48,7 +53,7 @@ runs:
       uses: actions/checkout@v7
       with:
         repository: ${{ steps.find.outputs.mm-data-repository }}
-        ref: ${{ steps.find.outputs.mm-data-branch }}
+        ref: ${{ steps.find.outputs.mm-data-ref }}
         path: mm-data
         persist-credentials: false
 
@@ -56,7 +61,7 @@ runs:
       uses: actions/checkout@v7
       with:
         repository: ${{ steps.find.outputs.megamek-repository }}
-        ref: ${{ steps.find.outputs.megamek-branch }}
+        ref: ${{ steps.find.outputs.megamek-ref }}
         path: megamek
         persist-credentials: false
 
@@ -64,7 +69,7 @@ runs:
       uses: actions/checkout@v7
       with:
         repository: ${{ steps.find.outputs.megameklab-repository }}
-        ref: ${{ steps.find.outputs.megameklab-branch }}
+        ref: ${{ steps.find.outputs.megameklab-ref }}
         path: megameklab
         persist-credentials: false
 
@@ -72,7 +77,7 @@ runs:
       uses: actions/checkout@v7
       with:
         repository: ${{ steps.find.outputs.mekhq-repository }}
-        ref: ${{ steps.find.outputs.mekhq-branch }}
+        ref: ${{ steps.find.outputs.mekhq-ref }}
         path: mekhq
         persist-credentials: false
 
