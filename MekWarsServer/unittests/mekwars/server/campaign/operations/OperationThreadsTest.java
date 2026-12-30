@@ -121,7 +121,7 @@ class OperationThreadsTest {
     @ParameterizedTest
     @CsvSource({ "1, false", "2, true", "3, true" })
     @Timeout(30)
-    void freeForAllBeginsWithTheMinimumOfPlayers(int defenders, boolean begins) {
+    void freeForAllBeginsWithTheMinimumOfPlayers(int defenders, boolean begins) throws InterruptedException {
         Operation operation = mock(Operation.class);
         when(operation.getBooleanValue("FreeForAllOperation")).thenReturn(true);
         when(operation.getIntValue("MinNumberOfPlayers")).thenReturn(3);
@@ -132,7 +132,9 @@ class OperationThreadsTest {
         when(battle.getDefenders()).thenReturn(players(defenders));
         when(campaign.operations().getRunningOps()).thenReturn(new TreeMap<>(Map.of(7, battle)));
 
-        new OpsChickenThread(hanse, 7, "Brawl", "").run();
+        OpsChickenThread thread = new OpsChickenThread(hanse, 7, "Brawl", "");
+        thread.start();
+        thread.join();
 
         verify(battle, times(begins ? 1 : 0)).changeStatus(ShortOperation.STATUS_IN_PROGRESS);
         verify(campaign.operations(), times(begins ? 0 : 1))
