@@ -53,6 +53,9 @@ import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.market.MarketListing;
 
+/**
+ * Places a bid in an auction of the black market.
+ */
 public class BidCommand implements Command {
 
     int accessLevel = 0;

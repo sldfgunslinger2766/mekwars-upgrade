@@ -65,6 +65,10 @@ package mekwars.server.campaign;
 import mekwars.common.Unit;
 import megamek.logging.MMLogger;
 
+/**
+ * Artillery or gun emplacements that a side gets in addition for one battle. They are created at random up to a battle
+ * value, and do not belong to a player.
+ */
 public class AutoArmy {
     private static final MMLogger LOGGER = MMLogger.create(AutoArmy.class);
 

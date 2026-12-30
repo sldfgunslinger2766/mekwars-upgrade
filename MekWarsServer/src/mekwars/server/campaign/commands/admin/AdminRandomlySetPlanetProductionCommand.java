@@ -53,6 +53,10 @@ import mekwars.common.House;
 import mekwars.common.Planet;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Gives every planet a random component production between two values, or none. The administrator must confirm this
+ * twice.
+ */
 public class AdminRandomlySetPlanetProductionCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

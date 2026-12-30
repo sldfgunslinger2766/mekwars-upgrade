@@ -91,6 +91,10 @@ import mekwars.server.util.StringUtil;
 
 // IMPORTS
 
+/**
+ * One battle of the campaign, from the attack to the payment. It holds the players, their armies, the planet and the
+ * status, and sends the players and the host what they need to play it in MegaMek.
+ */
 public class ShortOperation implements Comparable<Object> {
     private static final MMLogger LOGGER = MMLogger.create(ShortOperation.class);
     // IVARS

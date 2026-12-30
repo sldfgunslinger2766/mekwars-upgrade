@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.server.campaign.CampaignMain;
 
 //Syntax removesong#songname
+/**
+ * Removes a song from the songs of the command {@code SingASong}.
+ */
 public class RemoveSongCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

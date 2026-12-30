@@ -53,6 +53,9 @@ import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 
+/**
+ * Gives a pilot from the player's personal queue to another player.
+ */
 public class TransferPilotCommand implements Command {
 
     int accessLevel = 0;

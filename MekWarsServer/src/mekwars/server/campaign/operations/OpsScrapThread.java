@@ -52,6 +52,9 @@ import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.util.StringUtil;
 
+/**
+ * Gives a player some time after a battle to scrap salvaged units for money. The total payment has a limit.
+ */
 public class OpsScrapThread extends Thread {
     private static final MMLogger LOGGER = MMLogger.create(OpsScrapThread.class);
 

@@ -42,6 +42,10 @@ import java.net.URISyntaxException;
 
 import mekwars.updaters.utils.IOUtil;
 
+/**
+ * A version of the program in a {@link Repository}: a folder with files, and the {@link VersionManifest} that lists
+ * them.
+ */
 public class Version {
     protected Repository repository_;
     protected String version_;

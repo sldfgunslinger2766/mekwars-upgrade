@@ -52,6 +52,10 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Obsolete command that once set the gravity of a planet. It only refers to {@code SetAdvancedPlanetTerrain}, because
+ * each terrain of a planet now has its own conditions.
+ */
 public class AdminSetPlanetGravityCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

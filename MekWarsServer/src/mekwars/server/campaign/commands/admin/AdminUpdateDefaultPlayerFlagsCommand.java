@@ -37,6 +37,9 @@ import mekwars.common.flags.PlayerFlags;
 import mekwars.server.campaign.CampaignMain;
 
 
+/**
+ * Sets, adds or deletes the default flags of players, and tells all clients.
+ */
 public class AdminUpdateDefaultPlayerFlagsCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

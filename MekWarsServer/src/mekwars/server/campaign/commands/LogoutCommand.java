@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Logs a player out of the campaign. Players who fight, or who became active only a short time ago, cannot log out.
+ */
 public class LogoutCommand implements Command {
 
     String syntax = "";

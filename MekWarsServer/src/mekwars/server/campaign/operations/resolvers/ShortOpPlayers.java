@@ -39,6 +39,9 @@ import java.util.Vector;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.SPlayer;
 
+/**
+ * The teams of a battle, by their numbers.
+ */
 public class ShortOpPlayers {
     private final static MMLogger LOGGER = MMLogger.create(ShortOpPlayers.class);
     private final HashMap<Integer, Team> teams;

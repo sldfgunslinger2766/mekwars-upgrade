@@ -55,6 +55,9 @@ import mekwars.common.util.StringUtils;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Hires technicians, who maintain units or, on servers with advanced repairs, repair them.
+ */
 public class HireTechsCommand implements Command {
 
     int accessLevel = 0;

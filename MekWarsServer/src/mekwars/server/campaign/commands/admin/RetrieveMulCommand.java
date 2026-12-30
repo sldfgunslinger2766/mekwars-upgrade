@@ -53,6 +53,9 @@ import mekwars.common.util.SafePath;
 import mekwars.server.campaign.CampaignMain;
 
 
+/**
+ * Sends one MUL file from {@code data/armies} to the client.
+ */
 public class RetrieveMulCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(RetrieveMulCommand.class);
 

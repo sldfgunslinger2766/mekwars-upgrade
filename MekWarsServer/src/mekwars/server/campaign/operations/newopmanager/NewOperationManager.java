@@ -35,6 +35,10 @@ package mekwars.server.campaign.operations.newopmanager;
 
 import mekwars.common.campaign.operations.Operation;
 
+/**
+ * The alternative manager of operations, for servers with the setting {@code UseNewOpManager}. So far, it passes the
+ * work on to an {@code OperationManager}.
+ */
 public class NewOperationManager extends AbstractOperationManager implements I_OperationManager {
 
     private mekwars.server.campaign.operations.OperationManager tempOpManager = new mekwars.server.campaign.operations.OperationManager();

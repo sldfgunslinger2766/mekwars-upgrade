@@ -52,6 +52,10 @@ package mekwars.server.campaign.commands;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.util.ExclusionList;
 
+/**
+ * Adds somebody to the player's no-play list, or removes them from it. These two players then cannot fight each other.
+ * The player must confirm the change.
+ */
 public class NoPlayCommand implements Command {
 
     int accessLevel = 0;

@@ -67,6 +67,9 @@ import mekwars.server.util.ConnectionCounter;
 import mekwars.server.util.ConnectionLimits;
 import mekwars.server.util.SocketCloser;
 
+/**
+ * The chat server. It accepts the connections of clients, signs users on and off, and manages the chat rooms.
+ */
 public class MWChatServer implements ICommands {
     private static final MMLogger LOGGER = MMLogger.create(MWChatServer.class);
 

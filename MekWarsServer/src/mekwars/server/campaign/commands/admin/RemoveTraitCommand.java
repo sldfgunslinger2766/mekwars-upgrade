@@ -52,6 +52,10 @@ import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
 
+/**
+ * Removes a pilot trait from a faction or from the common traits. The administrator must confirm this with
+ * {@code CONFIRM}.
+ */
 public class RemoveTraitCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(RemoveTraitCommand.class);
 

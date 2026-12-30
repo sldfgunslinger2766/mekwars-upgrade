@@ -39,6 +39,9 @@
  */
 package mekwars.server.MWChatServer.auth;
 
+/**
+ * The result of a sign-on: the name of the user and the user level.
+ */
 public class Auth {
     private final String _userId;
     private final int _level;

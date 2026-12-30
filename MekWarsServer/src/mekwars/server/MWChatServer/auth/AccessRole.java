@@ -33,6 +33,9 @@
 
 package mekwars.server.MWChatServer.auth;
 
+/**
+ * The standard user levels, from {@link #NONE} to {@link #SERVER}. A higher number means more rights.
+ */
 public enum AccessRole {
     NONE(0),
     GUEST(1),

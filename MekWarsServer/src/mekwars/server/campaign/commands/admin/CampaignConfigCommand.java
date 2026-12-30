@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands.admin;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Reads the settings of the campaign from their file again.
+ */
 public class CampaignConfigCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(CampaignConfigCommand.class);
 

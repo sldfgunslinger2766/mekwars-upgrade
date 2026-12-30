@@ -60,6 +60,10 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.operations.newopmanager.I_OperationManager;
 
 //TODO: remove "unused" once longs are running
+/**
+ * Checks whether a player may start a long operation against a planet, and names the reasons if not. It is not used at
+ * present.
+ */
 public class LongValidator {
 
     //these failures are immediate (reserved, through 100)

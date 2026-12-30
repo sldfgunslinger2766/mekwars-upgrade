@@ -53,6 +53,9 @@ import mekwars.common.House;
 import mekwars.server.campaign.CampaignMain;
 
 
+/**
+ * Lists the groups of players who are known to share an IP address, as far as the players are online.
+ */
 public class ListMultiPlayerGroupsCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;

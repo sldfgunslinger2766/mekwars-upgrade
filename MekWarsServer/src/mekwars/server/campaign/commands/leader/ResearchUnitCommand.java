@@ -58,6 +58,9 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SUnit;
 
+/**
+ * Pays for research on a unit, which adds the unit to the build tables of the faction.
+ */
 public class ResearchUnitCommand implements mekwars.server.campaign.commands.Command {
 
     // Starting out at mod level this can be lowered as needed

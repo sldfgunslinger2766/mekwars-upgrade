@@ -74,6 +74,10 @@ import mekwars.server.campaign.pilot.SPilot;
  *
  */
 
+/**
+ * Changes the configuration of an omni unit to another variant, or lists the variants that are available and what they
+ * cost.
+ */
 public class RepodCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(RepodCommand.class);
 

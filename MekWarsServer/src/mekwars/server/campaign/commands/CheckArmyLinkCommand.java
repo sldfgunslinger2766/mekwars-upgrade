@@ -52,6 +52,10 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Shows how the C3 units in an army of a fighting player are linked. Administrators can also see this for players who
+ * do not fight.
+ */
 public class CheckArmyLinkCommand implements Command {
 
     int accessLevel = 0;

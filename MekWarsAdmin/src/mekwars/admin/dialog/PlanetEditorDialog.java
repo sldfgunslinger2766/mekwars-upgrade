@@ -79,6 +79,9 @@ import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.dialogs.BoardDialog;
 import mekwars.common.util.SpringLayoutHelper;
 
+/**
+ * Window in which administrators edit planets: owners, factories, terrains and other properties.
+ */
 public final class PlanetEditorDialog implements ActionListener, KeyListener {
     private static final MMLogger LOGGER = MMLogger.create(PlanetEditorDialog.class);
     private static final ResourceBundle MESSAGES =

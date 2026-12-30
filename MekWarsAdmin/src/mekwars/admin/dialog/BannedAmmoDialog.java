@@ -71,6 +71,9 @@ import mekwars.common.House;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.SpringLayoutHelper;
 
+/**
+ * Window in which administrators choose the munitions that are banned, on the whole server or for one faction.
+ */
 public final class BannedAmmoDialog implements ActionListener {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.admin.dialog.BannedAmmoDialog");
     private static final MMLogger LOGGER = MMLogger.create(BannedAmmoDialog.class);

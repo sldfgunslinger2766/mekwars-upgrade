@@ -36,6 +36,9 @@ package mekwars.server.campaign.commands;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.util.ChristmasHandler;
 
+/**
+ * Tells whether the Christmas season of the server is on, and when it begins and ends.
+ */
 public class IsItChristmasCommand implements Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

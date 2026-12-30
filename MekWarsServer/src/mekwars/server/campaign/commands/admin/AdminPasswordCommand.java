@@ -52,6 +52,10 @@ import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.util.MWPasswd;
 
+/**
+ * Manages the accounts of the server: saves the password file, removes the password of a player, or sets the user level
+ * of a player.
+ */
 public class AdminPasswordCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(AdminPasswordCommand.class);
 

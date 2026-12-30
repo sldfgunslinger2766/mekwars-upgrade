@@ -36,6 +36,10 @@ package mekwars.server.campaign.autoresolve;
 import megamek.common.units.Entity;
 import mekwars.common.GameInterface;
 
+/**
+ * The state of a battle that the server resolves without MegaMek: the units of both sides, the distances between them,
+ * and who has won.
+ */
 public class Battlefield implements GameInterface {
 
     private java.util.Hashtable<VirtualUnit, java.util.Hashtable<VirtualUnit, Integer>> distance = new java.util.Hashtable<VirtualUnit, java.util.Hashtable<VirtualUnit, Integer>>();

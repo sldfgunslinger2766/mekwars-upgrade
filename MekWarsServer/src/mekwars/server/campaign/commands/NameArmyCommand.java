@@ -53,6 +53,9 @@ import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
 
 
+/**
+ * Names an army. The name {@code clear} removes it.
+ */
 public class NameArmyCommand implements Command {
 
     int accessLevel = 0;

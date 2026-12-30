@@ -50,6 +50,9 @@ package mekwars.server.campaign.commands;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.util.ChatRoom;
 
+/**
+ * Creates a chat room, which can be private. Each player can have only one.
+ */
 public class CreateChatRoomCommand implements Command {
 
     int accessLevel = 0;

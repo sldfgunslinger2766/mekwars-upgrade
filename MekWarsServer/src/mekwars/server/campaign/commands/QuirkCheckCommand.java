@@ -36,6 +36,10 @@ import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
 //@salient a command to make sure hosts are using same quirk files
+/**
+ * Compares the quirk files of a player who hosts a battle with those of the server, and warns the player if they
+ * differ. The client sends the lengths of its files.
+ */
 public class QuirkCheckCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(QuirkCheckCommand.class);
     int accessLevel = 0;

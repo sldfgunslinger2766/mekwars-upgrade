@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands.leader;
 import mekwars.common.SubFaction;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Lets a leader move a player of the same faction to a higher subfaction.
+ */
 public class PromotePlayerCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = CampaignMain.campaignMain.getIntegerConfig("factionLeaderLevel");

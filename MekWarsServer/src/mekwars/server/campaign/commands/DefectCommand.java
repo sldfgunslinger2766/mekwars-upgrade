@@ -50,6 +50,10 @@ import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.util.HouseRankingHelpContainer;
 import mekwars.server.util.MWPasswd;
 
+/**
+ * Moves a player to another faction. The player sees the losses first, and must confirm them. With the setting
+ * {@code AllowSinglePlayerFactions}, players can also found a faction of their own.
+ */
 public class DefectCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(DefectCommand.class);
 

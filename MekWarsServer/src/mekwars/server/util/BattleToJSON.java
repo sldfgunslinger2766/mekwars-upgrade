@@ -40,6 +40,10 @@ import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
 //@salient - so for now this will be basic, it wont handle salvage or draw games.
+/**
+ * Writes the result of a battle to a JSON file in {@code data/django/battles}, for use by other programs. This only
+ * works for battles of two players that did not end in a draw.
+ */
 public class BattleToJSON {
     private static final MMLogger LOGGER = MMLogger.create(BattleToJSON.class);
     private static final ObjectMapper MAPPER = new ObjectMapper();

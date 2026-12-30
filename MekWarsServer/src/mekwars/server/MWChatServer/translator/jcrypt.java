@@ -42,6 +42,10 @@
  ****************************************************************************/
 package mekwars.server.MWChatServer.translator;
 
+/**
+ * The password encryption of the old Unix command {@code crypt}. It is only suitable for the passwords in old files,
+ * not for new ones.
+ */
 public class jcrypt {
     private static final int ITERATIONS = 16;
     private static final int con_salt[] =

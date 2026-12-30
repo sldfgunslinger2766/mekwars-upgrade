@@ -74,6 +74,10 @@ import mekwars.common.util.TokenReader;
 import mekwars.server.campaign.data.TimeUpdatePlanet;
 import mekwars.server.campaign.util.SerializedMessage;
 
+/**
+ * A planet as the server sees it: with its owner, the influence of the factions, and its factories. It saves itself as
+ * text.
+ */
 public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparable<Object> {
     private static final MMLogger LOGGER = MMLogger.create(SPlanet.class);
 

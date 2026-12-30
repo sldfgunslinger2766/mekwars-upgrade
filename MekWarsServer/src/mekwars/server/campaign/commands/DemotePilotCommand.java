@@ -54,6 +54,9 @@ import mekwars.server.campaign.pilot.skills.AstechSkill;
 import mekwars.server.campaign.pilot.skills.EdgeSkill;
 import mekwars.server.campaign.pilot.skills.SPilotSkill;
 
+/**
+ * Takes a skill or an upgrade away from a pilot. The pilot gets a part of its cost back as experience.
+ */
 public class DemotePilotCommand implements Command {
 
     int accessLevel = 0;

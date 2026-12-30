@@ -57,6 +57,9 @@ import megamek.common.units.Entity;
 import mekwars.common.util.MunitionUtils;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Changes the kind and amount of ammunition of a unit, by the location of the ammunition.
+ */
 public class SetUnitAmmoCommand implements Command {
 
     int accessLevel = 0;

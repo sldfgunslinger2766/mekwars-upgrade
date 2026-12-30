@@ -41,6 +41,9 @@ import mekwars.common.campaign.operations.DefaultOperation;
  * Inner class which backs a treemap with
  * a set of default ops values.
  */
+/**
+ * The settings of an operation, with a default value for each that is not set.
+ */
 public class BackedTreeMap extends TreeMap<String, String> {
 
     @Serial

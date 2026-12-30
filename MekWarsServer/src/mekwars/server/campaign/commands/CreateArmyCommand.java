@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Creates a new army without units.
+ */
 public class CreateArmyCommand implements Command {
 
     int accessLevel = 0;

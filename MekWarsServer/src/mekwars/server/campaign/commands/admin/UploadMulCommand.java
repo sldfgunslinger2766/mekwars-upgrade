@@ -53,6 +53,9 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.common.util.SafePath;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Saves a MUL file that the client sends to {@code data/armies}.
+ */
 public class UploadMulCommand implements mekwars.server.campaign.commands.Command {
 
     /*

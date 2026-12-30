@@ -58,6 +58,9 @@ import megamek.common.units.Entity;
 import mekwars.common.util.MunitionUtils;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Changes the kind and amount of ammunition in one critical slot of a unit.
+ */
 public class SetUnitAmmoByCritCommand implements Command {
 
     int accessLevel = 0;

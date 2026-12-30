@@ -61,6 +61,9 @@ import mekwars.common.UnitFactory;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Reads the planets of a new campaign from {@code data/planets.xml}.
+ */
 public class XMLPlanetDataParser implements XMLDataResponder {
     private static final MMLogger LOGGER = MMLogger.create(XMLPlanetDataParser.class);
     public java.util.TreeMap<Integer, AdvancedTerrain> AdvTerrTreeMap = new java.util.TreeMap<Integer, AdvancedTerrain>();

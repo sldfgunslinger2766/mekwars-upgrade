@@ -61,6 +61,10 @@ package mekwars.server.campaign.commands.helpers;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Removes one player from the no-play list and adds another. Links in the chat use it, so that players need only one
+ * click.
+ */
 public class RemoveAndAddNoPlayHelper implements mekwars.server.campaign.commands.Command {
 
     //process the command.

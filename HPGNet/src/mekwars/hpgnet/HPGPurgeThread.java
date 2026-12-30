@@ -52,6 +52,9 @@ package mekwars.hpgnet;
 import java.util.Vector;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Regularly deletes servers that have not reported for a long time, and then makes the web pages again.
+ */
 public class HPGPurgeThread extends Thread {
 
     HPGNet tracker;

@@ -49,6 +49,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sends the client the operation flags of the server.
+ */
 public class GetServerOpFlagsCommand implements Command {
 
     int accessLevel = 0;

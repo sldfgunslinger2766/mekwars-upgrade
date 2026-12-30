@@ -54,6 +54,9 @@ package mekwars.server.campaign.commands;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Dismisses technicians.
+ */
 public class FireTechsCommand implements Command {
 
     int accessLevel = 0;

@@ -54,6 +54,10 @@ import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.util.StringUtil;
 
+/**
+ * Waits for a player who has lost the connection during a battle. If the player does not return in time, the opponent
+ * wins.
+ */
 public class OpsDisconnectionThread extends Thread {
     private static final MMLogger LOGGER = MMLogger.create(OpsDisconnectionThread.class);
 

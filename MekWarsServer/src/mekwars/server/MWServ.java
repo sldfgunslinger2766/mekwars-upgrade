@@ -96,6 +96,10 @@ import mekwars.server.tools.ServerWizardLauncher;
 import mekwars.server.util.IpCountry;
 import mekwars.server.util.TrackerThread;
 
+/**
+ * The main class of the server. It reads {@code data/serverconfig.txt}, starts the campaign and the network
+ * connections, and passes messages between them. It also keeps the list of users and the bans.
+ */
 public class MWServ {
 
     // Static logging engine, and static version info.

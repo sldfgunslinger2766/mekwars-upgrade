@@ -37,6 +37,9 @@ import java.util.Vector;
 
 import mekwars.server.campaign.SPlayer;
 
+/**
+ * A team in a battle, with its number and its players.
+ */
 public class Team {
     public Vector<SPlayer> players;
     public int teamID;

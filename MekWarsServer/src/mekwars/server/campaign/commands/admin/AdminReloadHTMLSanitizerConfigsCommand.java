@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.util.StringUtil;
 
+/**
+ * Reads again which HTML players may use in texts such as the message of the day.
+ */
 public class AdminReloadHTMLSanitizerConfigsCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

@@ -53,6 +53,9 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.common.Planet;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Replaces the operation flags of a planet. The flag of connector systems is kept.
+ */
 public class AdminSetPlanetOpFlagsCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

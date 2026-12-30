@@ -84,6 +84,9 @@ import mekwars.common.util.SpringLayoutHelper;
  * @Torren 11.8.05
  */
 
+/**
+ * Window to choose terrains by their names. It is not used at present.
+ */
 public class TerrainSelectionDialog extends JDialog implements ActionListener {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.TerrainSelectionDialog");

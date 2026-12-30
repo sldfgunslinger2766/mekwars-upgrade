@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Lists the mercenaries who are online and have no contract.
+ */
 public class UnemployedMercsCommand implements Command {
 
     int accessLevel = 0;

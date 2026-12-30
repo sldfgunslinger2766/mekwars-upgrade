@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sets the size of the boards for battles on a planet.
+ */
 public class AdminSetPlanetBoardSizeCommand implements mekwars.server.campaign.commands.Command {
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Planet Name#X#Y";

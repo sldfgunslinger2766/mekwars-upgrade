@@ -53,6 +53,9 @@ import mekwars.common.util.SafePath;
 import mekwars.server.campaign.CampaignMain;
 
 //Syntax retrievealloperations#optype
+/**
+ * Sends all operation files of a type to the client.
+ */
 public class RetrieveAllOperationsCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

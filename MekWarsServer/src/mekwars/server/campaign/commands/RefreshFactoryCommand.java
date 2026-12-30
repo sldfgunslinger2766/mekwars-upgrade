@@ -52,6 +52,10 @@ package mekwars.server.campaign.commands;
 import mekwars.server.campaign.CampaignMain;
 
 //refreshfactory#planet#factory#useflu(true/false)
+/**
+ * Refreshes a factory, so that it can produce again at once. The player pays with reward points or influence, if the
+ * server allows this.
+ */
 public class RefreshFactoryCommand implements Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.GUEST;

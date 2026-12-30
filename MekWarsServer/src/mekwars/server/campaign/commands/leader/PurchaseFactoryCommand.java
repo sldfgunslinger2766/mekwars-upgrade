@@ -52,6 +52,9 @@ import megamek.common.TechConstants;
 import mekwars.common.UnitFactory;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Buys a new factory for the faction on one of its planets. The player pays for it with money and influence.
+ */
 public class PurchaseFactoryCommand implements mekwars.server.campaign.commands.Command {
 
     // Starting out at mod level this can be lowered as needed

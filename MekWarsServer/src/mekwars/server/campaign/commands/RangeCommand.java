@@ -53,6 +53,10 @@ import mekwars.common.Planet;
 import mekwars.server.campaign.CampaignMain;
 
 
+/**
+ * Lists the planets within a distance in light years from the faction of the player. The list can be limited to the
+ * planets of one faction, or to those with factories.
+ */
 public class RangeCommand implements Command {
 
     int accessLevel = 0;

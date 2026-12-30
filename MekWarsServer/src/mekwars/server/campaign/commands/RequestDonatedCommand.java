@@ -55,6 +55,9 @@ import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 
+/**
+ * Buys a used unit from the bays of the player's faction, at a lower price than a new one.
+ */
 public class RequestDonatedCommand implements Command {
 
     int accessLevel = 0;

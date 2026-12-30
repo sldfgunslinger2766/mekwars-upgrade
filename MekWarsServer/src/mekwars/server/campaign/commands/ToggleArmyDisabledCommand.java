@@ -52,6 +52,9 @@
 
     import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Disables an army, so that it can neither attack nor defend, or enables it again.
+ */
     public class ToggleArmyDisabledCommand implements Command {
         int accessLevel = 0;
         String syntax = "";

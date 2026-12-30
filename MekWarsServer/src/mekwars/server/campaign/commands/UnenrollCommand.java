@@ -60,6 +60,10 @@ import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
 
+/**
+ * Removes a player from the campaign, after a confirmation. A faction that consists only of this player is removed as
+ * well.
+ */
 public class UnenrollCommand implements Command {
     private final static MMLogger LOGGER = MMLogger.create(UnenrollCommand.class);
 
