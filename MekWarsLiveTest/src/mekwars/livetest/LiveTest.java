@@ -1,0 +1,510 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+package mekwars.livetest;
+
+import java.awt.GraphicsEnvironment;
+import java.awt.Rectangle;
+import java.awt.Robot;
+import java.awt.Toolkit;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.net.InetAddress;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.FileVisitResult;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import javax.imageio.ImageIO;
+
+/**
+ * Plays with the installed programs as people would: starts a new server, two clients and a dedicated host with their
+ * start scripts, signs two new players up, and lets them fight on the dedicated host, on the host of a player, and
+ * against a bot. The result, the logs and pictures of the windows are in the work folder.
+ * <p>
+ * It needs a screen, which can be a virtual one, and new installations: it changes their settings and refuses a server
+ * that has a campaign.
+ */
+public final class LiveTest {
+    private static final String ATTACKER = "Hanse";
+    private static final String DEFENDER = "Theodore";
+    private static final String HOST = "LiveHost";
+    /** Belongs to the faction of the defender in the campaign of the template and is near the attacker. */
+    private static final String PLANET = "Marlowe's Rift";
+    private static final String FINGERPRINT = "(?:[0-9A-F]{2}:){31}[0-9A-F]{2}";
+    private static final int CHAT_PORT = 2347;
+    private static final int DATA_PORT = 4867;
+    private static final int SECONDS_TO_READ_UNITS = 480;
+    private static final int SECONDS_FOR_ANSWER = 30;
+    private static final int SECONDS_FOR_HOST = 120;
+    private static final int SECONDS_FOR_BATTLE = 300;
+    private static final int STATUS_RESERVE = 2;
+    private static final int STATUS_ACTIVE = 3;
+    private static final int STATUS_FIGHTING = 4;
+
+    private final Path install;
+    private final Path work;
+    private final Log log;
+    private final Map<String, String> results = new LinkedHashMap<>();
+    private final List<Program> programs = new ArrayList<>();
+    private Program server;
+    private Program attacker;
+    private Program defender;
+
+    private LiveTest(Path install, Path work) {
+        this.install = install;
+        this.work = work;
+        log = new Log(work.resolve("test.log"));
+    }
+
+    /**
+     * @param arguments the folder with the installed programs and the folder for the results
+     */
+    public static void main(String[] arguments) throws Exception {
+        if (arguments.length != 2) {
+            System.err.println("Usage: LiveTest <folder with client, dedicated and server> <empty folder for results>");
+            System.exit(2);
+        }
+        Path work = Path.of(arguments[1]).toAbsolutePath().normalize();
+        Files.createDirectories(work);
+        boolean isGood = new LiveTest(Path.of(arguments[0]).toAbsolutePath().normalize(), work).run();
+        System.exit(isGood ? 0 : 1);
+    }
+
+    private interface Step {
+        void run() throws Exception;
+    }
+
+    private boolean run() throws IOException, InterruptedException {
+        try {
+            boolean isReady = step("Prepare the settings", this::prepare)
+                                    && step("Start the server", this::startServer)
+                                    && step("Start both clients, trust the server, load an update", this::startClients)
+                                    && step("Sign up two players", this::signUp);
+            if (isReady) {
+                step("Battle on a dedicated host", this::playOnDedicatedHost);
+                step("Battle on the host of a player", this::playOnPlayerHost);
+                step("Battle against a bot", this::playAgainstBot);
+                step("Close the clients", this::closeClients);
+                step("Passwords are only saved encrypted", this::checkPasswords);
+            }
+        } finally {
+            for (Program program : programs) {
+                program.stop();
+            }
+        }
+        writeResults();
+        return results.values().stream().allMatch("passed"::equals);
+    }
+
+    private boolean step(String name, Step step) throws InterruptedException {
+        long start = System.nanoTime();
+        String result;
+        try {
+            step.run();
+            result = "passed";
+        } catch (InterruptedException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            result = "FAILED: " + ex.getMessage();
+            log.add("ERROR " + ex + " at " + ex.getStackTrace()[0]);
+            savePictures("failed-" + (results.size() + 1));
+        }
+        results.put(name, result);
+        String line = name + ": " + result + " (" + TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - start) + " s)";
+        log.add(line);
+        System.out.println(line);
+        return "passed".equals(result);
+    }
+
+    // Preparation
+
+    private void prepare() throws IOException {
+        Path players = folder("server").resolve("campaign").resolve("players");
+        if (Files.isDirectory(players)) {
+            try (Stream<Path> files = Files.list(players)) {
+                if (files.findAny().isPresent()) {
+                    throw new IOException("The server has a campaign. The test needs a new installation: "
+                                                + folder("server"));
+                }
+            }
+        }
+        if (Files.notExists(folder("client2"))) {
+            copyFolder(folder("client"), folder("client2"));
+        }
+
+        // Fights can begin at once, and bots only take the operation that is meant for them
+        append(folder("server").resolve("data/campaignconfig.txt"), "ImmunityTime=0", "MinActiveTime=0",
+              // the first units are drawn by lot and can need more technicians than a new player has
+              "MaxNegativeBaysForActivation=-1",
+              "BotDefenseEnabled=true", "BotDefenseDelay=20", "BotOnlyOperations=BotStrike", "BotHostMode=Process");
+        String operation = String.join("\n", "MinAttackerBV=0", "MaxAttackerBV=50000", "MaxBVDifference=50000",
+              "BaseAttackerPayExperience=20", "BaseDefenderPayExperience=20", "");
+        Files.writeString(folder("server").resolve("data/operations/short/Strike.txt"), operation);
+        Files.writeString(folder("server").resolve("data/operations/short/BotStrike.txt"), operation);
+
+        writeClientSettings("client", ATTACKER, 2350);
+        writeClientSettings("client2", DEFENDER, 2351);
+        // The update has to bring this file back
+        Files.deleteIfExists(folder("client").resolve("MekWarsAdmin.jar"));
+    }
+
+    private Path folder(String name) {
+        return install.resolve(name);
+    }
+
+    private void writeClientSettings(String folderName, String name, int port) throws IOException {
+        Path file = folder(folderName).resolve("data/mwconfig.txt");
+        Files.deleteIfExists(file);
+        append(file, "NAME=" + name, "NAMEPASSWORD=" + password(name), "AUTOCONNECT=true", "SERVERIP=127.0.0.1",
+              "SERVERPORT=" + CHAT_PORT, "DATAPORT=" + DATA_PORT, "PORT=" + port);
+    }
+
+    /** Only for this server, which nobody else can reach. */
+    private static String password(String name) {
+        return "live" + name.length() + "test";
+    }
+
+    private static void append(Path file, String... lines) throws IOException {
+        Files.writeString(file, "\n" + String.join("\n", lines) + "\n", StandardCharsets.ISO_8859_1,
+              StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+    }
+
+    private static void copyFolder(Path source, Path target) throws IOException {
+        Files.walkFileTree(source, new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult preVisitDirectory(Path folder, BasicFileAttributes attributes) throws IOException {
+                Files.createDirectories(target.resolve(source.relativize(folder)));
+                return FileVisitResult.CONTINUE;
+            }
+
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) throws IOException {
+                Files.copy(file, target.resolve(source.relativize(file)), StandardCopyOption.COPY_ATTRIBUTES);
+                return FileVisitResult.CONTINUE;
+            }
+        });
+    }
+
+    // Programs
+
+    private void startServer() throws IOException, InterruptedException {
+        server = new Program("The server", folder("server"), "startserver", List.of("--no-wizard"), Map.of(),
+              work.resolve("server.out"), folder("server").resolve("logs/unified_log.log"), null);
+        programs.add(server);
+        waitForPort(CHAT_PORT);
+        waitForPort(DATA_PORT);
+    }
+
+    private void waitForPort(int port) throws IOException, InterruptedException {
+        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(SECONDS_TO_READ_UNITS);
+        while (true) {
+            try (Socket socket = new Socket(InetAddress.getLoopbackAddress(), port)) {
+                return;
+            } catch (IOException ex) {
+                if (!server.isRunning() || (System.nanoTime() > end)) {
+                    throw new IOException("The server does not open port " + port, ex);
+                }
+            }
+            Thread.sleep(1_000);
+        }
+    }
+
+    private void startClients() throws IOException, InterruptedException {
+        attacker = startClient("client", ATTACKER);
+        defender = startClient("client2", DEFENDER);
+        String fingerprint = server.waitFor(FINGERPRINT, SECONDS_FOR_ANSWER).group();
+
+        attacker.waitFor("DIALOG .*" + fingerprint.substring(0, 20), SECONDS_FOR_HOST);
+        attacker.waitFor("DIALOG 'MekWars Update'.* -> Yes", SECONDS_FOR_HOST);
+        attacker.waitFor("STARTED", SECONDS_TO_READ_UNITS);
+        defender.waitFor("DIALOG .*" + fingerprint.substring(0, 20), SECONDS_FOR_HOST);
+        defender.waitFor("STARTED", SECONDS_TO_READ_UNITS);
+
+        Path updated = folder("client").resolve("MekWarsAdmin.jar");
+        Path offered = folder("server").resolve("client-files/MekWarsAdmin.jar");
+        if (Files.notExists(updated) || (Files.mismatch(updated, offered) >= 0)) {
+            throw new IOException("The update did not bring back " + updated);
+        }
+        savePictures("started");
+    }
+
+    private Program startClient(String folderName, String player) throws IOException {
+        Path jar;
+        try {
+            jar = Path.of(LiveTest.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+        } catch (java.net.URISyntaxException ex) {
+            throw new IOException(ex);
+        }
+        // The key for saved passwords must not go into the home folder of whoever runs the test
+        String options = "-javaagent:" + jar + '=' + work + ',' + player + " -Dmekwars.keyFolder="
+                               + work.resolve("keys") + " -Duser.language=en";
+        Program client = new Program("The client of " + player, folder(folderName), "startClient", List.of(),
+              Map.of("JAVA_TOOL_OPTIONS", options), work.resolve(player + ".out"), work.resolve(player + ".log"),
+              work.resolve(player + ".commands"));
+        programs.add(client);
+        return client;
+    }
+
+    // Players
+
+    private void signUp() throws IOException, InterruptedException {
+        signUp(attacker, ATTACKER, "Federated Suns");
+        signUp(defender, DEFENDER, "Draconis Combine");
+        savePictures("signed-up");
+    }
+
+    private void signUp(Program client, String name, String faction) throws IOException, InterruptedException {
+        client.send("campaign enroll");
+        client.waitFor("WELCOME TO MEKWARS", SECONDS_FOR_ANSWER);
+        client.send("campaign register#" + name + ',' + password(name));
+        client.waitFor("successfully registered", SECONDS_FOR_ANSWER);
+        client.send("campaign defect#" + faction + "#CONFIRM");
+        waitForState(client, "faction=" + faction + ";");
+        client.send("army");
+        client.waitFor("inarmy=[1-9]", SECONDS_FOR_HOST);
+    }
+
+    private Matcher waitForState(Program client, String pattern) throws IOException, InterruptedException {
+        IOException failure = null;
+        for (int i = 0; i < SECONDS_FOR_ANSWER; i++) {
+            client.send("state");
+            String state = client.waitFor("STATE .*", SECONDS_FOR_ANSWER).group();
+            Matcher matcher = Pattern.compile(pattern).matcher(state);
+            if (matcher.find()) {
+                return matcher;
+            }
+            failure = new IOException("Expected " + pattern + ", but it is: " + state);
+            Thread.sleep(1_000);
+        }
+        throw failure;
+    }
+
+    private int getExperience(Program client) throws IOException, InterruptedException {
+        return Integer.parseInt(waitForState(client, "experience=(\\d+)").group(1));
+    }
+
+    private void activate(Program client) throws IOException, InterruptedException {
+        client.send("campaign activate#" + clientVersion());
+        waitForState(client, "status=" + STATUS_ACTIVE);
+    }
+
+    /** The version is in the title of the start: the server compares it when a player becomes active. */
+    private static String clientVersion() {
+        return System.getProperty("mekwars.version", "0.8.0.0");
+    }
+
+    // Battles
+
+    private void playOnDedicatedHost() throws IOException, InterruptedException {
+        String fingerprint = Pattern.compile(FINGERPRINT).matcher(server.readLog()).results().findFirst().orElseThrow()
+                                   .group();
+        append(folder("dedicated").resolve("data/mwconfig.txt"), "NAME=" + HOST, "DEDICATEDOWNERNAME=" + ATTACKER,
+              "SERVERCERTIFICATE=" + fingerprint);
+        Program host = new Program("The dedicated host", folder("dedicated"), "startDedicatedHost", List.of(), Map.of(),
+              work.resolve("dedicated.out"), work.resolve("dedicated.out"), null);
+        programs.add(host);
+        String hostName = "[Dedicated] " + HOST;
+        waitForHost(attacker, hostName);
+        waitForHost(defender, hostName);
+        playAgainstEachOther(hostName, false, "dedicated");
+        host.stop();
+    }
+
+    private void playOnPlayerHost() throws IOException, InterruptedException {
+        playAgainstEachOther(ATTACKER, true, "player-host");
+        attacker.send("stophost");
+    }
+
+    private void waitForHost(Program client, String hostName) throws IOException, InterruptedException {
+        for (int i = 0; i < SECONDS_TO_READ_UNITS; i++) {
+            client.send("hosts");
+            if (client.waitFor("HOSTS .*", SECONDS_FOR_ANSWER).group().contains(hostName)) {
+                return;
+            }
+            Thread.sleep(1_000);
+        }
+        throw new IOException("The host " + hostName + " is not in the list of battles");
+    }
+
+    private void playAgainstEachOther(String hostName, boolean isPlayerHost, String pictures)
+          throws IOException, InterruptedException {
+        int attackerExperience = getExperience(attacker);
+        int defenderExperience = getExperience(defender);
+        activate(attacker);
+        activate(defender);
+        defender.skipLog();
+        attacker.send("campaign attack#Strike#0#" + PLANET);
+        String operation = defender.waitFor("defend#(\\d+)#", SECONDS_FOR_ANSWER).group(1);
+        defender.send("campaign defend#" + operation + "#0#-1");
+        waitForState(attacker, "status=" + STATUS_FIGHTING);
+        waitForState(defender, "status=" + STATUS_FIGHTING);
+
+        if (isPlayerHost) {
+            attacker.send("host");
+            waitForHost(defender, hostName);
+        } else {
+            attacker.send("join " + hostName);
+        }
+        defender.send("join " + hostName);
+        waitForLobby(attacker);
+        waitForLobby(defender);
+        attacker.send("ready");
+        defender.send("ready");
+        attacker.waitFor("BATTLE round 2 MOVEMENT", SECONDS_FOR_BATTLE);
+        savePictures(pictures);
+        attacker.send("say /victory");
+        // MegaMek refuses to concede before the other side has declared its victory
+        defender.waitFor("BATTLE CHAT .*declares .*victory", SECONDS_FOR_ANSWER);
+        defender.send("say /defeat");
+        finishBattle(attacker, attackerExperience);
+        finishBattle(defender, defenderExperience);
+    }
+
+    private void playAgainstBot() throws IOException, InterruptedException {
+        int experience = getExperience(attacker);
+        activate(attacker);
+        attacker.skipLog();
+        attacker.send("campaign attack#BotStrike#0#" + PLANET);
+        String hostName = attacker.waitFor("The battle is ready\\. Join the host (.*?) in the list", SECONDS_FOR_BATTLE)
+                                .group(1);
+        waitForHost(attacker, hostName);
+        attacker.send("join " + hostName);
+        waitForLobby(attacker);
+        attacker.send("ready");
+        attacker.waitFor("BATTLE round 2 MOVEMENT", SECONDS_FOR_BATTLE);
+        savePictures("bot");
+        attacker.send("say /victory");
+        finishBattle(attacker, experience);
+    }
+
+    private static void waitForLobby(Program client) throws IOException, InterruptedException {
+        client.waitFor("BATTLE round -?\\d+ LOUNGE units [1-9]", SECONDS_FOR_HOST);
+    }
+
+    /** The server has booked the battle when the player is back in reserve or active, with more experience. */
+    private void finishBattle(Program client, int experienceBefore) throws IOException, InterruptedException {
+        client.waitFor("BATTLE round \\d+ VICTORY", SECONDS_FOR_BATTLE);
+        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(SECONDS_FOR_BATTLE);
+        while (getExperience(client) <= experienceBefore) {
+            if (System.nanoTime() > end) {
+                throw new IOException("The server has not booked the battle");
+            }
+            Thread.sleep(1_000);
+        }
+        client.send("closebattle");
+        client.send("campaign deactivate");
+        waitForState(client, "status=" + STATUS_RESERVE);
+    }
+
+    // End
+
+    private void closeClients() throws IOException, InterruptedException {
+        for (Program client : List.of(attacker, defender)) {
+            client.send("exit");
+            if (!client.waitForEnd(SECONDS_FOR_ANSWER)) {
+                throw new IOException("A client does not end");
+            }
+        }
+        if (!server.isRunning()) {
+            throw new IOException("The server has ended by itself");
+        }
+    }
+
+    private void checkPasswords() throws IOException {
+        for (String folderName : List.of("client", "client2")) {
+            String settings = Files.readString(folder(folderName).resolve("data/mwconfig.txt"),
+                  StandardCharsets.ISO_8859_1);
+            boolean isReadable = Pattern.compile(password(ATTACKER) + '|' + password(DEFENDER))
+                                       .matcher(settings).find();
+            if (isReadable || !Pattern.compile("(?m)^NAME_?PASSWORD=encrypted").matcher(settings).find()) {
+                throw new IOException("The password in " + folderName + "/data/mwconfig.txt is not encrypted");
+            }
+        }
+    }
+
+    private void savePictures(String name) {
+        try {
+            for (Program client : programs) {
+                if ((client == attacker) || (client == defender)) {
+                    client.send("picture " + name);
+                }
+            }
+            if (!GraphicsEnvironment.isHeadless() && Boolean.getBoolean("mekwars.livetest.screen")) {
+                Rectangle screen = new Rectangle(Toolkit.getDefaultToolkit().getScreenSize());
+                ImageIO.write(new Robot().createScreenCapture(screen), "png",
+                      work.resolve("screen-" + name + ".png").toFile());
+            }
+        } catch (Exception ex) {
+            log.add("No picture of " + name + ": " + ex);
+        }
+    }
+
+    /** Writes a table that GitHub can show, and what the logs of the programs complain about. */
+    private void writeResults() {
+        StringBuilder text = new StringBuilder("# Live test on " + System.getProperty("os.name") + "\n\n| Step | Result |"
+                                                     + "\n|---|---|\n");
+        results.forEach((name, result) -> text.append("| ").append(name).append(" | ").append(result.replace('|', '/'))
+                                                .append(" |\n"));
+        text.append("\n## Errors in the logs of the programs\n\n");
+        for (String folderName : List.of("server", "client", "client2", "dedicated")) {
+            text.append("- ").append(folderName).append(": ").append(countErrors(folderName)).append('\n');
+        }
+        try {
+            Files.writeString(work.resolve("results.md"), text.toString());
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
+        System.out.println(text);
+    }
+
+    private String countErrors(String folderName) {
+        Path file = folder(folderName).resolve("logs/unified_log.log");
+        try (Stream<String> lines = Files.lines(file, StandardCharsets.ISO_8859_1)) {
+            return lines.filter(line -> line.contains(" ERROR ") || line.contains(" FATAL ")).count() + " errors";
+        } catch (IOException | UncheckedIOException ex) {
+            return "no log";
+        }
+    }
+}
