@@ -86,6 +86,8 @@ public class CampaignGameManager extends TWGameManager {
     /** The addresses from which bots have joined, by the name of the bot */
     private final Map<String, String> botAddresses = new ConcurrentHashMap<>();
     private final BattleMaps maps = new BattleMaps(this);
+    /** Whether this thread sends a player the state of the game; loading a game does it in another thread than joining */
+    private final ThreadLocal<Boolean> isSendingCurrentInfo = ThreadLocal.withInitial(() -> false);
     /** The names of the players who may become the game master, in lower case */
     private final Set<String> permittedPlayers = ConcurrentHashMap.newKeySet();
 
@@ -241,13 +243,31 @@ public class CampaignGameManager extends TWGameManager {
         return (player.getInitialEntityCount() > 0) || (getGame().getEntitiesOwnedBy(player) > 0);
     }
 
+    /** Sends a player who joins the state of the game, without ending the report that the others are reading. */
     @Override
     public void sendCurrentInfo(int connectionId) {
         Player player = getGame().getPlayer(connectionId);
         if ((player != null) && getGame().getPhase().isLounge()) {
             updateObserver(player);
         }
-        super.sendCurrentInfo(connectionId);
+        isSendingCurrentInfo.set(true);
+        try {
+            super.sendCurrentInfo(connectionId);
+        } finally {
+            isSendingCurrentInfo.remove();
+        }
+    }
+
+    /**
+     * MegaMek ends every phase without turns when somebody joins, because a loaded game would stop there otherwise.
+     * Reports, and the result of the battle, end when all players are done, so they need no help.
+     */
+    @Override
+    protected void endCurrentPhase() {
+        if (isSendingCurrentInfo.get() && getGame().getPhase().isReport()) {
+            return;
+        }
+        super.endCurrentPhase();
     }
 
     /** Does not wait for observers, and shows the players the map before the battle begins. */

@@ -68,6 +68,8 @@ import mekwars.common.campaign.operations.MapAllowance;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /** Tests who can join a battle and what they can do there, with real connections. */
 class CampaignServerTest {
@@ -396,6 +398,29 @@ class CampaignServerTest {
         hanse.sendDone(true);
 
         await(isReported::get);
+    }
+
+    /** MegaMek itself ends such a phase as soon as somebody joins, so the others could not read the report. */
+    @ParameterizedTest
+    @EnumSource(value = GamePhase.class, names = { "INITIATIVE_REPORT", "END_REPORT", "VICTORY" })
+    void joiningDoesNotEndAReport(GamePhase phase) {
+        TestClient hanse = join("Hanse", Role.FIGHTER);
+        // the server answers this after it has finished with the new player
+        hanse.sendChat("/who");
+        await(() -> hasChat("end list"));
+        addUnit("Hanse");
+        getGame().setPhase(phase);
+        int round = getGame().getCurrentRound();
+
+        TestClient observer = join("Katrina", Role.OBSERVER);
+        await(observer::isConnected);
+        // the server refuses this after it has finished with the observer
+        observer.sendMapSettings(createMap(16));
+        await(() -> hasChat("Observers can only watch"));
+
+        assertEquals(phase, getGame().getPhase());
+        assertEquals(round, getGame().getCurrentRound());
+        assertFalse(findPlayer("Hanse").isDone());
     }
 
     @Test
