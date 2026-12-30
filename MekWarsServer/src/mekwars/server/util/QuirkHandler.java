@@ -161,4 +161,3 @@ public class QuirkHandler {
         return false;
     }
 }
-

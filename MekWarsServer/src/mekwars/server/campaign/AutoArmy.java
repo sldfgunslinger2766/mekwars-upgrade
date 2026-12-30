@@ -62,8 +62,8 @@
  */
 package mekwars.server.campaign;
 
-import mekwars.common.Unit;
 import megamek.logging.MMLogger;
+import mekwars.common.Unit;
 
 /**
  * Artillery or gun emplacements that a side gets in addition for one battle. They are created at random up to a battle

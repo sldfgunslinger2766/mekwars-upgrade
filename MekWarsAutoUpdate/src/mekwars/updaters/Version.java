@@ -78,4 +78,3 @@ public class Version {
         return version_;
     }
 }
-

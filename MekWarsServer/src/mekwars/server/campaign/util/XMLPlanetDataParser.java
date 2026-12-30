@@ -51,6 +51,7 @@ package mekwars.server.campaign.util;
 
 import java.io.File;
 
+import megamek.logging.MMLogger;
 import mekwars.common.AdvancedTerrain;
 import mekwars.common.Continent;
 import mekwars.common.Influences;
@@ -58,7 +59,6 @@ import mekwars.common.PlanetEnvironments;
 import mekwars.common.StaticMap;
 import mekwars.common.Terrain;
 import mekwars.common.UnitFactory;
-import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
 /**
