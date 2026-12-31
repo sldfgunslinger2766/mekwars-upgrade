@@ -44,8 +44,8 @@ import mekwars.common.campaign.Buildings;
 import mekwars.common.campaign.bot.PlayerBots;
 
 /**
- * Builds the text that reports the result of a finished game to the campaign server. Used by clients that host a game
- * and by the server when it resolves a battle itself.
+ * Builds the text that reports the result of a finished game to the campaign server. Used by clients that host a
+ * game.
  */
 public final class GameReport {
     private static final MMLogger LOGGER = MMLogger.create(GameReport.class);

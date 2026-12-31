@@ -35,6 +35,7 @@ package mekwars.server.campaign.operations;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -97,6 +98,25 @@ class OperationFilesTest {
     @Test
     void missingFileGivesDefaults() {
         assertEquals("30", new OperationLoader().loadOpValues("Missing.txt").getValue("OperationRange"));
+    }
+
+    @Test
+    void removedAutoResolveIsOnlyReportedIfItIsOn() {
+        Properties values = new Properties();
+        assertFalse(OperationLoader.usesAutoResolve(values));
+
+        values.setProperty("AutoResolveBattle", "false");
+        assertFalse(OperationLoader.usesAutoResolve(values));
+
+        values.setProperty("AutoResolveBattle", "true ");
+        assertTrue(OperationLoader.usesAutoResolve(values));
+    }
+
+    @Test
+    void operationWithRemovedAutoResolveIsStillRead() throws IOException {
+        writeFile("short", "Test Raid 6.txt", "AutoResolveBattle=true\nOperationRange=77\n");
+
+        assertEquals(77, new OperationLoader().loadOpValues("Test Raid 6.txt").getIntValue("OperationRange"));
     }
 
     @Test

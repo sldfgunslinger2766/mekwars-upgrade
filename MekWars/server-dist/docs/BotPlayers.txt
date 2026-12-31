@@ -247,7 +247,7 @@ name host.docker.internal.
 9. LIMITS
 ---------
  * No bots in operations with one of these settings: TeamOperation,
-   FreeForAllOperation, MULArmiesOnly, AutoResolveBattle,
+   FreeForAllOperation, MULArmiesOnly,
    AttackerUnitsTakenBeforeFightStarts. Also not for attacks from reserve,
    and not for attacks on unclaimed land.
  * Bots get the minefields of the operation, but no automatic artillery, gun

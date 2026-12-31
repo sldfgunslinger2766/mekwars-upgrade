@@ -4,6 +4,10 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ The setting AutoResolveBattle of operations is gone ("Auto resolve Battles" in the operation editor). It was never
+  finished: hits did no damage, the side with the higher battle value always won, and the server opened port 50000
+  without a password. Operators: battles of an operation that has it on are now played with MegaMek. The server names
+  such files in its log when it starts.
 + Campaign months: with "Use Campaign Months" on the new page "Campaign Months" of the server configuration
   (UseCampaignMonths, off by default), every player has their own months. A battle ends with a downtime, in which the player
   repairs, rearms, buys, sells, hires and trains. The player then advances to the next month and can fight again, but these
