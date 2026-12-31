@@ -2557,25 +2557,24 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
     }
 
-    //@salient - returns the percent of players units that are locked.
+    //@salient
     /**
-     * Calculates a value from the numbers of all units and of locked units, to compare with the setting
-     * {@code UnlockUnits_Percentage}. At present it divides all units by the locked ones, so it is not the percentage
-     * of locked units, and it fails if no unit is locked.
+     * Calculates how many units of the player are locked, to compare with the setting {@code UnlockUnits_Percentage}.
      *
-     * @return all units divided by the locked ones, rounded down and multiplied by 100
+     * @return the percentage of locked units, rounded down; 0 if the player has no units
      */
     public int percentLockedUnitsMC() {
+        if (getUnitCount() == 0) {
+            return 0;
+        }
+
         int numLocked = 0;
 
         for (SUnit aUnit : getUnits()) {
             if (aUnit.isLocked()) {numLocked++;}
         }
 
-        float result = getUnitCount() / numLocked;
-
-        return (int) (result * 100);
-
+        return (numLocked * 100) / getUnitCount();
     }
 
     // -- DISCORD BOT DATA SAVE/LOAD --

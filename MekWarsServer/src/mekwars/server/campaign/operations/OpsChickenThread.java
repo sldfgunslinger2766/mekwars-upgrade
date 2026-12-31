@@ -169,7 +169,7 @@ public class OpsChickenThread extends Thread {
                 } catch (Exception ex) {
                 }
 
-                if (parentOp.getDefenders().size() + parentOp.getAttackers().size() > minPlayers) {
+                if (parentOp.getDefenders().size() + parentOp.getAttackers().size() >= minPlayers) {
                     parentOp.changeStatus(ShortOperation.STATUS_IN_PROGRESS);
                 } else {
                     CampaignMain.campaignMain.getOpsManager()

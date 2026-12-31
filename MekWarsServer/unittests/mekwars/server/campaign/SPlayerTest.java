@@ -43,7 +43,9 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -429,6 +431,32 @@ class SPlayerTest {
         rank.setConfig("MinELO", String.valueOf(rating));
         rank.setConfig("MinExp", String.valueOf(experience));
         davion.getSubFactionList().put(name, rank);
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "0, 0, 0", "4, 0, 0", "4, 1, 25", "3, 1, 33", "3, 2, 66", "4, 4, 100" })
+    void percentageOfLockedUnitsIsThatOfAllUnits(int all, int locked, int percentage) {
+        addUnits(all, Unit.MEK, Unit.HEAVY);
+        player.getUnits().stream().limit(locked).forEach(unit -> when(unit.isLocked()).thenReturn(true));
+
+        assertEquals(percentage, player.percentLockedUnitsMC());
+    }
+
+    @Test
+    void unitsAreUnlockedWhenTooManyAreLocked() {
+        campaign.set("Enable_MiniCampaign", false).set("LockUnits", true).set("UnlockUnits_Percentage", 50);
+        player = spy(player);
+        doNothing().when(player).unlockAllUnitsMC();
+        addUnits(4, Unit.MEK, Unit.HEAVY);
+
+        player.checkHangarRestockMC();
+        when(player.getUnits().get(0).isLocked()).thenReturn(true);
+        player.checkHangarRestockMC();
+        verify(player, never()).unlockAllUnitsMC();
+
+        when(player.getUnits().get(1).isLocked()).thenReturn(true);
+        player.checkHangarRestockMC();
+        verify(player).unlockAllUnitsMC();
     }
 
     /** Adds units without files to the hangar, and returns the last one. */

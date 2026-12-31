@@ -78,6 +78,7 @@ import mekwars.common.util.StringUtils;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.AutoArmy;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.PlayerLogo;
 import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
@@ -1803,8 +1804,8 @@ public class ShortOperation implements Comparable<Object> {
         mekwars.server.campaign.SPlayer firstDefPlayer = CampaignMain.campaignMain.getPlayer(firstDefendName);
 
         // Players logo stores House logo as default if they don't have one.
-        String attackLogo = "<img height=\"150\" width=\"150\" src =\"" + firstAttPlayer.getMyLogo() + "\">";
-        String defendLogo = "<img height=\"150\" width=\"150\" src =\"" + firstDefPlayer.getMyLogo() + "\">";
+        String attackLogo = PlayerLogo.toHtml(firstAttPlayer);
+        String defendLogo = PlayerLogo.toHtml(firstDefPlayer);
 
         // save the logo string ...
         String logos = attackLogo + " vs " + defendLogo + "<br>";
