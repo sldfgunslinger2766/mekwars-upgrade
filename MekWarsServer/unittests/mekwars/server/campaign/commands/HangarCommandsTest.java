@@ -55,6 +55,7 @@ import megamek.common.units.Mek;
 import mekwars.common.BMEquipment;
 import mekwars.common.Unit;
 import mekwars.server.campaign.SArmy;
+import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.commands.admin.ForcedDefectCommand;
@@ -189,6 +190,7 @@ class HangarCommandsTest extends CommandTestBase {
     @Test
     void staffMovesAPlayerToAnotherFaction() {
         doNothing().when(campaign.main()).doLoginPlayer(anyString());
+        doNothing().when(campaign.main()).forceSavePlayer(any());
         doReturn(false).when(campaign.main()).isLoggedIn(anyString());
         doReturn(kurita).when(campaign.main()).getHouseFromPartialString("Kurita", null);
 
@@ -198,5 +200,29 @@ class HangarCommandsTest extends CommandTestBase {
         verify(davion).removeLeader("Melissa");
         verify(melissa).setMyHouse(kurita);
         assertMessage("Melissa: AM:Hanse forced you to defect to Kurita");
+    }
+
+    @Test
+    void staffMovesPlayersInAndOutOfSinglePlayerFactions() {
+        doNothing().when(campaign.main()).doLoginPlayer(anyString());
+        doNothing().when(campaign.main()).forceSavePlayer(any());
+        doReturn(false).when(campaign.main()).isLoggedIn(anyString());
+        doReturn(kurita).when(campaign.main()).getHouseFromPartialString("Kurita", null);
+        for (SHouse faction : List.of(davion, kurita)) {
+            when(faction.isSinglePlayerFaction()).thenReturn(true);
+            when(faction.getAllOnlinePlayers()).thenReturn(new Hashtable<>());
+        }
+        when(kurita.hasLeaders()).thenReturn(true);
+
+        send(new ForcedDefectCommand(), "Melissa#Kurita", hanse);
+
+        verify(melissa).setMyHouse(kurita);
+        verify(kurita, never()).addLeader(anyString());
+        assertMessage("Hanse: AM:Davion has no players now");
+
+        // without an owner, the faction gets a new one
+        when(kurita.hasLeaders()).thenReturn(false);
+        send(new ForcedDefectCommand(), "Melissa#Kurita", hanse);
+        verify(kurita).addLeader("Melissa");
     }
 }

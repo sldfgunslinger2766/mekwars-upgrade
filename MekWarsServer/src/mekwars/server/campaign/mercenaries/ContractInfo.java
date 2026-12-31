@@ -137,6 +137,27 @@ public class ContractInfo implements Serializable {
         return _offeringPlayer;
     }
 
+    /**
+     * @param name the new name of the player who offered the contract
+     */
+    public void setOfferingPlayerName(String name) {
+        _offeringPlayer = name.toLowerCase();
+    }
+
+    /**
+     * @param name the new name of the mercenary
+     */
+    public void setPlayerName(String name) {
+        _playerName = name;
+    }
+
+    /**
+     * @return the name of the employing faction, also if it does not exist anymore
+     */
+    public String getEmployingFactionName() {
+        return _contractingHouse;
+    }
+
     //Code from the Wiz
     public boolean isLegal() {
         if (CampaignMain.campaignMain.getHouseFromPartialString(this._contractingHouse) == null) {return false;}

@@ -49,9 +49,14 @@
 
 package mekwars.server.campaign.commands.admin;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.PlayerNames;
+import mekwars.server.campaign.mercenaries.ContractInfo;
+import mekwars.server.campaign.mercenaries.MercHouse;
 import mekwars.server.campaign.saves.PlayerFiles;
 
 /**
@@ -129,11 +134,27 @@ public class ChangeNameCommand implements mekwars.server.campaign.commands.Comma
 
         //old player exists. nuke him in the faction, then re-add with a new name.
         CampaignMain.campaignMain.doLogoutPlayer(oldName);//logout, for safety ...
-        p.getMyHouse().removePlayer(p, false);//delete account. dont dupe the units.
+        mekwars.server.campaign.SHouse faction = p.getMyHouse();
+        boolean isOwner = faction.isSinglePlayerFaction() && faction.isLeader(p.getName());
+        // removing the player would end the contract
+        ContractInfo contract = null;
+        if (faction instanceof MercHouse mercenaries) {
+            contract = mercenaries.getContractInfo(p);
+            mercenaries.endContract(p);
+        }
+        faction.removePlayer(p, false);//delete account. dont dupe the units.
 
         // first save the player with the new name, then delete the file with the old one
         String savedName = p.getName();
         p.setName(newName);
+        if (isOwner) {
+            faction.addLeader(newName);
+        }
+        if (contract != null) {
+            contract.setPlayerName(newName);
+            ((MercHouse) faction).setContract(contract, p);
+        }
+        renameEmployer(savedName, newName);
         CampaignMain.campaignMain.forceSavePlayer(p);
         if (!isSamePlayer && PlayerFiles.exists(newName)) {
             PlayerFiles.delete(savedName);
@@ -153,6 +174,19 @@ public class ChangeNameCommand implements mekwars.server.campaign.commands.Comma
                                                "for the change to take full effect.", oldName, true);
 
     }//end process()
+
+    /** Changes the name in the contracts that the player has offered, which would otherwise be lost. */
+    private static void renameEmployer(String oldName, String newName) {
+        List<ContractInfo> contracts = new ArrayList<>(CampaignMain.campaignMain.getUnresolvedContracts());
+        for (MercHouse mercenaries : CampaignMain.campaignMain.getMercHouses()) {
+            contracts.addAll(mercenaries.getOutstandingContracts().values());
+        }
+        for (ContractInfo contract : contracts) {
+            if (oldName.equalsIgnoreCase(contract.getOfferingPlayerName())) {
+                contract.setOfferingPlayerName(newName);
+            }
+        }
+    }
 
     @Override
     public int getExecutionLevel() {return accessLevel;}

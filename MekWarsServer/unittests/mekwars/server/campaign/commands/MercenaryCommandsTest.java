@@ -35,12 +35,16 @@ package mekwars.server.campaign.commands;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -48,12 +52,15 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Hashtable;
+import java.util.List;
 import java.util.Vector;
 
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.commands.admin.ChangeNameCommand;
 import mekwars.server.campaign.commands.mod.TerminateContractCommand;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
+import mekwars.server.campaign.votes.VoteManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -151,6 +158,63 @@ class MercenaryCommandsTest extends CommandTestBase {
         send(new AcceptContractCommand(), "Hanse", natasha);
 
         verify(natasha, never()).addMoney(anyInt());
+    }
+
+    @Test
+    void contractEndsWhenTheMercenaryLeaves() {
+        doReturn(mock(VoteManager.class)).when(campaign.main()).getVoteManager();
+        doReturn(false).when(mercenaries).isLoggedIntoFaction(anyString());
+        doReturn(new Hashtable<>()).when(mercenaries).getSmallPlayers();
+        doNothing().when(mercenaries).removeLeader(anyString());
+        mercenaries.setContract(contract(), natasha);
+        offers.add(contract());
+
+        mercenaries.removePlayer(natasha, false);
+
+        verify(hanse).addMoney(50);
+        verify(natasha, never()).addMoney(anyInt());
+        assertMessage("hanse: AM:Natasha has left the mercenaries");
+        assertNull(mercenaries.getContractInfo(natasha));
+        assertTrue(offers.isEmpty());
+    }
+
+    @Test
+    void unknownMercenaryIsReported() {
+        send(new TerminateContractCommand(), "Nobody", hanse);
+
+        assertMessage("Hanse: AM:Couldn't find a player with that name");
+    }
+
+    @Test
+    void refundGoesToTheFactionIfTheEmployerIsGone() {
+        ContractInfo contract = contract();
+        contract.setOfferingPlayerName("Nobody");
+        mercenaries.setContract(contract, natasha);
+        when(davion.getMoney()).thenReturn(7);
+
+        assertEquals(50, mercenaries.endContractWithRefund(natasha));
+        assertEquals(0, mercenaries.endContractWithRefund(natasha));
+
+        verify(davion).setMoney(57);
+    }
+
+    @Test
+    void contractSurvivesNewNames() {
+        doNothing().when(campaign.main()).doLogoutPlayer(anyString());
+        doNothing().when(campaign.main()).forceSavePlayer(any());
+        doNothing().when(mercenaries).removePlayer(any(), anyBoolean());
+        doReturn(new Vector<>(List.of(mercenaries))).when(campaign.main()).getMercHouses();
+        ContractInfo contract = contract();
+        mercenaries.setContract(contract, natasha);
+        doAnswer(call -> when(natasha.getName()).thenReturn(call.getArgument(0))).when(natasha).setName(anyString());
+
+        send(new ChangeNameCommand(), "Natasha#Tasha", melissa);
+        send(new ChangeNameCommand(), "Hanse#Ian", melissa);
+
+        assertSame(contract, mercenaries.getContractInfo(natasha));
+        assertEquals("Tasha", contract.getPlayerName());
+        assertEquals("ian", contract.getOfferingPlayerName());
+        verify(hanse, never()).addMoney(anyInt());
     }
 
     private ContractInfo contract() {
