@@ -55,6 +55,8 @@ import javax.swing.JTextField;
 import javax.swing.SpringLayout;
 import javax.swing.SwingConstants;
 
+import mekwars.common.BuildingWithoutFactory;
+import mekwars.common.Unit;
 import mekwars.common.util.SpringLayoutHelper;
 
 /**
@@ -183,6 +185,7 @@ public class ProductionPanel extends JPanel {
         baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedPersonalProductionMultipliersWill.toolTip"));
         baseCheckBox.setName("ShowOutputMultiplierOnTick");
         prodCBoxSpring.add(baseCheckBox);
+        addBoxesWithoutFactory(prodCBoxSpring);
 
         baseTextField = new JTextField(5);
         prodCrit.add(new JLabel(MESSAGES.getString("baseComponentToMoney"), SwingConstants.TRAILING));
@@ -249,7 +252,7 @@ public class ProductionPanel extends JPanel {
         SpringLayoutHelper.setupSpringGrid(salesSpringPanel, 4, 2);
         SpringLayoutHelper.setupSpringGrid(apSpringPanel, 5, 2);
         SpringLayoutHelper.setupSpringGrid(prodMiscPanel, 2);
-        SpringLayoutHelper.setupSpringGrid(prodCBoxSpring, 1, 4);
+        SpringLayoutHelper.setupSpringGrid(prodCBoxSpring, 4);
         SpringLayoutHelper.setupSpringGrid(prodCrit, 4);
 
         // finalize the layout
@@ -264,5 +267,23 @@ public class ProductionPanel extends JPanel {
         add(prodGrid);
         add(prodCBoxSpring);
         add(prodCrit);
+    }
+
+    /** Adds the check boxes that let factions build units without a factory: one for all types, and one for each. */
+    private static void addBoxesWithoutFactory(JPanel panel) {
+        String toolTip = MESSAGES.getString("buildWithoutFactory.toolTip");
+        JCheckBox allTypes = new JCheckBox();
+        allTypes.setName(BuildingWithoutFactory.ALL_TYPES);
+        allTypes.setToolTipText(MESSAGES.getString("buildAllWithoutFactory.toolTip"));
+        panel.add(new JLabel(MESSAGES.getString("buildAllWithoutFactory"), SwingConstants.TRAILING));
+        panel.add(allTypes);
+        for (int unitType = 0; unitType < Unit.TOTAL_TYPES; unitType++) {
+            JCheckBox checkBox = new JCheckBox();
+            checkBox.setName(BuildingWithoutFactory.getSetting(unitType));
+            checkBox.setToolTipText(toolTip);
+            String label = MESSAGES.getString("buildWithoutFactory").formatted(Unit.getTypeClassDesc(unitType));
+            panel.add(new JLabel(label, SwingConstants.TRAILING));
+            panel.add(checkBox);
+        }
     }
 }

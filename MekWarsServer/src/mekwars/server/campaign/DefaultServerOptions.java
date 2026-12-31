@@ -50,6 +50,8 @@
  */
 package mekwars.server.campaign;
 import megamek.logging.MMLogger;
+import mekwars.common.BuildingWithoutFactory;
+import mekwars.common.Unit;
 
 /**
  * @author Torren Oct 22, 2004 Loads the default settings for the server config If any configs are added please add them
@@ -343,6 +345,10 @@ public class DefaultServerOptions {
         defaults.setProperty("AssaultAeroRP", "4");
 
         defaults.setProperty("ProduceComponentsWithNoFactory", "false");
+        defaults.setProperty(BuildingWithoutFactory.ALL_TYPES, "false");
+        for (int unitType = 0; unitType < Unit.TOTAL_TYPES; unitType++) {
+            defaults.setProperty(BuildingWithoutFactory.getSetting(unitType), "false");
+        }
 
         defaults.setProperty("UseMek", "true");
         defaults.setProperty("UseVehicle", "true");
