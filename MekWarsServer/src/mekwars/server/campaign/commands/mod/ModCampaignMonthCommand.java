@@ -31,51 +31,23 @@
  * affiliated with Microsoft.
  */
 
-package mekwars.server.campaign.commands.admin;
+package mekwars.server.campaign.commands.mod;
 
-/**
- * Placeholder for a command that removes a faction. It is not implemented and does nothing.
- */
-public class AdminDestroyFactionCommand implements mekwars.server.campaign.commands.Command {
+import java.util.StringTokenizer;
 
-    int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
-    String syntax = "name";
+import mekwars.server.MWChatServer.auth.IAuthenticator;
+import mekwars.server.campaign.months.MonthOrders;
+import mekwars.server.campaign.months.MonthStaffCommand;
 
-
-    @Override
-    public int getExecutionLevel() {
-        return accessLevel;
+/** Shows the campaign month of a player and the latest changes: {@code /c modcampaignmonth#[Player Name]} */
+public class ModCampaignMonthCommand extends MonthStaffCommand {
+    /** Creates the command with its usual access level. */
+    public ModCampaignMonthCommand() {
+        super(IAuthenticator.MODERATOR, "modcampaignmonth", "[Player Name]");
     }
 
     @Override
-    public void setExecutionLevel(int i) {
-        accessLevel = i;
+    protected void execute(StringTokenizer arguments, String staff) {
+        MonthOrders.show(staff, arguments.hasMoreTokens() ? arguments.nextToken() : null);
     }
-
-    @Override
-    public String getSyntax() {
-        return syntax;
-    }
-
-    @Override
-    public void process(java.util.StringTokenizer command, String Username) {
-        // TODO Auto-generated method stub
-
-        /*
-         * Need to:
-         *
-         * 1) Reassign planetary points
-         * 2) Reassign players
-         * 3) Take care of house bay units
-         * 4) Reassign factories to new build tables
-         * 5) Remove subfaction affiliations
-         * 6) Remove faction / subfaction access from operations
-         * 7) Update clients to remove faction
-         * 8) Remove faction from memory
-         *
-         */
-
-    }
-
-
 }

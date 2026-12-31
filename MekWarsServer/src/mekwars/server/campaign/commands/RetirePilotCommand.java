@@ -271,6 +271,7 @@ public class RetirePilotCommand implements Command {
                 m.setExperience(0);
             }
 
+            p.setSave();
             //continue normally. update unit and its armies, etc.
             CampaignMain.campaignMain.toUser("PL|UU|" + m.getId() + "|" + m.toClientText(), Username, false);
 

@@ -63,6 +63,7 @@ import mekwars.common.Influences;
 import mekwars.common.Planet;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
+import mekwars.server.campaign.saves.SaveGroup;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -75,6 +76,10 @@ class SinglePlayerFactionsTest {
     private static final Path TABLES = Path.of("data", "buildtables");
     private static final Path OTHER_PLAYER = Path.of("campaign", "players", "spftestplayer.dat");
 
+    private static final Path FACTION_FILE = Path.of("campaign", "factions", "test legion.dat");
+    private static final Path MERCENARY_FILE = Path.of("campaign", "factions", "test mercenaries.dat");
+    private static final Path PLANET_FILE = Path.of("campaign", "planets", "test legion prime.dat");
+
     private final Vector<ContractInfo> offers = new Vector<>();
     private TestCampaign campaign;
     private CampaignData data;
@@ -86,6 +91,8 @@ class SinglePlayerFactionsTest {
         Files.createDirectories(TABLES.resolve(BuildTable.STANDARD));
         Files.createDirectories(TABLES.resolve(BuildTable.REWARD));
         Files.createDirectories(OTHER_PLAYER.getParent());
+        Files.createDirectories(FACTION_FILE.getParent());
+        Files.createDirectories(PLANET_FILE.getParent());
         campaign = new TestCampaign().set("AllowSinglePlayerFactions", true).set("MinPlanetOwnerShip", 51)
                          .set("StartingLightMekFactory", 3).set("StartingPlanetBays", 20)
                          .set("MaxFactionName", 20).set("MaxFactionShortName", 5);
@@ -119,6 +126,10 @@ class SinglePlayerFactionsTest {
     void removeFiles() throws IOException {
         campaign.close();
         Files.deleteIfExists(OTHER_PLAYER);
+        for (Path file : List.of(FACTION_FILE, MERCENARY_FILE, PLANET_FILE, Path.of("campaign", "topserverid.dat"))) {
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(Path.of(file.toString().replace(".dat", ".bak")));
+        }
         for (String folder : List.of(BuildTable.STANDARD, BuildTable.REWARD)) {
             try (Stream<Path> tables = Files.list(TABLES.resolve(folder))) {
                 for (Path table : tables.filter(file -> file.getFileName().toString().startsWith(NAME)).toList()) {
@@ -286,5 +297,46 @@ class SinglePlayerFactionsTest {
         assertFalse(SinglePlayerFactions.dissolveIfEmpty(faction, "Natasha"));
         assertNotNull(data.getHouseByName(NAME));
         assertTrue(SinglePlayerFactions.dissolveIfEmpty(faction, "SpfTestPlayer"));
+    }
+
+    @Test
+    void factionIsSavedTogetherWithItsPlanet() throws IOException {
+        SHouse faction;
+        try (SaveGroup command = SaveGroup.begin()) {
+            faction = SinglePlayerFactions.found(NAME, "TL");
+            faction.addLeader("Natasha");
+            assertFalse(Files.exists(FACTION_FILE), "saved with the rest of the command");
+        }
+
+        assertEquals(faction.toString(), Files.readString(FACTION_FILE).strip());
+        SPlanet planet = getOnlyPlanet(faction);
+        assertEquals(planet.toString(), Files.readString(PLANET_FILE).strip());
+
+        try (SaveGroup command = SaveGroup.begin()) {
+            assertTrue(SinglePlayerFactions.dissolveIfEmpty(faction, "Natasha"));
+        }
+
+        assertFalse(Files.exists(FACTION_FILE), "the faction does not come back after a restart");
+        assertTrue(planet.getUnitFactories().isEmpty());
+        assertEquals(planet.toString(), Files.readString(PLANET_FILE).strip());
+    }
+
+    @Test
+    void contractIsSavedTogetherWithItsPayment() throws IOException {
+        MercHouse mercenaries = new MercHouse(7, "Test Mercenaries", "#000000", 4, 5, "ME");
+        data.addHouse(mercenaries);
+        SPlayer mercenary = campaign.mockPlayer("Jaime", mercenaries);
+        ContractInfo contract = new ContractInfo(60, 100, davion, "Jaime", ContractInfo.CONTRACT_EXP);
+        contract.setOfferingPlayer(campaign.mockPlayer("Hanse", davion));
+
+        try (SaveGroup command = SaveGroup.begin()) {
+            mercenaries.setContract(contract, mercenary);
+        }
+        assertTrue(Files.readString(MERCENARY_FILE).contains(contract.toString()));
+
+        try (SaveGroup command = SaveGroup.begin()) {
+            mercenaries.endContractWithRefund(mercenary);
+        }
+        assertFalse(Files.readString(MERCENARY_FILE).contains(contract.toString()), "or it could be paid back again");
     }
 }

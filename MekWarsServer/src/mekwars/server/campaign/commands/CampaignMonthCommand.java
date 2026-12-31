@@ -31,46 +31,42 @@
  * affiliated with Microsoft.
  */
 
-package mekwars.server.campaign.operations.resolvers;
+package mekwars.server.campaign.commands;
 
-import mekwars.common.UnitFactory;
-import mekwars.server.campaign.SPlanet;
-import mekwars.server.campaign.operations.ShortOperation;
+import java.util.StringTokenizer;
+
+import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.months.CampaignMonths;
 
 /**
- * Beginning of a new class to work out the results of battles. It does not calculate anything yet;
- * {@code ShortResolver} does this work.
+ * Tells a player their campaign month and what is possible in it: {@code /c campaignmonth}
  */
-public class NewShortResolver {
-    private int gameID;
-    private ShortOpPlayers players;
-    private SPlanet planet;
-    private ShortOperation op;
-    private UnitFactory factory;
-    private String opName;
+public class CampaignMonthCommand implements Command {
+    private int accessLevel = 0;
 
-    private boolean canTakeLand;
-    private boolean canTakeUnits;
-    private boolean canTakeComponents;
-    private boolean affectsELO;
-
-    public NewShortResolver(int gameId, SPlanet sPlanet, ShortOperation shortOperation, ShortOpPlayers shortOpPlayers) {
-        this.gameID = gameId;
-        planet = sPlanet;
-        op = shortOperation;
-        players = shortOpPlayers;
-        opName = op.getName();
+    @Override
+    public void process(StringTokenizer command, String userName) {
+        int userLevel = CampaignMain.campaignMain.getServer().getUserLevel(userName);
+        if (userLevel < accessLevel) {
+            CampaignMain.campaignMain.toUser("AM:Insufficient access level for command. Level: " + userLevel
+                                                   + ". Required: " + accessLevel + ".", userName);
+            return;
+        }
+        CampaignMonths.describe(CampaignMain.campaignMain.getPlayer(userName));
     }
 
-    private int calculateLandExchange() {
-        return 0;
+    @Override
+    public int getExecutionLevel() {
+        return accessLevel;
     }
 
-    private int calculateUnitExchange() {
-        return 0;
+    @Override
+    public void setExecutionLevel(int level) {
+        accessLevel = level;
     }
 
-    private int calculateComponentExchange() {
-        return 0;
+    @Override
+    public String getSyntax() {
+        return "";
     }
 }

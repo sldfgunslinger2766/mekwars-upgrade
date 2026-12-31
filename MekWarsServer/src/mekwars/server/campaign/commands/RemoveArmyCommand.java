@@ -117,6 +117,7 @@ public class RemoveArmyCommand implements Command {
 
         //break outs passed, so remove the army.
         p.removeArmy(id);
+        p.setSave();
         p.resetWeightedArmyNumber();
         CampaignMain.campaignMain.toUser("AM:Army #" + id + " was removed.", Username, true);
 

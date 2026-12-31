@@ -123,6 +123,7 @@ public class PlayerCommand extends Command {
             case "RAU" -> player.removeArmyUnit(TokenReader.readString(stringTokenizer));
             case "HD" -> player.setHangarData(TokenReader.readString(stringTokenizer));
             case "RU" -> player.removeUnit(TokenReader.readInt(stringTokenizer));
+            case "SCM" -> player.setCampaignMonth(TokenReader.readString(stringTokenizer));
             case "SE" -> player.setExp(TokenReader.readInt(stringTokenizer));
             case "SM" -> player.setMoney(TokenReader.readInt(stringTokenizer));
             case "UMT" -> player.setMekToken(TokenReader.readInt(stringTokenizer)); //@Salient

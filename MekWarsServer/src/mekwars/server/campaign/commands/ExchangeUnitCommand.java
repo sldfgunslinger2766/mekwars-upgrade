@@ -123,7 +123,7 @@ public class ExchangeUnitCommand implements Command {
             mekwars.server.campaign.SUnit oldMech = (mekwars.server.campaign.SUnit) a.getUnit(mechid);
             mekwars.server.campaign.SUnit changeMech = p.getUnit(changeid);
 
-            if (changeMech != null && changeMech.getModelName().startsWith("Error")) {
+            if (changeMech != null && changeMech.isOMGUnit()) {
                 CampaignMain.campaignMain.toUser("AM:Error units may not be added to armies.", Username, true);
                 return;
             }
@@ -221,6 +221,7 @@ public class ExchangeUnitCommand implements Command {
                       false);
             }
 
+            p.setSave();
             //tell the player that his army was changed and inform him of any legal ops changes
             CampaignMain.campaignMain.toUser("AM:Army #" + a.getID() + " was changed. New BV: " + a.getBV(),
                   Username,

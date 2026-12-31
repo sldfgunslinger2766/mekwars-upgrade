@@ -48,7 +48,7 @@ import mekwars.server.campaign.operations.ShortResolver;
 import mekwars.server.campaign.operations.ShortValidator;
 
 /**
- * The data that the managers of operations have in common: the types of operations, those that are running, and the
+ * The data of the manager of operations: the types of operations, those that are running, and the
  * threads for disconnected players and for salvage.
  */
 public abstract class AbstractOperationManager {

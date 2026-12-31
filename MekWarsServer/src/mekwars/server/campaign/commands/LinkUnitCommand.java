@@ -129,6 +129,7 @@ public class LinkUnitCommand implements Command {
                 }
                 a.setRawForceSize(0);
                 a.setBV(0);
+                p.setSave();
                 String toReturn = "AM:Unit #" + slaveid + " was removed from its C3 network. New BV: " + a.getBV();
 
                 CampaignMain.campaignMain.toUser(toReturn, Username, true);
@@ -139,6 +140,7 @@ public class LinkUnitCommand implements Command {
                 a.getC3Network().remove(slaveid);
                 a.setRawForceSize(0);
                 a.setBV(0);
+                p.setSave();
 
                 String toReturn = "AM:Unit #" + slaveid + " was removed from its C3 network. New BV: " + a.getBV();
 
@@ -163,6 +165,7 @@ public class LinkUnitCommand implements Command {
             if (linkid == masterUnit.getId()) {
                 a.setRawForceSize(0);
                 a.setBV(0);
+                p.setSave();
 
                 String toReturn = "AM:Unit #" +
                                         slaveUnit.getId() +

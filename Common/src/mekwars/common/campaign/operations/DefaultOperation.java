@@ -163,7 +163,6 @@ public class DefaultOperation {
          * DuskChance				   - Chance that operation will take place at dusk.
          * AttackerBriefing            - Message attacking player receives when launching
          * DefenderBriefing            - Message defending player receives when launching
-         * AutoResolveBattle           - Determines if the battle is played with megamek or auto resolved
          *
          * NOTE: Colours are HTML hexadecimal. Keywords cannot be used. # must lead the string or massive fuck-ups
          * will ensue.
@@ -208,7 +207,6 @@ public class DefaultOperation {
         operationsDefaults.put("DuskChance", "0");
         operationsDefaults.put("AttackerBriefing", "");
         operationsDefaults.put("DefenderBriefing", "");
-        operationsDefaults.put("AutoResolveBattle", "false");
 
         /*
          * SHORT VARIABLES. These are params which are necessary for all operations. Note: Short and long variables

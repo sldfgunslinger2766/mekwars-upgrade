@@ -15,6 +15,8 @@ problems that only exist on Linux.
    the player does. The server has to book the result.
 5. Leaves another battle against a bot for good. The bot has to win and get a unit, and the player has to be free again.
 6. Closes the clients and checks that they saved the passwords encrypted.
+7. Takes the file of a unit away, and starts the server twice: without the file and with it. The player logs in and out
+   each time, and the saved unit has to stay the same.
 
 It does not look at the pictures. Look at them yourself after changes of windows.
 

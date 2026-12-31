@@ -603,11 +603,6 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         BaseCheckBox.setName("IndividualInit");
         rangesBox2.add(BaseCheckBox);
 
-        BaseCheckBox = new JCheckBox(MESSAGES.getString("autoResolveBattles"));
-        BaseCheckBox.setToolTipText(MESSAGES.getString("ifSetTheBattlesWillBe.toolTip"));
-        BaseCheckBox.setName("AutoResolveBattle");
-        rangesBox2.add(BaseCheckBox);
-
         //Baruk Khazad! - 20151003 - a new checkbox
         BaseCheckBox = new JCheckBox(MESSAGES.getString("defenderIgnoresMinOwned"));
         BaseCheckBox.setToolTipText(

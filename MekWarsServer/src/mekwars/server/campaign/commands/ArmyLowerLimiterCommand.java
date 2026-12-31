@@ -116,6 +116,7 @@ public class ArmyLowerLimiterCommand implements Command {
                         }
 
                         army.setLowerLimiter(limit);
+                        p.setSave();
 
                         if (limit == -1) {
                             CampaignMain.campaignMain.toUser("AM:Army #" + armyid + "'s lower limit disabled.",

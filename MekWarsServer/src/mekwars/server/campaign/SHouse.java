@@ -34,6 +34,7 @@
 
 package mekwars.server.campaign;
 
+import java.io.File;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -49,6 +50,7 @@ import megamek.common.TechConstants;
 import megamek.common.units.Entity;
 import megamek.logging.MMLogger;
 import mekwars.common.BMEquipment;
+import mekwars.common.BuildingWithoutFactory;
 import mekwars.common.Planet;
 import mekwars.common.SubFaction;
 import mekwars.common.Unit;
@@ -65,6 +67,7 @@ import mekwars.server.campaign.market.ISeller;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
 import mekwars.server.campaign.pilot.SPilot;
+import mekwars.server.campaign.saves.SaveGroup;
 import mekwars.server.campaign.util.SerializedMessage;
 
 /**
@@ -673,6 +676,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * cmd is returned for use in bulk commands by other methods, like SHouse.tick().
      */
     public String addUnit(SUnit unit, boolean sendUpdate) {
+        SaveGroup.addFaction(this);
 
         if (Boolean.parseBoolean(this.getConfig("AllowPersonalPilotQueues")) &&
                   unit.isSinglePilotUnit() &&
@@ -922,6 +926,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * @param skipSkillChange {@code true} if the pilot keeps their skills, {@code false} if they can get worse
      */
     public void addDispossessedPilot(SUnit u, boolean skipSkillChange) {
+        SaveGroup.addFaction(this);
 
         if (u.hasVacantPilot()) {
             return;
@@ -942,6 +947,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * @return the pilot
      */
     public SPilot getNewPilot(int uType) {
+        SaveGroup.addFaction(this);
         SPilot pilot = getPilotQueues().getPilot(uType);
         pilot.setCurrentFaction(getName());
         return pilot;
@@ -1200,6 +1206,9 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
                     SUnitFactory m = getNativeFactoryForProduction(type_id,
                           weight,
                           CampaignMain.campaignMain.getBooleanConfig("OnlyUseOriginalFactoriesForAutoprod"));
+                    if ((m == null) && canBuildWithoutFactory(type_id, weight)) {
+                        m = createWithoutFactory(weight);
+                    }
                     int failureRateToUse;
                     if (Boolean.parseBoolean(this.getConfig("UseAutoProdClassic"))) {
                         failureRateToUse = Integer.parseInt(this.getConfig("AutoProductionFailureRate"));
@@ -1265,19 +1274,19 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
 
                             if (type_id == Unit.INFANTRY) {
                                 // exclusive message
+                                String home = m.isWithoutFactory() ? "" : (" from " + m.getPlanet().getName());
                                 mechsProduced.append("A militia unit [" +
                                                            newUnit.getModelName() +
-                                                           "] from " +
-                                                           m.getPlanet().getName() +
+                                                           "]" +
+                                                           home +
                                                            " activated for front line duty!<br>");
                             } else {
                                 // non infantry, so use a standard build message
+                                String place = m.isWithoutFactory() ? ""
+                                                     : (" at " + m.getName() + " on " + m.getPlanet().getName());
                                 mechsProduced.append("Technicians assembled a " +
                                                            newUnit.getModelName() +
-                                                           " at " +
-                                                           m.getName() +
-                                                           " on " +
-                                                           m.getPlanet().getName() +
+                                                           place +
                                                            ".<br>");
                             }
                         }
@@ -1575,6 +1584,35 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     }
 
     /**
+     * Decides whether the faction can build units that it has no factory for, see {@link BuildingWithoutFactory}. It
+     * also needs a build table for them, its own or the common one.
+     *
+     * @param unitType    the unit type
+     * @param weightClass the weight class
+     *
+     * @return {@code true} if it needs no factory
+     */
+    public boolean canBuildWithoutFactory(int unitType, int weightClass) {
+        if (!BuildingWithoutFactory.isAllowed(unitType, weightClass, this::getConfig)) {
+            return false;
+        }
+        String table = BuildTable.getFileName(getName(), Unit.getWeightClassDesc(weightClass), BuildTable.STANDARD,
+              unitType);
+        return new File(table).exists();
+    }
+
+    /**
+     * Creates the replacement of a factory. Ask {@link #canBuildWithoutFactory} first.
+     *
+     * @param weightClass the weight class of the unit to build
+     *
+     * @return what builds the unit; it is on no planet
+     */
+    public SUnitFactory createWithoutFactory(int weightClass) {
+        return SUnitFactory.createWithoutFactory(getName(), weightClass);
+    }
+
+    /**
      * Finds the factories of the faction that can produce a unit type and weight class.
      *
      * @param type the unit type
@@ -1726,6 +1764,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * @param val      - int, number of components to add
      */
     public String addPP(int weight, int type_id, int val, boolean sendUpdate) {
+        SaveGroup.addFaction(this);
 
         // store starting PP
         int startingPP = getPP(weight, type_id);
@@ -1734,6 +1773,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
 
             // nothing to add if they have no factories.
             if (!Boolean.parseBoolean(this.getConfig("ProduceComponentsWithNoFactory")) &&
+                      !canBuildWithoutFactory(type_id, weight) &&
                       getPossibleFactoryForProduction(type_id, weight, true).size() < 1 &&
                       val > 0) {
                 return "";
@@ -1778,6 +1818,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * Code that makes use of getEntity will need to set up and send one using getHSUnitRemovalString().
      */
     public SUnit getEntity(int weightclass, int type_id) {
+        SaveGroup.addFaction(this);
         java.util.Vector<mekwars.server.campaign.SUnit> s;
         try {
             s = this.getHangar(type_id).elementAt(weightclass);
@@ -2136,6 +2177,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     }
 
     public void setMoney(int newMoney) {
+        SaveGroup.addFaction(this);
         Money = newMoney;
     }
 
@@ -2149,6 +2191,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
 
     @Override
     public String removeUnit(SUnit unitToRemove, boolean sendUpdate) {
+        SaveGroup.addFaction(this);
 
         java.util.Vector<mekwars.server.campaign.SUnit> Weightclass = this.getHangar(unitToRemove.getType())
                                                                             .elementAt(unitToRemove.getWeightClass());
@@ -2387,6 +2430,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      */
     public void removeLeader(String leader) {
         leaders.remove(leader.toLowerCase());
+        SaveGroup.addFaction(this);
     }
 
     /**
@@ -3114,6 +3158,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * @param components the number of components
      */
     public void setComponentsProduced(int unitType, int components) {
+        SaveGroup.addFaction(this);
         unitComponents.put(unitType, components);
     }
 
@@ -3274,6 +3319,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      */
     public void addLeader(String leader) {
         leaders.add(leader.toLowerCase());
+        SaveGroup.addFaction(this);
     }
 
     /**
@@ -3487,6 +3533,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * @param amount how many to add; a negative number uses some
      */
     public void updatePartsCache(String part, int amount) {
+        SaveGroup.addFaction(this);
         if (amount < 0) {
             getUnitParts().remove(part, amount);
         } else {

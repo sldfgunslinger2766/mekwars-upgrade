@@ -109,6 +109,7 @@
             }
 
             army.toggleArmyDisabled();
+            p.setSave();
             p.resetWeightedArmyNumber();
             CampaignMain.campaignMain.toUser("AM:Army " +
                                                    army.getID() +

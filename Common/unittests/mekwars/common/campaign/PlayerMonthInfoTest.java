@@ -31,42 +31,29 @@
  * affiliated with Microsoft.
  */
 
-package mekwars.server.campaign.operations.resolvers;
+package mekwars.common.campaign;
 
-import java.util.Vector;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import mekwars.server.campaign.SPlayer;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
-/**
- * A team in a battle, with its number and its players.
- */
-public class Team {
-    public Vector<SPlayer> players;
-    public int teamID;
+/** Tests how the client reads the campaign month of its player. */
+class PlayerMonthInfoTest {
+    @Test
+    void messageOfTheServerIsRead() {
+        PlayerMonthInfo month = PlayerMonthInfo.parse("14#true#false");
 
-    public Team(int id, Vector<SPlayer> p) {
-        teamID = id;
-        players = p;
+        assertEquals(new PlayerMonthInfo(14, true, false), month);
+        assertTrue(month.isKnown());
     }
 
-    public Team() {
-        players = new Vector<>();
-    }
-
-    public Vector<SPlayer> getPlayers() {
-        return players;
-    }
-
-    int getID() {
-        return teamID;
-    }
-
-    boolean playerPlaysFor(String name) {
-        for (SPlayer p : players) {
-            if (p.getName().equalsIgnoreCase(name)) {
-                return true;
-            }
-        }
-        return false;
+    @ParameterizedTest
+    @ValueSource(strings = { "", "14", "14#true", "x#true#false" })
+    void incompleteMessageIsUnknown(String text) {
+        assertFalse(PlayerMonthInfo.parse(text).isKnown());
     }
 }

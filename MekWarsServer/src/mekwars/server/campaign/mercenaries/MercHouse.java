@@ -59,6 +59,7 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.saves.SaveGroup;
 
 /**
  * A faction of mercenaries. Its players fight for the faction whose contract they have accepted.
@@ -196,6 +197,7 @@ public class MercHouse extends SHouse {
         //add contract to hash, with player as key.
         getOutstandingContracts().put(player.getName().toLowerCase(), cToAdd);
         setOutstandingContracts(getOutstandingContracts());
+        SaveGroup.addFaction(this);
     }
 
     /**
@@ -213,6 +215,8 @@ public class MercHouse extends SHouse {
             //UnemployedPlayers.put(player, player.getName());
             //and set a boolean to return..
             terminated = true;
+            // the payment is saved at the end of the action, so the contract must be, too
+            SaveGroup.addFaction(this);
         }//end if(contract exists to terminate)
         return terminated;
     }
@@ -255,6 +259,7 @@ public class MercHouse extends SHouse {
      */
     public void endContractOfEmployer(ContractInfo contract) {
         getOutstandingContracts().values().remove(contract);
+        SaveGroup.addFaction(this);
         refund(contract);
         String mercenary = contract.getPlayerName();
         CampaignMain.campaignMain.toUser("AM:" + getText("contract.employerLeft", contract.getEmployingFactionName()),

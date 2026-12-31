@@ -75,6 +75,7 @@ public class PlayerLockArmyCommand implements Command {
             return;
         }
         army.setPlayerLock(aid, true);
+        p.setSave();
         CampaignMain.campaignMain.toUser("AM:Army " + aid + " locked.", Username, true);
     }
 

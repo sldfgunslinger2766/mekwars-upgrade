@@ -83,6 +83,7 @@ public class SetPlayerFlagsCommand implements Command {
             }
             String userCommand = "PF|SF|" + fName + "|" + value + "|";
             p.setFlagStatus(fName, value);
+            p.setSave();
             CampaignMain.campaignMain.toUser(userCommand, pName, false);
         }
         CampaignMain.campaignMain.toUser("AM: Flags set for " + pName, Username, true);

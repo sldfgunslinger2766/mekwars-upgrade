@@ -165,9 +165,10 @@ final class ServerWizard {
      * How to make the factories.
      *
      * @param allYears     {@code true} to use units that are introduced after the game year too
+     * @param infantry     where to put factories for infantry
      * @param removeOthers {@code true} to remove the factories that are on the map already
      */
-    record Factories(boolean allYears, boolean removeOthers) {}
+    record Factories(boolean allYears, InfantryWorlds.Choice infantry, boolean removeOthers) {}
 
     /**
      * The campaign of an older server.
@@ -563,7 +564,7 @@ final class ServerWizard {
         Path input = data.resolve("planets-without-factories.xml");
         Files.move(planets, input);
         addReport(FactoryCreatorMain.create(new FactoryCreatorMain.Options(year, units, data.resolve(FACTIONS), input,
-              planets, options.allYears(), options.removeOthers())), year);
+              planets, options.allYears(), options.infantry(), options.removeOthers())), year);
         results.add(MapGenerator.PLANETS);
         results.add(FactoryCreatorMain.REPORT);
     }

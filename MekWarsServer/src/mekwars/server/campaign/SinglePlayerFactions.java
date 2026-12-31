@@ -57,6 +57,7 @@ import mekwars.common.util.SafeFileName;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
 import mekwars.server.campaign.saves.PlayerFiles;
+import mekwars.server.campaign.saves.SaveGroup;
 
 /**
  * Founds and dissolves the factions that belong to one player. Such a faction has a mark in its file, see
@@ -131,6 +132,8 @@ public final class SinglePlayerFactions {
         faction.setHouseDefectionFrom(true);
         faction.setHouseDefectionTo(false);
         campaign.addHouse(faction);
+        // together with its owner, who would lose the faction if the server stopped before the next regular save
+        SaveGroup.addFaction(faction);
         campaign.doSendToAllOnlinePlayers("PL|ANH|" + faction.addNewHouse(), false);
 
         int components = campaign.getIntegerConfig("BaseFactoryComponents");
@@ -171,6 +174,7 @@ public final class SinglePlayerFactions {
                                ? createPlanet(faction.getName())
                                : (SPlanet) freePlanets.get(campaign.getRandomNumber(freePlanets.size()));
 
+        SaveGroup.addPlanet(planet);
         planet.setConquestPoints(CONQUEST_POINTS);
         planet.setCompProduction(COMPONENT_PRODUCTION);
         for (int weight = 0; weight <= SUnit.ASSAULT; weight++) {
@@ -356,6 +360,7 @@ public final class SinglePlayerFactions {
     }
 
     private static void releasePlanet(SPlanet planet, SHouse faction) {
+        SaveGroup.addPlanet(planet);
         Influences influences = planet.getInfluence();
         int released = influences.getInfluence(faction.getId());
         int unowned = influences.getInfluence(NO_FACTION);

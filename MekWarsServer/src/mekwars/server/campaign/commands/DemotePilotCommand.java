@@ -194,6 +194,7 @@ public class DemotePilotCommand implements Command {
         pilot.setExperience(pilot.getExperience() + (int) cost);
 
         unit.setPilot(pilot);
+        player.setSave();
 
         CampaignMain.campaignMain.toUser("AM:Skill " +
                                                skill +

@@ -174,6 +174,7 @@ public class ExchangePilotInUnitCommand implements Command {
                 //m.setExperience(new Integer(0)); -- trying to decide if I want to keep it this way or the old way Torren.
 
                 //CampaignMain.cm.toUser("PL|PPQ|"+p.getPersonalPilotQueue().toClientText(),Username,false);
+                p.setSave();
                 CampaignMain.campaignMain.toUser("PL|UU|" + m.getId() + "|" + m.toClientText(), Username, false);
 
                 java.util.Enumeration<mekwars.server.campaign.SArmy> f = p.getArmies().elements();

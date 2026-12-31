@@ -37,6 +37,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -46,7 +48,9 @@ import static org.mockito.Mockito.when;
 
 import java.util.HashMap;
 import java.util.Hashtable;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import megamek.common.equipment.AmmoMounted;
 import megamek.common.equipment.EquipmentType;
@@ -93,6 +97,32 @@ class HangarCommandsTest extends CommandTestBase {
         verify(army).addUnit(unit, 2);
         verify(hanse).resetWeightedArmyNumber();
         assertMessage("Army #1 was changed");
+    }
+
+    /** Without this, a crash of the server would lose the change. */
+    @Test
+    void changesOfArmiesAreSaved() {
+        campaign.set("AllowLimiters", true).set("UseOperationsRule", true).set("MaxLancesPerPlayer", 5);
+        Map<Command, String> commands = new LinkedHashMap<>();
+        commands.put(new NameArmyCommand(), "1#Guards");
+        commands.put(new ArmyLowerLimiterCommand(), "1#5000");
+        commands.put(new ArmyUpperLimiterCommand(), "1#5000");
+        commands.put(new ArmyOpForceSizeCommand(), "1#4");
+        commands.put(new PlayerLockArmyCommand(), "1");
+        commands.put(new PlayerUnlockArmyCommand(), "1");
+        commands.put(new ToggleArmyDisabledCommand(), "1");
+        commands.put(new ExchangeUnitCommand(), "1,-1#" + UNIT);
+        commands.put(new RemoveArmyCommand(), "1");
+        commands.put(new CreateArmyCommand(), "Lancers");
+        SArmy created = mock(SArmy.class);
+        when(hanse.getArmy(0)).thenReturn(created);
+
+        commands.forEach((command, arguments) -> {
+            clearInvocations(hanse);
+            send(command, arguments, hanse);
+            String name = command.getClass().getSimpleName();
+            verify(hanse, atLeastOnce().description(name + ": " + campaign.messages())).setSave();
+        });
     }
 
     @Test

@@ -50,6 +50,8 @@
  */
 package mekwars.server.campaign;
 import megamek.logging.MMLogger;
+import mekwars.common.BuildingWithoutFactory;
+import mekwars.common.Unit;
 
 /**
  * @author Torren Oct 22, 2004 Loads the default settings for the server config If any configs are added please add them
@@ -343,6 +345,10 @@ public class DefaultServerOptions {
         defaults.setProperty("AssaultAeroRP", "4");
 
         defaults.setProperty("ProduceComponentsWithNoFactory", "false");
+        defaults.setProperty(BuildingWithoutFactory.ALL_TYPES, "false");
+        for (int unitType = 0; unitType < Unit.TOTAL_TYPES; unitType++) {
+            defaults.setProperty(BuildingWithoutFactory.getSetting(unitType), "false");
+        }
 
         defaults.setProperty("UseMek", "true");
         defaults.setProperty("UseVehicle", "true");
@@ -1498,6 +1504,9 @@ public class DefaultServerOptions {
         defaults.setProperty("FluXPRollOverCap", "0");
         defaults.setProperty("FluToRefreshFactory", "0");
         //defaults.setProperty("FluToRepod", "0");
+        // Campaign months: own time for each player, with a downtime between two battles
+        defaults.setProperty("UseCampaignMonths", "false");
+        defaults.setProperty("AllowSittingOut", "true");
         //---Mini Campaigns---
         defaults.setProperty("Enable_MiniCampaign", "false");
         //if BV of players hangar reaches this state, initiate 'restock'
@@ -1553,9 +1562,6 @@ public class DefaultServerOptions {
         //Discord Integration
         defaults.setProperty("DiscordWebHookAddress", "");
         defaults.setProperty("DiscordEnable", "false");
-
-        // New OpsManager - use at your own risk!
-        defaults.setProperty("UseNewOpManager", "false");
     }
 
     /**

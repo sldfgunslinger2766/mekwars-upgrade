@@ -142,6 +142,10 @@ public class DirectSellUnitCommand implements Command {
             return;
         }
 
+        if (Answers.refuseMissingFile(m, Username)) {
+            return;
+        }
+
         if (m.getStatus() == Unit.STATUS_FOR_SALE) {
             CampaignMain.campaignMain.toUser("AM:You may not directly sell units already on the open market.",
                   Username,

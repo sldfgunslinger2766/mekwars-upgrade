@@ -68,6 +68,7 @@ import java.util.Vector;
 import megamek.logging.MMLogger;
 import mekwars.common.Unit;
 import mekwars.common.UnitFactory;
+import mekwars.common.util.StringUtils;
 import mekwars.common.util.TokenReader;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.util.SerializedMessage;
@@ -104,6 +105,35 @@ public class SUnitFactory extends UnitFactory implements Serializable {
         setType(type);
         setBuildTableFolder(buildTableFolder);
         setAccessLevel(accessLevel);
+    }
+
+    /**
+     * Creates what builds a unit for a faction that needs no factory for it. It is on no planet, is never refreshing,
+     * and uses the standard build tables of the faction.
+     *
+     * @param faction     the name of the faction
+     * @param weightClass the weight class of the unit
+     *
+     * @return the replacement of a factory; it must not be saved or sent to clients
+     */
+    static SUnitFactory createWithoutFactory(String faction, int weightClass) {
+        return new SUnitFactory("", null, Unit.getWeightClassDesc(weightClass), faction, 0, 100, 0,
+              BuildTable.STANDARD, 0);
+    }
+
+    /**
+     * @return {@code true} if this only stands for a factory, because the faction builds without one
+     */
+    public boolean isWithoutFactory() {
+        return planet == null;
+    }
+
+    /**
+     * @return where units are built, for messages, for example " from Defiance Works on Hesperus II"; empty if there is
+     *       no factory
+     */
+    public String getOrigin() {
+        return isWithoutFactory() ? "" : String.format(" from %s on %s", getName(), getPlanet().getName());
     }
 
     // STRING SAVE METHODS
@@ -225,8 +255,9 @@ public class SUnitFactory extends UnitFactory implements Serializable {
         String producer = "Built by ";
         Vector<SUnit> units = new Vector<>(1, 1);
 
-        if (this.getPlanet().getOwner() != null) {
-            producer += this.getPlanet().getOwner().getName();
+        SHouse owner = isWithoutFactory() ? null : this.getPlanet().getOwner();
+        if (owner != null) {
+            producer += owner.getName();
         } else {
             producer += this.getFounder();
         }
@@ -235,7 +266,7 @@ public class SUnitFactory extends UnitFactory implements Serializable {
          * add a production location to the fluff, if from a normal planet. null planet will normally be a reward point
          *  production.
          */
-        if (this.getPlanet().getName() != null) {
+        if (!isWithoutFactory() && (this.getPlanet().getName() != null)) {
             producer += String.format(" on %s", this.getPlanet().getName());
         }
 
@@ -253,7 +284,10 @@ public class SUnitFactory extends UnitFactory implements Serializable {
             buildtableName += Unit.getTypeClassDesc(type_id);
         }
 
-        if (this.getPlanet().getOwner() != null) {
+        if (isWithoutFactory()) {
+            LOGGER.info("New unit for {} without a factory: {}(Table: {})", this.getFounder(), filename,
+                  buildtableName);
+        } else if (owner != null) {
             LOGGER.info(String.format("New unit for %s on %s: %s(Table: %s)", this.getPlanet().getOwner().getName(), this.getPlanet()
                                                                                               .getName(), filename, buildtableName));
         } else {
@@ -271,6 +305,18 @@ public class SUnitFactory extends UnitFactory implements Serializable {
         }
 
         return units;
+    }
+
+    /**
+     * Checks a name that a user has entered. It is saved between separators and shown in HTML.
+     *
+     * @param name the name of a factory
+     *
+     * @return {@code true} if it has no special characters
+     */
+    public static boolean isAllowedName(String name) {
+        boolean hasBrackets = (name.indexOf('<') != -1) || (name.indexOf('>') != -1);
+        return !hasBrackets && StringUtils.hasBadChars(name).isEmpty();
     }
 
     /**
@@ -292,6 +338,9 @@ public class SUnitFactory extends UnitFactory implements Serializable {
      * it properly (albeit hackishly) updates players' clients with accurate refresh times.
      */
     public String addRefresh(int i, boolean sendHSUpdate) {
+        if (isWithoutFactory()) {
+            return "";
+        }
         LOGGER.debug("Starting refresh on {}, adding {}", getName(), i);
         int startRefresh = getTicksUntilRefresh();
 

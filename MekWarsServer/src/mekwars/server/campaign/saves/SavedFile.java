@@ -49,7 +49,14 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
 
+import jakarta.annotation.Nullable;
 import megamek.logging.MMLogger;
 
 /**
@@ -60,6 +67,10 @@ import megamek.logging.MMLogger;
  * <li>The content before the last change stays in a copy ({@code .bak}), which is used if the file is damaged.</li>
  * <li>A damaged file is kept ({@code .damaged}), so that somebody can look at it.</li>
  * </ul>
+ * <p>
+ * Changes to several files that belong together go through {@link #writeAll}. They are listed in a file of their own first
+ * ({@code campaign/pending/changes.dat}), and made again after a crash.
+ * <p>
  * A file is complete if it ends with the end of a line, which has always been written last. Files that were changed with an
  * editor need it too.
  */
@@ -73,8 +84,9 @@ public final class SavedFile {
     private static final String DAMAGED_ENDING = ".damaged";
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
-    /** What {@link java.io.PrintStream} and {@link java.io.FileReader} use, with which older versions saved and read */
-    private static final Charset CHARSET = Charset.defaultCharset();
+    private static final Charset CHARSET = FileChange.CHARSET;
+    /** Exists only while changes to several files are not finished */
+    static final Path PENDING = Path.of("campaign", "pending", "changes" + ENDING);
 
     /** Windows does not replace a file that a virus scanner is reading, so this is tried again. */
     private static final int REPLACE_ATTEMPTS = 10;
@@ -82,6 +94,11 @@ public final class SavedFile {
 
     /** Whoever holds it takes no other lock, so it can be used while other locks are held. */
     private static final Object LOCK = new Object();
+    /** Files that could not be changed yet, with their new content, or {@code null} for a file that must be deleted */
+    private static final Map<Path, byte[]> UNFINISHED = new LinkedHashMap<>();
+    /** The newest content of each file that was written, see {@link FileChange#order()} */
+    private static final Map<Path, Long> WRITTEN = new HashMap<>();
+    private static boolean isRecovered = false;
 
     private SavedFile() {}
 
@@ -94,19 +111,159 @@ public final class SavedFile {
      * @throws IOException if the content could not be saved
      */
     public static void write(Path file, String text) throws IOException {
-        byte[] content = text.getBytes(CHARSET);
+        writeAll(List.of(FileChange.write(file, text)));
+    }
+
+    /**
+     * Saves an object that several threads can save at the same time. An older state never replaces a newer one.
+     *
+     * @param saved the object, which is locked while the text is made
+     * @param file  its file, in a folder that exists
+     * @param text  makes the complete new content
+     *
+     * @throws IOException if the content could not be saved
+     */
+    public static void write(Object saved, Path file, Supplier<String> text) throws IOException {
+        writeAll(List.of(FileChange.of(saved, file, text)));
+    }
+
+    /**
+     * Changes several files, all of them or none. If one of them cannot be changed at the moment, for example because
+     * another program uses it, the change stays in the list of unfinished ones and is tried again with the next one.
+     *
+     * @param changes the changes. Those that are older than what was written already are left out.
+     *
+     * @throws IOException if nothing could be saved. All files still have their old content.
+     */
+    static void writeAll(Collection<FileChange> changes) throws IOException {
         synchronized (LOCK) {
-            byte[] oldContent = Files.exists(file) ? Files.readAllBytes(file) : new byte[0];
-            if ((oldContent.length > 0) && Arrays.equals(oldContent, content)) {
-                // the time shows when a player was last there
-                Files.setLastModifiedTime(file, FileTime.fromMillis(System.currentTimeMillis()));
+            finishPending();
+            Map<Path, byte[]> newContents = new LinkedHashMap<>(UNFINISHED);
+            Map<Path, Long> orders = new HashMap<>();
+            for (FileChange change : changes) {
+                Path file = change.file();
+                if (change.order() < WRITTEN.getOrDefault(file, 0L)) {
+                    continue;
+                }
+                orders.put(file, change.order());
+                if (UNFINISHED.containsKey(file) || !hasContent(file, change.content())) {
+                    newContents.put(file, change.content());
+                } else if (change.content() != null) {
+                    // the time shows when a player was last there
+                    Files.setLastModifiedTime(file, FileTime.fromMillis(System.currentTimeMillis()));
+                }
+            }
+
+            boolean needsList = (newContents.size() > 1) || Files.exists(PENDING);
+            if (needsList && !newContents.isEmpty()) {
+                Files.createDirectories(PENDING.getParent());
+                replace(PENDING, PendingChanges.encode(newContents), true);
+                WRITTEN.putAll(orders);
+                changeAll(newContents);
+            } else {
+                for (Map.Entry<Path, byte[]> change : newContents.entrySet()) {
+                    change(change.getKey(), change.getValue());
+                }
+                WRITTEN.putAll(orders);
+            }
+        }
+    }
+
+    /**
+     * Finishes changes to several files that a crash has interrupted. This also happens before the first file is read or
+     * written, but files that are only looked for could be missing until then.
+     */
+    public static void finishPending() {
+        synchronized (LOCK) {
+            if (isRecovered) {
                 return;
             }
-            if (oldContent.length > 0) {
-                replace(getBackup(file), oldContent, false);
+            isRecovered = true;
+            if (Files.notExists(PENDING)) {
+                return;
             }
-            replace(file, content, true);
+            try {
+                Map<Path, byte[]> contents = PendingChanges.decode(Files.readAllBytes(PENDING));
+                LOGGER.warn("The server was stopped while it saved. {} files are saved again.", contents.size());
+                changeAll(contents);
+            } catch (DamagedSaveException ex) {
+                LOGGER.error(ex, "The list of unfinished changes is damaged");
+                setPendingAside();
+            } catch (IOException ex) {
+                LOGGER.error(ex, "Unable to read the list of unfinished changes");
+                setPendingAside();
+            }
         }
+    }
+
+    /** The next change would replace the list, and somebody may want to look at it. */
+    private static void setPendingAside() {
+        try {
+            LOGGER.error("The last action before the stop may be lost. The list was kept as {}.", keepDamaged(PENDING));
+            Files.delete(PENDING);
+        } catch (IOException ex) {
+            LOGGER.error(ex, "Unable to copy the list of unfinished changes");
+        }
+    }
+
+    /** Lets a test start again like a new server. */
+    static void forgetState() {
+        synchronized (LOCK) {
+            UNFINISHED.clear();
+            WRITTEN.clear();
+            isRecovered = false;
+        }
+    }
+
+    /** Makes the changes that are in the list, and shortens the list to those that failed. */
+    private static void changeAll(Map<Path, byte[]> contents) {
+        UNFINISHED.clear();
+        contents.forEach((file, content) -> {
+            try {
+                change(file, content);
+            } catch (IOException ex) {
+                UNFINISHED.put(file, content);
+                LOGGER.warn("The file {} could not be changed. The change is kept in {} and tried again. {}", file,
+                      PENDING, ex.toString());
+            }
+        });
+        if (!UNFINISHED.isEmpty()) {
+            return;
+        }
+        try {
+            Files.delete(PENDING);
+        } catch (IOException ex) {
+            // harmless, because the next change replaces the list as long as it exists
+            LOGGER.warn("Unable to delete {}. {}", PENDING, ex.toString());
+        }
+    }
+
+    private static boolean hasContent(Path file, @Nullable byte[] content) {
+        if (content == null) {
+            return Files.notExists(file) && Files.notExists(getBackup(file));
+        }
+        try {
+            return (content.length > 0) && Files.exists(file) && Arrays.equals(Files.readAllBytes(file), content);
+        } catch (IOException ex) {
+            // in use at the moment; one such file must not stop the others
+            return false;
+        }
+    }
+
+    private static void change(Path file, @Nullable byte[] content) throws IOException {
+        if (content == null) {
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(getBackup(file));
+            return;
+        }
+        byte[] oldContent = Files.exists(file) ? Files.readAllBytes(file) : new byte[0];
+        if ((oldContent.length > 0) && Arrays.equals(oldContent, content)) {
+            return;
+        }
+        if (oldContent.length > 0) {
+            replace(getBackup(file), oldContent, false);
+        }
+        replace(file, content, true);
     }
 
     /**
@@ -120,7 +277,9 @@ public final class SavedFile {
      */
     public static byte[] readBytes(Path file) throws IOException {
         synchronized (LOCK) {
-            return Files.readAllBytes(file);
+            finishPending();
+            byte[] unfinished = UNFINISHED.get(file);
+            return (unfinished == null) ? Files.readAllBytes(file) : unfinished.clone();
         }
     }
 
@@ -234,10 +393,7 @@ public final class SavedFile {
      * @throws IOException if the file cannot be deleted
      */
     public static void delete(Path file) throws IOException {
-        synchronized (LOCK) {
-            Files.deleteIfExists(file);
-            Files.deleteIfExists(getBackup(file));
-        }
+        writeAll(List.of(FileChange.delete(file)));
     }
 
     /**

@@ -77,7 +77,7 @@ public class InCharacterCommand implements Command {
         if (command.countTokens() < 1) {return;}
 
         String toSend = command.nextToken();
-        while (command.hasMoreElements()) {toSend += command.nextToken();}
+        while (command.hasMoreElements()) {toSend += "#" + command.nextToken();}
 
         if (toSend.trim().length() == 0) {return;}
 

@@ -35,6 +35,7 @@ package mekwars.server.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -142,6 +143,41 @@ class RepairTest {
         assertFalse(jobs.isBeingRepaired(UNIT + 1, UnitUtils.LOC_LEFT_ARM, UnitUtils.LOC_FRONT_ARMOR, true));
         assertTrue(jobs.unitRepairTimes(UNIT).contains("external armor LA ETA: "));
         assertNull(jobs.unitRepairTimes(UNIT + 1));
+    }
+
+    @Test
+    void restartedThreadFinishesTheRepairsOfTheOldOne() throws InterruptedException {
+        roll(6);
+        Repair repair = repairArm();
+        // the threads wait so long that only this test checks the repairs
+        campaign.set("TimeForEachRepairPoint", 1000).set("UseAdvanceRepair", true);
+        assertTrue(campaign.main().isUsingAdvanceRepair());
+        RepairTrackingThread old = campaign.main().getRTT();
+        RepairTrackingThread restarted = null;
+        try {
+            old.getRepairList().add(repair);
+            old.interrupt();
+            old.join(10_000);
+            assertEquals(Thread.State.TERMINATED, old.getState());
+
+            campaign.main().restartRTT();
+
+            restarted = campaign.main().getRTT();
+            assertNotSame(old, restarted);
+            assertTrue(restarted.isAlive());
+            assertEquals(List.of(repair), restarted.getRepairList());
+
+            restarted.checkRepairs();
+
+            assertEquals(ARMOR, entity.getArmor(Mek.LOC_LEFT_ARM));
+            assertTrue(restarted.getRepairList().isEmpty());
+            verify(hanse).addAvailableTechs(UnitUtils.TECH_GREEN, 1);
+        } finally {
+            old.interrupt();
+            if (restarted != null) {
+                restarted.interrupt();
+            }
+        }
     }
 
     @Test

@@ -66,6 +66,9 @@ final class FactoryReport {
     private final Map<String, Integer> unsupportedUnits = new TreeMap<>();
     private final Set<String> factoriesWithoutUnits = new TreeSet<>();
     private final Set<String> otherOwners = new TreeSet<>();
+    private final Set<String> infantryWorlds = new TreeSet<>();
+    private final Set<String> factionsWithoutInfantry = new TreeSet<>();
+    private int infantryFactoryCount;
     private int factoryCount;
     private int otherFactoryCount;
 
@@ -80,6 +83,22 @@ final class FactoryReport {
               .add(factory.name());
         factoriesByType.merge(factory.unitType(), 1, Integer::sum);
         factoriesByFaction.merge(founder, 1, Integer::sum);
+    }
+
+    /**
+     * @param site    where the factory is, and why
+     * @param factory the new factory
+     */
+    void addInfantryFactory(InfantryWorlds.Site site, FactoryCreator.Factory factory) {
+        addFactory(site.world(), site.faction(), factory);
+        infantryFactoryCount++;
+        infantryWorlds.add("%s: %s (%s)".formatted(site.faction(), site.world(),
+              FactionGeneratorMessages.get("factories.infantry.reason." + site.reason())));
+    }
+
+    /** @param faction a faction that has no world for a factory for infantry */
+    void addFactionWithoutInfantry(String faction) {
+        factionsWithoutInfantry.add(faction);
     }
 
     /**
@@ -123,6 +142,16 @@ final class FactoryReport {
 
     int getFactoryCount() {
         return factoryCount;
+    }
+
+    /** @return the number of new factories for infantry, which do not come from unit files */
+    int getInfantryFactoryCount() {
+        return infantryFactoryCount;
+    }
+
+    /** @return the factions that have no factory for infantry, because they have no world for it */
+    Set<String> getFactionsWithoutInfantry() {
+        return factionsWithoutInfantry;
     }
 
     int getWorldCount() {
@@ -185,6 +214,8 @@ final class FactoryReport {
         factoriesByType.forEach((type, count) -> types.put(Unit.getTypeClassDesc(type), count));
         appendCounts(text, "factories.types", types);
         appendCounts(text, "factories.factions", factoriesByFaction);
+        appendList(text, "factories.infantry.worlds", infantryWorlds);
+        appendList(text, "factories.infantry.withoutWorld", factionsWithoutInfantry);
         appendList(text, "factories.withoutUnits", factoriesWithoutUnits);
         appendList(text, "factories.otherOwners", otherOwners);
         appendCounts(text, "factories.unknownWorlds", unknownWorlds);

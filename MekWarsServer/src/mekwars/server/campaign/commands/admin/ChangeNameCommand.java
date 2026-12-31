@@ -58,6 +58,7 @@ import mekwars.server.campaign.PlayerNames;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
 import mekwars.server.campaign.saves.PlayerFiles;
+import mekwars.server.campaign.saves.SaveGroup;
 
 /**
  * Renames a player who is in reserve, including the account and the saved file.
@@ -180,6 +181,7 @@ public class ChangeNameCommand implements mekwars.server.campaign.commands.Comma
         List<ContractInfo> contracts = new ArrayList<>(CampaignMain.campaignMain.getUnresolvedContracts());
         for (MercHouse mercenaries : CampaignMain.campaignMain.getMercHouses()) {
             contracts.addAll(mercenaries.getOutstandingContracts().values());
+            SaveGroup.addFaction(mercenaries);
         }
         for (ContractInfo contract : contracts) {
             if (oldName.equalsIgnoreCase(contract.getOfferingPlayerName())) {

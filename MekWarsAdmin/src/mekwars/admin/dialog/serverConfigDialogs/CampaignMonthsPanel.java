@@ -31,35 +31,31 @@
  * affiliated with Microsoft.
  */
 
-package mekwars.server.campaign.autoresolve;
+package mekwars.admin.dialog.serverConfigDialogs;
+
+import java.util.List;
+import java.util.ResourceBundle;
+import javax.swing.JCheckBox;
+import javax.swing.JPanel;
+
+import mekwars.common.VerticalLayout;
 
 /**
- * Collects the text that describes a battle which the server resolves without MegaMek.
+ * The settings of the campaign months of the players.
  */
-public class BattleReport {
+public class CampaignMonthsPanel extends JPanel {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.CampaignMonthsPanel");
 
-    private StringBuilder report = new StringBuilder();
-
-
-    public void addMovementEvent(VirtualUnit unit, String text) {
-        report.append("M: " + text);
+    /** Creates the pane. The dialog fills in the settings by the names of the fields. */
+    public CampaignMonthsPanel() {
+        JPanel rows = new JPanel(new VerticalLayout());
+        for (String key : List.of("UseCampaignMonths", "AllowSittingOut")) {
+            JCheckBox checkBox = new JCheckBox(MESSAGES.getString(key + ".label"));
+            checkBox.setToolTipText(MESSAGES.getString(key + ".toolTip"));
+            checkBox.setName(key);
+            rows.add(checkBox);
+        }
+        add(rows);
     }
-
-    public void addFireEvent(VirtualUnit unit, String text) {
-        report.append("F: " + text);
-    }
-
-    public StringBuilder getReport() {
-        return report;
-    }
-
-    public void addTargetEvent(VirtualUnit unit, VirtualUnit target) {
-        report.append("T: " +
-                            unit.getUnit().getSmallDescription() +
-                            " has targeted " +
-                            target.getUnit().getSmallDescription() +
-                            "<br>");
-    }
-
-
 }

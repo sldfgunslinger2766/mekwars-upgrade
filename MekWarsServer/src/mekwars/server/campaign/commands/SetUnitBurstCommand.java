@@ -129,7 +129,10 @@ public class SetUnitBurstCommand implements Command {
             return;
         }// end catch
 
-        mekwars.server.campaign.SUnit unit = p.getUnit(unitid);
+        mekwars.server.campaign.SUnit unit = Answers.findUnit(p, unitid, Username);
+        if (unit == null) {
+            return;
+        }
         Entity en = unit.getEntity();
         if (en == null) {
             CampaignMain.campaignMain.toUser("AM:SetBurstAmmo command failed. entity for unit is null",
@@ -140,7 +143,12 @@ public class SetUnitBurstCommand implements Command {
         }
 
         //try {
-        CriticalSlot crit = en.getCritical(weaponLocation, weaponSlot);
+        boolean isSlot = (weaponLocation >= 0) && (weaponSlot >= 0);
+        CriticalSlot crit = isSlot ? en.getCritical(weaponLocation, weaponSlot) : null;
+        if (crit == null) {
+            Answers.send(Username, "burst.noWeapon", weaponLocation, weaponSlot);
+            return;
+        }
         Mounted mWeapon = crit.getMount();
 
         //int index = en.getCritical(weaponLocation, weaponSlot).getIndex();
@@ -171,6 +179,7 @@ public class SetUnitBurstCommand implements Command {
         //}
 
         unit.setEntity(en);
+        p.setSave();
         CampaignMain.campaignMain.toUser("PL|UUMG|" +
                                                unit.getId() +
                                                "|" +

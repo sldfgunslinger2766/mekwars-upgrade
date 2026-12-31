@@ -50,6 +50,7 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.Random;
 import java.util.Set;
@@ -96,14 +97,15 @@ import mekwars.server.campaign.market.Market;
 import mekwars.server.campaign.market.PartsMarket;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
+import mekwars.server.campaign.months.CampaignMonths;
 import mekwars.server.campaign.operations.GameMasterTools;
 import mekwars.server.campaign.operations.OperationManager;
 import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.campaign.operations.newopmanager.I_OperationManager;
-import mekwars.server.campaign.operations.newopmanager.NewOperationManager;
 import mekwars.server.campaign.pilot.PilotNames;
 import mekwars.server.campaign.pilot.SPilotSkills;
 import mekwars.server.campaign.saves.PlayerFiles;
+import mekwars.server.campaign.saves.SaveGroup;
 import mekwars.server.campaign.saves.SavedFile;
 import mekwars.server.campaign.util.*;
 import mekwars.server.campaign.util.scheduler.MWScheduler;
@@ -126,8 +128,8 @@ import mekwars.server.util.rss.FeedMessage;
  */
 public final class CampaignMain implements Serializable {
     private static final MMLogger LOGGER = MMLogger.create(CampaignMain.class);
-    /** The last numbers that units and pilots got */
-    private static final Path TOP_IDS = Path.of("campaign", "topserverid.dat");
+    /** The file with the last used numbers */
+    public static final Path TOP_IDS = Path.of("campaign", "topserverid.dat");
     /** The only commands that players can use before they log in to the campaign. */
     private static final Set<String> COMMANDS_WITHOUT_LOGIN = Set.of("ENROLL", "UNENROLL", "LOGIN", "REGISTER");
 
@@ -196,6 +198,8 @@ public final class CampaignMain implements Serializable {
         if (!file.exists() && file.mkdir()) {
             LOGGER.info("Created Campaign Folder..");
         }
+
+        SavedFile.finishPending();
 
         file = new File("./campaign/players/");
         if (!file.exists() && file.mkdir()) {
@@ -535,14 +539,10 @@ public final class CampaignMain implements Serializable {
     }
 
     /**
-     * Creates the operation manager. The setting {@code UseNewOpManager} decides which one.
+     * Creates the operation manager.
      */
     public void createNewOpsManager() {
-        if (CampaignMain.campaignMain.getBooleanConfig("UseNewOpManager")) {
-            opsManager = new NewOperationManager();
-        } else {
-            opsManager = new OperationManager();
-        }
+        opsManager = new OperationManager();
     }
 
     /**
@@ -602,8 +602,14 @@ public final class CampaignMain implements Serializable {
                     }
                 }
 
+                Optional<String> refusal = CampaignMonths.getRefusal(task, Username);
+                if (refusal.isPresent()) {
+                    toUser(refusal.get(), Username, true);
+                    return;
+                }
+
                 Command command = commands.get(task);
-                try {
+                try (SaveGroup group = SaveGroup.begin()) {
                     command.process(stringTokenizer, Username);
                 } catch (Exception ex) {
                     LOGGER.error(ex, "Invalid Syntax: {}", ex.getLocalizedMessage());
@@ -1250,6 +1256,9 @@ public final class CampaignMain implements Serializable {
                   Username,
                   false);
 
+            CampaignMonths.receiveGroupMonths(toLogin);
+            CampaignMonths.sendMonth(toLogin);
+
             // Send him the Tick Counter
             mekwars.server.campaign.CampaignMain.campaignMain.toUser("CC|NT|" +
                                                                            tickThread.getRemainingSleepTime() +
@@ -1320,6 +1329,7 @@ public final class CampaignMain implements Serializable {
         // set save, then log the player out of his house
         //start Baruk Khazad! 20151110  put IF wrapper around setSave() so deleted players can be told to logout without being saved(which basically recreates their account
         if (bSavePlayerOrNot) {
+            CampaignMonths.receiveGroupMonths(toLogout);
             toLogout.setSave();
         }
         //end Baruk Khazad! 20151110
@@ -1401,7 +1411,6 @@ public final class CampaignMain implements Serializable {
         commands.put("ADMINCREATEFACTORY", new AdminCreateFactoryCommand());
         commands.put("ADMINCREATESOLARIS", new AdminCreateSolarisCommand());
         commands.put("ADMINCREATETERRAIN", new AdminCreateTerrainCommand());
-        commands.put("ADMINDESTROYFACTION", new AdminDestroyFactionCommand());
         commands.put("ADMINDESTROYFACTORY", new AdminDestroyFactoryCommand());
         commands.put("ADMINDESTROYPLANET", new AdminDestroyPlanetCommand());
         commands.put("ADMINDESTROYTERRAIN", new AdminDestroyTerrainCommand());
@@ -1438,6 +1447,9 @@ public final class CampaignMain implements Serializable {
         commands.put("ADMINRESETPLAYER", new AdminResetPlayerCommand());
         commands.put("ADMINRESTARTTRACKERTHREAD", new AdminRestartTrackerThreadCommand());
         commands.put("ADMINRETURNPLANETSTOORIGINALOWNERS", new AdminReturnPlanetsToOriginalOwnersCommand());
+        commands.put("ADMINADVANCEMONTHALL", new AdminAdvanceMonthAllCommand());
+        commands.put("ADMINADVANCEMONTHFACTION", new AdminAdvanceMonthFactionCommand());
+        commands.put("ADMINSETMONTH", new AdminSetMonthCommand());
         commands.put("ADMINSAVE", new AdminSaveCommand());
         commands.put("ADMINSAVEBLACKMARKETCONFIGS", new AdminSaveBlackMarketConfigsCommand());
         commands.put("ADMINSAVECOMMANDLEVELS", new AdminSaveCommandLevelsCommand());
@@ -1472,6 +1484,7 @@ public final class CampaignMain implements Serializable {
         commands.put("ADMINUPDATEDEFAULTPLAYERFLAGS", new AdminUpdateDefaultPlayerFlagsCommand());
         commands.put("ADMINUPLOADBUILDTABLE", new AdminUploadBuildTableCommand());
         commands.put("ADMINVIEWLOG", new AdminViewLogCommand());
+        commands.put("ADVANCEMONTH", new AdvanceMonthCommand());
         commands.put("ALL", new ArmyLowerLimiterCommand());
         commands.put("ANNOUNCE", new AnnounceCommand());
         commands.put("AOFS", new ArmyOpForceSizeCommand());
@@ -1489,6 +1502,7 @@ public final class CampaignMain implements Serializable {
         commands.put("BUYPILOTSFROMHOUSE", new BuyPilotsFromHouseCommand());
         commands.put("CALCDIST", new CalcDistCommand());
         commands.put("CAMPAIGNCONFIG", new CampaignConfigCommand());
+        commands.put("CAMPAIGNMONTH", new CampaignMonthCommand());
         commands.put("CANCELOFFER", new CancelOfferCommand());
         commands.put("CHANGEHOUSECOLOR", new ChangeHouseColorCommand());
         commands.put("CHANGENAME", new ChangeNameCommand());
@@ -1610,6 +1624,9 @@ public final class CampaignMain implements Serializable {
         commands.put("MODERATORMAIL", new ModeratorMailCommand());
         commands.put("MM", new ModeratorMailCommand());
         //
+        commands.put("MODADVANCEMONTH", new ModAdvanceMonthCommand());
+        commands.put("MODCAMPAIGNMONTH", new ModCampaignMonthCommand());
+        commands.put("MODOPENDOWNTIME", new ModOpenDowntimeCommand());
         commands.put("MODDEACTIVATE", new ModDeactivateCommand());
         commands.put("MODGAMES", new ModGamesCommand());
         commands.put("MODFULLREPAIR", new ModFullRepairCommand());
@@ -1721,6 +1738,7 @@ public final class CampaignMain implements Serializable {
         commands.put("SINGASONG", new SingASongCommand());
         commands.put("SAS", new SingASongCommand());
         //@Salient for sol free build option
+        commands.put("SITOUT", new SitOutCommand());
         commands.put("SOLCREATEUNIT", new FreeBuildCreateUnitCommand());
         commands.put("SOLDELETEUNIT", new SolDeleteUnitCommand());
         commands.put("STARTCHRISTMAS", new StartChristmasCommand());
@@ -2380,14 +2398,14 @@ public final class CampaignMain implements Serializable {
          * Tick the market. This will resolve any auctions w/ 0 ticks remaining
          * and decrement all others.
          */
-        try {
+        try (SaveGroup group = SaveGroup.begin()) {
             market.tick();
         } catch (Exception ex) {
             LOGGER.error(ex, "");
         }
 
         LOGGER.info("Parts Market Tick Started");
-        try {
+        try (SaveGroup group = SaveGroup.begin()) {
             partsMarket.tick();
         } catch (Exception ex) {
             LOGGER.error(ex, "");
@@ -2542,14 +2560,20 @@ public final class CampaignMain implements Serializable {
     }
 
     /**
-     * Starts a new thread for repairs, if the campaign uses repairs. It does not stop the old one.
+     * Starts a new thread for repairs, if the campaign uses repairs, and stops the old one. The new thread goes on with
+     * the repairs of the old one.
      */
     public void restartRTT() {
         boolean isUsing = campaignMain.getBooleanConfig("UseAdvanceRepair") ||
                                 campaignMain.getBooleanConfig("UseSimpleRepair");
         if (isUsing) {
-            RTT = null;
-            RTT = new RepairTrackingThread(campaignMain.getLongConfig("TimeForEachRepairPoint") * 1000);
+            long time = campaignMain.getLongConfig("TimeForEachRepairPoint") * 1000;
+            if (RTT == null) {
+                RTT = new RepairTrackingThread(time);
+            } else {
+                RTT.interrupt();
+                RTT = RTT.createSuccessor(time);
+            }
             RTT.start();
         }
     }
@@ -2987,17 +3011,21 @@ public final class CampaignMain implements Serializable {
      * ones of pilots, players and factions.
      */
     public synchronized void saveTopUnitID() {
-
-        int topID = campaignMain.getCurrentUnitID();
-
-        String text = topID + System.lineSeparator() + campaignMain.getCurrentPilotID() + System.lineSeparator()
-                            + lastPlayerID + System.lineSeparator()
-                            + getData().getHighestHouseID() + System.lineSeparator();
         try {
-            SavedFile.write(TOP_IDS, text);
+            SavedFile.write(this, TOP_IDS, this::getTopIDsText);
         } catch (IOException ex) {
             LOGGER.error(ex, "Unable to save the last numbers of units, pilots, players and factions");
         }
+    }
+
+    /**
+     * @return the content of {@link #TOP_IDS}, see {@link #saveTopUnitID()}
+     */
+    public synchronized String getTopIDsText() {
+        return campaignMain.getCurrentUnitID() + System.lineSeparator()
+                     + campaignMain.getCurrentPilotID() + System.lineSeparator()
+                     + lastPlayerID + System.lineSeparator()
+                     + getData().getHighestHouseID() + System.lineSeparator();
     }
 
     /**
@@ -3200,7 +3228,9 @@ public final class CampaignMain implements Serializable {
                 }
                 p.addExperience(100, true);
                 Command c = mekwars.server.campaign.CampaignMain.campaignMain.getServerCommands().get("UNENROLL");
-                c.process(new java.util.StringTokenizer("CONFIRM", "#"), playerName);
+                try (SaveGroup group = SaveGroup.begin()) {
+                    c.process(new java.util.StringTokenizer("CONFIRM", "#"), playerName);
+                }
                 LOGGER.info(playerName + " purged.");
             }
         }
@@ -4169,7 +4199,7 @@ public final class CampaignMain implements Serializable {
 
                 String saveName = h.getName().toLowerCase().trim() + ".dat";
                 try {
-                    SavedFile.write(Path.of("campaign", "factions", saveName), h + System.lineSeparator());
+                    SavedFile.write(h, getFactionFile(h), () -> h + System.lineSeparator());
                     SavedFile.write(Path.of("campaign", "costmodifiers", saveName), getCostModifiers(h));
                 } catch (Exception ex) {
                     LOGGER.error(ex, "Unable to save a faction");
@@ -4177,6 +4207,24 @@ public final class CampaignMain implements Serializable {
                 }
             }
         }
+    }
+
+    /**
+     * @param faction a faction
+     *
+     * @return the file of the faction, which need not exist
+     */
+    public static Path getFactionFile(SHouse faction) {
+        return Path.of("campaign", "factions", faction.getName().toLowerCase().trim() + SavedFile.ENDING);
+    }
+
+    /**
+     * @param planet a planet
+     *
+     * @return the file of the planet, which need not exist
+     */
+    public static Path getPlanetFile(SPlanet planet) {
+        return Path.of("campaign", "planets", planet.getName().toLowerCase().trim() + SavedFile.ENDING);
     }
 
     private static String getCostModifiers(SHouse faction) {
@@ -4361,11 +4409,10 @@ public final class CampaignMain implements Serializable {
 
             for (Planet currP : data.getAllPlanets()) {
                 SPlanet p = (SPlanet) currP;
-                String saveName = p.getName().toLowerCase().trim() + ".dat";
                 try {
-                    SavedFile.write(Path.of("campaign", "planets", saveName), p + System.lineSeparator());
+                    SavedFile.write(p, getPlanetFile(p), () -> p + System.lineSeparator());
                 } catch (Exception ex) {
-                    LOGGER.error("Unable to save planet: " + saveName);
+                    LOGGER.error("Unable to save planet: " + p.getName());
                     LOGGER.error(ex, "");
                 }
             }

@@ -14,6 +14,60 @@ New MM 0.49
   numbers, spaces, hyphens, periods, commas and parentheses. Build tables that already exist for this name are kept.
 + The contract of a mercenary ends when the player defects, unenrolls or is deleted, and the employer gets the second half
   of the payment back. A new name (ChangeName) of the mercenary or the employer no longer ends the contract.
++ A unit whose file is missing or cannot be read keeps its ammunition, damage, targeting system, repair costs, producer
+  and weight class. Before, the next save lost them for good. When the file is back in data/mekfiles and the server starts
+  again, the unit is as before. Until then the error unit can only be kept: players cannot sell, transfer, donate or scrap
+  it or add it to an army. AdminScrap and AdminListAndRemoveOMG still remove such units for good. The log names each
+  missing file once.
++ Units that MegaMek now builds with fewer ammo bins no longer lose their damage and targeting system.
++ Damage of Meks is no longer lost on servers with repairs. A hit on a weapon or other equipment in a location with
+  systems (arms, legs, head, center torso) could empty the whole report of the Mek, which then came back undamaged.
++ Black market: units of a player whose name is the beginning of the name of a faction, for example Hanse and Hanseatic
+  League, are sold again. Before, such auctions disappeared without a message.
++ Changes of armies, pilots, ammunition and other settings of units are saved at once. Before, a crash of the server could
+  lose them, because they were only saved with the next purchase, battle or logout.
++ RestartRepairThread no longer loses the repairs in progress. Before, these repairs never ended, and their technicians
+  stayed busy. Repairs whose time is over are finished soon after the restart.
++ The setting AutoResolveBattle of operations is gone ("Auto resolve Battles" in the operation editor). It was never
+  finished: hits did no damage, the side with the higher battle value always won, and the server opened port 50000
+  without a password. Operators: battles of an operation that has it on are now played with MegaMek. The server names
+  such files in its log when it starts.
++ The command AdminDestroyFaction is gone; it never did anything. The setting UseNewOpManager is gone too, because both
+  values had the same effect. The server deletes it from campaignconfig.txt when it starts.
++ Campaign months: with "Use Campaign Months" on the new page "Campaign Months" of the server configuration
+  (UseCampaignMonths, off by default), every player has their own months. A battle ends with a downtime, in which the player
+  repairs, rearms, buys, sells, hires and trains. The player then advances to the next month and can fight again, but these
+  services are closed until the next downtime. "Allow Sitting Out" (AllowSittingOut) lets players take a downtime without a
+  battle, once between two battles. New commands: CampaignMonth, AdvanceMonth and SitOut. After a battle all players go to reserve.
+  Months do not depend on the campaign year. Battles without destruction take no time.
++ Staff tools for campaign months: "Campaign Months..." in the moderator menu and in the menu of a player. Commands for
+  moderators: ModAdvanceMonth, ModOpenDowntime and ModCampaignMonth (month and latest changes). Commands for administrators:
+  AdminAdvanceMonthFaction, AdminAdvanceMonthAll and AdminSetMonth. Offline players get the months of their faction or of
+  everyone when they log in. campaign/months.properties counts these months, and campaign/months-history.txt has all changes.
+  An access level can be set for each command, as usual.
++ Factions can build units without a factory: BuildAllWithoutFactory for all types, or BuildInfantryWithoutFactory,
+  BuildMekWithoutFactory and so on for one type (server configuration, page with the factories, or for one faction). All
+  are off by default. The units cost as much money, influence and components as those of a factory, and need a build
+  table. The faction gets components for them, also if ProduceComponentsWithNoFactory is off. The components come from
+  the worlds (COMPPRODUCTION), so a world without factories is enough. Players buy the units with the cart in the House
+  Status, or with "Buy New". If a factory of the faction is ready, "Buy New" and the cart use it. Clients must be updated
+  to see the cart.
++ A missing or damaged picture no longer garbles the House Status and other pages of the client now and then.
++ Factions can raise infantry. createfactories puts an "Infantry Training Center (Light Infantry)" on the capital of each
+  faction, or on its world with the most people if it does not own the capital. --infantry all takes every world of a
+  faction, --infantry none leaves infantry out; the windows of the factory creator and of the server creation wizard have
+  the same choice. Factions without a world get none. If a faction only has a part of some worlds, its factory is on one
+  of them and works for the faction that gets the majority there. factory-report.md lists all of this.
++ The map of 3025 of the server template has 44 factories for infantry. Running campaigns do not change; admins can add a
+  factory with the command to create factories.
++ Moderators are warned when two players with the same IP address are not in the same multi-player group. Before, there was
+  no warning if they had no group at all, which is the normal case. Expect more of these messages, and put players who may
+  share an address into a group with SetMultiPlayerGroup.
++ Players see that an army was renamed. The "#" no longer disappears from in-character chat.
++ UpdateDiscordInfo keeps zeros at the beginning of the number, and accepts the new Discord names without a number.
++ Commands with an unknown unit or player say so, instead of "Invalid Syntax". SetAutoEject says that only Meks have it.
++ AdminCreateFactory refuses names with special characters, which could damage the saved planet.
++ RestartRepairThread says why it does nothing if repairs are off or the thread is running.
 + The logo of a player must be a complete web address (http:// or https://). Before, any text was accepted, which could
   damage the saved player or change the message about a battle. The logo of the faction replaces an old one that could
   change the message.
@@ -32,6 +86,11 @@ New MM 0.49
   file, or took the name for a new one. Moderators get a message. To unlock the player, repair the file, for example with
   the one from the last backup, or delete it; the server need not be restarted. Players of a faction whose file cannot be
   read are locked in the same way.
++ A trade, a purchase or the result of a battle is saved as a whole. Before, a crash in the middle of it could lose or double
+  a unit or money. The server lists all changed files with their new content in campaign/pending/changes.dat and then changes
+  them; the file exists only for a moment. If the server finds it at the start, it finishes the changes and writes a warning
+  into the log. Do not delete it, and copy the folder pending too if you copy a campaign after a crash. Factions and planets
+  that a command or a battle changes are saved with it, no longer only at the next tick.
 + Players and factions have numbers that never change. A player keeps the number after a change of name, and a number is
   never given to anyone else, also not after the player or faction was deleted. Players of older versions get theirs when
   the server reads their file for the first time, and the file is saved then. campaign/topserverid.dat has the last
