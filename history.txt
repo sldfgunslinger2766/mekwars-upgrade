@@ -8,6 +8,17 @@ New MM 0.49
   finished: hits did no damage, the side with the higher battle value always won, and the server opened port 50000
   without a password. Operators: battles of an operation that has it on are now played with MegaMek. The server names
   such files in its log when it starts.
++ Campaign months: with "Use Campaign Months" on the new page "Campaign Months" of the server configuration
+  (UseCampaignMonths, off by default), every player has their own months. A battle ends with a downtime, in which the player
+  repairs, rearms, buys, sells, hires and trains. The player then advances to the next month and can fight again, but these
+  services are closed until the next downtime. "Allow Sitting Out" (AllowSittingOut) lets players take a downtime without a
+  battle, once between two battles. New commands: CampaignMonth, AdvanceMonth and SitOut. After a battle all players go to reserve.
+  Months do not depend on the campaign year. Battles without destruction take no time.
++ Staff tools for campaign months: "Campaign Months..." in the moderator menu and in the menu of a player. Commands for
+  moderators: ModAdvanceMonth, ModOpenDowntime and ModCampaignMonth (month and latest changes). Commands for administrators:
+  AdminAdvanceMonthFaction, AdminAdvanceMonthAll and AdminSetMonth. Offline players get the months of their faction or of
+  everyone when they log in. campaign/months.properties counts these months, and campaign/months-history.txt has all changes.
+  An access level can be set for each command, as usual.
 + Factions can build units without a factory: BuildAllWithoutFactory for all types, or BuildInfantryWithoutFactory,
   BuildMekWithoutFactory and so on for one type (server configuration, page with the factories, or for one faction). All
   are off by default. The units cost as much money, influence and components as those of a factory, and need a build
