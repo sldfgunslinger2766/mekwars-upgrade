@@ -4,6 +4,12 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ A unit whose file is missing or cannot be read keeps its ammunition, damage, targeting system, repair costs, producer
+  and weight class. Before, the next save lost them for good. When the file is back in data/mekfiles and the server starts
+  again, the unit is as before. Until then the error unit can only be kept: players cannot sell, transfer, donate or scrap
+  it or add it to an army. AdminScrap and AdminListAndRemoveOMG still remove such units for good. The log names each
+  missing file once.
++ Units that MegaMek now builds with fewer ammo bins no longer lose their damage and targeting system.
 + Damage of Meks is no longer lost on servers with repairs. A hit on a weapon or other equipment in a location with
   systems (arms, legs, head, center torso) could empty the whole report of the Mek, which then came back undamaged.
 + Black market: units of a player whose name is the beginning of the name of a faction, for example Hanse and Hanseatic

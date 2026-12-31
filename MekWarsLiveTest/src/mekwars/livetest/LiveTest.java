@@ -48,9 +48,11 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
@@ -131,6 +133,7 @@ public final class LiveTest {
                 step("Leave a battle against a bot", this::leaveBot);
                 step("Close the clients", this::closeClients);
                 step("Passwords are only saved encrypted", this::checkPasswords);
+                step("A unit without its file keeps its details", this::hideUnitFile);
             }
         } finally {
             for (Program program : programs) {
@@ -490,6 +493,75 @@ public final class LiveTest {
             if (isReadable || !Pattern.compile("(?m)^NAME_?PASSWORD=encrypted").matcher(settings).find()) {
                 throw new IOException("The password in " + folderName + "/data/mwconfig.txt is not encrypted");
             }
+        }
+    }
+
+    // Units
+
+    /** Takes the file of a unit away, lets the server save the unit without it, and brings the file back. */
+    private void hideUnitFile() throws IOException, InterruptedException {
+        Path saved = folder("server").resolve("campaign/players").resolve(ATTACKER.toLowerCase(Locale.ROOT) + ".dat");
+        String unit = Stream.of(Files.readString(saved).split("~"))
+                            .filter(text -> text.startsWith("CM$") && text.contains("$IS Ammo"))
+                            .findFirst()
+                            .orElseThrow(() -> new IOException("No unit of " + ATTACKER + " has ammunition"));
+        String fileName = unit.split("\\$")[1];
+        Path unitFile = findUnitFile(fileName);
+        Path hidden = work.resolve("hidden-unit-file");
+        log.add("UNIT " + unit);
+
+        server.stop();
+        Files.move(unitFile, hidden);
+        try {
+            startServer();
+            savePlayerAgain(saved);
+            server.waitFor("Cannot load the unit file " + Pattern.quote(fileName), SECONDS_FOR_ANSWER);
+            checkSavedUnit(saved, unit, "without its file");
+        } finally {
+            server.stop();
+            Files.move(hidden, unitFile);
+        }
+
+        startServer();
+        savePlayerAgain(saved);
+        checkSavedUnit(saved, unit, "with its file again");
+    }
+
+    private Path findUnitFile(String fileName) throws IOException {
+        try (Stream<Path> files = Files.walk(folder("server").resolve("data/mekfiles"))) {
+            return files.filter(file -> file.getFileName().toString().equals(fileName))
+                         .findFirst()
+                         .orElseThrow(() -> new IOException("There is no unit file " + fileName));
+        }
+    }
+
+    /** The server saves a player who leaves. */
+    private void savePlayerAgain(Path saved) throws IOException, InterruptedException {
+        // The new client would do all commands of the old one again
+        Files.deleteIfExists(work.resolve(ATTACKER + ".commands"));
+        attacker = startClient("client", ATTACKER);
+        attacker.skipLog();
+        attacker.waitFor("STARTED", SECONDS_TO_READ_UNITS);
+        waitForState(attacker, "faction=");
+        FileTime before = Files.getLastModifiedTime(saved);
+        attacker.send("exit");
+        if (!attacker.waitForEnd(SECONDS_FOR_ANSWER)) {
+            throw new IOException("The client does not end");
+        }
+        for (int i = 0; i < SECONDS_FOR_ANSWER; i++) {
+            if (Files.getLastModifiedTime(saved).compareTo(before) > 0) {
+                return;
+            }
+            Thread.sleep(1_000);
+        }
+        throw new IOException("The server did not save " + ATTACKER);
+    }
+
+    private void checkSavedUnit(Path saved, String unit, String when) throws IOException {
+        List<String> units = List.of(Files.readString(saved).split("~"));
+        if (!units.contains(unit)) {
+            log.add("SAVED " + units);
+            throw new IOException("The unit has changed " + when);
         }
     }
 

@@ -95,6 +95,23 @@ public final class Answers {
     }
 
     /**
+     * Refuses to give away or scrap a unit whose file could not be loaded, and tells the user why. The unit comes back
+     * with all its details when the file is there again.
+     *
+     * @param unit     the unit
+     * @param userName who gets the answer
+     *
+     * @return {@code true} if the file of the unit is missing
+     */
+    public static boolean refuseMissingFile(SUnit unit, String userName) {
+        boolean isMissing = unit.isOMGUnit();
+        if (isMissing) {
+            send(userName, "unit.fileMissing", unit.getId(), unit.getUnitFilename());
+        }
+        return isMissing;
+    }
+
+    /**
      * Checks the name of a new factory, and tells the user if it is not allowed.
      *
      * @param name     the name
