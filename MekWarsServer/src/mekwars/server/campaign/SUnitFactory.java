@@ -68,6 +68,7 @@ import java.util.Vector;
 import megamek.logging.MMLogger;
 import mekwars.common.Unit;
 import mekwars.common.UnitFactory;
+import mekwars.common.util.StringUtils;
 import mekwars.common.util.TokenReader;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.util.SerializedMessage;
@@ -271,6 +272,18 @@ public class SUnitFactory extends UnitFactory implements Serializable {
         }
 
         return units;
+    }
+
+    /**
+     * Checks a name that a user has entered. It is saved between separators and shown in HTML.
+     *
+     * @param name the name of a factory
+     *
+     * @return {@code true} if it has no special characters
+     */
+    public static boolean isAllowedName(String name) {
+        boolean hasBrackets = (name.indexOf('<') != -1) || (name.indexOf('>') != -1);
+        return !hasBrackets && StringUtils.hasBadChars(name).isEmpty();
     }
 
     /**

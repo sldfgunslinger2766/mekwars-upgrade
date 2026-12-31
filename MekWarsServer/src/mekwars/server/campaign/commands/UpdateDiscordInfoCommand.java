@@ -33,6 +33,7 @@
 
 package mekwars.server.campaign.commands;
 
+import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -65,20 +66,21 @@ public class UpdateDiscordInfoCommand implements Command {
 
         player.toSelf("AM:Discord ID currently set to: " + player.getDiscordID());
 
-        String discordName = "";
-        int discordIdNumber = 0;
-        if (command.hasMoreTokens()) {
-            discordName = command.nextToken();
+        String discordName = command.hasMoreTokens() ? command.nextToken().trim() : "";
+        // only old names have a number, and zeros at its beginning are part of it
+        String number = command.hasMoreTokens() ? ("#" + command.nextToken().trim()) : "";
+        if (!isAllowedName(discordName) || !number.matches("(#\\d{4})?")) {
+            Answers.send(Username, "discord.syntax");
+            return;
         }
+        player.setDiscordID(discordName + number);
+        player.toSelf("AM:Discord ID set to " + player.getDiscordID());
+    }
 
-        if (command.hasMoreTokens()) {
-            discordIdNumber = Integer.parseInt(command.nextToken());
-        }
-
-        if (discordIdNumber != 0) {
-            player.setDiscordID(discordName + "#" + discordIdNumber);
-            player.toSelf("AM:Discord ID set to " + player.getDiscordID());
-        } else {player.toSelf("AM:Error occured, please try again. Ex: /updatediscordinfo myname#0023");}
+    /** The name is saved between separators and shown in HTML. */
+    private static boolean isAllowedName(String name) {
+        boolean hasBrackets = (name.indexOf('<') != -1) || (name.indexOf('>') != -1);
+        return !name.isEmpty() && !hasBrackets && StringUtils.hasBadChars(name).isEmpty();
     }
 
     @Override
