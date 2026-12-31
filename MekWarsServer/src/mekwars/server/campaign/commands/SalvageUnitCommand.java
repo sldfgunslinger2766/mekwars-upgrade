@@ -304,7 +304,7 @@ public class SalvageUnitCommand implements Command {
                   .getRepairList()
                   .add(RepairTrackingThread.Repair(player, unitID, armor, location, slot, techType, 0, 0, true));
             CampaignMain.campaignMain.toUser("FSM|" + salvageMessage, Username, false);
-            CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toString(true), Username, false);
+            CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toClientText(), Username, false);
 
             // call the repair dialog again witht he new unit info set.
             if (sendDialogUpdate) {

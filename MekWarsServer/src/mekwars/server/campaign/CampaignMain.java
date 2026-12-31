@@ -44,6 +44,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -172,6 +173,8 @@ public final class CampaignMain implements Serializable {
     private int gamesCompleted;// used by Tracker
     private int currentUnitID = 1;
     private int currentPilotID = 1;
+    /** The last permanent number that a player got; 0 stands for a player without one */
+    private int lastPlayerID = 0;
     private RepairTrackingThread RTT;
     private I_OperationManager opsManager;
     private UnitCosts unitCostLists = null;
@@ -1150,7 +1153,7 @@ public final class CampaignMain implements Serializable {
             toUser(s, Username, true);
 
             // Send the player his basic info (units, techs, etc)
-            mekwars.server.campaign.CampaignMain.campaignMain.toUser("PS|" + toLogin.toString(true), Username, false);
+            mekwars.server.campaign.CampaignMain.campaignMain.toUser("PS|" + toLogin.toClientText(), Username, false);
 
             if (isUsingAdvanceRepair()) {
 
@@ -1920,7 +1923,7 @@ public final class CampaignMain implements Serializable {
      * @param s the faction
      */
     public void addHouse(SHouse s) {
-        data.addHouse(s);
+        getData().addHouse(s);
     }
 
     /**
@@ -2728,6 +2731,20 @@ public final class CampaignMain implements Serializable {
     }
 
     /**
+     * Gives a player the next free permanent number, unless the player has one. The last number is saved first, so that
+     * no other player can get the same after a crash.
+     *
+     * @param player the player
+     */
+    public synchronized void assignPlayerID(SPlayer player) {
+        if (player.getPlayerId() == 0) {
+            lastPlayerID++;
+            saveTopUnitID();
+            player.setPlayerId(lastPlayerID);
+        }
+    }
+
+    /**
      * Finds a faction by its name or the beginning of it, without a message if that fails.
      *
      * @param HouseString the name, or the beginning of it
@@ -2966,36 +2983,49 @@ public final class CampaignMain implements Serializable {
     }
 
     /**
-     * Saves the next free IDs of units and pilots to {@code campaign/topserverid.dat}.
+     * Saves which IDs are used to {@code campaign/topserverid.dat}, one in each line: the next one of units, and the last
+     * ones of pilots, players and factions.
      */
-    public void saveTopUnitID() {
+    public synchronized void saveTopUnitID() {
 
         int topID = campaignMain.getCurrentUnitID();
 
-        String text = topID + System.lineSeparator() + campaignMain.getCurrentPilotID() + System.lineSeparator();
+        String text = topID + System.lineSeparator() + campaignMain.getCurrentPilotID() + System.lineSeparator()
+                            + lastPlayerID + System.lineSeparator()
+                            + getData().getHighestHouseID() + System.lineSeparator();
         try {
             SavedFile.write(TOP_IDS, text);
         } catch (IOException ex) {
-            LOGGER.error(ex, "Unable to save the last numbers of units and pilots");
+            LOGGER.error(ex, "Unable to save the last numbers of units, pilots, players and factions");
         }
     }
 
     /**
-     * Reads the next free IDs of units and pilots from {@code campaign/topserverid.dat}. A new campaign has no such
-     * file yet.
+     * Reads which IDs are used from {@code campaign/topserverid.dat}. A new campaign has no such file yet, and the file
+     * of an older version or an imported server has no IDs of players and factions. The players' files are searched then.
      */
     public void loadTopUnitID() {
-        if (Files.notExists(TOP_IDS)) {
+        List<String> lines = List.of();
+        if (Files.exists(TOP_IDS)) {
+            try {
+                lines = SavedFile.readOrRestore(TOP_IDS).lines().toList();
+                campaignMain.setCurrentUnitID(Integer.parseInt(lines.get(0)));
+                campaignMain.setCurrentPilotID(Integer.parseInt(lines.get(1)));
+            } catch (IOException | RuntimeException ex) {
+                LOGGER.error(ex, "Unable to load the last numbers of units and pilots");
+            }
+        } else {
             // a new campaign has no such file until the first save
             LOGGER.info("No topserverid.dat found.");
-            return;
         }
+
         try {
-            List<String> lines = SavedFile.readOrRestore(TOP_IDS).lines().toList();
-            campaignMain.setCurrentUnitID(Integer.parseInt(lines.get(0)));
-            campaignMain.setCurrentPilotID(Integer.parseInt(lines.get(1)));
-        } catch (IOException | RuntimeException ex) {
-            LOGGER.error(ex, "Unable to load the last numbers of units and pilots");
+            lastPlayerID = Integer.parseInt(lines.get(2));
+            getData().reserveHouseIDs(Integer.parseInt(lines.get(3)));
+        } catch (RuntimeException ex) {
+            // No faction is lost: the factions are read later, with their numbers.
+            lastPlayerID = PlayerFiles.findHighestPlayerId();
+            LOGGER.info("No last number of a player found. The files of the players have {}.", lastPlayerID);
         }
     }
 
@@ -4015,6 +4045,7 @@ public final class CampaignMain implements Serializable {
      * {@code campaign/costmodifiers}. A new campaign has none; its factions come from {@code factions.xml}.
      */
     public void loadFactionData() {
+        CampaignData data = getData();
         java.io.File factionFile = new java.io.File("./campaign/factions");
 
         // Check for new faction save location
@@ -4028,32 +4059,43 @@ public final class CampaignMain implements Serializable {
         java.io.File[] factionFileList = factionFile.listFiles(filter);
 
         // load each file
+        List<SHouse> factionsWithoutID = new ArrayList<>();
         for (java.io.File faction : factionFileList) {
             try {
                 String line = SavedFile.readOrRestore(faction.toPath()).lines().findFirst().orElseThrow();
                 SHouse h;
                 if (line.startsWith("[N][C]")) {
                     line = line.substring(6);
-                    h = new NewbieHouse(data.getUnusedHouseID());
+                    h = new NewbieHouse(-1);
                 } else if (line.startsWith("[N]")) {
                     line = line.substring(3);
-                    h = new NewbieHouse(data.getUnusedHouseID());
+                    h = new NewbieHouse(-1);
                 } else if (line.startsWith("[M]")) {
                     line = line.substring(3);
-                    h = new MercHouse(data.getUnusedHouseID());
+                    h = new MercHouse(-1);
                 } else {
-                    h = new SHouse(data.getUnusedHouseID());
+                    h = new SHouse(-1);
                 }
                 h.fromString(line, random);
                 if (isUsingIncreasedTechs()) {
                     h.addCommonUnitSupport();
                 }
-                addHouse(h);
+                if ((h.getId() >= 0) && (data.getHouse(h.getId()) == null)) {
+                    addHouse(h);
+                } else {
+                    factionsWithoutID.add(h);
+                }
             } catch (Exception ex) {
                 PlayerFiles.addMissingFaction(faction.getName());
                 LOGGER.error(ex, "Unable to load a faction");
                 LOGGER.error("Unable to load " + faction.getName());
             }
+        }
+
+        // new IDs only when all others are known
+        for (SHouse faction : factionsWithoutID) {
+            faction.setId(-1);
+            addHouse(faction);
         }
 
         if (data.getHouse(-1) == null) {

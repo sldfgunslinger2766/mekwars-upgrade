@@ -165,7 +165,7 @@ class SArmyTest {
         army.disableArmy();
 
         SArmy loaded = new SArmy("Hanse");
-        loaded.fromString(army.toString(false, "%"), "%", hanse);
+        loaded.fromString(army.toSaveText("%"), "%", hanse);
 
         assertEquals(army, loaded);
         assertEquals("Guards", loaded.getName());

@@ -337,7 +337,7 @@ class SPlayerTest {
         assertEquals(5, loaded.getPassword().getAccess());
         assertEquals("abcdef", loaded.getPassword().getPasswd());
         assertEquals(4000, loaded.getPassword().getTime());
-        assertEquals(player.toString(false), loaded.toString(false));
+        assertEquals(player.toSaveText(), loaded.toSaveText());
     }
 
     @Test
@@ -352,11 +352,21 @@ class SPlayerTest {
     }
 
     @Test
+    void loadingAPlayerSendsNothing() {
+        player.addMoney(100);
+        campaign.messages().clear();
+
+        load(player);
+
+        assertEquals(List.of(), campaign.messages(), "the client gets the whole player when they log in");
+    }
+
+    @Test
     void clientDoesNotLearnSecrets() {
         player.setPassword(new MWPasswdRecord("Hanse", 5, "abcdef", 4000, ""));
         player.setLastISP("example.com");
 
-        String toClient = player.toString(true);
+        String toClient = player.toClientText();
 
         assertFalse(toClient.contains("abcdef"), toClient);
         assertFalse(toClient.contains("example.com"), toClient);
@@ -473,7 +483,7 @@ class SPlayerTest {
 
     private static SPlayer load(SPlayer saved) {
         SPlayer loaded = new SPlayer();
-        loaded.fromString(saved.toString(false));
+        loaded.fromString(saved.toSaveText());
         return loaded;
     }
 }

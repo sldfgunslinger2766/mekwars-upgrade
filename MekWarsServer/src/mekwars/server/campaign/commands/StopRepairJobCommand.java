@@ -115,7 +115,7 @@ public class StopRepairJobCommand implements Command {
 
             CampaignMain.campaignMain.getRTT().stopRepair(unitID, location, slot, armor);
 
-            CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toString(true), Username, false);
+            CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toClientText(), Username, false);
 
         } catch (Exception ex) {
             LOGGER.error("AM:Unable to Process Repair Unit Command!");

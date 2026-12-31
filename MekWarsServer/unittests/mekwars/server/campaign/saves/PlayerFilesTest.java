@@ -79,6 +79,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class PlayerFilesTest {
     private static final Path FOLDER = Path.of("campaign", "players");
     private static final Path FILE = FOLDER.resolve("savetest.dat");
+    private static final Path TOP_IDS = Path.of("campaign", "topserverid.dat");
     private static final String NAME = "SaveTest";
 
     private TestCampaign campaign;
@@ -103,6 +104,8 @@ class PlayerFilesTest {
                 Files.delete(file);
             }
         }
+        Files.deleteIfExists(TOP_IDS);
+        Files.deleteIfExists(Path.of("campaign", "topserverid.bak"));
         // without a file nobody is locked
         PlayerFiles.load(NAME);
         campaign.close();
@@ -228,6 +231,61 @@ class PlayerFilesTest {
         assertEquals(List.of(), files());
         assertFalse(PlayerFiles.exists(NAME));
         assertNull(PlayerFiles.load(NAME));
+    }
+
+    @Test
+    void playersKeepTheirNumberWithEveryName() {
+        save(100);
+        SPlayer player = PlayerFiles.load(NAME);
+        assertNotNull(player);
+        int number = player.getPlayerId();
+        assertTrue(number > 0);
+
+        player.setName("SaveTestRenamed");
+        PlayerFiles.save(player);
+
+        assertEquals(number, PlayerFiles.load("SaveTestRenamed").getPlayerId());
+        assertEquals(number, PlayerFiles.findHighestPlayerId());
+        // a new player with the old name is somebody else
+        PlayerFiles.delete(NAME);
+        save(100);
+        assertEquals(number + 1, PlayerFiles.load(NAME).getPlayerId());
+    }
+
+    @Test
+    void playerOfAnOlderVersionGetsANumberOnce() throws IOException {
+        save(100);
+        String text = Files.readString(FILE);
+        Files.writeString(FILE, text.replaceFirst("ID\\d+~", ""));
+        assertFalse(Files.readString(FILE).contains("~ID"));
+
+        SPlayer player = PlayerFiles.load(NAME);
+
+        assertNotNull(player);
+        assertEquals(100, player.getMoney());
+        assertTrue(player.getPlayerId() > 0);
+        assertTrue(Files.readString(FILE).contains("~ID" + player.getPlayerId() + "~"));
+        assertEquals(player.getPlayerId(), PlayerFiles.load(NAME).getPlayerId());
+    }
+
+    @Test
+    void numbersSurviveARestartEvenWithoutTheirFile() throws IOException {
+        save(100);
+        int number = PlayerFiles.load(NAME).getPlayerId();
+
+        for (boolean isFileLost : new boolean[] { false, true }) {
+            if (isFileLost) {
+                // as in the backup of a server
+                Files.delete(TOP_IDS);
+            }
+            SPlayer other = new SPlayer();
+            try (TestCampaign restarted = new TestCampaign()) {
+                restarted.main().loadTopUnitID();
+                restarted.main().assignPlayerID(other);
+                assertEquals(number + 1, other.getPlayerId());
+                Files.writeString(TOP_IDS, "1%n1%n%d%n4%n".formatted(number));
+            }
+        }
     }
 
     private void save(int money) {

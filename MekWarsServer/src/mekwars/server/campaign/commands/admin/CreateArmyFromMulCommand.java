@@ -123,7 +123,7 @@ public class CreateArmyFromMulCommand implements mekwars.server.campaign.command
         army.getBV();
         army.setOpForceSize(army.getAmountOfUnits());
 
-        CampaignMain.campaignMain.toUser("PL|SAD|" + army.toString(true, "%"), p.getName(), false);
+        CampaignMain.campaignMain.toUser("PL|SAD|" + army.toClientText("%"), p.getName(), false);
         CampaignMain.campaignMain.toUser("army created: " + armyname, p.getName(), true);
         CampaignMain.campaignMain.doSendModMail("NOTE", Username + " has created an army from file " + filename);
 

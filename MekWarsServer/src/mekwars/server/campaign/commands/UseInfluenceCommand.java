@@ -421,7 +421,7 @@ public class UseInfluenceCommand implements Command {
                 CampaignMain.campaignMain.toUser(String.format("AM:Unit #%s %s is now fully repaired.", unitID, unit.getModelName()),
                       Username,
                       true);
-                CampaignMain.campaignMain.toUser(String.format("PL|UU|%s|%s", unit.getId(), unit.toString(true)), Username, false);
+                CampaignMain.campaignMain.toUser(String.format("PL|UU|%s|%s", unit.getId(), unit.toClientText()), Username, false);
                 player.addReward(-rewardPoints);
                 player.checkAndUpdateArmies(unit);
                 player.setSave();

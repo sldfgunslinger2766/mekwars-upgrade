@@ -262,7 +262,7 @@ public class DonateCommand implements Command {
                                                    "|" +
                                                    m.getWeightClass() +
                                                    "|" +
-                                                   oldPilot.toFileFormat("#", true), Username, false);
+                                                   oldPilot.toClientText("#"), Username, false);
             CampaignMain.campaignMain.toUser(oldPilot.getName() + " was moved to your barracks.", Username, true);
             p.getPersonalPilotQueue().checkQueueAndWarn(p.getName(), m.getType(), m.getWeightClass());
             //Stick a vacant pilot into the unit before sending to the house

@@ -302,13 +302,13 @@ public class PromotePilotCommand implements Command {
                                                " for " +
                                                cost +
                                                " exp.", Username);
-        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toString(true), Username, false);
+        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(), Username, false);
         //start code section 2 of 2 - Baruk Khazad! 20150929
         // correct the BV of any army which contains the unit
         for (mekwars.server.campaign.SArmy currA : player.getArmies()) {
             if (currA.isUnitInArmy(unit)) {
                 currA.setBV(0);
-                CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toString(true, "%"), player.getName(), false);
+                CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toClientText("%"), player.getName(), false);
                 CampaignMain.campaignMain.getOpsManager().checkOperations(currA, true);
             }
         }

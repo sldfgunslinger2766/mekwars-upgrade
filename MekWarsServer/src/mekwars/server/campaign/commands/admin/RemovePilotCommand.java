@@ -114,7 +114,7 @@ public class RemovePilotCommand implements mekwars.server.campaign.commands.Comm
             }
         }
 
-        CampaignMain.campaignMain.toUser("PL|PPQ|" + p.getPersonalPilotQueue().toString(true), player, false);
+        CampaignMain.campaignMain.toUser("PL|PPQ|" + p.getPersonalPilotQueue().toClientText(), player, false);
         CampaignMain.campaignMain.doSendModMail("NOTE",
               Username + " has removed pilots from " + player + "'s PPQ");
         CampaignMain.campaignMain.toUser(Username + " has removed pilots from your PPQ", player);

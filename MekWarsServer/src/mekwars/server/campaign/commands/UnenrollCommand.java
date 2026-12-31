@@ -212,6 +212,8 @@ public class UnenrollCommand implements Command {
             planet.updateInfluences();
         }
         CampaignMain.campaignMain.getData().removeHouse(faction.getId());
+        // remembers that the number of the faction was used
+        CampaignMain.campaignMain.saveTopUnitID();
         CampaignMain.campaignMain.updateHousePlanetUpdate();
         CampaignMain.campaignMain.doSendToAllOnlinePlayers("PL|RPF|" + faction.getId(), false);
 

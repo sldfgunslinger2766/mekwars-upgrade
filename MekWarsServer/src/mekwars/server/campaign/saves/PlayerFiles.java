@@ -34,6 +34,7 @@
 package mekwars.server.campaign.saves;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -43,6 +44,9 @@ import java.util.Locale;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import jakarta.annotation.Nullable;
 import megamek.logging.MMLogger;
@@ -61,6 +65,8 @@ public final class PlayerFiles {
     private static final Path FOLDER = Path.of("campaign", "players");
     /** The sender of messages to the staff. Not "NOTE", which takes the first word of the text for a user. */
     private static final String SENDER = "SERVER";
+
+    private static final Pattern PLAYER_ID = Pattern.compile("~" + SPlayer.ID_PREFIX + "(\\d{1,9})~");
 
     /** The locked players, in lower case */
     private static final Set<String> LOCKED = ConcurrentHashMap.newKeySet();
@@ -97,6 +103,10 @@ public final class PlayerFiles {
         try {
             SPlayer player = readOrRestore(name, file);
             LOCKED.remove(toKey(name));
+            if (player.getPlayerId() == 0) {
+                // the file of an older version; without saving, the player would get another number the next time
+                save(player);
+            }
             return player;
         } catch (IOException ex) {
             // every use of the name reads the file again, but one report is enough
@@ -107,6 +117,30 @@ public final class PlayerFiles {
             }
             return null;
         }
+    }
+
+    /**
+     * Looks for the highest permanent number of a player in all files, for a campaign that does not know it.
+     *
+     * @return the number, or 0 if no player has one
+     */
+    public static int findHighestPlayerId() {
+        if (!Files.isDirectory(FOLDER)) {
+            return 0;
+        }
+        int highest = 0;
+        try (Stream<Path> files = Files.list(FOLDER)) {
+            for (Path file : files.filter(Files::isRegularFile).toList()) {
+                // this encoding can read every file, and the numbers are the same in all of them
+                Matcher matcher = PLAYER_ID.matcher(Files.readString(file, StandardCharsets.ISO_8859_1));
+                while (matcher.find()) {
+                    highest = Math.max(highest, Integer.parseInt(matcher.group(1)));
+                }
+            }
+        } catch (IOException ex) {
+            LOGGER.error(ex, "Unable to search all files of players for their numbers");
+        }
+        return highest;
     }
 
     /**
@@ -156,7 +190,8 @@ public final class PlayerFiles {
     }
 
     /**
-     * Writes a player to the disk, except for bots, which only exist during a battle, and locked players.
+     * Writes a player to the disk, except for bots, which only exist during a battle, and locked players. A player who is
+     * saved for the first time gets a permanent number.
      *
      * @param player the player
      */
@@ -169,11 +204,13 @@ public final class PlayerFiles {
             LOGGER.warn("The player {} was not saved, because the file cannot be read and must not be replaced.", name);
             return;
         }
+        // before the lock on the player, because other threads lock the campaign first
+        CampaignMain.campaignMain.assignPlayerID(player);
         try {
-            // The lock also covers the writing, or an older state could replace a newer one. SPlayer.toString must not
+            // The lock also covers the writing, or an older state could replace a newer one. SPlayer.toSaveText must not
             // take this lock itself.
             synchronized (player) {
-                SavedFile.write(getFile(name), player.toString(false) + System.lineSeparator());
+                SavedFile.write(getFile(name), player.toSaveText() + System.lineSeparator());
             }
         } catch (IOException | RuntimeException ex) {
             LOGGER.error(ex, "Unable to save a player");

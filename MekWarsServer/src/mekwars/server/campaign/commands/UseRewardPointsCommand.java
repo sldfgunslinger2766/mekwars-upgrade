@@ -432,7 +432,7 @@ public class UseRewardPointsCommand implements Command {
                 CampaignMain.campaignMain.toUser(String.format("AM:Unit #%s %s is now fully repaired.", unitID, unit.getModelName()),
                       Username,
                       true);
-                CampaignMain.campaignMain.toUser(String.format("PL|UU|%s|%s", unit.getId(), unit.toString(true)),
+                CampaignMain.campaignMain.toUser(String.format("PL|UU|%s|%s", unit.getId(), unit.toClientText()),
                       Username,
                       false);
                 player.addReward(-rewardPoints);

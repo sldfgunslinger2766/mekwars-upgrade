@@ -713,44 +713,75 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
     }
 
     /**
-     * @return the Serialized Version of this entity
+     * Writes the unit as a message to the client, and calculates its battle value again for this. The fields are read by
+     * their order, so it must not change.
+     *
+     * @return the text
      */
-    public String toString(boolean toPlayer) {
+    public String toClientText() {
+        setBV(0);
+        getBV();
 
         SerializedMessage msg = new SerializedMessage("$");
-        // Recalculate the unit's bv. There is a reason we are sending new data
-        // to the player
-        if (toPlayer) {
-            setBV(0);
-            getBV();
+        appendIdentity(msg);
+        msg.append(((SPilot) getPilot()).toClientText("#"));
+        List<MegaMekPilotOption> pilotOptions = getPilot().getMegaMekOptions();
+        msg.append(pilotOptions.size());
+        for (MegaMekPilotOption pilotOption : pilotOptions) {
+            msg.append(pilotOption.getMegaMekName());
+            msg.append(pilotOption.isValue());
+        }
+        msg.append(getType());
+        msg.append(getBV());
+        msg.append(getWeightClass());
+        msg.append(getId());
+        if (isErrorUnit()) {
+            return msg.getMessage();
         }
 
+        appendEquipment(msg);
+        msg.append(getPilotIsReparing());
+        appendHistory(msg);
+        return msg.getMessage();
+    }
+
+    /**
+     * Writes the unit for a saved file, which {@link #fromString(String)} reads. The fields are read by their order, so it
+     * must not change.
+     *
+     * @return the text
+     */
+    public String toSaveText() {
+        SerializedMessage msg = new SerializedMessage("$");
+        appendIdentity(msg);
+        msg.append(((SPilot) getPilot()).toSaveText("#"));
+        msg.append(getWeightClass());
+        msg.append(getId());
+        if (isErrorUnit()) {
+            return msg.getMessage();
+        }
+
+        appendEquipment(msg);
+        msg.append(getLastCombatPilot());
+        appendHistory(msg);
+        return msg.getMessage();
+    }
+
+    /** The unit stands for one that could not be loaded, and has no equipment. */
+    private boolean isErrorUnit() {
+        return getModelName().equals("OMG-UR-FD");
+    }
+
+    private void appendIdentity(SerializedMessage msg) {
         msg.append("CM");
         msg.append(getUnitFilename());
         msg.append(getPosId());
         msg.append(getStatus());
         msg.append(getProducer());
-        msg.append(((SPilot) getPilot()).toFileFormat("#", toPlayer));
-        if (toPlayer) {
-            java.util.LinkedList<MegaMekPilotOption> mmoptions = getPilot().getMegaMekOptions();
-            msg.append(mmoptions.size());
-            java.util.Iterator<MegaMekPilotOption> i = mmoptions.iterator();
-            while (i.hasNext()) {
-                MegaMekPilotOption mmo = i.next();
-                msg.append(mmo.getMegaMekName());
-                msg.append(mmo.isValue());
-            }
-            msg.append(getType());
-            msg.append(getBV());
-        }
-        msg.append(getWeightClass());
-        msg.append(getId());
+    }
 
-        // error units don't need the rest of this data sent.
-        if (getModelName().equals("OMG-UR-FD")) {
-            return msg.getMessage();
-        }
-
+    /** Adds the settings of the equipment and the damage. */
+    private void appendEquipment(SerializedMessage msg) {
         if (getEntity() instanceof Mek) {
             unitEntity = getEntity();
             msg.append(((Mek) unitEntity).isAutoEject());
@@ -817,21 +848,26 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         } else {
             msg.append("%%-%%-%%-");
         }
+    }
 
-        if (toPlayer) {
-            msg.append(getPilotIsReparing());
-        }
-        if (!toPlayer) {
-            msg.append(getLastCombatPilot());
-        }
-
+    private void appendHistory(SerializedMessage msg) {
         msg.append(getCurrentRepairCost());
         msg.append(getLifeTimeRepairCost());
         msg.append(this.isChristmasUnit());
         //@salient
         msg.append(QuirkHandler.getInstance().returnQuirkSave(this));
+    }
 
-        return msg.getMessage();
+    /**
+     * @param toPlayer {@code true} for the message to the client, {@code false} for the saved text
+     *
+     * @return the text
+     *
+     * @deprecated use {@link #toClientText()} or {@link #toSaveText()}
+     */
+    @Deprecated(since = "0.8.0", forRemoval = true)
+    public String toString(boolean toPlayer) {
+        return toPlayer ? toClientText() : toSaveText();
     }
 
     /**
@@ -1564,7 +1600,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
     }
 
     public void reportStateToPlayer(SPlayer player) {
-        CampaignMain.campaignMain.toUser("PL|UU|" + getId() + "|" + toString(true), player.getName(), false);
+        CampaignMain.campaignMain.toUser("PL|UU|" + getId() + "|" + toClientText(), player.getName(), false);
     }
 
     public boolean isOMGUnit() {
