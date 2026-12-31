@@ -83,7 +83,6 @@ import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
-import mekwars.server.campaign.autoresolve.BattleResolver;
 import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.operations.resolvers.NewShortResolver;
 import mekwars.server.campaign.operations.resolvers.ShortOpPlayers;
@@ -566,14 +565,6 @@ public class ShortOperation implements Comparable<Object> {
                               currP);
                     }
                 }
-                return;
-            }
-
-            //Should the battle be auto resolved?
-            if (operation.getBooleanValue("AutoResolveBattle")) {
-                currentStatus = STATUS_IN_PROGRESS;
-                switchPlayerStatusToFighting();
-                BattleResolver.getInstance().resolve(this);
                 return;
             }
 

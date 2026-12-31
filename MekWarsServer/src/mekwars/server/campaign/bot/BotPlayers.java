@@ -52,7 +52,7 @@ public final class BotPlayers {
     public static final String NAME_PREFIX = PlayerBots.CAMPAIGN_BOT_PREFIX;
     /** Operations with these settings have no single defender with an army of its own */
     private static final String[] UNSUITABLE = { "TeamOperation", "FreeForAllOperation", "MULArmiesOnly",
-                                                 "AutoResolveBattle", "AttackerUnitsTakenBeforeFightStarts" };
+                                                 "AttackerUnitsTakenBeforeFightStarts" };
 
     private BotPlayers() {}
 
