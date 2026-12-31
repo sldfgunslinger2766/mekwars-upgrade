@@ -192,7 +192,7 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
      * {@link MalformedURLException}), this method returns early with {@code fImage} left {@code null} — the
      * {@code finally} block below still runs and falls back to the default width/height in that case. Otherwise
      * (a local/relative path) the image is loaded synchronously via {@link Toolkit#createImage(String)} and
-     * {@link #waitForImage()} is used to block until it either finishes loading or errors, since local images
+     * {@link #waitForImage(Image)} is used to block until it either finishes loading or errors, since local images
      * aren't already cached/streamed the way URL-backed ones can be.
      * <p>
      * Size resolution: explicit {@code HEIGHT}/{@code WIDTH} attributes win; otherwise the loaded image's natural
@@ -212,6 +212,8 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
         int height = 0;
         boolean customWidth = false;
         boolean customHeight = false;
+        // imageUpdate can clear the field at any time, from the thread that loads the image
+        Image image = null;
         try {
             fElement = elem;
 
@@ -222,7 +224,8 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
                           IMAGE_CACHE_PROPERTY);
                     try {
                         URL url = src.toURL();
-                        fImage = (cache == null) ? Toolkit.getDefaultToolkit().getImage(url) : cache.get(url);
+                        image = (cache == null) ? Toolkit.getDefaultToolkit().getImage(url) : cache.get(url);
+                        fImage = image;
                     } catch (IllegalArgumentException | MalformedURLException ex) {
                         LOGGER.error(ex, "Illegal argument or malformed URL: {}", ex.getLocalizedMessage());
                         return;
@@ -231,11 +234,13 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
             } else {
                 String src = (String) fElement.getAttributes().getAttribute(HTML.Attribute.SRC);
                 src = processSrcPath(src);
-                fImage = Toolkit.getDefaultToolkit().createImage(src);
+                image = Toolkit.getDefaultToolkit().createImage(src);
+                fImage = image;
 
                 try {
-                    waitForImage();
+                    waitForImage(image);
                 } catch (InterruptedException ignored) {
+                    image = null;
                     fImage = null;
                 }
 
@@ -245,8 +250,8 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
             height = getIntAttr(HTML.Attribute.HEIGHT, -1);
             customHeight = (height > 0);
 
-            if (!customHeight && fImage != null) {
-                height = fImage.getHeight(this);
+            if (!customHeight && (image != null)) {
+                height = image.getHeight(this);
             }
 
             if (height <= 0) {
@@ -256,8 +261,8 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
             width = getIntAttr(HTML.Attribute.WIDTH, -1);
             customWidth = (width > 0);
 
-            if (!customWidth && fImage != null) {
-                width = fImage.getWidth(this);
+            if (!customWidth && (image != null)) {
+                width = image.getWidth(this);
             }
 
             if (width <= 0) {
@@ -265,11 +270,11 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
             }
 
             // Make sure the image starts loading:
-            if (fImage != null) {
+            if (image != null) {
                 if (customWidth && customHeight) {
-                    Toolkit.getDefaultToolkit().prepareImage(fImage, width, height, this);
+                    Toolkit.getDefaultToolkit().prepareImage(image, width, height, this);
                 } else {
-                    Toolkit.getDefaultToolkit().prepareImage(fImage, -1, -1, this);
+                    Toolkit.getDefaultToolkit().prepareImage(image, -1, -1, this);
                 }
             }
         } finally {
@@ -374,15 +379,15 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
      * @throws InterruptedException if the image fails to load (used here as a "loading failed" signal, not
      *       necessarily actual thread interruption) or if {@link Thread#sleep} is interrupted
      */
-    private void waitForImage() throws InterruptedException {
+    private void waitForImage(Image image) throws InterruptedException {
         int w;
         int h;
 
-        w = fImage.getWidth(this);
-        h = fImage.getHeight(this);
+        w = image.getWidth(this);
+        h = image.getHeight(this);
 
         while (true) {
-            int flags = Toolkit.getDefaultToolkit().checkImage(fImage, w, h, this);
+            int flags = Toolkit.getDefaultToolkit().checkImage(image, w, h, this);
 
             if (((flags & ERROR) != 0) || ((flags & ABORT) != 0)) {
                 throw new InterruptedException();
@@ -687,7 +692,8 @@ public class MyImageView extends View implements ImageObserver, MouseListener, M
      *       one frame of pixel data is available to draw)
      */
     boolean hasPixels(ImageObserver imageObserver) {
-        return fImage != null && fImage.getHeight(imageObserver) > 0 && fImage.getWidth(imageObserver) > 0;
+        Image image = fImage;
+        return (image != null) && (image.getHeight(imageObserver) > 0) && (image.getWidth(imageObserver) > 0);
     }
 
     /**
