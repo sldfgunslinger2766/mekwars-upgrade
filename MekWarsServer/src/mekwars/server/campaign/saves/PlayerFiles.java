@@ -41,6 +41,7 @@ import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -94,6 +95,11 @@ public final class PlayerFiles {
      * @return the player, or {@code null} if there is no such player, or if the player is locked
      */
     public static @Nullable SPlayer load(String name) {
+        Optional<SPlayer> unsaved = SaveGroup.findPlayer(name);
+        if (unsaved != null) {
+            // an action that is not saved yet has changed or deleted the player, so the file is out of date
+            return unsaved.orElse(null);
+        }
         if (!exists(name)) {
             LOCKED.remove(toKey(name));
             return null;
@@ -149,6 +155,10 @@ public final class PlayerFiles {
      * @return {@code true} if there is a player with this name, whether or not the file can be read
      */
     public static boolean exists(String name) {
+        Optional<SPlayer> unsaved = SaveGroup.findPlayer(name);
+        if (unsaved != null) {
+            return unsaved.isPresent();
+        }
         try {
             return Files.exists(getFile(name));
         } catch (InvalidPathException ex) {
@@ -192,6 +202,8 @@ public final class PlayerFiles {
     /**
      * Writes a player to the disk, except for bots, which only exist during a battle, and locked players. A player who is
      * saved for the first time gets a permanent number.
+     * <p>
+     * In a {@link SaveGroup} the player is only noted, and written at the end of the action together with all others.
      *
      * @param player the player
      */
@@ -206,16 +218,14 @@ public final class PlayerFiles {
         }
         // before the lock on the player, because other threads lock the campaign first
         CampaignMain.campaignMain.assignPlayerID(player);
-        try {
-            // The lock also covers the writing, or an older state could replace a newer one. SPlayer.toSaveText must not
-            // take this lock itself.
-            synchronized (player) {
-                SavedFile.write(getFile(name), player.toSaveText() + System.lineSeparator());
-            }
-        } catch (IOException | RuntimeException ex) {
-            LOGGER.error(ex, "Unable to save a player");
-            LOGGER.error("The last change of {} was not saved. The file still has the state before it.", name);
+        try (SaveGroup group = SaveGroup.begin()) {
+            group.addPlayer(player);
         }
+    }
+
+    /** Makes the new content of the file of a player. SPlayer.toSaveText must not lock the campaign. */
+    static FileChange getChange(SPlayer player) {
+        return FileChange.of(player, getFile(player.getName()), () -> player.toSaveText() + System.lineSeparator());
     }
 
     /**
@@ -224,10 +234,8 @@ public final class PlayerFiles {
      * @param name the name of the player
      */
     public static void delete(String name) {
-        try {
-            SavedFile.delete(getFile(name));
-        } catch (IOException ex) {
-            LOGGER.error(ex, "Unable to delete the file of a player");
+        try (SaveGroup group = SaveGroup.begin()) {
+            group.deletePlayer(name);
         }
     }
 

@@ -65,6 +65,7 @@ import mekwars.server.campaign.market.ISeller;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
 import mekwars.server.campaign.pilot.SPilot;
+import mekwars.server.campaign.saves.SaveGroup;
 import mekwars.server.campaign.util.SerializedMessage;
 
 /**
@@ -651,6 +652,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * cmd is returned for use in bulk commands by other methods, like SHouse.tick().
      */
     public String addUnit(SUnit unit, boolean sendUpdate) {
+        SaveGroup.addFaction(this);
 
         if (Boolean.parseBoolean(this.getConfig("AllowPersonalPilotQueues")) &&
                   unit.isSinglePilotUnit() &&
@@ -900,6 +902,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * @param skipSkillChange {@code true} if the pilot keeps their skills, {@code false} if they can get worse
      */
     public void addDispossessedPilot(SUnit u, boolean skipSkillChange) {
+        SaveGroup.addFaction(this);
 
         if (u.hasVacantPilot()) {
             return;
@@ -920,6 +923,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * @return the pilot
      */
     public SPilot getNewPilot(int uType) {
+        SaveGroup.addFaction(this);
         SPilot pilot = getPilotQueues().getPilot(uType);
         pilot.setCurrentFaction(getName());
         return pilot;
@@ -1704,6 +1708,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * @param val      - int, number of components to add
      */
     public String addPP(int weight, int type_id, int val, boolean sendUpdate) {
+        SaveGroup.addFaction(this);
 
         // store starting PP
         int startingPP = getPP(weight, type_id);
@@ -1756,6 +1761,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * Code that makes use of getEntity will need to set up and send one using getHSUnitRemovalString().
      */
     public SUnit getEntity(int weightclass, int type_id) {
+        SaveGroup.addFaction(this);
         java.util.Vector<mekwars.server.campaign.SUnit> s;
         try {
             s = this.getHangar(type_id).elementAt(weightclass);
@@ -2114,6 +2120,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     }
 
     public void setMoney(int newMoney) {
+        SaveGroup.addFaction(this);
         Money = newMoney;
     }
 
@@ -2127,6 +2134,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
 
     @Override
     public String removeUnit(SUnit unitToRemove, boolean sendUpdate) {
+        SaveGroup.addFaction(this);
 
         java.util.Vector<mekwars.server.campaign.SUnit> Weightclass = this.getHangar(unitToRemove.getType())
                                                                             .elementAt(unitToRemove.getWeightClass());
@@ -3085,6 +3093,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * @param components the number of components
      */
     public void setComponentsProduced(int unitType, int components) {
+        SaveGroup.addFaction(this);
         unitComponents.put(unitType, components);
     }
 
@@ -3458,6 +3467,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * @param amount how many to add; a negative number uses some
      */
     public void updatePartsCache(String part, int amount) {
+        SaveGroup.addFaction(this);
         if (amount < 0) {
             getUnitParts().remove(part, amount);
         } else {

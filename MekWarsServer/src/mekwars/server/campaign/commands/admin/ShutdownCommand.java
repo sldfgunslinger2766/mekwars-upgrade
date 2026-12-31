@@ -50,6 +50,7 @@
 package mekwars.server.campaign.commands.admin;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.saves.SaveGroup;
 import mekwars.server.campaign.util.scheduler.MWScheduler;
 import mekwars.server.util.MWPasswd;
 
@@ -87,6 +88,7 @@ public class ShutdownCommand implements mekwars.server.campaign.commands.Command
         CampaignMain.campaignMain.getMarket().removeAllListings();
         CampaignMain.campaignMain.toFile();
         CampaignMain.campaignMain.forceSavePlayers(Username);
+        SaveGroup.saveNow();
         CampaignMain.campaignMain.saveBannedAmmo();
         CampaignMain.campaignMain.getDefaultPlayerFlags().save();
         CampaignMain.campaignMain.toUser("AM:You halted the server. Have a nice day.", Username, true);
