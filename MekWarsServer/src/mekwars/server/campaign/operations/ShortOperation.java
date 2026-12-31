@@ -83,10 +83,7 @@ import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
-import mekwars.server.campaign.autoresolve.BattleResolver;
 import mekwars.server.campaign.bot.BotPlayers;
-import mekwars.server.campaign.operations.resolvers.NewShortResolver;
-import mekwars.server.campaign.operations.resolvers.ShortOpPlayers;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.util.StringUtil;
 
@@ -216,7 +213,6 @@ public class ShortOperation implements Comparable<Object> {
     private int playersReported = 0;
     private String bots;
     private String botTeams;
-    private NewShortResolver resolver;
 
 
     /** Whether somebody has already taken the defense, so that a player and a bot cannot both do it */
@@ -336,34 +332,6 @@ public class ShortOperation implements Comparable<Object> {
             }
         }
 
-    }
-
-    private void submitPlayerList() {
-        ShortOpPlayers sop = new ShortOpPlayers();
-        java.util.HashMap<Integer, java.util.Vector<SPlayer>> teams = new java.util.HashMap<>();
-
-        for (String pName : getAllPlayerNames()) {
-            SPlayer p = CampaignMain.campaignMain.getPlayer(pName);
-            int teamID = p.getTeamNumber();
-
-            if (teams.containsKey(teamID)) {
-                teams.get(teamID).add(p);
-            } else {
-                java.util.Vector<SPlayer> v = new java.util.Vector<>();
-                v.add(p);
-                teams.put(teamID, v);
-            }
-        }
-
-        // Now, add the teams to sop
-        for (int teamID : teams.keySet()) {
-            sop.addTeam(teamID, teams.get(teamID));
-        }
-
-        resolver = new NewShortResolver(shortID, targetWorld, this, sop);
-
-
-        sop.reportTeams();
     }
 
     /**
@@ -566,14 +534,6 @@ public class ShortOperation implements Comparable<Object> {
                               currP);
                     }
                 }
-                return;
-            }
-
-            //Should the battle be auto resolved?
-            if (operation.getBooleanValue("AutoResolveBattle")) {
-                currentStatus = STATUS_IN_PROGRESS;
-                switchPlayerStatusToFighting();
-                BattleResolver.getInstance().resolve(this);
                 return;
             }
 
@@ -1232,8 +1192,6 @@ public class ShortOperation implements Comparable<Object> {
              */
             currentStatus = STATUS_IN_PROGRESS;
             switchPlayerStatusToFighting();
-            // Build player list and submit to NewShortResolver
-            submitPlayerList();
 
             /*
              * Send GameOptions to the player.

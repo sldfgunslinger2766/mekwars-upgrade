@@ -1599,10 +1599,6 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         return CampaignMain.campaignMain.getSupportUnits().contains(getUnitFilename().toLowerCase());
     }
 
-    public void reportStateToPlayer(SPlayer player) {
-        CampaignMain.campaignMain.toUser("PL|UU|" + getId() + "|" + toClientText(), player.getName(), false);
-    }
-
     public boolean isOMGUnit() {
         return getModelName().equals("OMG-UR-FD");
     }

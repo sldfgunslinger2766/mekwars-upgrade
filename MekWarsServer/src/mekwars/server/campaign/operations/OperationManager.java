@@ -44,6 +44,7 @@ import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.operations.newopmanager.AbstractOperationManager;
 import mekwars.server.campaign.operations.newopmanager.I_OperationManager;
+import mekwars.server.campaign.saves.SaveGroup;
 
 /**
  * OperationManager stores all of a server's running Operations. A single manager instance is created in CampaignMain on
@@ -645,8 +646,10 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      */
     @Override
     public void resolveShortAttack(Operation operation, ShortOperation shortOperation, String report) {
-        synchronized (this.shortResolver) {
-            this.shortResolver.resolveShortAttack(operation, shortOperation, report);
+        try (SaveGroup group = SaveGroup.begin()) {
+            synchronized (this.shortResolver) {
+                this.shortResolver.resolveShortAttack(operation, shortOperation, report);
+            }
         }
     }
 
@@ -661,8 +664,10 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     @Override
     public void resolveShortAttack(Operation operation, ShortOperation shortOperation, String winnerName,
           String loserName) {
-        synchronized (this.shortResolver) {
-            this.shortResolver.resolveShortAttack(operation, shortOperation, winnerName, loserName);
+        try (SaveGroup group = SaveGroup.begin()) {
+            synchronized (this.shortResolver) {
+                this.shortResolver.resolveShortAttack(operation, shortOperation, winnerName, loserName);
+            }
         }
     }
 
