@@ -55,6 +55,7 @@ import megamek.common.units.CrewType;
 import megamek.common.units.Entity;
 import megamek.common.units.Infantry;
 import megamek.logging.MMLogger;
+import mekwars.common.BuildingWithoutFactory;
 import mekwars.common.House;
 import mekwars.common.Unit;
 import mekwars.common.UnitFactory;
@@ -1090,7 +1091,7 @@ public class CHSPanel extends JPanel {
      * Structure of the generated HTML:
      * <ol>
      * <li>A header table with one column per weight class (Light/Medium/Heavy/Assault) and one row per enabled
-     * unit-type category that has at least one known factory ({@link #hasFactories(int)}); unit types the server
+     * unit-type category that has at least one known factory ({@link #hasFactories(int)}) or needs none; unit types the server
      * doesn't use ({@code Use<Type>} config flag) are skipped entirely.</li>
      * <li>Each cell shows the component ("mini-tick") count and producible-unit count for that weight/type, then,
      * if the player's sub-faction is allowed to buy new units of that weight/type, either: a countdown icon if every
@@ -1131,7 +1132,7 @@ public class CHSPanel extends JPanel {
                 continue;
             }
 
-            if (!hasFactories(type_id)) {
+            if (!hasFactories(type_id) && !canBuildWithoutFactory(type_id)) {
                 continue;
             }
 
@@ -1145,15 +1146,18 @@ public class CHSPanel extends JPanel {
                 String Comps = componentsInfo.get(String.format("%s$%s", weight, type_id));
                 StringTokenizer ST = new StringTokenizer(Comps, "$");
                 int comps = Integer.parseInt(ST.nextToken());
-                if ((comps > 0) || (factoriesInfo.get(String.format("%s$%s", weight, type_id)) != null)) {
+                boolean needsNoFactory = BuildingWithoutFactory.isAllowed(type_id, weight, client::getServerConfigs);
+                if ((comps > 0) || needsNoFactory || (factoriesInfo.get(String.format("%s$%s", weight, type_id)) != null)) {
 
+                    int units = Integer.parseInt(ST.nextToken());
+                    boolean mayBuyNew = Boolean.parseBoolean(thePlayer.getSubFaction().getConfig(buyNew));
                     result.append("<TD>" + "<img src=\"data/images/miniticks.gif\">:").append(comps);
-                    result.append("<img src=\"data/images/units.gif\">:").append(ST.nextToken()).append("<br>");
+                    result.append("<img src=\"data/images/units.gif\">:").append(units).append("<br>");
 
                     // Needed because of the binary coding.
 
                     TreeMap<String, String> factories = factoriesInfo.get(String.format("%s$%s", weight, type_id));
-                    if ((factories != null) && Boolean.parseBoolean(thePlayer.getSubFaction().getConfig(buyNew))) {
+                    if ((factories != null) && mayBuyNew) {
 
                         boolean hasOpen = false;
                         int minrefresh = Integer.MAX_VALUE;
@@ -1262,8 +1266,11 @@ public class CHSPanel extends JPanel {
                         if (!hasOpen) {
                             result.append("<img src=\"data/images/clock.gif\">:").append(minrefresh);
                         }
-                    } else {
+                    } else if (!needsNoFactory) {
                         result.append("<img src=\"data/images/absent.gif\">");
+                    }
+                    if (needsNoFactory && mayBuyNew && (units > 0)) {
+                        result.append(createLinkWithoutFactory(weight, type_id));
                     }
                 } else {
                     result.append("<TD> </TD>");
@@ -1467,6 +1474,40 @@ public class CHSPanel extends JPanel {
                 mainPane.repaint();
             });
         }
+    }
+
+    /**
+     * @param weightClass the weight class of the unit
+     * @param unitType    the type of the unit
+     *
+     * @return the link that buys a unit without naming a factory. The server then builds it without one, or in a factory
+     *       of the faction that is ready.
+     */
+    private String createLinkWithoutFactory(int weightClass, int unitType) {
+        House house = thePlayer.getMyHouse();
+        int money = CUnit.getPriceForUnit(client, weightClass, unitType, house) +
+                          thePlayer.getHangarPurchasePenalty(unitType, weightClass);
+        int influence = CUnit.getInfluenceForUnit(client, weightClass, unitType, house);
+        String text = MESSAGES.getString("buyWithoutFactory").formatted(Unit.getTypeClassDesc(unitType),
+              client.moneyOrFluMessage(true, true, money, false),
+              client.moneyOrFluMessage(false, true, influence, false),
+              CUnit.getPPForUnit(client, weightClass, unitType, house));
+        return "<a href=\"MEKWARS/c request#%d#%d\"><img border=\"0\" alt=\"%s\" src=\"data/images/cart.gif\"></a>"
+                     .formatted(weightClass, unitType, text);
+    }
+
+    /**
+     * @param unitType the type to check
+     *
+     * @return {@code true} if the faction needs no factory for at least one weight class of this type
+     */
+    private boolean canBuildWithoutFactory(int unitType) {
+        for (int weight = Unit.LIGHT; weight <= Unit.ASSAULT; weight++) {
+            if (BuildingWithoutFactory.isAllowed(unitType, weight, client::getServerConfigs)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

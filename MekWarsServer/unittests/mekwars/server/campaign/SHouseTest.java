@@ -44,8 +44,13 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.when;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,9 +67,11 @@ import mekwars.common.util.ComponentToCritsConverter;
 import mekwars.common.util.Position;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
+import mekwars.server.campaign.pilot.SPilot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedConstruction;
 
 /** Tests factions: their money, prices, components, hangar, planets, and saving. */
 class SHouseTest {
@@ -161,6 +168,69 @@ class SHouseTest {
         campaign.set("ProduceComponentsWithNoFactory", true);
         davion.addPP(Unit.HEAVY, Unit.VEHICLE, 7, false);
         assertEquals(7, davion.getPP(Unit.HEAVY, Unit.VEHICLE));
+    }
+
+    @Test
+    void factionBuildsWithoutAFactory() throws IOException {
+        SHouse nomads = createNomads();
+        assertFalse(nomads.canBuildWithoutFactory(Unit.INFANTRY, Unit.LIGHT));
+        assertEquals("", nomads.addPP(Unit.LIGHT, Unit.INFANTRY, 10, false));
+
+        campaign.set("BuildInfantryWithoutFactory", true);
+        assertTrue(nomads.canBuildWithoutFactory(Unit.INFANTRY, Unit.LIGHT));
+        assertFalse(nomads.canBuildWithoutFactory(Unit.VEHICLE, Unit.LIGHT));
+        assertNotEquals("", nomads.addPP(Unit.LIGHT, Unit.INFANTRY, 10, false));
+        assertEquals(10, nomads.getPP(Unit.LIGHT, Unit.INFANTRY));
+
+        campaign.set("BuildAllWithoutFactory", true).set("UseOnlyLightInfantry", false);
+        assertTrue(nomads.canBuildWithoutFactory(Unit.INFANTRY, Unit.LIGHT));
+        assertFalse(nomads.canBuildWithoutFactory(Unit.INFANTRY, Unit.ASSAULT), "there is no build table");
+    }
+
+    @Test
+    void unitWithoutAFactoryComesFromTheTableOfTheFaction() throws IOException {
+        SUnitFactory replacement = createNomads().createWithoutFactory(Unit.LIGHT);
+        List<Object> arguments = new ArrayList<>();
+        try (MockedConstruction<SUnit> units = mockConstruction(SUnit.class,
+              (unit, context) -> arguments.addAll(context.arguments()))) {
+            assertEquals(units.constructed(), replacement.getMechProduced(Unit.INFANTRY, null));
+        }
+
+        assertEquals(List.of("Built by Nomads", "Foot Platoon.blk", Unit.LIGHT), arguments);
+        assertEquals("", replacement.getOrigin());
+        assertEquals("", replacement.addRefresh(30, true));
+        assertEquals(0, replacement.getTicksUntilRefresh());
+        assertTrue(campaign.messages().isEmpty());
+    }
+
+    @Test
+    void overflowOfComponentsBecomesAUnitWithoutAFactory() throws IOException {
+        SHouse nomads = createNomads();
+        campaign.set("BuildInfantryWithoutFactory", true).set("LightInfantryPP", 100)
+              .set("UseAutoProdClassic", true).set("UseAutoProdNew", false).set("AutoProductionFailureRate", 0)
+              .set("APAtMaxLightUnits", 1);
+        nomads.addPP(Unit.LIGHT, Unit.INFANTRY, 150, false);
+
+        String report;
+        try (MockedConstruction<SUnit> ignored = mockConstruction(SUnit.class, (unit, context) -> {
+            when(unit.getType()).thenReturn(Unit.INFANTRY);
+            when(unit.getWeightClass()).thenReturn(Unit.LIGHT);
+            when(unit.getModelName()).thenReturn("Foot Platoon");
+            when(unit.getPilot()).thenReturn(new SPilot("Dana", 4, 5));
+        })) {
+            report = nomads.tick(false, 1);
+        }
+
+        assertTrue(report.contains("A militia unit [Foot Platoon] activated for front line duty!"), report);
+        assertEquals(1, nomads.getHangar(Unit.INFANTRY).get(Unit.LIGHT).size());
+        assertEquals(50, nomads.getPP(Unit.LIGHT, Unit.INFANTRY));
+    }
+
+    /** Creates a faction that has no factories, only a build table for light infantry. */
+    private SHouse createNomads() throws IOException {
+        Path folder = Files.createDirectories(Path.of("data", "buildtables", BuildTable.STANDARD));
+        Files.writeString(folder.resolve("Nomads_LightInfantry.txt"), "1 Foot Platoon.blk\n");
+        return addFaction(new SHouse(7, "Nomads", "#00FF00", 4, 5, "NOM"));
     }
 
     @Test

@@ -49,7 +49,7 @@
 
 package mekwars.server.campaign.commands.admin;
 
-import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.commands.Answers;
 
 // AdminSetPlanetVacuum#Planet#true/false
 /**
@@ -74,9 +74,7 @@ public class AdminSetPlanetVacuumCommand implements mekwars.server.campaign.comm
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
-        CampaignMain.campaignMain.toUser("AM: This command is deprecated, please use SetPlanetAdvancedTerrain",
-              Username,
-              true);
+        Answers.send(Username, "planet.obsolete");
         return;
 
     }
