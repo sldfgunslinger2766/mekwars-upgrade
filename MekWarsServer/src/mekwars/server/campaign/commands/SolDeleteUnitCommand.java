@@ -106,6 +106,10 @@ public class SolDeleteUnitCommand implements Command {
             return;
         }
 
+        if (Answers.refuseMissingFile(u, Username)) {
+            return;
+        }
+
         //tell the player
         CampaignMain.campaignMain.toUser("AM:" + Username + "'s " + u.getModelName() + " was removed.",
               Username,

@@ -125,6 +125,9 @@ public class ScrapCommand implements Command {
             return;
         }
 
+        if (Answers.refuseMissingFile(m, Username)) {
+            return;
+        }
 
         if (UnitUtils.isRepairing(m.getEntity())) {
             CampaignMain.campaignMain.toUser(

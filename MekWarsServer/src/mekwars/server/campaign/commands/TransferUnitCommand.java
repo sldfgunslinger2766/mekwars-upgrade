@@ -120,6 +120,10 @@ public class TransferUnitCommand implements Command {
             return;
         }
 
+        if (Answers.refuseMissingFile(m, Username)) {
+            return;
+        }
+
         if (m.getStatus() == Unit.STATUS_FOR_SALE) {
             CampaignMain.campaignMain.toUser("AM:Units that are for sale on the Market may not be transferred.",
                   Username,

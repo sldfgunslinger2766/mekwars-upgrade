@@ -153,6 +153,10 @@ public class SellCommand implements Command {
             return;
         }
 
+        if (Answers.refuseMissingFile(unitToSell, Username)) {
+            return;
+        }
+
         //unmaintained units may not be sold.
         if (unitToSell.getStatus() == Unit.STATUS_UNMAINTAINED) {
             CampaignMain.campaignMain.toUser("AM:You may not sell unmaintained units on the Market.",
