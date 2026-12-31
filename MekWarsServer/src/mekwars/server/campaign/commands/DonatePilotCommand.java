@@ -36,6 +36,7 @@ package mekwars.server.campaign.commands;
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
+import mekwars.server.campaign.saves.SaveGroup;
 
 /**
  * @author Torren (Jason Tighe)
@@ -138,6 +139,7 @@ public class DonatePilotCommand implements Command {
         toUser += ".";
 
         p.getMyHouse().getPilotQueues().addPilot(unitType, (SPilot) pilot);
+        SaveGroup.addFaction(p.getMyHouse());
         CampaignMain.campaignMain.toUser("PL|RPPPQ|" + unitType + "|" + weightClass + "|" + pilotLocation,
               Username,
               false);

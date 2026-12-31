@@ -72,6 +72,7 @@ import mekwars.common.UnitFactory;
 import mekwars.common.util.Position;
 import mekwars.common.util.TokenReader;
 import mekwars.server.campaign.data.TimeUpdatePlanet;
+import mekwars.server.campaign.saves.SaveGroup;
 import mekwars.server.campaign.util.SerializedMessage;
 
 /**
@@ -637,6 +638,7 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
         int influenceGain = getInfluence().moveInfluence(winner, loser, amount, this.getConquestPoints());
         // dont bother with updates if land has not changed hands.
         if (influenceGain > 0) {
+            SaveGroup.addPlanet(this);
             this.updated();
 
             SHouse oldOwner = owner;

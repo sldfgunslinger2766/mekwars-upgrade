@@ -106,6 +106,7 @@ import mekwars.server.campaign.operations.newopmanager.NewOperationManager;
 import mekwars.server.campaign.pilot.PilotNames;
 import mekwars.server.campaign.pilot.SPilotSkills;
 import mekwars.server.campaign.saves.PlayerFiles;
+import mekwars.server.campaign.saves.SaveGroup;
 import mekwars.server.campaign.saves.SavedFile;
 import mekwars.server.campaign.util.*;
 import mekwars.server.campaign.util.scheduler.MWScheduler;
@@ -128,8 +129,8 @@ import mekwars.server.util.rss.FeedMessage;
  */
 public final class CampaignMain implements Serializable {
     private static final MMLogger LOGGER = MMLogger.create(CampaignMain.class);
-    /** The last numbers that units and pilots got */
-    private static final Path TOP_IDS = Path.of("campaign", "topserverid.dat");
+    /** The file with the last used numbers */
+    public static final Path TOP_IDS = Path.of("campaign", "topserverid.dat");
     /** The only commands that players can use before they log in to the campaign. */
     private static final Set<String> COMMANDS_WITHOUT_LOGIN = Set.of("ENROLL", "UNENROLL", "LOGIN", "REGISTER");
 
@@ -198,6 +199,8 @@ public final class CampaignMain implements Serializable {
         if (!file.exists() && file.mkdir()) {
             LOGGER.info("Created Campaign Folder..");
         }
+
+        SavedFile.finishPending();
 
         file = new File("./campaign/players/");
         if (!file.exists() && file.mkdir()) {
@@ -611,7 +614,7 @@ public final class CampaignMain implements Serializable {
                 }
 
                 Command command = commands.get(task);
-                try {
+                try (SaveGroup group = SaveGroup.begin()) {
                     command.process(stringTokenizer, Username);
                 } catch (Exception ex) {
                     LOGGER.error(ex, "Invalid Syntax: {}", ex.getLocalizedMessage());
@@ -2401,14 +2404,14 @@ public final class CampaignMain implements Serializable {
          * Tick the market. This will resolve any auctions w/ 0 ticks remaining
          * and decrement all others.
          */
-        try {
+        try (SaveGroup group = SaveGroup.begin()) {
             market.tick();
         } catch (Exception ex) {
             LOGGER.error(ex, "");
         }
 
         LOGGER.info("Parts Market Tick Started");
-        try {
+        try (SaveGroup group = SaveGroup.begin()) {
             partsMarket.tick();
         } catch (Exception ex) {
             LOGGER.error(ex, "");
@@ -3010,17 +3013,21 @@ public final class CampaignMain implements Serializable {
      * ones of pilots, players and factions.
      */
     public synchronized void saveTopUnitID() {
-
-        int topID = campaignMain.getCurrentUnitID();
-
-        String text = topID + System.lineSeparator() + campaignMain.getCurrentPilotID() + System.lineSeparator()
-                            + lastPlayerID + System.lineSeparator()
-                            + getData().getHighestHouseID() + System.lineSeparator();
         try {
-            SavedFile.write(TOP_IDS, text);
+            SavedFile.write(this, TOP_IDS, this::getTopIDsText);
         } catch (IOException ex) {
             LOGGER.error(ex, "Unable to save the last numbers of units, pilots, players and factions");
         }
+    }
+
+    /**
+     * @return the content of {@link #TOP_IDS}, see {@link #saveTopUnitID()}
+     */
+    public synchronized String getTopIDsText() {
+        return campaignMain.getCurrentUnitID() + System.lineSeparator()
+                     + campaignMain.getCurrentPilotID() + System.lineSeparator()
+                     + lastPlayerID + System.lineSeparator()
+                     + getData().getHighestHouseID() + System.lineSeparator();
     }
 
     /**
@@ -3223,7 +3230,9 @@ public final class CampaignMain implements Serializable {
                 }
                 p.addExperience(100, true);
                 Command c = mekwars.server.campaign.CampaignMain.campaignMain.getServerCommands().get("UNENROLL");
-                c.process(new java.util.StringTokenizer("CONFIRM", "#"), playerName);
+                try (SaveGroup group = SaveGroup.begin()) {
+                    c.process(new java.util.StringTokenizer("CONFIRM", "#"), playerName);
+                }
                 LOGGER.info(playerName + " purged.");
             }
         }
@@ -4192,7 +4201,7 @@ public final class CampaignMain implements Serializable {
 
                 String saveName = h.getName().toLowerCase().trim() + ".dat";
                 try {
-                    SavedFile.write(Path.of("campaign", "factions", saveName), h + System.lineSeparator());
+                    SavedFile.write(h, getFactionFile(h), () -> h + System.lineSeparator());
                     SavedFile.write(Path.of("campaign", "costmodifiers", saveName), getCostModifiers(h));
                 } catch (Exception ex) {
                     LOGGER.error(ex, "Unable to save a faction");
@@ -4200,6 +4209,24 @@ public final class CampaignMain implements Serializable {
                 }
             }
         }
+    }
+
+    /**
+     * @param faction a faction
+     *
+     * @return the file of the faction, which need not exist
+     */
+    public static Path getFactionFile(SHouse faction) {
+        return Path.of("campaign", "factions", faction.getName().toLowerCase().trim() + SavedFile.ENDING);
+    }
+
+    /**
+     * @param planet a planet
+     *
+     * @return the file of the planet, which need not exist
+     */
+    public static Path getPlanetFile(SPlanet planet) {
+        return Path.of("campaign", "planets", planet.getName().toLowerCase().trim() + SavedFile.ENDING);
     }
 
     private static String getCostModifiers(SHouse faction) {
@@ -4384,11 +4411,10 @@ public final class CampaignMain implements Serializable {
 
             for (Planet currP : data.getAllPlanets()) {
                 SPlanet p = (SPlanet) currP;
-                String saveName = p.getName().toLowerCase().trim() + ".dat";
                 try {
-                    SavedFile.write(Path.of("campaign", "planets", saveName), p + System.lineSeparator());
+                    SavedFile.write(p, getPlanetFile(p), () -> p + System.lineSeparator());
                 } catch (Exception ex) {
-                    LOGGER.error("Unable to save planet: " + saveName);
+                    LOGGER.error("Unable to save planet: " + p.getName());
                     LOGGER.error(ex, "");
                 }
             }

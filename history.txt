@@ -56,6 +56,11 @@ New MM 0.49
   file, or took the name for a new one. Moderators get a message. To unlock the player, repair the file, for example with
   the one from the last backup, or delete it; the server need not be restarted. Players of a faction whose file cannot be
   read are locked in the same way.
++ A trade, a purchase or the result of a battle is saved as a whole. Before, a crash in the middle of it could lose or double
+  a unit or money. The server lists all changed files with their new content in campaign/pending/changes.dat and then changes
+  them; the file exists only for a moment. If the server finds it at the start, it finishes the changes and writes a warning
+  into the log. Do not delete it, and copy the folder pending too if you copy a campaign after a crash. Factions and planets
+  that a command or a battle changes are saved with it, no longer only at the next tick.
 + Players and factions have numbers that never change. A player keeps the number after a change of name, and a number is
   never given to anyone else, also not after the player or faction was deleted. Players of older versions get theirs when
   the server reads their file for the first time, and the file is saved then. campaign/topserverid.dat has the last
