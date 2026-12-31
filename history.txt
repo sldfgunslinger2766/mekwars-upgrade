@@ -8,6 +8,8 @@ New MM 0.49
   finished: hits did no damage, the side with the higher battle value always won, and the server opened port 50000
   without a password. Operators: battles of an operation that has it on are now played with MegaMek. The server names
   such files in its log when it starts.
++ The command AdminDestroyFaction is gone; it never did anything. The setting UseNewOpManager is gone too, because both
+  values had the same effect. The server deletes it from campaignconfig.txt when it starts.
 + Campaign months: with "Use Campaign Months" on the new page "Campaign Months" of the server configuration
   (UseCampaignMonths, off by default), every player has their own months. A battle ends with a downtime, in which the player
   repairs, rearms, buys, sells, hires and trains. The player then advances to the next month and can fight again, but these

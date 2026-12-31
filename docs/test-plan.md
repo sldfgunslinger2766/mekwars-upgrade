@@ -20,7 +20,7 @@ Windows and dialogs are left out for now.
   their logic must first move into classes of its own.
 - `Common`: `GameHost`, `RepairManagmentThread`, `SalvageManagmentThread`, `ActivationThread`, `ReaderThread`,
   `WriterThread`, `ConnectionHandlerLocal`, `VerticalLayout`, `SpringLayoutHelper`
-- Server: `LongOperation` (not in use), `NewOperationManager`, `BattleToJSON`,
+- Server: `LongOperation` (not in use), `BattleToJSON`,
   `StartChristmasJob`, `ReaderThread`, `dataProvider.Server`. Many short commands, mostly for the staff, only have the
   tests of access levels and bad input.
 - Client and hosts: `AePlayWave`, `CRefreshGUI`, connections in `MWClient` and `MWDedHost`, the fight in `BotBattle`

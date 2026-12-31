@@ -102,7 +102,6 @@ import mekwars.server.campaign.operations.GameMasterTools;
 import mekwars.server.campaign.operations.OperationManager;
 import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.campaign.operations.newopmanager.I_OperationManager;
-import mekwars.server.campaign.operations.newopmanager.NewOperationManager;
 import mekwars.server.campaign.pilot.PilotNames;
 import mekwars.server.campaign.pilot.SPilotSkills;
 import mekwars.server.campaign.saves.PlayerFiles;
@@ -540,14 +539,10 @@ public final class CampaignMain implements Serializable {
     }
 
     /**
-     * Creates the operation manager. The setting {@code UseNewOpManager} decides which one.
+     * Creates the operation manager.
      */
     public void createNewOpsManager() {
-        if (CampaignMain.campaignMain.getBooleanConfig("UseNewOpManager")) {
-            opsManager = new NewOperationManager();
-        } else {
-            opsManager = new OperationManager();
-        }
+        opsManager = new OperationManager();
     }
 
     /**
@@ -1416,7 +1411,6 @@ public final class CampaignMain implements Serializable {
         commands.put("ADMINCREATEFACTORY", new AdminCreateFactoryCommand());
         commands.put("ADMINCREATESOLARIS", new AdminCreateSolarisCommand());
         commands.put("ADMINCREATETERRAIN", new AdminCreateTerrainCommand());
-        commands.put("ADMINDESTROYFACTION", new AdminDestroyFactionCommand());
         commands.put("ADMINDESTROYFACTORY", new AdminDestroyFactoryCommand());
         commands.put("ADMINDESTROYPLANET", new AdminDestroyPlanetCommand());
         commands.put("ADMINDESTROYTERRAIN", new AdminDestroyTerrainCommand());
