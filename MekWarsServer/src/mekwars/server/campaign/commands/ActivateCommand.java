@@ -55,6 +55,10 @@ import mekwars.server.campaign.util.scheduler.MWScheduler;
 import mekwars.server.util.SPlayerToJSON;
 import mekwars.server.util.StringUtil;
 
+/**
+ * Puts a player on active duty, so that they can attack and be attacked. It first checks the lock of the campaign, the
+ * version of the client, and the armies and units of the player.
+ */
 public class ActivateCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(ActivateCommand.class);
 

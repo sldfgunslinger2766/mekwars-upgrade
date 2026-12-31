@@ -62,6 +62,9 @@ import mekwars.server.MWChatServer.auth.IAuthenticator;
  * TODO: As of 7.9.06, this class is referenced only by the server. Can
  *       probably be safely repackaged as a server.* class.
  */
+/**
+ * What the server knows about a connected client: name, address, user level, color and visibility.
+ */
 public class MWClientInfo implements java.io.Serializable, Comparable<MWClientInfo> {
 
     /**

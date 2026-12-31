@@ -53,6 +53,11 @@ package mekwars.server.campaign.commands;
 import java.util.StringTokenizer;
 
 
+/**
+ * A command that players and staff send to the campaign server, such as {@code /c mystatus}. {@code CampaignMain} keeps
+ * a table of all commands by their upper case names; a class that is not in it can never be called. Operators can
+ * change the user level that each command needs.
+ */
 public interface Command {
 
     public void process(StringTokenizer command, String Username);

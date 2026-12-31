@@ -41,10 +41,11 @@ name: Backport Merged Pull Requests
 # If the App is absent or token creation fails, the workflow uses GITHUB_TOKEN instead. Close and
 # reopen the patch pull request to start CI in that case.
 #
-# pull_request_target gives the token write access when the main pull request came from a fork. The
-# workflow only cherry-picks the merged commits; it never builds or runs the pull request's code.
+# GitHub blocks pull_request_target on public repositories, so this uses pull_request. With it, the
+# token can only read if the main pull request came from a fork: backport those by hand. The workflow
+# only cherry-picks the merged commits; it never builds or runs the pull request's code.
 on:
-  pull_request_target:
+  pull_request:
     types: [ closed, labeled ]
 
 permissions:
@@ -267,6 +268,8 @@ jobs:
         timeout-minutes: 15
         uses: actions/checkout@v7
         with:
+          # Not the merge commit of the pull request, which pull_request can otherwise choose.
+          ref: ${{ github.event.repository.default_branch }}
           # The backport branch is pushed with this token.
           token: ${{ steps.app.outputs.token || github.token }}
 

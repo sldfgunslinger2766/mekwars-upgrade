@@ -75,6 +75,9 @@ import mekwars.common.gui.ClientTheme;
 import mekwars.common.util.SpringLayoutHelper;
 
 
+/**
+ * The main window of the operation editor, in which operators create and edit the files of operations.
+ */
 public class OperationsDialog extends JFrame implements ActionListener, KeyListener, MouseListener {
     public final static int OP_VERSION = 2;
     private final static MMLogger LOGGER = MMLogger.create(OperationsDialog.class);
@@ -3807,6 +3810,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
 
         masterBox.add(checkBoxBox);
         masterBox.add(victoryParamsPanel);
+        masterBox.add(new BotOptionsPanel());
 
         victoryPanel.add(masterBox);
 

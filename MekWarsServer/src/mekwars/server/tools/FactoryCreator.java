@@ -32,6 +32,7 @@
  */
 package mekwars.server.tools;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -46,6 +47,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import jakarta.annotation.Nullable;
+import mekhq.campaign.universe.Faction;
+import mekhq.campaign.universe.Factions;
 import mekhq.campaign.universe.PlanetarySystem;
 import mekwars.common.Planet;
 import mekwars.common.Unit;
@@ -56,6 +59,8 @@ import mekwars.common.Unit;
  * A factory of MekWars makes one type of unit in one weight class. So each manufacturer gets one factory on a world for
  * each type and weight class that it makes there, for example "Defiance Industries (Heavy Mek)". The faction that
  * controls the world on the first day of the year is the founder, whose build tables the factory uses.
+ * <p>
+ * The unit files name no world for infantry. {@link InfantryWorlds} chooses the worlds for it.
  */
 final class FactoryCreator {
     private static final Pattern PLANET = Pattern.compile("[ \t]*<PLANET>.*?</PLANET>", Pattern.DOTALL);
@@ -66,6 +71,8 @@ final class FactoryCreator {
     private static final Pattern Y = Pattern.compile("<YCOOD>([^<]*)</YCOOD>");
     private static final Pattern ORIGINAL_OWNER = Pattern.compile("<ORIGINALOWNER>([^<]*)</ORIGINALOWNER>");
     private static final Pattern FACTORY_NAME = Pattern.compile("<FACTORYNAME>([^<]*)</FACTORYNAME>");
+    private static final Pattern INFLUENCE =
+          Pattern.compile("<FACTION>([^<]*)</FACTION>\\s*<AMOUNT>\\s*(\\d+)\\s*</AMOUNT>");
     /** The names that this class gives to factories, so that the next run can replace them. */
     private static final Pattern GENERATED_NAME =
           Pattern.compile(".* \\((Light|Medium|Heavy|Assault) (Mek|Vehicle|Infantry|ProtoMek|BattleArmor|Aero)\\)");
@@ -118,8 +125,10 @@ final class FactoryCreator {
      * @param y             the position in light years
      * @param originalOwner the faction that the file gives it to
      * @param isConnector   {@code true} for a system that players do not see and nobody owns
+     * @param influence     the influence by the name of the faction
      */
-    private record MapPlanet(String name, double x, double y, String originalOwner, boolean isConnector) {}
+    private record MapPlanet(String name, double x, double y, String originalOwner, boolean isConnector,
+          Map<String, Integer> influence) {}
 
     /**
      * @param systems  MegaMek's star systems
@@ -142,16 +151,18 @@ final class FactoryCreator {
      *
      * @param planets      the text of {@code planets.xml}
      * @param units        the units to make factories for
+     * @param infantry     where to put factories for infantry
      * @param removeOthers {@code true} to remove all other factories from the map
      *
      * @return the new text
      */
-    String addFactories(String planets, List<UnitFile> units, boolean removeOthers) {
+    String addFactories(String planets, List<UnitFile> units, InfantryWorlds.Choice infantry,
+          boolean removeOthers) {
         String text = planets.replace("\r\n", "\n");
         Map<String, Set<Factory>> factoriesBySystem = findFactories(units);
 
         List<MapPlanet> mapPlanets = readPlanets(text);
-        Map<String, String> planetsBySystem = findPlanets(factoriesBySystem.keySet(), mapPlanets);
+        Map<String, String> planetsBySystem = findPlanets(factoriesBySystem.keySet(), mapPlanets, report);
         Map<String, List<String>> elementsByPlanet = new TreeMap<>();
         Map<String, MapPlanet> planetsByName = new TreeMap<>();
         mapPlanets.forEach(planet -> planetsByName.put(planet.name(), planet));
@@ -177,10 +188,74 @@ final class FactoryCreator {
                 report.addFactory(planetName, founder, factory);
             }
         }
+        addInfantryFactories(infantry, mapPlanets, elementsByPlanet);
 
         String result = PLANET.matcher(text).replaceAll(planet -> Matcher.quoteReplacement(
               replaceFactories(planet.group(), elementsByPlanet, removeOthers)));
         return planets.contains("\r\n") ? result.replace("\n", "\r\n") : result;
+    }
+
+    private void addInfantryFactories(InfantryWorlds.Choice choice, List<MapPlanet> mapPlanets,
+          Map<String, List<String>> elementsByPlanet) {
+        if (choice == InfantryWorlds.Choice.NONE) {
+            return;
+        }
+        InfantryWorlds infantryWorlds = readInfantryWorlds(mapPlanets);
+        Collection<String> factions = new TreeSet<>(factionNames.values());
+        boolean isOnePerFaction = choice == InfantryWorlds.Choice.CAPITALS;
+        List<InfantryWorlds.Site> sites =
+              isOnePerFaction ? infantryWorlds.findCapitals(factions) : infantryWorlds.findAll(factions);
+        // infantry has no other weight class
+        Factory factory =
+              new Factory(FactionGeneratorMessages.get("factories.infantry.name"), Unit.INFANTRY, Unit.LIGHT);
+        for (InfantryWorlds.Site site : sites) {
+            if (tables.hasType(Unit.INFANTRY) && !tables.hasUnits(site.faction(), Unit.INFANTRY, Unit.LIGHT)) {
+                report.addFactoryWithoutUnits(site.world(), site.faction(), factory);
+                continue;
+            }
+            elementsByPlanet.computeIfAbsent(site.world(), key -> new ArrayList<>())
+                  .add(toXml(factory, site.faction()));
+            report.addInfantryFactory(site, factory);
+        }
+        if (isOnePerFaction) {
+            sites.forEach(site -> factions.remove(site.faction()));
+            factions.forEach(report::addFactionWithoutInfantry);
+        }
+    }
+
+    /** Finds the capitals of the factions, and the number of people on each world. */
+    private InfantryWorlds readInfantryWorlds(List<MapPlanet> mapPlanets) {
+        LocalDate date = LocalDate.of(year, 1, 1);
+        Map<String, Long> populations = new TreeMap<>();
+        Set<String> systemIds = new TreeSet<>();
+        systems.forEach(system -> systemIds.add(system.getId()));
+        // most of these systems have no factory, so what is missing is of no interest in the report
+        Map<String, String> planetsBySystem = findPlanets(systemIds, mapPlanets, new FactoryReport());
+        for (PlanetarySystem system : systems) {
+            String planetName = planetsBySystem.get(system.getId());
+            if (planetName != null) {
+                populations.put(planetName, system.getPrimaryPlanet().getPopulation(date));
+            }
+        }
+
+        Map<String, String> capitals = new TreeMap<>();
+        factionNames.forEach((key, name) -> {
+            Faction faction = Factions.getInstance().getFaction(key);
+            // MekHQ has a substitute for factions that it does not know, whose capital is Terra
+            String capital = key.equals(faction.getShortName())
+                  ? planetsBySystem.get(faction.getStartingPlanet(date)) : null;
+            if (capital != null) {
+                capitals.put(name, capital);
+            }
+        });
+        List<InfantryWorlds.World> worlds =
+              mapPlanets.stream()
+                    .filter(planet -> !planet.isConnector()
+                                            && !planet.name().equalsIgnoreCase(CanonSystemReader.TRAINING_WORLD))
+                    .map(planet -> new InfantryWorlds.World(planet.name(),
+                          populations.getOrDefault(planet.name(), 0L), planet.influence()))
+                    .toList();
+        return new InfantryWorlds(worlds, capitals);
     }
 
     /** @return the factories by the ID of their system */
@@ -218,7 +293,8 @@ final class FactoryCreator {
     }
 
     /** @return the names of the planets by the ID of their system; without those that cannot have factories */
-    private Map<String, String> findPlanets(Set<String> systemIds, List<MapPlanet> planets) {
+    private Map<String, String> findPlanets(Set<String> systemIds, List<MapPlanet> planets,
+          FactoryReport skippedWorlds) {
         Map<String, MapPlanet> planetsByName = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         planets.forEach(planet -> planetsByName.put(planet.name(), planet));
         Map<String, MapWorld> worlds = new CanonSystemReader(year, new MapReport()).readBySystem(systems,
@@ -230,7 +306,7 @@ final class FactoryCreator {
             if (systemId.equals(CanonSystemReader.TRAINING_SYSTEM_ID)) {
                 planet = planetsByName.get(CanonSystemReader.TRAINING_WORLD);
             } else if (world == null) {
-                report.addSkippedWorld(systemId, FactoryReport.Reason.ABANDONED);
+                skippedWorlds.addSkippedWorld(systemId, FactoryReport.Reason.ABANDONED);
                 continue;
             } else {
                 planet = planetsByName.get(world.name());
@@ -240,9 +316,9 @@ final class FactoryCreator {
                 }
             }
             if (planet == null) {
-                report.addSkippedWorld(systemId, FactoryReport.Reason.NOT_ON_MAP);
+                skippedWorlds.addSkippedWorld(systemId, FactoryReport.Reason.NOT_ON_MAP);
             } else if (planet.isConnector()) {
-                report.addSkippedWorld(planet.name(), FactoryReport.Reason.HIDDEN);
+                skippedWorlds.addSkippedWorld(planet.name(), FactoryReport.Reason.HIDDEN);
             } else {
                 result.put(systemId, planet.name());
             }
@@ -263,8 +339,16 @@ final class FactoryCreator {
         return PLANET.matcher(text).results().map(match -> {
             String planet = match.group();
             return new MapPlanet(find(NAME, planet), parseNumber(find(X, planet)), parseNumber(find(Y, planet)),
-                  find(ORIGINAL_OWNER, planet), CONNECTOR.matcher(planet).find());
+                  find(ORIGINAL_OWNER, planet), CONNECTOR.matcher(planet).find(), readInfluence(planet));
         }).toList();
+    }
+
+    private static Map<String, Integer> readInfluence(String planet) {
+        Map<String, Integer> influence = new TreeMap<>();
+        INFLUENCE.matcher(planet).results()
+              .forEach(match -> influence.merge(match.group(1).trim().replace("&amp;", "&"),
+                    Integer.parseInt(match.group(2)), Integer::sum));
+        return influence;
     }
 
     private static double parseNumber(String text) {

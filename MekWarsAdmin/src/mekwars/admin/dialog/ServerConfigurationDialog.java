@@ -62,6 +62,10 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import org.jdatepicker.DateModel;
 import org.jdatepicker.JDatePicker;
 
+/**
+ * Window in which administrators change the settings of the campaign. Each tab is a panel of the package
+ * {@code serverConfigDialogs}. The name of a control is the name of its setting.
+ */
 public final class ServerConfigurationDialog implements ActionListener {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.ServerConfigurationDialog");

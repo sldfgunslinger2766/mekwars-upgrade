@@ -277,7 +277,7 @@ public class ScrapCommand implements Command {
                                                    "|" +
                                                    m.getWeightClass() +
                                                    "|" +
-                                                   pilot.toFileFormat("#", true), Username, false);
+                                                   pilot.toClientText("#"), Username, false);
             CampaignMain.campaignMain.toUser(pilot.getName() + " was moved to your barracks.", Username, true);
             p.getPersonalPilotQueue().checkQueueAndWarn(p.getName(), m.getType(), m.getWeightClass());
 

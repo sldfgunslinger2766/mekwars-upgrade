@@ -35,6 +35,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Changes the targeting system of a unit. Systems that the server has banned are not installed.
+ */
 public class SetTargetSystemCommand implements Command {
 
     int accessLevel = 0;

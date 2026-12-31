@@ -43,7 +43,9 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -335,7 +337,7 @@ class SPlayerTest {
         assertEquals(5, loaded.getPassword().getAccess());
         assertEquals("abcdef", loaded.getPassword().getPasswd());
         assertEquals(4000, loaded.getPassword().getTime());
-        assertEquals(player.toString(false), loaded.toString(false));
+        assertEquals(player.toSaveText(), loaded.toSaveText());
     }
 
     @Test
@@ -367,11 +369,21 @@ class SPlayerTest {
     }
 
     @Test
+    void loadingAPlayerSendsNothing() {
+        player.addMoney(100);
+        campaign.messages().clear();
+
+        load(player);
+
+        assertEquals(List.of(), campaign.messages(), "the client gets the whole player when they log in");
+    }
+
+    @Test
     void clientDoesNotLearnSecrets() {
         player.setPassword(new MWPasswdRecord("Hanse", 5, "abcdef", 4000, ""));
         player.setLastISP("example.com");
 
-        String toClient = player.toString(true);
+        String toClient = player.toClientText();
 
         assertFalse(toClient.contains("abcdef"), toClient);
         assertFalse(toClient.contains("example.com"), toClient);
@@ -448,6 +460,32 @@ class SPlayerTest {
         davion.getSubFactionList().put(name, rank);
     }
 
+    @ParameterizedTest
+    @CsvSource({ "0, 0, 0", "4, 0, 0", "4, 1, 25", "3, 1, 33", "3, 2, 66", "4, 4, 100" })
+    void percentageOfLockedUnitsIsThatOfAllUnits(int all, int locked, int percentage) {
+        addUnits(all, Unit.MEK, Unit.HEAVY);
+        player.getUnits().stream().limit(locked).forEach(unit -> when(unit.isLocked()).thenReturn(true));
+
+        assertEquals(percentage, player.percentLockedUnitsMC());
+    }
+
+    @Test
+    void unitsAreUnlockedWhenTooManyAreLocked() {
+        campaign.set("Enable_MiniCampaign", false).set("LockUnits", true).set("UnlockUnits_Percentage", 50);
+        player = spy(player);
+        doNothing().when(player).unlockAllUnitsMC();
+        addUnits(4, Unit.MEK, Unit.HEAVY);
+
+        player.checkHangarRestockMC();
+        when(player.getUnits().get(0).isLocked()).thenReturn(true);
+        player.checkHangarRestockMC();
+        verify(player, never()).unlockAllUnitsMC();
+
+        when(player.getUnits().get(1).isLocked()).thenReturn(true);
+        player.checkHangarRestockMC();
+        verify(player).unlockAllUnitsMC();
+    }
+
     /** Adds units without files to the hangar, and returns the last one. */
     private SUnit addUnits(int count, int type, int weightClass) {
         SUnit unit = null;
@@ -462,7 +500,7 @@ class SPlayerTest {
 
     private static SPlayer load(SPlayer saved) {
         SPlayer loaded = new SPlayer();
-        loaded.fromString(saved.toString(false));
+        loaded.fromString(saved.toSaveText());
         return loaded;
     }
 }

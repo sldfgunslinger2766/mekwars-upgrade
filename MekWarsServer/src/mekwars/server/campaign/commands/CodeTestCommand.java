@@ -53,6 +53,9 @@ import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.util.discord.DiscordMessageHandler;
 
+/**
+ * Test for developers: it can send a test message to Discord.
+ */
 public class CodeTestCommand implements Command {
 
     final int ACTION_START = 0;

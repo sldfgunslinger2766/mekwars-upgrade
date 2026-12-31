@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Shows the version of the server.
+ */
 public class ServerVersionCommand implements Command {
 
     String syntax = "";

@@ -65,6 +65,10 @@ import mekwars.common.Equipment;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 
+/**
+ * The black market for spare parts. With each tick, it changes amounts and prices: parts that were bought become more
+ * expensive.
+ */
 public class PartsMarket {
     private final static MMLogger LOGGER = MMLogger.create(PartsMarket.class);
 

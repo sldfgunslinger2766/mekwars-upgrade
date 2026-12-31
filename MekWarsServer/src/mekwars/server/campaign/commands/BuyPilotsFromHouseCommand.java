@@ -53,6 +53,9 @@ import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 
+/**
+ * Buys pilots from the faction of the player, for the personal pilot queue.
+ */
 public class BuyPilotsFromHouseCommand implements Command {
 
     int accessLevel = 0;
@@ -168,13 +171,13 @@ public class BuyPilotsFromHouseCommand implements Command {
                     }
                 }
                 CampaignMain.campaignMain.toUser(toUser, Username, true);
-                //CampaignMain.cm.toUser("PL|PPQ|"+p.getPersonalPilotQueue().toString(true),Username,false);
+                //CampaignMain.cm.toUser("PL|PPQ|"+p.getPersonalPilotQueue().toClientText(),Username,false);
                 CampaignMain.campaignMain.toUser("PL|AP2PPQ|" +
                                                        unitType +
                                                        "|" +
                                                        weightClass +
                                                        "|" +
-                                                       pilot.toFileFormat("#", true), Username, false);
+                                                       pilot.toClientText("#"), Username, false);
             }
         }//end hasMoreElements
     }//end process

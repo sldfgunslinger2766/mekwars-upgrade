@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.server.campaign.CampaignMain;
 
 // comand /c AdminSetHouseFluFile#House#message
+/**
+ * Sets the file with the influence messages that the players of a faction receive.
+ */
 public class AdminSetHouseFluFileCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

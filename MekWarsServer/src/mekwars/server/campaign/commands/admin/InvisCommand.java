@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Lets administrators hide themselves in the list of players, or appear there again. They must be in reserve.
+ */
 public class InvisCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

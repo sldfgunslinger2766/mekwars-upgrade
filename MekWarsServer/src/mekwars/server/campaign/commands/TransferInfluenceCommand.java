@@ -56,6 +56,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Gives influence to another player.
+ */
 public class TransferInfluenceCommand implements Command {
 
     int accessLevel = 0;

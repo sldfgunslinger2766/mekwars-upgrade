@@ -35,19 +35,26 @@ package mekwars.common.campaign.clientutils;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Collections;
 import java.util.List;
 
+import megamek.common.loaders.MekSummaryCache;
 import megamek.common.units.BipedMek;
 import megamek.common.units.Entity;
 import megamek.common.units.Mek;
 import megamek.common.units.Tank;
 import mekwars.common.Unit;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 /** Tests the line of one unit in the report of a battle; the server reads it by the position of its fields. */
 class SerializeEntityTest {
@@ -69,6 +76,25 @@ class SerializeEntityTest {
         assertArrayEquals(new String[] { "7", "Ann", "2", "512", String.valueOf(Unit.VEHICLE), "21~22", "true",
                                          "false", "false" },
               java.util.Arrays.copyOf(fields, 9));
+    }
+
+    @Test
+    void aReportDoesNotWaitForTheListOfUnits() {
+        MekSummaryCache units = mock(MekSummaryCache.class);
+        Tank tank = mock(Tank.class, RETURNS_DEEP_STUBS);
+        prepare(tank, 7);
+        when(tank.getKills()).thenReturn(Collections.emptyEnumeration());
+        when(tank.getShortNameRaw()).thenReturn("Vedette *Special#");
+        try (MockedStatic<MekSummaryCache> cache = mockStatic(MekSummaryCache.class)) {
+            cache.when(MekSummaryCache::getInstance).thenReturn(units);
+
+            assertTrue(SerializeEntity.serializeEntity(tank, true, false, false).contains("*Vedette Special"));
+
+            when(tank.getShortNameRaw()).thenReturn(null);
+            assertTrue(SerializeEntity.serializeEntity(tank, true, false, false).contains("*Vedette"));
+        }
+        verify(units, never()).getMek(any());
+        verify(units, never()).getAllMeks();
     }
 
     @Test

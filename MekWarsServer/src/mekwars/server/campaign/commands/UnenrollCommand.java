@@ -49,7 +49,6 @@
 
 package mekwars.server.campaign.commands;
 
-import java.io.File;
 import java.util.Enumeration;
 import java.util.StringTokenizer;
 
@@ -59,7 +58,12 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.saves.PlayerFiles;
 
+/**
+ * Removes a player from the campaign, after a confirmation. A faction that consists only of this player is removed as
+ * well.
+ */
 public class UnenrollCommand implements Command {
     private final static MMLogger LOGGER = MMLogger.create(UnenrollCommand.class);
 
@@ -161,10 +165,7 @@ public class UnenrollCommand implements Command {
         removeFaction(playerFaction);
 
         //delete the player's saved info if a pfile exists
-        File fp = new File(String.format("./campaign/players/%s.dat", player.getName().toLowerCase()));
-        if (fp.exists()) {
-            fp.delete();
-        }
+        PlayerFiles.delete(player.getName());
 
         //tell the mods and add to iplog.0
         java.net.InetAddress ip = CampaignMain.campaignMain.getServer().getIP(Username);
@@ -211,6 +212,8 @@ public class UnenrollCommand implements Command {
             planet.updateInfluences();
         }
         CampaignMain.campaignMain.getData().removeHouse(faction.getId());
+        // remembers that the number of the faction was used
+        CampaignMain.campaignMain.saveTopUnitID();
         CampaignMain.campaignMain.updateHousePlanetUpdate();
         CampaignMain.campaignMain.doSendToAllOnlinePlayers("PL|RPF|" + faction.getId(), false);
 

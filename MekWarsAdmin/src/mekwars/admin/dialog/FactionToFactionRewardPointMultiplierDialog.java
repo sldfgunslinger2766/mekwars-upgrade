@@ -75,6 +75,9 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.SpringLayoutHelper;
 
 
+/**
+ * Window in which administrators set the multiplier for reward points between two factions.
+ */
 public final class FactionToFactionRewardPointMultiplierDialog implements ActionListener, KeyListener {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.FactionToFactionRewardPointMultiplierDialog");

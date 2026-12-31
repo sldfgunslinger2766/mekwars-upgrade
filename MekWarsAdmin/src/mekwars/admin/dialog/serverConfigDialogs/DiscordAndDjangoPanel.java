@@ -44,6 +44,9 @@ import javax.swing.SwingConstants;
 
 import mekwars.common.VerticalLayout;
 
+/**
+ * The part of the server settings for Discord, and for the files that a web site made with Django can read.
+ */
 public class DiscordAndDjangoPanel extends JPanel {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.DiscordAndDjangoPanel");

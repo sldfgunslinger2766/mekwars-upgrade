@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands.mod;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Shows a moderator the log of what the staff has done.
+ */
 public class GetModLogCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(GetModLogCommand.class);
 

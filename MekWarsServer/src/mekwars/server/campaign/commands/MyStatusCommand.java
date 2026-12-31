@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Shows players their own status, with their units and armies.
+ */
 public class MyStatusCommand implements Command {
 
     int accessLevel = 0;

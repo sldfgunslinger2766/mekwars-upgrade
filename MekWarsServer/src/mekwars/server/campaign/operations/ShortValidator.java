@@ -70,11 +70,15 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.bot.BotBattleGuests;
 import mekwars.server.campaign.bot.BotPlayerManager;
 import mekwars.server.campaign.operations.validation.I_SpreadValidator;
 import mekwars.server.campaign.operations.validation.PercentBVSpreadValidator;
 import mekwars.server.campaign.operations.validation.StandardBVSpreadValidator;
 
+/**
+ * Checks whether a player and an army may attack or defend in an operation, and names the reasons if not.
+ */
 public class ShortValidator {
     private static final MMLogger LOGGER = MMLogger.create(ShortValidator.class);
 
@@ -697,8 +701,8 @@ public class ShortValidator {
                 return failureReasons;
             }
 
-            if (aa.getOpponents() == null ||
-                      aa.getOpponents().size() == 0 && !o.getBooleanValue("AttackerAllowAgainstUnclaimedLand")) {
+            java.util.List<SArmy> opponents = BotBattleGuests.getOpponents(aa, ap);
+            if (opponents.isEmpty() && !o.getBooleanValue("AttackerAllowAgainstUnclaimedLand")) {
                 if (isBotPossible) {
                     startOperation(ap, aa, o, target, longID, new java.util.ArrayList<>());
                 } else {
@@ -712,7 +716,7 @@ public class ShortValidator {
             java.util.ArrayList<mekwars.server.campaign.SArmy> planetMatches = new java.util.ArrayList<mekwars.server.campaign.SArmy>();
             java.util.ArrayList<mekwars.server.campaign.SArmy> fullMatches = new java.util.ArrayList<mekwars.server.campaign.SArmy>();
 
-            java.util.Iterator<mekwars.server.campaign.SArmy> i = aa.getOpponents().iterator();
+            java.util.Iterator<mekwars.server.campaign.SArmy> i = opponents.iterator();
             while (i.hasNext()) {
 
                 // load the army/player/house

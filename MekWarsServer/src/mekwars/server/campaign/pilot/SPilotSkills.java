@@ -44,6 +44,10 @@ import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.skills.*;
 
+/**
+ * All skills that pilots can have. It finds a skill by its number or name, and chooses random ones by the chances in
+ * the settings.
+ */
 public class SPilotSkills {
     private static final Hashtable<Integer, SPilotSkill> pilotSkills = new Hashtable<>();
     private static final MMLogger LOGGER = MMLogger.create(SPilotSkills.class);

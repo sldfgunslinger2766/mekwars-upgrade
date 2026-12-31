@@ -52,6 +52,10 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Shows the contracts of mercenaries who are online. Mercenaries see who employs the players of their faction; other
+ * players see the mercenaries who fight for theirs.
+ */
 public class HouseContractsCommand implements Command {
 
     int accessLevel = 0;

@@ -37,6 +37,10 @@ import mekwars.common.UnitFactory;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.operations.ShortOperation;
 
+/**
+ * Beginning of a new class to work out the results of battles. It does not calculate anything yet;
+ * {@code ShortResolver} does this work.
+ */
 public class NewShortResolver {
     private int gameID;
     private ShortOpPlayers players;

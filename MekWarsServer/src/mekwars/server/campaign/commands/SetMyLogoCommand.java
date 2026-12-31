@@ -49,11 +49,18 @@
 
 package mekwars.server.campaign.commands;
 
+import java.util.ResourceBundle;
 
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.PlayerLogo;
 import mekwars.server.util.MWPasswd;
 
+/**
+ * Sets the address of the picture that is the logo of the player. Without an address, this is the logo of the faction.
+ */
 public class SetMyLogoCommand implements Command {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.server.campaign.commands.messages");
 
     int accessLevel = 0;
     String syntax = "";
@@ -78,7 +85,7 @@ public class SetMyLogoCommand implements Command {
         if (!command.hasMoreTokens()) {
             player.setMyLogo(player.getMyHouse().getLogo());
         } else {
-            String newLogo = command.nextToken();
+            String newLogo = command.nextToken().trim();
             if (MWPasswd.getRecord(Username) == null) {
                 CampaignMain.campaignMain.toUser(
                       "AM:You cannot set a logo until you registered your Name. Please use the File Menu -> Register Nickname to do so!",
@@ -86,9 +93,15 @@ public class SetMyLogoCommand implements Command {
                       true);
                 return;
             }
-            // this way for some reason doesn't work anymore so I'm moving everything to SPlayer. -- Torren
-            if (newLogo.trim().length() < 1) {player.setMyLogo(player.getMyHouse().getLogo());} else {
+            // The client suggests the present logo, which can be that of the faction
+            String factionLogo = player.getMyHouse().getLogo();
+            if (newLogo.isEmpty() || newLogo.equals(factionLogo.trim())) {
+                player.setMyLogo(factionLogo);
+            } else if (PlayerLogo.isAllowed(newLogo)) {
                 player.setMyLogo(newLogo);
+            } else {
+                CampaignMain.campaignMain.toUser("AM:" + MESSAGES.getString("logo.notAllowed"), Username, true);
+                return;
             }
         }
         CampaignMain.campaignMain.toUser("PL|SUL|" + player.getMyLogo(), Username, false);

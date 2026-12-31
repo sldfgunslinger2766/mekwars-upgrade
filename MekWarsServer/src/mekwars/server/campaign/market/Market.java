@@ -589,9 +589,7 @@ public class Market {
                                                                        "|" +
                                                                        unitForSale.getWeightClass() +
                                                                        "|" +
-                                                                       ((SPilot) unitForSale.getPilot()).toFileFormat(
-                                                                             "#",
-                                                                             true), p.getName(), false);
+                                                                       ((SPilot) unitForSale.getPilot()).toClientText("#"), p.getName(), false);
                                 p.getPersonalPilotQueue()
                                       .checkQueueAndWarn(p.getName(),
                                             unitForSale.getType(),

@@ -1090,6 +1090,9 @@ public class DefaultServerOptions {
         defaults.setProperty("DonateUnitsUponUnenrollment", "false");
 
         // Show Op name to the Defender.
+        defaults.setProperty("AllowObservers", "true");
+        // How many new maps each player may ask for in a battle
+        defaults.setProperty("MapRegenerationsPerPlayer", "1");
         defaults.setProperty("AllowGameMasterTools", "false");
         defaults.setProperty("GameMasterMinLevel", "100");
         defaults.setProperty("DisplayOperationName", "false");
@@ -1454,7 +1457,9 @@ public class DefaultServerOptions {
         defaults.setProperty("BotUnitTypes", "Mek$Vehicle");
         defaults.setProperty("BotGunnery", "4");
         defaults.setProperty("BotPiloting", "5");
+        defaults.setProperty("BotType", "Princess");
         defaults.setProperty("BotBehavior", "DEFAULT");
+        defaults.setProperty("BotMinimumRounds", "0");
         defaults.setProperty("BotHiddenUnits", "false");
         defaults.setProperty("BotHiddenUnitsPercent", "50");
         defaults.setProperty("BotPayPercent", "50");

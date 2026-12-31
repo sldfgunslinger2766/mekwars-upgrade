@@ -53,6 +53,9 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.util.Statistics;
 
 
+/**
+ * Shows the ranking of the factions.
+ */
 public class HouseRankingCommand implements Command {
 
     int accessLevel = 0;

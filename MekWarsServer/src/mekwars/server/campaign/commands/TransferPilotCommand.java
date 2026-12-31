@@ -53,6 +53,9 @@ import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 
+/**
+ * Gives a pilot from the player's personal queue to another player.
+ */
 public class TransferPilotCommand implements Command {
 
     int accessLevel = 0;
@@ -143,7 +146,7 @@ public class TransferPilotCommand implements Command {
          * client update. Instead, remove it, insert it back in the queue if the
          * transfer fails, and only send an update after the attempt clears.
          */
-        //CampaignMain.cm.toUser("PL|PPQ|"+player.getPlayerPersonalPilotQueue().toString(true),Username,false);
+        //CampaignMain.cm.toUser("PL|PPQ|"+player.getPlayerPersonalPilotQueue().toClientText(),Username,false);
 
         //Not the same faction?
         if (!targetplayer.getMyHouse().equals(player.getMyHouse()) &&
@@ -191,7 +194,7 @@ public class TransferPilotCommand implements Command {
                                                "|" +
                                                pWeightClass +
                                                "|" +
-                                               pilot.toFileFormat("#", true), targetPlayer, false);
+                                               pilot.toClientText("#"), targetPlayer, false);
         //NOTE: No need to do checkQueueAndWarn b/c transfers that overload barracks are forbidden above.
 
         /*

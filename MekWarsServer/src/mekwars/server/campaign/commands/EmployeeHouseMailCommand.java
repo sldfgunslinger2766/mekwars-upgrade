@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sends a message to the faction that the player fights for. Mercenaries use it to write to their employer.
+ */
 public class EmployeeHouseMailCommand implements Command {
 
     int accessLevel = 0;

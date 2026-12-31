@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.server.campaign.CampaignMain;
 
 // AdminAllowHouseDefection#House#true/false
+/**
+ * Allows or forbids players to defect to a faction or from it. Without a value, it reverses the present setting.
+ */
 public class AdminAllowHouseDefectionCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

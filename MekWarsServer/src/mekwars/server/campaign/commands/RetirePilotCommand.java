@@ -53,6 +53,10 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 
 
+/**
+ * Retires the pilot of a unit, after a confirmation. This is free for pilots who are skilled enough; for others, the
+ * player pays a fee, if the server allows it at all.
+ */
 public class RetirePilotCommand implements Command {
 
     int accessLevel = 0;
@@ -268,14 +272,14 @@ public class RetirePilotCommand implements Command {
             }
 
             //continue normally. update unit and its armies, etc.
-            CampaignMain.campaignMain.toUser("PL|UU|" + m.getId() + "|" + m.toString(true), Username, false);
+            CampaignMain.campaignMain.toUser("PL|UU|" + m.getId() + "|" + m.toClientText(), Username, false);
 
             java.util.Enumeration<mekwars.server.campaign.SArmy> f = p.getArmies().elements();
             while (f.hasMoreElements()) {
                 mekwars.server.campaign.SArmy currArmy = f.nextElement();
                 if (currArmy.getUnit(m.getId()) != null) {
                     currArmy.setBV(0);//not null so recalc BV of the army
-                    CampaignMain.campaignMain.toUser("PL|SAD|" + currArmy.toString(true, "%"), Username, false);
+                    CampaignMain.campaignMain.toUser("PL|SAD|" + currArmy.toClientText("%"), Username, false);
                     CampaignMain.campaignMain.getOpsManager()
                           .checkOperations(currArmy, true);//update legal operations
                 }//end if(army contains the )

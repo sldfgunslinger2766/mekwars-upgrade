@@ -54,6 +54,10 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sets whether the server buys spare parts for the player again when they were used. It only works on servers that use
+ * parts for repairs.
+ */
 public class SetAutoReorderCommand implements Command {
 
     int accessLevel = 0;

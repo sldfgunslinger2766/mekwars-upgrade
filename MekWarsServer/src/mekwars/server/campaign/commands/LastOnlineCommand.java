@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands;
 import mekwars.common.House;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Shows when a player was last online.
+ */
 public class LastOnlineCommand implements Command {
 
     int accessLevel = 0;

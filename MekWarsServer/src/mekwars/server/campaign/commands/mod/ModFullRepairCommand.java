@@ -118,7 +118,7 @@ public class ModFullRepairCommand implements mekwars.server.campaign.commands.Co
               Username + " mod-repaired a " + m.getModelName() + " belonging to " + targetName);
         target.setSave();
         target.checkAndUpdateArmies(m);
-        CampaignMain.campaignMain.toUser("PL|UU|" + m.getId() + "|" + m.toString(true), targetName, false);
+        CampaignMain.campaignMain.toUser("PL|UU|" + m.getId() + "|" + m.toClientText(), targetName, false);
     }
 
     @Override

@@ -40,6 +40,10 @@ import java.io.IOException;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.util.Statistics;
 
+/**
+ * Advances the campaign at regular intervals, the ticks, and saves it each time. Every eighth tick, it also publishes
+ * the ranking of the factions.
+ */
 public class TickThread extends Thread {
     private final static MMLogger LOGGER = MMLogger.create(TickThread.class);
     private final int duration;

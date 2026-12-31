@@ -49,6 +49,9 @@
 
     package mekwars.server.campaign.operations;
 
+/**
+ * The data about a battle for the statistics: players, place, battle values, winner and length.
+ */
     public class OperationReportEntry {
 
         private String attackerName = "";

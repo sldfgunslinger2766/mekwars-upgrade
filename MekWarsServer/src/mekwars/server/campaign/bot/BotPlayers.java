@@ -36,6 +36,7 @@ package mekwars.server.campaign.bot;
 import java.util.Locale;
 
 import mekwars.common.House;
+import mekwars.common.campaign.bot.PlayerBots;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
@@ -48,7 +49,7 @@ import mekwars.server.campaign.SPlayer;
  */
 public final class BotPlayers {
     /** The start of the names of all bot players; players cannot use it */
-    public static final String NAME_PREFIX = "[Bot]";
+    public static final String NAME_PREFIX = PlayerBots.CAMPAIGN_BOT_PREFIX;
     /** Operations with these settings have no single defender with an army of its own */
     private static final String[] UNSUITABLE = { "TeamOperation", "FreeForAllOperation", "MULArmiesOnly",
                                                  "AutoResolveBattle", "AttackerUnitsTakenBeforeFightStarts" };

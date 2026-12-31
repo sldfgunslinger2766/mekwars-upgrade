@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.server.campaign.CampaignMain;
 
 //Syntax addsong#songname#lyric1#lyric2....
+/**
+ * Adds a song with its lyrics to {@code data/songs.txt}, for the command {@code SingASong}.
+ */
 public class AddSongCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

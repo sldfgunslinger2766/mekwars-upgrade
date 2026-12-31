@@ -37,14 +37,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.net.InetAddress;
-import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.List;
 
-import com.sun.net.httpserver.HttpServer;
+import mekwars.connection.KnownServers;
+import mekwars.connection.ServerCertificate;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -57,6 +63,7 @@ import org.junit.jupiter.api.io.TempDir;
 class MekWarsAutoUpdateTest {
     /** The updater reads the settings of the folder it runs in. */
     private static final Path CONFIG = Path.of("data", "mwconfig.txt");
+    private static final String EMPTY_FILE = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
     private static final Path NEW_FILE = Path.of("updater-test.txt");
 
     @TempDir
@@ -68,6 +75,7 @@ class MekWarsAutoUpdateTest {
         Files.createDirectories(CONFIG.getParent());
         Files.deleteIfExists(CONFIG);
         Files.deleteIfExists(NEW_FILE);
+        Files.deleteIfExists(KnownServers.DEFAULT_FILE);
     }
 
     private void configure(String manifest, String updateKey) throws IOException {
@@ -81,7 +89,7 @@ class MekWarsAutoUpdateTest {
     @Test
     void theKeyOfTheServerIsStoredIfTheFilesAreCurrent() throws IOException {
         Files.writeString(NEW_FILE, "");
-        configure("updater-test.txt*updater-test.txt*0", "a\\b");
+        configure("updater-test.txt*updater-test.txt*" + EMPTY_FILE, "a\\b");
 
         new MekWarsAutoUpdate(new String[] { "CHECK" });
 
@@ -91,7 +99,7 @@ class MekWarsAutoUpdateTest {
 
     @Test
     void nothingIsChangedIfThePlayerCannotAgree() throws IOException {
-        configure("updater-test.txt*updater-test.txt*5", "new");
+        configure("updater-test.txt*updater-test.txt*" + "0".repeat(64), "new");
         List<String> before = Files.readAllLines(CONFIG);
 
         new MekWarsAutoUpdate(new String[] { "CHECK" });
@@ -110,29 +118,55 @@ class MekWarsAutoUpdateTest {
         assertEquals(before, Files.readAllLines(CONFIG));
     }
 
-    /** Without an address for updates, the updater asks the campaign server, whose data port has no encryption. */
+    /** Answers like the data port of a campaign server. */
+    private void answer(ServerSocket server) {
+        while (!server.isClosed()) {
+            try (Socket socket = server.accept();
+                  BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+                String line = in.readLine();
+                if (line == null) {
+                    continue;
+                }
+                while (!in.readLine().isEmpty()) {
+                    // the headers do not matter
+                }
+                byte[] content = Files.readAllBytes(folder.resolve(line.split(" ")[1].substring(1)));
+                OutputStream out = socket.getOutputStream();
+                out.write(("HTTP/1.1 200 OK\r\nContent-Length: " + content.length + "\r\n\r\n").getBytes());
+                out.write(content);
+            } catch (IOException ex) {
+                // the updater does not trust this server, or the test is over
+            }
+        }
+    }
+
+    /** Without an address for updates, the updater asks the campaign server, but only if the player trusts it. */
     @Test
-    void theCampaignServerIsAskedOverPlainHttp() throws IOException {
+    void theCampaignServerNeedsTheRightCertificate() throws IOException {
         Files.writeString(NEW_FILE, "");
-        configure("updater-test.txt*updater-test.txt*0", "new");
-        HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
-        server.createContext("/", exchange -> {
-            Path file = folder.resolve(exchange.getRequestURI().getPath().replaceFirst("^/+", ""));
-            boolean isKnown = Files.isRegularFile(file);
-            byte[] content = isKnown ? Files.readAllBytes(file) : new byte[0];
-            exchange.sendResponseHeaders(isKnown ? 200 : 404, isKnown ? content.length : -1);
-            exchange.getResponseBody().write(content);
-            exchange.close();
-        });
-        server.start();
-        try {
-            Files.write(CONFIG, List.of("SERVERIP=127.0.0.1", "DATAPORT=" + server.getAddress().getPort()));
+        configure("updater-test.txt*updater-test.txt*" + EMPTY_FILE, "new");
+        Path file = folder.resolve("server.p12");
+        ServerCertificate.create(file, "password");
+        ServerCertificate certificate = ServerCertificate.load(file, "password");
+        try (ServerSocket server = certificate.createServerSocket(0, InetAddress.getLoopbackAddress())) {
+            Thread.ofPlatform().daemon().start(() -> answer(server));
+            List<String> settings = List.of("SERVER_IP=127.0.0.1", "SERVERPORT=1",
+                  "DATAPORT=" + server.getLocalPort());
 
+            Files.write(CONFIG, settings);
             new MekWarsAutoUpdate(new String[] { "CHECK" });
+            assertEquals(settings, Files.readAllLines(CONFIG));
 
+            Files.write(CONFIG, settings);
+            Files.writeString(CONFIG, "SERVERCERTIFICATE=" + "00".repeat(32) + "\n", StandardOpenOption.APPEND);
+            new MekWarsAutoUpdate(new String[] { "CHECK" });
+            assertFalse(Files.readAllLines(CONFIG).contains("UPDATEKEY=new"));
+
+            Files.write(CONFIG, settings);
+            Files.writeString(CONFIG, "SERVERCERTIFICATE=" + certificate.getFingerprint() + "\n",
+                  StandardOpenOption.APPEND);
+            new MekWarsAutoUpdate(new String[] { "CHECK" });
             assertTrue(Files.readAllLines(CONFIG).contains("UPDATEKEY=new"));
-        } finally {
-            server.stop(0);
         }
     }
 }

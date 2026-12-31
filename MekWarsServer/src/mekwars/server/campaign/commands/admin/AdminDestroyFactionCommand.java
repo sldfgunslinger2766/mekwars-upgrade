@@ -33,6 +33,9 @@
 
 package mekwars.server.campaign.commands.admin;
 
+/**
+ * Placeholder for a command that removes a faction. It is not implemented and does nothing.
+ */
 public class AdminDestroyFactionCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

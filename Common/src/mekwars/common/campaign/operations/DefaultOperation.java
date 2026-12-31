@@ -1509,6 +1509,17 @@ public class DefaultOperation {
         operationsDefaults.put("KillCount", "0");
 
         /*
+         * Bots of MegaMek
+         *
+         * BotMinimumRounds       - Rounds that have to be played before a bot may give up; -1 uses the number of the
+         *                          server. If one of the victory conditions above is on, that decides, not the bot.
+         * LeaveBotBattleAllowed  - Players who fight a bot player in this op can be attacked by other players. If they
+         *                          accept, the battle with the bot ends without a result, pay or losses.
+         */
+        operationsDefaults.put("BotMinimumRounds", "-1");
+        operationsDefaults.put("LeaveBotBattleAllowed", "false");
+
+        /*
          * Turn timer of MegaMek
          *
          * UseOperationTurnTimer    - Use the times below for this op, instead of the ones of the server

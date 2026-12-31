@@ -59,6 +59,9 @@ import mekwars.server.campaign.CampaignMain;
 //import mekwars.common.Terrain;
 //import mekwars.common.PlanetEnvironment;
 
+/**
+ * Assigns an advanced terrain, with its gravity, temperature and other conditions, to a terrain of a planet.
+ */
 public class SetAdvancedPlanetTerrainCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

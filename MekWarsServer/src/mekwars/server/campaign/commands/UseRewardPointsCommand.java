@@ -152,7 +152,7 @@ public class UseRewardPointsCommand implements Command {
                     return;
                 }
                 if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
-                    int techCost = MathUtility.parseInt(house.getConfig(String.format("RewardPointsFor%s", UnitUtils.techDescription(
+                    int techCost = MathUtility.parseInt(house.getConfig(String.format("RewardPointsFor%s", UnitUtils.techConfigName(
                           rewardPoints))), 0);
 
                     if (player.getReward() < techCost) {
@@ -432,7 +432,7 @@ public class UseRewardPointsCommand implements Command {
                 CampaignMain.campaignMain.toUser(String.format("AM:Unit #%s %s is now fully repaired.", unitID, unit.getModelName()),
                       Username,
                       true);
-                CampaignMain.campaignMain.toUser(String.format("PL|UU|%s|%s", unit.getId(), unit.toString(true)),
+                CampaignMain.campaignMain.toUser(String.format("PL|UU|%s|%s", unit.getId(), unit.toClientText()),
                       Username,
                       false);
                 player.addReward(-rewardPoints);

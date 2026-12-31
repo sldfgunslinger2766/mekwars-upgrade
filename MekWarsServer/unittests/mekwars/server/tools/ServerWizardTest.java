@@ -276,7 +276,7 @@ class ServerWizardTest {
     void generatesEverythingInOrder() throws IOException {
         ServerWizard.Generated everything = new ServerWizard.Generated(FactionSelection.ALL,
               new ServerWizard.Tables(ServerWizard.ALL_TYPES, false, 0, 5),
-              new ServerWizard.Planets(NEAR, 1, false), new ServerWizard.Factories(false, true));
+              new ServerWizard.Planets(NEAR, 1, false), new ServerWizard.Factories(false, InfantryWorlds.Choice.CAPITALS, true));
         assertTrue(createWizard().findWarnings(SETTINGS, everything, null).isEmpty());
         String report = run(everything);
 
@@ -293,6 +293,7 @@ class ServerWizardTest {
             assertTrue(Math.hypot(planet.x(), planet.y()) < NEAR + 1 || planet.name().equals("Solaris VII"));
         }
         assertTrue(planets.contains("<UNITFACTORY>"));
+        assertTrue(planets.contains("<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>"));
         try (Stream<Path> files = Files.list(data)) {
             assertEquals(List.of("advterr.xml", "buildtables", "campaignconfig.txt", "factions.xml",
                         "factory-report.md", "map-report.md", "planets.xml", "server-wizard-report.txt",
@@ -341,6 +342,7 @@ class ServerWizardTest {
         write(old.resolve("data/buildtables/standard/Common_Light.txt"), "Common_Light\nLocust LCT-1V,1\n");
         write(old.resolve("data/mails.txt"), "<EOF>");
         write(old.resolve("data/images/big.png"), "x");
+        write(old.resolve("data/certificate/server.p12"), "c");
         write(old.resolve("campaign/factions/davion.dat"), "f");
         write(old.resolve("campaign/planets/terra.dat"), "p");
         write(old.resolve("campaign/players/someone.dat"), "s");
@@ -361,6 +363,7 @@ class ServerWizardTest {
         assertFalse(Files.exists(data.resolve("buildtables/standard/Old Faction_Light.txt")));
         assertEquals("s", Files.readString(server.resolve("campaign/players/someone.dat")));
         assertFalse(Files.exists(server.resolve("campaign/backup")));
+        assertEquals("c", readData("certificate/server.p12"));
         assertTrue(Files.exists(server.resolve("mmconf/gameoptions.xml")));
         assertFalse(Files.exists(data.resolve("images")));
         // files that the old server does not have stay

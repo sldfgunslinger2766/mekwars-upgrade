@@ -56,6 +56,9 @@ import megamek.logging.MMLogger;
 import mekwars.common.Equipment;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sets the lowest and the highest cost and production of a part on the black market.
+ */
 public class AdminSetBlackMarketSettingCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(AdminSetBlackMarketSettingCommand.class);
 

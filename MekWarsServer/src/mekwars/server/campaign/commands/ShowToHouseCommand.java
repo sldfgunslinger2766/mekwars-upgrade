@@ -57,6 +57,9 @@ import mekwars.server.campaign.CampaignMain;
  * into a factionchat stream. Convenience command used by links
  * in MyStatusCommand and in portions of the client GUI.
  */
+/**
+ * Shows an army or a unit of the player in the chat of the faction.
+ */
 public class ShowToHouseCommand implements Command {
 
     int accessLevel = 0;

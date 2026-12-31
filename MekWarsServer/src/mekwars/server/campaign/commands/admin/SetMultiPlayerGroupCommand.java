@@ -51,6 +51,10 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Puts a player into a group of players who are known to share an IP address, for example in one household. The staff
+ * is not warned when players of the same group use the same address. Group 0 means no group.
+ */
 public class SetMultiPlayerGroupCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

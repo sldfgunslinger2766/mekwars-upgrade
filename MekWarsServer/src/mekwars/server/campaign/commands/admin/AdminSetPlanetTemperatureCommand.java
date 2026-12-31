@@ -52,6 +52,10 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Obsolete command that once set the temperature of a planet. It only refers to {@code SetAdvancedPlanetTerrain},
+ * because each terrain of a planet now has its own conditions.
+ */
 public class AdminSetPlanetTemperatureCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

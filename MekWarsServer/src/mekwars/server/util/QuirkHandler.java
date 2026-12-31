@@ -43,6 +43,10 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SUnit;
 
 //@Salient this is a wrapper class for MM's QuirksHandler
+/**
+ * Reads the quirks of units, which are the special properties that MegaMek gives them, and makes lists of them for
+ * players and for saved data.
+ */
 public class QuirkHandler {
     private static final MMLogger LOGGER = MMLogger.create(QuirkHandler.class);
     private static QuirkHandler handler;
@@ -157,4 +161,3 @@ public class QuirkHandler {
         return false;
     }
 }
-

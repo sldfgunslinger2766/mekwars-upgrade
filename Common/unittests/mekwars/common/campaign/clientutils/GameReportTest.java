@@ -75,15 +75,19 @@ class GameReportTest {
     }
 
     @Test
-    void unitsOfWarBotsAreLeftOut() {
+    void unitsOfBotsOfPlayersAreLeftOut() {
         Entity ofPlayer = vehicle("Ann", 7);
-        Entity ofBot = vehicle("War Bot 1", 8);
-        when(game.getEntities()).thenReturn(List.of(ofPlayer, ofBot).iterator());
+        Entity ofBot = vehicle("Princess 1", 8);
+        when(ofBot.getOwner().isBot()).thenReturn(true);
+        Entity ofGarrison = vehicle("[Bot] Davion", 9);
+        when(ofGarrison.getOwner().isBot()).thenReturn(true);
+        when(game.getEntities()).thenReturn(List.of(ofPlayer, ofBot, ofGarrison).iterator());
 
         String report = GameReport.prepareReport(game, false, null).toString();
 
         assertTrue(report.startsWith("DRAW#7*Ann*"), report);
-        assertEquals(2, report.split("#").length, report);
+        assertEquals(3, report.split("#").length, report);
+        assertTrue(report.contains("#9*[Bot] Davion*"), report);
     }
 
     @Test

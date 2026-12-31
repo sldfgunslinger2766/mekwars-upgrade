@@ -65,6 +65,9 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.dialogs.HouseNameDialog;
 import mekwars.common.gui.dialogs.PlayerNameDialog;
 
+/**
+ * The menu with the commands of the staff for a player, which opens on the list of users.
+ */
 public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.admin.StaffUserlistPopupMenu");
 

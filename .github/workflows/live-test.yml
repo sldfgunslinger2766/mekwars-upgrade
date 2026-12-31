@@ -1,0 +1,75 @@
+name: Live Test on Linux
+
+# Installs MekWars on Linux as players do, starts a server, two clients and a dedicated host with their start scripts,
+# and plays four battles on a virtual screen. See docs/live-test.md. The unit tests are in ci.yml.
+#
+# It takes long, so it only runs when somebody starts it (Actions, "Live Test on Linux", "Run workflow"), and for pull
+# requests that change the test itself.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'MekWarsLiveTest/**'
+      - '.github/workflows/live-test.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live_test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out MekWars
+        uses: actions/checkout@v7
+        with:
+          path: mekwars
+          persist-credentials: false
+
+      - name: Set up the MegaMek suite
+        uses: ./mekwars/.github/actions/suite-setup
+
+      # The installed programs need several gigabytes. Nothing here builds for Android.
+      - name: Make room and get a window manager
+        run: |
+          sudo rm -rf /usr/local/lib/android
+          sudo apt-get update -q
+          sudo apt-get install -q -y xvfb openbox
+          df -h /
+
+      - name: Install the programs
+        working-directory: mekwars
+        run: ./gradlew installAll :MekWarsLiveTest:jar --console=plain "-PmekwarsInstallDir=${RUNNER_TEMP}/live/install"
+
+      - name: Play
+        timeout-minutes: 45
+        run: |
+          xvfb-run --auto-servernum --server-args='-screen 0 1600x1000x24' bash -c '
+            openbox &
+            java -Dmekwars.livetest.screen=true -jar mekwars/MekWarsLiveTest/build/libs/MekWarsLiveTest.jar \
+              "$RUNNER_TEMP/live/install" "$RUNNER_TEMP/live/results"'
+
+      - name: Show the result
+        if: always()
+        run: |
+          df -h /
+          if [[ -f "$RUNNER_TEMP/live/results/results.md" ]]; then
+            cat "$RUNNER_TEMP/live/results/results.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload logs and pictures
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: live-test
+          path: |
+            ${{ runner.temp }}/live/results/
+            !${{ runner.temp }}/live/results/keys/
+            ${{ runner.temp }}/live/install/*/logs/
+            ${{ runner.temp }}/live/install/server/bot-hosts/*/logs/

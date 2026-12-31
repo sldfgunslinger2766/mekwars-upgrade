@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands.mod;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Gives a player technicians of a skill level, or takes them away with a negative number.
+ */
 public class GrantTechsCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;

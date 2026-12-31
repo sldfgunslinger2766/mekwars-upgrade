@@ -52,6 +52,10 @@ package mekwars.server.campaign.commands.mod;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Ends the contract of a mercenary. Half of the payment goes back to the player who offered it, or to the faction if
+ * there is no such player.
+ */
 public class TerminateContractCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;

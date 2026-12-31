@@ -1,0 +1,6 @@
+// The encrypted connections between the server and its clients. The updater has a copy of these classes in its own jar,
+// because it replaces the libraries of the client and must not use any of them. Do not add dependencies here.
+
+apply from: "${rootDir}/gradle/java-module.gradle"
+
+apply from: "${rootDir}/gradle/unit-tests.gradle"

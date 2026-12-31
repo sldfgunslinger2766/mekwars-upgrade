@@ -52,6 +52,10 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.common.House;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Lets the players who are online "sing" a song in the chat: everybody, or those of one faction.
+ * {@code /c singasong#list} shows the songs.
+ */
 public class SingASongCommand implements mekwars.server.campaign.commands.Command {
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Song Name";

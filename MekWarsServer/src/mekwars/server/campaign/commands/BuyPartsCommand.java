@@ -59,6 +59,9 @@ import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 
+/**
+ * Buys spare parts on the black market. It only works on servers with advanced repairs.
+ */
 public class BuyPartsCommand implements Command {
 
     int accessLevel = 0;

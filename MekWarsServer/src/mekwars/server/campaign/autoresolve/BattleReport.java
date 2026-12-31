@@ -33,6 +33,9 @@
 
 package mekwars.server.campaign.autoresolve;
 
+/**
+ * Collects the text that describes a battle which the server resolves without MegaMek.
+ */
 public class BattleReport {
 
     private StringBuilder report = new StringBuilder();

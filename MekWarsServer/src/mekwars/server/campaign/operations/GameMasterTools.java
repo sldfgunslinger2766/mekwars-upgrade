@@ -71,7 +71,12 @@ public final class GameMasterTools {
         return new GameMasterPermission(playerName, isPermitted);
     }
 
-    private static boolean isFighting(String playerName) {
+    /**
+     * @param playerName the name of a player
+     *
+     * @return {@code true} if the player takes part in an operation
+     */
+    static boolean isFighting(String playerName) {
         SPlayer player = CampaignMain.campaignMain.getPlayer(playerName);
         return (player != null) && (CampaignMain.campaignMain.getOpsManager().getShortOpForPlayer(player) != null);
     }

@@ -53,6 +53,10 @@ import mekwars.common.House;
 import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Finds units named OMG-UR-FD among the light Meks of all factions, and removes them. The server uses this unit in
+ * place of units that it could not load.
+ */
 public class AdminListAndRemoveOMGCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

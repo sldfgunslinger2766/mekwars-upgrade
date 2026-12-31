@@ -105,6 +105,21 @@ class CampaignDataTest {
     }
 
     @Test
+    void newFactionsDoNotGetTheNumberOfDeletedOnes() {
+        House house = new House();
+        house.setId(4);
+        house.setName("Kurita");
+        data.addHouse(house);
+
+        data.removeHouse(4);
+        assertEquals(5, data.getUnusedHouseID());
+
+        data.reserveHouseIDs(8);
+        data.reserveHouseIDs(6);
+        assertEquals(9, data.getUnusedHouseID());
+    }
+
+    @Test
     void namesAreFoundWithoutRegardToCase() {
         assertSame(terra, data.getPlanetByName("TERRA"));
         assertEquals("Davion", data.getHouseByName("davion").getName());

@@ -197,6 +197,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return Hangar;
     }
 
+    /**
+     * Returns the units of a type in the hangar of the faction.
+     *
+     * @param Type_id the unit type
+     * @return a list for each weight class, or {@code null} if there is none
+     */
     public java.util.Vector<java.util.Vector<SUnit>> getHangar(int Type_id) {
         if (Hangar.size() < Type_id) {
             return null;
@@ -204,6 +210,14 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return Hangar.get(Type_id);
     }
 
+    /**
+     * Reads the faction from a text, as it is saved in its file. If that fails, the error is logged and the rest of the
+     * text is left out.
+     *
+     * @param string the saved text
+     * @param random not used
+     * @return the same text
+     */
     public String fromString(String string, Random random) {
         try {
             StringTokenizer stringTokenizer = new StringTokenizer(string, "|");
@@ -350,13 +364,9 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             setConquerable(TokenReader.readBoolean(stringTokenizer));
 
             setInHouseAttacks(TokenReader.readBoolean(stringTokenizer));
-            // Used to read the house id here but if you have to recreate a
-            // house from
-            // Pfiles this could cause issues. now we just set the ID to -1
-            // and let the server pick an id. --Torren
-
-            TokenReader.readString(stringTokenizer);
-            setId(-1);
+            // -1 if it cannot be read. CampaignMain.loadFactionData gives a new number to a faction without one, or if
+            // another faction has the same.
+            setId(TokenReader.readInt(stringTokenizer));
             String housePlayerColor = TokenReader.readString(stringTokenizer);
             try {
                 int redColor = Integer.parseInt(housePlayerColor);
@@ -622,6 +632,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return result;
     }// end getPriceForUnit()
 
+    /**
+     * Reads a setting of the faction. If the faction has no value of its own, that of the campaign counts.
+     *
+     * @param key the name of the setting
+     * @return the value
+     */
     public String getConfig(String key) {
 
         if (config == null || config.getProperty(key) == null) {
@@ -692,6 +708,10 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return false;
     }
 
+    /**
+     * Reads the settings of the faction from its file in {@code data}, if it exists, and updates the limits that depend
+     * on them.
+     */
     public void loadConfigFile() {
 
         java.io.File configFile = new java.io.File("./data/" + getName().toLowerCase() + "_configs.dat");
@@ -713,6 +733,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         populateBMLimits();
     }
 
+    /**
+     * Reads a setting of the faction as a decimal number.
+     *
+     * @param key the name of the setting
+     * @return the value, or -1 if it is not a number
+     */
     public double getDoubleConfig(String key) {
         try {
             return Double.parseDouble(this.getConfig(key));
@@ -788,6 +814,10 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         unitLimits[Unit.AERO][Unit.ASSAULT] = getIntegerConfig("MaxHangarAssaultAero");
     }
 
+    /**
+     * Reads from the settings which unit types and weight classes the players of this faction can buy on the black
+     * market.
+     */
     public void populateBMLimits() {
         bmLimits[Unit.MEK][Unit.LIGHT] = getBooleanConfig("CanBuyBMLightMeks");
         bmLimits[Unit.MEK][Unit.MEDIUM] = getBooleanConfig("CanBuyBMMediumMeks");
@@ -821,6 +851,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
 
     }
 
+    /**
+     * Reads a setting of the faction as a whole number.
+     *
+     * @param key the name of the setting
+     * @return the value, or -1 if it is not a whole number
+     */
     public int getIntegerConfig(String key) {
         try {
             return Integer.parseInt(this.getConfig(key));
@@ -829,6 +865,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         }
     }
 
+    /**
+     * Reads a setting of the faction that is on or off.
+     *
+     * @param key the name of the setting
+     * @return {@code true} only if the value is "true"
+     */
     public boolean getBooleanConfig(String key) {
         try {
             return Boolean.parseBoolean(this.getConfig(key));
@@ -841,10 +883,22 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         pilotQueues = q;
     }
 
+    /**
+     * Returns the faction that a player fights for. That is this one, but mercenaries can fight for another.
+     *
+     * @param player the player
+     * @return the faction
+     */
     public mekwars.server.campaign.SHouse getHouseFightingFor(SPlayer player) {
         return this;
     }
 
+    /**
+     * Moves the pilot of a unit to the pilot queue of the faction. Nothing happens if the unit has none.
+     *
+     * @param u the unit
+     * @param skipSkillChange {@code true} if the pilot keeps their skills, {@code false} if they can get worse
+     */
     public void addDispossessedPilot(SUnit u, boolean skipSkillChange) {
 
         if (u.hasVacantPilot()) {
@@ -859,12 +913,26 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         }
     }
 
+    /**
+     * Takes a pilot from the queue of the faction.
+     *
+     * @param uType the unit type
+     * @return the pilot
+     */
     public SPilot getNewPilot(int uType) {
         SPilot pilot = getPilotQueues().getPilot(uType);
         pilot.setCurrentFaction(getName());
         return pilot;
     }
 
+    /**
+     * Calculates how many more units of a type and weight class fit into the hangar of the faction. Units for sale do
+     * not count. For all types except Meks, the limit is half as high.
+     *
+     * @param Weightclass the weight class
+     * @param TypeID the unit type
+     * @return the number of units, which is negative if there are too many
+     */
     public int remainingHangarSpaceForWeightclass(int Weightclass, int TypeID) {
 
         // don't want to count units that are for sale.
@@ -1484,6 +1552,14 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return (accessPossible.elementAt(rand));
     }
 
+    /**
+     * Finds the factories of the faction that can produce a unit type and weight class.
+     *
+     * @param type the unit type
+     * @param weight the weight class
+     * @param ignoreRefresh {@code true} to include factories that are still refreshing
+     * @return the factories
+     */
     public java.util.Vector<SUnitFactory> getPossibleFactoryForProduction(int type, int weight, boolean ignoreRefresh) {
         java.util.Vector<SUnitFactory> possible = new java.util.Vector<SUnitFactory>(1, 1);
         java.util.Iterator<SPlanet> e = Planets.values().iterator();
@@ -1500,6 +1576,14 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return possible;
     }
 
+    /**
+     * Calculates how many components of a kind the faction can store. The settings that begin with {@code APAtMax} have
+     * this as a number of units.
+     *
+     * @param weight the weight class
+     * @param type_id the unit type
+     * @return the number of components
+     */
     public int getMaxAllowedPP(int weight, int type_id) {
         String unitAPMax = "";
         if (CampaignMain.campaignMain.getBooleanConfig("UseAutoProdNew")) {
@@ -1521,10 +1605,19 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         LOGGER.debug("Adding " + armyWeight + " in production. " + getName() + " total now " + activityPP);
     }
 
+    /**
+     * Sets the counted activity of the players, which decides the production, back to 0.
+     */
     public void resetActivityPP() {
         activityPP = 0;
     }
 
+    /**
+     * Produces components and refreshes factories, depending on how active the players were, and tells the players of
+     * the faction.
+     *
+     * @param armyWeight how active the players were, as a weighted number of players
+     */
     public void calcActivityPP(Double armyWeight) {
         double cComp = getComponentProduction();
         int componentsToAdd = (int) (armyWeight * cComp);
@@ -1740,6 +1833,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return true;
     }
 
+    /**
+     * Finds a player of the faction who is logged in.
+     *
+     * @param s the name of the player
+     * @return the player, or {@code null} if they are not logged in to this faction
+     */
     public SPlayer getPlayer(String s) {
 
         String lowerName = s.toLowerCase();
@@ -1814,6 +1913,11 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return finalPrice;
     }
 
+    /**
+     * Gives a planet to the faction, with its bays and production. Nothing happens if the faction already has it.
+     *
+     * @param p the planet
+     */
     public void addPlanet(SPlanet p) {
         if (getPlanets().get(p.getName()) == null) {
             getPlanets().put(p.getName(), p);
@@ -1907,6 +2011,13 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         }
     }
 
+    /**
+     * Adds one source of support for a unit. If it is the first, the players of the faction are told that it supports
+     * this unit now.
+     *
+     * @param fileName the file of the unit
+     * @param sendMail not used; the players are always told
+     */
     public void addUnitSupported(String fileName, boolean sendMail) {
         if (fileName.trim().length() < 1) {
             return;
@@ -1929,6 +2040,13 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
               "The faction is now able to support the " + toReturn.toString());
     }
 
+    /**
+     * Removes one source of support for a unit. If it was the last, the players of the faction are told that it does
+     * not support this unit any more.
+     *
+     * @param fileName the file of the unit
+     * @param sendMail not used; the players are always told
+     */
     public void removeUnitSupported(String fileName, boolean sendMail) {
         if (fileName.trim().length() < 1) {
             return;
@@ -1958,6 +2076,11 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
               "The faction has lost the ability to support the following units: " + toReturn.toString());
     }
 
+    /**
+     * Takes a planet from the faction, with its bays and production. Nothing happens if the faction does not have it.
+     *
+     * @param p the planet
+     */
     public void removePlanet(SPlanet p) {
         if (getPlanets().get(p.getName()) != null) {
             getPlanets().remove(p.getName());
@@ -1971,6 +2094,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         }
     }
 
+    /**
+     * Pays a player from the money of the faction.
+     *
+     * @param p the player; {@code null} is ignored
+     * @param amount the amount; if it is negative, the player pays the faction
+     */
     public void transferMoney(SPlayer p, int amount) {
         if (p != null) {
             p.addMoney(amount);
@@ -2016,6 +2145,13 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      * This should be called only from CM.doLoginPlayer(). If the player is
      * signing on, the SignOn command will handle the reconnectionCheck() and
      * adjust status to fighting if necessary.
+     */
+    /**
+     * Logs a player in to the faction, puts them in reserve and sends their client all data that it needs. Only the
+     * login of the campaign should call this.
+     *
+     * @param p the player
+     * @return the greeting for the player, or {@code null} if they were logged in already
      */
     protected String doLogin(SPlayer p) {
 
@@ -2080,7 +2216,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         CampaignMain.campaignMain.toUser("CS|" + SPlayer.STATUS_RESERVE, realName, false);
 
         // send player his pilot lists and exclude lists
-        CampaignMain.campaignMain.toUser("PL|PPQ|" + p.getPersonalPilotQueue().toString(true), realName, false);
+        CampaignMain.campaignMain.toUser("PL|PPQ|" + p.getPersonalPilotQueue().toClientText(), realName, false);
         CampaignMain.campaignMain.toUser("PL|AEU|" + p.getExclusionList().adminExcludeToString("$"), realName, false);
         CampaignMain.campaignMain.toUser("PL|PEU|" + p.getExclusionList().playerExcludeToString("$"), realName, false);
 
@@ -2205,10 +2341,21 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return false;
     }
 
+    /**
+     * Checks if a player is a leader of the faction.
+     *
+     * @param leader the name of the player
+     * @return {@code true} if they are a leader
+     */
     public boolean isLeader(String leader) {
         return leaders.contains(leader.toLowerCase());
     }
 
+    /**
+     * Removes a player from the leaders of the faction.
+     *
+     * @param leader the name of the player
+     */
     public void removeLeader(String leader) {
         leaders.remove(leader.toLowerCase());
     }
@@ -2352,7 +2499,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             result.append(tmpVec.size());
 
             for (SUnit currU : tmpVec) {
-                result.append(currU.toString(false));
+                result.append(currU.toSaveText());
             }
         }
 
@@ -2364,7 +2511,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             result.append(tmpVec.size());
 
             for (SUnit currU : tmpVec) {
-                result.append(currU.toString(false));
+                result.append(currU.toSaveText());
             }
         }
 
@@ -2378,7 +2525,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
                 result.append(tmpVec.size());
 
                 for (SUnit currU : tmpVec) {
-                    result.append(currU.toString(false));
+                    result.append(currU.toSaveText());
                 }
             }
         }
@@ -2430,7 +2577,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             result.append(tmpVec.size());
 
             for (SUnit currU : tmpVec) {
-                result.append(currU.toString(false));
+                result.append(currU.toSaveText());
             }
         }
 
@@ -2441,7 +2588,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             tmpVec.trimToSize();
             result.append(tmpVec.size());
             for (SUnit currU : tmpVec) {
-                result.append(currU.toString(false));
+                result.append(currU.toSaveText());
             }
         }
 
@@ -2503,7 +2650,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             result.append(tmpVec.size());
 
             for (SUnit currU : tmpVec) {
-                result.append(currU.toString(false));
+                result.append(currU.toSaveText());
             }
         }
 
@@ -2538,7 +2685,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         java.util.LinkedList<SPilot> pilots = getPilotQueues().getPilotQueue(type);
         result.append(pilots.size());
         for (SPilot pilot : pilots) {
-            result.append(pilot.toFileFormat("#", false));
+            result.append(pilot.toSaveText("#"));
         }
     }
 
@@ -2749,6 +2896,13 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     /*
      * Used by RangeCommand and CheckDistCommand.
      */
+    /**
+     * Measures the distance from a planet to the nearest one on which the faction has an influence of 25 or more.
+     *
+     * @param p the planet
+     * @param player not used here; for mercenaries, it decides which faction counts
+     * @return the distance, or 0 if the faction has an influence of more than 10 on the planet itself
+     */
     public int getDistanceTo(SPlanet p, SPlayer player) {
         // Is the faction on the planet?
         if (p.getInfluence().getInfluence(getId()) > 10) {
@@ -2794,6 +2948,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return "<font color=\"" + getHouseColor() + "\">" + getName() + "</font>";
     }
 
+    /**
+     * Writes the abbreviation of the faction as HTML in its color.
+     *
+     * @param includeBrackets {@code true} for square brackets around it
+     * @return the HTML text
+     */
     public String getColoredAbbreviation(boolean includeBrackets) {
         String toReturn = "<font color=\"" + getHouseColor() + "\">";
         if (includeBrackets) {
@@ -2806,6 +2966,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return toReturn += "</font>";
     }
 
+    /**
+     * Returns the noted production of components for a unit type.
+     *
+     * @param unitType the unit type
+     * @return the number of components
+     */
     public int getComponentsProduced(int unitType) {
         if (!unitComponents.containsKey(unitType)) {
             return 0;
@@ -2880,10 +3046,21 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return false;
     }
 
+    /**
+     * Adds to the noted production of components for a unit type.
+     *
+     * @param unitType the unit type
+     * @param amount how many to add
+     */
     public void addComponentsProduced(int unitType, int amount) {
         setComponentsProduced(unitType, getComponentsProduced(unitType) + amount);
     }
 
+    /**
+     * Changes the number of ticks until the players see the production again.
+     *
+     * @param amount how many ticks to add; a negative number takes some away
+     */
     public void addShowProductionCountNext(int amount) {
         setShowProductionCountNext(getShowProductionCountNext() + amount);
     }
@@ -2901,10 +3078,23 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return allPlayers;
     }
 
+    /**
+     * Sets the noted production of components for a unit type.
+     *
+     * @param unitType the unit type
+     * @param components the number of components
+     */
     public void setComponentsProduced(int unitType, int components) {
         unitComponents.put(unitType, components);
     }
 
+    /**
+     * Finds the price of the most expensive unit of a type and weight class in the hangar of the faction.
+     *
+     * @param weight the weight class
+     * @param type the unit type
+     * @return the price, 0 if there is no such unit, or the highest possible number if there is no list for them
+     */
     public float getHighestUnitCost(int weight, int type) {
         float cost = 0;
         java.util.Vector<mekwars.server.campaign.SUnit> s;
@@ -2934,6 +3124,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return config;
     }
 
+    /**
+     * Reads a setting of the faction as a decimal number.
+     *
+     * @param key the name of the setting
+     * @return the value, or -1 if it is not a number
+     */
     public float getFloatConfig(String key) {
         try {
             return Float.parseFloat(this.getConfig(key));
@@ -2942,6 +3138,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         }
     }
 
+    /**
+     * Reads a setting of the faction as a whole number.
+     *
+     * @param key the name of the setting
+     * @return the value, or -1 if it is not a whole number; large values lose precision as a {@code float}
+     */
     public float getLongConfig(String key) {
         try {
             return Long.parseLong(this.getConfig(key));
@@ -2950,6 +3152,9 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         }
     }
 
+    /**
+     * Saves the settings of the faction to its file in {@code data}. Nothing happens if it has none of its own.
+     */
     public void saveConfigFile() {
 
         if (config == null) {
@@ -2995,14 +3200,33 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return unitLimits[unitType][unitWeightClass];
     }
 
+    /**
+     * Checks if the players of the faction can buy a kind of unit on the black market.
+     *
+     * @param unitType the unit type
+     * @param unitWeight the weight class
+     * @return {@code true} if they can buy it
+     */
     public boolean canBuyFromBM(int unitType, int unitWeight) {
         return bmLimits[unitType][unitWeight];
     }
 
+    /**
+     * Sets if the players of the faction can buy a kind of unit on the black market. This is not saved.
+     *
+     * @param unitType the unit type
+     * @param unitWeight the weight class
+     * @param canBuy {@code true} if they can buy it
+     */
     public void setCanBuyFromBM(int unitType, int unitWeight, boolean canBuy) {
         bmLimits[unitType][unitWeight] = canBuy;
     }
 
+    /**
+     * Sends a text to all leaders of the faction, which appears in their chat.
+     *
+     * @param msg the text
+     */
     public void sendMessageToHouseLeaders(String msg) {
 
         if (leaders.size() < 1) {
@@ -3014,10 +3238,20 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         }
     }
 
+    /**
+     * Makes a player a leader of the faction. This does not change their access level.
+     *
+     * @param leader the name of the player
+     */
     public void addLeader(String leader) {
         leaders.add(leader.toLowerCase());
     }
 
+    /**
+     * Finds the subfaction for new members, which has the access level 0.
+     *
+     * @return its name, or an empty text if there is none
+     */
     public String getZeroLevelSubFaction() {
 
         if (getSubFactionList().size() < 1) {
@@ -3033,6 +3267,9 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return "";
     }
 
+    /**
+     * Adds support for the units that all factions support, from the lists in {@code campaign/factions/support}.
+     */
     public void addCommonUnitSupport() {
         parseSupportFile("./campaign/factions/support/common_meks.txt", true);
         parseSupportFile("./campaign/factions/support/common_vehicles.txt", true);
@@ -3042,6 +3279,9 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         parseSupportFile("./campaign/factions/support/common_aero.txt", true);
     }
 
+    /**
+     * Turns this object into the faction "None" with the ID -1, which stands for no owner.
+     */
     public void createNoneHouse() {
         setName("None");
         setId(-1);
@@ -3100,6 +3340,11 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         updated();
     }
 
+    /**
+     * Changes the research points for the tech level of the faction.
+     *
+     * @param points how many to add; a negative number takes some away
+     */
     public void addTechResearchPoint(int points) {
         setTechResearchPoints(points + getTechResearchPoints());
     }
@@ -3112,6 +3357,9 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         techResearchPoints = points;
     }
 
+    /**
+     * Sets the tech level of the faction to the one that its research has reached, and the research points back to 0.
+     */
     public void updateHouseTechLevel() {
         switch (getTechResearchLevel()) {
             case 1:
@@ -3152,6 +3400,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return this.getTechResearchLevel(getTechLevel());
     }
 
+    /**
+     * Translates a tech level of MegaMek into a level of the research of factions.
+     *
+     * @param tech the constant of MegaMek's {@code TechConstants}
+     * @return a level from 1 to 9; 1 also for unknown constants
+     */
     public int getTechResearchLevel(int tech) {
 
         int techLevel = 1;
@@ -3197,6 +3451,12 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         return unitParts;
     }
 
+    /**
+     * Adds or uses spare parts of the faction.
+     *
+     * @param part the internal name of the part
+     * @param amount how many to add; a negative number uses some
+     */
     public void updatePartsCache(String part, int amount) {
         if (amount < 0) {
             getUnitParts().remove(part, amount);
@@ -3205,12 +3465,23 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         }
     }
 
+    /**
+     * Counts the spare parts of a kind that the faction has.
+     *
+     * @param part the internal name of the part
+     * @return the number of parts
+     */
     public int getPartsAmount(String part) {
         int amount = 0;
         amount += getUnitParts().getPartsCritCount(part);
         return amount;
     }
 
+    /**
+     * Adds a rule for how the faction turns components into spare parts, or replaces the one for the same part.
+     *
+     * @param converter the rule
+     */
     public void addComponentConverter(ComponentToCritsConverter converter) {
         componentConverter.put(converter.getCritName(), converter);
     }

@@ -50,6 +50,8 @@ package mekwars.server.campaign.commands;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.bot.BotBattleGuests;
+import mekwars.server.campaign.bot.BotMessages;
 
 /**
  * DefendCommand is analagous to the Task system's "join" command - it allows a player to register himself as the
@@ -125,8 +127,9 @@ public class DefendCommand implements Command {
             }
         }
 
-        // don't let players defend multiple games
-        if (dp.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_FIGHTING) {
+        // don't let players defend multiple games, except if they may leave a battle with a bot
+        boolean isFightingBot = BotBattleGuests.findBattle(dp) != null;
+        if (!isFightingBot && dp.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_FIGHTING) {
             CampaignMain.campaignMain.toUser("AM:You are already fighting!", Username, true);
             return;
         }
@@ -140,7 +143,7 @@ public class DefendCommand implements Command {
         }
 
         // check the player's activity
-        if (dp.getDutyStatus() != mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
+        if (!isFightingBot && dp.getDutyStatus() != mekwars.server.campaign.SPlayer.STATUS_ACTIVE) {
             CampaignMain.campaignMain.toUser("AM:Defend failed. You must be active to defend against an attack.",
                   Username,
                   true);
@@ -269,6 +272,18 @@ public class DefendCommand implements Command {
             CampaignMain.campaignMain.toUser("PL|STN|" + teamNumber, Username, false);
             CampaignMain.campaignMain.toUser("AM:You've been assigned to team #" + teamNumber + ".", Username);
 
+        }
+
+        if (isFightingBot) {
+            if (!CampaignMain.campaignMain.getBotPlayerManager().leaveBattle(dp)) {
+                if (isSingleDefender) {
+                    so.releaseDefense();
+                }
+                CampaignMain.campaignMain.toUser(BotMessages.get("leaveFailed"), Username, true);
+                return;
+            }
+            // the end of the other battle took the team away
+            CampaignMain.campaignMain.toUser("PL|STN|" + teamNumber, Username, false);
         }
 
         // If you join the attackers team then you will be added to the

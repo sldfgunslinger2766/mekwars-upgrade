@@ -105,7 +105,12 @@ class FactoryCreatorTest {
     private static String addFactories(String planets, int year, boolean removeOthers, FactoryReport report,
           UnitFile... units) {
         return new FactoryCreator(systems, factions, year, new FactoryTables(Set.of()), report)
-                     .addFactories(planets, List.of(units), removeOthers);
+                     .addFactories(planets, List.of(units), InfantryWorlds.Choice.NONE, removeOthers);
+    }
+
+    private static String addInfantry(String planets, int year, InfantryWorlds.Choice choice, FactoryReport report) {
+        return new FactoryCreator(systems, factions, year, new FactoryTables(Set.of()), report)
+                     .addFactories(planets, List.of(), choice, false);
     }
 
     /** @return the name, size, founder and type of the factories */
@@ -316,8 +321,8 @@ class FactoryCreatorTest {
             }
         }
         assertTrue(factoryCount > 2_000, "factories: " + factoryCount);
-        assertEquals(Set.of(UnitFactory.BUILD_MEK, UnitFactory.BUILD_VEHICLES, UnitFactory.BUILD_PROTOMEKS,
-              UnitFactory.BUILD_BATTLEARMOR, UnitFactory.BUILD_AERO), types);
+        assertEquals(Set.of(UnitFactory.BUILD_MEK, UnitFactory.BUILD_VEHICLES, UnitFactory.BUILD_INFANTRY,
+              UnitFactory.BUILD_PROTOMEKS, UnitFactory.BUILD_BATTLEARMOR, UnitFactory.BUILD_AERO), types);
     }
 
     @Test
@@ -350,7 +355,7 @@ class FactoryCreatorTest {
               // there are no tables for this type, so nothing is known about it
               createUnit(Unit.AERO, Unit.LIGHT, "Wing", "Luthien"));
         String planets = new FactoryCreator(systems, factions, YEAR, FactoryTables.load(folder.resolve("buildtables")),
-              report).addFactories(map, units, true);
+              report).addFactories(map, units, InfantryWorlds.Choice.NONE, true);
         assertEquals(List.of("|Common (Light Vehicle)|Light|Draconis Combine|Vehicle|",
               "|Wing (Light Aero)|Light|Draconis Combine|Aero|"), getFactories(planets, "Luthien"));
         assertEquals(List.of("|Suit (Medium BattleArmor)|Medium|Federated Suns|BattleArmor|"),
@@ -360,12 +365,57 @@ class FactoryCreatorTest {
     }
 
     @Test
+    void capitalsRaiseInfantry() {
+        FactoryReport report = new FactoryReport();
+        String planets = addInfantry(map, YEAR, InfantryWorlds.Choice.CAPITALS, report);
+        for (String capital : List.of("New Avalon|Federated Suns", "Luthien|Draconis Combine",
+              "Tharkad|Lyran Commonwealth", "Sian|Capellan Confederation", "Canopus IV|Magistracy of Canopus",
+              "Huntress|Clan Smoke Jaguar", "Terra|ComStar")) {
+            String[] parts = capital.split("\\|");
+            String expected = "|Infantry Training Center (Light Infantry)|Light|%s|Infantry|".formatted(parts[1]);
+            assertTrue(getFactories(planets, parts[0]).contains(expected), capital);
+        }
+        // nobody owns this world, which is the capital of two of the five Clans there
+        assertEquals(List.of(), getFactories(planets, "Babylon"));
+        // these have no world in 3025
+        assertTrue(report.getFactionsWithoutInfantry().containsAll(Set.of("Free Worlds League Rebels", "Mercenary")));
+        assertEquals(factions.size(),
+              report.getInfantryFactoryCount() + report.getFactionsWithoutInfantry().size());
+
+        // the next run replaces these too
+        assertEquals(planets, addInfantry(planets, YEAR, InfantryWorlds.Choice.CAPITALS, new FactoryReport()));
+        assertEquals(map, addInfantry(planets, YEAR, InfantryWorlds.Choice.NONE, new FactoryReport()));
+    }
+
+    @Test
+    void capitalIsThatOfTheYear() {
+        String factory = "|Infantry Training Center (Light Infantry)|Light|Draconis Combine|Infantry|";
+        String planets = addInfantry(map, 2600, InfantryWorlds.Choice.CAPITALS, new FactoryReport());
+        assertTrue(getFactories(planets, "New Samarkand").contains(factory));
+        assertFalse(getFactories(planets, "Luthien").contains(factory));
+    }
+
+    @Test
+    void allWorldsCanRaiseInfantry() {
+        FactoryReport report = new FactoryReport();
+        String planets = addInfantry(map, YEAR, InfantryWorlds.Choice.ALL, report);
+        assertTrue(report.getInfantryFactoryCount() > 2_000, "factories: " + report.getInfantryFactoryCount());
+        assertEquals(1, getFactories(planets, "Robinson").size());
+        assertEquals(map, addInfantry(planets, YEAR, InfantryWorlds.Choice.NONE, new FactoryReport()));
+    }
+
+    @Test
     void readsTheOptions() {
         FactoryCreatorMain.Options options = FactoryCreatorMain.parse("--year", "3052", "--all-years");
         assertEquals(3052, options.year());
         assertTrue(options.allYears());
         assertFalse(FactoryCreatorMain.parse("--year", "3052").allYears());
         assertEquals(options.planets(), options.output());
+        assertEquals(InfantryWorlds.Choice.CAPITALS, options.infantry());
+        assertEquals(InfantryWorlds.Choice.NONE,
+              FactoryCreatorMain.parse("--year", "3052", "--infantry", "none").infantry());
+        assertThrows(IllegalArgumentException.class,
+              () -> FactoryCreatorMain.parse("--year", "3052", "--infantry", "some"));
         assertThrows(IllegalArgumentException.class, () -> FactoryCreatorMain.parse("--year", "soon"));
         assertThrows(IllegalArgumentException.class, () -> FactoryCreatorMain.parse("--year", "3052", "--factory"));
     }

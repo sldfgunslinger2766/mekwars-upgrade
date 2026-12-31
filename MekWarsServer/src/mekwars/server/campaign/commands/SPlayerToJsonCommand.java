@@ -36,6 +36,9 @@ package mekwars.server.campaign.commands;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.util.SPlayerToJSON;
 
+/**
+ * Writes the player's own data to a JSON file, for a Discord bot. It needs the setting {@code Enable_BotPlayerInfo}.
+ */
 public class SPlayerToJsonCommand implements Command {
 
     int accessLevel = 1;

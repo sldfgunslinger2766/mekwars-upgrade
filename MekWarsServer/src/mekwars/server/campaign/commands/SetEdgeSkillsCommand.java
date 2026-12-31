@@ -55,6 +55,9 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.pilot.skills.EdgeSkill;
 
+/**
+ * Sets when a pilot with the Edge skill uses it: for through-armor critical hits, knockouts, head hits and explosions.
+ */
 public class SetEdgeSkillsCommand implements Command {
 
     int accessLevel = 0;
@@ -119,7 +122,7 @@ public class SetEdgeSkillsCommand implements Command {
         ((EdgeSkill) pilot.getSkills().getPilotSkill(PilotSkill.EdgeSkillID)).setHeadHit(edge_when_headhit);
         ((EdgeSkill) pilot.getSkills().getPilotSkill(PilotSkill.EdgeSkillID)).setExplosion(edge_when_explosion);
 
-        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toString(true), Username, false);
+        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(), Username, false);
 
         CampaignMain.campaignMain.toUser("AM:Edge set for " + unit.getModelName(), Username, true);
 

@@ -242,10 +242,15 @@ public class CBattlePanel extends JPanel {
 
                 if (curGame.getCurrentPlayers().size() < curGame.getMaxPlayers() || client.isMod()) {
 
-                    menuItem = new JMenuItem(MESSAGES.getString("viewGame"));
-                    menuItem.setActionCommand(String.format("V|%s", curName));
-                    menuItem.addActionListener(this);
-                    popup.add(menuItem);
+                    // the server decides who may watch; this only leaves out what it would refuse
+                    boolean isViewable = !"false".equalsIgnoreCase(client.getServerConfigs("AllowObservers"))
+                                               || client.isMod() || curName.equals(client.getUsername());
+                    if (isViewable) {
+                        menuItem = new JMenuItem(MESSAGES.getString("viewGame"));
+                        menuItem.setActionCommand(String.format("V|%s", curName));
+                        menuItem.addActionListener(this);
+                        popup.add(menuItem);
+                    }
                     if (curGame.getStatus().equals("Open")) {
                         menuItem = new javax.swing.JMenuItem("Join game");
                         menuItem.setActionCommand(String.format("J|%s", curName));

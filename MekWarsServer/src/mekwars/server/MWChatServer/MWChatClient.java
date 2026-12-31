@@ -56,6 +56,7 @@
 package mekwars.server.MWChatServer;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.Socket;
 
 import megamek.logging.MMLogger;
@@ -73,6 +74,7 @@ public class MWChatClient implements IConnectionListener, ICommands {
 
     private final long _connectionTime;
     private final String _host;
+    private final InetAddress address;
     protected AbstractConnectionHandler _connectionHandler;
     protected MWChatServer _server;
     protected String _userId;
@@ -86,7 +88,8 @@ public class MWChatClient implements IConnectionListener, ICommands {
     public MWChatClient(MWChatServer server, Socket socket) throws IOException {
         _server = server;
         _connectionTime = System.currentTimeMillis();
-        _host = socket.getInetAddress().getHostAddress();
+        address = socket.getInetAddress();
+        _host = address.getHostAddress();
 
         // constructing our CH in three steps like this
         // looks ugly, but we do it so all FlashMWChatClient
@@ -195,6 +198,22 @@ public class MWChatClient implements IConnectionListener, ICommands {
      */
     public void die() {
         _connectionHandler.shutdown(false);
+    }
+
+    /** Called once by the connection when it has ended, for whatever reason. */
+    void connectionClosed() {
+        _server.connectionClosed(address);
+    }
+
+    /**
+     * Lets the client send longer messages after it has signed on.
+     *
+     * @param maximumLength the characters that a message may have
+     */
+    void setMaximumLineLength(int maximumLength) {
+        if (_connectionHandler instanceof ConnectionHandler handler) {
+            handler.setMaximumLineLength(maximumLength);
+        }
     }
 
     public MWChatServer getServer() {

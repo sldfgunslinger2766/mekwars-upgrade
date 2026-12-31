@@ -56,8 +56,12 @@ import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.IClientConfig;
 import mekwars.common.campaign.clientutils.IClientUser;
+import mekwars.common.campaign.operations.BattleRole;
+import mekwars.common.campaign.operations.BattleTicket;
+import mekwars.common.campaign.operations.BotSurrenderRule;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
+import mekwars.common.campaign.operations.MapAllowance;
 import mekwars.common.gui.CMainFrame;
 import mekwars.common.threads.ClientThread;
 import mekwars.common.threads.RepairManagmentThread;
@@ -587,9 +591,40 @@ public interface IClient {
     void setHiddenUnitsLimit(HiddenUnitsLimit limit);
 
     /**
+     * @param rule when bots may give up the battle that this client hosts
+     */
+    void setBotSurrenderRule(BotSurrenderRule rule);
+
+    /**
      * @param permission whether a player may become the game master in the battle that this client hosts
      */
     void setGameMasterPermission(GameMasterPermission permission);
+
+    /**
+     * @param role what a player may do in the battle that this client hosts
+     */
+    void setBattleRole(BattleRole role);
+
+    /**
+     * @param allowance how many new maps a player may ask for in the battle that this client hosts
+     */
+    void setMapAllowance(MapAllowance allowance);
+
+    /**
+     * @param ticket the secret with which this player joins the battle on a host
+     */
+    void setBattleTicket(BattleTicket ticket);
+
+    /**
+     * Waits a moment for the campaign server, which sends the ticket when the player joins the host.
+     *
+     * @param hostName the name of the host
+     *
+     * @return the secret for this host, or an empty text if none arrived
+     *
+     * @throws InterruptedException if the thread is interrupted
+     */
+    String awaitBattleTicket(String hostName) throws InterruptedException;
 
     /**
      * Sets the current planetary environment and map dimensions/medium for the game about to be played.

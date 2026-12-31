@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands;
 import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Adds a unit to an army, removes it, or exchanges it with another one.
+ */
 public class ExchangeUnitCommand implements Command {
 
     int accessLevel = 0;
@@ -178,7 +181,7 @@ public class ExchangeUnitCommand implements Command {
                     CampaignMain.campaignMain.toUser("PL|RAU|" + a.getID() + "#" + oldID + "#" + a.getBV(),
                           Username,
                           false);
-                    CampaignMain.campaignMain.toUser("PL|UU|" + oldMech.getId() + "|" + oldMech.toString(true),
+                    CampaignMain.campaignMain.toUser("PL|UU|" + oldMech.getId() + "|" + oldMech.toClientText(),
                           Username,
                           false);
                     a.checkLegalRatio(Username);
@@ -213,7 +216,7 @@ public class ExchangeUnitCommand implements Command {
                       Username,
                       false);
                 a.checkLegalRatio(Username);
-                CampaignMain.campaignMain.toUser("PL|UU|" + oldMech.getId() + "|" + oldMech.toString(true),
+                CampaignMain.campaignMain.toUser("PL|UU|" + oldMech.getId() + "|" + oldMech.toClientText(),
                       Username,
                       false);
             }

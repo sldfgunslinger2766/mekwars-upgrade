@@ -151,16 +151,18 @@ public class BotHostManager {
     /**
      * Starts the host of a battle.
      *
-     * @param battle           the battle
-     * @param listeningAddress the address on which the campaign server listens, or an empty text for all of them
-     * @param serverPort       the chat port of the campaign server
-     * @param dataPort         the data port of the campaign server
+     * @param battle            the battle
+     * @param listeningAddress  the address on which the campaign server listens, or an empty text for all of them
+     * @param serverPort        the chat port of the campaign server
+     * @param dataPort          the data port of the campaign server
+     * @param serverCertificate the fingerprint of the certificate of the campaign server
      *
      * @return the host, which still has to connect to the server
      *
      * @throws IOException if it cannot be started
      */
-    BotHost start(Battle battle, String listeningAddress, int serverPort, int dataPort) throws IOException {
+    BotHost start(Battle battle, String listeningAddress, int serverPort, int dataPort, String serverCertificate)
+          throws IOException {
         int gamePort = findFreePort();
         if (gamePort == 0) {
             throw new IOException("No port of the setting BotHostPorts is free");
@@ -179,11 +181,13 @@ public class BotHostManager {
               battle.botName(),
               battle.attackerName(),
               battle.startingEdge(),
+              settings.getType(),
               settings.getBehavior(),
               battle.conventionalMines(),
               battle.vibraMines(),
               settings.getHiddenUnitsPercent(),
-              settings.getJoinTimeout());
+              settings.getJoinTimeout(),
+              serverCertificate);
 
         Path folder = serverFolder.resolve(FOLDER).resolve("battle-" + battleCount);
         try {

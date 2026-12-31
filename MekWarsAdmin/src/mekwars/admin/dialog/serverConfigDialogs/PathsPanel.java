@@ -46,6 +46,9 @@ import javax.swing.SwingConstants;
 import mekwars.common.util.SpringLayoutHelper;
 
 
+/**
+ * The part of the server settings for the places of files, such as rankings and news.
+ */
 public class PathsPanel extends JPanel {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.PathsPanel");

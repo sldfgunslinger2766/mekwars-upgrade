@@ -54,6 +54,9 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 
 
+/**
+ * Renames the pilot of a unit.
+ */
 public class NamePilotCommand implements Command {
 
     int accessLevel = 0;
@@ -135,7 +138,7 @@ public class NamePilotCommand implements Command {
                                                ") was renamed. New name: " +
                                                name +
                                                ".", Username, true);
-        CampaignMain.campaignMain.toUser("PL|UU|" + u.getId() + "|" + u.toString(true), Username, false);
+        CampaignMain.campaignMain.toUser("PL|UU|" + u.getId() + "|" + u.toClientText(), Username, false);
 
     }//end process()
 

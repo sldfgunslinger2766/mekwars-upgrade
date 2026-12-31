@@ -49,6 +49,9 @@
 
 package mekwars.server.campaign.util;
 
+/**
+ * A chat room that a player has created, with the names of those who are in it.
+ */
 public class ChatRoom {
 
     private java.util.Vector<String> roomList;

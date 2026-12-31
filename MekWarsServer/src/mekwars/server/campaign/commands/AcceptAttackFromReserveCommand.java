@@ -52,6 +52,8 @@ import mekwars.common.Unit;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.ReserveProposal;
+import mekwars.server.campaign.bot.BotBattleGuests;
+import mekwars.server.campaign.bot.BotMessages;
 import mekwars.server.campaign.months.CampaignMonths;
 
 /**
@@ -188,8 +190,9 @@ public class AcceptAttackFromReserveCommand implements Command {
             return;
         }
 
-        //Don't let players defend multiple games
-        if (dp.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_FIGHTING) {
+        //Don't let players defend multiple games, except if they may leave a battle with a bot
+        boolean isFightingBot = BotBattleGuests.findBattle(dp) != null;
+        if (!isFightingBot && dp.getDutyStatus() == mekwars.server.campaign.SPlayer.STATUS_FIGHTING) {
             CampaignMain.campaignMain.toUser("AM:You are already fighting!", Username, true);
             return;
         }
@@ -254,6 +257,11 @@ public class AcceptAttackFromReserveCommand implements Command {
         // Each proposal leads to one battle
         if (!ap.takeReserveProposal(proposal)) {
             CampaignMain.campaignMain.toUser("AM:Sorry - this offer has expired.", Username, true);
+            return;
+        }
+
+        if (isFightingBot && !CampaignMain.campaignMain.getBotPlayerManager().leaveBattle(dp)) {
+            CampaignMain.campaignMain.toUser(BotMessages.get("leaveFailed"), Username, true);
             return;
         }
 

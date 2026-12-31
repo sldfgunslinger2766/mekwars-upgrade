@@ -39,6 +39,9 @@ import java.io.Serial;
 import javax.swing.JTextField;
 import javax.swing.text.Document;
 
+/**
+ * A small text field for a setting of pilot skills.
+ */
 public class PilotSkillTextField extends JTextField {
 
     @Serial

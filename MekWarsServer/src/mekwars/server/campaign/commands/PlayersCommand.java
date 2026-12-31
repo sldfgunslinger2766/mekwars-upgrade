@@ -53,6 +53,10 @@ import mekwars.common.House;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 
+/**
+ * Lists the players of all factions who are online, by their status. The setting {@code HideActiveStatus} decides
+ * whether everybody can see who is active.
+ */
 public class PlayersCommand implements Command {
 
     int accessLevel = 0;

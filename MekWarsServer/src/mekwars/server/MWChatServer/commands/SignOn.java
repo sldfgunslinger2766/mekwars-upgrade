@@ -56,7 +56,10 @@ package mekwars.server.MWChatServer.commands;
 import megamek.logging.MMLogger;
 import mekwars.common.util.StringUtils;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
+import mekwars.server.MWChatServer.auth.LockedAccountException;
+import mekwars.server.MWChatServer.auth.TooManyPasswordsException;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.saves.PlayerFiles;
 
 /**
  * @author Steve Hawkins
@@ -162,6 +165,15 @@ public class SignOn extends CommandBase implements ICommands {
 
             return true;
 
+        } catch (TooManyPasswordsException ex) {
+            boolean isSignedOn = signOnAsNobody(client, args, ex.getMessage());
+            CampaignMain.campaignMain.toUser("AM:<b>Too many wrong passwords. The server checks the next one in "
+                                                   + ex.getSeconds() + " seconds.</b>", client.getUserId());
+            return isSignedOn;
+        } catch (LockedAccountException ex) {
+            boolean isSignedOn = signOnAsNobody(client, args, ex.getMessage());
+            CampaignMain.campaignMain.toUser(PlayerFiles.getText("locked"), client.getUserId(), true);
+            return isSignedOn;
         } catch (NullPointerException NPE) {
             LOGGER.error("Sign On Error");
             LOGGER.error(NPE, "");
@@ -171,16 +183,7 @@ public class SignOn extends CommandBase implements ICommands {
                 LOGGER.error("Sign On Error: Null exception message");
                 LOGGER.error(e, "");
             } else if (e.getMessage().equals(ACCESS_DENIED)) {
-                client.setAccessLevel(IAuthenticator.NONE);
-                client.setUserId(null);
-                client.error(ACCESS_DENIED, e.getMessage());
-                String key;
-                do {
-                    nobody_id++;
-                    key = "Nobody (" + nobody_id + ")";
-                } while (client.getServer().userExists(key));
-                args[1] = key;
-                return this.process(client, args);
+                return signOnAsNobody(client, args, e.getMessage());
             } else {
                 LOGGER.error(e, "");
             }
@@ -190,6 +193,20 @@ public class SignOn extends CommandBase implements ICommands {
         }
 
         return false;
+    }
+
+    /** Lets somebody in as a guest whose password was not accepted. */
+    private boolean signOnAsNobody(mekwars.server.MWChatServer.MWChatClient client, String[] args, String reason) {
+        client.setAccessLevel(IAuthenticator.NONE);
+        client.setUserId(null);
+        client.error(ACCESS_DENIED, reason);
+        String key;
+        do {
+            nobody_id++;
+            key = "Nobody (" + nobody_id + ")";
+        } while (client.getServer().userExists(key));
+        args[1] = key;
+        return this.process(client, args);
     }
 
 }

@@ -52,6 +52,7 @@ import mekwars.common.Player;
 import mekwars.common.SubFaction;
 import mekwars.common.Unit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.WindowThread;
 import mekwars.common.util.CArmyComparator;
 import mekwars.common.util.CUnitComparator;
 import mekwars.common.util.TokenReader;
@@ -659,7 +660,7 @@ public class CPlayer extends Player {
          * the BM buy and sell button checks.
          */
         if (client.getMainFrame().getMainPanel().getBMPanel() != null) {
-            client.getMainFrame().getMainPanel().getBMPanel().checkFactionAccess();
+            WindowThread.run(client.getMainFrame().getMainPanel().getBMPanel()::checkFactionAccess);
         }
 
         /*
@@ -667,7 +668,7 @@ public class CPlayer extends Player {
          * bar w/ or w/o a reset button, as appropriate.
          */
         if (client.getMainFrame().getMainPanel().getHQPanel() != null) {
-            client.getMainFrame().getMainPanel().getHQPanel().reinitialize();
+            WindowThread.run(client.getMainFrame().getMainPanel().getHQPanel()::reinitialize);
         }
     }
 
