@@ -2208,6 +2208,19 @@ public class UnitUtils {
     }
 
     /**
+     * Checks if a critical slot belongs to a piece of equipment. The slots of systems, such as shoulders, engine and
+     * sensors, have no equipment, and stand in the same locations.
+     *
+     * @param slot  the critical slot, or {@code null} for an empty one
+     * @param mount the equipment
+     *
+     * @return {@code true} if the equipment is in this slot
+     */
+    private static boolean isSlotOf(CriticalSlot slot, Mounted<?> mount) {
+        return (slot != null) && mount.equals(slot.getMount());
+    }
+
+    /**
      * Determines whether a piece of equipment is destroyed beyond repair, versus merely damaged and repairable.
      * A slot flagged "missing" is always destroyed. Otherwise, since a single item of equipment can occupy
      * multiple critical slots (and, if split, span two locations), this counts how many of the mount's own slots
@@ -2242,7 +2255,7 @@ public class UnitUtils {
             int numberOfSlots = unit.getNumberOfCriticalSlots(location);
             for (int slot = 0; slot < numberOfSlots; slot++) {
                 CriticalSlot crit = unit.getCritical(location, slot);
-                if ((crit != null) && crit.getMount().equals(criticalSlot.getMount())) {
+                if (isSlotOf(crit, mount)) {
                     totalCrits++;
                     if (crit.isDamaged()) {
                         damagedCrits++;
@@ -2254,7 +2267,7 @@ public class UnitUtils {
             numberOfSlots = unit.getNumberOfCriticalSlots(location);
             for (int slot = 0; slot < numberOfSlots; slot++) {
                 CriticalSlot crit = unit.getCritical(location, slot);
-                if ((crit != null) && crit.getMount().equals(criticalSlot.getMount())) {
+                if (isSlotOf(crit, mount)) {
                     totalCrits++;
                     if (crit.isDamaged()) {
                         damagedCrits++;
@@ -2268,7 +2281,7 @@ public class UnitUtils {
             int numberOfSlots = unit.getNumberOfCriticalSlots(mount.getLocation());
             for (int slot = 0; slot < numberOfSlots; slot++) {
                 CriticalSlot crit = unit.getCritical(mount.getLocation(), slot);
-                if ((crit != null) && crit.getMount().equals(criticalSlot.getMount())) {
+                if (isSlotOf(crit, mount)) {
                     totalCrits++;
                     if (crit.isDamaged()) {
                         damagedCrits++;
@@ -2324,7 +2337,7 @@ public class UnitUtils {
                 int numberOfSlots = unit.getNumberOfCriticalSlots(location);
                 for (int pos = 0; pos < numberOfSlots; pos++) {
                     CriticalSlot crit = unit.getCritical(location, pos);
-                    if ((crit != null) && crit.getMount().equals(mount)) {
+                    if (isSlotOf(crit, mount)) {
                         if (crit.isDamaged()) {
                             damagedCrits++;
                         }
@@ -2335,7 +2348,7 @@ public class UnitUtils {
                 numberOfSlots = unit.getNumberOfCriticalSlots(location);
                 for (int pos = 0; pos < numberOfSlots; pos++) {
                     CriticalSlot crit = unit.getCritical(location, pos);
-                    if ((crit != null) && crit.getMount().equals(mount)) {
+                    if (isSlotOf(crit, mount)) {
                         if (crit.isDamaged()) {
                             damagedCrits++;
                         }
@@ -2347,7 +2360,7 @@ public class UnitUtils {
                     int numberOfSlots = unit.getNumberOfCriticalSlots(mount.getLocation());
                     for (int pos = 0; pos < numberOfSlots; pos++) {
                         CriticalSlot crit = unit.getCritical(mount.getLocation(), pos);
-                        if ((crit != null) && crit.getMount().equals(mount)) {
+                        if (isSlotOf(crit, mount)) {
                             if (crit.isDamaged()) {
                                 damagedCrits++;
                             }

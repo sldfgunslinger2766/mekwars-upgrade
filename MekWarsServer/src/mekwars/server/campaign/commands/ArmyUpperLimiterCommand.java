@@ -118,6 +118,7 @@ public class ArmyUpperLimiterCommand implements Command {
                         }
 
                         army.setUpperLimiter(limit);
+                        p.setSave();
 
                         if (limit == -1) {
                             CampaignMain.campaignMain.toUser("AM:Army #" + armyid + "'s upper limit disabled.",

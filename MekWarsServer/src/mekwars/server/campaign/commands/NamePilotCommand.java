@@ -131,6 +131,7 @@ public class NamePilotCommand implements Command {
 
         //checks passed. change name,
         pilot.setName(name);
+        p.setSave();
         CampaignMain.campaignMain.toUser("AM:The pilot of the " +
                                                u.getModelName() +
                                                " (#" +

@@ -75,6 +75,7 @@ public class PlayerUnlockArmyCommand implements Command {
             return;
         }
         army.setPlayerLock(aid, false);
+        p.setSave();
         CampaignMain.campaignMain.toUser("AM:Army " + army.getID() + " unlocked.", Username, true);
     }
 

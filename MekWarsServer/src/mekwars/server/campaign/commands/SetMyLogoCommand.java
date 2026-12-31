@@ -104,6 +104,7 @@ public class SetMyLogoCommand implements Command {
                 return;
             }
         }
+        player.setSave();
         CampaignMain.campaignMain.toUser("PL|SUL|" + player.getMyLogo(), Username, false);
         CampaignMain.campaignMain.toUser("AM:You've set your Logo to " + player.getMyLogo(), Username, true);
         CampaignMain.campaignMain.toUser("AM:It'll look like this: <img height=\"150\" width=\"150\" src =\"" +

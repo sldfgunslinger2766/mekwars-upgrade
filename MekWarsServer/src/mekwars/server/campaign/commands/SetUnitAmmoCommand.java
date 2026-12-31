@@ -135,6 +135,7 @@ public class SetUnitAmmoCommand implements Command {
         if (mWeapon.isHotLoaded() != hotloaded) {
             mWeapon.setHotLoad(hotloaded);
             unit.setEntity(en);
+            p.setSave();
             String result = at.getName() + "(" + en.getLocationAbbr(mWeapon.getLocation()) + ")";
             if (hotloaded) {
                 result += " hot-loaded.";
@@ -163,6 +164,7 @@ public class SetUnitAmmoCommand implements Command {
             mWeapon.setShotsLeft(0);
 
             unit.setEntity(en);
+            p.setSave();
 
             // Don't have to set BV to 0 and recalculate in this class -
             // unit.toClientText() does it for us.
@@ -290,6 +292,7 @@ public class SetUnitAmmoCommand implements Command {
                 mWeapon.changeAmmoType(at);
                 mWeapon.setShotsLeft(newAmmoAmount);
                 unit.setEntity(en);
+                p.setSave();
                 p.checkAndUpdateArmies(unit);
                 CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(),
                       Username,
@@ -362,6 +365,7 @@ public class SetUnitAmmoCommand implements Command {
 
         mWeapon.changeAmmoType(at);
         unit.setEntity(en);
+        p.setSave();
         p.checkAndUpdateArmies(unit);
         CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(), Username, false);
 

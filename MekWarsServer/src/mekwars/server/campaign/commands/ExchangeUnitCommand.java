@@ -221,6 +221,7 @@ public class ExchangeUnitCommand implements Command {
                       false);
             }
 
+            p.setSave();
             //tell the player that his army was changed and inform him of any legal ops changes
             CampaignMain.campaignMain.toUser("AM:Army #" + a.getID() + " was changed. New BV: " + a.getBV(),
                   Username,

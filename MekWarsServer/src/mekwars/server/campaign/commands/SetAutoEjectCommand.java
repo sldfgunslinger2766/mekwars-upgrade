@@ -115,6 +115,7 @@ public class SetAutoEjectCommand implements Command {
         }
         mek.setAutoEject(autoEject);
         unit.setEntity(en);
+        p.setSave();
         CampaignMain.campaignMain.toUser("AM:AutoEject set for " + unit.getModelName(), Username, true);
 
     }//end process()

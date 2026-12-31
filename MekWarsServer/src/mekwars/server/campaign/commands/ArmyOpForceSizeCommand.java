@@ -111,6 +111,7 @@ public class ArmyOpForceSizeCommand implements Command {
 
                         //check to make sure that the proposed limit doesnt hit the buffer
                         army.setOpForceSize(limit);
+                        p.setSave();
 
                         if (limit == -1) {
                             CampaignMain.campaignMain.toUser("AM:Army #" + armyid + "'s op force size disabled.",
