@@ -142,6 +142,7 @@ class ServerWizardFrame extends JFrame {
     private final JCheckBox factoriesCheckBox = createStepCheckBox("wizard.step.factories");
     private final JCheckBox introducedCheckBox =
           new JCheckBox(FactionGeneratorMessages.get("factories.window.introduced"), true);
+    private final JComboBox<String> infantryComboBox = FactoryCreatorFrame.createInfantryComboBox();
     private final JCheckBox removeCheckBox = new JCheckBox(FactionGeneratorMessages.get("factories.window.remove"));
 
     private final JTextField oldFolderField = new JTextField(40);
@@ -273,7 +274,9 @@ class ServerWizardFrame extends JFrame {
         addWide(form, 11, indent(createLine(hiddenCheckBox)));
         addWide(form, 12, factoriesCheckBox);
         addWide(form, 13, indent(createLine(introducedCheckBox)));
-        addWide(form, 14, indent(createLine(removeCheckBox)));
+        addWide(form, 14, indent(createLine(new JLabel(FactionGeneratorMessages.get("factories.window.infantry")),
+              infantryComboBox)));
+        addWide(form, 15, indent(createLine(removeCheckBox)));
 
         for (JCheckBox checkBox : List.of(factionsCheckBox, tablesCheckBox, planetsCheckBox, distanceCheckBox)) {
             checkBox.addActionListener(event -> updateOptions());
@@ -349,6 +352,7 @@ class ServerWizardFrame extends JFrame {
         minWorldsSpinner.setEnabled(hasPlanets && hasFactions);
         hiddenCheckBox.setEnabled(hasPlanets && (!hasFactions || getSelection().hasOnlyOwnWorlds()));
         introducedCheckBox.setEnabled(factoriesCheckBox.isSelected());
+        infantryComboBox.setEnabled(factoriesCheckBox.isSelected());
         removeCheckBox.setEnabled(factoriesCheckBox.isSelected());
         List.of(unitFolderField, unitFolderButton, convertCheckBox)
               .forEach(option -> option.setEnabled(unitsCheckBox.isSelected()));
@@ -478,7 +482,8 @@ class ServerWizardFrame extends JFrame {
                   (Integer) minWorldsSpinner.getValue(), hiddenCheckBox.isEnabled() && hiddenCheckBox.isSelected());
         }
         ServerWizard.Factories factories = factoriesCheckBox.isSelected()
-              ? new ServerWizard.Factories(!introducedCheckBox.isSelected(), removeCheckBox.isSelected()) : null;
+              ? new ServerWizard.Factories(!introducedCheckBox.isSelected(),
+                    FactoryCreatorFrame.getInfantry(infantryComboBox), removeCheckBox.isSelected()) : null;
         return new ServerWizard.Generated(factionsCheckBox.isSelected() ? getSelection() : null, tables, planets,
               factories);
     }

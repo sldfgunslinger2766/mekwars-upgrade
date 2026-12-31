@@ -11,6 +11,14 @@ New MM 0.49
   the worlds (COMPPRODUCTION), so a world without factories is enough. Players buy the units with the cart in the House
   Status, or with "Buy New". If a factory of the faction is ready, "Buy New" and the cart use it. Clients must be updated
   to see the cart.
++ A missing or damaged picture no longer garbles the House Status and other pages of the client now and then.
++ Factions can raise infantry. createfactories puts an "Infantry Training Center (Light Infantry)" on the capital of each
+  faction, or on its world with the most people if it does not own the capital. --infantry all takes every world of a
+  faction, --infantry none leaves infantry out; the windows of the factory creator and of the server creation wizard have
+  the same choice. Factions without a world get none. If a faction only has a part of some worlds, its factory is on one
+  of them and works for the faction that gets the majority there. factory-report.md lists all of this.
++ The map of 3025 of the server template has 44 factories for infantry. Running campaigns do not change; admins can add a
+  factory with the command to create factories.
 + The logo of a player must be a complete web address (http:// or https://). Before, any text was accepted, which could
   damage the saved player or change the message about a battle. The logo of the faction replaces an old one that could
   change the message.
