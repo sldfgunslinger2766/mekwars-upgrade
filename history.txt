@@ -19,6 +19,14 @@ New MM 0.49
   of them and works for the faction that gets the majority there. factory-report.md lists all of this.
 + The map of 3025 of the server template has 44 factories for infantry. Running campaigns do not change; admins can add a
   factory with the command to create factories.
++ Moderators are warned when two players with the same IP address are not in the same multi-player group. Before, there was
+  no warning if they had no group at all, which is the normal case. Expect more of these messages, and put players who may
+  share an address into a group with SetMultiPlayerGroup.
++ Players see that an army was renamed. The "#" no longer disappears from in-character chat.
++ UpdateDiscordInfo keeps zeros at the beginning of the number, and accepts the new Discord names without a number.
++ Commands with an unknown unit or player say so, instead of "Invalid Syntax". SetAutoEject says that only Meks have it.
++ AdminCreateFactory refuses names with special characters, which could damage the saved planet.
++ RestartRepairThread says why it does nothing if repairs are off or the thread is running.
 + The logo of a player must be a complete web address (http:// or https://). Before, any text was accepted, which could
   damage the saved player or change the message about a battle. The logo of the faction replaces an old one that could
   change the message.

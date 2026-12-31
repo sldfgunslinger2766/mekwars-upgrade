@@ -93,7 +93,10 @@ public class ReloadAllAmmoCommand implements Command {
             return;
         }
 
-        mekwars.server.campaign.SUnit unit = p.getUnit(unitid);
+        mekwars.server.campaign.SUnit unit = Answers.findUnit(p, unitid, Username);
+        if (unit == null) {
+            return;
+        }
         Entity en = unit.getEntity();
         int cost = 0;
         int refillShots = 0;

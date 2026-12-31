@@ -495,6 +495,15 @@ public class MWServ {
         System.exit(0);
     }
 
+    /**
+     * Decides whether the staff needs no warning when two players have the same IP address. That is so if the staff has
+     * put both into the same multi-player group; group 0 stands for no group.
+     */
+    private static boolean mayShareAddress(SPlayer first, SPlayer second) {
+        return (first != null) && (second != null) && (first.getGroupAllowance() != 0)
+                     && (first.getGroupAllowance() == second.getGroupAllowance());
+    }
+
     /*** Once a user(lPID) logs in, this function is kicked off ****/
     public boolean clientLogin(String name) {
         String originalName = name;
@@ -526,8 +535,7 @@ public class MWServ {
                     }
 
                     if ((player != null) && (playerWithLogName != null)) {
-                        if (player.getGroupAllowance() != 0 &&
-                                  player.getGroupAllowance() != playerWithLogName.getGroupAllowance()) {
+                        if (!mayShareAddress(player, playerWithLogName)) {
                             getCampaign().doSendModMail("NOTE:",
                                   String.format("Double Accounting: %s Group: %s and %s Group: %s IP: %s",
                                         nametmp,
@@ -632,7 +640,8 @@ public class MWServ {
                 java.util.Vector<MWClientInfo> allthose = ips.get(userIP);
                 StringBuilder result = new StringBuilder("Warning: " + originalName + " has the same IP as ");
                 boolean allowed = true;
-                int groupid = 0;
+                boolean isGuest = originalName.startsWith("Nobody");
+                SPlayer newPlayer = getCampaign().getPlayer(name);
                 for (int i = 0; i < allthose.size(); i++) {
                     MWClientInfo user = (MWClientInfo) allthose.elementAt(i);
 
@@ -642,15 +651,8 @@ public class MWServ {
 
                     // Check if they're allowed to do so.
                     SPlayer p = getCampaign().getPlayer(user.getName());
-                    if (p != null) {
-                        // Is this the first player to check? Then set the Group
-                        if (i == 0) {
-                            groupid = p.getGroupAllowance();
-                        } else if (p.getGroupAllowance() != groupid || groupid == 0) {
-                            allowed = false;
-                        }
-                    } else {
-                        // One non-campaign player involved. Illegal!
+                    // a user who is not in the campaign is not in a group either
+                    if ((p == null) || (!isGuest && !mayShareAddress(newPlayer, p))) {
                         allowed = false;
                     }
 

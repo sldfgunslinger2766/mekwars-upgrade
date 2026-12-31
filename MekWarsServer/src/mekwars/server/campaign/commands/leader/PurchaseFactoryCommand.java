@@ -48,20 +48,15 @@
 
 package mekwars.server.campaign.commands.leader;
 
-import java.util.ResourceBundle;
-
 import megamek.common.TechConstants;
 import mekwars.common.UnitFactory;
-import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.commands.Answers;
 
 /**
  * Buys a new factory for the faction on one of its planets. The player pays for it with money and influence.
  */
 public class PurchaseFactoryCommand implements mekwars.server.campaign.commands.Command {
-    private static final ResourceBundle MESSAGES =
-          ResourceBundle.getBundle("mekwars.server.campaign.commands.messages");
-
     // Starting out at mod level this can be lowered as needed
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "Factory Name#Type#Weight#Planet";
@@ -97,10 +92,7 @@ public class PurchaseFactoryCommand implements mekwars.server.campaign.commands.
         int buildType = UnitFactory.BUILD_MEK;
 
         name = command.nextToken();
-        // the name is saved between separators and shown in HTML
-        boolean hasBrackets = (name.indexOf('<') != -1) || (name.indexOf('>') != -1);
-        if (hasBrackets || !StringUtils.hasBadChars(name).isEmpty()) {
-            CampaignMain.campaignMain.toUser("AM:" + MESSAGES.getString("factory.badName"), Username, true);
+        if (!Answers.checkFactoryName(name, Username)) {
             return;
         }
         type = Integer.parseInt(command.nextToken());

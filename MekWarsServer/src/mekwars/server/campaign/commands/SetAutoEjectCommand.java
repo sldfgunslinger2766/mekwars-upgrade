@@ -104,9 +104,16 @@ public class SetAutoEjectCommand implements Command {
             return;
         }//end catch
 
-        mekwars.server.campaign.SUnit unit = p.getUnit(unitid);
+        mekwars.server.campaign.SUnit unit = Answers.findUnit(p, unitid, Username);
+        if (unit == null) {
+            return;
+        }
         Entity en = unit.getEntity();
-        ((Mek) en).setAutoEject(autoEject);
+        if (!(en instanceof Mek mek)) {
+            Answers.send(Username, "autoEject.onlyMeks", unit.getModelName());
+            return;
+        }
+        mek.setAutoEject(autoEject);
         unit.setEntity(en);
         CampaignMain.campaignMain.toUser("AM:AutoEject set for " + unit.getModelName(), Username, true);
 
