@@ -4,6 +4,12 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Damage of Meks is no longer lost on servers with repairs. A hit on a weapon or other equipment in a location with
+  systems (arms, legs, head, center torso) could empty the whole report of the Mek, which then came back undamaged.
++ Black market: units of a player whose name is the beginning of the name of a faction, for example Hanse and Hanseatic
+  League, are sold again. Before, such auctions disappeared without a message.
++ Changes of armies, pilots, ammunition and other settings of units are saved at once. Before, a crash of the server could
+  lose them, because they were only saved with the next purchase, battle or logout.
 + RestartRepairThread no longer loses the repairs in progress. Before, these repairs never ended, and their technicians
   stayed busy. Repairs whose time is over are finished soon after the restart.
 + The setting AutoResolveBattle of operations is gone ("Auto resolve Battles" in the operation editor). It was never

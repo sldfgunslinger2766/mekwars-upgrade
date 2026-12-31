@@ -110,6 +110,7 @@ public class NameArmyCommand implements Command {
 
         //set the name
         army.setName(name);
+        p.setSave();
 
         //check to see if this is a silent rename (new army). if not, tell player.
         boolean isSilent = command.hasMoreTokens() && command.nextToken().equals("SILENT");

@@ -178,6 +178,7 @@ public class CreateArmyCommand implements Command {
         }
 
 
+        p.setSave();
         //send relevant data to client
         CampaignMain.campaignMain.toUser("PL|SAD|" + p.getArmy(i).toClientText("%"), Username, false);
         CampaignMain.campaignMain.toUser("AM:Created a new Army (#" + p.getArmy(i).getID() + ").",

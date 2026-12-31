@@ -294,6 +294,7 @@ public class PromotePilotCommand implements Command {
         pilot.setExperience(pilot.getExperience() - cost);
 
         unit.setPilot(pilot);
+        player.setSave();
 
         CampaignMain.campaignMain.toUser("AM:Skill " +
                                                skill +

@@ -127,6 +127,7 @@ public class SetUnitAmmoByCritCommand implements Command {
             mWeapon.setShotsLeft(0);
 
             unit.setEntity(en);
+            p.setSave();
 
             p.checkAndUpdateArmies(unit);
             // Don't have to set BV to 0 and recalculate in this class -
@@ -258,6 +259,7 @@ public class SetUnitAmmoByCritCommand implements Command {
                 mWeapon.changeAmmoType(at);
                 mWeapon.setShotsLeft(newAmmoAmount);
                 unit.setEntity(en);
+                p.setSave();
                 p.checkAndUpdateArmies(unit);
                 CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(),
                       Username,
@@ -331,6 +333,7 @@ public class SetUnitAmmoByCritCommand implements Command {
 
         mWeapon.changeAmmoType(at);
         unit.setEntity(en);
+        p.setSave();
         p.checkAndUpdateArmies(unit);
         CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(), Username, false);
 

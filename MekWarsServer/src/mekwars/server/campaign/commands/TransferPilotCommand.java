@@ -186,6 +186,8 @@ public class TransferPilotCommand implements Command {
          * the players' client-side queue representations.
          */
         targetplayer.getPersonalPilotQueue().addPilot(pilot, pWeightClass);
+        targetplayer.setSave();
+        player.setSave();
         CampaignMain.campaignMain.toUser("PL|RPPPQ|" + pUnitType + "|" + pWeightClass + "|" + pPosition,
               Username,
               false);

@@ -179,6 +179,7 @@ public class SetUnitBurstCommand implements Command {
         //}
 
         unit.setEntity(en);
+        p.setSave();
         CampaignMain.campaignMain.toUser("PL|UUMG|" +
                                                unit.getId() +
                                                "|" +

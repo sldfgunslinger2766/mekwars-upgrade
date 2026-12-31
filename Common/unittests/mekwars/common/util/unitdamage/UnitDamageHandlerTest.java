@@ -40,6 +40,7 @@ import static org.mockito.Mockito.mock;
 
 import java.io.File;
 
+import megamek.common.CriticalSlot;
 import megamek.common.battleArmor.BattleArmor;
 import megamek.common.equipment.EquipmentType;
 import megamek.common.loaders.MekFileParser;
@@ -47,6 +48,7 @@ import megamek.common.units.Entity;
 import megamek.common.units.Infantry;
 import megamek.common.units.Mek;
 import megamek.common.units.Tank;
+import mekwars.common.util.UnitUtils;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -85,6 +87,49 @@ class UnitDamageHandlerTest {
         assertEquals(1, copy.getInternal(Mek.LOC_LEFT_ARM));
         assertTrue(copy.getCritical(Mek.LOC_HEAD, 0).isDestroyed());
         assertEquals(3, copy.getAmmo().get(1).getUsableShotsLeft());
+    }
+
+    /** The slots of systems, such as the shoulder, have no equipment, and stand in the same locations. */
+    @Test
+    void aHitOnAnyEquipmentKeepsTheReport() throws Exception {
+        MekDamageHandler handler = new MekDamageHandler();
+        int hits = 0;
+        for (int location = 0; location < Mek.LOC_LEFT_LEG + 1; location++) {
+            for (int slot = 0; slot < atlas().getNumberOfCriticalSlots(location); slot++) {
+                Entity damaged = atlas();
+                CriticalSlot hit = damaged.getCritical(location, slot);
+                if ((hit == null) || (hit.getMount() == null)) {
+                    continue;
+                }
+                hits++;
+                damaged.setArmor(1, Mek.LOC_CENTER_TORSO);
+                hit.setDestroyed(true);
+                String place = "slot " + slot + " of " + damaged.getLocationAbbr(location);
+
+                String report = handler.buildDamageString(damaged, true);
+
+                assertTrue(report.contains("-" + location + "%" + slot + "%^%"), place + ": " + report);
+                Entity copy = atlas();
+                handler.applyDamageString(copy, report, false);
+                assertEquals(1, copy.getArmor(Mek.LOC_CENTER_TORSO), place);
+                assertTrue(copy.getCritical(location, slot).isDamaged(), place);
+                assertEquals(1, UnitUtils.getNumberOfDamagedCrits(copy, slot, location, false), place);
+            }
+        }
+        assertTrue(hits > 0);
+    }
+
+    @Test
+    void aLostArmKeepsTheReport() throws Exception {
+        Entity damaged = atlas();
+        damaged.destroyLocation(Mek.LOC_LEFT_ARM);
+        MekDamageHandler handler = new MekDamageHandler();
+
+        String report = handler.buildDamageString(damaged, true);
+
+        Entity copy = atlas();
+        handler.applyDamageString(copy, report, false);
+        assertTrue(copy.getInternal(Mek.LOC_LEFT_ARM) <= 0, report);
     }
 
     @Test

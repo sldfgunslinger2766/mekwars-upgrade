@@ -268,6 +268,8 @@ class TradeCommandsTest extends CommandTestBase {
         send(new TransferPilotCommand(), "Theodore" + cara, hanse);
         verify(hanse.getPersonalPilotQueue()).addPilot(pilot, Unit.HEAVY);
         send(new TransferPilotCommand(), "Melissa" + cara, hanse);
+        verify(hanse).setSave();
+        verify(melissa).setSave();
         verify(melissa.getPersonalPilotQueue()).addPilot(pilot, Unit.HEAVY);
     }
 
