@@ -50,13 +50,16 @@
 package mekwars.server.campaign.mercenaries;
 
 import java.io.Serial;
+import java.text.MessageFormat;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.ResourceBundle;
 
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.saves.SaveGroup;
 
 /**
  * A faction of mercenaries. Its players fight for the faction whose contract they have accepted.
@@ -69,6 +72,8 @@ public class MercHouse extends SHouse {
      */
     @Serial
     private static final long serialVersionUID = 5440419107794020517L;
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.server.campaign.commands.messages");
     //merc vars
     private Hashtable<String, ContractInfo> OutstandingContracts = new Hashtable<>();
 
@@ -192,6 +197,7 @@ public class MercHouse extends SHouse {
         //add contract to hash, with player as key.
         getOutstandingContracts().put(player.getName().toLowerCase(), cToAdd);
         setOutstandingContracts(getOutstandingContracts());
+        SaveGroup.addFaction(this);
     }
 
     /**
@@ -209,8 +215,81 @@ public class MercHouse extends SHouse {
             //UnemployedPlayers.put(player, player.getName());
             //and set a boolean to return..
             terminated = true;
+            // the payment is saved at the end of the action, so the contract must be, too
+            SaveGroup.addFaction(this);
         }//end if(contract exists to terminate)
         return terminated;
+    }
+
+    /**
+     * Ends the contract of a mercenary early. The half of the payment that was held back returns to the player who
+     * offered the contract, or to the employing faction if that player is gone.
+     *
+     * @param player the mercenary
+     *
+     * @return the amount that was paid back; 0 without a contract
+     */
+    public int endContractWithRefund(SPlayer player) {
+        ContractInfo contract = getContractInfo(player);
+        if (contract == null) {
+            return 0;
+        }
+        endContract(player);
+        return refund(contract);
+    }
+
+    private static int refund(ContractInfo contract) {
+        // the mercenary got the other half, or 1 less, with the acceptance
+        int refund = contract.getPayment() / 2;
+        SPlayer offeringPlayer = contract.getOfferingPlayer();
+        SHouse employer = contract.getEmployingHouse();
+        if (offeringPlayer != null) {
+            offeringPlayer.addMoney(refund);
+        } else if (employer != null) {
+            employer.setMoney(employer.getMoney() + refund);
+        }
+        return refund;
+    }
+
+    /**
+     * Ends a contract because its employer leaves the campaign, with the same refund as
+     * {@link #endContractWithRefund(SPlayer)}, and tells the mercenary.
+     *
+     * @param contract the contract, which can belong to a player who is offline
+     */
+    public void endContractOfEmployer(ContractInfo contract) {
+        getOutstandingContracts().values().remove(contract);
+        SaveGroup.addFaction(this);
+        refund(contract);
+        String mercenary = contract.getPlayerName();
+        CampaignMain.campaignMain.toUser("AM:" + getText("contract.employerLeft", contract.getEmployingFactionName()),
+              mercenary,
+              true);
+        CampaignMain.campaignMain.toUser("PL|SHFF|" + getName(), mercenary, false);
+    }
+
+    /**
+     * Removes a player, whose contract ends with a refund for the employer. Offers to this player are withdrawn.
+     */
+    @Override
+    public void removePlayer(SPlayer player, boolean donateMeks) {
+        if (player != null) {
+            ContractInfo contract = getContractInfo(player);
+            if (contract != null) {
+                int refund = endContractWithRefund(player);
+                CampaignMain.campaignMain.toUser("AM:" + getText("contract.mercenaryLeft", player.getName(),
+                            CampaignMain.campaignMain.moneyOrFluMessage(true, true, refund)),
+                      contract.getOfferingPlayerName(),
+                      true);
+            }
+            CampaignMain.campaignMain.getUnresolvedContracts()
+                  .removeIf(offer -> offer.getPlayerName().equalsIgnoreCase(player.getName()));
+        }
+        super.removePlayer(player, donateMeks);
+    }
+
+    private static String getText(String key, Object... arguments) {
+        return MessageFormat.format(MESSAGES.getString(key), arguments);
     }
 
     /**

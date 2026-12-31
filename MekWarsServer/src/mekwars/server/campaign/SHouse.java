@@ -117,6 +117,9 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     private Properties config = new Properties();
     private int techResearchPoints = 0;
     private double activityPP = 0.0;
+    /** Stands before the saved text of a faction that belongs to one player */
+    private static final String SINGLE_PLAYER_MARK = "[S]";
+    private boolean singlePlayerFaction = false;
 
     public SHouse(int id) {
         super(id);
@@ -223,7 +226,9 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      */
     public String fromString(String string, Random random) {
         try {
-            StringTokenizer stringTokenizer = new StringTokenizer(string, "|");
+            setSinglePlayerFaction(string.startsWith(SINGLE_PLAYER_MARK));
+            String savedText = isSinglePlayerFaction() ? string.substring(SINGLE_PLAYER_MARK.length()) : string;
+            StringTokenizer stringTokenizer = new StringTokenizer(savedText, "|");
             setName(TokenReader.readString(stringTokenizer));
             // the pilots loaded below get this name
             getPilotQueues().setFactionString(getName());
@@ -591,6 +596,23 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
 
     public boolean isNewbieHouse() {
         return false;
+    }
+
+    /**
+     * Tells whether this faction belongs to one player, who founded it. Others cannot defect to it. An administrator can
+     * still put more players into it.
+     *
+     * @return {@code true} for a single player faction
+     */
+    public boolean isSinglePlayerFaction() {
+        return singlePlayerFaction;
+    }
+
+    /**
+     * @param singlePlayerFaction whether this faction belongs to one player, see {@link #isSinglePlayerFaction()}
+     */
+    public void setSinglePlayerFaction(boolean singlePlayerFaction) {
+        this.singlePlayerFaction = singlePlayerFaction;
     }
 
     /**
@@ -2395,12 +2417,20 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     }
 
     /**
+     * @return {@code true} if the faction has at least one leader
+     */
+    public boolean hasLeaders() {
+        return !leaders.isEmpty();
+    }
+
+    /**
      * Removes a player from the leaders of the faction.
      *
      * @param leader the name of the player
      */
     public void removeLeader(String leader) {
         leaders.remove(leader.toLowerCase());
+        SaveGroup.addFaction(this);
     }
 
     /**
@@ -2700,7 +2730,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         // Store Aero (Pilots)
         appendPilots(result, Unit.AERO);
 
-        return result.toString();
+        return isSinglePlayerFaction() ? (SINGLE_PLAYER_MARK + result) : result.toString();
     }
 
     /**
@@ -3289,6 +3319,7 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      */
     public void addLeader(String leader) {
         leaders.add(leader.toLowerCase());
+        SaveGroup.addFaction(this);
     }
 
     /**

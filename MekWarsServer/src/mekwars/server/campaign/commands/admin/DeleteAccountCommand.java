@@ -50,6 +50,7 @@
 package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SinglePlayerFactions;
 import mekwars.server.campaign.saves.PlayerFiles;
 
 /**
@@ -102,7 +103,8 @@ public class DeleteAccountCommand implements mekwars.server.campaign.commands.Co
         }
 
         //non-null player, delete the account
-        p.getMyHouse().removePlayer(p, !scrapUnits);
+        mekwars.server.campaign.SHouse faction = p.getMyHouse();
+        faction.removePlayer(p, !scrapUnits);
 
         //delete the pfile
         PlayerFiles.delete(p.getName());
@@ -116,6 +118,8 @@ public class DeleteAccountCommand implements mekwars.server.campaign.commands.Co
                   .getClient(mekwars.server.MWChatServer.MWChatServer.clientKey(p.getName())) != null) {
             CampaignMain.campaignMain.getServer().killClient(p.getName(), Username);
         }
+
+        SinglePlayerFactions.dissolveIfEmpty(faction, p.getName());
 
     }//end process()
 

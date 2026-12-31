@@ -150,6 +150,36 @@ public final class PlayerFiles {
     }
 
     /**
+     * Looks in all files for players of a faction, without loading them. In a doubtful case, such as a file that cannot be
+     * read, the answer is {@code true}, because players who lose their faction are locked.
+     *
+     * @param faction   the name of the faction
+     * @param leaver    the name of a player who does not count
+     *
+     * @return {@code true} if the faction has another player
+     */
+    public static boolean hasOtherMembers(String faction, String leaver) {
+        if (!Files.isDirectory(FOLDER)) {
+            return false;
+        }
+        String savedFaction = "~" + faction + "~";
+        String ownFile = toKey(leaver) + SavedFile.ENDING;
+        try (Stream<Path> files = Files.list(FOLDER)) {
+            for (Path file : files.filter(Files::isRegularFile).toList()) {
+                String fileName = toKey(file.getFileName().toString());
+                boolean isOtherPlayer = fileName.endsWith(SavedFile.ENDING) && !fileName.equals(ownFile);
+                if (isOtherPlayer && SavedFile.read(file).contains(savedFaction)) {
+                    return true;
+                }
+            }
+        } catch (IOException ex) {
+            LOGGER.error(ex, "Unable to search all files of players for a faction");
+            return true;
+        }
+        return false;
+    }
+
+    /**
      * @param name a name
      *
      * @return {@code true} if there is a player with this name, whether or not the file can be read
