@@ -112,7 +112,10 @@ public class SetEdgeSkillsCommand implements Command {
             return;
         }//end catch
 
-        mekwars.server.campaign.SUnit unit = p.getUnit(unitid);
+        mekwars.server.campaign.SUnit unit = Answers.findUnit(p, unitid, Username);
+        if (unit == null) {
+            return;
+        }
         pilot = (SPilot) unit.getPilot();
 
         if (!pilot.getSkills().has(PilotSkill.EdgeSkillID)) {return;}

@@ -51,6 +51,7 @@ package mekwars.server.campaign.commands.mod;
 
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.commands.Answers;
 
 /**
  * Gives a player technicians of a skill level, or takes them away with a negative number.
@@ -76,7 +77,10 @@ public class GrantTechsCommand implements mekwars.server.campaign.commands.Comma
             return;
         }
 
-        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(command.nextToken());
+        mekwars.server.campaign.SPlayer p = Answers.findPlayer(command.nextToken(), Username);
+        if (p == null) {
+            return;
+        }
         int techType = Integer.parseInt(command.nextToken());
         int amount = Integer.parseInt(command.nextToken());
 

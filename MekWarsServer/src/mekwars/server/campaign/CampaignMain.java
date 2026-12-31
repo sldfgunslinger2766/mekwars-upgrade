@@ -2563,13 +2563,15 @@ public final class CampaignMain implements Serializable {
     }
 
     /**
-     * Starts a new thread for repairs, if the campaign uses repairs. It does not stop the old one.
+     * Starts a new thread for repairs, if the campaign uses repairs, and stops the old one.
      */
     public void restartRTT() {
         boolean isUsing = campaignMain.getBooleanConfig("UseAdvanceRepair") ||
                                 campaignMain.getBooleanConfig("UseSimpleRepair");
         if (isUsing) {
-            RTT = null;
+            if (RTT != null) {
+                RTT.interrupt();
+            }
             RTT = new RepairTrackingThread(campaignMain.getLongConfig("TimeForEachRepairPoint") * 1000);
             RTT.start();
         }

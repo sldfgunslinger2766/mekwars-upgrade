@@ -814,9 +814,7 @@ public class ShortResolver {
         LOGGER.debug("Autoreporting debug [" + so.getShortID() + "]:" + "set immunity && make unbusy");
         CampaignMain.campaignMain.getImmunityThread().addImmunePlayer(winner);
         boolean hasDowntime = (winner != null) && CampaignMonths.endBattle(winner, nonDestructionMode);
-        if (loser != null) {
-            CampaignMonths.endBattle(loser, nonDestructionMode);
-        }
+        CampaignMonths.endBattle(loser, nonDestructionMode);
         if ((so.isFromReserve() || hasDowntime) && (winner != null)) {
             winner.setFighting(false, true);// return AFR players to reserve
         } else if (winner != null) {

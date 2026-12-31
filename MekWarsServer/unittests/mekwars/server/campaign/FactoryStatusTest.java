@@ -53,6 +53,7 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 
 import mekwars.common.SubFaction;
+import mekwars.common.Unit;
 import mekwars.common.UnitFactory;
 import mekwars.common.campaign.CCampaign;
 import mekwars.common.campaign.CPlayer;
@@ -184,6 +185,39 @@ class FactoryStatusTest {
         davion.sendFactoryStatus();
         command.execute(getLastMessage());
         assertFalse(getText(panel).contains("Hesperus"));
+    }
+
+    @Test
+    void clientOffersUnitsWithoutAFactoryWhenThereAreComponents() throws Exception {
+        SubFaction subFaction = mock(SubFaction.class);
+        when(subFaction.getConfig(anyString())).thenReturn("true");
+        CPlayer player = mock(CPlayer.class);
+        when(player.getSubFaction()).thenReturn(subFaction);
+        when(player.getMyHouse()).thenReturn(davion);
+        CCampaign clientCampaign = mock(CCampaign.class);
+        when(clientCampaign.getPlayer()).thenReturn(player);
+        IClient client = mock(IClient.class);
+        when(client.getCampaign()).thenReturn(clientCampaign);
+        when(client.getPlayer()).thenReturn(player);
+        when(client.getConfigParam(anyString())).thenReturn("theme");
+        when(client.getServerConfigs(anyString())).thenReturn("false");
+        when(client.getServerConfigs("UseInfantry")).thenReturn("true");
+        when(client.getServerConfigs("UseMek")).thenReturn("true");
+        when(client.getServerConfigs("UseOnlyLightInfantry")).thenReturn("true");
+        CHSPanel panel = new CHSPanel(client);
+        for (int weight = Unit.LIGHT; weight <= Unit.ASSAULT; weight++) {
+            panel.changeFactionComponents(weight + "$" + Unit.MEK + "$0$0");
+            panel.changeFactionComponents(weight + "$" + Unit.INFANTRY + "$90$3");
+        }
+
+        panel.updateDisplay();
+        assertFalse(getText(panel).contains("c request#"));
+
+        when(client.getServerConfigs("BuildAllWithoutFactory")).thenReturn("true");
+        panel.updateDisplay();
+        String text = getText(panel);
+        assertTrue(text.contains("MEKWARS/c request#" + Unit.LIGHT + "#" + Unit.INFANTRY + "\""), text);
+        assertEquals(2, text.split("c request#", -1).length, "only light infantry has components and is in use");
     }
 
     private String getLastMessage() {
