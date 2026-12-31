@@ -106,6 +106,8 @@ public class CPlayer extends Player {
     private String House;
     /** Path/URL to the player's chosen logo image, wrapped into an {@code <img>} tag by {@link #getLogo()}. */
     private String myLogo = "";
+    /** The month of the player, sent apart from the other data; read by the player panel. */
+    private volatile PlayerMonthInfo campaignMonth = PlayerMonthInfo.UNKNOWN;
     /** Player's total Experience points. */
     private int Exp;
     /** Player's currency balance (C-Bills / Money Units). */
@@ -1796,5 +1798,19 @@ public class CPlayer extends Player {
      */
     public void setHangarPurchasePenalty(int type, int weight, int p) {
         hangarPurchasePenalties[type][weight] = p;
+    }
+
+    /**
+     * @return the campaign month of the player, which is unknown on servers without campaign months
+     */
+    public PlayerMonthInfo getCampaignMonth() {
+        return campaignMonth;
+    }
+
+    /**
+     * @param text the month as the server sends it, see {@link PlayerMonthInfo#parse(String)}
+     */
+    public void setCampaignMonth(String text) {
+        campaignMonth = PlayerMonthInfo.parse(text);
     }
 }

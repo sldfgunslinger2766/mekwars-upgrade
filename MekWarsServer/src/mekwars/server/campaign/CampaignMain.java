@@ -50,6 +50,7 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.Random;
 import java.util.Set;
@@ -96,6 +97,7 @@ import mekwars.server.campaign.market.Market;
 import mekwars.server.campaign.market.PartsMarket;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
+import mekwars.server.campaign.months.CampaignMonths;
 import mekwars.server.campaign.operations.GameMasterTools;
 import mekwars.server.campaign.operations.OperationManager;
 import mekwars.server.campaign.operations.ShortOperation;
@@ -595,6 +597,12 @@ public final class CampaignMain implements Serializable {
                     } else {
                         LOGGER.info("{}: {}", Username, text);
                     }
+                }
+
+                Optional<String> refusal = CampaignMonths.getRefusal(task, Username);
+                if (refusal.isPresent()) {
+                    toUser(refusal.get(), Username, true);
+                    return;
                 }
 
                 Command command = commands.get(task);
@@ -1245,6 +1253,9 @@ public final class CampaignMain implements Serializable {
                   Username,
                   false);
 
+            CampaignMonths.receiveGroupMonths(toLogin);
+            CampaignMonths.sendMonth(toLogin);
+
             // Send him the Tick Counter
             mekwars.server.campaign.CampaignMain.campaignMain.toUser("CC|NT|" +
                                                                            tickThread.getRemainingSleepTime() +
@@ -1315,6 +1326,7 @@ public final class CampaignMain implements Serializable {
         // set save, then log the player out of his house
         //start Baruk Khazad! 20151110  put IF wrapper around setSave() so deleted players can be told to logout without being saved(which basically recreates their account
         if (bSavePlayerOrNot) {
+            CampaignMonths.receiveGroupMonths(toLogout);
             toLogout.setSave();
         }
         //end Baruk Khazad! 20151110
@@ -1432,6 +1444,9 @@ public final class CampaignMain implements Serializable {
         commands.put("ADMINRESETPLAYER", new AdminResetPlayerCommand());
         commands.put("ADMINRESTARTTRACKERTHREAD", new AdminRestartTrackerThreadCommand());
         commands.put("ADMINRETURNPLANETSTOORIGINALOWNERS", new AdminReturnPlanetsToOriginalOwnersCommand());
+        commands.put("ADMINADVANCEMONTHALL", new AdminAdvanceMonthAllCommand());
+        commands.put("ADMINADVANCEMONTHFACTION", new AdminAdvanceMonthFactionCommand());
+        commands.put("ADMINSETMONTH", new AdminSetMonthCommand());
         commands.put("ADMINSAVE", new AdminSaveCommand());
         commands.put("ADMINSAVEBLACKMARKETCONFIGS", new AdminSaveBlackMarketConfigsCommand());
         commands.put("ADMINSAVECOMMANDLEVELS", new AdminSaveCommandLevelsCommand());
@@ -1466,6 +1481,7 @@ public final class CampaignMain implements Serializable {
         commands.put("ADMINUPDATEDEFAULTPLAYERFLAGS", new AdminUpdateDefaultPlayerFlagsCommand());
         commands.put("ADMINUPLOADBUILDTABLE", new AdminUploadBuildTableCommand());
         commands.put("ADMINVIEWLOG", new AdminViewLogCommand());
+        commands.put("ADVANCEMONTH", new AdvanceMonthCommand());
         commands.put("ALL", new ArmyLowerLimiterCommand());
         commands.put("ANNOUNCE", new AnnounceCommand());
         commands.put("AOFS", new ArmyOpForceSizeCommand());
@@ -1483,6 +1499,7 @@ public final class CampaignMain implements Serializable {
         commands.put("BUYPILOTSFROMHOUSE", new BuyPilotsFromHouseCommand());
         commands.put("CALCDIST", new CalcDistCommand());
         commands.put("CAMPAIGNCONFIG", new CampaignConfigCommand());
+        commands.put("CAMPAIGNMONTH", new CampaignMonthCommand());
         commands.put("CANCELOFFER", new CancelOfferCommand());
         commands.put("CHANGEHOUSECOLOR", new ChangeHouseColorCommand());
         commands.put("CHANGENAME", new ChangeNameCommand());
@@ -1604,6 +1621,9 @@ public final class CampaignMain implements Serializable {
         commands.put("MODERATORMAIL", new ModeratorMailCommand());
         commands.put("MM", new ModeratorMailCommand());
         //
+        commands.put("MODADVANCEMONTH", new ModAdvanceMonthCommand());
+        commands.put("MODCAMPAIGNMONTH", new ModCampaignMonthCommand());
+        commands.put("MODOPENDOWNTIME", new ModOpenDowntimeCommand());
         commands.put("MODDEACTIVATE", new ModDeactivateCommand());
         commands.put("MODGAMES", new ModGamesCommand());
         commands.put("MODFULLREPAIR", new ModFullRepairCommand());
@@ -1715,6 +1735,7 @@ public final class CampaignMain implements Serializable {
         commands.put("SINGASONG", new SingASongCommand());
         commands.put("SAS", new SingASongCommand());
         //@Salient for sol free build option
+        commands.put("SITOUT", new SitOutCommand());
         commands.put("SOLCREATEUNIT", new FreeBuildCreateUnitCommand());
         commands.put("SOLDELETEUNIT", new SolDeleteUnitCommand());
         commands.put("STARTCHRISTMAS", new StartChristmasCommand());

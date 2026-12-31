@@ -341,6 +341,23 @@ class SPlayerTest {
     }
 
     @Test
+    void campaignMonthIsSavedAndMissingInOlderFiles() {
+        player.getPlayerMonth().load("cm:14:false:true");
+        String saved = player.toSaveText();
+        SPlayer loaded = new SPlayer();
+        loaded.fromString(saved);
+        assertEquals(14, loaded.getPlayerMonth().getNumber());
+        assertEquals(false, loaded.getPlayerMonth().isDowntime());
+        assertEquals(true, loaded.getPlayerMonth().hasSatOut());
+
+        SPlayer old = new SPlayer();
+        old.fromString(saved.replaceFirst("&cm:14:false:true[-:0-9]*", ""));
+        assertEquals(1, old.getPlayerMonth().getNumber());
+        assertEquals(true, old.getPlayerMonth().isDowntime());
+        assertEquals("Hanse", old.getName());
+    }
+
+    @Test
     void playerWithoutAnythingCanBeLoaded() {
         SPlayer loaded = load(player);
 

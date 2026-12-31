@@ -1504,6 +1504,9 @@ public class DefaultServerOptions {
         defaults.setProperty("FluXPRollOverCap", "0");
         defaults.setProperty("FluToRefreshFactory", "0");
         //defaults.setProperty("FluToRepod", "0");
+        // Campaign months: own time for each player, with a downtime between two battles
+        defaults.setProperty("UseCampaignMonths", "false");
+        defaults.setProperty("AllowSittingOut", "true");
         //---Mini Campaigns---
         defaults.setProperty("Enable_MiniCampaign", "false");
         //if BV of players hangar reaches this state, initiate 'restock'

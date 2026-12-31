@@ -58,6 +58,7 @@ import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotPlayerManager;
+import mekwars.server.campaign.months.PlayerMonth;
 import mekwars.server.campaign.operations.OperationManager;
 import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.campaign.operations.ShortValidator;
@@ -161,6 +162,27 @@ class ReserveAttackCommandsTest extends CommandTestBase {
         verify(theodore).setActive(true);
         verify(theodore).addMoney(-20);
         assertMessage("You are now defending Attack #7");
+    }
+
+    @Test
+    void playersInADowntimeCannotBeAttackedOrAttack() {
+        propose();
+        campaign.set("UseCampaignMonths", true);
+        PlayerMonth ready = new PlayerMonth();
+        ready.load("cm:2:false:false");
+        PlayerMonth downtime = new PlayerMonth();
+
+        // the attacker sits out after the proposal
+        when(hanse.getPlayerMonth()).thenReturn(downtime);
+        when(theodore.getPlayerMonth()).thenReturn(ready);
+        assertEquals(0, battlesAfterAnswer(theodore));
+        assertMessage("Theodore: AM:Hanse has a downtime");
+
+        when(hanse.getPlayerMonth()).thenReturn(ready);
+        when(theodore.getPlayerMonth()).thenReturn(downtime);
+        when(hanse.getLastAttackFromReserve()).thenReturn(0L);
+        send(new AttackFromReserveCommand(), PROPOSAL, hanse);
+        assertMessage("Hanse: AM:Theodore has a downtime");
     }
 
     @Test

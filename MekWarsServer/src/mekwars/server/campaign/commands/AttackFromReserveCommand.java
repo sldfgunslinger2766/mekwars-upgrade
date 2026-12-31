@@ -50,6 +50,7 @@ import mekwars.common.Unit;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.ReserveProposal;
+import mekwars.server.campaign.months.CampaignMonths;
 import mekwars.server.campaign.util.ExclusionList;
 
 /**
@@ -267,6 +268,11 @@ public class AttackFromReserveCommand implements Command {
 
         if (ap.equals(dp)) {
             CampaignMain.campaignMain.toUser("AM:You cannot attack yourself. Nice try though.", Username, true);
+            return;
+        }
+
+        if (!CampaignMonths.isReadyForBattle(dp)) {
+            CampaignMain.campaignMain.toUser(CampaignMonths.getText("opponentDowntime", dp.getName()), Username, true);
             return;
         }
 
