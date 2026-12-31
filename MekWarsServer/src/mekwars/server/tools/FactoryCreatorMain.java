@@ -39,6 +39,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 import megamek.client.ui.clientGUI.GUIPreferences;
@@ -66,10 +67,11 @@ public final class FactoryCreatorMain {
      * @param planets        the {@code planets.xml} of the campaign
      * @param output         the file to write; it can be the same as {@code planets}
      * @param allYears       {@code true} to use units that are introduced after the year too
+     * @param infantry       where to put factories for infantry
      * @param removeOthers   {@code true} to remove the factories that are on the map already
      */
     record Options(int year, Path units, Path factions, Path planets, Path output, boolean allYears,
-          boolean removeOthers) {}
+          InfantryWorlds.Choice infantry, boolean removeOthers) {}
 
     private FactoryCreatorMain() {}
 
@@ -128,11 +130,14 @@ public final class FactoryCreatorMain {
         Path planets = DEFAULT_PLANETS;
         Path output = null;
         boolean allYears = false;
+        InfantryWorlds.Choice infantry = InfantryWorlds.Choice.CAPITALS;
         boolean removeOthers = false;
         for (int index = 0; index < arguments.length; index++) {
             String argument = arguments[index];
             switch (argument) {
                 case "--all-years" -> allYears = true;
+                case "--infantry" -> infantry =
+                      parseInfantry(BuildTableGeneratorMain.getValue(arguments, ++index));
                 case "--remove-others" -> removeOthers = true;
                 case "--year" -> year = BuildTableGeneratorMain.parseNumber(
                       BuildTableGeneratorMain.getValue(arguments, ++index), 1, 9999);
@@ -151,7 +156,16 @@ public final class FactoryCreatorMain {
             throw new IllegalArgumentException(FactionGeneratorMessages.get("error.noYear"));
         }
         return new Options(year, units, factions, planets, (output == null) ? planets : output, allYears,
-              removeOthers);
+              infantry, removeOthers);
+    }
+
+    private static InfantryWorlds.Choice parseInfantry(String text) {
+        try {
+            return InfantryWorlds.Choice.valueOf(text.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            throw new IllegalArgumentException(FactionGeneratorMessages.get("factories.infantry.unknown", text),
+                  exception);
+        }
     }
 
     private static Path getPath(String[] arguments, int index) {
@@ -183,8 +197,9 @@ public final class FactoryCreatorMain {
         String planets = new FactoryCreator(CanonSystemReader.loadSystems(), factions, options.year(), tables,
               report)
                                .addFactories(Files.readString(options.planets(), StandardCharsets.UTF_8), units,
-                                     options.removeOthers());
-        if (report.getFactoryCount() == 0) {
+                                     options.infantry(), options.removeOthers());
+        // without a match in the unit files, something is wrong with the files
+        if (report.getFactoryCount() == report.getInfantryFactoryCount()) {
             throw new IOException(FactionGeneratorMessages.get("factories.nothing"));
         }
 
@@ -208,6 +223,9 @@ public final class FactoryCreatorMain {
         }
         if (report.getOtherOwnerCount() > 0) {
             appendLine(text, "factories.wrongYear", report.getOtherOwnerCount(), String.valueOf(options.year()));
+        }
+        if (!report.getFactionsWithoutInfantry().isEmpty()) {
+            appendLine(text, "factories.infantry.missing", report.getFactionsWithoutInfantry().size());
         }
         if (!report.getFactoriesWithoutUnits().isEmpty()) {
             appendLine(text, "factories.leftOut", report.getFactoriesWithoutUnits().size());

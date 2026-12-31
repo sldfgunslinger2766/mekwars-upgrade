@@ -276,7 +276,7 @@ class ServerWizardTest {
     void generatesEverythingInOrder() throws IOException {
         ServerWizard.Generated everything = new ServerWizard.Generated(FactionSelection.ALL,
               new ServerWizard.Tables(ServerWizard.ALL_TYPES, false, 0, 5),
-              new ServerWizard.Planets(NEAR, 1, false), new ServerWizard.Factories(false, true));
+              new ServerWizard.Planets(NEAR, 1, false), new ServerWizard.Factories(false, InfantryWorlds.Choice.CAPITALS, true));
         assertTrue(createWizard().findWarnings(SETTINGS, everything, null).isEmpty());
         String report = run(everything);
 
@@ -293,6 +293,7 @@ class ServerWizardTest {
             assertTrue(Math.hypot(planet.x(), planet.y()) < NEAR + 1 || planet.name().equals("Solaris VII"));
         }
         assertTrue(planets.contains("<UNITFACTORY>"));
+        assertTrue(planets.contains("<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>"));
         try (Stream<Path> files = Files.list(data)) {
             assertEquals(List.of("advterr.xml", "buildtables", "campaignconfig.txt", "factions.xml",
                         "factory-report.md", "map-report.md", "planets.xml", "server-wizard-report.txt",
