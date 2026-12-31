@@ -397,7 +397,6 @@ The test showed two errors, which are corrected and were played again:
 - The process launcher is untested on Linux and macOS.
 - Settings have not been saved from the pane. It was only checked as an image.
 - Resetting a running game, which counts as leaving, has not been tried in a battle.
-- Bots are untested with `UseNewOpManager`.
 - MegaMek's window with the running turn timer has not been tried, because the script has no window. The tests only show that the
   host gets the options.
 - Accepting a proposal to attack from reserve while fighting a bot is only covered by unit tests.

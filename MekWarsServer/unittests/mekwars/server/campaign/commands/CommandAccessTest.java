@@ -66,7 +66,7 @@ class CommandAccessTest extends CommandTestBase {
      * Commands without a check on purpose: everybody needs them before or without an account, they do nothing, or they
      * only show or change something of the player.
      */
-    private static final Set<String> OPEN_COMMANDS = Set.of("AdminDestroyFactionCommand",
+    private static final Set<String> OPEN_COMMANDS = Set.of(
           "AdminSetPlanetGravityCommand", "AdminSetPlanetTemperatureCommand", "AdminSetPlanetVacuumCommand",
           "AutoPlanetStatusCommand", "EnrollCommand", "GetFactionConfigsCommand", "LoginCommand", "LogoutCommand",
           "RegisterCommand", "SendClientDataCommand", "SendToMiscCommand",
