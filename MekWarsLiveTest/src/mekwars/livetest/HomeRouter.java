@@ -51,6 +51,7 @@ import java.util.regex.Pattern;
  */
 final class HomeRouter {
     private static final String NONE = "none";
+    private static final String SHELL = "/bin/bash";
     private static final int SECONDS_TO_CHANGE = 60;
     private static final int SECONDS_TO_LIST = 30;
     private static final Pattern PORT = Pattern.compile("(?m)^PORT (\\d+)$");
@@ -69,7 +70,7 @@ final class HomeRouter {
 
     /** @return the start of a command that runs a program in the internet; empty if there is no router */
     List<String> outside() {
-        return isPresent() ? List.of("bash", setting, "outside") : List.of();
+        return isPresent() ? List.of(SHELL, setting, "outside") : List.of();
     }
 
     /** @return the address of the server for the player who may be in the internet */
@@ -110,7 +111,7 @@ final class HomeRouter {
     }
 
     private String run(String command) throws IOException, InterruptedException {
-        Process process = new ProcessBuilder("bash", setting, command)
+        Process process = new ProcessBuilder(SHELL, setting, command)
                                 .redirectError(ProcessBuilder.Redirect.INHERIT)
                                 .start();
         process.getOutputStream().close();

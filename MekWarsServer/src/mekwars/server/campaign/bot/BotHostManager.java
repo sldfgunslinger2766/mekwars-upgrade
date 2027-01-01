@@ -98,6 +98,12 @@ public class BotHostManager {
         this.homeNetwork = homeNetwork;
     }
 
+    /** @return the address of this computer in its home network, or {@code null} if it is not known */
+    @Nullable String getHomeAddress() {
+        HomeNetwork network = homeNetwork;
+        return (network == null) ? null : network.getLocalAddress();
+    }
+
     /**
      * What a battle needs, except for what this class chooses.
      *

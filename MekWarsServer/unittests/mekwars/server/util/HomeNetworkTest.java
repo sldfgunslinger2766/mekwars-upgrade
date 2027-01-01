@@ -33,6 +33,7 @@
 package mekwars.server.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -88,6 +89,7 @@ class HomeNetworkTest {
         verify(routerPorts, never()).openLater(anyInt());
         verify(routerPorts, never()).closeLater(anyInt());
         assertEquals(COMPUTER, getAddress(COMPUTER, "198.51.100.7"));
+        assertNull(network.getLocalAddress());
     }
 
     @ParameterizedTest
@@ -106,6 +108,7 @@ class HomeNetworkTest {
         // the addresses are read in another thread
         awaitAddress();
         assertEquals(expected, getAddress(host, player));
+        assertEquals(COMPUTER, network.getLocalAddress());
     }
 
     private void awaitAddress() throws Exception {

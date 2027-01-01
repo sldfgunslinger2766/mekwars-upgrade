@@ -116,8 +116,8 @@ public class HomeNetwork {
         }
         String local = routerPorts.getLocalAddress();
         boolean isNew = !address.equals(publicAddress);
+        localAddress = local;
         if (RouterPorts.isPublic(address)) {
-            localAddress = local;
             publicAddress = address;
             if (isNew) {
                 LOGGER.info("The address of this server for players in the internet: {}", address);
@@ -128,6 +128,14 @@ public class HomeNetwork {
                               + "second router is in between. Players need a VPN, or you need an address of your own "
                               + "from your provider.", address);
         }
+    }
+
+    /**
+     * @return the address of this computer in the network of the router, or {@code null} if it is not known. Computers
+     *       with several networks, for example for a VPN, often give another one for their own name.
+     */
+    public @Nullable String getLocalAddress() {
+        return localAddress;
     }
 
     /**

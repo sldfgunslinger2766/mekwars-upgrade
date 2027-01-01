@@ -172,6 +172,10 @@ public class BotPlayerManager {
      */
     public String getHostAddress() {
         String address = settings.getHostAddress();
+        String homeAddress = hosts.getHomeAddress();
+        if (address.isEmpty() && (homeAddress != null)) {
+            return homeAddress;
+        }
         try {
             return address.isEmpty() ? InetAddress.getLocalHost().getHostAddress()
                          : InetAddress.getByName(address).getHostAddress();

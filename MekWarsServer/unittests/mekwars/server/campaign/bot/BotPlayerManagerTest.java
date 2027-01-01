@@ -59,6 +59,7 @@ import mekwars.server.campaign.TestCampaign;
 import mekwars.server.campaign.operations.OpsChickenThread;
 import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.campaign.operations.newopmanager.I_OperationManager;
+import mekwars.server.util.HomeNetwork;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -225,6 +226,14 @@ class BotPlayerManagerTest {
         assertEquals("127.0.0.1", manager.getHostAddress());
         campaign.set("BotHostAddress", "");
         assertFalse(manager.getHostAddress().isEmpty());
+
+        // computers with several networks often have another address for their own name
+        HomeNetwork network = mock(HomeNetwork.class);
+        when(network.getLocalAddress()).thenReturn("192.168.1.10");
+        manager.getHosts().setHomeNetwork(network);
+        assertEquals("192.168.1.10", manager.getHostAddress());
+        campaign.set("BotHostAddress", "127.0.0.1");
+        assertEquals("127.0.0.1", manager.getHostAddress());
     }
 
     @Test
