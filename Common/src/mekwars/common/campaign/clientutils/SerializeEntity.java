@@ -86,8 +86,8 @@ public class SerializeEntity {
      * @param forceDevastate true to force the reported removal condition to
      *                       {@link IEntityRemovalConditions#REMOVE_DEVASTATED} regardless of the entity's actual
      *                       removal condition (used when the caller already knows the unit was devastated)
-     * @param useRepairs     true to include computed battle-damage/repair-cost information (only consulted for
-     *                       {@link Mek} and {@link Tank} entities in the full-status branch)
+     * @param useRepairs     true to include computed battle-damage/repair-cost information (only in the
+     *                       full-status branch)
      * @return the serialized, "*"-delimited status string
      */
     public static String serializeEntity(Entity entity, boolean fullStatus, boolean forceDevastate,
@@ -184,6 +184,9 @@ public class SerializeEntity {
                     result.append(entity.isRepairable()).append("*");
                     result.append(entity.isImmobile()).append("*");
                     result.append(entity.getCrew().isDead()).append("*");
+                    if (useRepairs) {
+                        result.append(UnitUtils.unitBattleDamage(entity, true)).append("*");
+                    }
                     result.append(UnitUtils.getReportName(entity));
                 }
                 case MekWarrior mekWarrior -> {
@@ -192,7 +195,12 @@ public class SerializeEntity {
                     result.append(mekWarrior.getPickedUpByExternalId()).append("*");
                     result.append(mekWarrior.isDestroyed()).append("*");
                 }
+                case EjectedCrew ignored -> {
+                }
                 default -> {
+                    if (useRepairs) {
+                        result.append(UnitUtils.unitBattleDamage(entity, true)).append("*");
+                    }
                 }
             }
 

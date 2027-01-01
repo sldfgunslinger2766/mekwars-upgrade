@@ -43,6 +43,7 @@ import java.util.List;
 import java.util.Map;
 
 import mekwars.common.chaos.ChaosSetting;
+import mekwars.common.chaos.RepairTimeSetting;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -64,6 +65,9 @@ class RulePresetXmlTest {
     void aPresetIsTheSameAfterWritingAndReading() throws RulePresetException {
         Map<String, String> values = new HashMap<>(Map.of("UseCampaignMonths", "true", "AllowSittingOut", "false",
               "BattlesPerMonth", "2"));
+        for (RepairTimeSetting setting : RepairTimeSetting.values()) {
+            values.put(setting.getKey(), setting.getDefaultValue());
+        }
         for (ChaosSetting setting : ChaosSetting.values()) {
             values.put(setting.getKey(), setting.getDefaultValue());
         }

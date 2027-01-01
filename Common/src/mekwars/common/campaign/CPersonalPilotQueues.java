@@ -44,6 +44,7 @@ import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
+import mekwars.common.chaos.TrainingState;
 import mekwars.common.util.TokenReader;
 
 /**
@@ -136,7 +137,7 @@ public class CPersonalPilotQueues {
      * {@link PilotSkill} entries. Certain named skills carry extra payload beyond the base PilotSkill fields and are
      * special-cased here: "Weapon Specialist" reads an extra weapon-name token, "Trait" reads an extra
      * trait-name token, and "Edge" reads four extra booleans (TAC/KO/head-hit/explosion re-roll flags). Finally
-     * reads a kill count.
+     * reads the kills, the hits and the number of the {@link TrainingState}.
      *
      * @param pilotData the "#"-delimited fields describing a single pilot.
      * @return the fully reconstructed {@link Pilot}.
@@ -184,6 +185,8 @@ public class CPersonalPilotQueues {
         }
 
         pilot.setKills(TokenReader.readInt(subTokenizer));
+        pilot.setHits(TokenReader.readInt(subTokenizer));
+        pilot.setTrainingState(TrainingState.fromNumber(TokenReader.readInt(subTokenizer)));
 
         // all done.
         return pilot;

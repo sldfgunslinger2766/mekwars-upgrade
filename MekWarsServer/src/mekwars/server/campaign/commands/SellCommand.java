@@ -56,7 +56,7 @@ package mekwars.server.campaign.commands;
 
 import megamek.logging.MMLogger;
 import mekwars.common.Unit;
-import mekwars.common.util.UnitUtils;
+import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -271,8 +271,7 @@ public class SellCommand implements Command {
         //check to see if partially repaired units may be sold.
         if (!Boolean.parseBoolean(house.getConfig("AllowSellingOfDamagedUnits"))
                   &&
-                  (UnitUtils.hasArmorDamage(unitToSell.getEntity()) ||
-                         UnitUtils.hasCriticalDamage(unitToSell.getEntity()))) {
+                  UnitAssessment.isDamaged(unitToSell.getEntity())) {
             CampaignMain.campaignMain.toUser("AM:You may not sell damaged units on the black market!",
                   Username,
                   true);

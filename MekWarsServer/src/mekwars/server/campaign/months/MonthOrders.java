@@ -42,6 +42,7 @@ import java.util.Map;
 import megamek.logging.MMLogger;
 import mekwars.common.House;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.RepairShop;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotPlayers;
@@ -78,7 +79,11 @@ public final class MonthOrders {
         }
         PlayerMonth month = player.getPlayerMonth();
         int before = month.getNumber();
+        boolean isPause = month.isPause();
         month.add(months, CampaignMonths.getBattlesPerMonth());
+        if (isPause) {
+            RepairShop.endWaitsOfPause(player);
+        }
         changed(staff, player, before, "staffAdvanced");
     }
 
@@ -156,7 +161,11 @@ public final class MonthOrders {
             return;
         }
         PlayerMonth month = player.getPlayerMonth();
+        boolean isPause = month.isPause();
         if (month.reopenDowntime()) {
+            if (isPause) {
+                RepairShop.endWaitsOfPause(player);
+            }
             changed(staff, player, month.getNumber(), "staffDowntime");
         } else {
             tell(staff, CampaignMonths.getText("staffHasDowntime", player.getName()));

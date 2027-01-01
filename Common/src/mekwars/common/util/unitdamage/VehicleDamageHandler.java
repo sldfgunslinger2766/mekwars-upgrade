@@ -99,11 +99,11 @@ public class VehicleDamageHandler extends AbstractUnitDamageHandler {
         boolean hasData = false;
 
         try {
-            // External armor: emit location%points% for every location (LOC_BODY..LOC_TURRET)
+            // External armor: emit location%points% for every location (including all turrets and the rotor)
             // whose current armor differs from the vehicle's original ("O") armor allocation.
             // Vehicles have no separate front/rear armor facing to account for here, unlike
             // Mek torso locations - a single getArmor(loc) call covers the whole location.
-            for (int loc = Tank.LOC_BODY; loc <= Tank.LOC_TURRET; loc++) {
+            for (int loc = Tank.LOC_BODY; loc < unit.locations(); loc++) {
 
                 if (unit.getArmor(loc) == unit.getOArmor(loc)) {
                     continue;
@@ -128,7 +128,7 @@ public class VehicleDamageHandler extends AbstractUnitDamageHandler {
             hasData = false;
             // Internal Armor (internal structure): emit location%points% for every location
             // whose current internal structure differs from its original value.
-            for (int loc = Tank.LOC_BODY; loc <= Tank.LOC_TURRET; loc++) {
+            for (int loc = Tank.LOC_BODY; loc < unit.locations(); loc++) {
 
                 if (unit.getInternal(loc) == unit.getOInternal(loc)) {
                     continue;
@@ -277,7 +277,7 @@ public class VehicleDamageHandler extends AbstractUnitDamageHandler {
             return "%%-%%-%%";
         }
 
-        return result.toString();
+        return result + LocationDamageHandler.getSystemsPart(unit);
     }
 
     /**
@@ -315,6 +315,7 @@ public class VehicleDamageHandler extends AbstractUnitDamageHandler {
      */
     @Override
     public void applyDamageString(Entity unit, String report, boolean isRepairing) {
+        LocationDamageHandler.applySystemsPart(unit, report);
         StringTokenizer entry = new StringTokenizer(report, "-");
         StringTokenizer externalArmor = new StringTokenizer(entry.nextToken(), "%");
         StringTokenizer internalArmor = new StringTokenizer(entry.nextToken(), "%");

@@ -55,6 +55,7 @@ import megamek.common.equipment.Mounted;
 import megamek.common.units.Entity;
 import mekwars.common.util.MunitionUtils;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.RepairShop;
 
 /**
  * Reloads all ammunition of a unit. The player pays with money or, on servers that use them, with spare parts.
@@ -95,6 +96,10 @@ public class ReloadAllAmmoCommand implements Command {
 
         mekwars.server.campaign.SUnit unit = Answers.findUnit(p, unitid, Username);
         if (unit == null) {
+            return;
+        }
+        if (CampaignMain.campaignMain.isUsingRepairShop()) {
+            RepairShop.order(p, unit, RepairShop.Service.REARM, -1);
             return;
         }
         Entity en = unit.getEntity();

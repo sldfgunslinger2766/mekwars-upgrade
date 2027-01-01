@@ -114,6 +114,8 @@ public class Unit {
     public static final int BATTLEARMOR = 4;
     /** Unit-type constant: aerospace unit (fighter/DropShip/etc.). */
     public static final int AERO = 5;
+    /** In the text of a unit: it misses the next battle until the time that follows. */
+    public static final String WAIT_PREFIX = "wait:";
     /** Unit-type constant: quad-legged 'Mek. Note: not produced by {@link #getEntityType(Entity)}, which never
      *  distinguishes quads from {@link #MEK}; used elsewhere (e.g. by build-limit logic) as its own category. */
     public static final int QUAD = 6;

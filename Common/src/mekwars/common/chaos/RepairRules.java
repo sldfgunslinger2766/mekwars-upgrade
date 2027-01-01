@@ -49,19 +49,26 @@ import java.util.Map;
  * @param battleArmorPercent the price for battle armor, in percent of that for a Mek of its tonnage
  * @param suitPrice          the price for each damaged suit of battle armor; 0: by tonnage
  * @param protoMekPercent    the price for a ProtoMek with any damage; 0: like a Mek
+ * @param largeCraftPercent  the price for DropShips and larger ships, in percent of that for a fighter of their tonnage
+ * @param largeCraftMaximum  the highest price for such a ship; 0: no limit
+ * @param repairWait              after which repairs a unit misses the next battle
  * @param isRearmedPerTon    {@code true} if each ton of ammunition costs something, {@code false} for one price for a unit
+ * @param isArmorFirstAllowed {@code true} if players can repair only the armor of a unit that has other damage, too
  * @param introductoryAmmo   the price for introductory ammunition
  * @param standardAmmo       the price for standard ammunition
  * @param advancedAmmo       the price for advanced and experimental ammunition
  */
 public record RepairRules(int armorPercent, int structurePercent, int crippledPercent, int destroyedPercent,
                           boolean isArmorAdded, int clanPercent, int vehiclePercent, int battleArmorPercent,
-                          double suitPrice, int protoMekPercent, boolean isRearmedPerTon, int introductoryAmmo,
-                          int standardAmmo, int advancedAmmo) {
+                          double suitPrice, int protoMekPercent, int largeCraftPercent,
+                          int largeCraftMaximum, RepairWait repairWait, boolean isRearmedPerTon,
+                          boolean isArmorFirstAllowed, int introductoryAmmo, int standardAmmo, int advancedAmmo) {
     /** The kinds of units with own prices. */
     public enum UnitKind {
         /** Meks and fighters. */
         MEK,
+        /** DropShips, JumpShips, WarShips and space stations. Their tonnage would make them too expensive. */
+        LARGE_CRAFT,
         /** Combat vehicles. */
         VEHICLE,
         /** Battle armor. */
@@ -118,6 +125,7 @@ public record RepairRules(int armorPercent, int structurePercent, int crippledPe
         }
         double price = switch (unit.kind()) {
             case MEK -> getPriceByTonnage(unit);
+            case LARGE_CRAFT -> (getPriceByTonnage(unit) * largeCraftPercent) / 100;
             case VEHICLE -> (getPriceByTonnage(unit) * vehiclePercent) / 100;
             case BATTLE_ARMOR -> (suitPrice > 0) ? (suitPrice * unit.damagedSuits())
                                        : ((getPriceByTonnage(unit) * battleArmorPercent) / 100);
@@ -127,6 +135,9 @@ public record RepairRules(int armorPercent, int structurePercent, int crippledPe
         };
         if (unit.isClan()) {
             price = (price * clanPercent) / 100;
+        }
+        if ((unit.kind() == UnitKind.LARGE_CRAFT) && (largeCraftMaximum > 0)) {
+            price = Math.min(price, largeCraftMaximum);
         }
         // without the small number, the inexact result of a multiplication could cost a point more
         return Math.toIntExact((long) Math.ceil(price - 0.000001));

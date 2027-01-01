@@ -144,6 +144,10 @@ public class SignOn extends CommandBase implements ICommands {
                                              CampaignMain.campaignMain.getConfig("UseAdvanceRepair") +
                                              "|UseSimpleRepair|" +
                                              CampaignMain.campaignMain.getConfig("UseSimpleRepair") +
+                                             "|CampaignSystem|" +
+                                             CampaignMain.campaignMain.getConfig("CampaignSystem") +
+                                             "|CustomRepairs|" +
+                                             CampaignMain.campaignMain.getConfig("CustomRepairs") +
                                              "|AllowedMegaMekVersion|" +
                                              CampaignMain.campaignMain.getConfig("AllowedMegaMekVersion") +
                                              "|MMTimeStampLogFile|" +

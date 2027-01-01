@@ -113,6 +113,7 @@ import mekwars.common.campaign.operations.BotSurrenderRule;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.campaign.operations.MapAllowance;
+import mekwars.common.chaos.ChaosRules;
 import mekwars.common.commands.AcknowledgeSignOnPlayerCommand;
 import mekwars.common.commands.ClientCommandFactory;
 import mekwars.common.commands.CommPCmd;
@@ -591,7 +592,7 @@ public final class MWClient extends GameHost implements IClient {
             sendChat("/getsavedmail");
 
             // Lets start the repair thread
-            if (Boolean.parseBoolean(getServerConfigs("UseAdvanceRepair"))) {
+            if (Boolean.parseBoolean(getServerConfigs("UseAdvanceRepair")) && isUsingAdvanceRepairs()) {
                 RMT = new RepairManagmentThread(
                       Long.parseLong(getServerConfigs("TimeForEachRepairPoint")) * 1000,
                       this);
@@ -3729,9 +3730,20 @@ public final class MWClient extends GameHost implements IClient {
 
 
     @Override
+    public boolean isKeepingDamage() {
+        return isUsingRepairShop() || isUsingAdvanceRepairs();
+    }
+
+    @Override
+    public boolean isUsingRepairShop() {
+        return new ChaosRules(this::getServerConfigs).hasRepairShop();
+    }
+
+    @Override
     public boolean isUsingAdvanceRepairs() {
-        return Boolean.parseBoolean(getServerConfigs("UseAdvanceRepair")) ||
-                     Boolean.parseBoolean(getServerConfigs("UseSimpleRepair"));
+        boolean isSet = Boolean.parseBoolean(getServerConfigs("UseAdvanceRepair"))
+                              || Boolean.parseBoolean(getServerConfigs("UseSimpleRepair"));
+        return isSet && !isUsingRepairShop();
     }
 
     @Override
@@ -3750,9 +3762,9 @@ public final class MWClient extends GameHost implements IClient {
                 continue;
             }
             if ((ent instanceof Mek) && (ent.getInternal(Mek.LOC_CENTER_TORSO) <= 0)) {
-                serverSend("IPU|" + SerializeEntity.serializeEntity(ent, true, true, isUsingAdvanceRepairs()));
+                serverSend("IPU|" + SerializeEntity.serializeEntity(ent, true, true, isKeepingDamage()));
             } else {
-                serverSend("IPU|" + SerializeEntity.serializeEntity(ent, true, false, isUsingAdvanceRepairs()));
+                serverSend("IPU|" + SerializeEntity.serializeEntity(ent, true, false, isKeepingDamage()));
             }
         }
     }
@@ -3764,7 +3776,7 @@ public final class MWClient extends GameHost implements IClient {
         }
 
         StringBuilder result = prepareReport(new GameWrapper(((Game) myServer.getGame())),
-              isUsingAdvanceRepairs(),
+              isKeepingDamage(),
               null);
         if (getBuildingTemplate() != null) {
             result.append("BL*").append(getBuildingsLeft());

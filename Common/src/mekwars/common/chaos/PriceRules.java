@@ -154,7 +154,7 @@ public record PriceRules(Buying buying, Hiring hiring, Healing healing, int sell
         int percent = unit.isIntroductory() ? buying.introductoryPercent() : buying.standardPercent();
         double mekPrice = (unit.tonnage() * percent) / 100;
         double price = switch (unit.kind()) {
-            case MEK -> mekPrice;
+            case MEK, LARGE_CRAFT -> mekPrice;
             case VEHICLE -> (mekPrice * buying.vehiclePercent()) / 100;
             case BATTLE_ARMOR -> buying.suitPrice() * unit.suits();
             case PROTOMEK -> (unit.tonnage() * buying.protoMekPercent()) / 100;

@@ -1116,7 +1116,7 @@ public class CHSPanel extends JPanel {
 
         // Returns the Private Status for Members only
         StringBuilder result = new StringBuilder("<BODY>");
-        boolean usingAdvanceRepairs = client.isUsingAdvanceRepairs();
+        boolean isKeepingDamage = client.isKeepingDamage();
         int playerAccessLevel = client.getPlayer().getSubFactionAccess();
         result.append(String.format("<TABLE Border=\"1\"><TR><TH>%s</TH><TH>%s</TH><TH>%s</TH><TH>%s</TH><TH>%s</TH></TR>", HouseName, client.getServerConfigs(
               "LightFactoryTypeTitle"), client.getServerConfigs("MediumFactoryTypeTitle"), client.getServerConfigs(
@@ -1390,7 +1390,7 @@ public class CHSPanel extends JPanel {
 
                         // change color depending on level of damage, if using
                         // AS
-                        if (usingAdvanceRepairs) {
+                        if (isKeepingDamage) {
                             Entity e = m.getEntity();
                             UnitUtils.applyBattleDamage(e, m.getBattleDamage(), true);
                             if (!UnitUtils.canStartUp(e)) {
@@ -1445,7 +1445,7 @@ public class CHSPanel extends JPanel {
 
                         unitString.append("</a>");
 
-                        if (usingAdvanceRepairs) {
+                        if (isKeepingDamage) {
                             unitString.append("</font>");
                         }
 

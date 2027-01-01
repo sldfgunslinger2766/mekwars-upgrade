@@ -45,12 +45,17 @@
 
 package mekwars.server.campaign.commands;
 
+import java.util.Optional;
+
 import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
 import mekwars.common.Unit;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.common.util.UnitUtils;
+import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.RepairShop;
+import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.util.scheduler.MWScheduler;
 import mekwars.server.util.SPlayerToJSON;
 import mekwars.server.util.StringUtil;
@@ -213,8 +218,16 @@ public class ActivateCommand implements Command {
             return;
         }
 
-        // AR-only activation checks
-        if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
+        for (SArmy army : p.getArmies()) {
+            Optional<String> refusal = RepairShop.getRefusal(army);
+            if (refusal.isPresent()) {
+                CampaignMain.campaignMain.toUser("AM:" + refusal.get(), Username, true);
+                return;
+            }
+        }
+
+        // only units that keep their damage can be in a bad condition
+        if (CampaignMain.campaignMain.isKeepingDamage()) {
 
             if (armiesContainEnginedUnit(p.getArmies())) {
                 CampaignMain.campaignMain.toUser(
@@ -239,7 +252,8 @@ public class ActivateCommand implements Command {
                 return;
             }
 
-            if (CampaignMain.campaignMain.getBooleanConfig("UseSimpleRepair") &&
+            if (CampaignMain.campaignMain.isUsingAdvanceRepair() &&
+                      CampaignMain.campaignMain.getBooleanConfig("UseSimpleRepair") &&
                       armiesDamagedUnits(p.getArmies())) {
                 CampaignMain.campaignMain.toUser("AM:You may not activate while units in your armies have damage.",
                       Username,
@@ -442,7 +456,7 @@ public class ActivateCommand implements Command {
             java.util.Iterator<Unit> units = army.getUnits().iterator();
             while (units.hasNext()) {
                 mekwars.server.campaign.SUnit unit = (mekwars.server.campaign.SUnit) units.next();
-                if (UnitUtils.isCored(unit.getEntity())) {
+                if (UnitUtils.isCored(unit.getEntity()) || UnitAssessment.isInoperable(unit.getEntity())) {
                     return true;
                 }
             }
@@ -513,10 +527,7 @@ public class ActivateCommand implements Command {
 
                 // check RL/LL on a standard mek
                 mekwars.server.campaign.SUnit unit = (mekwars.server.campaign.SUnit) units.next();
-                if (UnitUtils.hasArmorDamage(unit.getEntity())) {
-                    return true;
-                }
-                if (UnitUtils.hasCriticalDamage(unit.getEntity())) {
+                if (UnitAssessment.isDamaged(unit.getEntity())) {
                     return true;
                 }
             }

@@ -114,9 +114,12 @@ class MercenaryPilotsTest {
         List<Integer> none = List.of();
         Map<Field, List<NamedPilotRules.Level>> noLevels = Map.of();
 
-        assertThrows(IllegalArgumentException.class, () -> new PilotTrainingRules(prices, none, 200, 2, true, 2, 60));
-        assertThrows(IllegalArgumentException.class, () -> new PilotTrainingRules(prices, prices, 200, 0, true, 2, 60));
-        assertThrows(IllegalArgumentException.class, () -> new PilotTrainingRules(prices, prices, -1, 2, true, 2, 60));
+        assertThrows(IllegalArgumentException.class, () -> new PilotTrainingRules(prices, none, 200, 2, true, 2, 60,
+              TrainingLimit.NONE));
+        assertThrows(IllegalArgumentException.class, () -> new PilotTrainingRules(prices, prices, 200, 0, true, 2, 60,
+              TrainingLimit.NONE));
+        assertThrows(IllegalArgumentException.class, () -> new PilotTrainingRules(prices, prices, -1, 2, true, 2, 60,
+              TrainingLimit.NONE));
         assertThrows(IllegalArgumentException.class, () -> new NamedPilotRules(4, 150, 200, 100, 20, noLevels));
     }
 }

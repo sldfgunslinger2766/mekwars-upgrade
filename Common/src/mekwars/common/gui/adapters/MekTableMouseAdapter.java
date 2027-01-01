@@ -45,8 +45,10 @@ import java.awt.event.MouseEvent;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.FilteredImageSource;
+import java.text.MessageFormat;
 import java.util.Enumeration;
 import java.util.LinkedList;
+import java.util.OptionalInt;
 import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import java.util.TreeMap;
@@ -71,6 +73,7 @@ import mekwars.common.campaign.CBMUnit;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.pilot.Pilot;
+import mekwars.common.chaos.ChaosRules;
 import mekwars.common.gui.AttackMenu;
 import mekwars.common.gui.MekInfo;
 import mekwars.common.gui.UnitDetails;
@@ -80,7 +83,9 @@ import mekwars.common.gui.dialogs.CustomUnitDialog;
 import mekwars.common.gui.dialogs.PromotePilotDialog;
 import mekwars.common.gui.filters.AlphaFilter;
 import mekwars.common.gui.panels.CHQPanel;
+import mekwars.common.util.MunitionUtils;
 import mekwars.common.util.UnitUtils;
+import mekwars.common.util.unitdamage.RepairOffer;
 
 /**
  * Mouse/action handler attached to the unit ("Mek") table shown on the {@link CHQPanel} (the player's
@@ -1372,6 +1377,10 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     menuItem.setActionCommand(String.format("CMU|%s|%s", row, col));
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
+
+                    if (chqPanel.getClient().isUsingRepairShop()) {
+                        addRepairShopMenu(popup, cm);
+                    }
 
                     // "Repairs" submenu only appears under the advanced-repairs ruleset (chqPanel.useAdvanceRepairs()).
                     if (chqPanel.useAdvanceRepairs()) {
@@ -2719,6 +2728,10 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                       BulkRepairDialog.TYPE_BULK,
                       BulkRepairDialog.UNIT_TYPE_SINGLE);
             }
+            // RSH (Repair Shop): the service, the unit, and the price that the menu has shown
+            case "RSH" -> chqPanel.getClient().sendChat(String.format("%sc REPAIRSHOP#%s#%s#%s",
+                  IClient.CAMPAIGN_PREFIX, stringTokenizer.nextToken(), stringTokenizer.nextToken(),
+                  stringTokenizer.nextToken()));
             // SUR ("Repair Unit", simple-repair ruleset): same dialog as BUR but in TYPE_SIMPLE mode.
             case "SUR" -> {
                 int row = MathUtility.parseInt(stringTokenizer.nextToken(), 0);
@@ -3087,5 +3100,35 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
         // Table is repainted unconditionally after the switch, whether or not a case matched, so any
         // GUI-visible state changes made above (or by the server's async response) are reflected promptly.
         chqPanel.getTableMeks().repaint();
+    }
+
+    /** Adds what the Repair Shop can do for a unit, with the prices. Nothing is added for a unit that needs nothing. */
+    private void addRepairShopMenu(JPopupMenu popup, CUnit unit) {
+        IClient client = chqPanel.getClient();
+        RepairOffer offer = RepairOffer.find(unit.getEntity(), new ChaosRules(client::getServerConfigs),
+              ammo -> !MunitionUtils.isBanned(client.getData().getServerBannedAmmo(), ammo),
+              client.getPlayer().getCampaignMonth().getPauseRepairTime()).orElseThrow();
+        if (offer.isEmpty()) {
+            return;
+        }
+        JMenu shop = new JMenu(MESSAGES.getString("repairShop"));
+        addRepairShopItem(shop, unit, "repair", offer.repair(), offer.isWaitingAfterRepair());
+        addRepairShopItem(shop, unit, "armor", offer.armor(), offer.isWaitingAfterArmor());
+        addRepairShopItem(shop, unit, "rearm", offer.rearm(), false);
+        popup.add(shop);
+    }
+
+    private void addRepairShopItem(JMenu shop, CUnit unit, String service, OptionalInt price,
+          boolean isWaiting) {
+        if (price.isPresent()) {
+            String text = MessageFormat.format(MESSAGES.getString("repairShop." + service), price.getAsInt());
+            if (isWaiting) {
+                text += MESSAGES.getString("repairShop.waits");
+            }
+            JMenuItem item = new JMenuItem(text);
+            item.setActionCommand(String.format("RSH|%s|%s|%s", service, unit.getId(), price.getAsInt()));
+            item.addActionListener(this);
+            shop.add(item);
+        }
     }
 }

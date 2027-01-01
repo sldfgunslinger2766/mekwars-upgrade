@@ -81,6 +81,8 @@ class ChaosRulesTest {
               ChaosSetting.CAMPAIGN_SYSTEM.getValue().choices());
         assertEquals(List.of(MercenaryPilots.values()).stream().map(MercenaryPilots::getKey).toList(),
               ChaosSetting.MERCENARY_PILOTS.getValue().choices());
+        assertEquals(List.of(TrainingLimit.values()).stream().map(TrainingLimit::getKey).toList(),
+              ChaosSetting.CHAOS_TRAINING_LIMIT.getValue().choices());
     }
 
     @Test
@@ -93,6 +95,18 @@ class ChaosRulesTest {
         assertEquals(6000, rules.getMercenaryRules().getBattleLimit(2));
         assertEquals(20, rules.getMercenaryTraining().getGunneryPrice(5, true));
         assertEquals(3, rules.getReputationRules().afterBattle(1, TrackResult.SUCCESSFUL, TrackResult.UNSUCCESSFUL));
+    }
+
+    @Test
+    void theFixedRateDependsOnTheSizeOfTheForce() {
+        WarchestRules formula = rules(Map.of("ChaosForceSize", "Binary")).getWarchestRules();
+        WarchestRules fixed = rules(Map.of("ChaosFixedExchangeRate", "true", "ChaosForceSize", "Binary"))
+                                    .getWarchestRules();
+
+        assertEquals(0, formula.getFixedRate(true));
+        assertEquals(0, formula.getFixedRate(false));
+        assertEquals(10, fixed.getFixedRate(true));
+        assertEquals(20, fixed.getFixedRate(false));
     }
 
     @Test
@@ -118,6 +132,12 @@ class ChaosRulesTest {
           "CONTRACT_SALVAGE_STEPS | Exchange:5 | false", "CONTRACT_BASE_PAY_STEPS | Exchange | false",
           "CONTRACT_SUPPORT_STEPS | Straight:5, Battle:10 | true", "CONTRACT_SUPPORT_STEPS | 5 | false",
           "CONTRACT_SUPPORT_STEPS | Battle: | false", "CONTRACT_COMMAND_STEPS | House,, House | false",
+          "CONTRACT_MONTHS_SHORT_2 | 0-1-1, 1-0-1, 2-0-0, 0-2-0, 0-0-2, 1-1-0 | true",
+          "CONTRACT_MONTHS_SHORT_2 | 0-1-1, 1-0-1, 2-0-0, 0-2-0, 0-0-2 | false",
+          "CONTRACT_MONTHS_SHORT_2 | 0-1-1, 1-0-1, 2-0-0, 0-2-0, 0-0-2, 1-1-1 | false",
+          "CONTRACT_MONTHS_SHORT_2 | 0-1-1, 1-0-1, 2-0-0, 0-2-0, 0-0-2, 1-1 | false",
+          "CONTRACT_MONTHS_SHORT_2 | 0-1-1, 1-0-1, 2-0-0, 0-2-0, 0-0-2, 1--1 | false",
+          "CONTRACT_TRACKS_RAID | 1, 1, 1 | false",
           "NAMED_PILOT_EDGE_LEVELS | 10:1, 20:2 | true", "NAMED_PILOT_EDGE_LEVELS | 20:1, 10:2 | false",
           "NAMED_PILOT_EDGE_LEVELS | 10 | false", "NAMED_PILOT_EDGE_LEVELS | 10:-1 | false" })
     void valuesAreChecked(ChaosSetting setting, String value, boolean isValid) {

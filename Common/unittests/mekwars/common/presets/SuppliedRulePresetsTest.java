@@ -42,6 +42,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 
 import mekwars.common.chaos.CampaignParts;
 import mekwars.common.chaos.CampaignSystem;
@@ -49,8 +50,20 @@ import mekwars.common.chaos.ChaosRules;
 import mekwars.common.chaos.ChaosSetting;
 import mekwars.common.chaos.ContractRules;
 import mekwars.common.chaos.ContractRules.Term;
+import mekwars.common.chaos.ContractType;
 import mekwars.common.chaos.MercenaryPilots;
+import mekwars.common.chaos.PriceRules;
+import mekwars.common.chaos.PriceRules.Crew;
+import mekwars.common.chaos.PriceRules.Experience;
+import mekwars.common.chaos.PriceRules.Ware;
+import mekwars.common.chaos.RepairRules.AmmoLevel;
+import mekwars.common.chaos.RepairRules.Condition;
+import mekwars.common.chaos.RepairRules.DamagedUnit;
+import mekwars.common.chaos.RepairRules.UnitKind;
+import mekwars.common.chaos.RepairTimeSetting;
+import mekwars.common.chaos.RepairWait;
 import mekwars.common.chaos.TrackResult;
+import mekwars.common.chaos.TrainingLimit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -61,7 +74,7 @@ class SuppliedRulePresetsTest {
         Path folder = Path.of(System.getProperty("mekwars.templates"), "client-dist")
                             .resolve(RulePresetFolder.DEFAULT_PATH);
         List<RulePresetFolder.Entry> entries = new RulePresetFolder(folder).list(RulePresetGroup.CHAOS_CAMPAIGN);
-        assertEquals(3, entries.size());
+        assertEquals(4, entries.size());
         return entries.stream().filter(entry -> name.equals(entry.getName())).findFirst().orElseThrow();
     }
 
@@ -75,7 +88,7 @@ class SuppliedRulePresetsTest {
 
     /** A setting that is added later must be added to the presets of its system, too. */
     @ParameterizedTest
-    @CsvSource({ "Campaign Operations, CHAOS_CAMPAIGN", "Draconis Reach, MERCENARIES", "Hinterlands, MERCENARIES" })
+    @CsvSource({ "Campaign Operations, CHAOS_CAMPAIGN", "Tukayyid, CHAOS_CAMPAIGN", "Draconis Reach, MERCENARIES", "Hinterlands, MERCENARIES" })
     void aPresetHasAllSettingsOfItsSystem(String name, CampaignSystem system) throws IOException {
         RulePresetFolder.Entry entry = find(name);
 
@@ -95,7 +108,7 @@ class SuppliedRulePresetsTest {
 
     /** With a preset, "Custom" begins as a copy of its system, and the operator changes what should be different. */
     @ParameterizedTest
-    @CsvSource({ "Campaign Operations", "Draconis Reach", "Hinterlands" })
+    @CsvSource({ "Campaign Operations", "Tukayyid", "Draconis Reach", "Hinterlands" })
     void customBeginsAsTheSystemOfThePreset(String name) throws IOException {
         Map<String, String> values = new HashMap<>(find(name).content().preset().values());
         CampaignParts parts = getRules(name).getParts();
@@ -121,5 +134,66 @@ class SuppliedRulePresetsTest {
               hinterlands.getReputationRules().afterBattle(0, TrackResult.SUCCESSFUL, TrackResult.UNSUCCESSFUL));
         assertEquals(7, hinterlands.getReputationRules().afterContractBroken(10, 3500, 3500));
         assertTrue(hinterlands.getMercenaryRules().isUnitCountAllowed(1, 9, 0));
+    }
+
+    /** The book rolls for the time between two battles of a month; the older one always has the standard time. */
+    @Test
+    void onlyDraconisReachRollsForRepairTime() throws IOException {
+        Map<String, String> draconis = find("Draconis Reach").content().preset().values();
+        Map<String, String> hinterlands = find("Hinterlands").content().preset().values();
+
+        for (RepairTimeSetting setting : RepairTimeSetting.values()) {
+            String expected = (setting == RepairTimeSetting.ROLL) ? "true" : setting.getDefaultValue();
+            assertEquals(expected, draconis.get(setting.getKey()), setting.getKey());
+        }
+        assertEquals("false", hinterlands.get(RepairTimeSetting.ROLL.getKey()));
+        assertEquals("false", hinterlands.get(RepairTimeSetting.OMNI_READY.getKey()));
+    }
+
+    /** Hinterlands, p. 132, and Draconis Reach, p. 144. */
+    @Test
+    void anExpeditionIsLongerInHinterlands() throws IOException {
+        assertEquals(3, getRules("Draconis Reach").getTrackRules().getLength(ContractType.EXPEDITION));
+        assertEquals(6, getRules("Hinterlands").getTrackRules().getLength(ContractType.EXPEDITION));
+    }
+
+    @Test
+    void tukayyidDiffersFromCampaignOperations() throws IOException {
+        ChaosRules tukayyid = getRules("Tukayyid");
+        ChaosRules operations = getRules("Campaign Operations");
+
+        assertEquals(30, tukayyid.getWarchestRepairs().getRearmPrice(Map.of(AmmoLevel.STANDARD, 3)));
+        assertEquals(10, operations.getWarchestRepairs().getRearmPrice(Map.of(AmmoLevel.STANDARD, 3)));
+        assertEquals(RepairWait.DAMAGED, tukayyid.getWarchestRepairs().repairWait());
+        assertEquals(RepairWait.NONE, operations.getWarchestRepairs().repairWait());
+        assertTrue(tukayyid.isNewUnitWaiting());
+        assertFalse(operations.isNewUnitWaiting());
+        assertEquals(5, tukayyid.getWarchestRules().getFixedRate(true));
+        assertEquals(10, tukayyid.getWarchestRules().getFixedRate(false));
+        assertEquals(0, operations.getWarchestRules().getFixedRate(false));
+        assertTrue(tukayyid.getWarchestRules().doSupportPointsExpire());
+        assertFalse(operations.getWarchestRules().doSupportPointsExpire());
+        assertEquals(TrainingLimit.SKILLS_OR_ABILITY, tukayyid.getWarchestTraining().limit());
+        assertEquals(TrainingLimit.ONE_STEP, operations.getWarchestTraining().limit());
+    }
+
+    /** Battle of Tukayyid, p. 16, with the errata 4.0: the Clans pay the same as ComStar. */
+    @Test
+    void tukayyidHasTheFlatPricesOfTheBook() throws IOException {
+        ChaosRules tukayyid = getRules("Tukayyid");
+        PriceRules prices = tukayyid.getWarchestPrices();
+
+        for (boolean isClan : List.of(true, false)) {
+            Ware unit = new Ware(UnitKind.MEK, 50, 0, 1500, isClan, !isClan);
+            assertEquals(1000, prices.getBuyingPrice(unit));
+            assertEquals(250, prices.getSellingPrice(unit, true));
+            assertEquals(0, prices.getSellingPrice(unit, false));
+            assertEquals(13, prices.getReconfigurePrice(50, isClan));
+            assertEquals(OptionalInt.of(100), prices.getHiringPrice(Crew.MEK_PILOT, 0, Experience.REGULAR, isClan));
+            assertEquals(OptionalInt.of(100), prices.getHiringPrice(Crew.MEK_PILOT, 0, Experience.VETERAN, isClan));
+            assertEquals(30, prices.getHealingPrice(Crew.MEK_PILOT, 1, isClan));
+            DamagedUnit damaged = new DamagedUnit(UnitKind.MEK, 50, 0, isClan, true, Condition.DAMAGED);
+            assertEquals(150, tukayyid.getWarchestRepairs().getRepairPrice(damaged));
+        }
     }
 }

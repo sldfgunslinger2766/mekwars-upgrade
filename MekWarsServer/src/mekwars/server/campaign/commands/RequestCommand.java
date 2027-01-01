@@ -52,6 +52,7 @@ package mekwars.server.campaign.commands;
 import megamek.logging.MMLogger;
 import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.RepairShop;
 import mekwars.server.campaign.pilot.SPilot;
 
 /**
@@ -520,6 +521,7 @@ public class RequestCommand implements Command {
                     }
                 }
 
+                RepairShop.receivePurchase(mek);
                 p.addUnit(mek, true);// give the actual unit...
                 results.append(mek.getModelName());
                 results.append(", ");

@@ -49,11 +49,14 @@
 
 package mekwars.server.campaign.operations;
 
+import java.util.StringTokenizer;
+
 import megamek.common.interfaces.IEntityRemovalConditions;
 import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
 import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.RepairShop;
 
 
 /**
@@ -132,9 +135,7 @@ public class OperationEntity {
                 RAint = Integer.parseInt(ST.nextToken());
                 gyrohits = Integer.parseInt(ST.nextToken());
                 cockpitType = Integer.parseInt(ST.nextToken());
-                if (CampaignMain.campaignMain.isUsingAdvanceRepair() && ST.hasMoreElements()) {
-                    unitDamage = ST.nextToken();
-                }
+                readDamage(ST, true);
                 unitFileName = ST.nextToken();
                 mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(ownerName);
                 if (player != null) {
@@ -150,9 +151,7 @@ public class OperationEntity {
                 isImmobile = Boolean.parseBoolean(ST.nextToken());
                 crewDead = Boolean.parseBoolean(ST.nextToken());
                 mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(ownerName);
-                if (CampaignMain.campaignMain.isUsingAdvanceRepair() && ST.hasMoreElements()) {
-                    unitDamage = ST.nextToken();
-                }
+                readDamage(ST, true);
                 if (player != null && ID != -1) {
                     mekwars.server.campaign.SUnit currUnit = player.getUnit(ID);
                     if (currUnit != null && currUnit.getPilot() != null) //auto-assigned artillery throwing NPEs
@@ -169,21 +168,31 @@ public class OperationEntity {
                     if (currUnit != null && currUnit.getPilot() != null) //auto-assigned artillery throwing NPEs
                     {currUnit.setLastCombatPilot(currUnit.getPilot().getPilotId());}
                 }
+                readDamage(ST, false);
                 unitFileName = ST.nextToken();
             }
 
-            /*
-             * Note: don't need to do anything special for infantry.
-             */
-            //else if (mmUnitType == SUnit.INFANTRY)
-
-            //check range. used to determine whether or not arty is overun.
-            if (ST.hasMoreElements()) {this.setOffBoardRange(Integer.parseInt(ST.nextToken()));}
+            // ProtoMeks, battle armor and infantry only have their damage here. Crews on foot do not even have that.
+            while (ST.hasMoreTokens()) {
+                String field = ST.nextToken();
+                if (field.contains("%")) {
+                    unitDamage = RepairShop.getKeptDamage(false, field);
+                } else {
+                    //check range. used to determine whether or not arty is overun.
+                    setOffBoardRange(Integer.parseInt(field));
+                }
+            }
         } catch (Exception ex) {
             LOGGER.error("Error while parsing the following String: " + s);
             LOGGER.error(ex, "");
         }
     }//end OperationEntity()
+
+    private void readDamage(StringTokenizer report, boolean isMekOrVehicle) {
+        if (CampaignMain.campaignMain.isKeepingDamage() && report.hasMoreTokens()) {
+            unitDamage = RepairShop.getKeptDamage(isMekOrVehicle, report.nextToken());
+        }
+    }
 
     /**
      * Secondary constructor. Uses information from DeathTree.

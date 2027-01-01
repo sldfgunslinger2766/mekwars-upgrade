@@ -33,11 +33,13 @@
 
 package mekwars.common.chaos;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
 
+import jakarta.annotation.Nullable;
 import megamek.logging.MMLogger;
 import mekwars.common.chaos.CampaignParts.PilotRules;
 import mekwars.common.chaos.CampaignParts.PriceSource;
@@ -49,6 +51,7 @@ import mekwars.common.chaos.PriceRules.Crew;
 import mekwars.common.chaos.PriceRules.Experience;
 import mekwars.common.chaos.PriceRules.Healing;
 import mekwars.common.chaos.PriceRules.Hiring;
+import mekwars.common.chaos.RepairRules.DamagedUnit;
 
 /**
  * Makes the rules of the Chaos Campaign from the settings of the operator. A value that is impossible or missing is
@@ -104,6 +107,54 @@ public final class ChaosRules {
             case CLASSIC -> Optional.empty();
             case CHAOS_CAMPAIGN -> Optional.of(getWarchestRepairs());
             case MERCENARIES -> Optional.of(getMercenaryRepairs());
+        };
+    }
+
+    /** @return {@code true} if the Repair Shop repairs units for support points, {@code false} if the repairs of MekWars count */
+    public boolean hasRepairShop() {
+        return getParts().repairs() != PriceSource.CLASSIC;
+    }
+
+    /**
+     * @return after how many hours a unit can fight again even if its player had no battle; 0 if only a battle counts
+     */
+    public int getRepairWaitHours() {
+        return getNumber((getParts().repairs() == PriceSource.MERCENARIES) ? ChaosSetting.MERCENARY_REPAIR_WAIT_HOURS
+                               : ChaosSetting.CHAOS_REPAIR_WAIT_HOURS);
+    }
+
+    /**
+     * @param unit   a unit before its repair
+     * @param isOmni {@code true} for an Omni unit
+     * @param time   the time for repairs between two battles of the same month, or {@code null} at any other time
+     *
+     * @return {@code true} if the unit misses the next battle after the repair; never without a Repair Shop
+     */
+    public boolean isWaitNeededFor(DamagedUnit unit, boolean isOmni, @Nullable RepairTime time) {
+        if (time != null) {
+            return hasRepairShop() && time.isWaitNeededFor(unit, isOmni, settings);
+        }
+        return getRepairs().filter(repairs -> repairs.repairWait().isNeededFor(unit)).isPresent();
+    }
+
+    /** @return {@code true} if units that players buy miss the next battle */
+    public boolean isNewUnitWaiting() {
+        return switch (getParts().repairs()) {
+            case CLASSIC -> false;
+            case CHAOS_CAMPAIGN -> getSwitch(ChaosSetting.CHAOS_NEW_UNITS_WAIT);
+            case MERCENARIES -> getSwitch(ChaosSetting.MERCENARY_NEW_UNITS_WAIT);
+        };
+    }
+
+    /**
+     * @return the prices for the troopers of infantry that the Repair Shop replaces, from the same book as those for repairs;
+     *       empty if there is no Repair Shop
+     */
+    public Optional<PriceRules> getTrooperPrices() {
+        return switch (getParts().repairs()) {
+            case CLASSIC -> Optional.empty();
+            case CHAOS_CAMPAIGN -> Optional.of(getWarchestPrices());
+            case MERCENARIES -> Optional.of(getMercenaryPrices());
         };
     }
 
@@ -163,18 +214,38 @@ public final class ChaosRules {
 
     /** @return the exchange of the currencies of the Chaos Campaign */
     public WarchestRules getWarchestRules() {
+        boolean hasFixedRate = getSwitch(ChaosSetting.CHAOS_FIXED_EXCHANGE_RATE);
+        int size = getForceSize();
         return new WarchestRules(getNumber(ChaosSetting.CHAOS_START_WARCHEST_POINTS),
               getNumber(ChaosSetting.CHAOS_START_SUPPORT_POINTS), getNumber(ChaosSetting.CHAOS_WARCHEST_POINTS_PER_MONTH),
               getNumber(ChaosSetting.CHAOS_UNITS_PER_FORMATION),
               getSwitch(ChaosSetting.CHAOS_ALLOW_SUPPORT_TO_WARCHEST), getNumbers(ChaosSetting.CHAOS_TECHNOLOGY_LIMITS),
-              getNumbers(ChaosSetting.CHAOS_TECHNOLOGY_MODIFIERS));
+              getNumbers(ChaosSetting.CHAOS_TECHNOLOGY_MODIFIERS),
+              hasFixedRate ? getNumbers(ChaosSetting.CHAOS_CLAN_EXCHANGE_RATES).get(size) : 0,
+              hasFixedRate ? getNumbers(ChaosSetting.CHAOS_OTHER_EXCHANGE_RATES).get(size) : 0,
+              getSwitch(ChaosSetting.CHAOS_SUPPORT_POINTS_EXPIRE));
+    }
+
+    /** @return the row of the size that the operator has chosen, in all lists with a value for each size */
+    private int getForceSize() {
+        return ChaosSetting.CHAOS_FORCE_SIZE.getValue().choices().indexOf(getText(ChaosSetting.CHAOS_FORCE_SIZE));
+    }
+
+    /** @return how large forces are that are bought by BV in the Chaos Campaign */
+    public ForceRules getForceRules() {
+        int size = getForceSize();
+        return new ForceRules(getNumbers(ChaosSetting.CHAOS_FORCE_BUDGETS).get(size),
+              getNumber(ChaosSetting.CHAOS_PILOT_DISCOUNT_STEPS), getNumbers(ChaosSetting.CHAOS_FREE_SUPPORT).get(size),
+              getNumber(ChaosSetting.CHAOS_SUPPORT_BUDGET_VALUE), getNumber(ChaosSetting.CHAOS_SUPPORT_BATTLE_VALUE),
+              getSwitch(ChaosSetting.CHAOS_SUPPORT_UNITS_ONLY));
     }
 
     /** @return the training of pilots in the Chaos Campaign */
     public PilotTrainingRules getWarchestTraining() {
         return new PilotTrainingRules(getNumbers(ChaosSetting.CHAOS_GUNNERY_PRICES),
               getNumbers(ChaosSetting.CHAOS_PILOTING_PRICES), getNumber(ChaosSetting.CHAOS_ABILITY_PRICE),
-              getNumber(ChaosSetting.CHAOS_IDLE_TRAINING_FACTOR), false, 0, 0);
+              getNumber(ChaosSetting.CHAOS_IDLE_TRAINING_FACTOR), false, 0, 0,
+              TrainingLimit.find(getText(ChaosSetting.CHAOS_TRAINING_LIMIT)).orElseThrow());
     }
 
     /** @return limits, pay and prices of the mercenaries */
@@ -208,7 +279,8 @@ public final class ChaosRules {
               getNumbers(ChaosSetting.MERCENARY_PILOTING_PRICES), getNumber(ChaosSetting.MERCENARY_ABILITY_PRICE),
               getNumber(ChaosSetting.MERCENARY_IDLE_TRAINING_FACTOR),
               getSwitch(ChaosSetting.MERCENARY_TRAINING_BETWEEN_CONTRACTS),
-              getNumber(ChaosSetting.MERCENARY_FREE_ADVANCES), getNumber(ChaosSetting.MERCENARY_BATTLE_VALUE_PER_ADVANCE));
+              getNumber(ChaosSetting.MERCENARY_FREE_ADVANCES), getNumber(ChaosSetting.MERCENARY_BATTLE_VALUE_PER_ADVANCE),
+              TrainingLimit.NONE);
     }
 
     /** @return the rules for Reputation */
@@ -227,12 +299,12 @@ public final class ChaosRules {
 
     /** @return the prices of repairs and ammunition in the Chaos Campaign */
     public RepairRules getWarchestRepairs() {
-        return new RepairRules(getNumber(ChaosSetting.CHAOS_REPAIR_ARMOR_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_STRUCTURE_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_CRIPPLED_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_DESTROYED_PERCENT), getSwitch(ChaosSetting.CHAOS_REPAIR_ARMOR_ADDED), getNumber(ChaosSetting.CHAOS_REPAIR_CLAN_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_VEHICLE_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_BATTLE_ARMOR_PERCENT), getDecimal(ChaosSetting.CHAOS_REPAIR_SUIT_PRICE), getNumber(ChaosSetting.CHAOS_REPAIR_PROTO_MEK_PERCENT), getSwitch(ChaosSetting.CHAOS_REARM_PER_TON), getNumber(ChaosSetting.CHAOS_REARM_INTRODUCTORY), getNumber(ChaosSetting.CHAOS_REARM_STANDARD), getNumber(ChaosSetting.CHAOS_REARM_ADVANCED));
+        return new RepairRules(getNumber(ChaosSetting.CHAOS_REPAIR_ARMOR_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_STRUCTURE_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_CRIPPLED_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_DESTROYED_PERCENT), getSwitch(ChaosSetting.CHAOS_REPAIR_ARMOR_ADDED), getNumber(ChaosSetting.CHAOS_REPAIR_CLAN_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_VEHICLE_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_BATTLE_ARMOR_PERCENT), getDecimal(ChaosSetting.CHAOS_REPAIR_SUIT_PRICE), getNumber(ChaosSetting.CHAOS_REPAIR_PROTO_MEK_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_LARGE_CRAFT_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_LARGE_CRAFT_MAXIMUM), RepairWait.find(getText(ChaosSetting.CHAOS_REPAIR_WAIT)).orElseThrow(), getSwitch(ChaosSetting.CHAOS_REARM_PER_TON), getSwitch(ChaosSetting.CHAOS_REPAIR_ARMOR_FIRST), getNumber(ChaosSetting.CHAOS_REARM_INTRODUCTORY), getNumber(ChaosSetting.CHAOS_REARM_STANDARD), getNumber(ChaosSetting.CHAOS_REARM_ADVANCED));
     }
 
     /** @return the prices of repairs and ammunition for mercenaries */
     public RepairRules getMercenaryRepairs() {
-        return new RepairRules(getNumber(ChaosSetting.MERCENARY_REPAIR_ARMOR_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_STRUCTURE_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_CRIPPLED_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_DESTROYED_PERCENT), getSwitch(ChaosSetting.MERCENARY_REPAIR_ARMOR_ADDED), getNumber(ChaosSetting.MERCENARY_REPAIR_CLAN_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_VEHICLE_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_BATTLE_ARMOR_PERCENT), getDecimal(ChaosSetting.MERCENARY_REPAIR_SUIT_PRICE), getNumber(ChaosSetting.MERCENARY_REPAIR_PROTO_MEK_PERCENT), getSwitch(ChaosSetting.MERCENARY_REARM_PER_TON), getNumber(ChaosSetting.MERCENARY_REARM_INTRODUCTORY), getNumber(ChaosSetting.MERCENARY_REARM_STANDARD), getNumber(ChaosSetting.MERCENARY_REARM_ADVANCED));
+        return new RepairRules(getNumber(ChaosSetting.MERCENARY_REPAIR_ARMOR_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_STRUCTURE_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_CRIPPLED_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_DESTROYED_PERCENT), getSwitch(ChaosSetting.MERCENARY_REPAIR_ARMOR_ADDED), getNumber(ChaosSetting.MERCENARY_REPAIR_CLAN_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_VEHICLE_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_BATTLE_ARMOR_PERCENT), getDecimal(ChaosSetting.MERCENARY_REPAIR_SUIT_PRICE), getNumber(ChaosSetting.MERCENARY_REPAIR_PROTO_MEK_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_LARGE_CRAFT_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_LARGE_CRAFT_MAXIMUM), RepairWait.find(getText(ChaosSetting.MERCENARY_REPAIR_WAIT)).orElseThrow(), getSwitch(ChaosSetting.MERCENARY_REARM_PER_TON), getSwitch(ChaosSetting.MERCENARY_REPAIR_ARMOR_FIRST), getNumber(ChaosSetting.MERCENARY_REARM_INTRODUCTORY), getNumber(ChaosSetting.MERCENARY_REARM_STANDARD), getNumber(ChaosSetting.MERCENARY_REARM_ADVANCED));
     }
 
     /** @return the terms of contracts and how they are negotiated */
@@ -245,6 +317,32 @@ public final class ChaosRules {
                     Term.SALVAGE, getList(ChaosSetting.CONTRACT_SALVAGE_STEPS),
                     Term.SUPPORT, getList(ChaosSetting.CONTRACT_SUPPORT_STEPS),
                     Term.TRANSPORT, getList(ChaosSetting.CONTRACT_TRANSPORT_STEPS)));
+    }
+
+    /** @return how long a contract is, how many tracks it has, and in which months */
+    public TrackRules getTrackRules() {
+        List<Integer> raid = getNumbers(ChaosSetting.CONTRACT_TRACKS_RAID);
+        List<Integer> garrison = getNumbers(ChaosSetting.CONTRACT_TRACKS_GARRISON);
+        Map<ContractType, Integer> lengths = Map.of(
+              ContractType.RAID, getNumber(ChaosSetting.CONTRACT_LENGTH_RAID),
+              ContractType.EXPEDITION, getNumber(ChaosSetting.CONTRACT_LENGTH_EXPEDITION),
+              ContractType.GARRISON, getNumber(ChaosSetting.CONTRACT_LENGTH_GARRISON),
+              ContractType.RETAINER, getNumber(ChaosSetting.CONTRACT_LENGTH_RETAINER),
+              ContractType.INVASION, getNumber(ChaosSetting.CONTRACT_LENGTH_INVASION));
+        return new TrackRules(lengths, Map.of(ContractType.RAID, raid, ContractType.EXPEDITION, raid,
+              ContractType.GARRISON, garrison, ContractType.RETAINER, garrison,
+              ContractType.INVASION, getNumbers(ChaosSetting.CONTRACT_TRACKS_INVASION)),
+              getNumber(ChaosSetting.MIN_BATTLES_PER_CONTRACT), getNumber(ChaosSetting.CONTRACT_SHORT_MONTHS),
+              getMonths(ChaosSetting.CONTRACT_MONTHS_SHORT_1, ChaosSetting.CONTRACT_MONTHS_SHORT_2,
+                    ChaosSetting.CONTRACT_MONTHS_SHORT_3),
+              getMonths(ChaosSetting.CONTRACT_MONTHS_LONG_1, ChaosSetting.CONTRACT_MONTHS_LONG_2,
+                    ChaosSetting.CONTRACT_MONTHS_LONG_3, ChaosSetting.CONTRACT_MONTHS_LONG_4,
+                    ChaosSetting.CONTRACT_MONTHS_LONG_5, ChaosSetting.CONTRACT_MONTHS_LONG_6));
+    }
+
+    private List<List<List<Integer>>> getMonths(ChaosSetting... columns) {
+        return Arrays.stream(columns).map(column -> getList(column).stream().map(ChaosValue::splitMonths).toList())
+                     .toList();
     }
 
     private List<String> getList(ChaosSetting setting) {

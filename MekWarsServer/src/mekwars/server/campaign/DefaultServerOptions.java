@@ -54,6 +54,7 @@ import mekwars.common.BuildingWithoutFactory;
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.chaos.ChaosSetting;
+import mekwars.common.chaos.RepairTimeSetting;
 
 /**
  * @author Torren Oct 22, 2004 Loads the default settings for the server config If any configs are added please add them
@@ -554,6 +555,7 @@ public class DefaultServerOptions {
         defaults.setProperty("ShowFactionRanks", "true");
         defaults.setProperty("NewbieHouseName", "Solaris Training Company");
         defaults.setProperty("UseStaticMaps", "false");
+        defaults.setProperty("AllowSpaceBattles", "false");
         defaults.setProperty("DisableWeather", "false");
         defaults.setProperty("SaveEverySlice", "4");
         defaults.setProperty("ExperienceForBay", "500");
@@ -1526,6 +1528,9 @@ public class DefaultServerOptions {
         defaults.setProperty("UseCampaignMonths", "false");
         defaults.setProperty("AllowSittingOut", "true");
         defaults.setProperty("BattlesPerMonth", "1");
+        for (RepairTimeSetting setting : RepairTimeSetting.values()) {
+            defaults.setProperty(setting.getKey(), setting.getDefaultValue());
+        }
         for (ChaosSetting setting : ChaosSetting.values()) {
             defaults.setProperty(setting.getKey(), setting.getDefaultValue());
         }

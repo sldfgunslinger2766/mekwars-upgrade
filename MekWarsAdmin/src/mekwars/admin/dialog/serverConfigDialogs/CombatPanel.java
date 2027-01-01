@@ -128,6 +128,11 @@ public class CombatPanel extends JPanel {
         baseCheckBox.setName("UseStaticMaps");
         combatCBoxGrid.add(baseCheckBox);
 
+        baseCheckBox = new JCheckBox(MESSAGES.getString("allowSpaceBattles"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("allowSpaceBattles.toolTip"));
+        baseCheckBox.setName("AllowSpaceBattles");
+        combatCBoxGrid.add(baseCheckBox);
+
         baseCheckBox = new JCheckBox(MESSAGES.getString("disableWeather"));
         baseCheckBox.setToolTipText(MESSAGES.getString("disableAllWeatherConditions.toolTip"));
         baseCheckBox.setName("DisableWeather");

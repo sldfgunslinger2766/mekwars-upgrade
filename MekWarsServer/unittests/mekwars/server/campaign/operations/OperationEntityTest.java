@@ -170,4 +170,32 @@ class OperationEntityTest {
         assertTrue(new OperationEntity("Hanse", 1, IEntityRemovalConditions.REMOVE_SALVAGEABLE, 0, 5, true)
               .isSalvagable());
     }
+
+    /** Only the Repair Shop can repair units other than Meks and vehicles. */
+    @Test
+    void readsTheDamageOfAllUnitsForTheRepairShop() {
+        String infantry = "3*Hanse*1*0*" + Unit.INFANTRY + "* *%%-0%20%-%%-%%-*8";
+        String fighter = "3*Hanse*1*0*" + Unit.AERO + "* *true*false*false*%%-%%-%%-%%-SI%3%-*a.blk";
+        String vehicle = "3*Hanse*1*0*" + Unit.VEHICLE + "* *true*false*false*%%-%%-%%-%%-SENSORS%1%-*a.blk";
+
+        campaign.set("CampaignSystem", "ChaosCampaign");
+        assertEquals("%%-0%20%-%%-%%-", new OperationEntity(infantry).getUnitDamage());
+        assertEquals(8, new OperationEntity(infantry).getOffBoardRange());
+        assertEquals("%%-%%-%%-%%-SI%3%-", new OperationEntity(fighter).getUnitDamage());
+        assertEquals("a.blk", new OperationEntity(fighter).getUnitFileName());
+        assertEquals("%%-%%-%%-%%-SENSORS%1%-", new OperationEntity(vehicle).getUnitDamage());
+
+        campaign.set("CampaignSystem", "Classic").set("UseAdvanceRepair", true);
+        assertEquals("", new OperationEntity(infantry).getUnitDamage());
+        assertEquals("", new OperationEntity(fighter).getUnitDamage());
+        assertEquals("a.blk", new OperationEntity(fighter).getUnitFileName());
+        assertEquals("%%-%%-%%-%%-", new OperationEntity(vehicle).getUnitDamage());
+    }
+
+    @Test
+    void aCrewOnFootHasNoDamage() {
+        campaign.set("CampaignSystem", "ChaosCampaign");
+
+        assertEquals(8, new OperationEntity("3*Hanse*1*0*" + Unit.INFANTRY + "* *8").getOffBoardRange());
+    }
 }

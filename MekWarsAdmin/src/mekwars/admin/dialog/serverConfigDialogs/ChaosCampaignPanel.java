@@ -139,7 +139,8 @@ public class ChaosCampaignPanel extends JPanel {
         for (ChaosSetting setting : ChaosSetting.values()) {
             if (setting.getSection() == section) {
                 Kind kind = setting.getValue().kind();
-                if ((kind == Kind.NUMBERS) || (kind == Kind.LEVELS) || (kind == Kind.TERMS)) {
+                if ((kind == Kind.NUMBERS) || (kind == Kind.LEVELS) || (kind == Kind.TERMS)
+                          || (kind == Kind.MONTHS)) {
                     table.addSetting(setting, createHiddenField(setting, fields));
                 } else {
                     addRow(grid, setting, createControl(setting, fields));
@@ -201,11 +202,16 @@ public class ChaosCampaignPanel extends JPanel {
     private static SettingTable createTable(Section section) {
         return switch (section) {
             case WARCHEST -> new SettingTable((row, rows) -> "FDCBA".substring(row, row + 1), MESSAGES.getString("rating"), false);
+            case WARCHEST_RATES, WARCHEST_FORCE -> new SettingTable(
+                  (row, rows) -> MESSAGES.getString("choice." + ChaosSetting.CHAOS_FORCE_SIZE.getValue().choices().get(row)),
+                  MESSAGES.getString("forceSize"), false);
             case WARCHEST_TRAINING, MERCENARY_TRAINING -> new SettingTable(
                   ChaosCampaignPanel::getSkillStep,
                   MESSAGES.getString("skill"), true);
             case NAMED_PILOTS -> new SettingTable((row, rows) -> Integer.toString(row + 1), MESSAGES.getString("improvement"), true);
             case CONTRACTS -> new SettingTable((row, rows) -> Integer.toString(row + 1), MESSAGES.getString("step"), true);
+            case TRACK_COUNTS -> new SettingTable((row, rows) -> Integer.toString(row + 2), MESSAGES.getString("twoDice"), false);
+            case TRACK_MONTHS -> new SettingTable((row, rows) -> Integer.toString(row + 1), MESSAGES.getString("oneDie"), false);
             default -> null;
         };
     }

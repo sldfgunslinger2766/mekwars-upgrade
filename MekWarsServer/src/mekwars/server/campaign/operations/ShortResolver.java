@@ -69,8 +69,12 @@ import mekwars.common.util.UnitFileNames;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SArmy;
+import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.bot.BotSettings;
+import mekwars.server.campaign.chaos.PilotTraining;
+import mekwars.server.campaign.chaos.WarchestExchange;
 import mekwars.server.campaign.months.CampaignMonths;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.util.ELORanking;
@@ -303,6 +307,7 @@ public class ShortResolver {
         // set to reporting status
         so.changeStatus(ShortOperation.STATUS_REPORTING);
         so.getReporter().setWinnersAndLosers(so.getWinners(), so.getLosers());
+        endTimeBetweenBattles();
 
         if (so.preCapturedUnits.size() > 0) {
 
@@ -339,6 +344,24 @@ public class ShortResolver {
         checkAllPlayersForRestockMC();
 
     }// end resolveShortAttack
+
+    /**
+     * What the Chaos Campaign has between two battles ends with this one: support points, and the training of pilots.
+     * Battles without effects do not count.
+     */
+    private void endTimeBetweenBattles() {
+        if (nonDestructionMode) {
+            return;
+        }
+        for (java.util.Map.Entry<String, SPlayer> entry : allPlayers.entrySet()) {
+            SPlayer player = entry.getValue();
+            SArmy army = allArmies.get(entry.getKey());
+            if ((player != null) && (army != null) && !BotPlayers.isBot(player.getName())) {
+                WarchestExchange.expireSupportPoints(player);
+                PilotTraining.noteBattle(player, army);
+            }
+        }
+    }
 
     public void init(ShortOperation so) {
         /*
@@ -453,6 +476,7 @@ public class ShortResolver {
          * Send messages to the players, remove them from fighting status, and
          * inform them of any immunity they may have received.
          */
+        CampaignMonths.RepairTimeRoll repairTime = CampaignMonths.rollRepairTime();
         for (mekwars.server.campaign.SPlayer currPlayer : allPlayers.values()) {
 
             // send messages
@@ -507,7 +531,7 @@ public class ShortResolver {
 
             // set immunity && make unbusy
             CampaignMain.campaignMain.getImmunityThread().addImmunePlayer(currPlayer);
-            boolean hasDowntime = CampaignMonths.endBattle(currPlayer, nonDestructionMode);
+            boolean hasDowntime = CampaignMonths.endBattle(currPlayer, nonDestructionMode, repairTime);
             if (so.isFromReserve() || hasDowntime) {
                 currPlayer.setFighting(false, true);
             } else {
@@ -676,6 +700,7 @@ public class ShortResolver {
 
         allArmies.put(winnerName.toLowerCase(), winnerA);
         allArmies.put(loserName.toLowerCase(), loserA);
+        endTimeBetweenBattles();
 
         if (so.preCapturedUnits.size() > 0) {
 
@@ -813,8 +838,10 @@ public class ShortResolver {
         // set immunity && make unbusy
         LOGGER.debug("Autoreporting debug [" + so.getShortID() + "]:" + "set immunity && make unbusy");
         CampaignMain.campaignMain.getImmunityThread().addImmunePlayer(winner);
-        boolean hasDowntime = (winner != null) && CampaignMonths.endBattle(winner, nonDestructionMode);
-        CampaignMonths.endBattle(loser, nonDestructionMode);
+        CampaignMonths.RepairTimeRoll repairTime = CampaignMonths.rollRepairTime();
+        boolean hasDowntime = (winner != null)
+                                    && CampaignMonths.endBattle(winner, nonDestructionMode, repairTime);
+        CampaignMonths.endBattle(loser, nonDestructionMode, repairTime);
         if ((so.isFromReserve() || hasDowntime) && (winner != null)) {
             winner.setFighting(false, true);// return AFR players to reserve
         } else if (winner != null) {
@@ -1298,7 +1325,7 @@ public class ShortResolver {
              * repair and salvage costs.
              */
             int salvageAndRepairCosts = 0;
-            if (unitCosts.containsKey(currName) && !CampaignMain.campaignMain.isUsingAdvanceRepair()) {
+            if (unitCosts.containsKey(currName) && !CampaignMain.campaignMain.isKeepingDamage()) {
                 salvageAndRepairCosts = unitCosts.get(currName);
             }
 
@@ -4022,7 +4049,7 @@ public class ShortResolver {
                         }
 
                         if ((oEntity.getRemovalReason() == IEntityRemovalConditions.REMOVE_EJECTED) &&
-                                  CampaignMain.campaignMain.isUsingAdvanceRepair() &&
+                                  CampaignMain.campaignMain.isKeepingDamage() &&
                                   !nonDestructionMode) {
                             UnitUtils.destroyCockPit(unit.getEntity());
                         }

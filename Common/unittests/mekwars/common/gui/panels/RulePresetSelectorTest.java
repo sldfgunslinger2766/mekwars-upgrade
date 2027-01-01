@@ -45,6 +45,7 @@ import java.util.List;
 import java.util.Map;
 
 import mekwars.common.chaos.ChaosSetting;
+import mekwars.common.chaos.RepairTimeSetting;
 import mekwars.common.presets.RulePreset;
 import mekwars.common.presets.RulePresetFolder;
 import mekwars.common.presets.RulePresetGroup;
@@ -109,6 +110,9 @@ class RulePresetSelectorTest {
         settings.put("UseCampaignMonths", "false");
         settings.put("AllowSittingOut", "true");
         settings.put("BattlesPerMonth", "1");
+        for (RepairTimeSetting setting : RepairTimeSetting.values()) {
+            settings.put(setting.getKey(), setting.getDefaultValue());
+        }
         selector = new TestSelector();
     }
 

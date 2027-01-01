@@ -111,6 +111,7 @@ import mekwars.common.campaign.operations.BotSurrenderRule;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.campaign.operations.MapAllowance;
+import mekwars.common.chaos.ChaosRules;
 import mekwars.common.commands.AcknowledgeSignOnPlayerCommand;
 import mekwars.common.commands.ClientCommandFactory;
 import mekwars.common.commands.CommPCmd;
@@ -2476,9 +2477,20 @@ public final class MWDedHost extends GameHost implements IClient {
     }
 
     @Override
+    public boolean isKeepingDamage() {
+        return isUsingRepairShop() || isUsingAdvanceRepairs();
+    }
+
+    @Override
+    public boolean isUsingRepairShop() {
+        return new ChaosRules(this::getserverConfigs).hasRepairShop();
+    }
+
+    @Override
     public boolean isUsingAdvanceRepairs() {
-        return Boolean.parseBoolean(getserverConfigs("UseAdvanceRepair")) ||
-                     Boolean.parseBoolean(getserverConfigs("UseSimpleRepair"));
+        boolean isSet = Boolean.parseBoolean(getserverConfigs("UseAdvanceRepair"))
+                              || Boolean.parseBoolean(getserverConfigs("UseSimpleRepair"));
+        return isSet && !isUsingRepairShop();
     }
 
     @Override
@@ -2501,11 +2513,11 @@ public final class MWDedHost extends GameHost implements IClient {
             if ((ent instanceof Mek) && (ent.getInternal(Mek.LOC_CENTER_TORSO) <= 0)) {
                 serverSend("IPU|"
                                  + SerializeEntity.serializeEntity(ent, true, true,
-                      isUsingAdvanceRepairs()));
+                      isKeepingDamage()));
             } else {
                 serverSend("IPU|"
                                  + SerializeEntity.serializeEntity(ent, true, false,
-                      isUsingAdvanceRepairs()));
+                      isKeepingDamage()));
             }
         }
     }
@@ -2526,7 +2538,7 @@ public final class MWDedHost extends GameHost implements IClient {
         //GameReporter.prepareReport(myGame, usingAdvancedRepairs, buildingTemplate)
 
         StringBuilder result = prepareReport(new GameWrapper(((Game) myServer.getGame())),
-              isUsingAdvanceRepairs(),
+              isKeepingDamage(),
               null);
         // the server ignores this unless the operation has buildings
         result.append("BL*").append(getBuildingsLeft());
@@ -2589,7 +2601,7 @@ public final class MWDedHost extends GameHost implements IClient {
             if (PlayerBots.isBotOfPlayer(ent.getOwner())) {
                 continue;
             }
-            result.append(SerializeEntity.serializeEntity(ent, true, false, isUsingAdvanceRepairs()));
+            result.append(SerializeEntity.serializeEntity(ent, true, false, isKeepingDamage()));
             result.append("#");
         }
         en = ((Game)myServer.getGame()).getGraveyardEntities();
@@ -2598,7 +2610,7 @@ public final class MWDedHost extends GameHost implements IClient {
             if (PlayerBots.isBotOfPlayer(ent.getOwner())) {
                 continue;
             }
-            result.append(SerializeEntity.serializeEntity(ent, true, false, isUsingAdvanceRepairs()));
+            result.append(SerializeEntity.serializeEntity(ent, true, false, isKeepingDamage()));
             result.append("#");
 
         }
@@ -2608,7 +2620,7 @@ public final class MWDedHost extends GameHost implements IClient {
             if (PlayerBots.isBotOfPlayer(ent.getOwner())) {
                 continue;
             }
-            result.append(SerializeEntity.serializeEntity(ent, true, false, isUsingAdvanceRepairs()));
+            result.append(SerializeEntity.serializeEntity(ent, true, false, isKeepingDamage()));
             result.append("#");
         }
         en = ((Game)myServer.getGame()).getRetreatedEntities();
@@ -2617,7 +2629,7 @@ public final class MWDedHost extends GameHost implements IClient {
             if (PlayerBots.isBotOfPlayer(ent.getOwner())) {
                 continue;
             }
-            result.append(SerializeEntity.serializeEntity(ent, true, false, isUsingAdvanceRepairs()));
+            result.append(SerializeEntity.serializeEntity(ent, true, false, isKeepingDamage()));
             result.append("#");
         }
 

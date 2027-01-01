@@ -34,6 +34,7 @@
 package mekwars.server.campaign.months;
 
 import megamek.logging.MMLogger;
+import mekwars.common.chaos.RepairTime;
 
 /**
  * The campaign month of one player. Months are the abstract time between the battles of this player: they have nothing
@@ -51,6 +52,7 @@ public final class PlayerMonth {
     private static final int SAVED_VALUES = 4;
     private static final int SAVED_VALUES_WITH_GROUPS = 7;
     private static final int SAVED_VALUES_WITH_BATTLES = 9;
+    private static final int SAVED_VALUES_WITH_REPAIR_TIME = 10;
     private static final int UNKNOWN = -1;
 
     private int number = 1;
@@ -59,6 +61,8 @@ public final class PlayerMonth {
     /** How many battles are left in this month; always 0 in the downtime, and never 0 outside of it. */
     private int battlesLeft = 0;
     private int battlesFought = 0;
+    /** Only has a meaning during a pause. */
+    private RepairTime repairTime = RepairTime.STANDARD;
     /** How many months for everyone and for the faction this player has received; see {@link MonthGrants}. */
     private int receivedForEveryone = UNKNOWN;
     private int factionId = UNKNOWN;
@@ -99,8 +103,16 @@ public final class PlayerMonth {
         return !isDowntime && (battlesFought > 0);
     }
 
+    /**
+     * @return how much time there is for repairs during a pause; always the standard at any other time
+     */
+    public synchronized RepairTime getRepairTime() {
+        return repairTime;
+    }
+
     private void beginDowntime() {
         isDowntime = true;
+        repairTime = RepairTime.STANDARD;
         battlesLeft = 0;
     }
 
@@ -109,12 +121,14 @@ public final class PlayerMonth {
      *
      * @param battlesPerMonth how many battles a month has now. If that is less than at the start of this month, the lower
      *                        number counts
+     * @param pauseRepairTime how much time there is for repairs if a pause begins
      *
      * @return {@code true} if the downtime has begun, {@code false} if there is only a pause
      */
-    synchronized boolean endBattle(int battlesPerMonth) {
+    synchronized boolean endBattle(int battlesPerMonth, RepairTime pauseRepairTime) {
         hasSatOut = false;
         battlesFought++;
+        repairTime = pauseRepairTime;
         battlesLeft = Math.min(battlesLeft - 1, battlesPerMonth - battlesFought);
         if (battlesLeft <= 0) {
             beginDowntime();
@@ -154,6 +168,7 @@ public final class PlayerMonth {
 
     private void beginBattles(int battles) {
         battlesFought = 0;
+        repairTime = RepairTime.STANDARD;
         battlesLeft = isDowntime ? 0 : Math.max(1, battles);
     }
 
@@ -237,7 +252,7 @@ public final class PlayerMonth {
     public synchronized String toSaveText() {
         return SAVE_PREFIX + number + SAVE_SEPARATOR + isDowntime + SAVE_SEPARATOR + hasSatOut + SAVE_SEPARATOR
                      + receivedForEveryone + SAVE_SEPARATOR + factionId + SAVE_SEPARATOR + receivedForFaction
-                     + SAVE_SEPARATOR + battlesLeft + SAVE_SEPARATOR + battlesFought;
+                     + SAVE_SEPARATOR + battlesLeft + SAVE_SEPARATOR + battlesFought + SAVE_SEPARATOR + repairTime;
     }
 
     /**
@@ -250,7 +265,8 @@ public final class PlayerMonth {
     }
 
     /**
-     * Reads a saved month. A damaged one changes nothing. In older files a month that is ready has one battle left.
+     * Reads a saved month. A damaged one changes nothing. In older files a month that is ready has one battle left,
+     * and the time for repairs is the standard.
      *
      * @param text the result of {@link #toSaveText()}
      */
@@ -268,6 +284,8 @@ public final class PlayerMonth {
                 savedBattlesLeft = Integer.parseInt(values[7]);
                 savedBattlesFought = Integer.parseInt(values[8]);
             }
+            RepairTime savedRepairTime = (values.length >= SAVED_VALUES_WITH_REPAIR_TIME) ? RepairTime.valueOf(values[9])
+                                               : RepairTime.STANDARD;
             if (isSavedDowntime ? (savedBattlesLeft != 0) : (savedBattlesLeft < 1)) {
                 throw new IllegalArgumentException("impossible number of battles");
             }
@@ -282,6 +300,7 @@ public final class PlayerMonth {
             isDowntime = isSavedDowntime;
             battlesLeft = savedBattlesLeft;
             battlesFought = savedBattlesFought;
+            repairTime = savedRepairTime;
             hasSatOut = Boolean.parseBoolean(values[3]);
         } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException exception) {
             LOGGER.warn("The saved campaign month \"{}\" is not valid. The player starts again in month {}.", text,

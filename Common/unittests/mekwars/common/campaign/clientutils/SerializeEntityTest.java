@@ -35,6 +35,7 @@ package mekwars.common.campaign.clientutils;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
@@ -48,8 +49,11 @@ import java.util.Collections;
 import java.util.List;
 
 import megamek.common.loaders.MekSummaryCache;
+import megamek.common.units.AeroSpaceFighter;
 import megamek.common.units.BipedMek;
+import megamek.common.units.EjectedCrew;
 import megamek.common.units.Entity;
+import megamek.common.units.Infantry;
 import megamek.common.units.Mek;
 import megamek.common.units.Tank;
 import mekwars.common.Unit;
@@ -113,5 +117,24 @@ class SerializeEntityTest {
         when(entity.getOwner().getName()).thenReturn("Ann");
         when(entity.getChassis()).thenReturn("Vedette");
         when(entity.getModel()).thenReturn("");
+    }
+
+    /** The server tells the damage from the range of artillery by the percent sign. Crews on foot are not repaired. */
+    @Test
+    void allUnitsReportTheirDamageIfTheyKeepIt() {
+        assertTrue(line(Infantry.class, true).endsWith("*%%-%%-%%-%%-*"));
+        assertFalse(line(Infantry.class, false).contains("%"));
+        assertTrue(line(AeroSpaceFighter.class, true).contains("*%%-%%-%%-%%-"));
+        assertFalse(line(AeroSpaceFighter.class, false).contains("%"));
+        assertFalse(line(EjectedCrew.class, true).contains("%"));
+    }
+
+    private String line(Class<? extends Entity> type, boolean isKeepingDamage) {
+        Entity unit = mock(type, RETURNS_DEEP_STUBS);
+        prepare(unit, 7);
+        when(unit.getKills()).thenReturn(Collections.emptyEnumeration());
+        when(unit.getEquipment()).thenReturn(List.of());
+        when(unit.getAmmo()).thenReturn(List.of());
+        return SerializeEntity.serializeEntity(unit, true, false, isKeepingDamage);
     }
 }

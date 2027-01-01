@@ -194,8 +194,8 @@ public final class ServerConfigurationDialog implements ActionListener {
         ConfigPane.addTab(MESSAGES.getString("bvOptions"), null, battleValuePanel, MESSAGES.getString("battleValue"));
         ConfigPane.addTab(MESSAGES.getString("campaignMonths"), null, campaignMonthsPanel, MESSAGES.getString("campaignMonths.toolTip"));
         ConfigPane.addTab(MESSAGES.getString("chaosCampaign"), null, new ChaosCampaignPanel(List.of(
-              List.of(Section.GENERAL, Section.CUSTOM, Section.WARCHEST),
-              List.of(Section.WARCHEST_TRAINING, Section.WARCHEST_REPAIR), List.of(Section.WARCHEST_PRICES))),
+              List.of(Section.GENERAL, Section.CUSTOM, Section.WARCHEST, Section.WARCHEST_RATES),
+              List.of(Section.WARCHEST_TRAINING, Section.WARCHEST_REPAIR), List.of(Section.WARCHEST_PRICES, Section.WARCHEST_FORCE))),
               MESSAGES.getString("chaosCampaign.toolTip"));
         ConfigPane.addTab(MESSAGES.getString("chaosMercenaries"), null, new ChaosCampaignPanel(List.of(
               List.of(Section.MERCENARY_CURRENCY, Section.FORCE_LIMITS, Section.CONTRACT_PAY),
@@ -204,6 +204,8 @@ public final class ServerConfigurationDialog implements ActionListener {
         ConfigPane.addTab(MESSAGES.getString("chaosContracts"), null, new ChaosCampaignPanel(List.of(
               List.of(Section.CONTRACTS), List.of(Section.MERCENARY_REPAIR), List.of(Section.MERCENARY_PRICES))),
               MESSAGES.getString("chaosContracts.toolTip"));
+        ConfigPane.addTab(MESSAGES.getString("chaosTracks"), null, new ChaosCampaignPanel(List.of(
+              List.of(Section.TRACK_COUNTS, Section.TRACK_MONTHS))), MESSAGES.getString("chaosTracks.toolTip"));
         ConfigPane.addTab(MESSAGES.getString("christmasUnits"), null, christmasPanel, MESSAGES.getString("merryChristmas"));
         ConfigPane.addTab(MESSAGES.getString("combat"), null, combatPanel, MESSAGES.getString("combat"));
         ConfigPane.addTab(MESSAGES.getString("defection"), null, defectionPanel, MESSAGES.getString("defectionConfiguration"));

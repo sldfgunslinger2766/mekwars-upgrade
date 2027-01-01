@@ -52,6 +52,7 @@ package mekwars.server.campaign.commands;
 import mekwars.common.Unit;
 import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.RepairShop;
 
 /**
  * Sells a unit directly to another player, without the black market.
@@ -303,6 +304,7 @@ public class DirectSellUnitCommand implements Command {
                                                ".", pBuyer.getName(), true);
 
         pSeller.removeUnit(m.getId(), true);
+        RepairShop.receivePurchase(m);
         pBuyer.addUnit(m, true);
 
         if (p.mayAcquireWelfareUnits()) {

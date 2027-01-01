@@ -50,6 +50,8 @@ import java.util.regex.Pattern;
 
 import megamek.common.TechConstants;
 import megamek.common.units.Entity;
+import megamek.common.universe.Faction2;
+import megamek.common.universe.Factions2;
 import megamek.logging.MMLogger;
 import mekwars.common.BMEquipment;
 import mekwars.common.BuildingWithoutFactory;
@@ -62,6 +64,7 @@ import mekwars.common.util.StringUtils;
 import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitComponents;
 import mekwars.common.util.UnitUtils;
+import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.server.campaign.commands.Command;
 import mekwars.server.campaign.data.TimeUpdateHouse;
 import mekwars.server.campaign.market.IBuyer;
@@ -765,6 +768,21 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         getPilotQueues().setFactionCode(abbreviation);
     }
 
+    /**
+     * Tells whether this is a Clan: by the data of MegaMek for the abbreviation, for example {@code CJF}, or by the
+     * technology of the faction if MegaMek does not know it.
+     *
+     * @return {@code true} for a Clan
+     */
+    public boolean isClan() {
+        return Factions2.getInstance().getFaction(getAbbreviation())
+                     .map(Faction2::isClan)
+                     .orElse((getTechLevel() == TechConstants.T_CLAN_TW)
+                                   || (getTechLevel() == TechConstants.T_CLAN_ADVANCED)
+                                   || (getTechLevel() == TechConstants.T_CLAN_EXPERIMENTAL)
+                                   || (getTechLevel() == TechConstants.T_CLAN_UNOFFICIAL));
+    }
+
     public java.util.Hashtable<String, ComponentToCritsConverter> getComponentConverter() {
         return componentConverter;
     }
@@ -835,8 +853,8 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             result.append(getBaseGunner(u.getType()));
             result.append(getBasePilot(u.getType()));
         }
-        // if using AR, send damage information
-        if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
+        // the damage, if units keep it
+        if (CampaignMain.campaignMain.isKeepingDamage()) {
             result.append(UnitUtils.unitBattleDamage(currE, true));
         }
 
@@ -2936,13 +2954,11 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         // if we're donating all units, do so
         if (donateMechs) {
             StringBuilder hsUpdates = new StringBuilder();
-            boolean allowDamagedUnits = CampaignMain.campaignMain.isUsingAdvanceRepair() &&
+            boolean allowDamagedUnits = CampaignMain.campaignMain.isKeepingDamage() &&
                                               Boolean.parseBoolean(this.getConfig("AllowDonatingOfDamagedUnits"));
             for (SUnit currUnit : p.getUnits()) {
 
-                boolean damaged = (!UnitUtils.canStartUp(currUnit.getEntity()) ||
-                                         UnitUtils.hasArmorDamage(currUnit.getEntity()) ||
-                                         UnitUtils.hasCriticalDamage(currUnit.getEntity()));
+                boolean damaged = UnitAssessment.isDamaged(currUnit.getEntity());
 
                 if ((damaged && allowDamagedUnits) || !damaged) {
                     hsUpdates.append(addUnit(currUnit, false));

@@ -41,17 +41,19 @@ import java.util.Set;
 import megamek.codeUtilities.MathUtility;
 import megamek.common.units.Entity;
 import mekwars.common.util.UnitUtils;
+import mekwars.common.util.unitdamage.UnitAssessment;
+import mekwars.server.campaign.RepairShop.Service;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 
 /**
  * What players do with their force between battles. With campaign months, this is only possible during a downtime. Between
- * two battles of the same month, players can only reload ammunition and repair armor.
+ * two battles of the same month, players can only reload ammunition and repair armor, and the Repair Shop may have more time.
  */
 public enum DowntimeActivity {
     REARM("RELOADALLAMMO"),
     LOAD("SETUNITAMMO", "SETUNITAMMOBYCRIT", "REPOD"),
-    REPAIR("REPAIRUNIT", "SALVAGEUNIT", "SIMPLEREPAIR"),
+    REPAIR("REPAIRSHOP", "REPAIRUNIT", "SALVAGEUNIT", "SIMPLEREPAIR"),
     BUY("BID", "BUYBAYS", "BUYPARTS", "HIREANDREQUESTNEW", "HIREANDREQUESTUSED", "REQUEST", "REQUESTDONATED",
           "SOLCREATEUNIT", "USEREWARDPOINTS"),
     SELL("DIRECTSELLUNIT", "DONATE", "SCRAP", "SELL", "SELLBAYS", "TRANSFERUNIT"),
@@ -97,12 +99,13 @@ public enum DowntimeActivity {
      * @param arguments what follows the name
      * @param player    who sent it
      *
-     * @return {@code true} if the command only reloads ammunition or repairs armor
+     * @return {@code true} if the command only reloads ammunition or repairs armor, or if there is time for it
      */
     static boolean isPossibleInPause(String command, List<String> arguments, SPlayer player) {
         String name = command.toUpperCase(Locale.ROOT);
         return switch (name) {
             case "REPAIRUNIT" -> isArmorRepair(arguments);
+            case "REPAIRSHOP" -> isPossibleInShop(arguments, player);
             case "SIMPLEREPAIR" -> !arguments.isEmpty() && hasOnlyArmorDamage(player, arguments.getFirst());
             default -> AMMUNITION_COMMANDS.contains(name);
         };
@@ -113,6 +116,18 @@ public enum DowntimeActivity {
         return (arguments.size() > 3)
                      && (MathUtility.parseInt(arguments.get(2), 0) < UnitUtils.LOC_INTERNAL_ARMOR)
                      && MathUtility.parseBoolean(arguments.get(3), false);
+    }
+
+    /** The arguments are the service and the unit. The command itself explains wrong ones. */
+    private static boolean isPossibleInShop(List<String> arguments, SPlayer player) {
+        boolean isRepair = !arguments.isEmpty() && Service.REPAIR.isCalled(arguments.getFirst());
+        if (!isRepair || (arguments.size() < 2)) {
+            return true;
+        }
+        SUnit unit = player.getUnit(MathUtility.parseInt(arguments.get(1).trim(), -1));
+        Entity entity = (unit == null) ? null : unit.getEntity();
+        return (entity == null)
+                     || player.getPlayerMonth().getRepairTime().isCompleteRepairPossible(UnitAssessment.assess(entity));
     }
 
     /** This command repairs everything at once, so there must be nothing else to repair. */

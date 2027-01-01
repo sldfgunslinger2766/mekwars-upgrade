@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?><rulePreset group="ChaosCampaign" version="1">
     <name>Draconis Reach</name>
     <description>Chaos Campaign: Mercenaries with named pilots, 17 contract steps and Reputation for each contract. BV takes the place of battlefield support points. The values of the Chaos Campaign stay as they are.</description>
+    <setting name="RepairTimeRoll">true</setting>
+    <setting name="RepairTimeHastyUpTo">2</setting>
+    <setting name="RepairTimeStandardUpTo">9</setting>
+    <setting name="RepairTimeExtendedUpTo">11</setting>
+    <setting name="RepairTimeOmniReady">true</setting>
     <setting name="CampaignSystem">ChaosCampaignMercenaries</setting>
     <setting name="AllowSupportPointTransfer">false</setting>
     <setting name="MercenaryStartSupportPoints">3000</setting>
@@ -39,11 +44,17 @@
     <setting name="MercenaryRepairCrippledPercent">300</setting>
     <setting name="MercenaryRepairDestroyedPercent">500</setting>
     <setting name="MercenaryRepairArmorAdded">false</setting>
+    <setting name="MercenaryRepairArmorFirst">true</setting>
     <setting name="MercenaryRepairClanPercent">150</setting>
     <setting name="MercenaryRepairVehiclePercent">50</setting>
     <setting name="MercenaryRepairBattleArmorPercent">50</setting>
     <setting name="MercenaryRepairSuitPrice">0</setting>
     <setting name="MercenaryRepairProtoMekPercent">0</setting>
+    <setting name="MercenaryRepairLargeCraftPercent">10</setting>
+    <setting name="MercenaryRepairLargeCraftMaximum">3000</setting>
+    <setting name="MercenaryRepairWait">None</setting>
+    <setting name="MercenaryRepairWaitHours">24</setting>
+    <setting name="MercenaryNewUnitsWait">false</setting>
     <setting name="MercenaryRearmPerTon">true</setting>
     <setting name="MercenaryRearmIntroductory">10</setting>
     <setting name="MercenaryRearmStandard">10</setting>
@@ -58,6 +69,25 @@
     <setting name="ContractSupportSteps">Straight:0, Straight:20, Straight:40, Straight:60, Straight:70, Straight:80, Straight:90, Straight:100, Battle:10, Battle:20, Battle:30, Battle:40, Battle:50, Battle:75, Battle:100</setting>
     <setting name="ContractTransportSteps">-, -, -, -, 0, 25, 50, 75, 100</setting>
     <setting name="ContractExchangePercent">25</setting>
+    <setting name="ContractTracksRaid">1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3</setting>
+    <setting name="ContractTracksGarrison">0, 0, 0, 1, 1, 2, 2, 3, 4, 4, 5</setting>
+    <setting name="ContractTracksInvasion">2, 2, 2, 2, 3, 3, 4, 4, 5, 5, 6</setting>
+    <setting name="ContractLengthRaid">3</setting>
+    <setting name="ContractLengthExpedition">3</setting>
+    <setting name="ContractLengthGarrison">6</setting>
+    <setting name="ContractLengthRetainer">6</setting>
+    <setting name="ContractLengthInvasion">6</setting>
+    <setting name="MinBattlesPerContract">0</setting>
+    <setting name="ContractShortMonths">4</setting>
+    <setting name="ContractMonthsShort1">0-1-0, 0-1-0, 0-1-0, 0-0-1, 0-0-1, 1-0-0</setting>
+    <setting name="ContractMonthsShort2">0-1-1, 0-1-1, 0-1-1, 1-0-1, 0-0-2, 0-2-0</setting>
+    <setting name="ContractMonthsShort3">0-1-2, 1-1-1, 1-1-1, 0-2-1, 2-0-1, 2-1-0</setting>
+    <setting name="ContractMonthsLong1">0-0-1-0-0-0, 0-0-0-0-1-0, 0-1-0-0-0-0, 1-0-0-0-0-0, 0-0-0-0-0-1, 0-0-0-1-0-0</setting>
+    <setting name="ContractMonthsLong2">0-1-0-1-0-0, 0-0-1-0-1-0, 0-0-1-0-0-1, 0-1-1-0-0-0, 0-0-0-1-1-0, 0-0-2-0-0-0</setting>
+    <setting name="ContractMonthsLong3">0-1-0-1-0-1, 0-1-0-1-1-0, 0-1-1-1-0-0, 0-0-0-1-1-1, 0-2-0-1-0-0, 0-0-0-2-1-0</setting>
+    <setting name="ContractMonthsLong4">0-1-0-1-1-1, 0-1-1-1-1-0, 0-0-1-1-1-1, 0-2-0-1-0-1, 0-0-2-0-1-1, 0-2-1-0-1-0</setting>
+    <setting name="ContractMonthsLong5">0-1-1-1-1-1, 0-1-1-1-0-2, 0-2-0-2-0-1, 0-2-1-0-1-1, 0-2-2-1-0-0, 0-0-0-2-2-1</setting>
+    <setting name="ContractMonthsLong6">1-1-1-1-1-1, 0-2-1-1-1-1, 0-0-2-1-1-2, 0-1-1-2-1-1, 0-1-1-2-0-2, 0-1-2-2-1-0</setting>
     <setting name="CustomCurrency">Mercenaries</setting>
     <setting name="CustomPilots">NamedPilots</setting>
     <setting name="CustomPrices">Mercenaries</setting>

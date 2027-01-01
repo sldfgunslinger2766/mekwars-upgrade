@@ -50,6 +50,8 @@ import java.util.TreeMap;
 import java.util.stream.Stream;
 
 import megamek.common.battleArmor.BattleArmor;
+import megamek.common.units.Aero;
+import megamek.common.units.AeroSpaceFighter;
 import megamek.common.units.BipedMek;
 import megamek.common.units.Entity;
 import mekwars.common.Influences;
@@ -548,5 +550,41 @@ class ShortValidatorTest {
         when(pilot.getGunnery()).thenReturn(gunnery);
         when(pilot.getPiloting()).thenReturn(piloting);
         return pilot;
+    }
+
+    @Test
+    void spaceBattlesMustBeAllowed() {
+        assertTrue(attackInSpace(new AeroSpaceFighter()).contains(ShortValidator.SFAIL_COMMON_NO_SPACE_BATTLES));
+
+        campaign.set("AllowSpaceBattles", true);
+        assertEquals(List.of(), attackInSpace(new AeroSpaceFighter()));
+        assertEquals(List.of(ShortValidator.SFAIL_COMMON_NOT_FOR_SPACE), attackInSpace(new BipedMek()));
+    }
+
+    private List<Integer> attackInSpace(Entity entity) {
+        SArmy army = army("mek");
+        when(((SUnit) army.getUnits().getFirst()).getEntity()).thenReturn(entity);
+        ArrayList<Integer> failures = validator.validateShortAttacker(player, army,
+              operation("Attacker", "Attack", "MapMedium=2"), null, -1, false);
+        return failures;
+    }
+
+    @Test
+    void aWaitingUnitKeepsItsArmyOutOfBattle() {
+        campaign.set("CampaignSystem", "ChaosCampaign");
+        SArmy army = army("mek");
+        SUnit unit = (SUnit) army.getUnits().getFirst();
+        Aero fighter = new AeroSpaceFighter();
+        fighter.setSI(5);
+        when(unit.getEntity()).thenReturn(fighter);
+        Operation attack = operation("Attacker", "Attack", "");
+        assertEquals(List.of(), validator.validateShortAttacker(player, army, attack, null, -1, false));
+
+        when(unit.isWaiting()).thenReturn(true);
+
+        assertEquals(List.of(ShortValidator.SFAIL_COMMON_UNITS_NOT_READY),
+              validator.validateShortAttacker(player, army, attack, null, -1, false));
+        assertEquals(List.of(ShortValidator.SFAIL_COMMON_UNITS_NOT_READY),
+              validator.validateShortDefender(player, army, operation("Defender", "Defend", ""), null));
     }
 }

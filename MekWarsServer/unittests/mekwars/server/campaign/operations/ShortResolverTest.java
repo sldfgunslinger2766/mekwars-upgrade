@@ -66,6 +66,7 @@ import megamek.common.units.Mek;
 import mekwars.common.Unit;
 import mekwars.common.campaign.operations.DefaultOperation;
 import mekwars.common.campaign.operations.Operation;
+import mekwars.common.chaos.RepairTime;
 import mekwars.server.campaign.ImmunityThread;
 import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SHouse;
@@ -73,6 +74,7 @@ import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.TestCampaign;
+import mekwars.server.campaign.chaos.PlayerPoints;
 import mekwars.server.campaign.months.PlayerMonth;
 import mekwars.server.campaign.pilot.SPilot;
 import org.junit.jupiter.api.AfterEach;
@@ -444,6 +446,24 @@ class ShortResolverTest {
             assertEquals(1, player.getPlayerMonth().getBattlesLeft());
             verify(player).setFighting(false, true);
         }
+    }
+
+    @Test
+    void bothSidesHaveTheSameTimeForRepairs() {
+        useMonths();
+        campaign.set("BattlesPerMonth", 2).set("CampaignSystem", "ChaosCampaign").set("RepairTimeRoll", true);
+        // the first roll is an eleven, and any other would be a two
+        doReturn(5, 4, 0).when(campaign.main()).getRandomNumber(6);
+        for (SPlayer player : List.of(hanse, romano)) {
+            player.getPlayerMonth().load("cm:3:false:false:0:1:0:2:0");
+            when(player.getUnits()).thenReturn(new Vector<>());
+            when(player.getPoints()).thenReturn(new PlayerPoints());
+        }
+
+        new ShortResolver().resolveShortAttack(operation, battle, "Hanse", "Romano");
+
+        assertEquals(RepairTime.EXTENDED, hanse.getPlayerMonth().getRepairTime());
+        assertEquals(RepairTime.EXTENDED, romano.getPlayerMonth().getRepairTime());
     }
 
     @Test

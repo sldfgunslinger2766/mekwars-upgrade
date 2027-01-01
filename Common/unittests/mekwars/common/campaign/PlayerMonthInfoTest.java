@@ -35,8 +35,10 @@ package mekwars.common.campaign;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import mekwars.common.chaos.RepairTime;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -45,14 +47,17 @@ import org.junit.jupiter.params.provider.ValueSource;
 class PlayerMonthInfoTest {
     @Test
     void messageOfTheServerIsRead() {
-        PlayerMonthInfo month = PlayerMonthInfo.parse("14#false#false#2#true");
+        PlayerMonthInfo month = PlayerMonthInfo.parse("14#false#false#2#true#EXTENDED");
 
-        assertEquals(new PlayerMonthInfo(14, false, false, 2, true), month);
+        assertEquals(new PlayerMonthInfo(14, false, false, 2, true, RepairTime.EXTENDED), month);
+        assertEquals(RepairTime.EXTENDED, month.getPauseRepairTime());
+        assertNull(PlayerMonthInfo.parse("14#false#false#2#false#STANDARD").getPauseRepairTime());
         assertTrue(month.isKnown());
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "", "14", "14#true", "14#true#false", "x#true#false#0#false", "14#true#false#x#false" })
+    @ValueSource(strings = { "", "14", "14#true", "14#true#false", "x#true#false#0#false", "14#true#false#x#false#STANDARD",
+                             "14#true#false#0#false", "14#true#false#0#false#SLOW" })
     void incompleteMessageIsUnknown(String text) {
         assertFalse(PlayerMonthInfo.parse(text).isKnown());
     }

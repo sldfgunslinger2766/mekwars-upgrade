@@ -35,6 +35,26 @@ New MM 0.49
   campaign month of the player, or for each calendar month if UseCampaignMonths is off. With campaign months the exchange
   is only possible in the downtime. Staff can give WP with grantwarchestpoints#player#amount. Battles do not pay WP yet.
 + Server Creation Wizard: the page for the server asks for the campaign system and for the WP and SP of a new player.
++ Chaos Campaign: the Repair Shop repairs and rearms units of all types for SP, at once and without technicians: Meks,
+  vehicles, fighters, ProtoMeks, battle armor and infantry. They keep their damage and used ammunition after a battle, and
+  units that cannot fight must be repaired before they are activated. Players use the menu "Repair Shop" of a unit, which
+  shows the prices, or repairshop#repair, armor or rearm#unit#highest price.
+  - It replaces simple and advanced repairs in campaigns with "Repairs" from a book of the Chaos Campaign. Other campaigns do
+    not change.
+  - New: ChaosRepairArmorFirst and MercenaryRepairArmorFirst (on), so that players can repair only the armor of a unit.
+  - Another kind of ammunition is free, but its bin is empty until the unit is rearmed.
+  - DropShips, JumpShips, WarShips and space stations have a price of their own, because no book has one: a percentage of the
+    normal price (ChaosRepairLargeCraftPercent, 10) and a highest price (ChaosRepairLargeCraftMaximum, 3000). Mercenaries
+    have the same settings with their own names.
+  - Units can miss the next battle after a repair (ChaosRepairWait, None by default) or after they were bought
+    (ChaosNewUnitsWait, off). The wait ends with the next battle of the player, by sitting out, or after
+    ChaosRepairWaitHours (24). Attacks from reserve cannot be made with such units, nor with units that cannot fight.
+  - New preset "Tukayyid": ammunition by the ton, and repaired or bought units miss the next battle.
+    Its prices are those of the book with its errata: the same for the Clans and for pilots of all levels.
+  - Update the dedicated hosts with the server: older ones do not report the damage of these campaigns.
++ Battles in space: the setting "Allow Space Battles" (AllowSpaceBattles, page Combat) is OFF by default. Operations with the
+  map "Space" cannot be started before you turn it on. Only fighters, small craft, DropShips and larger ships can take part,
+  and the operation must allow armies without Meks (MinAttackerMeks and MinDefenderMeks 0).
 + The window for training shows the price that the server charges, also for gunnery and piloting together and for gifted
   pilots.
 + Gifted pilots can buy training with the default settings. GiftedPercent is a number in percent (5 for 5% off); before,
@@ -74,7 +94,7 @@ New MM 0.49
 + On servers for single player factions, planets of nobody keep their warehouses after a restart.
 + A new campaign only gets the planet Solaris VII if the training faction has no planet in planets.xml.
 + Rule presets: the new page "Rule Presets" of the server configuration saves a group of settings under a name and loads it
-  again: the campaign months and the Chaos Campaign. "Campaign Operations", "Draconis Reach" and "Hinterlands" come with it. Loading first shows what would change, and only fills in the window: the
+  again: the campaign months and the Chaos Campaign. "Campaign Operations", "Tukayyid", "Draconis Reach" and "Hinterlands" come with it. Loading first shows what would change, and only fills in the window: the
   server gets the changes with OK. The files are in data/rulepresets of the client and can be passed on to others.
 + Single player factions (AllowSinglePlayerFactions) work again. The owner can leave, but nobody else can defect to the
   faction. ForcedDefect still moves any player into it or out of it. The faction is dissolved when its last player defects,
@@ -118,6 +138,29 @@ New MM 0.49
   of battles before the downtime. Between them there is a pause, in which players can only reload ammunition and repair armor;
   they can fight again at once. The new command EndMonth, or the button "End month" in the player panel, begins the downtime
   early without the battles that are left. With 0 no month has a battle, and players only advance.
++ Repairs between two battles of a month, for campaigns with the Repair Shop: a unit with more than damaged armor can be
+  repaired in the pause, but misses the next battle of the month. Omni units that are not crippled are ready at once
+  (RepairTimeOmniReady, on). With "Roll for Repair Time" (RepairTimeRoll, off), 2D6 decide after each battle for both sides:
+  2 only armor and ammunition, 3-9 as above, 10-11 only crippled and destroyed units miss the battle, 12 only destroyed ones.
+  The limits are settings, too (RepairTimeHastyUpTo, RepairTimeStandardUpTo, RepairTimeExtendedUpTo). The preset Draconis
+  Reach turns the roll on. Ending the month also ends the wait, unless ChaosRepairWait or MercenaryRepairWait is used.
++ Chaos Campaign: Mercenaries: settings for the length of a contract, its number of battles (tracks) and their months, on the new page
+  "Mercenaries: Tracks" and in the rule presets. The defaults are the tables of Hot Spots: Draconis Reach, p. 147.
+  MinBattlesPerContract (0, as in the book) gives every contract a least number. Contracts do not exist yet, so these
+  settings have no effect so far.
++ Chaos Campaign: pilots who did not fight in the last battle of their player now pay more for training, as the books say
+  (ChaosIdleTrainingFactor 3, MercenaryIdleTrainingFactor 2; before, these settings had no effect). Operators: after the
+  update all pilots count as idle until their next battle. Set the factor to 1 to keep the old prices.
+  New settings, which change nothing until they are used:
+  - ChaosTrainingLimit: how much a pilot can learn between two battles.
+  - ChaosFixedExchangeRate, ChaosForceSize, ChaosClanExchangeRates and ChaosOtherExchangeRates: a fixed number of SP for a
+    WP, instead of one that depends on the units of the player.
+  - ChaosSupportPointsExpire: the SP that are left at a battle turn back into WP.
+  The preset Tukayyid uses all of them and has no limit for the exchange per month. Campaign Operations now allows one step
+  for each skill between two battles.
++ Chaos Campaign: settings for forces that are bought by BV, in the sizes Star, Binary and Trinary (ChaosForceBudgets), with an
+  advantage for the Clans, whose pilots cost less (ChaosPilotDiscountSteps), and one for ComStar, which can have a larger
+  force (ChaosFreeSupport, ChaosSupportBudgetValue, ChaosSupportBattleValue, ChaosSupportUnitsOnly). Nothing uses them yet.
 + Staff tools for campaign months: "Campaign Months..." in the moderator menu and in the menu of a player. Commands for
   moderators: ModAdvanceMonth, ModOpenDowntime and ModCampaignMonth (month and latest changes). Commands for administrators:
   AdminAdvanceMonthFaction, AdminAdvanceMonthAll and AdminSetMonth. Offline players get the months of their faction or of

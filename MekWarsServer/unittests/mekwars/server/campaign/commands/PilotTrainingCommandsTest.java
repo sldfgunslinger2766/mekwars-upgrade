@@ -50,9 +50,12 @@ import megamek.common.units.BipedMek;
 import megamek.common.units.Mek;
 import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
+import mekwars.common.chaos.TrainingState;
 import mekwars.server.campaign.SArmy;
+import mekwars.server.campaign.SPersonalPilotQueues;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
+import mekwars.server.campaign.chaos.PilotTraining;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.pilot.SPilotSkills;
 import org.junit.jupiter.api.BeforeEach;
@@ -297,6 +300,65 @@ class PilotTrainingCommandsTest extends CommandTestBase {
         campaign.set("CampaignSystem", "ChaosCampaign").set("ChaosGunneryPrices", "200").set("ChaosPilotingPrices", "150")
               .set("ChaosAbilityPrice", 100);
         when(hanse.getSupportPoints()).thenReturn(balance);
+        pilot.setTrainingState(TrainingState.FOUGHT);
+    }
+
+    @Test
+    void idlePilotsPayMoreUntilTheyFight() {
+        useSupportPoints(1000);
+        pilot.setTrainingState(TrainingState.IDLE);
+
+        promote("gunnery");
+
+        verify(hanse).addSupportPoints(-600);
+    }
+
+    @Test
+    void pilotsLearnOnlySoMuchUntilTheNextBattle() {
+        useSupportPoints(10000);
+        campaign.set("ChaosTrainingLimit", "SkillsOrAbility");
+        promote("gunnery");
+        promote("gunnery");
+        assertMessage("before the next battle");
+        promote(DODGE);
+        assertEquals(3, pilot.getGunnery());
+        assertFalse(pilot.getSkills().has(PilotSkill.DodgeManeuverSkillID));
+        promote("piloting");
+        assertEquals(4, pilot.getPiloting());
+
+        fight(true);
+        promote(DODGE);
+        promote("piloting");
+        assertTrue(pilot.getSkills().has(PilotSkill.DodgeManeuverSkillID));
+        assertEquals(4, pilot.getPiloting());
+
+        fight(false);
+        assertEquals(TrainingState.IDLE, pilot.getTrainingState());
+    }
+
+    @Test
+    void classicPilotsNoteNothing() {
+        promote("gunnery");
+        fight(true);
+
+        assertEquals(TrainingState.IDLE, pilot.getTrainingState());
+    }
+
+    @Test
+    void theStateOfThePilotIsSaved() {
+        pilot.setTrainingState(TrainingState.FOUGHT.withGunnery());
+        SPilot loaded = new SPilot("", 4, 5);
+
+        loaded.fromFileFormat(pilot.toSaveText("#"), "#");
+
+        assertEquals(pilot.getTrainingState(), loaded.getTrainingState());
+    }
+
+    private void fight(boolean isInArmy) {
+        SArmy army = mock(SArmy.class);
+        when(army.getUnits()).thenReturn(new Vector<>(isInArmy ? List.of(unit) : List.of()));
+        when(hanse.getPersonalPilotQueue()).thenReturn(new SPersonalPilotQueues());
+        PilotTraining.noteBattle(hanse, army);
     }
 
     @Test

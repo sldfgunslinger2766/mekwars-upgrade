@@ -77,6 +77,7 @@ import mekwars.common.House;
 import mekwars.common.Influences;
 import mekwars.common.Planet;
 import mekwars.common.campaign.operations.Operation;
+import mekwars.common.chaos.ChaosRules;
 import mekwars.common.flags.PlayerFlags;
 import mekwars.common.util.MekWarsFileReader;
 import mekwars.common.util.MunitionUtils;
@@ -1753,6 +1754,7 @@ public final class CampaignMain implements Serializable {
         commands.put("SHOWTOHOUSE", new ShowToHouseCommand());
         commands.put("STH", new ShowToHouseCommand());
         commands.put("SIMPLEREPAIR", new SimpleRepairCommand());
+        commands.put("REPAIRSHOP", new RepairShopCommand());
         // Double SingASong
         commands.put("SINGASONG", new SingASongCommand());
         commands.put("SAS", new SingASongCommand());
@@ -2369,6 +2371,7 @@ public final class CampaignMain implements Serializable {
                     totalPlayersOnline++;
                     LOGGER.debug("Setting Scraps This tick for " + currP.getName());
                     currP.setScrapsThisTick(0);
+                    RepairShop.endExpiredWaits(currP);
                     LOGGER.debug("Setting Donations This tick for " + currP.getName());
                     currP.setDonatonsThisTick(0);
                     LOGGER.debug("Healing pilots This tick for " + currP.getName());
@@ -2563,19 +2566,40 @@ public final class CampaignMain implements Serializable {
                     !mekwars.server.campaign.CampaignMain.campaignMain.isUsingAdvanceRepair());
     }
 
-    /*
-     * Checks to see if the campaign is using advanced repairs and starts up the
-     * thread if it is null
-     */
     /**
-     * Checks if units must be repaired after battles, with the advanced or the simple rules. It also starts or stops
-     * the thread for repairs if that does not fit the settings.
+     * Checks if units keep their damage and their used ammunition after a battle, whatever repairs them. Ask this for
+     * everything about the condition of a unit, and {@link #isUsingAdvanceRepair()} for technicians, bays and the time of
+     * repairs.
      *
-     * @return {@code true} if repairs are in use
+     * @return {@code true} if units must be repaired after battles
+     */
+    public boolean isKeepingDamage() {
+        return isUsingRepairShop() || isUsingAdvanceRepair();
+    }
+
+    /**
+     * Checks if units are repaired for support points, see {@link RepairShop}.
+     *
+     * @return {@code true} if the rules of the campaign have a Repair Shop, which replaces simple and advanced repairs
+     */
+    public boolean isUsingRepairShop() {
+        return new ChaosRules(campaignMain::getConfig).hasRepairShop();
+    }
+
+    private boolean hasRepairsWithTechnicians() {
+        boolean isSet = campaignMain.getBooleanConfig("UseAdvanceRepair")
+                              || campaignMain.getBooleanConfig("UseSimpleRepair");
+        return isSet && !isUsingRepairShop();
+    }
+
+    /**
+     * Checks if technicians repair units in bays, with the advanced or the simple rules. It also starts or stops the thread
+     * for repairs if that does not fit the settings.
+     *
+     * @return {@code true} if such repairs are in use
      */
     public boolean isUsingAdvanceRepair() {
-        boolean isUsing = campaignMain.getBooleanConfig("UseAdvanceRepair") ||
-                                campaignMain.getBooleanConfig("UseSimpleRepair");
+        boolean isUsing = hasRepairsWithTechnicians();
         if (isUsing && RTT == null) {
             RTT = new RepairTrackingThread(campaignMain.getLongConfig("TimeForEachRepairPoint") * 1000);
             RTT.start();
@@ -2592,9 +2616,7 @@ public final class CampaignMain implements Serializable {
      * the repairs of the old one.
      */
     public void restartRTT() {
-        boolean isUsing = campaignMain.getBooleanConfig("UseAdvanceRepair") ||
-                                campaignMain.getBooleanConfig("UseSimpleRepair");
-        if (isUsing) {
+        if (hasRepairsWithTechnicians()) {
             long time = campaignMain.getLongConfig("TimeForEachRepairPoint") * 1000;
             if (RTT == null) {
                 RTT = new RepairTrackingThread(time);

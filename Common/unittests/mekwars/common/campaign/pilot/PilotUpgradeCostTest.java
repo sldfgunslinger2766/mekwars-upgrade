@@ -40,6 +40,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import mekwars.common.campaign.pilot.skills.PilotSkill;
+import mekwars.common.chaos.TrainingState;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -71,6 +72,9 @@ class PilotUpgradeCostTest {
         settings.putAll(Map.of("CampaignSystem", "ChaosCampaign", "ChaosGunneryPrices", "200", "ChaosPilotingPrices",
               "150", "ChaosAbilityPrice", "100"));
         assertTrue(PilotUpgradeCost.isPaidWithSupportPoints(settings::get));
+        // a pilot who has not fought pays three times as much
+        assertEquals(600, cost(4, 5, true));
+        pilot.setTrainingState(TrainingState.FOUGHT);
         assertEquals(200, cost(4, 5, true));
         assertEquals(150, cost(4, 5, false));
         assertEquals(0, cost(0, 5, true));

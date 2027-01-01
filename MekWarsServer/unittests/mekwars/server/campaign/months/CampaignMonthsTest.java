@@ -103,7 +103,7 @@ class CampaignMonthsTest {
         assertTrue(CampaignMonths.isReadyForBattle(hanse));
         assertFalse(isRefused("ACTIVATE"));
         assertTrue(isRefused("sell"));
-        assertTrue(campaign.messages().contains("Hanse: PL|SCM|2#false#true#1#false"), campaign.messages().toString());
+        assertTrue(campaign.messages().contains("Hanse: PL|SCM|2#false#true#1#false#STANDARD"), campaign.messages().toString());
         verify(hanse).setSave();
     }
 
@@ -120,7 +120,7 @@ class CampaignMonthsTest {
     void battleOpensADowntimeInTheSameMonth() {
         CampaignMonths.advance(hanse);
 
-        assertTrue(CampaignMonths.endBattle(hanse, false));
+        assertTrue(CampaignMonths.endBattle(hanse, false, CampaignMonths.rollRepairTime()));
 
         assertTrue(month.isDowntime());
         assertEquals(2, month.getNumber());
@@ -130,10 +130,10 @@ class CampaignMonthsTest {
     @Test
     void botsAndBattlesWithoutEffectsHaveNoDowntime() {
         CampaignMonths.advance(hanse);
-        assertFalse(CampaignMonths.endBattle(hanse, true));
+        assertFalse(CampaignMonths.endBattle(hanse, true, CampaignMonths.rollRepairTime()));
         assertFalse(month.isDowntime());
 
-        assertFalse(CampaignMonths.endBattle(campaign.mockPlayer("[Bot] Davion", mock(SHouse.class)), false));
+        assertFalse(CampaignMonths.endBattle(campaign.mockPlayer("[Bot] Davion", mock(SHouse.class)), false, CampaignMonths.rollRepairTime()));
     }
 
     @Test
@@ -149,7 +149,7 @@ class CampaignMonthsTest {
         assertFalse(month.isDowntime());
         assertLastText("already sat out");
 
-        CampaignMonths.endBattle(hanse, false);
+        CampaignMonths.endBattle(hanse, false, CampaignMonths.rollRepairTime());
         CampaignMonths.advance(hanse);
         CampaignMonths.sitOut(hanse);
         assertTrue(month.isDowntime());
@@ -175,7 +175,7 @@ class CampaignMonthsTest {
 
         assertFalse(month.isDowntime());
         assertLastText("not allowed");
-        assertTrue(campaign.messages().contains("Hanse: PL|SCM|2#false#false#1#false"), campaign.messages().toString());
+        assertTrue(campaign.messages().contains("Hanse: PL|SCM|2#false#false#1#false#STANDARD"), campaign.messages().toString());
     }
 
     @Test
@@ -185,7 +185,7 @@ class CampaignMonthsTest {
         assertFalse(isRefused("ACTIVATE"));
         assertFalse(isRefused("SELL"));
         assertTrue(CampaignMonths.isReadyForBattle(hanse));
-        assertFalse(CampaignMonths.endBattle(hanse, false));
+        assertFalse(CampaignMonths.endBattle(hanse, false, CampaignMonths.rollRepairTime()));
         CampaignMonths.sendMonth(hanse);
         assertEquals(List.of(), campaign.messages());
 
@@ -229,7 +229,8 @@ class CampaignMonthsTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "cm:", "cm:x:true:true", "cm:0:false:false", "cm:5", "cm:5:false",
-                             "cm:5:false:false:0:1:0:0:1", "cm:5:false:false:0:1:0:x:1", "cm:5:true:false:0:1:0:2:0" })
+                             "cm:5:false:false:0:1:0:0:1", "cm:5:false:false:0:1:0:x:1", "cm:5:false:false:0:1:0:1:1:SLOW",
+                             "cm:5:true:false:0:1:0:2:0" })
     void damagedMonthChangesNothing(String text) {
         assertDoesNotThrow(() -> month.load(text));
 
@@ -242,16 +243,16 @@ class CampaignMonthsTest {
         startMonthWithBattles(2);
         assertEquals(2, month.getBattlesLeft());
 
-        assertTrue(CampaignMonths.endBattle(hanse, false));
+        assertTrue(CampaignMonths.endBattle(hanse, false, CampaignMonths.rollRepairTime()));
         assertTrue(month.isPause());
         assertFalse(month.isDowntime());
         assertEquals(1, month.getBattlesLeft());
         assertLastText("Battles left in this month: 1");
-        assertTrue(campaign.messages().contains("Hanse: PL|SCM|2#false#false#1#true"), campaign.messages().toString());
+        assertTrue(campaign.messages().contains("Hanse: PL|SCM|2#false#false#1#true#STANDARD"), campaign.messages().toString());
         assertTrue(CampaignMonths.isReadyForBattle(hanse));
         assertFalse(isRefused("ACTIVATE"));
 
-        assertTrue(CampaignMonths.endBattle(hanse, false));
+        assertTrue(CampaignMonths.endBattle(hanse, false, CampaignMonths.rollRepairTime()));
         assertTrue(month.isDowntime());
         assertFalse(month.isPause());
         assertEquals(0, month.getBattlesLeft());
@@ -266,7 +267,7 @@ class CampaignMonthsTest {
     void trainingBattlesDoNotCount() {
         startMonthWithBattles(2);
 
-        assertFalse(CampaignMonths.endBattle(hanse, true));
+        assertFalse(CampaignMonths.endBattle(hanse, true, CampaignMonths.rollRepairTime()));
 
         assertEquals(2, month.getBattlesLeft());
         assertFalse(month.isPause());
@@ -302,7 +303,7 @@ class CampaignMonthsTest {
         campaign.set("BattlesPerMonth", 1);
         assertEquals(3, month.getBattlesLeft());
 
-        CampaignMonths.endBattle(hanse, false);
+        CampaignMonths.endBattle(hanse, false, CampaignMonths.rollRepairTime());
 
         assertTrue(month.isDowntime());
     }
@@ -312,7 +313,7 @@ class CampaignMonthsTest {
         startMonthWithBattles(1);
         campaign.set("BattlesPerMonth", 3);
 
-        CampaignMonths.endBattle(hanse, false);
+        CampaignMonths.endBattle(hanse, false, CampaignMonths.rollRepairTime());
 
         assertTrue(month.isDowntime());
     }
@@ -321,7 +322,7 @@ class CampaignMonthsTest {
     void onlyAmmunitionAndArmorArePossibleInAPause() {
         startMonthWithBattles(2);
         assertTrue(isRefused("RELOADALLAMMO", "5"));
-        CampaignMonths.endBattle(hanse, false);
+        CampaignMonths.endBattle(hanse, false, CampaignMonths.rollRepairTime());
 
         for (String command : List.of("ReloadAllAmmo", "SETUNITAMMO", "SETUNITAMMOBYCRIT")) {
             assertFalse(isRefused(command, "5"), command);
@@ -346,7 +347,7 @@ class CampaignMonthsTest {
     @Test
     void completeRepairNeedsAUnitWithOnlyArmorDamage() {
         startMonthWithBattles(2);
-        CampaignMonths.endBattle(hanse, false);
+        CampaignMonths.endBattle(hanse, false, CampaignMonths.rollRepairTime());
         Entity entity = mock(Mek.class);
         SUnit unit = mock(SUnit.class);
         when(unit.getEntity()).thenReturn(entity);
@@ -376,7 +377,7 @@ class CampaignMonthsTest {
         assertFalse(month.isDowntime());
         assertLastText("only end a month early after a battle");
 
-        CampaignMonths.endBattle(hanse, false);
+        CampaignMonths.endBattle(hanse, false, CampaignMonths.rollRepairTime());
         when(hanse.getDutyStatus()).thenReturn(SPlayer.STATUS_ACTIVE);
         CampaignMonths.endEarly(hanse);
         assertFalse(month.isDowntime());
@@ -397,7 +398,7 @@ class CampaignMonthsTest {
     void sittingOutInAPauseOnlyEndsTheMonth() {
         campaign.set("AllowSittingOut", false);
         startMonthWithBattles(2);
-        CampaignMonths.endBattle(hanse, false);
+        CampaignMonths.endBattle(hanse, false, CampaignMonths.rollRepairTime());
 
         CampaignMonths.sitOut(hanse);
 
@@ -408,7 +409,7 @@ class CampaignMonthsTest {
     @Test
     void pauseIsSavedAndOlderFilesHaveOneBattle() {
         startMonthWithBattles(3);
-        CampaignMonths.endBattle(hanse, false);
+        CampaignMonths.endBattle(hanse, false, CampaignMonths.rollRepairTime());
         PlayerMonth loaded = new PlayerMonth();
         loaded.load(month.toSaveText());
         assertTrue(loaded.isPause());

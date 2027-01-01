@@ -15,7 +15,12 @@ dependencies {
 
 apply from: "${rootDir}/gradle/suite-libraries.gradle"
 
-ext.unitTestData = ['boards/solaris/**', 'fonts/**', 'images/recordsheets/**', 'mekfiles/meks/3039u/Atlas AS7-D.mtf']
+ext.unitTestData = ['boards/solaris/**', 'fonts/**', 'images/recordsheets/**', 'mekfiles/meks/3039u/Atlas AS7-D.mtf',
+                    'mekfiles/vehicles/3039u/Manticore Heavy Tank.blk', 'mekfiles/fighters/TRO3039u/Sholagar SL-21.blk',
+                    'mekfiles/dropships/TRO3057R/IS/Union (2708).blk', 'mekfiles/protomeks/3060/Minotaur.blk', 'mekfiles/jumpships/3057R/IS/Invader Jumpship (2631 LF).blk',
+                    'mekfiles/warship/3057/IS/McKenna Battleship (2652).blk', 'mekfiles/spacestation/TRO 3057R/Olympus Recharge Station (2663).blk',
+                    'mekfiles/battlearmor/3058Uu/Elemental BA ?Laser? (Sqd5).blk',
+                    'mekfiles/infantry/Generic/Field Artillery Platoon (Generic) (Motorized Thumper 2200+).blk']
 apply from: "${rootDir}/gradle/unit-tests.gradle"
 
 def templates = file("${rootDir}/MekWars")

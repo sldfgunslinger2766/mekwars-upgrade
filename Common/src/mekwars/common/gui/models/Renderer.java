@@ -38,11 +38,13 @@ import java.awt.Component;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Enumeration;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import javax.swing.JTable;
 import javax.swing.table.TableCellRenderer;
 
 import megamek.codeUtilities.MathUtility;
+import megamek.common.units.Entity;
 import megamek.logging.MMLogger;
 import mekwars.common.Unit;
 import mekwars.common.campaign.CArmy;
@@ -50,6 +52,7 @@ import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.MekInfo;
+import mekwars.common.util.unitdamage.UnitAssessment;
 
 /**
  * Cell renderer for the HQ hangar/army grid backed by {@link MekTableModel}. Extends
@@ -79,6 +82,7 @@ import mekwars.common.gui.MekInfo;
  * identical, which is a maintenance duplication worth consolidating in a future cleanup pass.
  */
 public class Renderer extends MekInfo implements TableCellRenderer, Serializable {
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.models.Renderer");
     private static final MMLogger LOGGER = MMLogger.create(Renderer.class);
     @Serial
     private static final long serialVersionUID = -300922977373422309L;
@@ -247,6 +251,9 @@ public class Renderer extends MekInfo implements TableCellRenderer, Serializable
             if (cm.isSupportUnit()) {
                 C3Text.append("[Support]<br>");
             }
+            if (cm.isWaiting()) {
+                C3Text.append(MESSAGES.getString("waiting")).append("<br>");
+            }
 
             //@salient EXPANDEDUNITTOOLTIP
             // When enabled, appends a much richer tooltip section: a purple "[General]" block
@@ -366,13 +373,13 @@ public class Renderer extends MekInfo implements TableCellRenderer, Serializable
                                  (mekTableModel.chqPanel.getClient().getRMT() != null) &&
                                  mekTableModel.chqPanel.getClient().getRMT().hasQueuedOrders(cm.getId())) {
                     component.setBackground(new java.awt.Color(75, 0, 130));
-                } else if (mekTableModel.chqPanel.useAdvanceRepairs() &&
-                                 mekwars.common.util.UnitUtils.hasCriticalDamage(cm.getEntity())) {
+                } else if (mekTableModel.chqPanel.isKeepingDamage() &&
+                                 isStructureDamaged(cm.getEntity())) {
                     component.setBackground(java.awt.Color.red);
-                } else if (mekTableModel.chqPanel.useAdvanceRepairs() &&
-                                 mekwars.common.util.UnitUtils.hasArmorDamage(cm.getEntity())) {
+                } else if (mekTableModel.chqPanel.isKeepingDamage() &&
+                                 UnitAssessment.isDamaged(cm.getEntity())) {
                     component.setBackground(new java.awt.Color(238, 238, 0));
-                } else if (mekTableModel.chqPanel.useAdvanceRepairs() &&
+                } else if (mekTableModel.chqPanel.isKeepingDamage() &&
                                  !mekwars.common.util.UnitUtils.hasAllAmmo(cm.getEntity())) {
                     component.setBackground(new java.awt.Color(255, 128, 255));
                 } else if ((armyAt == null) && (inNumberOfArmies > 0)) {
@@ -571,4 +578,10 @@ public class Renderer extends MekInfo implements TableCellRenderer, Serializable
     private static String getTooltipFont(String color) {
         return String.format("<font color=\"%s\">", ClientTheme.readableHtml(color, "ToolTip.background"));
     }
-}// end Renderer
+
+    /** Technicians list damaged structure with the armor. In the Repair Shop it has the price of components. */
+    private boolean isStructureDamaged(Entity entity) {
+        return mekTableModel.chqPanel.getClient().isUsingRepairShop() ? UnitAssessment.isStructureDamaged(entity)
+                     : mekwars.common.util.UnitUtils.hasCriticalDamage(entity);
+    }
+}

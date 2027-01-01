@@ -51,6 +51,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import megamek.common.units.BipedMek;
 import mekwars.common.Unit;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.SHouse;
@@ -124,6 +125,7 @@ class MarketTest {
 
     @Test
     void damagedUnitCannotBeSold() {
+        when(unit.getEntity()).thenReturn(new BipedMek());
         unitUtils.when(() -> UnitUtils.hasArmorDamage(any())).thenReturn(true);
 
         market.addListing("Seller", unit, 500, 3);

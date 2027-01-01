@@ -49,10 +49,11 @@ import java.util.List;
  * @param onlyBetweenContracts   {@code true} if pilots train only between two contracts, {@code false} after each battle
  * @param freeAdvances           up to this difference in advances, the weaker side gets nothing
  * @param battleValuePerAdvance  the BV that the weaker side gets for each further advance of the stronger one
+ * @param limit                  how much a pilot can learn between two battles
  */
 public record PilotTrainingRules(List<Integer> gunneryPrices, List<Integer> pilotingPrices, int abilityPrice,
                                  int idleFactor, boolean onlyBetweenContracts, int freeAdvances,
-                                 int battleValuePerAdvance) {
+                                 int battleValuePerAdvance, TrainingLimit limit) {
     /** Refuses numbers with which the rules make no sense, and copies the lists. */
     public PilotTrainingRules {
         gunneryPrices = List.copyOf(gunneryPrices);

@@ -52,7 +52,9 @@ package mekwars.server.campaign.commands;
 import mekwars.common.Unit;
 import mekwars.common.util.StringUtils;
 import mekwars.common.util.UnitUtils;
+import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.RepairShop;
 import mekwars.server.campaign.pilot.SPilot;
 
 /**
@@ -206,13 +208,13 @@ public class RequestDonatedCommand implements Command {
 
             unitCbills = (int) Math.round(costMulti * unitCost * costMod);
         }
-        if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
-            if (!UnitUtils.canStartUp(u.getEntity())) {
+        if (CampaignMain.campaignMain.isKeepingDamage()) {
+            if (UnitAssessment.isInoperable(u.getEntity())) {
                 unitCbills = Math.round(unitCbills * Float.parseFloat(house.getConfig("CostModifierToBuyEnginedUnit")));
             } else if (UnitUtils.hasCriticalDamage(u.getEntity())) {
                 unitCbills = Math.round(unitCbills *
                                               Float.parseFloat(house.getConfig("CostModifierToBuyCritDamagedUnit")));
-            } else if (UnitUtils.hasArmorDamage(u.getEntity())) {
+            } else if (UnitAssessment.isDamaged(u.getEntity())) {
                 unitCbills = Math.round(unitCbills *
                                               Float.parseFloat(house.getConfig("CostModifierToBuyArmorDamagedUnit")));
             }
@@ -328,6 +330,7 @@ public class RequestDonatedCommand implements Command {
             u.setPilot(p.getMyHouse().getNewPilot(type_id));
         }
 
+        RepairShop.receivePurchase(u);
         p.addUnit(u, true);// if both tests were passed, give the unit
         p.addMoney(-unitCbills);// then take away money
         p.addInfluence(-unitInfluence);// and take away influence

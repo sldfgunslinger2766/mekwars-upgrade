@@ -149,6 +149,7 @@ public class PromotePilotDialog extends javax.swing.JFrame
         cancelButton.setDefaultCapable(true);
 
         loadPanel();
+        disableImpossibleTraining();
 
         // CREATE THE PANELS
         SpringLayoutHelper.setupSpringGrid(MasterPanel, 4);
@@ -817,6 +818,20 @@ public class PromotePilotDialog extends javax.swing.JFrame
             }
         }
 
+    }
+
+    /** Pilots can only learn so much between two battles of the Chaos Campaign; the server refuses the rest. */
+    private void disableImpossibleTraining() {
+        if (demoting) {
+            return;
+        }
+        for (java.awt.Component component : MasterPanel.getComponents()) {
+            if ((component instanceof javax.swing.JCheckBox checkBox)
+                      && !PilotUpgradeCost.isAllowedNow(pilot, checkBox.getName(), client::getServerConfigs)) {
+                checkBox.setEnabled(false);
+                checkBox.setToolTipText(MESSAGES.getString("notBeforeNextBattle.toolTip"));
+            }
+        }
     }
 
     /**

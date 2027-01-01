@@ -45,6 +45,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
+import java.io.File;
 import java.util.Properties;
 import java.util.Random;
 import java.util.Vector;
@@ -52,6 +53,8 @@ import java.util.Vector;
 import megamek.client.Client;
 import megamek.common.equipment.EquipmentType;
 import megamek.common.game.Game;
+import megamek.common.loaders.MekFileParser;
+import megamek.common.units.Aero;
 import megamek.common.units.BipedMek;
 import megamek.common.units.Entity;
 import megamek.common.units.Mek;
@@ -374,5 +377,46 @@ class SUnitTest {
             unit.fromString(text);
         }
         return unit;
+    }
+
+    /** Technicians cannot repair fighters, so these only keep their damage in campaigns with a Repair Shop. */
+    @Test
+    void aFighterKeepsItsDamageForTheRepairShop() throws Exception {
+        campaign.set("CampaignSystem", "ChaosCampaign");
+        Aero damaged = loadFighter();
+        damaged.setArmor(1, Aero.LOC_NOSE);
+        damaged.setSI(2);
+        damaged.setAvionicsHits(1);
+        SUnit unit = unit(17, damaged);
+        String text = unit.toSaveText();
+
+        Aero loaded = (Aero) load(text, loadFighter()).getEntity();
+
+        assertEquals(1, loaded.getArmor(Aero.LOC_NOSE));
+        assertEquals(2, loaded.getSI());
+        assertEquals(1, loaded.getAvionicsHits());
+
+        campaign.set("CampaignSystem", "Classic").set("UseAdvanceRepair", true);
+        Aero classic = (Aero) load(text, loadFighter()).getEntity();
+
+        assertEquals(classic.getOArmor(Aero.LOC_NOSE), classic.getArmor(Aero.LOC_NOSE));
+        assertEquals(classic.getOSI(), classic.getSI());
+    }
+
+    private static Aero loadFighter() throws Exception {
+        EquipmentType.initializeTypes();
+        return (Aero) new MekFileParser(new File(System.getProperty("mekwars.unitFiles"),
+              "fighters/TRO3039u/Sholagar SL-21.blk")).getEntity();
+    }
+
+    @Test
+    void theWaitForTheNextBattleIsSaved() {
+        SUnit unit = unit(17, createMek());
+        assertEquals(0, load(unit.toSaveText()).getWaitsUntil());
+
+        unit.setWaitsUntil(Long.MAX_VALUE);
+
+        assertTrue(load(unit.toSaveText()).isWaiting());
+        assertEquals(Long.MAX_VALUE, load(unit.toSaveText()).getWaitsUntil());
     }
 }
