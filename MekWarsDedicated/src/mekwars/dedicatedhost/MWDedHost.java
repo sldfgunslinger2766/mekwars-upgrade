@@ -212,6 +212,7 @@ public final class MWDedHost extends GameHost implements IClient {
         ProtCommands = new TreeMap<String, IProtCommand>();
 
         Config = config;
+        prepareRouterPorts();
 
         Connector = new CConnector(this);
 
@@ -820,6 +821,7 @@ public final class MWDedHost extends GameHost implements IClient {
         }
 
         ((Game) myServer.getGame()).addGameListener(this);
+        openRouterPort(myPort);
         // Send the new game info to the Server
         serverSend("NG|" +
                          new MMGame(myUsername,
@@ -2043,6 +2045,7 @@ public final class MWDedHost extends GameHost implements IClient {
     public void stopHost() {
         reportBeforeClosing();
 
+        closeRouterPort();
         serverSend("CG");// send close game to server
         try {
             if (myServer != null) {

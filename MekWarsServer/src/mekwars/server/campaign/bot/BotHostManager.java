@@ -58,6 +58,7 @@ import megamek.common.units.EntityListFile;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.bot.BotBattleSettings;
 import mekwars.server.campaign.bot.BotSettings.HostMode;
+import mekwars.server.util.HomeNetwork;
 
 /**
  * Starts and stops the dedicated hosts of the battles with bots.
@@ -76,6 +77,8 @@ public class BotHostManager {
     private final Set<Integer> serverPorts;
     private final Map<String, BotHost> hosts = new ConcurrentHashMap<>();
     private int battleCount = 0;
+    /** Opens the ports of the battles in the router; {@code null} if there is no need to */
+    private volatile @Nullable HomeNetwork homeNetwork;
 
     /**
      * @param settings     the settings of the bots
@@ -86,6 +89,13 @@ public class BotHostManager {
         this.settings = settings;
         this.serverFolder = serverFolder;
         this.serverPorts = serverPorts;
+    }
+
+    /**
+     * @param homeNetwork opens the ports of the battles in the router
+     */
+    public void setHomeNetwork(HomeNetwork homeNetwork) {
+        this.homeNetwork = homeNetwork;
     }
 
     /**
@@ -199,6 +209,10 @@ public class BotHostManager {
             Process process = launcher.start(battleSettings, folder, settings.getHostMemory());
             BotHost host = new BotHost(battleSettings, folder, process, launcher);
             hosts.put(getKey(battleSettings.hostName()), host);
+            HomeNetwork network = homeNetwork;
+            if (network != null) {
+                network.openBattlePort(gamePort);
+            }
             LOGGER.info("Started {} on port {} with {}.", battleSettings.hostName(), gamePort,
                   launcher.getClass().getSimpleName());
             return host;
@@ -268,6 +282,10 @@ public class BotHostManager {
      */
     void remove(BotHost host, boolean isFailed) {
         host.stop();
+        HomeNetwork network = homeNetwork;
+        if (network != null) {
+            network.closeBattlePort(host.battle().gamePort());
+        }
         try {
             // Windows cannot delete files that a process still uses
             if (!host.process().waitFor(STOP_SECONDS, TimeUnit.SECONDS)) {

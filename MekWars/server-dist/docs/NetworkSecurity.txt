@@ -11,6 +11,7 @@ CONTENTS
   5. The certificate
   6. Limits for connections and passwords
   7. Problems and solutions
+  8. Servers and hosts at home (UPnP)
 
 
 1. WHAT IS PROTECTED
@@ -170,3 +171,37 @@ A player cannot connect and gets no question
 
 "Correct or delete this line in data/known-servers.txt"
    Somebody has changed the file. Delete the line; the client asks again.
+
+
+8. SERVERS AND HOSTS AT HOME (UPNP)
+-----------------------------------
+At home, a router is between the computer and the internet. Players only get
+through if the router forwards the port. The server, dedicated hosts and
+clients can ask the router to do that. This is off by default:
+   Server           UPNP=true in data/serverconfig.txt, or the box on the
+                    first page of the Server Creation Wizard. It opens the
+                    chat port, the data port and the ports of battles with
+                    bots.
+   Dedicated host   UPNP=true in data/mwconfig.txt
+   Client           "Open Port in Router (UPnP)" below the port in the
+                    settings
+
+UPnP must be on in the router. The log of the server and of the host, and the
+chat of the client, say whether it worked.
+
+   - The ports are open only while the program or the battle runs. After a
+     crash, the next start closes them; data/open-router-ports.txt has the
+     list. A rule that you have made in the router yourself stays.
+   - The server checks every 15 minutes whether the router has restarted or
+     has a new address.
+   - The server tells players in your home and players in the internet
+     different addresses for battles on computers in your home, so that both
+     can join. BotHostAddress can stay empty.
+   - UPnP does not change the firewall of the computer. Allow Java there.
+   - UPnP encrypts nothing, and battles are not encrypted. Open ports only if
+     you want players from the internet.
+
+"The router has the address ..., which nobody can reach from the internet"
+   Your provider shares one address among several customers, or there are two
+   routers. Ask the provider for a public IPv4 address, turn on UPnP or
+   forwarding in the outer router too, or use a VPN.

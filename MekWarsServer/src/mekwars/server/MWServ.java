@@ -66,6 +66,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Date;
 import java.util.Hashtable;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
@@ -97,6 +98,7 @@ import mekwars.server.campaign.operations.BattleHost;
 import mekwars.server.campaign.operations.GameMasterTools;
 import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.tools.ServerWizardLauncher;
+import mekwars.server.util.HomeNetwork;
 import mekwars.server.util.IpCountry;
 import mekwars.server.util.TrackerThread;
 
@@ -110,6 +112,7 @@ public class MWServ {
     public static final String SERVER_VERSION = "0.8.0.0";
     private static final MMLogger LOGGER = MMLogger.create(MWServ.class);
     private final Hashtable<String, MMGame> games = new Hashtable<>();
+    private final HomeNetwork homeNetwork = new HomeNetwork();
     /**
      * The last host that each player has asked to join, by the name of the player in lower case. Unlike the players of
      * {@link #games}, it does not depend on what a host says.
@@ -192,6 +195,7 @@ public class MWServ {
         LOGGER.info("Mail file loaded.");
         LOGGER.info("Creating new campaign environment...");
         campaign = new CampaignMain(this);
+        campaign.getBotPlayerManager().getHosts().setHomeNetwork(homeNetwork);
         LOGGER.info("Environment created.");
 
         // Touch log files
@@ -345,6 +349,9 @@ public class MWServ {
         }
         try {
             myCommunicator = ServerWrapper.createServer(this);
+            homeNetwork.start(getConfigParam(HomeNetwork.SETTING),
+                  List.of(MathUtility.parseInt(getConfigParam("SERVER_PORT"), 2350),
+                        MathUtility.parseInt(getConfigParam("DATA_PORT"), 4867)));
             myCommunicator.start();
         } catch (Exception e) {
             LOGGER.error(e, "== PROBLEM STARTING SERVER WRAPPER ==");
@@ -703,7 +710,7 @@ public class MWServ {
             if (currGame == null) {
                 continue;
             }
-            clientSend("SL|NG|" + currGame.toString(), name);
+            clientSend(describeGame(currGame, name), name);
             clientSend("SL|SHS|" + currGame.getHostName() + "|" + currGame.getStatus(), name);
         }
 
@@ -1046,6 +1053,18 @@ public class MWServ {
         campaign.doSendModMail("NOTE", String.format("%s %s on %s", role.playerName(), change, hostName));
     }
 
+    /**
+     * @param game     an open game
+     * @param userName the user who gets the message
+     *
+     * @return the message about the game, with the address under which this user can join
+     */
+    private String describeGame(MMGame game, String userName) {
+        MMGame description = new MMGame(game.toString());
+        description.setIp(homeNetwork.getAddressFor(game.getIp(), getIP(userName)));
+        return "SL|NG|" + description;
+    }
+
     /*** when the user sends information to the server this function kicks off ***/
     public void clientRecieve(String lineIn, String name) {
         java.util.StringTokenizer st = new java.util.StringTokenizer(lineIn, "|");
@@ -1068,7 +1087,7 @@ public class MWServ {
 
                 announcedHosts.put(name, new BattleHost(name, getIP(name)));
                 games.put(name, newGame);
-                myCommunicator.broadcastComm("SL|NG|" + newGame.toString());
+                myCommunicator.broadcastToEach(player -> describeGame(newGame, player));
 
             } else if (task.equals("CG")) { // close game command, received from
                 // player

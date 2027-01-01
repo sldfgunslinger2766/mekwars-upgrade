@@ -256,6 +256,8 @@ public final class MWClient extends GameHost implements IClient {
             }
         }
 
+        prepareRouterPorts();
+
         try {
             java.lang.management.RuntimeMXBean rt = java.lang.management.ManagementFactory.getRuntimeMXBean();
             LOGGER.info("RT Info: {}", rt.getName());
@@ -933,6 +935,12 @@ public final class MWClient extends GameHost implements IClient {
         return SoundMuted;
     }
 
+    @Override
+    protected void showHostMessage(String message) {
+        super.showHostMessage(message);
+        systemMessage(message);
+    }
+
     // IClient interface
     @Override
     public void systemMessage(String message) {
@@ -1178,6 +1186,7 @@ public final class MWClient extends GameHost implements IClient {
         }
 
         ((Game) myServer.getGame()).addGameListener(this);
+        openRouterPort(myPort);
         // Send the new game info to the Server
         serverSend("NG|"
                          + new MMGame(myUsername, ip, myPort, MaxPlayers,
@@ -2722,6 +2731,7 @@ public final class MWClient extends GameHost implements IClient {
     public void stopHost() {
         reportBeforeClosing();
 
+        closeRouterPort();
         serverSend("CG");// send close game to server
         try {
             myServer.die();

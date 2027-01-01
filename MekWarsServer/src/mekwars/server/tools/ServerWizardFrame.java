@@ -122,6 +122,7 @@ class ServerWizardFrame extends JFrame {
     private final JTextField nameField = new JTextField(30);
     private final JSpinner serverPortSpinner = createSpinner(1, 1, LAST_PORT);
     private final JSpinner dataPortSpinner = createSpinner(1, 1, LAST_PORT);
+    private final JCheckBox routerCheckBox = new JCheckBox(FactionGeneratorMessages.get("wizard.server.router"));
     private final JSpinner yearSpinner = createSpinner(ServerWizard.DEFAULT_YEAR, ServerWizard.FIRST_YEAR,
           ServerWizard.LAST_YEAR);
 
@@ -204,6 +205,7 @@ class ServerWizardFrame extends JFrame {
         serverPortSpinner.setValue(settings.serverPort());
         dataPortSpinner.setValue(settings.dataPort());
         yearSpinner.setValue(settings.year());
+        routerCheckBox.setSelected(settings.opensPorts());
 
         pages.add(createServerPage(), Page.SERVER.name());
         pages.add(createStartPage(), Page.START.name());
@@ -250,6 +252,8 @@ class ServerWizardFrame extends JFrame {
         addRow(form, 2, "wizard.server.port", serverPortSpinner);
         addRow(form, 3, "wizard.server.dataPort", dataPortSpinner);
         addRow(form, 4, "window.year", yearSpinner);
+        addWide(form, 5, routerCheckBox);
+        addWide(form, 6, indent(createText("wizard.server.router.text")));
         return toTop(form);
     }
 
@@ -530,7 +534,7 @@ class ServerWizardFrame extends JFrame {
 
     private ServerWizard.Settings getSettings() {
         return new ServerWizard.Settings(nameField.getText().trim(), (Integer) serverPortSpinner.getValue(),
-              (Integer) dataPortSpinner.getValue(), (Integer) yearSpinner.getValue());
+              (Integer) dataPortSpinner.getValue(), (Integer) yearSpinner.getValue(), routerCheckBox.isSelected());
     }
 
     /**
@@ -676,7 +680,7 @@ class ServerWizardFrame extends JFrame {
         }
         lines.addFirst(FactionGeneratorMessages.get("wizard.report.settings", settings.name(),
               String.valueOf(settings.serverPort()), String.valueOf(settings.dataPort()),
-              String.valueOf(settings.year())) + "\n");
+              String.valueOf(settings.year())) + "\n" + FactionGeneratorMessages.get(settings.getRouterTextKey()) + "\n");
         for (String warning : wizard.findWarnings(settings, start, units)) {
             lines.add("\n" + warning);
         }

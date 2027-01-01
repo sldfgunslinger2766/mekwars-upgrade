@@ -55,6 +55,7 @@ import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.TestCampaign;
 import mekwars.server.campaign.bot.BotPlayerManager;
 import mekwars.server.campaign.operations.ShortOperation;
+import mekwars.server.util.HomeNetwork;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -74,6 +75,7 @@ class BattleReportSenderTest {
     void createBattle() throws ReflectiveOperationException {
         // the constructor would start a real server
         setField(MWServ.class, server, "games", new Hashtable<String, MMGame>());
+        setField(MWServ.class, server, "homeNetwork", new HomeNetwork());
         setField(MWServ.class, server, "joinedHosts", new ConcurrentHashMap<>());
         setField(MWServ.class, server, "announcedHosts", new ConcurrentHashMap<>());
         setField(MWServ.class, server, "myCommunicator", connections);

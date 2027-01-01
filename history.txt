@@ -4,6 +4,11 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Servers and hosts at home can open their ports in the router (UPnP), and close them again. It is off by default. Server:
+  UPNP in data/serverconfig.txt, or the new box in the Server Creation Wizard; this includes the battles of bots. Dedicated
+  hosts: UPNP in data/mwconfig.txt. Clients: "Open Port in Router" in the settings. See docs/NetworkSecurity.txt.
++ With UPNP on, the server gives players in its own network and players in the internet the right address of battles on
+  computers in its network.
 + Sandbox: all free planets can be reached from each other. Before, there could be groups too far apart for operations.
 + A single player faction that loses its last planet is saved with the time of the loss at once, and not with the next tick.
   With ReplacementPlanetDelay -1, its player also learns of the loss at the next login.

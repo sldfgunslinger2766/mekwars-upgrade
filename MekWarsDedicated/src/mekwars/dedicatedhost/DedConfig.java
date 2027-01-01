@@ -154,6 +154,7 @@ public class DedConfig implements IClientConfig {
         defaults.setProperty("SERVERPORT", "2347");
         defaults.setProperty("DATAPORT", "4867");
         defaults.setProperty("PORT", "2346");
+        defaults.setProperty("UPNP", "false");
         defaults.setProperty("MAXPLAYERS", "12");
         defaults.setProperty("MAXSAVEDGAMEDAYS", "7");
         defaults.setProperty("UPDATEKEY", "-1");

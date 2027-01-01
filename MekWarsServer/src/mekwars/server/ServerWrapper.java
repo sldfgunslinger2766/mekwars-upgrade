@@ -42,6 +42,7 @@
 package mekwars.server;
 
 import java.rmi.AccessException;
+import java.util.function.UnaryOperator;
 
 import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
@@ -100,6 +101,19 @@ public class ServerWrapper extends MWChatServer {
         synchronized (_users) {
             for (MWChatClient cc : _users.values()) {
                 this.sendServerMessage(command, MWChatServer.clientKey(cc));
+            }
+        }
+    }
+
+    /**
+     * Sends every user a message of their own.
+     *
+     * @param command makes the message from the name of the user
+     */
+    public void broadcastToEach(UnaryOperator<String> command) {
+        synchronized (_users) {
+            for (MWChatClient client : _users.values()) {
+                sendServerMessage(command.apply(client.getUserId()), MWChatServer.clientKey(client));
             }
         }
     }
