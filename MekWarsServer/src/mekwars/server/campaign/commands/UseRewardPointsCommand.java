@@ -67,6 +67,7 @@ import mekwars.common.util.UnitUtils;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.RepairShop;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
@@ -343,6 +344,7 @@ public class UseRewardPointsCommand implements Command {
                           player.getMyHouse()));
 
                     for (SUnit newUnit : newUnits) {
+                        RepairShop.receivePurchase(newUnit);
                         player.addUnit(newUnit, true);
                         CampaignMain.campaignMain.toUser(String.format("AM:You've bought a %s for %s %s.", newUnit.getModelName(), unitTotalRewardPointCost, CampaignMain.campaignMain.getConfig(
                               "RPLongName")), Username, true);

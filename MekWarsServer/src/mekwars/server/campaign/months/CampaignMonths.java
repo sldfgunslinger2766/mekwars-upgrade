@@ -40,6 +40,7 @@ import java.util.ResourceBundle;
 import java.util.Set;
 
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.RepairShop;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.chaos.WarchestExchange;
@@ -108,7 +109,11 @@ public final class CampaignMonths {
      * @return {@code true} if the downtime has begun, so that the player must leave the front lines
      */
     public static boolean endBattle(SPlayer player, boolean isWithoutEffects) {
-        if (isWithoutEffects || !isEnabled() || BotPlayers.isBot(player.getName())) {
+        if (isWithoutEffects || BotPlayers.isBot(player.getName())) {
+            return false;
+        }
+        RepairShop.endWaits(player);
+        if (!isEnabled()) {
             return false;
         }
         PlayerMonth month = player.getPlayerMonth();
@@ -153,6 +158,7 @@ public final class CampaignMonths {
         } else if (player.getDutyStatus() != SPlayer.STATUS_RESERVE) {
             tell(player, getText("sitOutOnDuty"));
         } else if (month.sitOut()) {
+            RepairShop.endWaits(player);
             player.setSave();
             MonthHistory.add(player.getName(), getText("historySatOut", String.valueOf(month.getNumber())));
             tell(player, getText("satOut", String.valueOf(month.getNumber()), next(month)));

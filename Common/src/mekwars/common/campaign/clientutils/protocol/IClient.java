@@ -378,9 +378,20 @@ public interface IClient {
     void setPlayerStartingEdge(int edge);
 
     /**
-     * @return true if this client's campaign uses the "advance repairs" ruleset (affects repair cost/detail
-     *       calculations and entity-status serialization; see
-     *       {@link mekwars.common.campaign.clientutils.SerializeEntity}).
+     * @return true if units keep their damage and used ammunition after a battle, whatever repairs them (affects
+     *       entity-status serialization; see {@link mekwars.common.campaign.clientutils.SerializeEntity}).
+     */
+    boolean isKeepingDamage();
+
+    /**
+     * @return true if units are repaired for support points, by the rules of the Chaos Campaign. This replaces simple and
+     *       advanced repairs.
+     */
+    boolean isUsingRepairShop();
+
+    /**
+     * @return true if technicians repair units in bays, by the simple or advanced rules (affects technicians, bays, and the
+     *       costs and times of repairs).
      */
     boolean isUsingAdvanceRepairs();
 

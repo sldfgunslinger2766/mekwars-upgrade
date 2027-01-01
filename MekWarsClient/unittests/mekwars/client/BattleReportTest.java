@@ -67,7 +67,7 @@ class BattleReportTest {
         ClientFixture.set(client, "myServer", server);
         ClientFixture.set(client, "myUsername", "Hanse");
         Mockito.doAnswer(call -> sent.add(call.getArgument(0))).when(client).serverSend(anyString());
-        Mockito.doReturn(false).when(client).isUsingAdvanceRepairs();
+        Mockito.doReturn(false).when(client).isKeepingDamage();
         Mockito.doReturn(false).when(client).isDedicated();
         decide();
     }

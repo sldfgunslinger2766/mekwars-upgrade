@@ -20,11 +20,17 @@
     <setting name="ChaosRepairCrippledPercent">200</setting>
     <setting name="ChaosRepairDestroyedPercent">200</setting>
     <setting name="ChaosRepairArmorAdded">true</setting>
+    <setting name="ChaosRepairArmorFirst">true</setting>
     <setting name="ChaosRepairClanPercent">200</setting>
     <setting name="ChaosRepairVehiclePercent">50</setting>
     <setting name="ChaosRepairBattleArmorPercent">100</setting>
     <setting name="ChaosRepairSuitPrice">2.5</setting>
     <setting name="ChaosRepairProtoMekPercent">500</setting>
+    <setting name="ChaosRepairLargeCraftPercent">10</setting>
+    <setting name="ChaosRepairLargeCraftMaximum">3000</setting>
+    <setting name="ChaosRepairWait">None</setting>
+    <setting name="ChaosRepairWaitHours">24</setting>
+    <setting name="ChaosNewUnitsWait">false</setting>
     <setting name="ChaosRearmPerTon">false</setting>
     <setting name="ChaosRearmIntroductory">5</setting>
     <setting name="ChaosRearmStandard">10</setting>

@@ -107,6 +107,40 @@ public final class ChaosRules {
         };
     }
 
+    /** @return {@code true} if the Repair Shop repairs units for support points, {@code false} if the repairs of MekWars count */
+    public boolean hasRepairShop() {
+        return getParts().repairs() != PriceSource.CLASSIC;
+    }
+
+    /**
+     * @return after how many hours a unit can fight again even if its player had no battle; 0 if only a battle counts
+     */
+    public int getRepairWaitHours() {
+        return getNumber((getParts().repairs() == PriceSource.MERCENARIES) ? ChaosSetting.MERCENARY_REPAIR_WAIT_HOURS
+                               : ChaosSetting.CHAOS_REPAIR_WAIT_HOURS);
+    }
+
+    /** @return {@code true} if units that players buy miss the next battle */
+    public boolean isNewUnitWaiting() {
+        return switch (getParts().repairs()) {
+            case CLASSIC -> false;
+            case CHAOS_CAMPAIGN -> getSwitch(ChaosSetting.CHAOS_NEW_UNITS_WAIT);
+            case MERCENARIES -> getSwitch(ChaosSetting.MERCENARY_NEW_UNITS_WAIT);
+        };
+    }
+
+    /**
+     * @return the prices for the troopers of infantry that the Repair Shop replaces, from the same book as those for repairs;
+     *       empty if there is no Repair Shop
+     */
+    public Optional<PriceRules> getTrooperPrices() {
+        return switch (getParts().repairs()) {
+            case CLASSIC -> Optional.empty();
+            case CHAOS_CAMPAIGN -> Optional.of(getWarchestPrices());
+            case MERCENARIES -> Optional.of(getMercenaryPrices());
+        };
+    }
+
     /** @return the rules for training pilots, or empty if they do not improve by training for support points */
     public Optional<PilotTrainingRules> getTraining() {
         return switch (getParts().pilots()) {
@@ -227,12 +261,12 @@ public final class ChaosRules {
 
     /** @return the prices of repairs and ammunition in the Chaos Campaign */
     public RepairRules getWarchestRepairs() {
-        return new RepairRules(getNumber(ChaosSetting.CHAOS_REPAIR_ARMOR_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_STRUCTURE_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_CRIPPLED_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_DESTROYED_PERCENT), getSwitch(ChaosSetting.CHAOS_REPAIR_ARMOR_ADDED), getNumber(ChaosSetting.CHAOS_REPAIR_CLAN_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_VEHICLE_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_BATTLE_ARMOR_PERCENT), getDecimal(ChaosSetting.CHAOS_REPAIR_SUIT_PRICE), getNumber(ChaosSetting.CHAOS_REPAIR_PROTO_MEK_PERCENT), getSwitch(ChaosSetting.CHAOS_REARM_PER_TON), getNumber(ChaosSetting.CHAOS_REARM_INTRODUCTORY), getNumber(ChaosSetting.CHAOS_REARM_STANDARD), getNumber(ChaosSetting.CHAOS_REARM_ADVANCED));
+        return new RepairRules(getNumber(ChaosSetting.CHAOS_REPAIR_ARMOR_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_STRUCTURE_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_CRIPPLED_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_DESTROYED_PERCENT), getSwitch(ChaosSetting.CHAOS_REPAIR_ARMOR_ADDED), getNumber(ChaosSetting.CHAOS_REPAIR_CLAN_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_VEHICLE_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_BATTLE_ARMOR_PERCENT), getDecimal(ChaosSetting.CHAOS_REPAIR_SUIT_PRICE), getNumber(ChaosSetting.CHAOS_REPAIR_PROTO_MEK_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_LARGE_CRAFT_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_LARGE_CRAFT_MAXIMUM), RepairWait.find(getText(ChaosSetting.CHAOS_REPAIR_WAIT)).orElseThrow(), getSwitch(ChaosSetting.CHAOS_REARM_PER_TON), getSwitch(ChaosSetting.CHAOS_REPAIR_ARMOR_FIRST), getNumber(ChaosSetting.CHAOS_REARM_INTRODUCTORY), getNumber(ChaosSetting.CHAOS_REARM_STANDARD), getNumber(ChaosSetting.CHAOS_REARM_ADVANCED));
     }
 
     /** @return the prices of repairs and ammunition for mercenaries */
     public RepairRules getMercenaryRepairs() {
-        return new RepairRules(getNumber(ChaosSetting.MERCENARY_REPAIR_ARMOR_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_STRUCTURE_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_CRIPPLED_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_DESTROYED_PERCENT), getSwitch(ChaosSetting.MERCENARY_REPAIR_ARMOR_ADDED), getNumber(ChaosSetting.MERCENARY_REPAIR_CLAN_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_VEHICLE_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_BATTLE_ARMOR_PERCENT), getDecimal(ChaosSetting.MERCENARY_REPAIR_SUIT_PRICE), getNumber(ChaosSetting.MERCENARY_REPAIR_PROTO_MEK_PERCENT), getSwitch(ChaosSetting.MERCENARY_REARM_PER_TON), getNumber(ChaosSetting.MERCENARY_REARM_INTRODUCTORY), getNumber(ChaosSetting.MERCENARY_REARM_STANDARD), getNumber(ChaosSetting.MERCENARY_REARM_ADVANCED));
+        return new RepairRules(getNumber(ChaosSetting.MERCENARY_REPAIR_ARMOR_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_STRUCTURE_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_CRIPPLED_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_DESTROYED_PERCENT), getSwitch(ChaosSetting.MERCENARY_REPAIR_ARMOR_ADDED), getNumber(ChaosSetting.MERCENARY_REPAIR_CLAN_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_VEHICLE_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_BATTLE_ARMOR_PERCENT), getDecimal(ChaosSetting.MERCENARY_REPAIR_SUIT_PRICE), getNumber(ChaosSetting.MERCENARY_REPAIR_PROTO_MEK_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_LARGE_CRAFT_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_LARGE_CRAFT_MAXIMUM), RepairWait.find(getText(ChaosSetting.MERCENARY_REPAIR_WAIT)).orElseThrow(), getSwitch(ChaosSetting.MERCENARY_REARM_PER_TON), getSwitch(ChaosSetting.MERCENARY_REPAIR_ARMOR_FIRST), getNumber(ChaosSetting.MERCENARY_REARM_INTRODUCTORY), getNumber(ChaosSetting.MERCENARY_REARM_STANDARD), getNumber(ChaosSetting.MERCENARY_REARM_ADVANCED));
     }
 
     /** @return the terms of contracts and how they are negotiated */

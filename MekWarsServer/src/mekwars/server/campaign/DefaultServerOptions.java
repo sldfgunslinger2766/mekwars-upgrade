@@ -554,6 +554,7 @@ public class DefaultServerOptions {
         defaults.setProperty("ShowFactionRanks", "true");
         defaults.setProperty("NewbieHouseName", "Solaris Training Company");
         defaults.setProperty("UseStaticMaps", "false");
+        defaults.setProperty("AllowSpaceBattles", "false");
         defaults.setProperty("DisableWeather", "false");
         defaults.setProperty("SaveEverySlice", "4");
         defaults.setProperty("ExperienceForBay", "500");

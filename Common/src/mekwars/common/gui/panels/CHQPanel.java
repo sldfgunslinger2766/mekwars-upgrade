@@ -427,6 +427,11 @@ public class CHQPanel extends JPanel {
         return useAdvanceRepairs;
     }
 
+    /** @return {@code true} if units keep their damage after a battle, so that the table shows it */
+    public boolean isKeepingDamage() {
+        return client.isKeepingDamage();
+    }
+
     // NOTE: stray empty statement (leftover no-op); harmless but has no effect.
     ;
 

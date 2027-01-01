@@ -84,7 +84,7 @@ import mekwars.common.commands.IProtCommand;
  * status/permissions without depending on a concrete subclass.
  * <p>
  * Concrete subclasses (e.g. the full GUI client and the headless dedicated host) must supply the abstract hooks
- * ({@link #isUsingAdvanceRepairs()}, {@link #sendServerGameUpdate()}, {@link #sendGameReport()},
+ * ({@link #isKeepingDamage()}, {@link #sendServerGameUpdate()}, {@link #sendGameReport()},
  * {@link #getUser(String)}) and are responsible for actually starting/stopping the embedded {@link #myServer}.
  * <p>
  * Most of the {@link GameListener} callbacks here are unimplemented stubs (see individual methods) — only the handlers
@@ -518,7 +518,7 @@ public abstract class GameHost implements GameListener, IGameHost {
             return;
         }
 
-        String toSend = SerializeEntity.serializeEntity(removedE, true, false, isUsingAdvanceRepairs());
+        String toSend = SerializeEntity.serializeEntity(removedE, true, false, isKeepingDamage());
         serverSend(String.format("IPU|%s", toSend));
     }
 
@@ -554,10 +554,10 @@ public abstract class GameHost implements GameListener, IGameHost {
     }
 
     /**
-     * @return whether this host's campaign is using the "advance repairs" ruleset, which affects how much repair detail
-     *       is included when serializing entity status. Must be supplied by subclasses.
+     * @return whether units of this host's campaign keep their damage after a battle, so that the reports must contain it.
+     *       Must be supplied by subclasses.
      */
-    protected abstract boolean isUsingAdvanceRepairs();
+    protected abstract boolean isKeepingDamage();
 
     /**
      * Encodes and sends a raw command string to the campaign server over {@link #Connector}. The message is

@@ -39,7 +39,7 @@ import java.text.MessageFormat;
 import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 
-import mekwars.common.util.UnitUtils;
+import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SinglePlayerFactions;
@@ -77,7 +77,7 @@ public class DefectCommand implements Command {
 
             // check confirmation, used later
             boolean commandConfirmed = false;
-            boolean allowDamagedUnits = CampaignMain.campaignMain.isUsingAdvanceRepair() &&
+            boolean allowDamagedUnits = CampaignMain.campaignMain.isKeepingDamage() &&
                                               CampaignMain.campaignMain.getBooleanConfig("AllowDonatingOfDamagedUnits");
 
             if (command.hasMoreElements() && command.nextElement().equals("CONFIRM")) {
@@ -593,9 +593,7 @@ public class DefectCommand implements Command {
 
                         // move all units to the faction bay
                         for (mekwars.server.campaign.SUnit currU : campaignMainPlayer.getUnits()) {
-                            damaged = (!UnitUtils.canStartUp(currU.getEntity()) ||
-                                             UnitUtils.hasArmorDamage(currU.getEntity()) ||
-                                             UnitUtils.hasCriticalDamage(currU.getEntity()));
+                            damaged = UnitAssessment.isDamaged(currU.getEntity());
                             if ((damaged && allowDamagedUnits) || !damaged) {
                                 hsUpdates.append(oldHouse.addUnit(currU, false));
                             }
@@ -623,9 +621,7 @@ public class DefectCommand implements Command {
                             // make an actual unit, store name, remove
                             toReturn += toRemove.getModelName();
 
-                            damaged = (!UnitUtils.canStartUp(toRemove.getEntity()) ||
-                                             UnitUtils.hasArmorDamage(toRemove.getEntity()) ||
-                                             UnitUtils.hasCriticalDamage(toRemove.getEntity()));
+                            damaged = UnitAssessment.isDamaged(toRemove.getEntity());
                             if ((damaged && allowDamagedUnits) || !damaged) {
                                 hsUpdates.append(oldHouse.addUnit(toRemove, false));
                             }

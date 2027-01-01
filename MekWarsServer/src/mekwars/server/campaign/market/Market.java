@@ -51,8 +51,9 @@ package mekwars.server.campaign.market;
 
 import megamek.logging.MMLogger;
 import mekwars.common.Unit;
-import mekwars.common.util.UnitUtils;
+import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.RepairShop;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.pilot.SPilot;
 
@@ -135,9 +136,7 @@ public class Market {
             return;
         }
 
-        if ((!UnitUtils.canStartUp(unit.getEntity())
-                   || UnitUtils.hasArmorDamage(unit.getEntity())
-                   || UnitUtils.hasCriticalDamage(unit.getEntity()))
+        if (UnitAssessment.isDamaged(unit.getEntity())
                   && !CampaignMain.campaignMain.getBooleanConfig("AllowDonatingOfDamagedUnits")) {
             LOGGER.error("Damaged unit trying to be sold on the BM " + unit.getProducer());
 
@@ -624,6 +623,9 @@ public class Market {
 
                         // send the unit to its new owner, and log the transition
                         sellingActor.removeUnit(unitForSale, false);//BM units already removed from the SHouse display
+                        if (buyingActor.isHuman()) {
+                            RepairShop.receivePurchase(unitForSale);
+                        }
                         buyingActor.addUnit(unitForSale, true, true);
                         LOGGER.info(winningBid.getBidderName() +
                                              " bought a " +

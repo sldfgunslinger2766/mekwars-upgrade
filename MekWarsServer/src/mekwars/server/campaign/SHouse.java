@@ -62,6 +62,7 @@ import mekwars.common.util.StringUtils;
 import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitComponents;
 import mekwars.common.util.UnitUtils;
+import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.server.campaign.commands.Command;
 import mekwars.server.campaign.data.TimeUpdateHouse;
 import mekwars.server.campaign.market.IBuyer;
@@ -835,8 +836,8 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
             result.append(getBaseGunner(u.getType()));
             result.append(getBasePilot(u.getType()));
         }
-        // if using AR, send damage information
-        if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
+        // the damage, if units keep it
+        if (CampaignMain.campaignMain.isKeepingDamage()) {
             result.append(UnitUtils.unitBattleDamage(currE, true));
         }
 
@@ -2936,13 +2937,11 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         // if we're donating all units, do so
         if (donateMechs) {
             StringBuilder hsUpdates = new StringBuilder();
-            boolean allowDamagedUnits = CampaignMain.campaignMain.isUsingAdvanceRepair() &&
+            boolean allowDamagedUnits = CampaignMain.campaignMain.isKeepingDamage() &&
                                               Boolean.parseBoolean(this.getConfig("AllowDonatingOfDamagedUnits"));
             for (SUnit currUnit : p.getUnits()) {
 
-                boolean damaged = (!UnitUtils.canStartUp(currUnit.getEntity()) ||
-                                         UnitUtils.hasArmorDamage(currUnit.getEntity()) ||
-                                         UnitUtils.hasCriticalDamage(currUnit.getEntity()));
+                boolean damaged = UnitAssessment.isDamaged(currUnit.getEntity());
 
                 if ((damaged && allowDamagedUnits) || !damaged) {
                     hsUpdates.append(addUnit(currUnit, false));

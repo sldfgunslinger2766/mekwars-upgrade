@@ -58,7 +58,10 @@ package mekwars.server.campaign.operations;
 
 // IMPORTS
 
+import java.util.ResourceBundle;
+
 import megamek.common.battleArmor.BattleArmor;
+import megamek.common.loaders.MapSettings;
 import megamek.common.units.ProtoMek;
 import megamek.logging.MMLogger;
 import mekwars.common.House;
@@ -67,9 +70,11 @@ import mekwars.common.Unit;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.common.flags.PlayerFlags;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.RepairShop;
 import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.SinglePlayerFactions;
 import mekwars.server.campaign.bot.BotBattleGuests;
 import mekwars.server.campaign.bot.BotPlayerManager;
@@ -82,6 +87,8 @@ import mekwars.server.campaign.operations.validation.StandardBVSpreadValidator;
  */
 public class ShortValidator {
     private static final MMLogger LOGGER = MMLogger.create(ShortValidator.class);
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle(
+          "mekwars.server.campaign.operations.messages");
 
     /*
      * Shared failure reasons, common to checks of both attacking and defending
@@ -147,9 +154,15 @@ public class ShortValidator {
     public static final int SFAIL_ATTACK_MAXBV = 200;// "MaxAttackerBV" - BV
     // attacks not
     // allowed.
-    // public static final int SFAIL_COMMON = 9;
-    // public static final int SFAIL_COMMON = 10;
-    // public static final int SFAIL_COMMON = 11;
+    /** The server does not allow battles in space. */
+    public static final int SFAIL_COMMON_NO_SPACE_BATTLES = 9;
+
+    /** The army has units that cannot fight in space. */
+    public static final int SFAIL_COMMON_NOT_FOR_SPACE = 10;
+
+    /** The army has units that must be repaired first, or that miss the next battle. */
+    public static final int SFAIL_COMMON_UNITS_NOT_READY = 11;
+
     // public static final int SFAIL_COMMON = 12;
     // public static final int SFAIL_COMMON = 13;
     // public static final int SFAIL_COMMON = 14;
@@ -940,6 +953,12 @@ public class ShortValidator {
     public void checkAttackerMilestones(java.util.ArrayList<Integer> failureReasons, mekwars.server.campaign.SPlayer ap,
           Operation o) {
 
+        boolean isSpaceForbidden = isInSpace(o)
+                                         && !CampaignMain.campaignMain.getBooleanConfig("AllowSpaceBattles");
+        if (isSpaceForbidden) {
+            failureReasons.add(SFAIL_COMMON_NO_SPACE_BATTLES);
+        }
+
         boolean solCanAttack = o.getBooleanValue("AllowSOLToUse");
         boolean nonConqCanAttack = o.getBooleanValue("AllowNonConqToUse");
         if (ap.getHouseFightingFor().isNewbieHouse() && !solCanAttack) {failureReasons.add(SFAIL_ATTACK_SOLCANTATT);}
@@ -990,6 +1009,8 @@ public class ShortValidator {
         if (o.getBooleanValue("MULArmiesOnly")) {
             return;
         }
+        checkReadiness(failureReasons, aa, o);
+
         I_SpreadValidator isv;
         int spreadError = I_SpreadValidator.ERROR_NONE;
         if (o.getBooleanValue("AttackerUsePercentageBVSpread")) {
@@ -1584,6 +1605,15 @@ public class ShortValidator {
             case SFAIL_COMMON_INFACTION_ATTACK:
                 return " Intra-Faction attacks not allowed.";
 
+            case SFAIL_COMMON_NO_SPACE_BATTLES:
+                return MESSAGES.getString("noSpaceBattles");
+
+            case SFAIL_COMMON_NOT_FOR_SPACE:
+                return MESSAGES.getString("notForSpace");
+
+            case SFAIL_COMMON_UNITS_NOT_READY:
+                return MESSAGES.getString("unitsNotReady");
+
             /*
              * ATTACK failure causes
              */
@@ -2103,6 +2133,26 @@ public class ShortValidator {
         // failureReasons.add(SFAIL_DEFEND_MINGAMES);
     }
 
+    private static boolean isInSpace(Operation operation) {
+        return operation.getIntValue("MapMedium") == MapSettings.MEDIUM_SPACE;
+    }
+
+    /** Checks the units of an army, for the attacker and the defender. */
+    private static void checkReadiness(java.util.ArrayList<Integer> failureReasons, SArmy army, Operation operation) {
+        if (RepairShop.getRefusal(army).isPresent()) {
+            failureReasons.add(SFAIL_COMMON_UNITS_NOT_READY);
+        }
+        if (isInSpace(operation)) {
+            for (Unit unit : army.getUnits()) {
+                // MegaMek destroys units that cannot be in space when the battle begins
+                if (((SUnit) unit).getEntity().doomedInSpace()) {
+                    failureReasons.add(SFAIL_COMMON_NOT_FOR_SPACE);
+                    return;
+                }
+            }
+        }
+    }
+
     /**
      * Method which checks to ensure that a defender can meet the costs associated with begining an operation.
      */
@@ -2133,6 +2183,7 @@ public class ShortValidator {
         if (o.getBooleanValue("MULArmiesOnly")) {
             return;
         }
+        checkReadiness(failureReasons, da, o);
 
         I_SpreadValidator isv;
         int spreadError = I_SpreadValidator.ERROR_NONE;

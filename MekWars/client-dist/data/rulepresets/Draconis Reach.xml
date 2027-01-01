@@ -39,11 +39,17 @@
     <setting name="MercenaryRepairCrippledPercent">300</setting>
     <setting name="MercenaryRepairDestroyedPercent">500</setting>
     <setting name="MercenaryRepairArmorAdded">false</setting>
+    <setting name="MercenaryRepairArmorFirst">true</setting>
     <setting name="MercenaryRepairClanPercent">150</setting>
     <setting name="MercenaryRepairVehiclePercent">50</setting>
     <setting name="MercenaryRepairBattleArmorPercent">50</setting>
     <setting name="MercenaryRepairSuitPrice">0</setting>
     <setting name="MercenaryRepairProtoMekPercent">0</setting>
+    <setting name="MercenaryRepairLargeCraftPercent">10</setting>
+    <setting name="MercenaryRepairLargeCraftMaximum">3000</setting>
+    <setting name="MercenaryRepairWait">None</setting>
+    <setting name="MercenaryRepairWaitHours">24</setting>
+    <setting name="MercenaryNewUnitsWait">false</setting>
     <setting name="MercenaryRearmPerTon">true</setting>
     <setting name="MercenaryRearmIntroductory">10</setting>
     <setting name="MercenaryRearmStandard">10</setting>

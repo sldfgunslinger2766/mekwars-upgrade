@@ -88,6 +88,8 @@ import mekwars.common.util.UnitUtils;
  */
 public class CUnit extends Unit {
     private static final MMLogger LOGGER = MMLogger.create(CUnit.class);
+    private boolean isWaiting = false;
+
 
     // VARIABLES
     /**
@@ -575,6 +577,8 @@ public class CUnit extends Unit {
         } else if (stringTokenizer.hasMoreTokens()) {
             TokenReader.readString(stringTokenizer);
         }
+        isWaiting = stringTokenizer.hasMoreTokens()
+                          && TokenReader.readString(stringTokenizer).startsWith(WAIT_PREFIX);
 
         // link the MegaMek entity's external ID back to this campaign unit's ID so game-side lookups can match them
         unitEntity.setExternalId(getId());
@@ -963,4 +967,9 @@ public class CUnit extends Unit {
             LOGGER.error("Error setting target system");
         }
     }
-}// end CUnit.java
+
+    /** @return {@code true} if the unit misses the next battle, after a repair or because it is new */
+    public boolean isWaiting() {
+        return isWaiting;
+    }
+}

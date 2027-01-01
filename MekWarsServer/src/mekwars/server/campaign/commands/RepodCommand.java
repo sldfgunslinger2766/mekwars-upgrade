@@ -61,6 +61,7 @@ import mekwars.common.House;
 import mekwars.common.Unit;
 import mekwars.common.util.StringUtils;
 import mekwars.common.util.UnitUtils;
+import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SUnit;
@@ -125,7 +126,12 @@ public class RepodCommand implements Command {
                 return;
             }
 
-            if (UnitUtils.hasArmorDamage(m.getEntity()) || UnitUtils.hasCriticalDamage(m.getEntity())) {
+            // another configuration comes with full ammunition, which the Repair Shop sells
+            if (CampaignMain.campaignMain.isUsingRepairShop() && !UnitUtils.hasAllAmmo(m.getEntity())) {
+                Answers.send(Username, "repairShop.rearmFirst");
+                return;
+            }
+            if (UnitAssessment.isDamaged(m.getEntity())) {
                 CampaignMain.campaignMain.toUser(
                       "AM:This unit is currently damaged and cannot be repodded until you repair it.",
                       Username,
@@ -599,6 +605,7 @@ public class RepodCommand implements Command {
         cm.getEntity().setSearchlightState(entity.isUsingSearchlight());
         cm.setWeightClass(m.getWeightClass());
         cm.setType(m.getType());
+        cm.setWaitsUntil(m.getWaitsUntil());
         // since unit cannot be in armies, no checkOperations on remove
         p.removeUnit(unitid, false);
 

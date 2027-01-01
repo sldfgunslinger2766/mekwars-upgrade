@@ -1298,7 +1298,7 @@ public class ShortResolver {
              * repair and salvage costs.
              */
             int salvageAndRepairCosts = 0;
-            if (unitCosts.containsKey(currName) && !CampaignMain.campaignMain.isUsingAdvanceRepair()) {
+            if (unitCosts.containsKey(currName) && !CampaignMain.campaignMain.isKeepingDamage()) {
                 salvageAndRepairCosts = unitCosts.get(currName);
             }
 
@@ -4022,7 +4022,7 @@ public class ShortResolver {
                         }
 
                         if ((oEntity.getRemovalReason() == IEntityRemovalConditions.REMOVE_EJECTED) &&
-                                  CampaignMain.campaignMain.isUsingAdvanceRepair() &&
+                                  CampaignMain.campaignMain.isKeepingDamage() &&
                                   !nonDestructionMode) {
                             UnitUtils.destroyCockPit(unit.getEntity());
                         }

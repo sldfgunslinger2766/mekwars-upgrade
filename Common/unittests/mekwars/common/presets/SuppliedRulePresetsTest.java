@@ -43,6 +43,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import mekwars.common.chaos.RepairRules.AmmoLevel;
+import mekwars.common.chaos.RepairWait;
 import mekwars.common.chaos.CampaignParts;
 import mekwars.common.chaos.CampaignSystem;
 import mekwars.common.chaos.ChaosRules;
@@ -61,7 +63,7 @@ class SuppliedRulePresetsTest {
         Path folder = Path.of(System.getProperty("mekwars.templates"), "client-dist")
                             .resolve(RulePresetFolder.DEFAULT_PATH);
         List<RulePresetFolder.Entry> entries = new RulePresetFolder(folder).list(RulePresetGroup.CHAOS_CAMPAIGN);
-        assertEquals(3, entries.size());
+        assertEquals(4, entries.size());
         return entries.stream().filter(entry -> name.equals(entry.getName())).findFirst().orElseThrow();
     }
 
@@ -75,7 +77,7 @@ class SuppliedRulePresetsTest {
 
     /** A setting that is added later must be added to the presets of its system, too. */
     @ParameterizedTest
-    @CsvSource({ "Campaign Operations, CHAOS_CAMPAIGN", "Draconis Reach, MERCENARIES", "Hinterlands, MERCENARIES" })
+    @CsvSource({ "Campaign Operations, CHAOS_CAMPAIGN", "Tukayyid, CHAOS_CAMPAIGN", "Draconis Reach, MERCENARIES", "Hinterlands, MERCENARIES" })
     void aPresetHasAllSettingsOfItsSystem(String name, CampaignSystem system) throws IOException {
         RulePresetFolder.Entry entry = find(name);
 
@@ -95,7 +97,7 @@ class SuppliedRulePresetsTest {
 
     /** With a preset, "Custom" begins as a copy of its system, and the operator changes what should be different. */
     @ParameterizedTest
-    @CsvSource({ "Campaign Operations", "Draconis Reach", "Hinterlands" })
+    @CsvSource({ "Campaign Operations", "Tukayyid", "Draconis Reach", "Hinterlands" })
     void customBeginsAsTheSystemOfThePreset(String name) throws IOException {
         Map<String, String> values = new HashMap<>(find(name).content().preset().values());
         CampaignParts parts = getRules(name).getParts();
@@ -121,5 +123,18 @@ class SuppliedRulePresetsTest {
               hinterlands.getReputationRules().afterBattle(0, TrackResult.SUCCESSFUL, TrackResult.UNSUCCESSFUL));
         assertEquals(7, hinterlands.getReputationRules().afterContractBroken(10, 3500, 3500));
         assertTrue(hinterlands.getMercenaryRules().isUnitCountAllowed(1, 9, 0));
+    }
+
+    @Test
+    void tukayyidDiffersFromCampaignOperations() throws IOException {
+        ChaosRules tukayyid = getRules("Tukayyid");
+        ChaosRules operations = getRules("Campaign Operations");
+
+        assertEquals(30, tukayyid.getWarchestRepairs().getRearmPrice(Map.of(AmmoLevel.STANDARD, 3)));
+        assertEquals(10, operations.getWarchestRepairs().getRearmPrice(Map.of(AmmoLevel.STANDARD, 3)));
+        assertEquals(RepairWait.DAMAGED, tukayyid.getWarchestRepairs().repairWait());
+        assertEquals(RepairWait.NONE, operations.getWarchestRepairs().repairWait());
+        assertTrue(tukayyid.isNewUnitWaiting());
+        assertFalse(operations.isNewUnitWaiting());
     }
 }

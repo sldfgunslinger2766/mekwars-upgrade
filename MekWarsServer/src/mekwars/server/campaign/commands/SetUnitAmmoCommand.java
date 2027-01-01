@@ -56,6 +56,7 @@ import megamek.common.equipment.Mounted;
 import megamek.common.units.Entity;
 import mekwars.common.util.MunitionUtils;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.RepairShop;
 
 /**
  * Changes the kind and amount of ammunition of a unit, by the location of the ammunition.
@@ -173,6 +174,11 @@ public class SetUnitAmmoCommand implements Command {
                   false);
             p.checkAndUpdateArmies(unit);
             CampaignMain.campaignMain.toUser("AM:Ammo dumped. BV Recalculated", Username, true);
+            return;
+        }
+
+        if (CampaignMain.campaignMain.isUsingRepairShop()) {
+            RepairShop.changeLoad(p, unit, mWeapon, at);
             return;
         }
 

@@ -174,7 +174,7 @@ public class ScrapCommand implements Command {
 
         //Determine scrap cost multiplier
         float costMulti = 0;
-        if (!CampaignMain.campaignMain.isUsingAdvanceRepair() || m.getType() != Unit.MEK) {
+        if (!CampaignMain.campaignMain.isKeepingDamage() || m.getType() != Unit.MEK) {
             costMulti = Float.parseFloat(house.getConfig("ScrapCostMultiplier"));
         } else if (UnitUtils.getNumberOfDamagedEngineCrits(m.getEntity()) >= 3) {
             costMulti = Float.parseFloat(house.getConfig("CostToScrapEngined"));

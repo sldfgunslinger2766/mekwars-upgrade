@@ -75,6 +75,7 @@ import mekwars.common.util.MunitionUtils;
 import mekwars.common.util.SafePath;
 import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitUtils;
+import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.pilot.SPilotSkills;
 import mekwars.server.campaign.pilot.skills.MegaMekAbilitySkill;
@@ -92,6 +93,8 @@ import mekwars.server.util.QuirkHandler;
 
 public final class SUnit extends Unit implements Comparable<SUnit> {
     private final static MMLogger LOGGER = MMLogger.create(SUnit.class);
+    private long waitsUntil = 0;
+
     /** The model of the unit that stands for one that could not be loaded, see {@link UnitUtils#createOMG()}. */
     private static final String ERROR_MODEL = "OMG-UR-FD";
     /** The unit files that could not be loaded and are already in the log. */
@@ -889,7 +892,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         msg.append(targetSystem.getCurrentType());
         msg.append(isSupportUnit() ? "1" : "0");
         msg.append(getScrappableFor());
-        if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
+        if (CampaignMain.campaignMain.isKeepingDamage()) {
             // do not need to save ammo twice so set sendAmmo to False
             msg.append(UnitUtils.unitBattleDamage(getEntity(), false));
         } else {
@@ -903,6 +906,30 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         msg.append(this.isChristmasUnit());
         //@salient
         msg.append(QuirkHandler.getInstance().returnQuirkSave(this));
+        if (waitsUntil > 0) {
+            msg.append(WAIT_PREFIX + waitsUntil);
+        }
+    }
+
+    /**
+     * @return {@code true} if the unit misses the next battle, after a repair or because it is new
+     */
+    public boolean isWaiting() {
+        return waitsUntil > System.currentTimeMillis();
+    }
+
+    /**
+     * @return when the wait ends by itself, in milliseconds; {@link Long#MAX_VALUE} if only a battle ends it, 0 for none
+     */
+    public long getWaitsUntil() {
+        return waitsUntil;
+    }
+
+    /**
+     * @param waitsUntil when the wait ends by itself, in milliseconds; 0 to end it now
+     */
+    public void setWaitsUntil(long waitsUntil) {
+        this.waitsUntil = waitsUntil;
     }
 
     /**
@@ -1069,14 +1096,13 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
 
             setScrappableFor(TokenReader.readInt(ST));
 
-            if (CampaignMain.campaignMain.isUsingAdvanceRepair() &&
-                      ((unitEntity instanceof Mek) || (unitEntity instanceof Tank))) {
+            String damage = RepairShop.getKeptDamage((unitEntity instanceof Mek) || (unitEntity instanceof Tank),
+                  TokenReader.readString(ST));
+            if (!damage.isBlank()) {
                 UnitUtils.applyBattleDamage(unitEntity,
-                      TokenReader.readString(ST),
+                      damage,
                       ((CampaignMain.campaignMain.getRTT() != null) &&
                              (CampaignMain.campaignMain.getRTT().unitRepairTimes(getId()) != null)));
-            } else {
-                TokenReader.readString(ST);
             }
             setLastCombatPilot(TokenReader.readInt(ST));
 
@@ -1088,6 +1114,8 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
             // quirks might be changed by SO, drop old quirks, then reset them.
             if (ST.hasMoreTokens()) {TokenReader.readString(ST);}
             QuirkHandler.getInstance().setQuirks(this); //checks if quirks are enabled, if not does nothing
+            String wait = ST.hasMoreTokens() ? TokenReader.readString(ST) : "";
+            waitsUntil = wait.startsWith(WAIT_PREFIX) ? Long.parseLong(wait.substring(WAIT_PREFIX.length())) : 0;
 
             return s;
         } catch (Exception ex) {
@@ -1136,7 +1164,14 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
     public String getDescription(boolean showLink) {
         String status = "";
 
-        if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
+        if (CampaignMain.campaignMain.isUsingRepairShop()) {
+            status = switch (UnitAssessment.assess(getEntity()).condition()) {
+                case INTACT -> UnitAssessment.isDamaged(getEntity()) ? "Has Armor Damage" : "Is Fully Functional";
+                case DAMAGED -> "Is Damaged";
+                case CRIPPLED -> "Is Crippled";
+                case DESTROYED -> "Is Inoperable";
+            };
+        } else if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
             if (UnitUtils.hasCriticalDamage(getEntity())) {
                 status = "Is Critically Damaged";
             } else if (UnitUtils.hasArmorDamage(getEntity())) {

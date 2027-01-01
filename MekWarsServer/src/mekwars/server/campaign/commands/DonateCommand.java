@@ -56,7 +56,7 @@ package mekwars.server.campaign.commands;
 
 import mekwars.common.Unit;
 import mekwars.common.util.StringUtils;
-import mekwars.common.util.UnitUtils;
+import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 
@@ -163,7 +163,7 @@ public class DonateCommand implements Command {
         }
 
         if (!Boolean.parseBoolean(house.getConfig("AllowDonatingOfDamagedUnits")) &&
-                  (UnitUtils.hasArmorDamage(m.getEntity()) || UnitUtils.hasCriticalDamage(m.getEntity()))) {
+                  UnitAssessment.isDamaged(m.getEntity())) {
             CampaignMain.campaignMain.toUser("AM:You may not donate damaged units.", Username, true);
             return;
         }
