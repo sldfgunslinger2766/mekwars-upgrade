@@ -52,6 +52,7 @@ package mekwars.server.campaign;
 import megamek.logging.MMLogger;
 import mekwars.common.BuildingWithoutFactory;
 import mekwars.common.Unit;
+import mekwars.common.chaos.ChaosSetting;
 
 /**
  * @author Torren Oct 22, 2004 Loads the default settings for the server config If any configs are added please add them
@@ -1516,6 +1517,9 @@ public class DefaultServerOptions {
         // Campaign months: own time for each player, with a downtime between two battles
         defaults.setProperty("UseCampaignMonths", "false");
         defaults.setProperty("AllowSittingOut", "true");
+        for (ChaosSetting setting : ChaosSetting.values()) {
+            defaults.setProperty(setting.getKey(), setting.getDefaultValue());
+        }
         //---Mini Campaigns---
         defaults.setProperty("Enable_MiniCampaign", "false");
         //if BV of players hangar reaches this state, initiate 'restock'
