@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands.mod;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Gives a player influence, or takes it away with a negative number.
+ */
 public class GrantInfluenceCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;

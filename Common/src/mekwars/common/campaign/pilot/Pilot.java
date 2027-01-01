@@ -39,6 +39,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.Map;
+import java.util.StringTokenizer;
 
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.campaign.pilot.skills.PilotAbility;
@@ -48,7 +49,7 @@ import mekwars.common.campaign.pilot.skills.PilotSkills;
 
 /**
  * MekWars' own model of a MekWarrior/pilot: name, gunnery/piloting skill ratings, campaign-specific
- * {@link PilotSkill}s (Weapon Specialist, Edge, etc.), kill count, and current faction assignment.
+ * {@link PilotSkill}s (Weapon Specialist, Trait, etc.), kill count, and current faction assignment.
  * <p>
  * This is distinct from MegaMek's own crew/pilot classes; it is the persistent, campaign-tracked record that
  * MekWars layers on top, and is what gets saved/loaded between game sessions and translated to/from a MegaMek
@@ -88,15 +89,20 @@ public class Pilot {
     private final Map<Integer, String> abilityChoices = new HashMap<>();
     private String currentFaction = "none";
 
+    /** Free-text trait descriptor used by the "Trait" skill; may contain multiple {@code *}-separated parts. */
+    private String traitName = "none";
+
     /** In-memory/session identifier for this pilot. */
     private int id = -1;
 
     /** Identifier used to look this pilot up in the persistent database, separate from the session {@link #id}. */
     private int DBId = -1;
 
-    /** Battle Value modifier contributed by this pilot (e.g. from skills), applied when computing unit BV. */
+    /** Battle Value modifier contributed by this pilot (e.g. from skills/traits), applied when computing unit BV. */
     private double bvMod = 0.0;
 
+    /** Modifier applied to this pilot's assigned bay/dropship slot weighting. */
+    private int bayModifier = 0;
     private int kills = 0;
 
     /** The type of unit (Mek, vehicle, aero, etc.) this pilot is currently qualified/assigned for. */
@@ -140,10 +146,11 @@ public class Pilot {
 
     /**
      * Builds a human-readable, comma-separated summary of this pilot's skills, e.g. {@code "Weapon Specialist
-     * Large Laser, Edge 2"} or, abbreviated, {@code "WS,ED2"}.
+     * Large Laser, Sniper 2"} or, abbreviated, {@code "WS,SN2"}.
      * <p>
-     * "Weapon Specialist" is special-cased to append the pilot's chosen {@link #getWeapon()} instead of a level, and
-     * other abilities append what the pilot has chosen for them.
+     * "Weapon Specialist" is special-cased to append the pilot's chosen {@link #getWeapon()} instead of a level,
+     * and "Trait" is special-cased to show only the first {@code *}-delimited segment of {@link #getTraitName()}.
+     * Abilities with a {@link PilotAbility.Choice} append what the pilot has chosen.
      *
      * @param abbreviated whether to use each skill's short abbreviation instead of its full name
      * @param houseSkills skill names that belong to the player's house rather than the pilot personally; these are
@@ -170,6 +177,9 @@ public class Pilot {
             if (abbreviated) {result.append(skill.getAbbreviation()).append(lvl);} else {
                 if (skill.getName().equalsIgnoreCase("Weapon Specialist")) {
                     result.append(skill.getName().trim()).append(" ").append(this.getWeapon());
+                } else if (skill.getName().equalsIgnoreCase("Trait")) {
+                    StringTokenizer traitName = new StringTokenizer(getTraitName(), "*");
+                    result.append(traitName.nextToken().trim());
                 } else if (hasAbilityChoice(skill.getId())) {
                     result.append(skill.getName().trim()).append(" ").append(getAbilityChoice(skill.getId()));
                 } else if (!lvl.isEmpty()) {
@@ -230,6 +240,16 @@ public class Pilot {
      */
     public void setAbilityChoice(int abilityId, String choice) {
         abilityChoices.put(abilityId, choice);
+    }
+
+    /** @return the raw trait descriptor used by the "Trait" skill; may be {@code *}-delimited. */
+    public String getTraitName() {
+        return traitName;
+    }
+
+    /** @param Trait the raw trait descriptor to associate with the "Trait" skill. */
+    public void setTraitName(String Trait) {
+        traitName = Trait;
     }
 
     /**
@@ -305,6 +325,20 @@ public class Pilot {
      */
     public void setBVMod(double bvMod) {
         this.bvMod = bvMod;
+    }
+
+    /**
+     * @return Returns the bayModifier.
+     */
+    public int getBayModifier() {
+        return bayModifier;
+    }
+
+    /**
+     * @param bayModifier The bayModifier to set.
+     */
+    public void setBayModifier(int bayModifier) {
+        this.bayModifier = bayModifier;
     }
 
     /**

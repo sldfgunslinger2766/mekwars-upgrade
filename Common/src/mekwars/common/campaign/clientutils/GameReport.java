@@ -41,10 +41,11 @@ import megamek.common.units.Entity;
 import megamek.logging.MMLogger;
 import mekwars.common.GameInterface;
 import mekwars.common.campaign.Buildings;
+import mekwars.common.campaign.bot.PlayerBots;
 
 /**
- * Builds the text that reports the result of a finished game to the campaign server. Used by clients that host a game
- * and by the server when it resolves a battle itself.
+ * Builds the text that reports the result of a finished game to the campaign server. Used by clients that host a
+ * game.
  */
 public final class GameReport {
     private static final MMLogger LOGGER = MMLogger.create(GameReport.class);
@@ -103,7 +104,7 @@ public final class GameReport {
         Enumeration<Entity> en = myGame.getDevastatedEntities();
         while (en.hasMoreElements()) {
             Entity ent = en.nextElement();
-            if (ent.getOwner().getName().startsWith("War Bot")) {
+            if (PlayerBots.isBotOfPlayer(ent.getOwner())) {
                 continue;
             }
             result.append(SerializeEntity.serializeEntity(ent, true, false, usingAdvancedRepairs));
@@ -112,7 +113,7 @@ public final class GameReport {
         en = myGame.getGraveyardEntities();
         while (en.hasMoreElements()) {
             Entity ent = en.nextElement();
-            if (ent.getOwner().getName().startsWith("War Bot")) {
+            if (PlayerBots.isBotOfPlayer(ent.getOwner())) {
                 continue;
             }
             result.append(SerializeEntity.serializeEntity(ent, true, false, usingAdvancedRepairs));
@@ -122,7 +123,7 @@ public final class GameReport {
         Iterator<Entity> en2 = myGame.getEntities();
         while (en2.hasNext()) {
             Entity ent = en2.next();
-            if (ent.getOwner().getName().startsWith("War Bot")) {
+            if (PlayerBots.isBotOfPlayer(ent.getOwner())) {
                 continue;
             }
             result.append(SerializeEntity.serializeEntity(ent, true, false, usingAdvancedRepairs));
@@ -131,7 +132,7 @@ public final class GameReport {
         en = myGame.getRetreatedEntities();
         while (en.hasMoreElements()) {
             Entity ent = en.nextElement();
-            if (ent.getOwner().getName().startsWith("War Bot")) {
+            if (PlayerBots.isBotOfPlayer(ent.getOwner())) {
                 continue;
             }
             result.append(SerializeEntity.serializeEntity(ent, true, false, usingAdvancedRepairs));

@@ -58,8 +58,14 @@ import mekwars.common.campaign.operations.DefaultOperation;
 import mekwars.common.campaign.operations.ModifyingOperation;
 import mekwars.common.campaign.operations.Operation;
 
+/**
+ * Reads the operations and their modifiers from the files in {@code data/operations}. Settings that are missing there
+ * get their default value.
+ */
 public class OperationLoader {
     private final static MMLogger LOGGER = MMLogger.create(OperationLoader.class);
+    /** A setting of older versions: the server decided the battle itself, without MegaMek */
+    private static final String REMOVED_AUTO_RESOLVE = "AutoResolveBattle";
 
     //IVARS
     DefaultOperation defaults;
@@ -111,6 +117,8 @@ public class OperationLoader {
             }
         }
 
+        warnAboutRemovedSettings(opName, opValues);
+
         opName = opName.substring(0, opName.length() - 4);//remove ".txt"
         return new Operation(opName.trim(), defaults, opValues);
     }
@@ -140,8 +148,30 @@ public class OperationLoader {
             LOGGER.error(e, String.format("Problems loading mod op: %s", opName));
         }
 
+        warnAboutRemovedSettings(opName, modValues);
+
         opName = opName.substring(0, opName.length() - 5);//remove ".txt"
         return new ModifyingOperation(opName.trim(), modValues);
+    }
+
+    /**
+     * Tells the operator if a file still asks for battles that the server decides itself.
+     */
+    private static void warnAboutRemovedSettings(String fileName, Properties values) {
+        if (usesAutoResolve(values)) {
+            LOGGER.warn("{}: the setting {} no longer exists. Battles of this operation are now played with MegaMek. "
+                              + "Remove the setting from the file, or the operation if it should not be played.",
+                  fileName, REMOVED_AUTO_RESOLVE);
+        }
+    }
+
+    /**
+     * @param values the settings in the file of an operation
+     *
+     * @return {@code true} if they turn on the removed setting {@code AutoResolveBattle}
+     */
+    static boolean usesAutoResolve(Properties values) {
+        return Boolean.parseBoolean(values.getProperty(REMOVED_AUTO_RESOLVE, "false").trim());
     }
 
 }//end OperationsManager class

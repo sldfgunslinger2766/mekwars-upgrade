@@ -49,6 +49,9 @@
 
 package mekwars.server.campaign.util;
 
+/**
+ * Calculates ELO ratings, which express how good players are, from the result of a battle.
+ */
 public class ELORanking {
 
     public static double getNewRatingWinner(double WinnerRating, double LoserRating, int KValue) {

@@ -53,6 +53,9 @@ package mekwars.server.campaign.commands;
 import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Releases the technicians of a unit, which is no longer maintained then.
+ */
 public class SetUnmaintainedCommand implements Command {
 
     int accessLevel = 0;

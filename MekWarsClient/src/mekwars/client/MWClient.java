@@ -56,7 +56,6 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -64,6 +63,7 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.Vector;
+import java.util.concurrent.CopyOnWriteArrayList;
 import javax.swing.JOptionPane;
 
 import megamek.client.ui.dialogs.buttonDialogs.GameOptionsDialog;
@@ -94,13 +94,19 @@ import mekwars.common.campaign.CCampaign;
 import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.CUser;
+import mekwars.common.campaign.bot.PlayerBots;
 import mekwars.common.campaign.clientutils.GameHost;
 import mekwars.common.campaign.clientutils.GameReport;
 import mekwars.common.campaign.clientutils.SerializeEntity;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.clientutils.protocol.ServerConnections;
+import mekwars.common.campaign.operations.BattleRole;
+import mekwars.common.campaign.operations.BattleTicket;
+import mekwars.common.campaign.operations.BotSurrenderRule;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
+import mekwars.common.campaign.operations.MapAllowance;
 import mekwars.common.commands.AcknowledgeSignOnPlayerCommand;
 import mekwars.common.commands.ClientCommandFactory;
 import mekwars.common.commands.CommPCmd;
@@ -112,8 +118,10 @@ import mekwars.common.gui.CMainFrame;
 import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.GUIClientConfig;
 import mekwars.common.gui.SplashWindow;
+import mekwars.common.gui.WindowThread;
 import mekwars.common.gui.dialogs.InfluencePointsDialog;
 import mekwars.common.gui.dialogs.RewardPointsDialog;
+import mekwars.common.gui.dialogs.ServerTrustDialog;
 import mekwars.common.gui.dialogs.SignOnDialog;
 import mekwars.common.gui.panels.CCommPanel;
 import mekwars.common.threads.ClientThread;
@@ -129,6 +137,10 @@ import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitUtils;
 import mekwars.common.util.UpdaterLauncher;
 
+/**
+ * The main class of the client. It connects to the campaign server, passes on the messages of both sides, holds the
+ * data for the windows, and starts and hosts MegaMek battles.
+ */
 public final class MWClient extends GameHost implements IClient {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.client.MWClient");
     private static final MMLogger LOGGER = MMLogger.create(MWClient.class);
@@ -243,7 +255,7 @@ public final class MWClient extends GameHost implements IClient {
         Connector = new CConnector(this);
         Connector.setSplashWindow(splash);// may set null if ded.
 
-        Users = Collections.synchronizedList(new Vector<CUser>(1, 1));
+        Users = new CopyOnWriteArrayList<>();
 
         // Non-ded's get a GUI, show sign on dialog, etc.
         if (!isDedicated()) {
@@ -833,6 +845,7 @@ public final class MWClient extends GameHost implements IClient {
                     enableSplashScreen = true;
                 }
             }
+            ServerConnections.ask(new ServerTrustDialog());
             config = new GUIClientConfig(dedicated);
 
             if (!enableSplashScreen) {
@@ -878,7 +891,7 @@ public final class MWClient extends GameHost implements IClient {
             String task = null;
 
             // debug info
-            LOGGER.info(input);
+            LOGGER.info(BattleTicket.hideIn(input));
 
             // Create a String Tokenizer to parse the elements of the input
             ST = new java.util.StringTokenizer(input, COMMAND_DELIMITER);
@@ -1128,7 +1141,7 @@ public final class MWClient extends GameHost implements IClient {
             gpassword = "";
         }
         try {
-            myServer = new Server(gpassword, myPort, createGameManager());
+            myServer = createServer(gpassword, myPort);
             if (loadSavegame) {
                 java.awt.FileDialog f = new java.awt.FileDialog(MainFrame, "Load Savegame");
                 f.setDirectory(System.getProperty("user.dir") + "/savegames");
@@ -1169,6 +1182,7 @@ public final class MWClient extends GameHost implements IClient {
                 autoArmy = new java.util.ArrayList<CUnit>();
             }
             LOGGER.info("Joining own game!");
+            clearBattleTicket(myUsername);
 
             ClientThread MMGameThread = new ClientThread(myUsername,
                   myUsername,
@@ -1221,6 +1235,51 @@ public final class MWClient extends GameHost implements IClient {
         doParseDataHelper(input);
     }
 
+    /**
+     * Sends a log file to a player, with pauses, so that a long one does not hold up other messages. It has a thread of
+     * its own, because the caller holds the lock of this client.
+     *
+     * @param receiver    the name of the player
+     * @param title       the title of the log
+     * @param fileName    the path of the file
+     * @param commandName the name of the command, for the moderators
+     */
+    private void sendLogInBackground(String receiver, String title, String fileName, String commandName) {
+        Thread.ofPlatform().daemon().name("Log sender").start(() -> {
+            String prefix = IClient.PROTOCOL_PREFIX + "c sendtomisc#" + receiver + "#";
+            try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(fileName))) {
+                sendChat(prefix + title + " from " + myUsername);
+                int counter = 0;
+                String line = reader.readLine();
+                while (line != null) {
+                    sendChat(prefix + line);
+                    if ((counter++ % 100) == 0) {
+                        Thread.sleep(100);
+                    }
+                    line = reader.readLine();
+                }
+            } catch (java.io.IOException ex) {
+                LOGGER.warn("Unable to send the log {}: {}", fileName, ex.getMessage());
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+            }
+            sendChat(IClient.PROTOCOL_PREFIX + "c mm# " + receiver + " used the " + commandName + " command on "
+                           + myUsername);
+        });
+    }
+
+    /** Starts this program again and ends it. Returns only if that fails. */
+    private void restartProgram() {
+        String jar = new java.io.File("MekWarsDed.jar").exists() ? "MekWarsDed.jar" : "MekWarsClient.jar";
+        try {
+            Runtime.getRuntime().exec(new String[] { "java", "-Xmx512m", "-jar", jar });
+        } catch (java.io.IOException ex) {
+            LOGGER.error(ex, "Unable to start {}", jar);
+            return;
+        }
+        System.exit(0);
+    }
+
     @Override
     public synchronized void parseDedDataInput(String data) {
 
@@ -1238,7 +1297,9 @@ public final class MWClient extends GameHost implements IClient {
          * process (never have a main frame, so no null check or buffer needed)
          * and call doParseDataHelper() directly.
          */
-        if (data.startsWith(HiddenUnitsLimit.TOKEN + "|") || data.startsWith(GameMasterPermission.TOKEN + "|")
+        if (data.startsWith(HiddenUnitsLimit.TOKEN + "|") || data.startsWith(BotSurrenderRule.TOKEN + "|")
+                  || data.startsWith(GameMasterPermission.TOKEN + "|") || data.startsWith(BattleRole.TOKEN + "|")
+                  || data.startsWith(MapAllowance.TOKEN + "|")
                   || data.startsWith("US|") || data.startsWith("NU|")
                   || data.startsWith("UG|") || data.startsWith("RGTS|")
                   || data.startsWith("DSD|") || data.startsWith("USD|")) {
@@ -1265,6 +1326,11 @@ public final class MWClient extends GameHost implements IClient {
         } // server can't send commands to itself
         command = st.nextToken().trim();
 
+        if (isRestartPlanned()) {
+            LOGGER.info("Ignored the command {} of {}, because this host restarts.", command, name);
+            return;
+        }
+
         if (HOST_LOG_COMMANDS.contains(command) && !isOwnerOrModerator(name)) {
             sendChat(IClient.PROTOCOL_PREFIX + "mail " + name + ", Only the owners of this host and moderators can read its logs.");
             LOGGER.info("Command error: {}: access denied for {}.", command, name);
@@ -1286,107 +1352,16 @@ public final class MWClient extends GameHost implements IClient {
             return;
         } else if (command.equals("displaymegameklog")) { // display
             // megameklog.txt
-            LOGGER.info("display megameklog command received from " + name);
-            try {
-                java.io.File logFile = new java.io.File("./logs/megameklog.txt");
-                java.io.FileInputStream fis = new java.io.FileInputStream(logFile);
-                java.io.BufferedReader dis = new java.io.BufferedReader(new java.io.InputStreamReader(
-                      fis));
-                sendChat(IClient.PROTOCOL_PREFIX + "c sendtomisc#" + name
-                               + "#MegaMek Log from " + myUsername);
-                int counter = 0;
-                while (dis.ready()) {
-                    sendChat(IClient.PROTOCOL_PREFIX + "c sendtomisc#" + name + "#"
-                                   + dis.readLine());
-                    // problems with huge logs getting shoved down players
-                    // throats so a 100ms delay should allow
-                    // the message queue to breath.
-                    if ((counter++ % 100) == 0) {
-                        try {
-                            Thread.sleep(100);
-                        } catch (Exception ex) {
-                            // Do nothing
-                        }
-                    }
-                }
-                fis.close();
-                dis.close();
-
-            } catch (Exception ex) {
-                // do nothing?
-            }
-            sendChat(IClient.PROTOCOL_PREFIX + "c mm# " + name
-                           + " used the display megamek logs command on " + myUsername);
+            LOGGER.info("display megameklog command received from {}", name);
+            sendLogInBackground(name, "MegaMek Log", "./logs/megameklog.txt", "display megamek logs");
             return;
-        } else if (command.equals("displaydederrorlog")) { // display
-            // error.0
-            LOGGER.info("display ded error command received from " + name);
-            try {
-                java.io.File logFile = new java.io.File("./logs/errlog.0");
-                java.io.FileInputStream fis = new java.io.FileInputStream(logFile);
-                java.io.BufferedReader dis = new java.io.BufferedReader(new java.io.InputStreamReader(
-                      fis));
-                sendChat(IClient.PROTOCOL_PREFIX + "c sendtomisc#" + name
-                               + "#Error Log from " + myUsername);
-                int counter = 0;
-                while (dis.ready()) {
-                    sendChat(IClient.PROTOCOL_PREFIX + "c sendtomisc#" + name + "#"
-                                   + dis.readLine());
-                    // problems with huge logs getting shoved down players
-                    // throats so a 100ms delay should allow
-                    // the message queue to breath.
-                    if ((counter++ % 100) == 0) {
-                        try {
-                            Thread.sleep(100);
-                        } catch (Exception ex) {
-                            // Do nothing
-                        }
-                    }
-                }
-                fis.close();
-                dis.close();
-
-            } catch (Exception ex) {
-                // do nothing?
-            }
-            sendChat(IClient.PROTOCOL_PREFIX + "c mm# " + name
-                           + " used the display ded error log command on "
-                           + myUsername);
+        } else if (command.equals("displaydederrorlog")) {
+            LOGGER.info("display ded error command received from {}", name);
+            sendLogInBackground(name, "Error Log", "./logs/errlog.0", "display ded error log");
             return;
-        } else if (command.equals("displaydedlog")) { // display
-            // log.0
-            LOGGER.info("display ded log command received from "
-                              + name);
-            try {
-                java.io.File logFile = new java.io.File("./logs/infolog.0");
-                java.io.FileInputStream fis = new java.io.FileInputStream(logFile);
-                java.io.BufferedReader dis = new java.io.BufferedReader(new java.io.InputStreamReader(
-                      fis));
-                sendChat(IClient.PROTOCOL_PREFIX + "c sendtomisc#" + name
-                               + "#Ded Log from " + myUsername);
-                int counter = 0;
-                while (dis.ready()) {
-                    sendChat(IClient.PROTOCOL_PREFIX + "c sendtomisc#" + name + "#"
-                                   + dis.readLine());
-                    // problems with huge logs getting shoved down players
-                    // throats so a 100ms delay should allow
-                    // the message queue to breath.
-                    if ((counter++ % 100) == 0) {
-                        try {
-                            Thread.sleep(100);
-                        } catch (Exception ex) {
-                            // Do nothing
-                        }
-                    }
-                }
-                fis.close();
-                dis.close();
-
-            } catch (Exception ex) {
-                // do nothing?
-            }
-            sendChat(IClient.PROTOCOL_PREFIX + "c mm# " + name
-                           + " used the display ded log command on " + myUsername);
+        } else if (command.equals("displaydedlog")) {
+            LOGGER.info("display ded log command received from {}", name);
+            sendLogInBackground(name, "Ded Log", "./logs/infolog.0", "display ded log");
             return;
         }
 
@@ -1433,31 +1408,9 @@ public final class MWClient extends GameHost implements IClient {
                         LOGGER.error(ex, "");
                     }
 
-                    // sleep for a few seconds before restarting
-                    try {
-                        Thread.sleep(5000);
-                    } catch (Exception ex) {
-                        LOGGER.error(ex, "");
-                    }
                     sendChat(IClient.PROTOCOL_PREFIX + "c mm# " + name
                                    + " used the restart command on " + myUsername);
-
-                    try {
-                        Runtime runTime = Runtime.getRuntime();
-                        if (new java.io.File("MekWarsDed.jar").exists()) {
-                            String[] call = { "java", "-Xmx512m", "-jar",
-                                              "MekWarsDed.jar" };
-                            runTime.exec(call);
-                        } else {
-                            String[] call = { "java", "-Xmx512m", "-jar",
-                                              "MekWarsClient.jar" };
-                            runTime.exec(call);
-                        }
-                        System.exit(0);
-
-                    } catch (Exception ex) {
-                        LOGGER.error("Unable to find MekWarsDed.jar");
-                    }
+                    planRestart(this::restartProgram);
                     return;
 
                 } else if (command.equals("reset")) { // server reset (like
@@ -1500,12 +1453,6 @@ public final class MWClient extends GameHost implements IClient {
                         stopHost();
                     }
 
-                    // sleep, then wait around for a start command ...
-                    try {
-                        Thread.sleep(5000);
-                    } catch (Exception ex) {
-                        LOGGER.error(ex, "");
-                    }
                     sendChat(IClient.PROTOCOL_PREFIX + "c mm# " + name
                                    + " used the stop command on " + myUsername);
                     return;
@@ -2360,7 +2307,7 @@ public final class MWClient extends GameHost implements IClient {
     }
 
     @Override
-    public synchronized List<CUser> getUsers() {
+    public List<CUser> getUsers() {
         return Users;
     }
 
@@ -2397,6 +2344,19 @@ public final class MWClient extends GameHost implements IClient {
         }
         // }
         return cacheDir;
+    }
+
+    @Override
+    public void loadServerTraitFiles() {
+        try {
+            dataFetcher.getServerTraitFiles();
+        } catch (Exception ex) {
+            if (!(ex instanceof java.net.SocketException)) {
+
+                LOGGER.error("Error loading Server Trait files");
+                LOGGER.error(ex, "");
+            }
+        }
     }
 
     @Override
@@ -2529,53 +2489,54 @@ public final class MWClient extends GameHost implements IClient {
         // Show a popup with a message
         if (!isDedicated()) {
 
-            // JOptionPane.showInternalMessageDialog(MainFrame.getContentPane(),
-            // Error);
-            final javax.swing.JDialog dialog = new javax.swing.JDialog(MainFrame, "Message");
-
-            // Add contents to it.
-            javax.swing.JLabel label = new javax.swing.JLabel("<html>" + Text + "</html>");
-            label.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-            java.awt.Container contentPane = dialog.getContentPane();
-            contentPane.setLayout(new java.awt.GridBagLayout());
-            java.awt.GridBagConstraints gridBagConstraints = new java.awt.GridBagConstraints();
-            gridBagConstraints.gridx = 0;
-            gridBagConstraints.gridy = 0;
-            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-            gridBagConstraints.ipadx = 30;
-            gridBagConstraints.weightx = 1.0;
-            gridBagConstraints.weighty = 1.0;
-            gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 10);
-            contentPane.add(label, gridBagConstraints);
-            gridBagConstraints.gridy = 1;
-            gridBagConstraints.weightx = 0;
-            gridBagConstraints.weighty = 0;
-            javax.swing.JPanel panel = new javax.swing.JPanel();
-            panel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER));
-            javax.swing.JButton okButton = new javax.swing.JButton("OK");
-            panel.add(okButton);
-            contentPane.add(panel, gridBagConstraints);
-
-            okButton.addActionListener(new java.awt.event.ActionListener() {
-                @Override
-                public void actionPerformed(java.awt.event.ActionEvent event) {
-                    dialog.setVisible(false);
-                    dialog.dispose();
-                }
-            });
-
-            // Show it.
-            java.awt.Dimension d = dialog.getPreferredSize();
-            d.setSize(d.getWidth() + 20, d.getHeight() + 40);
-            dialog.setSize(d);
-            dialog.setLocationRelativeTo(MainFrame);
-            dialog.setVisible(true);
-
+            WindowThread.run(() -> openInfoWindow(Text));
         } else {
             LOGGER.error("-----------");
             LOGGER.error(Text);
             LOGGER.error("-----------");
         }
+    }
+
+    private void openInfoWindow(String Text) {
+        final javax.swing.JDialog dialog = new javax.swing.JDialog(MainFrame, "Message");
+
+        // Add contents to it.
+        javax.swing.JLabel label = new javax.swing.JLabel("<html>" + Text + "</html>");
+        label.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        java.awt.Container contentPane = dialog.getContentPane();
+        contentPane.setLayout(new java.awt.GridBagLayout());
+        java.awt.GridBagConstraints gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.ipadx = 30;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 10);
+        contentPane.add(label, gridBagConstraints);
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.weightx = 0;
+        gridBagConstraints.weighty = 0;
+        javax.swing.JPanel panel = new javax.swing.JPanel();
+        panel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER));
+        javax.swing.JButton okButton = new javax.swing.JButton("OK");
+        panel.add(okButton);
+        contentPane.add(panel, gridBagConstraints);
+
+        okButton.addActionListener(new java.awt.event.ActionListener() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent event) {
+                dialog.setVisible(false);
+                dialog.dispose();
+            }
+        });
+
+        // Show it.
+        java.awt.Dimension d = dialog.getPreferredSize();
+        d.setSize(d.getWidth() + 20, d.getHeight() + 40);
+        dialog.setSize(d);
+        dialog.setLocationRelativeTo(MainFrame);
+        dialog.setVisible(true);
     }
 
     @Override
@@ -2711,6 +2672,7 @@ public final class MWClient extends GameHost implements IClient {
                 autoArmy = myPlayer.getAutoArmy();
             }
 
+            clearBattleTicket(hostName);
             mekwars.common.threads.ClientThread tmpThread = new mekwars.common.threads.ClientThread(Config.getParam(
                   "NAME"),
                   hostName, serverip, serverport, this, meks, autoArmy);
@@ -2725,6 +2687,7 @@ public final class MWClient extends GameHost implements IClient {
 
     @Override
     public void stopHost() {
+        reportBeforeClosing();
 
         serverSend("CG");// send close game to server
         try {
@@ -2743,6 +2706,7 @@ public final class MWClient extends GameHost implements IClient {
 
     @Override
     public void goodbye() {
+        reportBeforeClosing();
         SignOff = true;
         if (!isDedicated() && (Status > STATUS_LOGGED_OUT)) {
             getConfig().setParam(
@@ -3081,7 +3045,7 @@ public final class MWClient extends GameHost implements IClient {
             }
         }
 
-        getMainFrame().getMainPanel().refreshBME();
+        WindowThread.run(getMainFrame().getMainPanel()::refreshBME);
     }
 
     @Override
@@ -3097,7 +3061,7 @@ public final class MWClient extends GameHost implements IClient {
             getPlayer().getPartsCache().add(key, value);
         }
 
-        getMainFrame().getMainPanel().refreshBME();
+        WindowThread.run(getMainFrame().getMainPanel()::refreshBME);
     }
 
     @Override
@@ -3170,7 +3134,7 @@ public final class MWClient extends GameHost implements IClient {
     }
 
     @Override
-    public synchronized java.util.ArrayList<String> getPartialUser(String u) {
+    public java.util.ArrayList<String> getPartialUser(String u) {
 
         String result = "";
         java.util.TreeSet<String> userNames = new java.util.TreeSet<String>();
@@ -3222,7 +3186,7 @@ public final class MWClient extends GameHost implements IClient {
     public int getTechLaborCosts(Entity unit, int techType) {
         int cost = 0;
         int techCost = Integer.parseInt(getServerConfigs(UnitUtils
-                                                               .techDescription(techType) + "TechRepairCost"));
+                                                               .techConfigName(techType) + "TechRepairCost"));
         int totalCrits = 0;
         boolean damagedEngine = false;
 
@@ -3494,36 +3458,9 @@ public final class MWClient extends GameHost implements IClient {
             clearUserCampaignData();
         }
 
-        // update the activity button
-        if (Status == mekwars.client.MWClient.STATUS_FIGHTING) {
-            // this.getMainFrame().getMainPanel().getUserListPanel().setActivityButton(false);
-            getMainFrame().getMainPanel().getUserListPanel()
-                  .setActivityButtonEnabled(false);
-        } else if (Status == mekwars.client.MWClient.STATUS_ACTIVE) {
-            if (LastStatus != mekwars.client.MWClient.STATUS_FIGHTING) {
-                getMainFrame().getMainPanel().getUserListPanel()
-                      .setActivityButton(false);
-            }
-            getMainFrame().getMainPanel().getUserListPanel()
-                  .setActivityButtonEnabled(true);
-        } else if (Status == STATUS_DISCONNECTED) {
-            getMainFrame().getMainPanel().getUserListPanel()
-                  .setActivateButtonText("Disconnected");
-            getMainFrame().getMainPanel().getUserListPanel()
-                  .setActivityButtonEnabled(false);
-        } else if (Status == mekwars.client.MWClient.STATUS_LOGGED_OUT) {
-            getMainFrame().getMainPanel().getUserListPanel()
-                  .setActivateButtonText("Login");
-            getMainFrame().getMainPanel().getUserListPanel()
-                  .setActivityButtonEnabled(true);
-        } else if (Status == mekwars.client.MWClient.STATUS_RESERVE) {
-            if (LastStatus != mekwars.client.MWClient.STATUS_LOGGED_OUT) {
-                getMainFrame().getMainPanel().getUserListPanel()
-                      .setActivityButton(true);
-            }
-            getMainFrame().getMainPanel().getUserListPanel()
-                  .setActivityButtonEnabled(true);
-        }
+        int status = Status;
+        int lastStatus = LastStatus;
+        WindowThread.run(() -> updateActivityButton(status, lastStatus));
 
         // update the CMainFrame Attack menu
         getMainFrame().updateAttackMenu();
@@ -3533,7 +3470,39 @@ public final class MWClient extends GameHost implements IClient {
         refreshGUI(REFRESH_PLAYER_PANEL);
     }
 
-    public synchronized void clearUserCampaignData() {
+    private void updateActivityButton(int status, int lastStatus) {
+        if (status == STATUS_FIGHTING) {
+            // this.getMainFrame().getMainPanel().getUserListPanel().setActivityButton(false);
+            getMainFrame().getMainPanel().getUserListPanel()
+                  .setActivityButtonEnabled(false);
+        } else if (status == STATUS_ACTIVE) {
+            if (lastStatus != STATUS_FIGHTING) {
+                getMainFrame().getMainPanel().getUserListPanel()
+                      .setActivityButton(false);
+            }
+            getMainFrame().getMainPanel().getUserListPanel()
+                  .setActivityButtonEnabled(true);
+        } else if (status == STATUS_DISCONNECTED) {
+            getMainFrame().getMainPanel().getUserListPanel()
+                  .setActivateButtonText("Disconnected");
+            getMainFrame().getMainPanel().getUserListPanel()
+                  .setActivityButtonEnabled(false);
+        } else if (status == STATUS_LOGGED_OUT) {
+            getMainFrame().getMainPanel().getUserListPanel()
+                  .setActivateButtonText("Login");
+            getMainFrame().getMainPanel().getUserListPanel()
+                  .setActivityButtonEnabled(true);
+        } else if (status == STATUS_RESERVE) {
+            if (lastStatus != STATUS_LOGGED_OUT) {
+                getMainFrame().getMainPanel().getUserListPanel()
+                      .setActivityButton(true);
+            }
+            getMainFrame().getMainPanel().getUserListPanel()
+                  .setActivityButtonEnabled(true);
+        }
+    }
+
+    public void clearUserCampaignData() {
         for (CUser currUser : Users) {
             currUser.clearCampaignData();
         }
@@ -3728,7 +3697,7 @@ public final class MWClient extends GameHost implements IClient {
         // Only send data for units currently on the board. any units removed from play will have already sent their
         // final update.
         for (Entity ent : ((Game) myServer.getGame()).getEntitiesVector()) {
-            if (ent.getOwner().getName().startsWith("War Bot")
+            if (PlayerBots.isBotOfPlayer(ent.getOwner())
                       || (!(ent instanceof MekWarrior)
                                 && !UnitUtils.hasArmorDamage(ent)
                                 && !UnitUtils.hasISDamage(ent)
@@ -3764,13 +3733,17 @@ public final class MWClient extends GameHost implements IClient {
         // "Running"
         serverSend("SHS|" + myUsername + "|Open");
 
-        if (isDedicated()) {
+        if (isDedicated() && !isClosing()) {
             checkForRestart();
         }
     }
 
+    /**
+     * The window needs this all the time, so it must not wait for the message that is being read: the list of users is
+     * safe without a lock.
+     */
     @Override
-    public synchronized CUser getUser(String name) {
+    public CUser getUser(String name) {
 
         for (CUser currUser : Users) {
             if (currUser.getName().equalsIgnoreCase(name)) {

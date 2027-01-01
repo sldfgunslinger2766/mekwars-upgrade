@@ -45,12 +45,13 @@ import megamek.common.units.Crew;
 import mekwars.common.Unit;
 
 /**
- * All abilities that a pilot can have, each with the option that switches it on in MegaMek.
+ * All abilities of MegaMek that a pilot can have, each with the option that switches it on. The skills that only
+ * MekWars has, such as Astech and Trait, are not part of this list; {@link PilotSkill} has their IDs.
  * <p>
  * The settings of the server, the windows of the client and of the administrators and the skills of the server come
- * from this list, so a new ability of MegaMek only needs a new entry here. Do not use an abbreviation again that
- * belonged to a removed skill (AT, NAG, NAP, GB, GL, GM, SV, TN, QS, GT and MT): the settings of an operator may still
- * have values for them. An abbreviation must not contain "for", because it is a part of the names of the settings.
+ * from this list, so a new ability of MegaMek only needs a new entry here. Do not use the abbreviations of the skills
+ * that only MekWars has (AT, NAG, NAP, GB, GL, GM, SV, TN, QS, GT and MT). An abbreviation must not contain "for",
+ * because it is a part of the names of the settings.
  */
 public enum PilotAbility {
     // Abilities with rules of their own for the battle value

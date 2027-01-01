@@ -53,6 +53,9 @@ import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
 
 
+/**
+ * Names an army. The name {@code clear} removes it.
+ */
 public class NameArmyCommand implements Command {
 
     int accessLevel = 0;
@@ -107,13 +110,12 @@ public class NameArmyCommand implements Command {
 
         //set the name
         army.setName(name);
+        p.setSave();
 
         //check to see if this is a silent rename (new army). if not, tell player.
-        if (command.hasMoreElements()) {
-            String silent = (String) command.nextElement();
-            if (!silent.equals("SILENT")) {
-                CampaignMain.campaignMain.toUser("AM:Army " + army.getID() + " renamed.", Username, true);
-            }
+        boolean isSilent = command.hasMoreTokens() && command.nextToken().equals("SILENT");
+        if (!isSilent) {
+            Answers.send(Username, "army.renamed", army.getID());
         }
 
     }//end process()

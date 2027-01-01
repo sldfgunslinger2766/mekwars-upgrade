@@ -51,6 +51,9 @@
 package mekwars.server.campaign;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.pilot.skills.PilotAbility;
+import mekwars.common.BuildingWithoutFactory;
+import mekwars.common.Unit;
+import mekwars.common.chaos.ChaosSetting;
 
 /**
  * @author Torren Oct 22, 2004 Loads the default settings for the server config If any configs are added please add them
@@ -344,6 +347,10 @@ public class DefaultServerOptions {
         defaults.setProperty("AssaultAeroRP", "4");
 
         defaults.setProperty("ProduceComponentsWithNoFactory", "false");
+        defaults.setProperty(BuildingWithoutFactory.ALL_TYPES, "false");
+        for (int unitType = 0; unitType < Unit.TOTAL_TYPES; unitType++) {
+            defaults.setProperty(BuildingWithoutFactory.getSetting(unitType), "false");
+        }
 
         defaults.setProperty("UseMek", "true");
         defaults.setProperty("UseVehicle", "true");
@@ -642,6 +649,7 @@ public class DefaultServerOptions {
         defaults.setProperty("chanceforDMforMek", "20");
         defaults.setProperty("chanceforMSforMek", "20");
         defaults.setProperty("chanceforPRforMek", "20");
+        defaults.setProperty("chanceforSVforMek", "20");
         defaults.setProperty("chanceforIMforMek", "20");
         defaults.setProperty("chanceforEDforMek", "20");
 
@@ -652,6 +660,24 @@ public class DefaultServerOptions {
         defaults.setProperty("chanceforMAforProtoMek", "20");
         defaults.setProperty("chanceforMAforBattleArmor", "20");
         defaults.setProperty("chanceforMAforAero", "20");
+        defaults.setProperty("chanceforNAPforMek", "20");
+        defaults.setProperty("chanceforNAPforVehicle", "20");
+        defaults.setProperty("chanceforNAPforInfantry", "20");
+        defaults.setProperty("chanceforNAPforProtoMek", "20");
+        defaults.setProperty("chanceforNAPforBattleArmor", "20");
+        defaults.setProperty("chanceforNAPforAero", "20");
+        defaults.setProperty("chanceforNAGforMek", "20");
+        defaults.setProperty("chanceforNAGforVehicle", "20");
+        defaults.setProperty("chanceforNAGforInfantry", "20");
+        defaults.setProperty("chanceforNAGforProtoMek", "20");
+        defaults.setProperty("chanceforNAGforBattleArmor", "20");
+        defaults.setProperty("chanceforNAGforAero", "20");
+        defaults.setProperty("chanceforATforMek", "20");
+        defaults.setProperty("chanceforATforVehicle", "20");
+        defaults.setProperty("chanceforATforInfantry", "20");
+        defaults.setProperty("chanceforATforProtoMek", "20");
+        defaults.setProperty("chanceforATforBattleArmor", "20");
+        defaults.setProperty("chanceforATforAero", "20");
         defaults.setProperty("chanceforWSforMek", "0");
         defaults.setProperty("chanceforWSforVehicle", "0");
         defaults.setProperty("chanceforWSforInfantry", "0");
@@ -664,12 +690,51 @@ public class DefaultServerOptions {
         defaults.setProperty("chanceforTGforProtoMek", "0");
         defaults.setProperty("chanceforTGforBattleArmor", "0");
         defaults.setProperty("chanceforTGforAero", "0");
+        defaults.setProperty("chanceforGMforMek", "0");
+        defaults.setProperty("chanceforGMforVehicle", "0");
+        defaults.setProperty("chanceforGMforInfantry", "0");
+        defaults.setProperty("chanceforGMforProtoMek", "0");
+        defaults.setProperty("chanceforGMforBattleArmor", "0");
+        defaults.setProperty("chanceforGMforAero", "0");
+        defaults.setProperty("chanceforGBforMek", "0");
+        defaults.setProperty("chanceforGBforVehicle", "0");
+        defaults.setProperty("chanceforGBforInfantry", "0");
+        defaults.setProperty("chanceforGBforProtoMek", "0");
+        defaults.setProperty("chanceforGBforBattleArmor", "0");
+        defaults.setProperty("chanceforGBforAero", "0");
+        defaults.setProperty("chanceforGLforMek", "0");
+        defaults.setProperty("chanceforGLforVehicle", "0");
+        defaults.setProperty("chanceforGLforInfantry", "0");
+        defaults.setProperty("chanceforGLforProtoMek", "0");
+        defaults.setProperty("chanceforGLforBattleArmor", "0");
+        defaults.setProperty("chanceforGLforAero", "0");
+        defaults.setProperty("chanceforTNforMek", "0");
+        defaults.setProperty("chanceforTNforVehicle", "0");
+        defaults.setProperty("chanceforTNforInfantry", "0");
+        defaults.setProperty("chanceforTNforProtoMek", "0");
+        defaults.setProperty("chanceforTNforBattleArmor", "0");
+        defaults.setProperty("chanceforTNforAero", "0");
         defaults.setProperty("chanceforEIforMek", "0");
         defaults.setProperty("chanceforEIforVehicle", "0");
         defaults.setProperty("chanceforEIforInfantry", "0");
         defaults.setProperty("chanceforEIforProtoMek", "0");
         defaults.setProperty("chanceforEIforBattleArmor", "0");
         defaults.setProperty("chanceforEIforAero", "0");
+        defaults.setProperty("chanceforGTforMek", "0");
+        defaults.setProperty("chanceforGTforVehicle", "0");
+        defaults.setProperty("chanceforGTforInfantry", "0");
+        defaults.setProperty("chanceforGTforProtoMek", "0");
+        defaults.setProperty("chanceforGTforBattleArmor", "0");
+        defaults.setProperty("chanceforGTforAero", "0");
+        defaults.setProperty("chanceforQSforMek", "0");
+        defaults.setProperty("chanceforQSforVehicle", "0");
+        defaults.setProperty("chanceforQSforInfantry", "0");
+        defaults.setProperty("chanceforQSforProtoMek", "0");
+        defaults.setProperty("chanceforQSforBattleArmor", "0");
+        defaults.setProperty("chanceforQSforAero", "0");
+        defaults.setProperty("chanceforMTforMek", "20");
+        defaults.setProperty("chanceforMTforProtoMek", "20");
+        defaults.setProperty("chanceforMTforAero", "20");
         defaults.setProperty("chanceforVDNIforMek", "0");
         defaults.setProperty("chanceforVDNIforVehicle", "0");
         defaults.setProperty("chanceforVDNIforAero", "0");
@@ -842,6 +907,13 @@ public class DefaultServerOptions {
         defaults.setProperty("BufferedVDNIBaseBVMod", "50");
         defaults.setProperty("PainShuntBaseBVMod", "50");
 
+        defaults.setProperty("USEFLATGUNNERYBALLISTICMODIFIER", "false");
+        defaults.setProperty("USEFLATGUNNERYLASERMODIFIER", "false");
+        defaults.setProperty("USEFLATGUNNERYMISSILEMODIFIER", "false");
+        defaults.setProperty("GunneryBallisticBaseBVMod", "35");
+        defaults.setProperty("GunneryLaserBaseBVMod", "35");
+        defaults.setProperty("GunneryMissileBaseBVMod", "35");
+
         // Mega Mek client Settings
         defaults.setProperty("MMTimeStampLogFile", "false");
         defaults.setProperty("MMShowUnitId", "true");
@@ -997,6 +1069,7 @@ public class DefaultServerOptions {
         // Pilot Damage Transfers
         defaults.setProperty("AllowPilotDamageToTransfer", "false");
         defaults.setProperty("PilotAmountHealedPerTick", "1");
+        defaults.setProperty("MedTechAmountHealedPerTick", "1");
         defaults.setProperty("AmountOfDamagePerPilotHit", "1");
 
         // Newish Black Market settings
@@ -1032,6 +1105,9 @@ public class DefaultServerOptions {
         defaults.setProperty("DonateUnitsUponUnenrollment", "false");
 
         // Show Op name to the Defender.
+        defaults.setProperty("AllowObservers", "true");
+        // How many new maps each player may ask for in a battle
+        defaults.setProperty("MapRegenerationsPerPlayer", "1");
         defaults.setProperty("AllowGameMasterTools", "false");
         defaults.setProperty("GameMasterMinLevel", "100");
         defaults.setProperty("DisplayOperationName", "false");
@@ -1126,6 +1202,15 @@ public class DefaultServerOptions {
         defaults.setProperty("BaseCommonBuildTableShares", "100");
         defaults.setProperty("BaseFactoryComponents", "1000");
         defaults.setProperty("StartingPlanetBays", "20");
+        defaults.setProperty("NewFactionsGetNewPlanets", "false");
+        // hours; 0 = at once, -1 = never
+        defaults.setProperty("ReplacementPlanetDelay", "24");
+        // percent of a first planet
+        defaults.setProperty("ReplacementPlanetSize", "50");
+        // hours; 0 = off
+        defaults.setProperty("NewFactionProtection", "72");
+        defaults.setProperty("ReplacementPlanetProtection", "24");
+        defaults.setProperty("ProtectionEndsWithAttack", "true");
 
         // Buying Factory options
         defaults.setProperty("NewFactoryBaseCost", "100");
@@ -1205,6 +1290,7 @@ public class DefaultServerOptions {
         // Pilot Upgrade configs
         defaults.setProperty("PlayersCanBuyPilotUpgrades", "false");
         defaults.setProperty("PilotsMustLevelEvenly", "false");
+        defaults.setProperty("GiftedPercent", "5");
         defaults.setProperty("PlayersCanSellPilotUpgrades", "false");
         defaults.setProperty("MaxPilotUpgrades", "-1");
         defaults.setProperty("PilotUpgradeSellBackPercent", ".5");
@@ -1395,7 +1481,9 @@ public class DefaultServerOptions {
         defaults.setProperty("BotUnitTypes", "Mek$Vehicle");
         defaults.setProperty("BotGunnery", "4");
         defaults.setProperty("BotPiloting", "5");
+        defaults.setProperty("BotType", "Princess");
         defaults.setProperty("BotBehavior", "DEFAULT");
+        defaults.setProperty("BotMinimumRounds", "0");
         defaults.setProperty("BotHiddenUnits", "false");
         defaults.setProperty("BotHiddenUnitsPercent", "50");
         defaults.setProperty("BotPayPercent", "50");
@@ -1434,6 +1522,12 @@ public class DefaultServerOptions {
         defaults.setProperty("FluXPRollOverCap", "0");
         defaults.setProperty("FluToRefreshFactory", "0");
         //defaults.setProperty("FluToRepod", "0");
+        // Campaign months: own time for each player, with a downtime between two battles
+        defaults.setProperty("UseCampaignMonths", "false");
+        defaults.setProperty("AllowSittingOut", "true");
+        for (ChaosSetting setting : ChaosSetting.values()) {
+            defaults.setProperty(setting.getKey(), setting.getDefaultValue());
+        }
         //---Mini Campaigns---
         defaults.setProperty("Enable_MiniCampaign", "false");
         //if BV of players hangar reaches this state, initiate 'restock'
@@ -1489,9 +1583,6 @@ public class DefaultServerOptions {
         //Discord Integration
         defaults.setProperty("DiscordWebHookAddress", "");
         defaults.setProperty("DiscordEnable", "false");
-
-        // New OpsManager - use at your own risk!
-        defaults.setProperty("UseNewOpManager", "false");
     }
 
     /**

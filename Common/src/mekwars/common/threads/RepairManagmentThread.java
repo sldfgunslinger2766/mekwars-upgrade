@@ -61,12 +61,13 @@ import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.util.UnitUtils;
 
 /**
  * Client-side background thread that periodically processes a queue of pending unit repair "work
  * orders" (one queue per tech skill level, see {@link UnitUtils#TECH_GREEN} through
- * {@link UnitUtils#TECH_ELITE}), simulating techs working through repairs at a fixed cadence
+ * {@link UnitUtils#TECH_PILOT}), simulating techs/pilots working through repairs at a fixed cadence
  * and sending completed repair attempts to the server via {@link IClient#sendChat(String)} (as a
  * {@code /c repairunit#...} campaign command).
  * <p>
@@ -86,10 +87,10 @@ public class RepairManagmentThread extends Thread {
     private final static MMLogger LOGGER = MMLogger.create(RepairManagmentThread.class);
     /**
      * One {@link ConcurrentLinkedQueue} per tech type, indexed by tech level constant (e.g.
-     * {@link UnitUtils#TECH_GREEN}..{@link UnitUtils#TECH_ELITE}); each queue holds pending
+     * {@link UnitUtils#TECH_GREEN}..{@link UnitUtils#TECH_PILOT}); each queue holds pending
      * "#"-delimited repair work order strings for that tech type.
      */
-    private final Vector<ConcurrentLinkedQueue<String>> workOrders = new Vector<>(4, 1);
+    private final Vector<ConcurrentLinkedQueue<String>> workOrders = new Vector<>(5, 1);
     private final IClient client;
     /** Milliseconds between processing passes; defaults to 1000ms unless overridden by the constructor. */
     private long averageRepairTime = 1000;
@@ -97,7 +98,7 @@ public class RepairManagmentThread extends Thread {
     /**
      * Sets the repair-processing cadence (only if it's greater than 1000ms; otherwise the default
      * of 1000ms is kept) and initializes one empty work order queue for every tech type from
-     * {@link UnitUtils#TECH_GREEN} through {@link UnitUtils#TECH_ELITE}.
+     * {@link UnitUtils#TECH_GREEN} through {@link UnitUtils#TECH_PILOT}.
      *
      * @param repairTime desired delay in milliseconds between processing passes (ignored, keeping
      *                   the 1000ms default, if not greater than 1000)
@@ -111,7 +112,7 @@ public class RepairManagmentThread extends Thread {
 
         this.client = client;
 
-        for (int x = 0; x <= UnitUtils.TECH_ELITE; x++) {
+        for (int x = 0; x <= UnitUtils.TECH_PILOT; x++) {
             ConcurrentLinkedQueue<String> tempVector = new ConcurrentLinkedQueue<>();
             workOrders.add(tempVector);
         }
@@ -144,11 +145,12 @@ public class RepairManagmentThread extends Thread {
 
     /**
      * Walks each tech-type queue in {@link #workOrders} (from {@link UnitUtils#TECH_GREEN} to
-     * {@link UnitUtils#TECH_ELITE}) and, for each one that has pending orders and at least one
+     * {@link UnitUtils#TECH_PILOT}) and, for each one that has pending orders and at least one
      * available tech of that type, pops orders off the queue and either cancels them (removing them
-     * outright) if they're no longer valid — e.g. the target unit can't be found, or the targeted
-     * critical/armor/internal is no longer damaged — or, if still valid but not yet actionable (e.g. dependent repairs
-     * not finished, tech busy), leaves them in the queue for a future pass. Valid, actionable orders are
+     * outright) if they're no longer valid — e.g. the target unit can't be found, the pilot lacks
+     * the AsTech skill, the pilot is already busy repairing, or the targeted critical/armor/internal
+     * is no longer damaged — or, if still valid but not yet actionable (e.g. dependent repairs not
+     * finished, tech busy), leaves them in the queue for a future pass. Valid, actionable orders are
      * completed by sending a {@code /c repairunit#...} chat command to the server and removing the
      * order, decrementing the count of available techs for that pass so each tech only performs
      * one repair per invocation.
@@ -159,8 +161,10 @@ public class RepairManagmentThread extends Thread {
      * modification of that unit's state from elsewhere.
      */
     private void processWorkOrders() {
+        int availableTechs = 1;
+
         synchronized (workOrders) {
-            for (int pos = UnitUtils.TECH_GREEN; pos <= UnitUtils.TECH_ELITE; pos++) {
+            for (int pos = UnitUtils.TECH_GREEN; pos <= UnitUtils.TECH_PILOT; pos++) {
 
                 //no work orders for these techs on to the next one
                 if (workOrders.elementAt(pos).isEmpty()) {
@@ -168,12 +172,14 @@ public class RepairManagmentThread extends Thread {
                 }
 
                 //No techs for this type whatsoever! buy more!
-                if (client.getPlayer().getTotalTechs().get(pos) <= 0) {
+                if (pos != UnitUtils.TECH_PILOT && client.getPlayer().getTotalTechs().get(pos) <= 0) {
                     client.systemMessage(String.format("You have pending work orders for %s techs, but have none on your pay roll.", UnitUtils.techDescription(pos)));
                     continue;
                 }
 
-                int availableTechs = client.getPlayer().getAvailableTechs().get(pos);
+                if (pos != UnitUtils.TECH_PILOT) {
+                    availableTechs = client.getPlayer().getAvailableTechs().get(pos);
+                }
 
                 //all techs are busy to keep it moving.
                 if (availableTechs <= 0) {
@@ -207,6 +213,20 @@ public class RepairManagmentThread extends Thread {
                     }
 
                     synchronized (unit) {
+                        if (pos == UnitUtils.TECH_PILOT && !unit.getPilot().getSkills().has(PilotSkill.AsTechSkillID)) {
+                            client.systemMessage(new StringBuilder("Work order found for the pilot of ")
+                                  .append(unit.getModelName())
+                                  .append(" however the pilot cannot repair this unit.<br>The work order has been terminated.")
+                                  .toString());
+                            workQueue.remove();
+                            continue;
+                        }
+
+                        //Pilot is busy repairing wait for the next round.
+                        if (pos == UnitUtils.TECH_PILOT && unit.getPilotIsRepairing()) {
+                            continue;
+                        }
+
                         //check to see if CS are viable before anything else.
                         if (!armor) {
                             CriticalSlot criticalSlot = unit.getEntity().getCritical(location, slot);
@@ -268,6 +288,20 @@ public class RepairManagmentThread extends Thread {
                     int techWorkMod = roll - UnitUtils.getTechRoll(unit.getEntity(), location, slot, pos, armor,
                           this.client.getData().getHouseByName(client.getPlayer().getHouse()).getTechLevel());
 
+                    if (pos == UnitUtils.TECH_PILOT) {
+                        techWorkMod = roll - UnitUtils.getTechRoll(unit.getEntity(),
+                              location,
+                              slot,
+                              unit.getPilot()
+                                    .getSkills()
+                                    .getPilotSkill(PilotSkill.AsTechSkillID)
+                                    .getLevel(),
+                              armor,
+                              this.client.getData()
+                                    .getHouseByName(client.getPlayer().getHouse())
+                                    .getTechLevel());
+                    }
+
                     client.sendChat(String.format("/c repairunit#%s#%s#%s#%s#%s#%s#%s#false", unit.getId(), location, slot, armor, pos, retries, techWorkMod));
                     workQueue.remove();
                     availableTechs--;
@@ -283,7 +317,7 @@ public class RepairManagmentThread extends Thread {
      * {@link #processWorkOrders()} pass.
      *
      * @param techType tech level queue to add to (e.g. {@link UnitUtils#TECH_GREEN}..
-     *                 {@link UnitUtils#TECH_ELITE})
+     *                 {@link UnitUtils#TECH_PILOT})
      * @param workOrder the encoded work order string
      */
     public void addWorkOrder(int techType, String workOrder) {
@@ -299,7 +333,7 @@ public class RepairManagmentThread extends Thread {
     public void removeAllWorkOrders(int unitID) {
         String id = Integer.toString(unitID);
 
-        for (int tech = UnitUtils.TECH_GREEN; tech <= UnitUtils.TECH_ELITE; tech++) {
+        for (int tech = UnitUtils.TECH_GREEN; tech <= UnitUtils.TECH_PILOT; tech++) {
             workOrders.elementAt(tech).removeIf(repair -> repair.startsWith(String.format("%s#", id)));
         }
     }
@@ -344,7 +378,7 @@ public class RepairManagmentThread extends Thread {
      * @return true if a matching pending work order exists
      */
     public boolean isQueued(int Location, int slot, int unitID) {
-        for (int tech = UnitUtils.TECH_GREEN; tech <= UnitUtils.TECH_ELITE; tech++) {
+        for (int tech = UnitUtils.TECH_GREEN; tech <= UnitUtils.TECH_PILOT; tech++) {
             for (String repair : workOrders.elementAt(tech)) {
                 if (repair.indexOf(Integer.toString(unitID)) == 0) {
                     java.util.StringTokenizer order = new StringTokenizer(repair, "#");
@@ -374,7 +408,7 @@ public class RepairManagmentThread extends Thread {
     public boolean hasQueuedOrders(int unitID) {
         String id = Integer.toString(unitID);
 
-        for (int tech = UnitUtils.TECH_GREEN; tech <= UnitUtils.TECH_ELITE; tech++) {
+        for (int tech = UnitUtils.TECH_GREEN; tech <= UnitUtils.TECH_PILOT; tech++) {
             for (String repair : workOrders.elementAt(tech)) {
                 if (repair.startsWith(String.format("%s#", id))) {
                     return true;
@@ -398,7 +432,7 @@ public class RepairManagmentThread extends Thread {
         StringBuilder data = new StringBuilder("None.");
         CUnit unit = client.getPlayer().getUnit(unitID);
 
-        for (int tech = UnitUtils.TECH_GREEN; tech <= UnitUtils.TECH_ELITE; tech++) {
+        for (int tech = UnitUtils.TECH_GREEN; tech <= UnitUtils.TECH_PILOT; tech++) {
             for (String repair : workOrders.elementAt(tech)) {
                 if (repair.indexOf(Integer.toString(unitID)) == 0) {
                     StringTokenizer order = new StringTokenizer(repair, "#");

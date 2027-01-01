@@ -53,6 +53,7 @@ import megamek.logging.MMLogger;
 import mekwars.common.Unit;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.pilot.SPilot;
 
 
@@ -96,6 +97,22 @@ public class Market {
     // METHODS
 
     /**
+     * Finds the faction that sells or bids. The name must be complete: the name of a player can be the beginning of the
+     * name of a faction, for example Hanse and Hanseatic League.
+     *
+     * @param name the name of a seller or bidder, for factions also with "Faction_" before it
+     *
+     * @return the faction, or {@code null} if the name is not that of a faction
+     */
+    static SHouse findFaction(String name) {
+        String prefix = "faction_";
+        String factionName = name.toLowerCase().startsWith(prefix) ? name.substring(prefix.length()) : name;
+        SHouse faction = CampaignMain.campaignMain.getHouseFromPartialString(factionName, null);
+        boolean isComplete = (faction != null) && factionName.equalsIgnoreCase(faction.getName());
+        return isComplete ? faction : null;
+    }
+
+    /**
      * Add a listing to the market. This method assumes that a player's sale request has successfully passed checks in
      * SellCommand (legal min bid, etc).
      */
@@ -109,8 +126,7 @@ public class Market {
 
         mekwars.server.campaign.SPlayer sellingPlayer = null;
 
-        if (!sellername.toLowerCase().startsWith("faction_") &&
-                  CampaignMain.campaignMain.getHouseFromPartialString(sellername, null) == null) {
+        if (findFaction(sellername) == null) {
             sellingPlayer = CampaignMain.campaignMain.getPlayer(sellername);
         }
 
@@ -220,7 +236,7 @@ public class Market {
 
             // get the ISeller (house or player) listing the unit
             ISeller seller = null;
-            seller = CampaignMain.campaignMain.getHouseFromPartialString(sellerName, null);
+            seller = findFaction(sellerName);
 
             //Check the house first first to avoid annoying "no pfile" errors
             if (seller == null) {seller = CampaignMain.campaignMain.getPlayer(sellerName);}
@@ -446,20 +462,8 @@ public class Market {
                      * SPlayer, as we need them whether the unit sold or not.
                      */
                     MarketBid winningBid = auctionType.getWinner(currList, hiddenBM);
-                    ISeller sellingActor = null;
-
-                    // try all possible ISellers.
-                    if (currList.getSellerName().toLowerCase().startsWith("faction_")) {
-                        sellingActor = CampaignMain.campaignMain.getHouseFromPartialString(currList.getSellerName()
-                                                                                                 .substring(8),
-                              null);
-                    }
-
                     // check house first.
-                    if (sellingActor == null) {
-                        sellingActor = CampaignMain.campaignMain.getHouseFromPartialString(currList.getSellerName(),
-                              null);
-                    }
+                    ISeller sellingActor = findFaction(currList.getSellerName());
                     if (sellingActor == null) {
                         sellingActor = CampaignMain.campaignMain.getPlayer(currList.getSellerName());
                     }
@@ -499,8 +503,7 @@ public class Market {
                         // load the winning IBuyer.
                         IBuyer buyingActor = CampaignMain.campaignMain.getPlayer(winningBid.getBidderName());
                         if (buyingActor == null) {
-                            buyingActor = CampaignMain.campaignMain.getHouseFromPartialString(winningBid.getBidderName(),
-                                  null);
+                            buyingActor = findFaction(winningBid.getBidderName());
                         }
 
                         /*
@@ -589,9 +592,7 @@ public class Market {
                                                                        "|" +
                                                                        unitForSale.getWeightClass() +
                                                                        "|" +
-                                                                       ((SPilot) unitForSale.getPilot()).toFileFormat(
-                                                                             "#",
-                                                                             true), p.getName(), false);
+                                                                       ((SPilot) unitForSale.getPilot()).toClientText("#"), p.getName(), false);
                                 p.getPersonalPilotQueue()
                                       .checkQueueAndWarn(p.getName(),
                                             unitForSale.getType(),

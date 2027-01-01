@@ -55,6 +55,9 @@ import mekwars.server.campaign.pilot.SPilotSkills;
 import mekwars.server.campaign.pilot.skills.SPilotSkill;
 
 // syntanx /c createunit#filename#flavortext#gunnery#pilot#skill1,skill2,skill3
+/**
+ * Creates a pilot, with given or random skills, in the personal pilot queue of a player.
+ */
 public class CreatePilotCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
@@ -140,7 +143,7 @@ public class CreatePilotCommand implements mekwars.server.campaign.commands.Comm
         }
 
         target.getPersonalPilotQueue().addPilot(pilot, type, weight);
-        CampaignMain.campaignMain.toUser("PL|AP2PPQ|" + type + "|" + weight + "|" + pilot.toFileFormat("#", true),
+        CampaignMain.campaignMain.toUser("PL|AP2PPQ|" + type + "|" + weight + "|" + pilot.toClientText("#"),
               target.getName(),
               false);
 

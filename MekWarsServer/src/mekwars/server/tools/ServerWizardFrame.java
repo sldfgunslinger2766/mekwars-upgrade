@@ -40,6 +40,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
@@ -98,9 +99,12 @@ class ServerWizardFrame extends JFrame {
     private static final int LAST_PORT = 65535;
     private static final int NEAR_DISTANCE = 800;
     private static final int MOST_WORLDS = 100;
+    private static final int MOST_HOURS = 8760;
+    /** The server has no more names for factories of the same kind. */
+    private static final int MOST_FACTORIES = 24;
 
     /** The pages. The options page depends on how the campaign starts. */
-    private enum Page { SERVER, START, GENERATE, OLD_SERVER, BLANK, UNITS, SUMMARY, WORK }
+    private enum Page { SERVER, START, GENERATE, OLD_SERVER, BLANK, SANDBOX, UNITS, SUMMARY, WORK }
 
     /** What the button on the right does after the work. */
     private enum WorkState { ASKING, WORKING, DONE }
@@ -126,6 +130,19 @@ class ServerWizardFrame extends JFrame {
     private final JRadioButton oldServerButton = new JRadioButton(FactionGeneratorMessages.get("wizard.start.old"));
     private final JRadioButton blankButton = new JRadioButton(FactionGeneratorMessages.get("wizard.start.blank"));
 
+    private final JRadioButton sandboxButton = new JRadioButton(FactionGeneratorMessages.get("wizard.start.sandbox"));
+
+    // the first two are the defaults of the server
+    private final JSpinner replacementSpinner = createSpinner(24, -1, MOST_HOURS);
+    private final JSpinner protectionSpinner = createSpinner(72, 0, MOST_HOURS);
+    private final JSpinner freePlanetsSpinner = createSpinner(10, 0, SandboxMap.MOST_PLANETS);
+    private final JSpinner resourcesSpinner = createSpinner(50, 0, 100);
+    private final JSpinner warehousesSpinner = createSpinner(20, 0, 9999);
+    private final JCheckBox startFactoriesCheckBox =
+          new JCheckBox(FactionGeneratorMessages.get("wizard.sandbox.factories"));
+    /** By the settings of the server; each has one factory by default. */
+    private final Map<String, JSpinner> startFactorySpinners = new LinkedHashMap<>();
+
     private final JCheckBox factionsCheckBox = createStepCheckBox("wizard.step.factions");
     private final JComboBox<String> selectionComboBox = FactionGeneratorFrame.createSelectionBox();
     private final JCheckBox tablesCheckBox = createStepCheckBox("wizard.step.tables");
@@ -142,6 +159,7 @@ class ServerWizardFrame extends JFrame {
     private final JCheckBox factoriesCheckBox = createStepCheckBox("wizard.step.factories");
     private final JCheckBox introducedCheckBox =
           new JCheckBox(FactionGeneratorMessages.get("factories.window.introduced"), true);
+    private final JComboBox<String> infantryComboBox = FactoryCreatorFrame.createInfantryComboBox();
     private final JCheckBox removeCheckBox = new JCheckBox(FactionGeneratorMessages.get("factories.window.remove"));
 
     private final JTextField oldFolderField = new JTextField(40);
@@ -192,6 +210,7 @@ class ServerWizardFrame extends JFrame {
         pages.add(createGeneratePage(), Page.GENERATE.name());
         pages.add(createOldServerPage(), Page.OLD_SERVER.name());
         pages.add(toTop(createText("wizard.blank.text")), Page.BLANK.name());
+        pages.add(createSandboxPage(), Page.SANDBOX.name());
         pages.add(createUnitsPage(), Page.UNITS.name());
         pages.add(new JScrollPane(summaryArea), Page.SUMMARY.name());
         JPanel workPage = new JPanel(new BorderLayout(8, 8));
@@ -237,16 +256,22 @@ class ServerWizardFrame extends JFrame {
     private JComponent createStartPage() {
         JPanel form = new JPanel(new GridBagLayout());
         ButtonGroup group = new ButtonGroup();
-        int row = 0;
-        for (Map.Entry<JRadioButton, String> choice : List.of(
-              Map.entry(generateButton, "wizard.start.generate.text"),
-              Map.entry(oldServerButton, "wizard.start.old.text"),
-              Map.entry(blankButton, "wizard.start.blank.text"))) {
-            group.add(choice.getKey());
-            addWide(form, row++, choice.getKey());
-            addWide(form, row++, indent(createText(choice.getValue())));
-        }
+        addChoice(form, group, 0, generateButton, "wizard.start.generate.text");
+        addChoice(form, group, 2, sandboxButton, "wizard.start.sandbox.text");
+        JLabel otherLabel = new JLabel(FactionGeneratorMessages.get("wizard.start.other"));
+        otherLabel.setFont(otherLabel.getFont().deriveFont(Font.BOLD));
+        otherLabel.setBorder(BorderFactory.createEmptyBorder(12, 0, 0, 0));
+        addWide(form, 4, otherLabel);
+        addChoice(form, group, 5, oldServerButton, "wizard.start.old.text");
+        addChoice(form, group, 7, blankButton, "wizard.start.blank.text");
         return toTop(form);
+    }
+
+    /** Adds a choice and its explanation, which take two rows. */
+    private static void addChoice(JPanel form, ButtonGroup group, int row, JRadioButton button, String textKey) {
+        group.add(button);
+        addWide(form, row, button);
+        addWide(form, row + 1, indent(createText(textKey)));
     }
 
     private JComponent createGeneratePage() {
@@ -273,7 +298,9 @@ class ServerWizardFrame extends JFrame {
         addWide(form, 11, indent(createLine(hiddenCheckBox)));
         addWide(form, 12, factoriesCheckBox);
         addWide(form, 13, indent(createLine(introducedCheckBox)));
-        addWide(form, 14, indent(createLine(removeCheckBox)));
+        addWide(form, 14, indent(createLine(new JLabel(FactionGeneratorMessages.get("factories.window.infantry")),
+              infantryComboBox)));
+        addWide(form, 15, indent(createLine(removeCheckBox)));
 
         for (JCheckBox checkBox : List.of(factionsCheckBox, tablesCheckBox, planetsCheckBox, distanceCheckBox)) {
             checkBox.addActionListener(event -> updateOptions());
@@ -300,6 +327,47 @@ class ServerWizardFrame extends JFrame {
         addWide(form, 2, createLine(oldFolderField, browseButton));
         addWide(form, 3, keepSettingsCheckBox);
         return toTop(form);
+    }
+
+    private JComponent createSandboxPage() {
+        JPanel form = new JPanel(new GridBagLayout());
+        addWide(form, 0, createText("wizard.sandbox.text"));
+        addRow(form, 1, "wizard.sandbox.replacement", replacementSpinner);
+        addRow(form, 2, "wizard.sandbox.protection", protectionSpinner);
+        addRow(form, 3, "wizard.sandbox.planets", freePlanetsSpinner);
+        addRow(form, 4, "wizard.sandbox.resources", resourcesSpinner);
+        addRow(form, 5, "wizard.sandbox.warehouses", warehousesSpinner);
+        startFactoriesCheckBox.addActionListener(event -> updateOptions());
+        addWide(form, 6, startFactoriesCheckBox);
+        addWide(form, 7, indent(createLine(createFactoryTable())));
+        return toTop(form);
+    }
+
+    /** One line for each type of unit, and one column for each weight class. */
+    private JPanel createFactoryTable() {
+        JPanel table = new JPanel(new GridLayout(0, Unit.ASSAULT + 2, 8, 3));
+        table.add(new JLabel());
+        for (int weight = Unit.LIGHT; weight <= Unit.ASSAULT; weight++) {
+            table.add(new JLabel(Unit.getWeightClassDesc(weight)));
+        }
+        for (int type : ServerWizard.ALL_TYPES) {
+            table.add(new JLabel(Unit.getTypeClassDesc(type)));
+            for (int weight = Unit.LIGHT; weight <= Unit.ASSAULT; weight++) {
+                JSpinner spinner = createSpinner(1, 0, MOST_FACTORIES);
+                startFactorySpinners.put(ServerWizard.getFactorySetting(weight, type), spinner);
+                table.add(spinner);
+            }
+        }
+        return table;
+    }
+
+    /** @return the numbers of the table, or nothing if the operator does not want to choose them */
+    private Map<String, Integer> getStartFactories() {
+        Map<String, Integer> numbers = new LinkedHashMap<>();
+        if (startFactoriesCheckBox.isSelected()) {
+            startFactorySpinners.forEach((setting, spinner) -> numbers.put(setting, (Integer) spinner.getValue()));
+        }
+        return numbers;
     }
 
     private JComponent createUnitsPage() {
@@ -349,7 +417,9 @@ class ServerWizardFrame extends JFrame {
         minWorldsSpinner.setEnabled(hasPlanets && hasFactions);
         hiddenCheckBox.setEnabled(hasPlanets && (!hasFactions || getSelection().hasOnlyOwnWorlds()));
         introducedCheckBox.setEnabled(factoriesCheckBox.isSelected());
+        infantryComboBox.setEnabled(factoriesCheckBox.isSelected());
         removeCheckBox.setEnabled(factoriesCheckBox.isSelected());
+        startFactorySpinners.values().forEach(spinner -> spinner.setEnabled(startFactoriesCheckBox.isSelected()));
         List.of(unitFolderField, unitFolderButton, convertCheckBox)
               .forEach(option -> option.setEnabled(unitsCheckBox.isSelected()));
     }
@@ -386,13 +456,16 @@ class ServerWizardFrame extends JFrame {
         if (oldServerButton.isSelected()) {
             return Page.OLD_SERVER;
         }
+        if (sandboxButton.isSelected()) {
+            return Page.SANDBOX;
+        }
         return blankButton.isSelected() ? Page.BLANK : Page.GENERATE;
     }
 
     private void goBack() {
         showPage(switch (page) {
             case SERVER, START -> Page.SERVER;
-            case GENERATE, OLD_SERVER, BLANK -> Page.START;
+            case GENERATE, OLD_SERVER, BLANK, SANDBOX -> Page.START;
             case UNITS -> getOptionsPage();
             case SUMMARY -> Page.UNITS;
             case WORK -> Page.SUMMARY;
@@ -426,6 +499,17 @@ class ServerWizardFrame extends JFrame {
                     showError(problem);
                 }
             }
+            case SANDBOX -> {
+                List<JSpinner> spinners = new ArrayList<>(List.of(replacementSpinner, protectionSpinner,
+                      freePlanetsSpinner, resourcesSpinner, warehousesSpinner));
+                spinners.addAll(startFactorySpinners.values());
+                String problem = findSpinnerProblem(spinners.toArray(JSpinner[]::new));
+                if (problem == null) {
+                    showUnits();
+                } else {
+                    showError(problem);
+                }
+            }
             case OLD_SERVER, BLANK -> showUnits();
             case UNITS -> showSummary();
             case SUMMARY, WORK -> work();
@@ -447,6 +531,11 @@ class ServerWizardFrame extends JFrame {
     private ServerWizard.Start getStart() {
         if (blankButton.isSelected()) {
             return new ServerWizard.BlankSlate();
+        }
+        if (sandboxButton.isSelected()) {
+            return new ServerWizard.Sandbox((Integer) replacementSpinner.getValue(),
+                  (Integer) protectionSpinner.getValue(), (Integer) freePlanetsSpinner.getValue(),
+                  (Integer) resourcesSpinner.getValue(), (Integer) warehousesSpinner.getValue(), getStartFactories());
         }
         if (oldServerButton.isSelected()) {
             Path folder = readFolder(oldFolderField);
@@ -478,7 +567,8 @@ class ServerWizardFrame extends JFrame {
                   (Integer) minWorldsSpinner.getValue(), hiddenCheckBox.isEnabled() && hiddenCheckBox.isSelected());
         }
         ServerWizard.Factories factories = factoriesCheckBox.isSelected()
-              ? new ServerWizard.Factories(!introducedCheckBox.isSelected(), removeCheckBox.isSelected()) : null;
+              ? new ServerWizard.Factories(!introducedCheckBox.isSelected(),
+                    FactoryCreatorFrame.getInfantry(infantryComboBox), removeCheckBox.isSelected()) : null;
         return new ServerWizard.Generated(factionsCheckBox.isSelected() ? getSelection() : null, tables, planets,
               factories);
     }
@@ -557,10 +647,13 @@ class ServerWizardFrame extends JFrame {
             }
             lines.add(FactionGeneratorMessages.get("wizard.summary.old", old.folder().toAbsolutePath()));
         } else if (start instanceof ServerWizard.Generated generated) {
+            lines.add(FactionGeneratorMessages.get("wizard.summary.standard"));
             addStep(lines, "wizard.step.factions", generated.factions());
             addStep(lines, "wizard.step.tables", generated.tables());
             addStep(lines, "wizard.step.planets", generated.planets());
             addStep(lines, "wizard.step.factories", generated.factories());
+        } else if (start instanceof ServerWizard.Sandbox sandbox) {
+            lines.add(FactionGeneratorMessages.get("wizard.summary.sandbox", sandbox.planets()));
         } else {
             lines.add(FactionGeneratorMessages.get("wizard.summary.blank"));
         }

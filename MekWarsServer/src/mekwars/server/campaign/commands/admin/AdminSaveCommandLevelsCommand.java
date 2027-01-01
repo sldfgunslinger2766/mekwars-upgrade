@@ -52,6 +52,9 @@ import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
 
+/**
+ * Saves the user levels that all commands need to {@code data/commands/commands.dat}.
+ */
 public class AdminSaveCommandLevelsCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(AdminSaveCommandLevelsCommand.class);
 

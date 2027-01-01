@@ -45,7 +45,9 @@
 package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.io.Serial;
+import java.util.List;
 import java.util.ResourceBundle;
+import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -55,6 +57,7 @@ import javax.swing.SpringLayout;
 import javax.swing.SwingConstants;
 
 import mekwars.common.Unit;
+import mekwars.common.VerticalLayout;
 import mekwars.common.util.SpringLayoutHelper;
 
 /**
@@ -151,8 +154,37 @@ public class SinglePlayerFactionPanel extends JPanel {
 
         masterPanel.add(checkBoxPanel);
         masterPanel.add(playerFactionPanel);
+        masterPanel.add(createGroup("planets", List.of("ReplacementPlanetDelay", "ReplacementPlanetSize"),
+              "NewFactionsGetNewPlanets"));
+        masterPanel.add(createGroup("protection", List.of("NewFactionProtection", "ReplacementPlanetProtection"),
+              "ProtectionEndsWithAttack"));
         masterPanel.add(playerFactionPanel2);
         add(masterPanel);
+    }
+
+    /** Makes a group with a title, fields for numbers and one check box. The dialog fills them in by their names. */
+    private static JPanel createGroup(String title, List<String> numbers, String choice) {
+        JPanel fields = new JPanel(new SpringLayout());
+        for (String key : numbers) {
+            JTextField field = new JTextField(5);
+            field.setName(key);
+            field.setToolTipText(MESSAGES.getString(key + ".toolTip"));
+            JLabel label = new JLabel(MESSAGES.getString(key + ".label"), SwingConstants.TRAILING);
+            label.setLabelFor(field);
+            fields.add(label);
+            fields.add(field);
+        }
+        SpringLayoutHelper.setupSpringGrid(fields, 2);
+
+        JCheckBox checkBox = new JCheckBox(MESSAGES.getString(choice + ".label"));
+        checkBox.setName(choice);
+        checkBox.setToolTipText(MESSAGES.getString(choice + ".toolTip"));
+
+        JPanel group = new JPanel(new VerticalLayout());
+        group.setBorder(BorderFactory.createTitledBorder(MESSAGES.getString(title + ".title")));
+        group.add(fields);
+        group.add(checkBox);
+        return group;
     }
 
 }

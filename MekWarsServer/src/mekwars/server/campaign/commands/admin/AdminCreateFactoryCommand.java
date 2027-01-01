@@ -55,6 +55,7 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.common.UnitFactory;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.commands.Answers;
 
 
 /**
@@ -85,7 +86,13 @@ public class AdminCreateFactoryCommand implements mekwars.server.campaign.comman
         }
         mekwars.server.campaign.SPlanet planet = CampaignMain.campaignMain.getPlanetFromPartialString(command.nextToken(),
               Username);
+        if (planet == null) {
+            return;
+        }
         String name = command.nextToken();
+        if (!Answers.checkFactoryName(name, Username)) {
+            return;
+        }
         String size = command.nextToken();
         String faction = command.nextToken();
         String buildTableFolder = "0";

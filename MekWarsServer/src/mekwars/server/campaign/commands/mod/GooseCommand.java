@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands.mod;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * A joke: a moderator gooses a player. It has no effect on the campaign.
+ */
 public class GooseCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;

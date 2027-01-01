@@ -163,7 +163,6 @@ public class DefaultOperation {
          * DuskChance				   - Chance that operation will take place at dusk.
          * AttackerBriefing            - Message attacking player receives when launching
          * DefenderBriefing            - Message defending player receives when launching
-         * AutoResolveBattle           - Determines if the battle is played with megamek or auto resolved
          *
          * NOTE: Colours are HTML hexadecimal. Keywords cannot be used. # must lead the string or massive fuck-ups
          * will ensue.
@@ -208,7 +207,6 @@ public class DefaultOperation {
         operationsDefaults.put("DuskChance", "0");
         operationsDefaults.put("AttackerBriefing", "");
         operationsDefaults.put("DefenderBriefing", "");
-        operationsDefaults.put("AutoResolveBattle", "false");
 
         /*
          * SHORT VARIABLES. These are params which are necessary for all operations. Note: Short and long variables
@@ -1507,6 +1505,17 @@ public class DefaultOperation {
         operationsDefaults.put("GameTurnLimit", "0");
         operationsDefaults.put("UseKillCount", "false");
         operationsDefaults.put("KillCount", "0");
+
+        /*
+         * Bots of MegaMek
+         *
+         * BotMinimumRounds       - Rounds that have to be played before a bot may give up; -1 uses the number of the
+         *                          server. If one of the victory conditions above is on, that decides, not the bot.
+         * LeaveBotBattleAllowed  - Players who fight a bot player in this op can be attacked by other players. If they
+         *                          accept, the battle with the bot ends without a result, pay or losses.
+         */
+        operationsDefaults.put("BotMinimumRounds", "-1");
+        operationsDefaults.put("LeaveBotBattleAllowed", "false");
 
         /*
          * Turn timer of MegaMek

@@ -53,6 +53,9 @@ import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
 
+/**
+ * Links a unit of an army to the C3 network of another unit, or takes it out of its network.
+ */
 public class LinkUnitCommand implements Command {
 
     int accessLevel = 0;
@@ -126,21 +129,23 @@ public class LinkUnitCommand implements Command {
                 }
                 a.setRawForceSize(0);
                 a.setBV(0);
+                p.setSave();
                 String toReturn = "AM:Unit #" + slaveid + " was removed from its C3 network. New BV: " + a.getBV();
 
                 CampaignMain.campaignMain.toUser(toReturn, Username, true);
-                CampaignMain.campaignMain.toUser("PL|SAD|" + a.toString(true, "%"), Username, false);
+                CampaignMain.campaignMain.toUser("PL|SAD|" + a.toClientText("%"), Username, false);
                 CampaignMain.campaignMain.getOpsManager().checkOperations(a, true);//update legal ops
                 return;
             } else if (masterid == -1) {
                 a.getC3Network().remove(slaveid);
                 a.setRawForceSize(0);
                 a.setBV(0);
+                p.setSave();
 
                 String toReturn = "AM:Unit #" + slaveid + " was removed from its C3 network. New BV: " + a.getBV();
 
                 CampaignMain.campaignMain.toUser(toReturn, Username, true);
-                CampaignMain.campaignMain.toUser("PL|SAD|" + a.toString(true, "%"), Username, false);
+                CampaignMain.campaignMain.toUser("PL|SAD|" + a.toClientText("%"), Username, false);
                 CampaignMain.campaignMain.getOpsManager().checkOperations(a, true);//update legal ops
                 return;
             }
@@ -160,6 +165,7 @@ public class LinkUnitCommand implements Command {
             if (linkid == masterUnit.getId()) {
                 a.setRawForceSize(0);
                 a.setBV(0);
+                p.setSave();
 
                 String toReturn = "AM:Unit #" +
                                         slaveUnit.getId() +
@@ -169,7 +175,7 @@ public class LinkUnitCommand implements Command {
                                         a.getBV();
 
                 CampaignMain.campaignMain.toUser(toReturn, Username, true);
-                CampaignMain.campaignMain.toUser("PL|SAD|" + a.toString(true, "%"), Username, false);
+                CampaignMain.campaignMain.toUser("PL|SAD|" + a.toClientText("%"), Username, false);
                 CampaignMain.campaignMain.getOpsManager().checkOperations(a, true);//update legal ops
             } else {
                 CampaignMain.campaignMain.toUser("AM:Unabled to Link Unit #" +

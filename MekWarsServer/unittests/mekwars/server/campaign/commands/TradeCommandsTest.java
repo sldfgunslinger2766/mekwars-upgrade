@@ -48,6 +48,7 @@ import static org.mockito.Mockito.when;
 
 import java.net.InetAddress;
 import java.util.LinkedList;
+import java.util.Map;
 import java.util.TreeMap;
 
 import mekwars.common.Unit;
@@ -268,6 +269,8 @@ class TradeCommandsTest extends CommandTestBase {
         send(new TransferPilotCommand(), "Theodore" + cara, hanse);
         verify(hanse.getPersonalPilotQueue()).addPilot(pilot, Unit.HEAVY);
         send(new TransferPilotCommand(), "Melissa" + cara, hanse);
+        verify(hanse).setSave();
+        verify(melissa).setSave();
         verify(melissa.getPersonalPilotQueue()).addPilot(pilot, Unit.HEAVY);
     }
 
@@ -400,6 +403,31 @@ class TradeCommandsTest extends CommandTestBase {
 
         verify(hanse).addMoney(35);
         verify(davion).addUnit(unit, true);
+    }
+
+    @Test
+    void unitWithoutItsFileCanOnlyBeKept() {
+        when(unit.isOMGUnit()).thenReturn(true);
+        when(unit.getModelName()).thenReturn("OMG-UR-FD");
+        campaign.set("Sol_FreeBuild", true).set("NewbieHouseName", "Davion");
+        Market market = replaceMarket(Market.class);
+        Map<Command, String> commands = Map.of(new SellCommand(), "5#3#100",
+              new DirectSellUnitCommand(), "Melissa#Hanse#5#100",
+              new TransferUnitCommand(), "Melissa#5#CONFIRM",
+              new DonateCommand(), "5",
+              new ScrapCommand(), "5#CONFIRM",
+              new SolDeleteUnitCommand(), "5");
+
+        commands.forEach((command, arguments) -> {
+            campaign.messages().clear();
+            send(command, arguments, hanse);
+            assertMessage("unit #5 (Orion.mtf)");
+        });
+
+        verify(market, never()).addListing(anyString(), any(), anyInt(), anyInt());
+        verify(hanse, never()).offerDirectSale(anyString(), anyInt(), anyInt());
+        verify(hanse, never()).removeUnit(anyInt(), anyBoolean());
+        verify(hanse, never()).addMoney(anyInt());
     }
 
     private MarketListing listing(Market market) {

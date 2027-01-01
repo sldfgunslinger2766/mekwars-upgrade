@@ -39,10 +39,12 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.concurrent.ExecutionException;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -75,6 +77,7 @@ class FactoryCreatorFrame extends JFrame {
     private final JTextField planetsField = new JTextField(FactoryCreatorMain.DEFAULT_PLANETS.toString(), 40);
     private final JCheckBox introducedCheckBox =
           new JCheckBox(FactionGeneratorMessages.get("factories.window.introduced"), true);
+    private final JComboBox<String> infantryComboBox = createInfantryComboBox();
     private final JCheckBox removeCheckBox = new JCheckBox(FactionGeneratorMessages.get("factories.window.remove"));
     private final JButton createButton = new JButton(FactionGeneratorMessages.get("factories.window.create"));
     private final JTextArea reportArea = new JTextArea(20, 80);
@@ -100,8 +103,9 @@ class FactoryCreatorFrame extends JFrame {
         addRow(form, 2, "unitTables.window.factions", factionsField);
         addRow(form, 3, "factories.window.planets", planetsField);
         addRow(form, 4, null, introducedCheckBox);
-        addRow(form, 5, null, removeCheckBox);
-        addRow(form, 6, null, createButton);
+        addRow(form, 5, "factories.window.infantry", infantryComboBox);
+        addRow(form, 6, null, removeCheckBox);
+        addRow(form, 7, null, createButton);
 
         JPanel content = new JPanel(new BorderLayout(8, 8));
         content.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
@@ -111,6 +115,30 @@ class FactoryCreatorFrame extends JFrame {
         getRootPane().setDefaultButton(createButton);
         pack();
         setLocationRelativeTo(null);
+    }
+
+    /**
+     * Creates the list of the worlds for infantry. The entries have the order of {@link InfantryWorlds.Choice}.
+     *
+     * @return the list
+     *
+     * @see #getInfantry(JComboBox)
+     */
+    static JComboBox<String> createInfantryComboBox() {
+        JComboBox<String> comboBox = new JComboBox<>(Arrays.stream(InfantryWorlds.Choice.values())
+              .map(choice -> FactionGeneratorMessages.get("factories.window.infantry." + choice))
+              .toArray(String[]::new));
+        comboBox.setToolTipText(FactionGeneratorMessages.get("factories.window.infantry.tooltip"));
+        return comboBox;
+    }
+
+    /**
+     * @param comboBox a list of {@link #createInfantryComboBox()}
+     *
+     * @return the selected worlds
+     */
+    static InfantryWorlds.Choice getInfantry(JComboBox<String> comboBox) {
+        return InfantryWorlds.Choice.values()[comboBox.getSelectedIndex()];
     }
 
     private static void addRow(JPanel form, int row, @Nullable String labelKey, JComponent component) {
@@ -138,7 +166,7 @@ class FactoryCreatorFrame extends JFrame {
             Path planets = Path.of(planetsField.getText().trim());
             options = new FactoryCreatorMain.Options((Integer) yearSpinner.getValue(),
                   Path.of(unitsField.getText().trim()), Path.of(factionsField.getText().trim()), planets, planets,
-                  !introducedCheckBox.isSelected(), removeCheckBox.isSelected());
+                  !introducedCheckBox.isSelected(), getInfantry(infantryComboBox), removeCheckBox.isSelected());
         } catch (InvalidPathException exception) {
             showError(FactionGeneratorMessages.get("error.path", exception.getInput()));
             return;

@@ -40,9 +40,11 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HexFormat;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
@@ -51,8 +53,10 @@ import javax.swing.JOptionPane;
 import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
 import mekwars.common.Influences;
+import mekwars.common.campaign.clientutils.protocol.ServerConnections;
 import mekwars.common.persistence.BinReader;
 import mekwars.common.persistence.BinWriter;
+import mekwars.common.util.SafeFileName;
 import mekwars.common.util.UpdaterLauncher;
 import mekwars.dedicatedhost.MWDedHost;
 
@@ -326,6 +330,34 @@ public class DataFetchClient {
         }//end if(!md5Match)
     }//end getOpListMD5
 
+    /**
+     * Transfer trait data. Used to generate the Trait dialogs in Help menu.
+     * <p>
+     * Regardless of the data sent, if there is a 0% chance for meks to get the trait skill the help menu will not be
+     * shown.
+     *
+     * @see mekwars.common.gui.CMainFrame
+     */
+    public void getServerTraitFiles() throws IOException {
+
+        try {
+            //MMClient.MWDedHostLog.clientErrLog("- opening connection to datafeed. requesting Trait Files");
+            // for each faction its name, the number of its traits, and the traits
+            Iterator<String> lines = requestLines("ServerTrait", "TraitLine").iterator();
+            while (lines.hasNext()) {
+                String faction = lines.next();
+                List<String> traits = new ArrayList<>();
+                for (int count = Integer.parseInt(lines.next()); count > 0; count--) {
+                    traits.add(lines.next());
+                }
+                Files.write(Path.of(cacheDir, SafeFileName.of(faction.toLowerCase()) + "traitnames.txt"), traits);
+            }
+        } catch (Exception ex) {
+            LOGGER.error(ex, "");
+        }
+
+    }
+
     public String getServerMegaMekGameOptionsMD5() {
         String result = "";
         try {
@@ -549,15 +581,15 @@ public class DataFetchClient {
                   || dataSocket.isOutputShutdown()) {
             this.closeDataConnection();
             LOGGER.info("Trying to connect to " + hostAddr + " at port " + dataPort);
-            dataSocket = new Socket(hostAddr, dataPort);
+            dataSocket = ServerConnections.open(hostAddr, dataPort);
             dataSocket.setKeepAlive(true);
         } else {//clean out any old data first.
             dataSocket.getOutputStream().flush();
         }
         dataSocket.setSoTimeout(timeout);
-        writeRequest(cmd);
         BinReader in = null;
         try {
+            writeRequest(cmd);
             in = new BinReader(new InputStreamReader(dataSocket.getInputStream()));
             //lastTimestamp =
             sdf.parse(in.readLine("lasttimestamp"));
@@ -602,8 +634,6 @@ public class DataFetchClient {
         try {
             if (dataSocket == null) {return;}
             LOGGER.info("Closing Socket.");
-            dataSocket.shutdownInput();
-            dataSocket.shutdownOutput();
             dataSocket.close();
             dataSocket = null;
         } catch (Exception ex) {

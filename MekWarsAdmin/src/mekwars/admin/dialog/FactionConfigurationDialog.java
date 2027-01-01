@@ -66,12 +66,16 @@ import javax.swing.*;
 import javax.swing.border.EtchedBorder;
 
 import megamek.logging.MMLogger;
+import mekwars.common.BuildingWithoutFactory;
 import mekwars.admin.dialog.serverConfigDialogs.PilotSkillChancesPanel;
 import mekwars.common.Unit;
 import mekwars.common.VerticalLayout;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.SpringLayoutHelper;
 
+/**
+ * Window in which administrators change the settings of one faction, which take precedence over those of the server.
+ */
 public final class FactionConfigurationDialog implements ActionListener {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.FactionConfigurationDialog");
@@ -132,7 +136,8 @@ public final class FactionConfigurationDialog implements ActionListener {
         JPanel rewardPanel = new JPanel();
         JPanel pilotsPanel = new JPanel();//allows SO's set up pilot options and personal pilot queue options
         JPanel pilotSkillsModPanel = new JPanel();//Allows the SO's to set the mods for each skill type that affects the MM game.
-        JPanel pilotSkillsPanel = new JPanel();// allows SO's to select what pilot skills they want.
+        JPanel pilotSkillsPanel = new JPanel();// allows SO's to select what pilot skills they want for non-Mek unit types.
+        JPanel mekPilotSkillsPanel = new JPanel();// allows SO's to select what pilot skills they want for Meks
         JPanel unitLimitsPanel = new JPanel(); // Set limits on units in a player's hangar
         JPanel autoProdPanel = new JPanel(); // Autoproduction
         JPanel freeBuildPanel = new JPanel(); // @salient
@@ -699,8 +704,1023 @@ public final class FactionConfigurationDialog implements ActionListener {
         /*
          * PILOT SKILLS Panel
          */
+        JPanel vehiclePilotSkillsSpring = new JPanel(new SpringLayout());
+        JPanel infantryPilotSkillsSpring = new JPanel(new SpringLayout());
+        JPanel protomechPilotSkillsSpring = new JPanel(new SpringLayout());
+        JPanel battlearmorPilotSkillsSpring = new JPanel(new SpringLayout());
+        JPanel aeroPilotSkillsSpring = new JPanel(new SpringLayout());
         JPanel bannedWSWeaponsSpring = new JPanel(new SpringLayout());
+        Dimension fieldSize = new Dimension(5, 10);
+
         JPanel mainSpring = new JPanel(new SpringLayout());
+
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("vee"), SwingConstants.TRAILING));
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("crewSkills"), SwingConstants.LEADING));
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        baseTextField.setMinimumSize(fieldSize);
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("ma"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip"));
+        }
+        baseTextField.setName("chanceforMAforVehicle");
+        vehiclePilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("nap"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip2"));
+        } else {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip2"));
+        }
+        baseTextField.setName("chanceforNAPforVehicle");
+        vehiclePilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("nag"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip3"));
+        } else {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip3"));
+        }
+        baseTextField.setName("chanceforNAGforVehicle");
+        vehiclePilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("at"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip4"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip4"));
+        }
+        baseTextField.setName("chanceforATforVehicle");
+        vehiclePilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("tg"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip5"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip5"));
+        }
+        baseTextField.setName("chanceforTGforVehicle");
+        vehiclePilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("ws"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip6"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip6"));
+        }
+        baseTextField.setName("chanceforWSforVehicle");
+        vehiclePilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        vehiclePilotSkillsSpring.add(new JLabel("G/B", SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip7"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip7"));
+        }
+        baseTextField.setName("chanceforGBforVehicle");
+        vehiclePilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        vehiclePilotSkillsSpring.add(new JLabel("G/L", SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip8"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip8"));
+        }
+        baseTextField.setName("chanceforGLforVehicle");
+        vehiclePilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        vehiclePilotSkillsSpring.add(new JLabel("G/M", SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip4"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip4"));
+        }
+        baseTextField.setName("chanceforGMforVehicle");
+        vehiclePilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("trait"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(MESSAGES.getString("setCostForAPilotTo.toolTip9"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip9"));
+        }
+        baseTextField.setName("chanceforTNforVehicle");
+        vehiclePilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("ei"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip10"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip10"));
+        }
+        baseTextField.setName("chanceforEIforVehicle");
+        vehiclePilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("gt"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip11"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip11"));
+        }
+        baseTextField.setName("chanceforGTforVehicle");
+        vehiclePilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("qs"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip12"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip12"));
+        }
+        baseTextField.setName("chanceforQSforVehicle");
+        vehiclePilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("vdni"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip13"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip13"));
+        }
+        baseTextField.setName("chanceforVDNIforVehicle");
+        vehiclePilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("bvdni"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip14"));
+        } else {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip14"));
+        }
+        baseTextField.setName("chanceforBVDNIforVehicle");
+        vehiclePilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        vehiclePilotSkillsSpring.add(new JLabel(MESSAGES.getString("ps"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip15"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip15"));
+        }
+        baseTextField.setName("chanceforPSforVehicle");
+        vehiclePilotSkillsSpring.add(baseTextField);
+
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("inf"), SwingConstants.TRAILING));
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("squadSkills"), SwingConstants.LEADING));
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ma"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip16"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip"));
+        }
+        baseTextField.setName("chanceforMAforInfantry");
+        infantryPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nap"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip17"));
+        } else {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip2"));
+        }
+        baseTextField.setName("chanceforNAPforInfantry");
+        infantryPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nag"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip18"));
+        } else {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip3"));
+        }
+        baseTextField.setName("chanceforNAGforInfantry");
+        infantryPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("at"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip19"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip16"));
+        }
+        baseTextField.setName("chanceforATforInfantry");
+        infantryPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("tg"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip20"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip5"));
+        }
+        baseTextField.setName("chanceforTGforInfantry");
+        infantryPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ws"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip21"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip6"));
+        }
+        baseTextField.setName("chanceforWSforInfantry");
+        infantryPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        infantryPilotSkillsSpring.add(new JLabel("G/B", SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip22"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip7"));
+        }
+        baseTextField.setName("chanceforGBforInfantry");
+        infantryPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        infantryPilotSkillsSpring.add(new JLabel("G/L", SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip23"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip8"));
+        }
+        baseTextField.setName("chanceforGLforInfantry");
+        infantryPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        infantryPilotSkillsSpring.add(new JLabel("G/M", SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip24"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip4"));
+        }
+        baseTextField.setName("chanceforGMforInfantry");
+        infantryPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("trait"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip25"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip17"));
+        }
+        baseTextField.setName("chanceforTNforInfantry");
+        infantryPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ei"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip10"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip10"));
+        }
+        baseTextField.setName("chanceforEIforInfantry");
+        infantryPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("gt"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip26"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip11"));
+        }
+        baseTextField.setName("chanceforGTforInfantry");
+        infantryPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("qs"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip27"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip12"));
+        }
+        baseTextField.setName("chanceforQSforInfantry");
+        infantryPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        infantryPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ps"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip15"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip15"));
+        }
+        baseTextField.setName("chanceforPSforInfantry");
+        infantryPilotSkillsSpring.add(baseTextField);
+
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("proto"), SwingConstants.TRAILING));
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("pilotSkills"), SwingConstants.LEADING));
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ma"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip16"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip"));
+        }
+        baseTextField.setName("chanceforMAforProtoMek");
+        protomechPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nap"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip17"));
+        } else {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip2"));
+        }
+        baseTextField.setName("chanceforNAPforProtoMek");
+        protomechPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nag"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip18"));
+        } else {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip3"));
+        }
+        baseTextField.setName("chanceforNAGforProtoMek");
+        protomechPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("at"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip19"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip16"));
+        }
+        baseTextField.setName("chanceforATforProtoMek");
+        protomechPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("tg"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip20"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip5"));
+        }
+        baseTextField.setName("chanceforTGforProtoMek");
+        protomechPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ws"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip21"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip6"));
+        }
+        baseTextField.setName("chanceforWSforProtoMek");
+        protomechPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        protomechPilotSkillsSpring.add(new JLabel("G/B", SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip22"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip7"));
+        }
+        baseTextField.setName("chanceforGBforProtoMek");
+        protomechPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        protomechPilotSkillsSpring.add(new JLabel("G/L", SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip23"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip8"));
+        }
+        baseTextField.setName("chanceforGLforProtoMek");
+        protomechPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        protomechPilotSkillsSpring.add(new JLabel("G/M", SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip24"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip4"));
+        }
+        baseTextField.setName("chanceforGMforProtoMek");
+        protomechPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("trait"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(MESSAGES.getString("setCostForAPilotTo.toolTip28"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip18"));
+        }
+        baseTextField.setName("chanceforTNforProtoMek");
+        protomechPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ei"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip10"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip10"));
+        }
+        baseTextField.setName("chanceforEIforProtoMek");
+        protomechPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("gt"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip26"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip11"));
+        }
+        baseTextField.setName("chanceforGTforProtoMek");
+        protomechPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("qs"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip27"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip12"));
+        }
+        baseTextField.setName("chanceforQSforProtoMek");
+        protomechPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        protomechPilotSkillsSpring.add(new JLabel(MESSAGES.getString("mt"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip29"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip19"));
+        }
+        baseTextField.setName("chanceforMTforProtoMek");
+        protomechPilotSkillsSpring.add(baseTextField);
+
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ba"), SwingConstants.TRAILING));
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("squadSkills"), SwingConstants.LEADING));
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ma"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip16"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip"));
+        }
+        baseTextField.setName("chanceforMAforBattleArmor");
+        battlearmorPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nap"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip17"));
+        } else {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip2"));
+        }
+        baseTextField.setName("chanceforNAPforBattleArmor");
+        battlearmorPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nag"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip18"));
+        } else {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip3"));
+        }
+        baseTextField.setName("chanceforNAGforBattleArmor");
+        battlearmorPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("at"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip19"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip16"));
+        }
+        baseTextField.setName("chanceforATforBattleArmor");
+        battlearmorPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("tg"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip20"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip5"));
+        }
+        baseTextField.setName("chanceforTGforBattleArmor");
+        battlearmorPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ws"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip21"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip6"));
+        }
+        baseTextField.setName("chanceforWSforBattleArmor");
+        battlearmorPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        battlearmorPilotSkillsSpring.add(new JLabel("G/B", SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip22"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip7"));
+        }
+        baseTextField.setName("chanceforGBforBattleArmor");
+        battlearmorPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        battlearmorPilotSkillsSpring.add(new JLabel("G/L", SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip23"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip8"));
+        }
+        baseTextField.setName("chanceforGLforBattleArmor");
+        battlearmorPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        battlearmorPilotSkillsSpring.add(new JLabel("G/M", SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip24"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip4"));
+        }
+        baseTextField.setName("chanceforGMforBattleArmor");
+        battlearmorPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("trait"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip25"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip17"));
+        }
+        baseTextField.setName("chanceforTNforBattleArmor");
+        battlearmorPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ei"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip10"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip10"));
+        }
+        baseTextField.setName("chanceforEIforBattleArmor");
+        battlearmorPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("gt"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip26"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip11"));
+        }
+        baseTextField.setName("chanceforGTforBattleArmor");
+        battlearmorPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("qs"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip27"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip12"));
+        }
+        baseTextField.setName("chanceforQSforBattleArmor");
+        battlearmorPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        battlearmorPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ps"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip15"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip15"));
+        }
+        baseTextField.setName("chanceforPSforBattleArmor");
+        battlearmorPilotSkillsSpring.add(baseTextField);
+
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("aero"), SwingConstants.TRAILING));
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("pilotSkills"), SwingConstants.LEADING));
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        baseTextField.setMinimumSize(fieldSize);
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ma"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip16"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip"));
+        }
+        baseTextField.setName("chanceforMAforAero");
+        aeroPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nap"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip17"));
+        } else {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip2"));
+        }
+        baseTextField.setName("chanceforNAPforAero");
+        aeroPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nag"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip18"));
+        } else {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip3"));
+        }
+        baseTextField.setName("chanceforNAGforAero");
+        aeroPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("at"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip24"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip4"));
+        }
+        baseTextField.setName("chanceforATforAero");
+        aeroPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("tg"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip20"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip5"));
+        }
+        baseTextField.setName("chanceforTGforAero");
+        aeroPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ws"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip21"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip6"));
+        }
+        baseTextField.setName("chanceforWSforAero");
+        aeroPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        aeroPilotSkillsSpring.add(new JLabel("G/B", SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip22"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip7"));
+        }
+        baseTextField.setName("chanceforGBforAero");
+        aeroPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        aeroPilotSkillsSpring.add(new JLabel("G/L", SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip23"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip8"));
+        }
+        baseTextField.setName("chanceforGLforAero");
+        aeroPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        aeroPilotSkillsSpring.add(new JLabel("G/M", SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip24"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip4"));
+        }
+        baseTextField.setName("chanceforGMforAero");
+        aeroPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("trait"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(MESSAGES.getString("setCostForAPilotTo.toolTip9"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip9"));
+        }
+        baseTextField.setName("chanceforTNforAero");
+        aeroPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ei"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip10"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip10"));
+        }
+        baseTextField.setName("chanceforEIforAero");
+        aeroPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("gt"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip26"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip11"));
+        }
+        baseTextField.setName("chanceforGTforAero");
+        aeroPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("qs"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip27"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip12"));
+        }
+        baseTextField.setName("chanceforQSforAero");
+        aeroPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("vdni"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip13"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip13"));
+        }
+        baseTextField.setName("chanceforVDNIforAero");
+        aeroPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("bvdni"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip14"));
+        } else {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip14"));
+        }
+        baseTextField.setName("chanceforBVDNIforAero");
+        aeroPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ps"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip15"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip15"));
+        }
+        baseTextField.setName("chanceforPSforAero");
+        aeroPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        aeroPilotSkillsSpring.add(new JLabel(MESSAGES.getString("mt"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip30"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip20"));
+        }
+        baseTextField.setName("chanceforMTforAero");
+        aeroPilotSkillsSpring.add(baseTextField);
+
+
+        SpringLayoutHelper.setupSpringGrid(vehiclePilotSkillsSpring, 2);
+        SpringLayoutHelper.setupSpringGrid(infantryPilotSkillsSpring, 2);
+        SpringLayoutHelper.setupSpringGrid(protomechPilotSkillsSpring, 2);
+        SpringLayoutHelper.setupSpringGrid(battlearmorPilotSkillsSpring, 2);
+        SpringLayoutHelper.setupSpringGrid(aeroPilotSkillsSpring, 2);
 
         baseTextField = new JTextField(5);
         bannedWSWeaponsSpring.add(new JLabel(MESSAGES.getString("bannedWsWeapons"), SwingConstants.TRAILING));
@@ -711,13 +1731,339 @@ public final class FactionConfigurationDialog implements ActionListener {
 
         SpringLayoutHelper.setupSpringGrid(bannedWSWeaponsSpring, 2);
 
-        mainSpring.add(new PilotSkillChancesPanel(client));
+        // 1x5 grid
+        JPanel skillGrid = new JPanel(new GridLayout(1, 4));
+
+        skillGrid.add(vehiclePilotSkillsSpring);
+        skillGrid.add(infantryPilotSkillsSpring);
+        skillGrid.add(protomechPilotSkillsSpring);
+        skillGrid.add(battlearmorPilotSkillsSpring);
+        skillGrid.add(aeroPilotSkillsSpring);
+
+        mainSpring.add(skillGrid);
         mainSpring.add(bannedWSWeaponsSpring);
 
         SpringLayoutHelper.setupSpringGrid(mainSpring, 2, 1);
 
         pilotSkillsPanel.add(mainSpring);
 
+
+        /*
+         * Mek Pilot Skills Panel
+         */
+
+        JPanel mekPilotSkillsSpring = new JPanel(new SpringLayout());
+
+        mekPilotSkillsSpring.add(new JLabel(" ", SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("mek"), SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("pilotSkills"), SwingConstants.TRAILING));
+        mekPilotSkillsSpring.add(new JLabel(" ", SwingConstants.TRAILING));
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("dm"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip31"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip21"));
+        }
+        baseTextField.setName("chanceforDMforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ms"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip32"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip22"));
+        }
+        baseTextField.setName("chanceforMSforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("pr"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip33"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip23"));
+        }
+        baseTextField.setName("chanceforPRforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("sv"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip34"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip24"));
+        }
+        baseTextField.setName("chanceforSVforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("im"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip35"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip25"));
+        }
+        baseTextField.setName("chanceforIMforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ma"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip16"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip"));
+        }
+        baseTextField.setName("chanceforMAforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nap"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip17"));
+        } else {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip2"));
+        }
+        baseTextField.setName("chanceforNAPforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("nag"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip18"));
+        } else {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip3"));
+        }
+        baseTextField.setName("chanceforNAGforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("at"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip36"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip26"));
+        }
+        baseTextField.setName("chanceforATforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("tg"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip20"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip5"));
+        }
+        baseTextField.setName("chanceforTGforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ws"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip21"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip6"));
+        }
+        baseTextField.setName("chanceforWSforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel("G/B", SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip37"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip27"));
+        }
+        baseTextField.setName("chanceforGBforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel("G/L", SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip23"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip8"));
+        }
+        baseTextField.setName("chanceforGLforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel("G/M", SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip24"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip4"));
+        }
+        baseTextField.setName("chanceforGMforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("trait"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip25"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip17"));
+        }
+        baseTextField.setName("chanceforTNforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ei"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip10"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip10"));
+        }
+        baseTextField.setName("chanceforEIforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("gt"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip26"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip11"));
+        }
+        baseTextField.setName("chanceforGTforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("qs"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip27"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip12"));
+        }
+        baseTextField.setName("chanceforQSforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("mt"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip30"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip20"));
+        }
+        baseTextField.setName("chanceforMTforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("edge"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip38"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip28"));
+        }
+        baseTextField.setName("chanceforEDforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("vdni"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip13"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip13"));
+        }
+        baseTextField.setName("chanceforVDNIforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("bvdni"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip14"));
+        } else {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setChanceForAPilotTo.toolTip14"));
+        }
+        baseTextField.setName("chanceforBVDNIforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        baseTextField = new JTextField(3);
+        baseTextField.setMaximumSize(fieldSize);
+        baseTextField.setPreferredSize(fieldSize);
+        mekPilotSkillsSpring.add(new JLabel(MESSAGES.getString("ps"), SwingConstants.TRAILING));
+        if (Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"))) {
+            baseTextField.setToolTipText(
+                  MESSAGES.getString("setCostForAPilotTo.toolTip15"));
+        } else {
+            baseTextField.setToolTipText(MESSAGES.getString("setChanceForAPilotTo.toolTip15"));
+        }
+        baseTextField.setName("chanceforPSforMek");
+        mekPilotSkillsSpring.add(baseTextField);
+
+        SpringLayoutHelper.setupSpringGrid(mekPilotSkillsSpring, 4);
+
+        mekPilotSkillsPanel.add(mekPilotSkillsSpring);
 
         /*
          * Pilot Skills Panel
@@ -950,6 +2296,13 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseTextField.setToolTipText(
               MESSAGES.getString("theNumberOfPointsAPilot.toolTip"));
         baseTextField.setName("PilotAmountHealedPerTick");
+        pilotOptionsSpring2.add(baseTextField);
+
+        baseTextField = new JTextField(5);
+        pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("medtechPerTick"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(
+              MESSAGES.getString("theNumberOfPointsAPilot.toolTip2"));
+        baseTextField.setName("MedTechAmountHealedPerTick");
         pilotOptionsSpring2.add(baseTextField);
 
         SpringLayoutHelper.setupSpringGrid(pilotOptionsSpring1, 2);
@@ -2312,6 +3665,7 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedPersonalProductionMultipliersWill.toolTip"));
         baseCheckBox.setName("ShowOutputMultiplierOnTick");
         prodCBoxSpring.add(baseCheckBox);
+        addBoxesWithoutFactory(prodCBoxSpring);
 
 
         //lay out the springs
@@ -2319,7 +3673,7 @@ public final class FactionConfigurationDialog implements ActionListener {
         SpringLayoutHelper.setupSpringGrid(salesSpringPanel, 4, 2);
         SpringLayoutHelper.setupSpringGrid(apSpringPanel, 5, 2);
         SpringLayoutHelper.setupSpringGrid(prodMiscPanel, 2);
-        SpringLayoutHelper.setupSpringGrid(prodCBoxSpring, 1, 4);
+        SpringLayoutHelper.setupSpringGrid(prodCBoxSpring, 4);
 
         //finalize the layout
         JPanel prodGrid = new JPanel(new GridLayout(3, 2));
@@ -3031,7 +4385,10 @@ public final class FactionConfigurationDialog implements ActionListener {
         ConfigPane.addTab(MESSAGES.getString("freeBuild"), null, freeBuildPanel, MESSAGES.getString("freeBuildOptions"));
         ConfigPane.addTab(MESSAGES.getString("influence"), null, influencePanel, MESSAGES.getString("influence"));
         ConfigPane.addTab(MESSAGES.getString("pilots"), null, pilotsPanel, MESSAGES.getString("pilotOptions"));
+        ConfigPane.addTab(MESSAGES.getString("pilotSkillsMek"), null, mekPilotSkillsPanel, MESSAGES.getString("serverConfigurablePilotSkillsMek"));
         ConfigPane.addTab(MESSAGES.getString("pilotSkills"), null, pilotSkillsPanel, MESSAGES.getString("serverConfigurablePilotSkills"));
+        ConfigPane.addTab(MESSAGES.getString("pilotAbilities"), null, new PilotSkillChancesPanel(client),
+              MESSAGES.getString("pilotAbilities.toolTip"));
         ConfigPane.addTab(MESSAGES.getString("pilotSkillMods"), null, pilotSkillsModPanel, MESSAGES.getString("serverConfigurablePilotSkillsModifiers"));
         ConfigPane.addTab(MESSAGES.getString("repodding"), null, repodPanel, MESSAGES.getString("repod"));
         ConfigPane.addTab(MESSAGES.getString("rewards"), null, rewardPanel, MESSAGES.getString("rewardPoints"));
@@ -3098,6 +4455,9 @@ public final class FactionConfigurationDialog implements ActionListener {
 
             if (field instanceof JPanel) {
                 findAndPopulateTextAndCheckBoxes((JPanel) field);
+            } else if ((field instanceof JScrollPane scrollPane)
+                             && (scrollPane.getViewport().getView() instanceof JPanel view)) {
+                findAndPopulateTextAndCheckBoxes(view);
             } else if (field instanceof JTextField textBox) {
 
                 key = textBox.getName();
@@ -3132,9 +4492,6 @@ public final class FactionConfigurationDialog implements ActionListener {
                 }
                 radioButton.setSelected(Boolean.parseBoolean(client.getServerConfigs(key)));
 
-            } else if ((field instanceof JScrollPane scrollPane)
-                             && (scrollPane.getViewport().getView() instanceof JPanel view)) {
-                findAndPopulateTextAndCheckBoxes(view);
             }//else continue
         }
     }
@@ -3154,6 +4511,9 @@ public final class FactionConfigurationDialog implements ActionListener {
             //found another JPanel keep digging!
             if (field instanceof JPanel) {
                 findAndSaveConfigs((JPanel) field);
+            } else if ((field instanceof JScrollPane scrollPane)
+                             && (scrollPane.getViewport().getView() instanceof JPanel view)) {
+                findAndSaveConfigs(view);
             } else if (field instanceof JTextField textBox) {
 
                 value = textBox.getText();
@@ -3210,9 +4570,6 @@ public final class FactionConfigurationDialog implements ActionListener {
                                           value +
                                           "#CONFIRM");
                 }
-            } else if ((field instanceof JScrollPane scrollPane)
-                             && (scrollPane.getViewport().getView() instanceof JPanel view)) {
-                findAndSaveConfigs(view);
             }//else continue
         }
 
@@ -3227,6 +4584,24 @@ public final class FactionConfigurationDialog implements ActionListener {
         } else if (command.equals(cancelCommand)) {
             pane.setValue(cancelButton);
             dialog.dispose();
+        }
+    }
+
+    /** Adds the check boxes that let factions build units without a factory: one for all types, and one for each. */
+    private static void addBoxesWithoutFactory(JPanel panel) {
+        String toolTip = MESSAGES.getString("buildWithoutFactory.toolTip");
+        JCheckBox allTypes = new JCheckBox();
+        allTypes.setName(BuildingWithoutFactory.ALL_TYPES);
+        allTypes.setToolTipText(MESSAGES.getString("buildAllWithoutFactory.toolTip"));
+        panel.add(new JLabel(MESSAGES.getString("buildAllWithoutFactory"), SwingConstants.TRAILING));
+        panel.add(allTypes);
+        for (int unitType = 0; unitType < Unit.TOTAL_TYPES; unitType++) {
+            JCheckBox checkBox = new JCheckBox();
+            checkBox.setName(BuildingWithoutFactory.getSetting(unitType));
+            checkBox.setToolTipText(toolTip);
+            String label = MESSAGES.getString("buildWithoutFactory").formatted(Unit.getTypeClassDesc(unitType));
+            panel.add(new JLabel(label, SwingConstants.TRAILING));
+            panel.add(checkBox);
         }
     }
 }

@@ -55,6 +55,9 @@ import mekwars.common.util.StringUtils;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Hires technicians, who maintain units or, on servers with advanced repairs, repair them.
+ */
 public class HireTechsCommand implements Command {
 
     int accessLevel = 0;
@@ -201,7 +204,7 @@ public class HireTechsCommand implements Command {
             return;
         }
 
-        int hireCost = Integer.parseInt(house.getConfig(UnitUtils.techDescription(techType) + "TechHireCost"));
+        int hireCost = Integer.parseInt(house.getConfig(UnitUtils.techConfigName(techType) + "TechHireCost"));
 
         hireCost = Math.clamp((long) hireCost * numberToHire, 0, Integer.MAX_VALUE);
 

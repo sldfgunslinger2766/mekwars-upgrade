@@ -43,18 +43,33 @@ package mekwars.common.campaign.pilot.skills;
  */
 public class PilotSkill implements IPilotSkill {
 
-    /**
-     * Stable numeric IDs of the skills with rules of their own, used to identify a skill independent of its display
-     * name. {@link PilotAbility} has the IDs of all skills. The missing numbers belonged to removed skills.
-     */
+    /** Marks a pilot with Gunnery/Laser. MegaMek has no such option, see {@code UnitUtils.createEntityPilot}. */
+    public static final String GUNNERY_LASER_OPTION = "gunnery_laser";
+    /** Marks a pilot with Gunnery/Missile, like {@link #GUNNERY_LASER_OPTION}. */
+    public static final String GUNNERY_MISSILE_OPTION = "gunnery_missile";
+    /** Marks a pilot with Gunnery/Ballistic, like {@link #GUNNERY_LASER_OPTION}. */
+    public static final String GUNNERY_BALLISTIC_OPTION = "gunnery_ballistic";
+
+    /** Stable numeric IDs for each known skill, used to identify a skill independent of its display name. */
     public final static int DodgeManeuverSkillID = 1;
+    public final static int AsTechSkillID = 2;
     public final static int MeleeSpecialistSkillID = 3;
     public final static int PainResistanceSkillID = 4;
+    public final static int NaturalAptitudeGunnerySkillID = 5;
+    public final static int NaturalAptitudePilotingSkillID = 6;
     public final static int ManeuveringAceSkillID = 7;
     public final static int TacticalGeniusSkillID = 8;
+    public final static int GunneryBallisticSkillID = 9;
+    public final static int GunneryLaserSkillID = 10;
+    public final static int GunneryMissileSkillID = 11;
     public final static int WeaponSpecialistSkillID = 12;
     public final static int IronManSkillID = 13;
+    public final static int SurvivalistSkillID = 14;
+    public final static int TraitID = 15;
     public final static int EnhancedInterfaceID = 16;
+    public final static int QuickStudyID = 17;
+    public final static int GiftedID = 18;
+    public final static int MedTechID = 19;
     public final static int EdgeSkillID = 20;
     public final static int ClanPilotTrainingID = 21;
     public final static int VDNIID = 22;
@@ -117,8 +132,17 @@ public class PilotSkill implements IPilotSkill {
      * @return the matching {@code *SkillID} constant, or {@code -1} if {@code skill} has no MekWars equivalent
      */
     public static int getMMSkillID(String skill) {
-        PilotAbility ability = PilotAbility.fromOptionName(skill);
-        return (ability == null) ? -1 : ability.getId();
+        return switch (skill) {
+            // names that MegaMek no longer has
+            case GUNNERY_LASER_OPTION -> PilotSkill.GunneryLaserSkillID;
+            case GUNNERY_MISSILE_OPTION -> PilotSkill.GunneryMissileSkillID;
+            case GUNNERY_BALLISTIC_OPTION -> PilotSkill.GunneryBallisticSkillID;
+            case "pain_shunt" -> PilotSkill.PainShuntID;
+            default -> {
+                PilotAbility ability = PilotAbility.fromOptionName(skill);
+                yield (ability == null) ? -1 : ability.getId();
+            }
+        };
     }
 
     /**

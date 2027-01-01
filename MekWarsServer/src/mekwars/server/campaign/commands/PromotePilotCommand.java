@@ -52,6 +52,9 @@ import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.pilot.SPilotSkills;
 import mekwars.server.campaign.pilot.skills.SPilotSkill;
 
+/**
+ * Buys a new skill for a pilot, or a better level of a skill, with the experience of the pilot.
+ */
 public class PromotePilotCommand implements Command {
 
     int accessLevel = 0;
@@ -147,6 +150,14 @@ public class PromotePilotCommand implements Command {
             int gun = pilot.getGunnery();
             int piloting = pilot.getPiloting();
 
+            if (pilot.getSkills().has(PilotSkill.NaturalAptitudeGunnerySkillID)) {
+                gun++;
+            }
+
+            if (pilot.getSkills().has(PilotSkill.NaturalAptitudePilotingSkillID)) {
+                piloting++;
+            }
+
             if (piloting - (gun - 1) > 1 && player.getMyHouse().getBooleanConfig("PilotsMustLevelEvenly")) {
                 CampaignMain.campaignMain.toUser(
                       "AM:You must evenly level your pilots skills. Try leveling piloting first.",
@@ -165,6 +176,14 @@ public class PromotePilotCommand implements Command {
         } else if (skill.equalsIgnoreCase("piloting")) {
             int gun = pilot.getGunnery();
             int piloting = pilot.getPiloting();
+
+            if (pilot.getSkills().has(PilotSkill.NaturalAptitudeGunnerySkillID)) {
+                gun++;
+            }
+
+            if (pilot.getSkills().has(PilotSkill.NaturalAptitudePilotingSkillID)) {
+                piloting++;
+            }
 
             if (gun - (piloting - 1) > 1 && player.getMyHouse().getBooleanConfig("PilotsMustLevelEvenly")) {
                 CampaignMain.campaignMain.toUser(
@@ -189,7 +208,24 @@ public class PromotePilotCommand implements Command {
             skill = ps.getName();
             if (pilot.getSkills().has(ps.getId())) {
                 isNextLevel = true;
-                if (ps.getId() == PilotSkill.EdgeSkillID) {
+                // Astech only has levels with the advanced repair
+                if ((ps.getId() == PilotSkill.AsTechSkillID)
+                          && (pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel() >= 0)) {
+
+                    ps = (SPilotSkill) pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID);
+                    if (ps.getLevel() >= 2) {
+                        CampaignMain.campaignMain.toUser("AM:You cannot raise your pilots AstechSkill any higher!",
+                              Username);
+                        return;
+                    }
+
+                    cost = player.getMyHouse()
+                                 .getIntegerConfig("chancefor" +
+                                                         ps.getAbbreviation() +
+                                                         "for" +
+                                                         Unit.getTypeClassDesc(unit.getType()));
+                    cost *= ps.getLevel() + 2;
+                } else if (ps.getId() == PilotSkill.EdgeSkillID) {
                     ps = (SPilotSkill) pilot.getSkills().getPilotSkill(PilotSkill.EdgeSkillID);
                     if (ps.getLevel() >= player.getMyHouse().getIntegerConfig("MaxEdgeChanges")) {
                         CampaignMain.campaignMain.toUser("AM:You cannot raise your pilots Edge any higher!",
@@ -214,6 +250,10 @@ public class PromotePilotCommand implements Command {
                                                      Unit.getTypeClassDesc(unit.getType()));
             }
 
+        }
+
+        if (pilot.getSkills().has(PilotSkill.GiftedID)) {
+            cost = (int) (cost * (1 - player.getMyHouse().getDoubleConfig("GiftedPercent")));
         }
 
         if (cost <= 0) {
@@ -252,6 +292,7 @@ public class PromotePilotCommand implements Command {
         pilot.setExperience(pilot.getExperience() - cost);
 
         unit.setPilot(pilot);
+        player.setSave();
 
         CampaignMain.campaignMain.toUser("AM:Skill " +
                                                skill +
@@ -260,13 +301,13 @@ public class PromotePilotCommand implements Command {
                                                " for " +
                                                cost +
                                                " exp.", Username);
-        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toString(true), Username, false);
+        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(), Username, false);
         //start code section 2 of 2 - Baruk Khazad! 20150929
         // correct the BV of any army which contains the unit
         for (mekwars.server.campaign.SArmy currA : player.getArmies()) {
             if (currA.isUnitInArmy(unit)) {
                 currA.setBV(0);
-                CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toString(true, "%"), player.getName(), false);
+                CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toClientText("%"), player.getName(), false);
                 CampaignMain.campaignMain.getOpsManager().checkOperations(currA, true);
             }
         }

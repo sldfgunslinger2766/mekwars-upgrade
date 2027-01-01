@@ -52,6 +52,10 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Lists the commands that the user may use, with their syntax and the user level they need. A text limits the list to
+ * commands with this text in their name.
+ */
 public class ListCommandsCommand implements Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.REGISTERED;

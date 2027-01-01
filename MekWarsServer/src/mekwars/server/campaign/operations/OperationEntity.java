@@ -56,6 +56,10 @@ import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
 
+/**
+ * A unit as MegaMek reports it at the end of a battle: its damage, the state of its crew, its kills, and whether it can
+ * be salvaged. {@code ShortResolver} decides with it what happens to the unit in the campaign.
+ */
 public class OperationEntity {
     private static final MMLogger LOGGER = MMLogger.create(OperationEntity.class);
 

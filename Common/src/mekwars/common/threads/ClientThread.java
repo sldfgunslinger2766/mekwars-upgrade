@@ -46,8 +46,8 @@ import javax.swing.JFrame;
 import megamek.client.AbstractClient;
 import megamek.client.Client;
 import megamek.client.CloseClientListener;
+import megamek.client.bot.AIType;
 import megamek.client.bot.BotClient;
-import megamek.client.bot.princess.Princess;
 import megamek.client.bot.ui.swing.BotGUI;
 import megamek.client.ui.clientGUI.ClientGUI;
 import megamek.client.ui.clientGUI.MegaMekGUI;
@@ -79,6 +79,8 @@ import mekwars.common.Unit;
 import mekwars.common.campaign.Buildings;
 import mekwars.common.campaign.CArmy;
 import mekwars.common.campaign.CUnit;
+import mekwars.common.campaign.bot.PlayerBots;
+import mekwars.common.campaign.clientutils.BattleClient;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.UnitUtils;
 
@@ -89,7 +91,7 @@ import mekwars.common.util.UnitUtils;
  * that the MekWars server just set up, configures the game's map/board and planetary conditions
  * from the campaign's current {@link PlanetEnvironment}/{@link AdvancedTerrain}, adds the player's
  * units ({@link #meks}) and any server-generated auto-army units ({@link #autoArmy}) as MegaMek
- * {@link Entity} objects, wires up C3 networks, and optionally spins up a {@link Princess} bot
+ * {@link Entity} objects, wires up C3 networks, and optionally spins up a {@link BotClient} bot
  * client if the campaign is configured to use bots.
  * <p>
  * This is distinct from the socket reader/writer threads elsewhere in this package: those move raw
@@ -131,7 +133,7 @@ public class ClientThread extends Thread implements CloseClientListener {
     private final ArrayList<Unit> meks;
     /** Server-generated auxiliary/artillery units (e.g. from AutoArmy) to add alongside {@link #meks}. */
     private final ArrayList<CUnit> autoArmy;// from server's
-    /** Optional Princess bot client spun up when the campaign is configured to use bots; null otherwise. */
+    /** Optional bot client spun up when the campaign is configured to use bots; null otherwise. */
     BotClient bot = null;
     /** Hostname/IP of the MegaMek game host; normalized to the literal "127.0.0.1" if it merely contains that substring. */
     private String serverip;
@@ -210,7 +212,7 @@ public class ClientThread extends Thread implements CloseClientListener {
      *     {@link MapSettings} (board size, terrain generation parameters or a fixed static board,
      *     buildings, city params) and {@link PlanetaryConditions} from the current
      *     {@link PlanetEnvironment}/{@link AdvancedTerrain} and sends them to the MegaMek host;</li>
-     *     <li>if the campaign is configured to use bots, creates and connects a {@link Princess}
+     *     <li>if the campaign is configured to use bots, creates and connects a {@link BotClient}
      *     bot client, busy-waiting for it to come up the same way as the human client;</li>
      *     <li>still in the lobby phase: loads game options, applies client log/camo preferences,
      *     sets minefield allowances, adds every unit in {@link #meks} and {@link #autoArmy} to the
@@ -234,7 +236,8 @@ public class ClientThread extends Thread implements CloseClientListener {
         boolean playerUpdate = false;
         boolean nightGame = false;
         CArmy currA = client.getPlayer().getLockedArmy();
-        mmClient = new Client(myName, serverip, serverPort);
+        BattleClient battleClient = new BattleClient(myName, serverip, serverPort);
+        mmClient = battleClient;
         mmClient.addCloseClientListener(this);
 
         try {
@@ -291,6 +294,7 @@ public class ClientThread extends Thread implements CloseClientListener {
         Vector<IBasicOption> xmlGameOptions = client.getGameOptions();
 
         try {
+            battleClient.setTicket(client.awaitBattleTicket(serverName));
             mmClient.connect();
         } catch (Exception ex) {
             mmClient = null;
@@ -349,8 +353,9 @@ public class ClientThread extends Thread implements CloseClientListener {
              * Add bots, if being used in this game.
              */
             if (client.isUsingBots()) {
-                String name = MESSAGES.getString("run.WarBotName", mmClient.getLocalPlayer().getId());
-                bot = new Princess(name, mmClient.getHost(), mmClient.getPort());
+                AIType botType = PlayerBots.parseType(client.getServerConfigs(PlayerBots.TYPE_KEY));
+                String name = MESSAGES.getString("run.BotName." + botType, mmClient.getLocalPlayer().getId());
+                bot = PlayerBots.create(botType, name, mmClient.getHost(), mmClient.getPort());
                 bot.getGame().addGameListener(new BotGUI(new JFrame(), bot));
                 try {
                     bot.connect();

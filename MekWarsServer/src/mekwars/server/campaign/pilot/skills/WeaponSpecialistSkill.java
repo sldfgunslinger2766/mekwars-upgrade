@@ -116,9 +116,10 @@ public class WeaponSpecialistSkill extends SPilotSkill {
 
     @Override
     public int getBVMod(Entity unit, SPilot pilot) {
-        //new bv cost for the Weapon Specialist skill,
+        //new bv cost for GunneryX and Weapon Specialist skills,
         //also known as "if it gets a 1 better gunnery with all its weapons then it should pay for the full level of gunnery"
         //the formula applies the "PilotBVSkillMultiplier" delta to (bv% of effected weapons verse all weapons)
+        //parallel code is used in GunneryLaserSkill.java, GunneryMissileSkill.java, GunneryBallisticsSkill.java, and WeaponSpecialistSkill.java
         double sumWeaponBV = 0;
         double effectedWeaponBV = 0;
         double bvSkillDelta =

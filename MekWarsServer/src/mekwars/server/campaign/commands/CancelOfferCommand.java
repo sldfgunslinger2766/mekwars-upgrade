@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Withdraws the contract that the player offered to a mercenary.
+ */
 public class CancelOfferCommand implements Command {
     int accessLevel = 0;
     String syntax = "";

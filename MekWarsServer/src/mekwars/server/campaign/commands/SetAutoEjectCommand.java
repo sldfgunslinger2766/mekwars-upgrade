@@ -54,6 +54,9 @@ import megamek.common.units.Entity;
 import megamek.common.units.Mek;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sets whether the pilot of a Mek ejects automatically.
+ */
 public class SetAutoEjectCommand implements Command {
 
     int accessLevel = 0;
@@ -101,10 +104,18 @@ public class SetAutoEjectCommand implements Command {
             return;
         }//end catch
 
-        mekwars.server.campaign.SUnit unit = p.getUnit(unitid);
+        mekwars.server.campaign.SUnit unit = Answers.findUnit(p, unitid, Username);
+        if (unit == null) {
+            return;
+        }
         Entity en = unit.getEntity();
-        ((Mek) en).setAutoEject(autoEject);
+        if (!(en instanceof Mek mek)) {
+            Answers.send(Username, "autoEject.onlyMeks", unit.getModelName());
+            return;
+        }
+        mek.setAutoEject(autoEject);
         unit.setEntity(en);
+        p.setSave();
         CampaignMain.campaignMain.toUser("AM:AutoEject set for " + unit.getModelName(), Username, true);
 
     }//end process()

@@ -41,6 +41,7 @@ import java.util.StringTokenizer;
 import megamek.codeUtilities.MathUtility;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.WindowThread;
 
 /**
  * Client-side handler for the {@code PI} ("Player Info") protocol message, sent by the server to push
@@ -107,7 +108,7 @@ public class PI extends Command {
                 if (user != null) {
                     user.setCampaignData(client, stringTokenizer.nextToken());
                     if (user.getName().equalsIgnoreCase(client.getPlayer().getName())) {
-                        client.getMainFrame().enableMenu();
+                        WindowThread.run(client.getMainFrame()::enableMenu);
                     }
                 }
             }

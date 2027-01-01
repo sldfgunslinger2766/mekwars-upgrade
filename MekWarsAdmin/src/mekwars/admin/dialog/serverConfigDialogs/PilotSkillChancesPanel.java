@@ -53,8 +53,9 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.pilot.skills.PilotAbility;
 
 /**
- * The table with the chance, or the price, of every {@link PilotAbility} for every unit type. It also has the battle
- * value of the abilities that add a flat one. The name of each field is that of its setting, so that the dialogs with
+ * The table with the chance, or the price, of the abilities that only MegaMek has rules for, for every unit type, and
+ * what they add to the battle value. The older skills are on the page "Pilot Skills".
+ * The name of each field is that of its setting, so that the dialogs with
  * the table can fill and save it.
  */
 public class PilotSkillChancesPanel extends JPanel {
@@ -82,7 +83,7 @@ public class PilotSkillChancesPanel extends JPanel {
 
         List<JComponent[]> rows = new ArrayList<>();
         for (PilotAbility ability : PilotAbility.sortedByName()) {
-            if (!ability.getUnitTypes().isEmpty()) {
+            if (ability.hasFlatBattleValue()) {
                 rows.add(createRow(ability));
             }
         }
@@ -131,10 +132,8 @@ public class PilotSkillChancesPanel extends JPanel {
                 row[i + 1] = createField(ability.getChanceSetting(UNIT_TYPES.get(i)), hint, ability, description);
             }
         }
-        if (ability.hasFlatBattleValue()) {
-            row[COLUMNS - 1] = createField(ability.getBattleValueSetting(),
-                  MESSAGES.getString("battleValue.toolTip"), ability, description);
-        }
+        row[COLUMNS - 1] = createField(ability.getBattleValueSetting(),
+              MESSAGES.getString("battleValue.toolTip"), ability, description);
         return row;
     }
 

@@ -3980,6 +3980,12 @@
 				<FOUNDER>Clan Burrock</FOUNDER>
 				<TYPE>Aero</TYPE>
 			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Clan Burrock</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Albion (Clan) Badlands Climate</ADVTERRAIN>
@@ -6536,6 +6542,12 @@
 				<FOUNDER>Marian Hegemony</FOUNDER>
 				<TYPE>Vehicle</TYPE>
 			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Marian Hegemony</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Alphard (MH) Badlands Climate</ADVTERRAIN>
@@ -6741,6 +6753,12 @@
 				<SIZE>Heavy</SIZE>
 				<FOUNDER>Outworlds Alliance</FOUNDER>
 				<TYPE>Mek</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Outworlds Alliance</FOUNDER>
+				<TYPE>Infantry</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -11656,6 +11674,12 @@
 				<FOUNDER>Clan Blood Spirit</FOUNDER>
 				<TYPE>Mek</TYPE>
 			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Clan Blood Spirit</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Arcadia (Clan) Badlands Climate</ADVTERRAIN>
@@ -14201,6 +14225,12 @@
 				<FOUNDER>Nueva Castile</FOUNDER>
 				<TYPE>Mek</TYPE>
 			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Nueva Castile</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Asturias Badlands Climate</ADVTERRAIN>
@@ -14797,6 +14827,12 @@
 				<SIZE>Heavy</SIZE>
 				<FOUNDER>Free Worlds League</FOUNDER>
 				<TYPE>Aero</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Free Worlds League</FOUNDER>
+				<TYPE>Infantry</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -20424,6 +20460,12 @@
 				<SIZE>Medium</SIZE>
 				<FOUNDER>Clan Ghost Bear</FOUNDER>
 				<TYPE>Vehicle</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Clan Ghost Bear</FOUNDER>
+				<TYPE>Infantry</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -27313,6 +27355,12 @@
 					<AMOUNT>100</AMOUNT>
 				</INF>
 			</INFLUENCE>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Hanseatic League</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Bremen (HL) Badlands Climate</ADVTERRAIN>
@@ -27759,6 +27807,12 @@
 				<SIZE>Assault</SIZE>
 				<FOUNDER>Clan Cloud Cobra</FOUNDER>
 				<TYPE>Mek</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Clan Snow Raven</FOUNDER>
+				<TYPE>Infantry</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -32860,6 +32914,12 @@
 				<SIZE>Heavy</SIZE>
 				<FOUNDER>Magistracy of Canopus</FOUNDER>
 				<TYPE>Aero</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Magistracy of Canopus</FOUNDER>
+				<TYPE>Infantry</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -39519,6 +39579,12 @@
 					<AMOUNT>100</AMOUNT>
 				</INF>
 			</INFLUENCE>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Circinus Federation</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Circinus Badlands Climate</ADVTERRAIN>
@@ -42915,6 +42981,12 @@
 					<AMOUNT>100</AMOUNT>
 				</INF>
 			</INFLUENCE>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Aurigan Directorate</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Coromodir Badlands Climate</ADVTERRAIN>
@@ -53390,6 +53462,12 @@
 				<FOUNDER>Clan Diamond Shark</FOUNDER>
 				<TYPE>Mek</TYPE>
 			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Clan Diamond Shark</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Delios Badlands Climate</ADVTERRAIN>
@@ -54654,6 +54732,12 @@
 					<AMOUNT>100</AMOUNT>
 				</INF>
 			</INFLUENCE>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Periphery</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Detroit Badlands Climate</ADVTERRAIN>
@@ -77165,6 +77249,12 @@
 					<AMOUNT>100</AMOUNT>
 				</INF>
 			</INFLUENCE>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Morgraines Valkyrate</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Gotterdammerung Badlands Climate</ADVTERRAIN>
@@ -77669,6 +77759,12 @@
 				<SIZE>Medium</SIZE>
 				<FOUNDER>Umayyad Caliphate</FOUNDER>
 				<TYPE>Vehicle</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Umayyad Caliphate</FOUNDER>
+				<TYPE>Infantry</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -101305,6 +101401,12 @@
 					<AMOUNT>100</AMOUNT>
 				</INF>
 			</INFLUENCE>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Chainelane Isles</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Haublan Badlands Climate</ADVTERRAIN>
@@ -101962,6 +102064,12 @@
 				<SIZE>Medium</SIZE>
 				<FOUNDER>Clan Ice Hellion</FOUNDER>
 				<TYPE>Vehicle</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Clan Ice Hellion</FOUNDER>
+				<TYPE>Infantry</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -102707,6 +102815,12 @@
 				<SIZE>Assault</SIZE>
 				<FOUNDER>Clan Steel Viper</FOUNDER>
 				<TYPE>Vehicle</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Clan Steel Viper</FOUNDER>
+				<TYPE>Infantry</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -104744,6 +104858,12 @@
 				<FOUNDER>Clan Burrock</FOUNDER>
 				<TYPE>BattleArmor</TYPE>
 			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Clan Nova Cat</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Hoard Badlands Climate</ADVTERRAIN>
@@ -105859,6 +105979,12 @@
 				<SIZE>Medium</SIZE>
 				<FOUNDER>Clan Cloud Cobra</FOUNDER>
 				<TYPE>Vehicle</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Clan Cloud Cobra</FOUNDER>
+				<TYPE>Infantry</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -107833,6 +107959,12 @@
 				<FOUNDER>Clan Smoke Jaguar</FOUNDER>
 				<TYPE>Mek</TYPE>
 			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Clan Smoke Jaguar</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Huntress Badlands Climate</ADVTERRAIN>
@@ -109605,6 +109737,12 @@
 					<AMOUNT>100</AMOUNT>
 				</INF>
 			</INFLUENCE>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Illyrian Palatinate</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Illyria Badlands Climate</ADVTERRAIN>
@@ -111641,6 +111779,12 @@
 				<SIZE>Light</SIZE>
 				<FOUNDER>Clan Jade Falcon</FOUNDER>
 				<TYPE>Mek</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Clan Jade Falcon</FOUNDER>
+				<TYPE>Infantry</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -148042,6 +148186,12 @@
 					<AMOUNT>100</AMOUNT>
 				</INF>
 			</INFLUENCE>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Lothian League</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Lothario Badlands Climate</ADVTERRAIN>
@@ -149365,6 +149515,12 @@
 				<SIZE>Assault</SIZE>
 				<FOUNDER>Draconis Combine</FOUNDER>
 				<TYPE>Mek</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Draconis Combine</FOUNDER>
+				<TYPE>Infantry</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -170632,6 +170788,12 @@
 					<AMOUNT>50</AMOUNT>
 				</INF>
 			</INFLUENCE>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Arano Restoration</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>New Abilene Badlands Climate</ADVTERRAIN>
@@ -170901,6 +171063,12 @@
 				<SIZE>Heavy</SIZE>
 				<FOUNDER>Federated Suns</FOUNDER>
 				<TYPE>Aero</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Federated Suns</FOUNDER>
+				<TYPE>Infantry</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -171483,6 +171651,12 @@
 					<AMOUNT>100</AMOUNT>
 				</INF>
 			</INFLUENCE>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>New Delphi Compact</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>New Delphi Badlands Climate</ADVTERRAIN>
@@ -175124,6 +175298,12 @@
 				<FOUNDER>Clan Hells Horses</FOUNDER>
 				<TYPE>Mek</TYPE>
 			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Clan Hells Horses</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Niles (Clan) Badlands Climate</ADVTERRAIN>
@@ -178338,6 +178518,12 @@
 					<AMOUNT>100</AMOUNT>
 				</INF>
 			</INFLUENCE>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Oberon Confederation</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Oberon VI Badlands Climate</ADVTERRAIN>
@@ -192027,6 +192213,12 @@
 				<FOUNDER>Fiefdom of Randis</FOUNDER>
 				<TYPE>Mek</TYPE>
 			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Fiefdom of Randis</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Randis IV Badlands Climate</ADVTERRAIN>
@@ -195251,6 +195443,12 @@
 				<SIZE>Medium</SIZE>
 				<FOUNDER>Clan Goliath Scorpion</FOUNDER>
 				<TYPE>Vehicle</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Clan Goliath Scorpion</FOUNDER>
+				<TYPE>Infantry</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -204747,6 +204945,12 @@
 				<FOUNDER>Clan Fire Mandrill</FOUNDER>
 				<TYPE>Vehicle</TYPE>
 			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Clan Fire Mandrill</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Shadow Badlands Climate</ADVTERRAIN>
@@ -205891,6 +206095,12 @@
 				<SIZE>Assault</SIZE>
 				<FOUNDER>Clan Star Adder</FOUNDER>
 				<TYPE>Mek</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Clan Star Adder</FOUNDER>
+				<TYPE>Infantry</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -207412,6 +207622,12 @@
 				<SIZE>Medium</SIZE>
 				<FOUNDER>Capellan Confederation</FOUNDER>
 				<TYPE>Vehicle</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Capellan Confederation</FOUNDER>
+				<TYPE>Infantry</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -214984,6 +215200,12 @@
 				<TYPE>Mek</TYPE>
 			</UNITFACTORY>
 			<UNITFACTORY>
+				<FACTORYNAME>Tokasha MechWorks Olivetti Weaponry (Medium Mek)</FACTORYNAME>
+				<SIZE>Medium</SIZE>
+				<FOUNDER>Lyran Commonwealth</FOUNDER>
+				<TYPE>Mek</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
 				<FACTORYNAME>Trellshire Heavy Industries (Assault Vehicle)</FACTORYNAME>
 				<SIZE>Assault</SIZE>
 				<FOUNDER>Lyran Commonwealth</FOUNDER>
@@ -220501,6 +220723,12 @@
 				<FOUNDER>Clan Coyote</FOUNDER>
 				<TYPE>Mek</TYPE>
 			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Clan Coyote</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Tamaron Badlands Climate</ADVTERRAIN>
@@ -222318,6 +222546,12 @@
 				<FOUNDER>Taurian Concordat</FOUNDER>
 				<TYPE>Mek</TYPE>
 			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Taurian Concordat</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Taurus Badlands Climate</ADVTERRAIN>
@@ -224096,6 +224330,12 @@
 				<FOUNDER>ComStar</FOUNDER>
 				<TYPE>Mek</TYPE>
 			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>ComStar</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Terra Badlands Climate</ADVTERRAIN>
@@ -224546,6 +224786,12 @@
 					<AMOUNT>100</AMOUNT>
 				</INF>
 			</INFLUENCE>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Axumite Providence</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Thala Badlands Climate</ADVTERRAIN>
@@ -224756,6 +225002,12 @@
 				<SIZE>Heavy</SIZE>
 				<FOUNDER>Lyran Commonwealth</FOUNDER>
 				<TYPE>Aero</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Lyran Commonwealth</FOUNDER>
+				<TYPE>Infantry</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -227938,6 +228190,12 @@
 				<TYPE>Mek</TYPE>
 			</UNITFACTORY>
 			<UNITFACTORY>
+				<FACTORYNAME>Tokasha MechWorks Olivetti Weaponry (Medium Mek)</FACTORYNAME>
+				<SIZE>Medium</SIZE>
+				<FOUNDER>Clan Ghost Bear</FOUNDER>
+				<TYPE>Mek</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
 				<FACTORYNAME>Wolf Clan Site OZ-1 (Assault Mek)</FACTORYNAME>
 				<SIZE>Assault</SIZE>
 				<FOUNDER>Clan Ghost Bear</FOUNDER>
@@ -228465,6 +228723,12 @@
 					<AMOUNT>100</AMOUNT>
 				</INF>
 			</INFLUENCE>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Tortuga Dominions</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Tortuga Prime Badlands Climate</ADVTERRAIN>
@@ -228659,6 +228923,12 @@
 				<SIZE>Medium</SIZE>
 				<FOUNDER>Clan Wolf</FOUNDER>
 				<TYPE>BattleArmor</TYPE>
+			</UNITFACTORY>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>Clan Wolf</FOUNDER>
+				<TYPE>Infantry</TYPE>
 			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
@@ -230068,6 +230338,12 @@
 					<AMOUNT>100</AMOUNT>
 				</INF>
 			</INFLUENCE>
+			<UNITFACTORY>
+				<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>
+				<SIZE>Light</SIZE>
+				<FOUNDER>JarnFolk</FOUNDER>
+				<TYPE>Infantry</TYPE>
+			</UNITFACTORY>
 			<CONTINENT>
 				<TERRAIN>Badlands Region</TERRAIN>
 				<ADVTERRAIN>Trondheim (JF) Badlands Climate</ADVTERRAIN>

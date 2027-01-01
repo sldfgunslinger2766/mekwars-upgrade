@@ -35,23 +35,24 @@
 
 package mekwars.server.campaign.commands;
 
-import java.io.File;
+import java.text.MessageFormat;
+import java.util.ResourceBundle;
 import java.util.StringTokenizer;
-import java.util.concurrent.ConcurrentHashMap;
 
-import megamek.common.TechConstants;
-import megamek.logging.MMLogger;
-import mekwars.common.Planet;
-import mekwars.common.UnitFactory;
 import mekwars.common.util.UnitUtils;
-import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.SinglePlayerFactions;
 import mekwars.server.campaign.util.HouseRankingHelpContainer;
 import mekwars.server.util.MWPasswd;
 
+/**
+ * Moves a player to another faction. The player sees the losses first, and must confirm them. With the setting
+ * {@code AllowSinglePlayerFactions}, players can also found a faction of their own.
+ */
 public class DefectCommand implements Command {
-    private static final MMLogger LOGGER = MMLogger.create(DefectCommand.class);
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.server.campaign.commands.messages");
 
     int accessLevel = 0;
     String syntax = "";
@@ -111,7 +112,10 @@ public class DefectCommand implements Command {
                 return;
             }
 
-            if (newHouse != null && !newHouse.getHouseDefectionTo()) {
+            boolean isClosed = (newHouse != null)
+                                     && (newHouse.isSinglePlayerFaction() || !newHouse.getHouseDefectionTo())
+                                     && !newHouse.equals(oldHouse);
+            if (isClosed) {
                 CampaignMain.campaignMain.toUser("AM:You may not defect to the " + HouseName + " faction.",
                       Username,
                       true);
@@ -421,6 +425,11 @@ public class DefectCommand implements Command {
              * If the command is confirmed, move on and do the move.
              */
             if (!commandConfirmed) {
+                if (SinglePlayerFactions.isLastPlayer(oldHouse, Username)) {
+                    CampaignMain.campaignMain.toUser("AM:" + getText("faction.willBeDissolved", oldHouse.getName()),
+                          Username,
+                          true);
+                }
 
                 // no penalty. send a simple confirm link.
                 if (!penalizeDefection && !solToBeReset) {
@@ -484,7 +493,9 @@ public class DefectCommand implements Command {
 
                 toReturn += " Click [<a href=\"MWDEFECTDLG/c defect#" +
                                   HouseName +
-                                  "#CONFIRM\">here</a>] to confirm your defection to " +
+                                  "#CONFIRM#" +
+                                  shortName +
+                                  "\">here</a>] to confirm your defection to " +
                                   HouseName +
                                   ".<br>";
                 CampaignMain.campaignMain.toUser(toReturn, campaignMainPlayer.getName(), true);
@@ -506,7 +517,12 @@ public class DefectCommand implements Command {
                     return;
                 }
 
-                newHouse = createSingleFaction(HouseName, shortName);
+                if (!SinglePlayerFactions.isNameAllowed(HouseName) || !SinglePlayerFactions.isNameAllowed(shortName)) {
+                    CampaignMain.campaignMain.toUser("AM:" + getText("faction.badName"), Username, true);
+                    return;
+                }
+
+                newHouse = SinglePlayerFactions.found(HouseName, shortName);
 
                 if (newHouse == null) {
                     CampaignMain.campaignMain.toUser("Sorry but their is already a house with the name of " +
@@ -515,17 +531,19 @@ public class DefectCommand implements Command {
                     return;
                 }
                 newHouse.addLeader(Username);
+                // a long name was cut off
+                HouseName = newHouse.getName();
             }
 
             // setup the return info
             String toReturn = "You succesfully defected to " + HouseName + ".<br>";
 
-            if (isSingleFaction && !newHouse.getPlanets().values().isEmpty()) {
+            if (newHouse.isSinglePlayerFaction() && !newHouse.getPlanets().values().isEmpty()) {
                 toReturn += "You've inherited planet ";
                 for (mekwars.server.campaign.SPlanet planet : newHouse.getPlanets().values()) {
                     toReturn += planet.getNameAsColoredLink();
                 }
-                toReturn += "<br>";
+                toReturn += "<br>" + SinglePlayerFactions.describeNewProtection(newHouse) + "<br>";
             }
 
             // should be penalized, and the player is actually losing something
@@ -732,6 +750,12 @@ public class DefectCommand implements Command {
             campaignMainPlayer.setPlayerClientVersion(clientVersion);
             CampaignMain.campaignMain.forceSavePlayer(campaignMainPlayer);
 
+            if (SinglePlayerFactions.dissolveIfEmpty(oldHouse, Username)) {
+                CampaignMain.campaignMain.toUser("AM:" + getText("faction.dissolved", oldHouse.getName()),
+                      Username,
+                      true);
+            }
+
         }// end if(more tokens)
 
     }// end process()
@@ -751,145 +775,34 @@ public class DefectCommand implements Command {
         return syntax;
     }
 
-    public mekwars.server.campaign.SHouse createSingleFaction(String houseName, String shortName) {
-
-        mekwars.server.campaign.SHouse house = new mekwars.server.campaign.SHouse();
-        int maxHouseName = CampaignMain.campaignMain.getIntegerConfig("MaxFactionName");
-        int maxShortName = CampaignMain.campaignMain.getIntegerConfig("MaxFactionShortName");
-
-        if (houseName.length() > maxHouseName) {houseName = houseName.substring(0, maxHouseName);}
-
-        if (shortName.length() > maxShortName) {shortName = shortName.substring(0, maxShortName);}
-
-        if (CampaignMain.campaignMain.getData().getHouseByName(houseName) != null) {
-            return null;
-        }
-
-        house.createNoneHouse();
-        house.setName(houseName);
-        house.setAbbreviation(shortName);
-        house.setBaseGunner(4);
-        house.setBasePilot(5);
-        house.setConquerable(true);
-        house.setTechLevel(TechConstants.T_INTRO_BOX_SET);
-        CampaignMain.campaignMain.addHouse(house);
-        CampaignMain.campaignMain.doSendToAllOnlinePlayers("PL|ANH|" + house.addNewHouse(), false);
-        for (int type = 0; type < mekwars.server.campaign.SUnit.MAX_BUILD; type++) {
-            for (int weight = 0; weight <= mekwars.server.campaign.SUnit.ASSAULT; weight++) {
-                house.addPP(weight,
-                      type,
-                      CampaignMain.campaignMain.getIntegerConfig("BaseFactoryComponents"),
-                      false);
-            }
-        }
-
-        findEmptyPlanet(house);
-
-        house.updated();
-
-        return house;
+    private static String getText(String key, Object... arguments) {
+        return MessageFormat.format(MESSAGES.getString(key), arguments);
     }
 
+    /**
+     * Creates a faction for one player.
+     *
+     * @param houseName the name of the faction
+     * @param shortName its short name
+     *
+     * @return the faction, or {@code null} if there is already one with this name
+     *
+     * @deprecated use {@link SinglePlayerFactions#found(String, String)}, which does the same
+     */
+    @Deprecated(since = "0.8.0", forRemoval = true)
+    public mekwars.server.campaign.SHouse createSingleFaction(String houseName, String shortName) {
+        return SinglePlayerFactions.found(houseName, shortName);
+    }
+
+    /**
+     * Gives a new faction a planet.
+     *
+     * @param house the faction
+     *
+     * @deprecated use {@link SinglePlayerFactions#assignPlanet(mekwars.server.campaign.SHouse)}, which does the same
+     */
+    @Deprecated(since = "0.8.0", forRemoval = true)
     public void findEmptyPlanet(mekwars.server.campaign.SHouse house) {
-        java.util.LinkedList<Planet> planetList = new java.util.LinkedList<Planet>();
-
-        for (Planet newPlanet : CampaignMain.campaignMain.getData().getAllPlanets()) {
-            int totalCP = newPlanet.getConquestPoints();
-
-            if (!newPlanet.isConnector() && (newPlanet.getInfluence().getInfluence(-1) == totalCP)) {
-                planetList.add(newPlanet);
-            }
-        }
-
-        if (planetList.size() < 1) {
-            LOGGER.error("Error Unable to find planet for new faction " + house.getName());
-            CampaignMain.campaignMain.doSendModMail("NOTE",
-                  "Error Unable to find planet for new faction " + house.getName());
-        }
-
-        String[] factoryNames = { "Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta", "Iota", "Kappa",
-                                  "Lamda", "Mu", "Nu", "Xi", "Omikron", "Pi", "Rho", "Sigma", "Tau", "Upsilon", "Phi",
-                                  "Chi", "Psi", "Omega" };
-        int planetNumber = CampaignMain.campaignMain.getRandomNumber(planetList.size());
-
-        mekwars.server.campaign.SPlanet planet = (mekwars.server.campaign.SPlanet) planetList.get(planetNumber);
-        planet.setConquestPoints(1000);
-        planet.setCompProduction(1000);
-        int baseCommonBuildTableShare = CampaignMain.campaignMain.getIntegerConfig("BaseCommonBuildTableShares");
-
-        for (int weight = 0; weight <= mekwars.server.campaign.SUnit.ASSAULT; weight++) {
-            for (int type = 0; type < mekwars.server.campaign.SUnit.MAX_BUILD; type++) {
-                String weightName = mekwars.server.campaign.SUnit.getWeightClassDesc(weight);
-                String typeName = mekwars.server.campaign.SUnit.getTypeClassDesc(type);
-                int maxFactories = CampaignMain.campaignMain.getIntegerConfig("Starting" +
-                                                                                    weightName +
-                                                                                    typeName +
-                                                                                    "Factory");
-                int factoryType = UnitFactory.BUILD_MEK;
-
-                switch (type) {
-                    case mekwars.server.campaign.SUnit.VEHICLE:
-                        factoryType = UnitFactory.BUILD_VEHICLES;
-                        break;
-                    case mekwars.server.campaign.SUnit.INFANTRY:
-                        factoryType = UnitFactory.BUILD_INFANTRY;
-                        break;
-                    case mekwars.server.campaign.SUnit.BATTLEARMOR:
-                        factoryType = UnitFactory.BUILD_BATTLEARMOR;
-                        break;
-                    case mekwars.server.campaign.SUnit.AERO:
-                        factoryType = UnitFactory.BUILD_AERO;
-                        break;
-                    case mekwars.server.campaign.SUnit.PROTOMEK:
-                        factoryType = UnitFactory.BUILD_PROTOMEKS;
-                        break;
-                    default:
-                        factoryType = UnitFactory.BUILD_MEK;
-                        break;
-                }
-
-                for (int count = 0; count < maxFactories; count++) {
-                    String factoryName = factoryNames[count] + " " + weightName + " " + typeName + " Factory";
-                    mekwars.server.campaign.SUnitFactory factory = new mekwars.server.campaign.SUnitFactory(factoryName,
-                          planet,
-                          weightName,
-                          house.getName(),
-                          0,
-                          CampaignMain.campaignMain.getIntegerConfig("BaseFactoryRefreshRate"),
-                          factoryType,
-                          mekwars.server.campaign.BuildTable.STANDARD,
-                          0);
-                    planet.getUnitFactories().add(factory);
-                }
-
-                try {
-                    String buildTableName = "./data/buildtables/" + mekwars.server.campaign.BuildTable.STANDARD + "/";
-                    String rewardbuildTableName = "./data/buildtables/" + mekwars.server.campaign.BuildTable.REWARD + "/";
-                    if (type == mekwars.server.campaign.SUnit.MEK) {
-                        buildTableName += house.getName() + "_" + weightName + ".txt";
-                        rewardbuildTableName += house.getName() + "_" + weightName + ".txt";
-                    } else {
-                        buildTableName += house.getName() + "_" + weightName + typeName + ".txt";
-                        rewardbuildTableName += house.getName() + "_" + weightName + typeName + ".txt";
-                    }
-                    ConcurrentHashMap<String, Integer> onlyCommon = new ConcurrentHashMap<>();
-                    onlyCommon.put(BuildTable.TABLE_MARK + "Common", baseCommonBuildTableShare);
-                    BuildTable.saveBuildTableFile(new File(buildTableName), onlyCommon);
-                    BuildTable.saveBuildTableFile(new File(rewardbuildTableName), onlyCommon);
-                } catch (Exception ex) {
-                    LOGGER.error(ex, "");
-                }
-            }
-        }
-
-        java.util.HashMap<Integer, Integer> flu = new java.util.HashMap<Integer, Integer>();
-        flu.put(house.getId(), planet.getConquestPoints());
-        planet.getInfluence().setInfluence(flu);
-        planet.setBaysProvided(CampaignMain.campaignMain.getIntegerConfig("StartingPlanetBays"));
-
-        planet.setOwner(null, planet.checkOwner(), true);
-        house.setInitialHouseRanking(planet.getConquestPoints());
-
-        planet.updated();
+        SinglePlayerFactions.assignPlanet(house);
     }
 }// end DefectCommand.java

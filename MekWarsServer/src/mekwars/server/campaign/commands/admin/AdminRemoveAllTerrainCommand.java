@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands.admin;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Removes all terrains from a planet.
+ */
 public class AdminRemoveAllTerrainCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(AdminRemoveAllTerrainCommand.class);
 

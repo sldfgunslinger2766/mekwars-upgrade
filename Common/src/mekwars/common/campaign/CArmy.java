@@ -36,8 +36,9 @@
 
 package mekwars.common.campaign;
 
+import java.util.NavigableSet;
 import java.util.StringTokenizer;
-import java.util.TreeSet;
+import java.util.concurrent.ConcurrentSkipListSet;
 
 import megamek.codeUtilities.MathUtility;
 import mekwars.common.Army;
@@ -61,7 +62,7 @@ public class CArmy extends Army {
     /** Client connection/session used to look up server-side configuration values (e.g. BV modifiers) on demand. */
     private IClient client;
     /** Set of operation names this army is currently legally allowed to perform; drives GUI enablement. */
-    private TreeSet<String> legalOperations;
+    private NavigableSet<String> legalOperations;
     /** Cached "raw force size" (sum of per-unit-type BV modifiers) used by the Force Size Modifier rule; 0 means "not yet computed". */
     private float rawForceSize = 0;
 
@@ -69,7 +70,8 @@ public class CArmy extends Army {
     /** Creates an empty CArmy with no units and an empty legal-operations set. Populate via {@link #fromString}. */
     public CArmy() {
         super();
-        legalOperations = new TreeSet<>();
+        // the messages of the server change it while the window shows it
+        legalOperations = new ConcurrentSkipListSet<>();
     }
 
     // METHODS
@@ -158,7 +160,7 @@ public class CArmy extends Army {
      * Method that returns the army's legal operations. Used throughout the client to build GUI elements.
      * @return the live, mutable set of operation names currently legal for this army.
      */
-    public java.util.TreeSet<String> getLegalOperations() {
+    public NavigableSet<String> getLegalOperations() {
         return legalOperations;
     }
 
@@ -169,7 +171,7 @@ public class CArmy extends Army {
      * <p>
      * See CPlayer.setArmyData() for usage details.
      */
-    protected void setLegalOperations(java.util.TreeSet<String> ts) {
+    protected void setLegalOperations(NavigableSet<String> ts) {
         legalOperations = ts;
     }
 

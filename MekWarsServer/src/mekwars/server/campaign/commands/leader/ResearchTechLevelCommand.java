@@ -50,6 +50,9 @@ package mekwars.server.campaign.commands.leader;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Buys a research point for the faction. With enough of these points, the technology level of the faction rises.
+ */
 public class ResearchTechLevelCommand implements mekwars.server.campaign.commands.Command {
 
     // Starting out at mod level this can be lowered as needed

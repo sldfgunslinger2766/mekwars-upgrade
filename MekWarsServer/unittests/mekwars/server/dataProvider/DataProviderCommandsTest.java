@@ -36,6 +36,7 @@ package mekwars.server.dataProvider;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -54,6 +55,7 @@ import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
+import java.util.Vector;
 
 import mekwars.common.Equipment;
 import mekwars.common.Influences;
@@ -69,6 +71,7 @@ import mekwars.server.dataProvider.commands.BannedAmmoTimeStamp;
 import mekwars.server.dataProvider.commands.CommandAccessLevels;
 import mekwars.server.dataProvider.commands.PDiff;
 import mekwars.server.dataProvider.commands.ServerConfig;
+import mekwars.server.dataProvider.commands.ServerTrait;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -139,6 +142,15 @@ class DataProviderCommandsTest {
         assertEquals("BannedAmmo=server#", lines.get(1));
         String time = lines.getFirst().substring("BannedAmmo=".length());
         assertEquals(List.of("BannedAmmoTimeStamp=" + time), answer(new BannedAmmoTimeStamp(), null));
+    }
+
+    @Test
+    void traitsAreSentForEachFaction() throws Exception {
+        campaign.main().getData().addHouse(new SHouse(1, "Davion", "#FFFF00", 4, 5, "FS"));
+        doReturn(new Vector<>(List.of("Brave"))).when(campaign.main()).getFactionTraits(anyString());
+
+        assertEquals(List.of("TraitLine=common", "TraitLine=1", "TraitLine=Brave", "TraitLine=davion",
+              "TraitLine=1", "TraitLine=Brave"), answer(new ServerTrait(), null));
     }
 
     @Test

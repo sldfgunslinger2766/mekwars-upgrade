@@ -59,11 +59,15 @@ import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 
+import mekwars.admin.dialog.CampaignMonthsDialog;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.dialogs.HouseNameDialog;
 import mekwars.common.gui.dialogs.PlayerNameDialog;
 
+/**
+ * The menu with the commands of the staff for a player, which opens on the list of users.
+ */
 public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.admin.StaffUserlistPopupMenu");
 
@@ -134,6 +138,11 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
         item.setActionCommand("UUA|" + userName);
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("UnlockLances")) {playerMenu.add(item);}
+        if (CampaignMonthsDialog.isAvailable(client)) {
+            item = new JMenuItem(MESSAGES.getString("campaignMonth"));
+            item.addActionListener(event -> new CampaignMonthsDialog(client, userName).setVisible(true));
+            playerMenu.add(item);
+        }
         if (playerMenu.getItemCount() > 0) {this.add(playerMenu);}
 
         JMenu grantMenu = new JMenu();

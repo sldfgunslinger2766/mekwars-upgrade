@@ -58,6 +58,10 @@ import mekwars.common.util.StringUtils;
  * actual units/army/personnel data (which lives on CPlayer instead, only for the locally-controlled account).
  */
 
+/**
+ * A user in the list of everybody who is connected to the server, with the data that the client shows about them: name,
+ * status, user level, faction, experience and rating. The units and armies of the own player are in {@code CPlayer}.
+ */
 public class CUser implements Comparable<CUser>, IClientUser {
     private final static MMLogger LOGGER = MMLogger.create(CUser.class);
 

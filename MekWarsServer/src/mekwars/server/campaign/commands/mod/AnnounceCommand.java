@@ -38,6 +38,9 @@ import mekwars.common.House;
 import mekwars.server.campaign.CampaignMain;
 
 
+/**
+ * Sets or clears the announcement that the players of a faction, or of all factions, see.
+ */
 public class AnnounceCommand implements mekwars.server.campaign.commands.Command {
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
     String syntax = "Set for Faction: /announce [FactionName]#Message ('clear' to unset)<br>Set for all Factions: /announce All#Message ('clear' to unset)";

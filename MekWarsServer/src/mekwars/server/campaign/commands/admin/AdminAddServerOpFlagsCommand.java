@@ -52,6 +52,10 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Adds operation flags, each with a code and a name, to the server. Planets can have these flags, and operations can
+ * require them.
+ */
 public class AdminAddServerOpFlagsCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

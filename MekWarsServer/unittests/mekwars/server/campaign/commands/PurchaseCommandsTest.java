@@ -117,6 +117,37 @@ class PurchaseCommandsTest extends CommandTestBase {
     }
 
     @Test
+    void newUnitNeedsNoFactoryIfTheSettingsAllowIt() {
+        when(davion.getNativeFactoryForProduction(Unit.MEK, Unit.HEAVY, true)).thenReturn(null);
+        send(new RequestCommand(), HEAVY_MEK, hanse);
+        verify(hanse, never()).addUnit(any(), anyBoolean());
+
+        when(davion.canBuildWithoutFactory(Unit.MEK, Unit.HEAVY)).thenReturn(true);
+        when(davion.createWithoutFactory(Unit.HEAVY)).thenReturn(factory);
+        when(factory.isWithoutFactory()).thenReturn(true);
+        when(factory.getPlanet()).thenReturn(null);
+        send(new RequestCommand(), HEAVY_MEK, hanse);
+
+        verify(hanse).addUnit(unit, true);
+        verify(hanse).addMoney(-200);
+        verify(davion).addPP(Unit.HEAVY, Unit.MEK, -50, false);
+    }
+
+    @Test
+    void linkForMoreTechniciansNamesNoFactoryIfThereIsNone() {
+        when(davion.getNativeFactoryForProduction(Unit.MEK, Unit.HEAVY, true)).thenReturn(null);
+        when(davion.canBuildWithoutFactory(Unit.MEK, Unit.HEAVY)).thenReturn(true);
+        when(davion.createWithoutFactory(Unit.HEAVY)).thenReturn(factory);
+        when(factory.isWithoutFactory()).thenReturn(true);
+        when(hanse.getFreeBays()).thenReturn(-1);
+
+        send(new RequestCommand(), HEAVY_MEK, hanse);
+
+        String message = campaign.messages().getLast();
+        assertTrue(message.matches("(?s).*hireandrequestnew#\\d+#Heavy#0\">.*"), message);
+    }
+
+    @Test
     void newUnitIsRefused() {
         when(hanse.getMoney()).thenReturn(199);
         send(new RequestCommand(), HEAVY_MEK, hanse);

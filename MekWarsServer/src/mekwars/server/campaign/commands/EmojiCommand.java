@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Shows an emoji made of text in the chat, or lists all of them.
+ */
 public class EmojiCommand implements Command {
 
     int accessLevel = 0;

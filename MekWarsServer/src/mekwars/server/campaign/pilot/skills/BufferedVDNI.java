@@ -54,6 +54,10 @@ import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * The buffered VDNI, an implant that connects a pilot with a Mek or vehicle. Its effect in battle is that of MegaMek's
+ * pilot option {@code bvdni}.
+ */
 public class BufferedVDNI extends SPilotSkill {
 
     public BufferedVDNI(int id) {

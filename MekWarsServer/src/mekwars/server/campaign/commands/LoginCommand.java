@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Logs a player in to the campaign.
+ */
 public class LoginCommand implements Command {
 
     String syntax = "";

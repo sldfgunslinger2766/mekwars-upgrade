@@ -33,14 +33,23 @@
 package mekwars.server.campaign;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Random;
+import java.util.Set;
 
+import mekwars.common.CampaignData;
 import mekwars.common.Unit;
 import mekwars.server.campaign.pilot.SPilot;
 import org.junit.jupiter.api.AfterEach;
@@ -107,6 +116,40 @@ class SHouseSaveTest {
         assertEquals(3, loaded.getPilotQueues().getBaseGunnery(Unit.VEHICLE));
         assertEquals(6, loaded.getPilotQueues().getBasePiloting(Unit.VEHICLE));
         assertEquals("Davion", loaded.getPilotQueues().getFactionString());
+    }
+
+    @Test
+    void factionsKeepTheirNumbers() throws IOException {
+        CampaignMain main = CampaignMain.campaignMain;
+        CampaignData data = new CampaignData();
+        doReturn(data).when(main).getData();
+        doReturn(false).when(main).isUsingIncreasedTechs();
+        Path folder = Files.createDirectories(Path.of("campaign", "factions"));
+        // the files are read by their names, and the numbers do not follow them
+        Map<String, Integer> numbers = Map.of("Savetesta", 7, "Savetestb", 2, "Savetestc", 7, "Savetestd", -1);
+        try {
+            for (Map.Entry<String, Integer> entry : numbers.entrySet()) {
+                SHouse faction = new SHouse(entry.getValue(), entry.getKey(), "#FFFF00", 4, 5, "ST");
+                Files.writeString(folder.resolve(entry.getKey() + ".dat"), faction + System.lineSeparator());
+            }
+            data.reserveHouseIDs(9);
+
+            main.loadFactionData();
+
+            assertEquals(2, data.getHouseByName("Savetestb").getId());
+            Set<Integer> sameNumber = Set.of(data.getHouseByName("Savetesta").getId(),
+                  data.getHouseByName("Savetestc").getId());
+            assertTrue(sameNumber.contains(7));
+            // 9 belonged to a faction that is gone
+            Set<Integer> newNumbers = new HashSet<>(sameNumber);
+            newNumbers.remove(7);
+            newNumbers.add(data.getHouseByName("Savetestd").getId());
+            assertEquals(Set.of(10, 11), newNumbers);
+        } finally {
+            for (String name : numbers.keySet()) {
+                Files.deleteIfExists(folder.resolve(name + ".dat"));
+            }
+        }
     }
 
     @Test

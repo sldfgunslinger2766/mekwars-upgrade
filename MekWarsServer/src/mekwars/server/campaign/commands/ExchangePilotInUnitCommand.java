@@ -52,6 +52,9 @@ import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 
+/**
+ * Exchanges the pilot of a unit with one from the personal pilot queue, or removes the pilot from the unit.
+ */
 public class ExchangePilotInUnitCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(ExchangePilotInUnitCommand.class);
 
@@ -101,6 +104,16 @@ public class ExchangePilotInUnitCommand implements Command {
                     return;
                 }
 
+                if (m.getPilotIsReparing()) {
+                    CampaignMain.campaignMain.toUser(m.getPilot().getName() +
+                                                           " is currently repairing the " +
+                                                           m.getModelName() +
+                                                           " you may not remove them util the job is complete.",
+                          Username,
+                          true);
+                    return;
+                }
+
                 SPilot pilot = (SPilot) m.getPilot();
 
                 int capSize = CampaignMain.campaignMain.getIntegerConfig("MaxAllowedPilotsInQueueToBuyFromHouse");
@@ -132,7 +145,7 @@ public class ExchangePilotInUnitCommand implements Command {
                                                            "|" +
                                                            m.getWeightClass() +
                                                            "|" +
-                                                           pilot.toFileFormat("#", true), Username, false);
+                                                           pilot.toClientText("#"), Username, false);
                     CampaignMain.campaignMain.toUser(pilot.getName() +
                                                            " was moved from your " +
                                                            m.getModelName() +
@@ -160,15 +173,16 @@ public class ExchangePilotInUnitCommand implements Command {
 
                 //m.setExperience(new Integer(0)); -- trying to decide if I want to keep it this way or the old way Torren.
 
-                //CampaignMain.cm.toUser("PL|PPQ|"+p.getPersonalPilotQueue().toString(true),Username,false);
-                CampaignMain.campaignMain.toUser("PL|UU|" + m.getId() + "|" + m.toString(true), Username, false);
+                //CampaignMain.cm.toUser("PL|PPQ|"+p.getPersonalPilotQueue().toClientText(),Username,false);
+                p.setSave();
+                CampaignMain.campaignMain.toUser("PL|UU|" + m.getId() + "|" + m.toClientText(), Username, false);
 
                 java.util.Enumeration<mekwars.server.campaign.SArmy> f = p.getArmies().elements();
                 while (f.hasMoreElements()) {
                     mekwars.server.campaign.SArmy currArmy = f.nextElement();
                     if (currArmy.getUnit(m.getId()) != null) {
                         currArmy.setBV(0);//not null so recalc BV of the army
-                        CampaignMain.campaignMain.toUser("PL|SAD|" + currArmy.toString(true, "%"),
+                        CampaignMain.campaignMain.toUser("PL|SAD|" + currArmy.toClientText("%"),
                               Username,
                               false);
                         CampaignMain.campaignMain.getOpsManager()

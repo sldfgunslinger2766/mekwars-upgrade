@@ -25,6 +25,7 @@ State: December 25, 2026, branch `bot-players`.
 - [Tests](#tests)
 - [Differences from the plan](#differences-from-the-plan)
 - [Open points](#open-points)
+- [Decisions to review later](#decisions-to-review-later)
 - [Where to change what](#where-to-change-what)
 
 ## Requirements and decisions
@@ -79,6 +80,7 @@ Server, package `mekwars.server.campaign.bot`:
 | `BotHostLauncher` | Interface with `ProcessBotHostLauncher` and `ContainerBotHostLauncher` |
 | `BotHost` | A running host |
 | `BattleFolder` | Makes the folder of a battle, links data into it, and deletes it safely |
+| `BotBattleGuests` | Players who fight a bot and may leave it for the attack of a player |
 | `BotSettings` | Typed access to the settings `Bot*`; reads them each time, so changes count at once |
 | `BotMessages` | Texts for players, from `messages.properties` |
 
@@ -87,7 +89,9 @@ Elsewhere:
 | Class | Task |
 |---|---|
 | `mekwars.common.campaign.bot.BotBattleSettings` | The file `battle.properties`, and the exit codes |
-| `mekwars.dedicatedhost.BotBattle` | Lets Princess fight one battle, then ends the program |
+| `mekwars.common.campaign.bot.PlayerBots` | Makes the bots of players, chooses Princess or Caspar, and tells the bots of players from those of the campaign |
+| `mekwars.common.campaign.clientutils.BotSurrender` | Decides whether bots give up |
+| `mekwars.dedicatedhost.BotBattle` | Lets the bot fight one battle, then ends the program |
 | `mekwars.dedicatedhost.HiddenGarrison` | Chooses the units that the bot hides |
 | `mekwars.common.campaign.clientutils.HiddenDeployment` | Lets hidden units deploy with walk-on deployment, on every host |
 | `mekwars.server.campaign.commands.BotDefendCommand` | `/c botdefend#<attack number>`, behind the link in the chat |
@@ -147,6 +151,9 @@ The command is `java -jar MekWarsDed.jar --bot-battle battle.properties`. In thi
 file instead of `mwconfig.txt`, ignores commands from other users, and does not restart or update itself. It ends when it cannot
 reach the server or loses it.
 
+The host signs on first, then reads the units in a thread of its own (`MWDedHost.readGarrison`), and opens the battle when they
+are there. The server announces the battle when it is open. `BotHostStartTimeout` applies to the sign-on and again to the reading.
+
 `MWServ` replaces the address that the host reports with `BotHostAddress`, because the host does not know how players reach it.
 
 ### Process
@@ -189,6 +196,27 @@ without a result go to `logs/failed-battle-<n>`.
 the result, which can take less time than the interval of the checks.
 
 At its start, the server deletes the battle folders that a crash left behind.
+
+### Giving up
+
+MegaMek's `ChatProcessor` lets a bot admit defeat as soon as a player claims the victory, and never on its own. The host
+therefore decides for all bots in a battle, those of players too, in `BotSurrender` and `CampaignGameManager`:
+
+- `CampaignServer` drops `/defeat` of a bot. It also reads the reports in which bots name their withdrawing units.
+- `CampaignGameManager.victory()` runs at the end of each round, before MegaMek looks for a winner. It claims the victory for
+  the only side that is not beaten, and lets the beaten bots admit defeat. MegaMek forgets a claim after the round.
+- `/defeat` of a player against bots only becomes a claim for the bots, so that nobody has to confirm it.
+- The minimum number of rounds comes from the campaign server as `BSR|<rounds>` (`BotSurrenderRule`), with `HUL|`. Older hosts
+  ignore it.
+- `VictoryOptions` makes MegaMek's conditions for a victory. If the battle has some, `BotSurrender` leaves the decision to them.
+
+### Leaving a bot for a player
+
+If the operation has `LeaveBotBattleAllowed`, `BotBattleGuests.getOpponents` adds players who fight a bot to the opponents of an
+army. They are looked up for each attack, not kept in the lists of `OpponentListHelper`. `DefendCommand` first claims the defense,
+then calls `BotPlayerManager.leaveBattle`, which terminates the battle with `TERM_LEFT_BOT` and stops its host. If the battle was
+decided in this moment, the claim is released. `isReportAccepted` refuses late reports of that host, because they would count for
+the new battle of the player.
 
 ## Rewards and losses
 
@@ -330,6 +358,30 @@ speaks the client protocol and lets Princess play. All hosts ran as processes.
 | Core Rules, 100 percent hidden, no limit | The only unit of the bot stayed hidden until the attacker moved next to it in round 4 |
 | Sign-on as `[Bot] ...` or `[Dedicated] Bot-1` | Refused |
 
+### A game with the real client
+
+On 2026-12-28, one campaign server and two real clients (Hanse and Theodore, on the same computer) played with an operation that
+has `LeaveBotBattleAllowed`. A helper program operated the clients: it sent their commands, made the moves and clicked the
+buttons. The windows, the connections and the hosts were the normal ones. `BotNoDamage` was off, `BotMinimumRounds` was 2.
+
+| Case | Result |
+|---|---|
+| Hanse fights a bot, Theodore attacks Hanse | Hanse gets the link to defend, and the note that they do not have to |
+| Hanse accepts | The battle with the bot ends at once, its host stops, the costs of 50 are back, and the new battle begins |
+| Hanse accepts after two units were destroyed and one was damaged | All units are undamaged, in the hangar and in the lobby of the new battle |
+| Hanse does nothing | No penalty. The battle with the bot goes on, and after the delay a bot defends against Theodore |
+| The battle of the two players is played to its end | Normal result: pay, experience and influence for the winner |
+| Hanse enters `/defeat` once against a bot | The battle ends in the same round, and the campaign gets the result |
+
+The player who leaves sees MegaMek's message "Disconnected!" and closes the old window.
+
+The test showed two errors, which are corrected and were played again:
+
+- The result of a battle was lost when its host closed soon after the end. Now the host reports a decided battle before it closes
+  (`GameHost.reportBeforeClosing`), and a report no longer waits for MegaMek's list of units (`UnitUtils.getReportName`).
+- The host of a bot was announced before it had read the units. Now it opens the battle afterwards. The units of the bot were in
+  the lobby 4 seconds after the host had read them.
+
 ## Differences from the plan
 
 - The default ports are 2360-2369. The planned 2350-2359 include 2350, the server's default if `SERVERPORT` is missing.
@@ -343,18 +395,36 @@ speaks the client protocol and lets Princess play. All hosts ran as processes.
   firmware. To do: a complete battle in `Container` mode, the fallback of `Auto` while Docker is stopped, no leftover containers,
   and Linux with and without root.
 - The process launcher is untested on Linux and macOS.
-- The real client has not been used for a battle with a bot, and settings have not been saved from the pane. The pane was only
-  checked as an image.
+- Settings have not been saved from the pane. It was only checked as an image.
 - Resetting a running game, which counts as leaving, has not been tried in a battle.
-- Bots are untested with `UseNewOpManager`.
 - MegaMek's window with the running turn timer has not been tried, because the script has no window. The tests only show that the
   host gets the options.
+- Accepting a proposal to attack from reserve while fighting a bot is only covered by unit tests.
 - Hidden units have not been tried on a host of a player, or in a battle between two players.
 - There is no time limit for whole battles, only for turns. In one test, two bots passed turns forever because neither could reach the other.
 - Bots get no automatic artillery, gun emplacements or MUL armies.
 - `BotNoDamage` and the percentages apply to all operations, not to each one.
 - With the defaults, `BotDefenseDelay` (180) is longer than `TimeToNondefensePenalty` (60), so players get the penalty before a bot
   defends.
+
+## Decisions to review later
+
+These three points work as described. They were decided while building the feature and may be changed later.
+
+1. **MegaMek's victory conditions replace the decision of the bot.** If a battle has a condition such as destroyed battle value or
+   a kill count, only the condition ends it, and a beaten bot does not give up. A limit of the rounds alone does not count.
+   - Alternative: a beaten bot also gives up when conditions are set, whichever comes first.
+   - Place: `BotSurrender.findRefusal` (`Refusal.CONDITIONS`) and the tests in `BotSurrenderTest`.
+2. **The victory conditions of the server only count in battles with bot players.** If an operation has none of its own, the ones in
+   the MegaMek game options of the server apply there. In battles between players they are switched off, as they always were.
+   - Alternatives: let them count in all battles, which changes running campaigns, or add a setting for it.
+   - Place: `VictoryOptions.get` and `VictoryOptionsTest`.
+3. **Leaving a bot can be abused.** Somebody who is losing can ask a friend to attack, and so avoid all losses. The game with real
+   clients showed it: two destroyed units came back. The setting is off by default, and `BotPlayers.txt` warns operators.
+   - Alternatives: allow it only in the first rounds, only until the first unit is lost, or only once per period; keep the losses
+     but pay nothing; or report it to the moderators.
+   - Place: `BotBattleGuests.findBattle` decides who may leave, `BotPlayerManager.leaveBattle` what happens then. The campaign server
+     does not know the round or the losses of a running battle in detail, so limits by round need a message of the host.
 
 ## Where to change what
 

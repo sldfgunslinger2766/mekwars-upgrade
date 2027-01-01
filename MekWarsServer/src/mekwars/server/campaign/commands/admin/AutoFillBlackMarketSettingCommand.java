@@ -63,6 +63,10 @@ import mekwars.common.Equipment;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Fills in the settings of the black market for all equipment: it calculates the costs from modifiers and sets the
+ * limits of the production.
+ */
 public class AutoFillBlackMarketSettingCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

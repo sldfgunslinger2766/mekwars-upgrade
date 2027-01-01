@@ -41,16 +41,20 @@ import java.awt.Insets;
 import java.io.Serial;
 import java.io.StringReader;
 import java.text.DecimalFormat;
+import java.text.MessageFormat;
 import java.text.NumberFormat;
 import java.util.ResourceBundle;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JEditorPane;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.CPlayer;
+import mekwars.common.campaign.PlayerMonthInfo;
 import mekwars.common.campaign.clientutils.IClientConfig;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.ClientTheme;
@@ -72,6 +76,8 @@ public class CPlayerPanel extends JScrollPane {
 
     @Serial
     private static final long serialVersionUID = -7036003412110367753L;
+    /** The space for the campaign month and its button. */
+    private static final int MONTH_HEIGHT = 50;
     private static final String PP_NAME = "Name";
     private static final String PP_STATUS = "Status:";
     private static final String PP_EXP = "Experience:";
@@ -111,6 +117,10 @@ public class CPlayerPanel extends JScrollPane {
     /** Live countdown to the next campaign tick, updated once per second by {@link TThread}. */
     protected JLabel lblNextTick = new JLabel();
     protected JLabel lblFreeMeks = new JLabel(); //@Salient for free build
+    /** The campaign month, on servers that use months. */
+    private final JLabel lblMonth = new JLabel();
+    /** Ends the downtime, or begins one without a battle. */
+    private final JButton btnMonth = new JButton();
     /** Epoch-millis timestamp of the next campaign tick; updated externally via {@link #setNextTick(long)}. */
     protected long nextTick = System.currentTimeMillis();
     /** Client-side configuration (layout sizes, feature toggles) read during layout. */
@@ -141,6 +151,10 @@ public class CPlayerPanel extends JScrollPane {
         config = client.getConfig();
         logo = client.getConfig().isParam("LOGO");
         height = client.getConfig().getIntParam("PLAYER_PANEL_HEIGHT");
+        boolean isUsingMonths = Boolean.parseBoolean(client.getServerConfigs("UseCampaignMonths"));
+        if (isUsingMonths) {
+            height += MONTH_HEIGHT;
+        }
 
         setMinimumSize(new Dimension(0, 0));
 
@@ -214,6 +228,13 @@ public class CPlayerPanel extends JScrollPane {
 
         if (Integer.parseInt(client.getServerConfigs("FreeBuild_Limit")) > 0) {
             InfoPanel.add(lblFreeMeks);
+        }
+
+        if (isUsingMonths) {
+            btnMonth.addActionListener(event -> changeMonth());
+            InfoPanel.add(lblMonth);
+            InfoPanel.add(btnMonth);
+            showMonth();
         }
 
         InfoPanel.add(lblNextTick);
@@ -313,6 +334,31 @@ public class CPlayerPanel extends JScrollPane {
         lblFreeMeks.setText(String.format("%s %s Remain", PP_FREE_UNITS, Integer.parseInt(client.getServerConfigs("FreeBuild_Limit")) -
                                                           client.getPlayer()
                                                                 .getMekToken())); //@Salient for free build
+        showMonth();
+    }
+
+    private void showMonth() {
+        PlayerMonthInfo month = player.getCampaignMonth();
+        lblMonth.setVisible(month.isKnown());
+        btnMonth.setVisible(month.isDowntime() || month.canSitOut());
+        String number = String.valueOf(month.number());
+        String next = String.valueOf(month.number() + 1);
+        String key = month.isDowntime() ? "month.downtime" : "month.ready";
+        lblMonth.setText(MessageFormat.format(MESSAGES.getString(key), number));
+        String buttonKey = month.isDowntime() ? "month.advance" : "month.sitOut";
+        btnMonth.setText(MessageFormat.format(MESSAGES.getString(buttonKey), next));
+        btnMonth.setToolTipText(MESSAGES.getString(buttonKey + ".toolTip"));
+    }
+
+    /** Asks the player, because neither step can be undone, and tells the server. */
+    private void changeMonth() {
+        boolean isDowntime = player.getCampaignMonth().isDowntime();
+        String key = isDowntime ? "month.advance" : "month.sitOut";
+        int answer = JOptionPane.showConfirmDialog(this, MESSAGES.getString(key + ".question"),
+              MESSAGES.getString("month.title"), JOptionPane.YES_NO_OPTION);
+        if (answer == JOptionPane.YES_OPTION) {
+            client.sendChat(IClient.CAMPAIGN_PREFIX + (isDowntime ? "c advancemonth" : "c sitout"));
+        }
     }
 
     /**

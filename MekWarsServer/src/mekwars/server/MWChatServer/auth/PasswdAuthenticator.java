@@ -44,6 +44,7 @@ package mekwars.server.MWChatServer.auth;
 import megamek.logging.MMLogger;
 import mekwars.server.MWChatServer.MWChatClient;
 import mekwars.server.MWChatServer.MWChatServer;
+import mekwars.server.campaign.saves.PlayerFiles;
 import mekwars.server.util.MWPasswd;
 import mekwars.server.util.MWPasswdRecord;
 
@@ -59,8 +60,18 @@ import mekwars.server.util.MWPasswdRecord;
 public class PasswdAuthenticator extends NullAuthenticator {
     private final static MMLogger LOGGER = MMLogger.create(PasswdAuthenticator.class);
 
-    public PasswdAuthenticator(MWChatServer server, boolean allowGuests, boolean storeGuests) {
+    private final SignOnThrottle throttle;
+
+    /**
+     * @param server      the server
+     * @param allowGuests {@code true} to let users without an account in
+     * @param storeGuests {@code true} to make accounts for them
+     * @param throttle    slows down those who try passwords
+     */
+    public PasswdAuthenticator(MWChatServer server, boolean allowGuests, boolean storeGuests,
+          SignOnThrottle throttle) {
         super(server, allowGuests, storeGuests);
+        this.throttle = throttle;
     }
 
     @Override
@@ -68,7 +79,7 @@ public class PasswdAuthenticator extends NullAuthenticator {
         String userId = client.getUserId();
 
         try {
-            MWPasswdRecord record = MWPasswd.getRecord(userId, password);
+            MWPasswdRecord record = getRecord(client.getHost(), userId, password);
 
             if (record == null) {
                 LOGGER.debug("record is null for: {}", userId);
@@ -91,6 +102,39 @@ public class PasswdAuthenticator extends NullAuthenticator {
         } catch (java.io.IOException e) {
             LOGGER.error(e, "");
             throw new Exception(userId);
+        }
+    }
+
+    /**
+     * Checks a password, unless there were too many wrong ones.
+     *
+     * @return the account, or {@code null} if there is none with this name
+     *
+     * @throws TooManyPasswordsException if the password was not checked
+     * @throws LockedAccountException    if the account exists but cannot be read
+     * @throws Exception                 if it is wrong
+     */
+    private MWPasswdRecord getRecord(String host, String userId, String password) throws Exception {
+        if (MWPasswd.getRecord(userId) == null) {
+            // the password is in the file that cannot be read, so nobody can prove to be this player
+            if (PlayerFiles.isLocked(userId)) {
+                throw new LockedAccountException();
+            }
+            return null;
+        }
+        long seconds = throttle.getSecondsToWait(host, userId);
+        if (seconds > 0) {
+            LOGGER.info("Did not check the password of {} from {}: {} more seconds after too many wrong ones", userId,
+                  host, seconds);
+            throw new TooManyPasswordsException(seconds);
+        }
+        try {
+            MWPasswdRecord record = MWPasswd.getRecord(userId, password);
+            throttle.addSuccess(host, userId);
+            return record;
+        } catch (Exception ex) {
+            throttle.addFailure(host, userId);
+            throw ex;
         }
     }
 

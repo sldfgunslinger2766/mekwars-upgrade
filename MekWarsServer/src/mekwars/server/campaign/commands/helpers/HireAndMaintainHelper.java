@@ -61,6 +61,9 @@ package mekwars.server.campaign.commands.helpers;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Hires technicians and then maintains a unit with them. Links in the chat use it, so that players need only one click.
+ */
 public class HireAndMaintainHelper implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = 0;

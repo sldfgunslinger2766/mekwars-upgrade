@@ -45,17 +45,21 @@ import static org.mockito.Mockito.when;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Properties;
 import java.util.Vector;
 
 import megamek.common.equipment.EquipmentType;
 import megamek.common.units.BipedMek;
 import megamek.common.units.Mek;
 import mekwars.common.util.UnitUtils;
+import mekwars.server.campaign.DefaultTestOptions;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.util.RepairTrackingThread;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /** Tests the orders to repair units and to take parts from them. */
 class RepairCommandsTest extends CommandTestBase {
@@ -78,7 +82,7 @@ class RepairCommandsTest extends CommandTestBase {
         for (int location = 0; location < entity.locations(); location++) {
             entity.initializeArmor(ARMOR, location);
         }
-        campaign.set("CostPoint" + UnitUtils.getArmorShortName(entity, Mek.LOC_LEFT_ARM), 2);
+        campaign.set("CostPointStandard", 2);
         unit = giveUnit(hanse);
         when(unit.getEntity()).thenReturn(entity);
         when(hanse.getAvailableTechs()).thenReturn(new Vector<>(List.of(1, 1, 1, 1)));
@@ -188,7 +192,7 @@ class RepairCommandsTest extends CommandTestBase {
     private int costOfAll() {
         Vector<Integer> techs = new Vector<>(Collections.nCopies(7, UnitUtils.TECH_GREEN));
         Vector<Integer> rolls = new Vector<>(Collections.nCopies(7, 7));
-        return campaign.main().getTotalRepairCosts(entity, techs, rolls, davion);
+        return campaign.main().getTotalRepairCosts(entity, techs, rolls, 0, davion);
     }
 
     @Test
@@ -243,16 +247,76 @@ class RepairCommandsTest extends CommandTestBase {
     }
 
     @Test
-    void pilotsAndMissingTechniciansRepairNothing() {
+    void pilotIsOnlyBusyIfTheRepairBegins() {
         damage(Mek.LOC_LEFT_ARM);
+        int pilotId = unit.getPilot().getPilotId();
+        when(unit.getLastCombatPilot()).thenReturn(pilotId);
         when(hanse.getAvailableTechs()).thenReturn(new Vector<>(List.of(0, 0, 0, 0)));
-        repairAll(UnitUtils.TECH_GREEN, 7);
+        send(new SimpleRepairCommand(), UNIT + "#4#7" + "#0#7".repeat(5), hanse);
         assertMessage("You do not have any Green techs");
+        verify(unit, never()).setPilotIsRepairing(true);
 
-        // the number of the former tech type of the pilot
-        repairAll(4, 7);
-        assertMessage("These technicians or rolls are not possible");
+        repairAll(UnitUtils.TECH_PILOT, 7);
 
-        assertTrue(jobs.getRepairList().isEmpty());
+        verify(unit).setPilotIsRepairing(true);
+        assertEquals(1, jobs.getRepairList().size());
+    }
+
+    /** The armor of three places is 1 + 3 + 2 points, and the repair of each place is also paid once. */
+    @ParameterizedTest(name = "technician {0}: {1}")
+    @CsvSource({ "0, 42", "1, 45", "2, 48", "3, 51" })
+    void everyPlaceAndTechnicianHasItsPrice(int techType, int cost) {
+        campaign.set("RegTechRepairCost", 11).set("VetTechRepairCost", 12).set("EliteTechRepairCost", 13);
+        entity.initializeRearArmor(ARMOR, Mek.LOC_CENTER_TORSO);
+        entity.setArmor(ARMOR - 1, Mek.LOC_LEFT_ARM);
+        entity.setArmor(ARMOR - 3, Mek.LOC_CENTER_TORSO);
+        entity.setArmor(ARMOR - 2, Mek.LOC_CENTER_TORSO, true);
+        // the first element is not used, and a roll of 2 has no surcharge
+        Vector<Integer> techs = new Vector<>(Collections.nCopies(7, techType));
+        int techWork = 3 * (10 + techType) * (UnitUtils.techBaseRoll(techType) - 1 - 2);
+
+        assertEquals(cost + techWork, campaign.main().getTotalRepairCosts(entity, techs,
+              new Vector<>(Collections.nCopies(7, 2)), 0, hanse.getMyHouse()));
+    }
+
+    @Test
+    void costsAreSettingsOfTheServer() {
+        Properties settings = DefaultTestOptions.create();
+
+        for (int tech = UnitUtils.TECH_GREEN; tech <= UnitUtils.TECH_ELITE; tech++) {
+            assertTrue(settings.containsKey(UnitUtils.techConfigName(tech) + "TechRepairCost"));
+            assertTrue(settings.containsKey("RewardPointsFor" + UnitUtils.techConfigName(tech)));
+        }
+        for (int armor : new int[] { EquipmentType.T_ARMOR_STANDARD, EquipmentType.T_ARMOR_FERRO_FIBROUS,
+                                     EquipmentType.T_ARMOR_REACTIVE, EquipmentType.T_ARMOR_REFLECTIVE,
+                                     EquipmentType.T_ARMOR_HARDENED, EquipmentType.T_ARMOR_LIGHT_FERRO,
+                                     EquipmentType.T_ARMOR_HEAVY_FERRO, EquipmentType.T_ARMOR_STEALTH }) {
+            entity.setArmorType(armor);
+            String setting = "CostPoint" + UnitUtils.getArmorShortName(entity, Mek.LOC_LEFT_ARM);
+            assertTrue(settings.containsKey(setting), setting);
+        }
+    }
+
+    @Test
+    void regularTechniciansAreNotFree() {
+        campaign.set("AllowRegTechsToBeHired", true).set("RegTechHireCost", 25).set("UseAdvanceRepair", true);
+
+        send(new HireTechsCommand(), "2#" + UnitUtils.TECH_REG, hanse);
+
+        assertMessage("You've hired 2 Regular technicians!");
+        verify(hanse).addMoney(-50);
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "1, 7", "2, 8" })
+    void rewardPointsPayForBetterTechnicians(int techType, int cost) {
+        campaign.set("AllowTechsForRewards", true).set("UseAdvanceRepair", true).set("RewardPointsForReg", 7)
+              .set("RewardPointsForVet", 8);
+        when(hanse.getReward()).thenReturn(10);
+
+        send(new UseRewardPointsCommand(), "0#" + techType, hanse);
+
+        verify(hanse).addReward(-cost);
+        verify(hanse).addTotalTechs(techType, 1);
     }
 }

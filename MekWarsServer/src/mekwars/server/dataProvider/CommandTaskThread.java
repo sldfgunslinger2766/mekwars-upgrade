@@ -47,30 +47,38 @@ import java.util.Date;
 import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
 import mekwars.common.persistence.BinWriter;
+import mekwars.server.MWChatServer.LimitedLineReader;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.dataProvider.commands.All;
 
 /**
+ * Answers the requests that come over one connection. {@link Server} runs it in one of its threads.
  *
  * @author Imi (immanuel.scholz@gmx.de)
  */
-public class CommandTaskThread extends Thread {
+public class CommandTaskThread implements Runnable {
     private final static MMLogger LOGGER = MMLogger.create(CommandTaskThread.class);
 
+    private static final int LONGEST_LINE = 8_192;
+
+    private volatile boolean hasRequest = false;
     private Socket client;
     private CampaignData data;
 
     /**
-     * Create a new thread to handle an incoming call
+     * @param client the connection
+     * @param data   the data of the campaign
      */
     public CommandTaskThread(Socket client, CampaignData data) {
-        super("Command Task Thread");
-        try {
-            this.client = client;
-            this.data = data;
-        } catch (Exception ex) {
-            LOGGER.error(ex, "Error created a CommandTaskThread: {}", ex.getLocalizedMessage());
-        }
+        this.client = client;
+        this.data = data;
+    }
+
+    /**
+     * @return {@code true} if the client has asked for something
+     */
+    boolean hasRequest() {
+        return hasRequest;
     }
 
     /**
@@ -88,8 +96,10 @@ public class CommandTaskThread extends Thread {
         String timeStr;
 
         try {
-            bufferedReader = new BufferedReader(new InputStreamReader(client.getInputStream(), StandardCharsets.UTF_8));
+            bufferedReader = new LimitedLineReader(new InputStreamReader(client.getInputStream(), StandardCharsets.UTF_8),
+                  LONGEST_LINE);
             while ((cmdStr = readValue(bufferedReader, "cmd")) != null) {
+                hasRequest = true;
                 if ((out == null) && ClientFileRequest.isFileRequest(cmdStr)) {
                     new ClientFileRequest(Server.CLIENT_FILES,
                           () -> CampaignMain.campaignMain.getConfig("ForceUpdateKey"))
@@ -159,6 +169,9 @@ public class CommandTaskThread extends Thread {
             } catch (Exception e) {
                 LOGGER.error(e, "Not a socket exception: {}", e.getLocalizedMessage());
             }//end client.close() try
+        } catch (javax.net.ssl.SSLException ex) {
+            LOGGER.info("No encrypted connection with {}: {}. The client is too old, or does not trust the certificate.",
+                  client.getInetAddress(), ex.getMessage());
         } catch (java.net.SocketException ignored) {
         } catch (java.net.SocketTimeoutException ste) {
             try {

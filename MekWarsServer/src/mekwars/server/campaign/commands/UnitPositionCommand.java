@@ -53,6 +53,9 @@ import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
 
+/**
+ * Moves a unit to another position within its army.
+ */
 public class UnitPositionCommand implements Command {
 
     String syntax = "";

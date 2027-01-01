@@ -40,8 +40,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -276,6 +278,34 @@ class MarketTest {
         verify(buyer).addUnit(unit, true, true);
         verify(sellerHouse).addDispossessedPilot(unit, false);
         assertNull(market.getListingByID(0));
+    }
+
+    /** A faction whose name begins like that of the player must not be taken for the seller. */
+    @Test
+    void nameOfASellerMayBeTheBeginningOfAFaction() {
+        SHouse league = mock(SHouse.class);
+        when(league.getName()).thenReturn("Seller League");
+        doReturn(league).when(campaign.main()).getHouseFromPartialString("Seller", null);
+        SPlayer buyer = player("Buyer", mock(SHouse.class));
+
+        market.addListing("Seller", unit, 500, 0);
+        assertTrue(campaign.messages().contains("Seller: PL|SUS|41#" + Unit.STATUS_FOR_SALE));
+        market.getListingByID(0).placeBid("Buyer", 900);
+        market.tick();
+
+        verify(seller).addMoney(anyInt());
+        verify(buyer).addUnit(unit, true, true);
+    }
+
+    @Test
+    void factionsAreOnlyFoundByTheirWholeName() {
+        SHouse league = mock(SHouse.class);
+        when(league.getName()).thenReturn("Hanseatic League");
+        doReturn(league).when(campaign.main()).getHouseFromPartialString(startsWith("Hanse"), isNull());
+
+        assertNull(Market.findFaction("Hanse"));
+        assertEquals(league, Market.findFaction("Hanseatic League"));
+        assertEquals(league, Market.findFaction("Faction_Hanseatic League"));
     }
 
     @Test

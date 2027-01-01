@@ -74,9 +74,11 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
+import mekwars.server.campaign.pilot.skills.AstechSkill;
 import mekwars.server.campaign.pilot.skills.EdgeSkill;
 import mekwars.server.campaign.pilot.skills.MegaMekAbilitySkill;
 import mekwars.server.campaign.pilot.skills.SPilotSkill;
+import mekwars.server.campaign.pilot.skills.TraitSkill;
 import mekwars.server.campaign.pilot.skills.WeaponSpecialistSkill;
 import mekwars.server.campaign.util.SerializedMessage;
 
@@ -208,6 +210,18 @@ public class SPilot extends Pilot {
             // leveling Gunnery and Piloting.
             differential = 0;
         }
+        /*
+         * Adjust the differential for NaturalAptitudes. Push the differential
+         * towards the skill we want to get.
+         *
+         * Note that this "push" creates 2/4 gunners and 4/3 pilots.
+         */
+        if (getSkills().has(PilotSkill.NaturalAptitudeGunnerySkillID)) {
+            differential++;
+        }
+        if (getSkills().has(PilotSkill.NaturalAptitudePilotingSkillID)) {
+            differential--;
+        }
 
         // save BV for before and after comparison
         int oldBV = unit.getBVForMatch();
@@ -301,6 +315,9 @@ public class SPilot extends Pilot {
         if (!shouldLevelUp && !shouldLevelDown && pilotsCanGainSkills) {
 
             int chanceToGainSkill = house.getIntegerConfig("SkillLevelChance");
+            if (unit.getPilot().getSkills().has(PilotSkill.GiftedID)) {
+                chanceToGainSkill += house.getIntegerConfig("GiftedPercent");
+            }
 
             int dieRoll = CampaignMain.campaignMain.getRandomNumber(100) + 1;
             if (dieRoll < chanceToGainSkill) {
@@ -356,8 +373,9 @@ public class SPilot extends Pilot {
             }
 
             /*
-             * Check to make sure that the piloting/gunnery level rolled isn't
-             * going to break the caps.
+             * The natural aptitude skills sometimes make it possible to get an
+             * otherwise banned level up. Check to make sure that the
+             * piloting/gunnery level rolled isn't going to break the caps.
              *
              * If there is an underage, check the opposite skill and switch the
              * upgrade if possible. If a flip isn't allowed, don't return and
@@ -454,6 +472,11 @@ public class SPilot extends Pilot {
                     skillToAdd = (SPilotSkill) getSkills().getPilotSkill(PilotSkill.EdgeSkillID);
                     ((EdgeSkill) skillToAdd).setLevel(skillToAdd.getLevel() + 1);
                 }
+            } else if (skillToAdd instanceof AstechSkill) {
+                if (getSkills().has(PilotSkill.AsTechSkillID)) {
+                    skillToAdd = (SPilotSkill) getSkills().getPilotSkill(PilotSkill.AsTechSkillID);
+                    ((AstechSkill) skillToAdd).setLevel(skillToAdd.getLevel() + 1);
+                }
             }
 
             skillToAdd.addToPilot(this);
@@ -461,6 +484,10 @@ public class SPilot extends Pilot {
             unit.setPilot(this);// refresh pilot! HACKY! CHANGE!
 
             int newBV = unit.getBVForMatch();
+
+            if (skillToAdd instanceof AstechSkill && !CampaignMain.campaignMain.isUsingAdvanceRepair()) {
+                CampaignMain.campaignMain.toUser(String.format("PL|SF|%s", owner.getFreeBays()), owner.getName(), false);
+            }
 
             String toSend = String.format(". %s gained the %s skill", getName(), skillToAdd.getName());
 
@@ -484,78 +511,110 @@ public class SPilot extends Pilot {
         return "";
     }// end checkForPilotSkillImprovement
 
-    /*
-     * Thanks to Helge from MegaMekNet for the code snippet.
+    /**
+     * Writes the pilot as a message to the client, with the names of the skills. The fields are read by their order, so it
+     * must not change.
+     *
+     * @param delimiter the text between the fields
+     *
+     * @return the text
      */
-
-    public String toFileFormat(String delimiter, boolean toPlayer) {
+    public String toClientText(String delimiter) {
         SerializedMessage result = new SerializedMessage(delimiter);
+        appendExperienceAndSkills(result);
+        result.append(getSkills().size());
+        for (PilotSkill skill : getSkills().getPilotSkills()) {
+            SPilotSkill pilotSkill = (SPilotSkill) skill;
+            result.append(pilotSkill.getId());
+            result.append(pilotSkill.getName());
+            result.append(pilotSkill.getLevel());
+            result.append(pilotSkill.getAbbreviation());
+            appendDetails(result, pilotSkill);
+        }
+        result.append(getKills());
+
+        // the client shows the hits by the rules of BattleTech: a pilot with less than one hit has one
+        int shownHits = 0;
+        if (CampaignMain.campaignMain.getBooleanConfig("AllowPilotDamageToTransfer") && (getHits() != 0)) {
+            shownHits = Math.max(1,
+                  getHits() / CampaignMain.campaignMain.getIntegerConfig("AmountOfDamagePerPilotHit"));
+        }
+        result.append(shownHits);
+        return result.toString();
+    }
+
+    /**
+     * Writes the pilot for a saved file, which {@link #fromFileFormat(String, String)} reads. The fields are read by their
+     * order, so it must not change.
+     *
+     * @param delimiter the text between the fields
+     *
+     * @return the text
+     */
+    public String toSaveText(String delimiter) {
+        SerializedMessage result = new SerializedMessage(delimiter);
+        appendExperienceAndSkills(result);
+        result.append(getSkills().size());
+        for (PilotSkill skill : getSkills().getPilotSkills()) {
+            SPilotSkill pilotSkill = (SPilotSkill) skill;
+            result.append(pilotSkill.getId());
+            result.append(pilotSkill.getLevel());
+            appendDetails(result, pilotSkill);
+        }
+        result.append(getKills());
+        if (getCurrentFaction().isBlank()) {
+            result.append(CampaignMain.campaignMain.getConfig("NewbieHouseName"));
+        } else {
+            result.append(getCurrentFaction());
+        }
+        result.append(getPilotId());
+        result.append(CampaignMain.campaignMain.getBooleanConfig("AllowPilotDamageToTransfer") ? getHits() : 0);
+        result.append(0);// unused
+        return result.toString();
+    }
+
+    private void appendExperienceAndSkills(SerializedMessage result) {
         result.append(getName());
         result.append(getExperience());
         result.append(getGunnery());
         result.append(getPiloting());
-        result.append(getSkills().size());
-        for (PilotSkill skill : getSkills().getPilotSkills()) {
-            SPilotSkill sk = (SPilotSkill) skill;
-            result.append(sk.getId());
-            if (toPlayer) {
-                result.append(sk.getName());
-            }
-            result.append(sk.getLevel());
-            if (toPlayer) {
-                result.append(sk.getAbbreviation());
-            }
-            if (sk instanceof WeaponSpecialistSkill) {
-                result.append(getWeapon());
-            }
-            if ((sk instanceof MegaMekAbilitySkill abilitySkill) && abilitySkill.getAbility().hasChoice()) {
-                result.append(getAbilityChoice(sk.getId()));
-            }
-            if (sk instanceof EdgeSkill) {
-                result.append(((EdgeSkill) sk).getTac());
-                result.append(((EdgeSkill) sk).getKO());
-                result.append(((EdgeSkill) sk).getHeadHit());
-                result.append(((EdgeSkill) sk).getExplosion());
-            }
+    }
 
+    /** Adds the values that only some skills have. */
+    private void appendDetails(SerializedMessage result, SPilotSkill skill) {
+        if (skill instanceof WeaponSpecialistSkill) {
+            result.append(getWeapon());
         }
-        result.append(getKills());
-        if (!toPlayer) {
-            if (!getCurrentFaction().trim().isEmpty()) {
-                result.append(getCurrentFaction());
-            } else {
-                result.append(CampaignMain.campaignMain.getConfig("NewbieHouseName"));
-            }
-            result.append(getPilotId());
+        if (skill instanceof TraitSkill) {
+            result.append(getTraitName());
         }
-        if (CampaignMain.campaignMain.getBooleanConfig("AllowPilotDamageToTransfer")) {
-            if (toPlayer) {
+        if ((skill instanceof MegaMekAbilitySkill abilitySkill) && abilitySkill.getAbility().hasChoice()) {
+            result.append(getAbilityChoice(skill.getId()));
+        }
+        if (skill instanceof EdgeSkill edge) {
+            result.append(edge.getTac());
+            result.append(edge.getKO());
+            result.append(edge.getHeadHit());
+            result.append(edge.getExplosion());
+        }
+    }
 
-                // recalculate the number of hits a pilot has for CBT standards
-                // If you have less then AllowPilotDamageToTransfer but greater
-                // then 0
-                // then set to 1
-                int hits = 0;
-                if (getHits() != 0) {
-                    hits = Math.max(1,
-                          getHits() / CampaignMain.campaignMain.getIntegerConfig("AmountOfDamagePerPilotHit"));
-                }
-                result.append(hits);
-            } else {
-                result.append(getHits());
-            }
-        } else {
-            result.append(0);
-        }
-
-        if (!toPlayer) {
-            result.append(0);// unused var
-        }
-
-        return result.toString();
+    /**
+     * @param delimiter the text between the fields
+     * @param toPlayer   {@code true} for the message to the client, {@code false} for the saved text
+     * @return the text
+     *
+     * @deprecated use {@link #toClientText(String)} or {@link #toSaveText(String)}
+     */
+    @Deprecated(since = "0.8.0", forRemoval = true)
+    public String toFileFormat(String delimiter, boolean toPlayer) {
+        return toPlayer ? toClientText(delimiter) : toSaveText(delimiter);
     }
 
     public void fromFileFormat(String s, String delimiter) {
+
+        TraitSkill traitSkill = null;
+
         try {
             StringTokenizer stringTokenizer = new StringTokenizer(s, delimiter);
 
@@ -571,10 +630,23 @@ public class SPilot extends Pilot {
             for (int i = 0; i < skills; i++) {
                 SPilotSkill skill = SPilotSkills.getPilotSkill(TokenReader.readInt(stringTokenizer));
                 int level = TokenReader.readInt(stringTokenizer);
+                if (skill instanceof AstechSkill) {
+                    skill = new AstechSkill(PilotSkill.AsTechSkillID);
+                }
 
                 if (skill instanceof WeaponSpecialistSkill) {
                     setWeapon(TokenReader.readString(stringTokenizer));
                 }
+                if (skill instanceof TraitSkill) {
+                    String traitName = TokenReader.readString(stringTokenizer);
+
+                    if (traitName.equalsIgnoreCase("none")) {
+                        traitSkill = (TraitSkill) skill;
+                    } else {
+                        setTraitName(traitName);
+                    }
+                }
+
                 if ((skill instanceof MegaMekAbilitySkill abilitySkill) && abilitySkill.getAbility().hasChoice()) {
                     setAbilityChoice(skill.getId(), TokenReader.readString(stringTokenizer));
                 }
@@ -601,6 +673,15 @@ public class SPilot extends Pilot {
             setHits(TokenReader.readInt(stringTokenizer));
 
             TokenReader.readString(stringTokenizer);
+
+            /*
+             * sometimes a pilot doesn't get assigned a skill this code fixes
+             * that however, the Trait skill needs a house name other wise they
+             * default to common.
+             */
+            if (traitSkill != null) {
+                traitSkill.assignTrait(this);
+            }
 
             if (getPilotId() == -1) {
                 setPilotId(CampaignMain.campaignMain.getAndUpdateCurrentPilotID());

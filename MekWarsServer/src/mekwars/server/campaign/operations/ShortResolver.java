@@ -62,17 +62,24 @@ import mekwars.common.House;
 import mekwars.common.Unit;
 import mekwars.common.UnitFactory;
 import mekwars.common.campaign.operations.Operation;
+import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.threads.ThreadManager;
 import mekwars.common.util.StringUtils;
+import mekwars.common.util.UnitFileNames;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.bot.BotSettings;
+import mekwars.server.campaign.months.CampaignMonths;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.util.ELORanking;
 import mekwars.server.util.BattleToJSON;
 
+/**
+ * Works out what the result of a battle means for the campaign: pay, experience, salvage, repairs, pilots, and
+ * influence on the planet.
+ */
 public class ShortResolver {
     private static final MMLogger LOGGER = MMLogger.create(ShortResolver.class);
 
@@ -490,7 +497,7 @@ public class ShortResolver {
             // refresh all armies and review all legal operations
             for (mekwars.server.campaign.SArmy currA : currPlayer.getArmies()) {
                 currA.setBV(0);// force BV recalculation
-                CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toString(true, "%"),
+                CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toClientText("%"),
                       currA.getPlayerName(),
                       false);
                 CampaignMain.campaignMain.getOpsManager().checkOperations(currA, true);
@@ -500,7 +507,8 @@ public class ShortResolver {
 
             // set immunity && make unbusy
             CampaignMain.campaignMain.getImmunityThread().addImmunePlayer(currPlayer);
-            if (so.isFromReserve()) {
+            boolean hasDowntime = CampaignMonths.endBattle(currPlayer, nonDestructionMode);
+            if (so.isFromReserve() || hasDowntime) {
                 currPlayer.setFighting(false, true);
             } else {
                 currPlayer.setFighting(false);
@@ -519,7 +527,8 @@ public class ShortResolver {
              * need it to avoid games, so they can scrap units without cost and
              * reset in SOL.
              */
-            if (!so.isFromReserve() && CampaignMain.campaignMain.getBooleanConfig("ForcedDeactivation")) {
+            if (!so.isFromReserve() && !hasDowntime &&
+                      CampaignMain.campaignMain.getBooleanConfig("ForcedDeactivation")) {
                 currPlayer.setActive(false);
                 CampaignMain.campaignMain.toUser(
                       "You've left the front lines to repair and refit, and are now in reserve.",
@@ -559,6 +568,8 @@ public class ShortResolver {
 
         // reset any old trees/variables/etc
         resetVariables();
+        // without this, the winner of the previous battle would get the salvage
+        shortOp = so;
 
         // get the players
         mekwars.server.campaign.SPlayer winner = CampaignMain.campaignMain.getPlayer(winnerName);
@@ -769,7 +780,7 @@ public class ShortResolver {
         if (winner != null) {
             for (mekwars.server.campaign.SArmy currA : winner.getArmies()) {
                 currA.setBV(0);
-                CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toString(true, "%"),
+                CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toClientText("%"),
                       currA.getPlayerName(),
                       false);
                 CampaignMain.campaignMain.getOpsManager().checkOperations(currA, true);
@@ -802,7 +813,9 @@ public class ShortResolver {
         // set immunity && make unbusy
         LOGGER.debug("Autoreporting debug [" + so.getShortID() + "]:" + "set immunity && make unbusy");
         CampaignMain.campaignMain.getImmunityThread().addImmunePlayer(winner);
-        if (so.isFromReserve() && (winner != null)) {
+        boolean hasDowntime = (winner != null) && CampaignMonths.endBattle(winner, nonDestructionMode);
+        CampaignMonths.endBattle(loser, nonDestructionMode);
+        if ((so.isFromReserve() || hasDowntime) && (winner != null)) {
             winner.setFighting(false, true);// return AFR players to reserve
         } else if (winner != null) {
             winner.setFighting(false);
@@ -816,6 +829,7 @@ public class ShortResolver {
          */
         LOGGER.debug("Autoreporting debug [" + so.getShortID() + "]:" + "send winner to reserve");
         if (!so.isFromReserve() &&
+                  !hasDowntime &&
                   CampaignMain.campaignMain.getBooleanConfig("ForcedDeactivation") &&
                   (winner != null)) {
             winner.setActive(false);
@@ -1754,7 +1768,7 @@ public class ShortResolver {
             // of units whic hlive through a game without any change in their
             // info is exceedingly
             // small. As such, send a unit update.
-            CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toString(true),
+            CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toClientText(),
                   ownerName,
                   false);
 
@@ -1906,7 +1920,7 @@ public class ShortResolver {
                 }
 
                 // winner recovered own unit. send update.
-                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toString(true),
+                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toClientText(),
                       oldOwnerName,
                       false);
 
@@ -2009,7 +2023,7 @@ public class ShortResolver {
                 }
 
                 // winner recovered own unit. send update.
-                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toString(true),
+                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toClientText(),
                       oldOwnerName,
                       false);
 
@@ -2112,7 +2126,7 @@ public class ShortResolver {
                 }
 
                 // winner recovered own unit. send update.
-                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toString(true),
+                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toClientText(),
                       oldOwnerName,
                       false);
 
@@ -2301,7 +2315,7 @@ public class ShortResolver {
             else {// old owner
 
                 // whether pilot lived or not, send a PL|UU
-                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toString(true),
+                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toClientText(),
                       oldOwnerName,
                       false);
 
@@ -3966,7 +3980,7 @@ public class ShortResolver {
                                       oEntity.isSalvagable()) {
                                 unit = new mekwars.server.campaign.SUnit(oEntity.getID(),
                                       "Salvaged Support Unit",
-                                      oEntity.getUnitFileName());
+                                      UnitFileNames.toFileName(oEntity.getUnitFileName()));
                                 CampaignMain.campaignMain.getPlayer(oEntity.getOwnerName()).addUnit(unit, true);
                             } else {
                                 continue;
@@ -4347,7 +4361,7 @@ public class ShortResolver {
                                                        "|" +
                                                        unit.getWeightClass() +
                                                        "|" +
-                                                       ((SPilot) unit.getPilot()).toFileFormat("#", true),
+                                                       ((SPilot) unit.getPilot()).toClientText("#"),
                       owner.getName(),
                       false);
                 owner.getPersonalPilotQueue().checkQueueAndWarn(owner.getName(), unit.getType(), unit.getWeightClass());
@@ -4430,8 +4444,7 @@ public class ShortResolver {
                                                                    "|" +
                                                                    currUnit.getWeightClass() +
                                                                    "|" +
-                                                                   ((SPilot) currUnit.getPilot()).toFileFormat("#",
-                                                                         true), pickupPlayer.getName(), false);
+                                                                   ((SPilot) currUnit.getPilot()).toClientText("#"), pickupPlayer.getName(), false);
                             pickupPlayer.getPersonalPilotQueue()
                                   .checkQueueAndWarn(pickupPlayer.getName(),
                                         currUnit.getType(),
@@ -4482,6 +4495,11 @@ public class ShortResolver {
                     survivalChance = minChance;
                 }
 
+                // plus up his survival if he's got ill wilderness traning? huh?
+                if (currUnit.getPilot().getSkills().has(PilotSkill.SurvivalistSkillID)) {
+                    survivalChance += 20;
+                }
+
                 // survived. let the player know and return.
                 if (CampaignMain.campaignMain.getRandomNumber(100) < survivalChance) {
                     toReturn[0] = Boolean.parseBoolean("true");
@@ -4512,7 +4530,7 @@ public class ShortResolver {
                         pickupPlayer.getPersonalPilotQueue().addPilot(currUnit.getPilot(), currUnit.getWeightClass());
                         CampaignMain.campaignMain.toUser("PL|PPQ|" +
                                                                pickupPlayer.getPersonalPilotQueue()
-                                                                     .toString(true),
+                                                                     .toClientText(),
                               pickupPlayer.getName(),
                               false);
                     } else {
@@ -4570,7 +4588,7 @@ public class ShortResolver {
                     int survivalChance = target.getInfluence()
                                                .getInfluence(currEntity.getOwner().getHouseFightingFor().getId());
 
-                    // always give them a fighting chance.
+                    // always give them a fighting chance. no survivalist
                     // adjustment.
                     int minChance = CampaignMain.campaignMain.getIntegerConfig("BasePilotSurvival");
                     if (survivalChance < minChance) {
@@ -4680,6 +4698,11 @@ public class ShortResolver {
                 survivalChance = minChance;
             }
 
+            // plus up his survival if he's got ill wilderness traning? huh?
+            if (currUnit.getPilot().getSkills().has(PilotSkill.SurvivalistSkillID)) {
+                survivalChance += 20;
+            }
+
             /*
              * Unique to in-mek pilots (engine kills). Penalty for being in a
              * stationary unit when the capture crews come around and sweep the
@@ -4718,7 +4741,7 @@ public class ShortResolver {
                 if (CampaignMain.campaignMain.getBooleanConfig("AllowPersonalPilotQueues")) {
                     pickupPlayer.getPersonalPilotQueue().addPilot(currUnit.getPilot(), currUnit.getWeightClass());
                     CampaignMain.campaignMain.toUser("PL|PPQ|" +
-                                                           pickupPlayer.getPersonalPilotQueue().toString(true),
+                                                           pickupPlayer.getPersonalPilotQueue().toClientText(),
                           pickupPlayer.getName(),
                           false);
                 } else {
@@ -5140,6 +5163,10 @@ public class ShortResolver {
         if (so.isBotBattle()) {
             totalXPforUnit = CampaignMain.campaignMain.getBotPlayerManager().getSettings()
                                    .scaleExperience(totalXPforUnit);
+        }
+
+        if (currU.getPilot().getSkills().has(PilotSkill.QuickStudyID)) {
+            totalXPforUnit = (int) (totalXPforUnit * 1.05);
         }
 
         // set experience

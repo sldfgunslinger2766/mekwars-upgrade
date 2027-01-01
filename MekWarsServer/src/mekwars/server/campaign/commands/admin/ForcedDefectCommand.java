@@ -50,9 +50,19 @@
 package mekwars.server.campaign.commands.admin;
 
 
-import mekwars.server.campaign.CampaignMain;
+import java.text.MessageFormat;
+import java.util.ResourceBundle;
 
+import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SinglePlayerFactions;
+
+/**
+ * Moves a player to another faction, whatever the rules for defections are. This is the only way to put a second player
+ * into a single player faction.
+ */
 public class ForcedDefectCommand implements mekwars.server.campaign.commands.Command {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.server.campaign.commands.messages");
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "Player Name#Faction Name";
@@ -108,10 +118,15 @@ public class ForcedDefectCommand implements mekwars.server.campaign.commands.Com
 
         //make the move
         String clientVersion = p.getPlayerClientVersion();
-        p.getMyHouse().removeLeader(p.getName());
+        mekwars.server.campaign.SHouse oldFaction = p.getMyHouse();
+        oldFaction.removeLeader(p.getName());
         p.getMyHouse().removePlayer(p, false);
         p.setMyHouse(h);
         p.setSubFaction(h.getZeroLevelSubFaction());
+        if (h.isSinglePlayerFaction() && !h.hasLeaders()) {
+            // the faction belongs to this player now
+            h.addLeader(p.getName());
+        }
 
         //log the player into his new faction
         if (playerOnline) {
@@ -129,6 +144,13 @@ public class ForcedDefectCommand implements mekwars.server.campaign.commands.Com
         CampaignMain.campaignMain.doSendModMail("NOTE",
               Username + " forced " + p.getName() + " to defect to " + h.getName());
         p.setPlayerClientVersion(clientVersion);
+        CampaignMain.campaignMain.forceSavePlayer(p);
+
+        // an administrator may want to bring the player back, so the faction stays
+        if (!oldFaction.equals(h) && SinglePlayerFactions.isLastPlayer(oldFaction, p.getName())) {
+            CampaignMain.campaignMain.toUser("AM:" + MessageFormat.format(MESSAGES.getString("faction.leftEmpty"),
+                  oldFaction.getName()), Username, true);
+        }
 
     }
 

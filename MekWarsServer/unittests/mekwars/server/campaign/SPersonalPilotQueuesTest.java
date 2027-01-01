@@ -105,7 +105,7 @@ class SPersonalPilotQueuesTest {
         queues.addPilot(new SPilot("Flyer", 4, 6), Unit.AERO, Unit.MEDIUM);
         SPersonalPilotQueues loaded = new SPersonalPilotQueues();
 
-        loaded.fromString(queues.toString(false), "$");
+        loaded.fromString(queues.toSaveText(), "$");
 
         assertEquals(List.of("Walker"), names(loaded, Unit.MEK, Unit.ASSAULT));
         assertEquals(List.of("Proto"), names(loaded, Unit.PROTOMEK, Unit.LIGHT));
@@ -122,7 +122,7 @@ class SPersonalPilotQueuesTest {
         }
         SPersonalPilotQueues loaded = new SPersonalPilotQueues();
 
-        loaded.fromString(queues.toString(false), "$");
+        loaded.fromString(queues.toSaveText(), "$");
 
         // the random number is 0, so the oldest go first
         assertEquals(List.of("C", "D"), names(loaded, type, Unit.LIGHT));

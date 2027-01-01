@@ -34,6 +34,7 @@
 package mekwars.dedicatedhost;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -43,6 +44,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -53,13 +55,17 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import megamek.server.Server;
 import mekwars.common.campaign.CUser;
+import mekwars.common.campaign.operations.BattleRole;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
+import mekwars.common.campaign.operations.MapAllowance;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -119,11 +125,17 @@ class MWDedHostCommandTest {
         set("commands", new HashMap<>());
         doNothing().when(host).setGameMasterPermission(any());
         doNothing().when(host).setHiddenUnitsLimit(any());
+        doNothing().when(host).setBattleRole(any());
+        doNothing().when(host).setMapAllowance(any());
 
         host.parseDedDataInput("GMP|Referee|true");
         host.parseDedDataInput("HUL|3|2");
+        host.parseDedDataInput("BTR|Hanse|FIGHTER|a1b2");
+        host.parseDedDataInput("MRA|Hanse|12|2");
 
         verify(host).setGameMasterPermission(new GameMasterPermission("Referee", true));
+        verify(host).setBattleRole(new BattleRole("Hanse", BattleRole.Role.FIGHTER, "a1b2"));
+        verify(host).setMapAllowance(new MapAllowance("Hanse", 12, 2));
         verify(host).setHiddenUnitsLimit(new HiddenUnitsLimit(HiddenUnitsLimit.Type.UNITS, 2));
     }
 
@@ -252,6 +264,32 @@ class MWDedHostCommandTest {
 
         verify(config).setParam("MAXSAVEDGAMEDAYS", "3");
         verify(host).sendChat(eq("/mail Owner, I purge saved games that are 3 days old, or older."));
+    }
+
+    @Test
+    void stopDoesNotHoldUpTheNextCommand() {
+        set("myServer", mock(Server.class));
+        assertTimeout(Duration.ofSeconds(3), () -> message("Owner", "stop"));
+        verify(host).stopHost();
+        assertTrue(sent().getLast().contains("used the stop command"));
+    }
+
+    @Test
+    void restartDoesNotHoldUpOtherMessages() {
+        doNothing().when(host).planRestart(any());
+        assertTimeout(Duration.ofSeconds(3), () -> message("Owner", "restart"));
+        verify(host).stopHost();
+        verify(host).planRestart(any());
+        assertTrue(sent().getLast().contains("used the restart command"));
+    }
+
+    @Test
+    void noCommandsAreTakenBeforeARestart() {
+        doReturn(true).when(host).isRestartPlanned();
+        message("Owner", "start");
+        message("Owner", "restart");
+        verify(host, never()).startHost(anyBoolean(), anyBoolean(), anyBoolean());
+        verify(host, never()).planRestart(any());
     }
 
     @Test

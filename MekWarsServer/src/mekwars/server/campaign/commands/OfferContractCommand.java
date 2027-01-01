@@ -51,6 +51,10 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Offers a contract to a mercenary. It has a payment, a duration, and a type that says what counts as fulfillment, such
+ * as experience or land.
+ */
 public class OfferContractCommand implements Command {
     int accessLevel = 0;
     String syntax = "";

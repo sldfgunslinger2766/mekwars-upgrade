@@ -52,6 +52,10 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.server.campaign.CampaignMain;
 
 //Syntax updateoperations
+/**
+ * Reads the operations from their files again, and checks which of them the armies can still play. The campaign must be
+ * locked.
+ */
 public class UpdateOperationsCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

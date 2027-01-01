@@ -62,6 +62,9 @@ import javax.swing.SwingConstants;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.SpringLayoutHelper;
 
+/**
+ * The part of the server settings for technicians, such as what they cost and how many players can have.
+ */
 public class TechnicianPanel extends JPanel {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.TechnicianPanel");

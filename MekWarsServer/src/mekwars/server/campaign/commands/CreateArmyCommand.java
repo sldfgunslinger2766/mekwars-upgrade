@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Creates a new army without units.
+ */
 public class CreateArmyCommand implements Command {
 
     int accessLevel = 0;
@@ -175,8 +178,9 @@ public class CreateArmyCommand implements Command {
         }
 
 
+        p.setSave();
         //send relevant data to client
-        CampaignMain.campaignMain.toUser("PL|SAD|" + p.getArmy(i).toString(true, "%"), Username, false);
+        CampaignMain.campaignMain.toUser("PL|SAD|" + p.getArmy(i).toClientText("%"), Username, false);
         CampaignMain.campaignMain.toUser("AM:Created a new Army (#" + p.getArmy(i).getID() + ").",
               Username,
               true);

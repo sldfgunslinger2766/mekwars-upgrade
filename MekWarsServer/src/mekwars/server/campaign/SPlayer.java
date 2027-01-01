@@ -60,6 +60,7 @@ import mekwars.common.Player;
 import mekwars.common.SubFaction;
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
+import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.flags.PlayerFlags;
 import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitComponents;
@@ -70,7 +71,10 @@ import mekwars.server.campaign.market.IBuyer;
 import mekwars.server.campaign.market.ISeller;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
+import mekwars.server.campaign.months.PlayerMonth;
 import mekwars.server.campaign.pilot.SPilot;
+import mekwars.server.campaign.saves.MissingFactionException;
+import mekwars.server.campaign.saves.PlayerFiles;
 import mekwars.server.campaign.util.ExclusionList;
 import mekwars.server.campaign.util.OpponentListHelper;
 import mekwars.server.campaign.util.SerializedMessage;
@@ -106,6 +110,10 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     private final ExclusionList exclusionList = new ExclusionList();
     private final UnitComponents unitParts = new UnitComponents();
     public volatile int leechCount = 0;
+    /** The start of the permanent number in the saved text */
+    public static final String ID_PREFIX = "ID";
+    /** The permanent number, or 0 if the player has none yet */
+    private int playerId = 0;
     boolean isLoading = false; // Player was getting saved multiple times
     private String name = "";
     private String fluffText = "";
@@ -126,6 +134,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     private Vector<SUnit> units = new Vector<>(1, 1);
     private Vector<SArmy> armies = new Vector<>(1, 1);
     private String phaseMC = ACTIVE_MC;
+    private final PlayerMonth playerMonth = new PlayerMonth();
     private String discordID = ""; //@salient will be set by DiscordInfo
     private int scrapsThisTick = 0;
     private int donationsThisTick = 0;
@@ -302,6 +311,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return toReturn.toString();
     }
 
+    /**
+     * Calculates what the player pays for all units above the limits of their hangar.
+     *
+     * @return the penalty for all unit types and weight classes
+     */
     public int calculateTotalHangarPenalty() {
         int penalty = 0;
         for (int type = Unit.MEK; type < Unit.MAX_BUILD; type++) {
@@ -312,6 +326,13 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return penalty;
     }
 
+    /**
+     * Calculates the hangar penalty for a unit type and weight class if the player had one more of them.
+     *
+     * @param type the unit type
+     * @param weight the weight class
+     * @return the penalty for all units above the limit, or 0
+     */
     public int calculateHangarPenaltyForNextPurchase(int type, int weight) {
         int penalty = 0;
 
@@ -332,6 +353,14 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return penalty;
     }
 
+    /**
+     * Calculates what the player pays for the units of a type and weight class above the limit. The setting
+     * {@code SlidingHangarLimitModifier} decides how fast it rises.
+     *
+     * @param type_id the unit type
+     * @param weightclass the weight class
+     * @return the penalty, or 0
+     */
     public int calculateHangarPenalty(int type_id, int weightclass) {
         if (!hasHangarPenalty(type_id, weightclass)) {
             return 0;
@@ -404,7 +433,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             if (currA.getUnitPosition(unitid) > -1) {
                 currA.removeUnit(unitid);
                 if (sendArmyUpdate) {
-                    CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toString(true, "%"), name, false);
+                    CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toClientText("%"), name, false);
                     CampaignMain.campaignMain.getOpsManager().checkOperations(currA, true);// update
                     // legal
                     // ops
@@ -643,7 +672,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             SUnit unit = okUnitsData.elementAt(rnd);// get unit @ rnd location
             unit.setUnmaintainedStatus();// make it unmaintained
             numUnmaintained++;
-            CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toString(true), name, false);
+            CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(), name, false);
             okUnitsData.remove(rnd);// and remove it from the vector
 
         }// end while(no free bays)
@@ -662,6 +691,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
         int free = getTotalMekBays();
         int totalProtos = 0;
+        boolean advanceRep = CampaignMain.campaignMain.isUsingAdvanceRepair();
 
         /*
          * Loop through all units. Those with STATUS_OK and STATUS_FORSALE take
@@ -684,7 +714,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                 }
 
                 // proto counting
-                if (currU.getEntity() instanceof ProtoMek) {
+                if ((currU.getEntity() instanceof ProtoMek) && !advanceRep) {
+                    if (!currU.getPilot().getSkills().has(PilotSkill.AsTechSkillID)) {
+                        totalProtos++;
+                    }
+                } else if (currU.getEntity() instanceof ProtoMek) {
                     totalProtos++;
                 }
 
@@ -787,6 +821,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return baysOwned;
     }
 
+    /**
+     * Sets how many bays the player has bought. The setting {@code MaxBaysToBuy} is the limit, unless it is -1.
+     *
+     * @param bays the number of bays
+     */
     public void setBaysOwned(int bays) {
 
         int maxBays = 0;
@@ -1004,6 +1043,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return rating;
     }
 
+    /**
+     * Sets the ELO rating of the player. All clients are told, unless the setting {@code HideELO} is on.
+     *
+     * @param d the new rating
+     */
     public void setRating(double d) {
         rating = d;
 
@@ -1032,6 +1076,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return bd.doubleValue();
     }
 
+    /**
+     * Returns the text that the player has written about themselves.
+     *
+     * @return the text, or an empty text if there is none
+     */
     public String getFluffText() {
         if ((fluffText.length() > 0) && !fluffText.equals(" ") && !fluffText.equals("0")) {
             return fluffText;
@@ -1039,6 +1088,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return "";
     }
 
+    /**
+     * Sets the text that the player has written about themselves.
+     *
+     * @param s the text
+     */
     public void setFluffText(String s) {
         fluffText = s;
 
@@ -1380,6 +1434,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
     // SPECIAL USE METHODS (PRIVATE OR PUBLIC&STATIC)
 
+    /**
+     * Replaces all armies of the player.
+     *
+     * @param v the armies
+     */
     public void setArmies(java.util.Vector<mekwars.server.campaign.SArmy> v) {
         armies = v;
         setSave();
@@ -1396,6 +1455,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         weightedArmyNumber = -1;
     }
 
+    /**
+     * Resets the player to a new one in the training faction. They lose their units, armies, money and everything else.
+     *
+     * @param confirm must be "CONFIRM"; otherwise nothing happens
+     */
     public void reset(String confirm) {
 
         if (!confirm.equals("CONFIRM")) {
@@ -1434,6 +1498,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
     // METHODS TO CHECK/COMMENT
 
+    /**
+     * Sets the password record of the player, which also has their access level.
+     *
+     * @param pass the record; {@code null} is ignored
+     */
     public void setPassword(MWPasswdRecord pass) {
         if (pass == null) {
             return;
@@ -1503,7 +1572,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         armies = new java.util.Vector<mekwars.server.campaign.SArmy>(1, 1);
 
         if (sendStatus) {
-            CampaignMain.campaignMain.toUser("PS|" + this.toString(true), name, false);
+            CampaignMain.campaignMain.toUser("PS|" + this.toClientText(), name, false);
         }
 
         setSave();
@@ -1632,6 +1701,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return id;
     }
 
+    /**
+     * Finds an ID for a new army.
+     *
+     * @return an ID that no army of the player has
+     */
     public int getFreeArmyId() {
         int i = 0;
         boolean free = false;
@@ -1956,6 +2030,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     //    }
 
     //@salient send msg to self
+    /**
+     * Sends the player a text, which appears in their chat.
+     *
+     * @param msg the text
+     */
     public void toSelf(String msg) {
         CampaignMain.campaignMain.toUser(msg, getName(), true);
     }
@@ -1967,6 +2046,12 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     //@salient - do the same as above but also some other BV calcs.
+    /**
+     * Adds up the battle value of all units of the player for mini campaigns. The settings {@code LockedUnits_RemoveBV}
+     * and {@code IgnoreAeroBV} leave out locked units and Aero units.
+     *
+     * @return the battle value
+     */
     public int getHangarBVforMC() {
         int bv = 0;
         boolean removeLockedBV = getMyHouse().getBooleanConfig("LockedUnits_RemoveBV");
@@ -2020,6 +2105,12 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     // set the current amount of reward points a player has.
+    /**
+     * Sets the reward points of the player and tells their client. The number stays between 0 and the setting
+     * {@code XPRewardCap}.
+     *
+     * @param i the number of reward points
+     */
     public void setReward(int i) {
         rewardPoints = i;
         if (rewardPoints > (Integer.parseInt(getMyHouse().getConfig("XPRewardCap")))) {
@@ -2067,6 +2158,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     //@salient
+    /**
+     * Calculates how many units the player can still make for free.
+     *
+     * @return the number of units left
+     */
     public int getRemainingMekTokens() {
         int limit = getMyHouse().getIntegerConfig("FreeBuild_Limit");
 
@@ -2150,6 +2246,9 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     private void setPhaseActiveMC() {phaseMC = ACTIVE_MC;}
 
     //@salient will be used here and in a command.
+    /**
+     * Tells the player how far their hangar is from the next cycle of the mini campaign.
+     */
     public void reportStatusMC() {
         int minBVLimit = getMyHouse().getIntegerConfig("MinBV_HangarRestock");
         int percentBVLimit = getMyHouse().getIntegerConfig("Percent_HangarRestock");
@@ -2200,6 +2299,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     //@salient
+    /**
+     * Checks if the player has a balance of money, which can also be a debt.
+     *
+     * @return {@code true} if it is not 0
+     */
     public boolean hasMoney() {
         return getMoney() != 0;
     }
@@ -2294,7 +2398,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
          * above), along with total and free bay/tech info.
          */
         if (sendUpdates) {
-            CampaignMain.campaignMain.toUser("PL|HD|" + sUnit.toString(true), name, false);
+            CampaignMain.campaignMain.toUser("PL|HD|" + sUnit.toClientText(), name, false);
             CampaignMain.campaignMain.toUser("PL|SUS|" + sUnit.getId() + "#" + sUnit.getStatus(), name, false);
             CampaignMain.campaignMain.toUser("PL|SB|" + getTotalMekBays(), name, false);
             CampaignMain.campaignMain.toUser("PL|SF|" + getFreeBays(), name, false);
@@ -2322,15 +2426,30 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     //@salient
+    /**
+     * Checks if the player has reward points.
+     *
+     * @return {@code true} if they have any
+     */
     public boolean hasRP() {
         if (getReward() != 0) {return true;} else {return false;}
     }
 
+    /**
+     * Changes the reward points of the player.
+     *
+     * @param toAdd how many to add; a negative number takes some away
+     */
     public void addReward(int toAdd) {
         setReward(getReward() + toAdd);
     }
 
     //@salient
+    /**
+     * Checks if the player has influence.
+     *
+     * @return {@code true} if they have any
+     */
     public boolean hasFlu() {
         if (getInfluence() != 0) {return true;} else {return false;}
     }
@@ -2345,6 +2464,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     //@salient
+    /**
+     * Checks if the player can still make units for free.
+     *
+     * @return {@code true} if the number of units left is not 0
+     */
     public boolean hasMT() {
         if (getRemainingMekTokens() != 0) {return true;} else {return false;}
     }
@@ -2362,6 +2486,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     //@salient
+    /**
+     * Returns how many units a player can make for free, from the setting {@code FreeBuild_Limit}.
+     *
+     * @return the limit
+     */
     public int getMekTokenLimit() {
         int limit = Integer.parseInt(getMyHouse().getConfig("FreeBuild_Limit"));
 
@@ -2372,6 +2501,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     private String saveStatusMC() {
         SerializedMessage result = new SerializedMessage("&");
         result.append(phaseMC);
+        result.append(playerMonth.toSaveText());
         return result.toString();
     }
 
@@ -2380,16 +2510,36 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         if (st.hasMoreTokens()) {phaseMC = TokenReader.readString(st);} else {
             LOGGER.error("loadStatusMC failed! no token available for phaseMC");
         }
+        // Older files have no month
+        while (st.hasMoreTokens()) {
+            String value = st.nextToken();
+            if (PlayerMonth.isSaveText(value)) {
+                playerMonth.load(value);
+            }
+        }
+    }
+
+    /**
+     * @return the campaign month of this player, also if the server does not use months
+     */
+    public PlayerMonth getPlayerMonth() {
+        return playerMonth;
     }
 
     private void setPhaseRestockMC() {phaseMC = RESTOCK_MC;}
 
     //@salient - made a new command called RG (refresh gui) not really sure it works tbh..
+    /**
+     * Asks the client of the player to draw its windows again.
+     */
     public void refreshGUI() {
         CampaignMain.campaignMain.toUser("RG|" + " ", name, false);
     }
 
     //@salient
+    /**
+     * Unlocks all units of the player and tells them. Nothing happens if the setting {@code LockUnits} is off.
+     */
     public void unlockAllUnitsMC() {
 
         if (!getMyHouse().getBooleanConfig("LockUnits")) {return;}
@@ -2398,7 +2548,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             aUnit.setLocked(false);
         }
 
-        CampaignMain.campaignMain.toUser("PS|" + this.toString(true), name, false);
+        CampaignMain.campaignMain.toUser("PS|" + this.toClientText(), name, false);
         setSave();
         CampaignMain.campaignMain.toUser("PL|SHP|" + buildHangarPenaltyString(), name, false);
 
@@ -2428,18 +2578,24 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
     }
 
-    //@salient - returns the percent of players units that are locked.
+    //@salient
+    /**
+     * Calculates how many units of the player are locked, to compare with the setting {@code UnlockUnits_Percentage}.
+     *
+     * @return the percentage of locked units, rounded down; 0 if the player has no units
+     */
     public int percentLockedUnitsMC() {
+        if (getUnitCount() == 0) {
+            return 0;
+        }
+
         int numLocked = 0;
 
         for (SUnit aUnit : getUnits()) {
             if (aUnit.isLocked()) {numLocked++;}
         }
 
-        float result = getUnitCount() / numLocked;
-
-        return (int) (result * 100);
-
+        return (numLocked * 100) / getUnitCount();
     }
 
     // -- DISCORD BOT DATA SAVE/LOAD --
@@ -2457,6 +2613,9 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     //@salient
+    /**
+     * Takes all money, influence, reward points and free units from the player.
+     */
     public void removeCurrency() {
         addMoney(-getMoney());
         addInfluence(-getInfluence());
@@ -2467,6 +2626,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     //@salient
+    /**
+     * Checks if the player has any money, influence, reward points or free units left.
+     *
+     * @return {@code true} if they have any of these
+     */
     public boolean hasCurrency() {
         if (getMoney() != 0 || getInfluence() != 0 || getReward() != 0 || getRemainingMekTokens() != 0) {
             return true;
@@ -2595,6 +2759,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return name;
     }
 
+    /**
+     * Sets the name of the player.
+     *
+     * @param s the name, which must not be {@code null}
+     */
     public void setName(String s) {
 
         if (s == null) {
@@ -2604,6 +2773,12 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         setSave();
     }
 
+    /**
+     * Changes the number of technicians who are free to work, and tells the client.
+     *
+     * @param type the kind of technician; kinds above elite are ignored
+     * @param number how many to add; a negative number takes some away
+     */
     public void addAvailableTechs(int type, int number) {
 
         if (type > UnitUtils.TECH_ELITE) {
@@ -2622,6 +2797,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
     }
 
+    /**
+     * Writes the numbers of free technicians as a text for the protocol.
+     *
+     * @return the number of each kind, from green to elite, each followed by {@code %}
+     */
     public String availableTechsToString() {
         StringBuilder result = new StringBuilder();
 
@@ -2635,6 +2815,12 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return result.toString();
     }
 
+    /**
+     * Sets the number of technicians who are free to work, and tells the client.
+     *
+     * @param type the kind of technician; kinds above elite are ignored
+     * @param number the new number
+     */
     public void setAvailableTechs(int type, int number) {
 
         if (type > UnitUtils.TECH_ELITE) {
@@ -2649,6 +2835,12 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
     }
 
+    /**
+     * Changes the number of technicians that the player has, and tells the client.
+     *
+     * @param type the kind of technician; kinds above elite are ignored
+     * @param number how many to add; a negative number takes some away
+     */
     public void addTotalTechs(int type, int number) {
 
         if (type > UnitUtils.TECH_ELITE) {
@@ -2664,6 +2856,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         CampaignMain.campaignMain.toUser("PL|UTT|" + totalTechsToString(), name, false);
     }
 
+    /**
+     * Writes the numbers of all technicians as a text for the protocol.
+     *
+     * @return the number of each kind, from green to elite, each followed by {@code %}
+     */
     public String totalTechsToString() {
         StringBuilder result = new StringBuilder();
 
@@ -2677,6 +2874,12 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return result.toString();
     }
 
+    /**
+     * Sets the number of technicians that the player has, and tells the client.
+     *
+     * @param type the kind of technician; kinds above elite are ignored
+     * @param number the new number
+     */
     public void setTotalTechs(int type, int number) {
         if (type > UnitUtils.TECH_ELITE) {
             return;
@@ -2688,6 +2891,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         CampaignMain.campaignMain.toUser("PL|UTT|" + totalTechsToString(), name, false);
     }
 
+    /**
+     * Reads the numbers of free technicians from a text of {@link #availableTechsToString()}.
+     *
+     * @param data the numbers, separated by {@code %}
+     */
     public void updateAvailableTechs(String data) {
         try {
             java.util.StringTokenizer techs = new java.util.StringTokenizer(data, "%");
@@ -2701,6 +2909,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
     }
 
+    /**
+     * Reads the numbers of all technicians from a text of {@link #totalTechsToString()}.
+     *
+     * @param data the numbers, separated by {@code %}
+     */
     public void updateTotalTechs(String data) {
         try {
             java.util.StringTokenizer techs = new java.util.StringTokenizer(data, "%");
@@ -2715,6 +2928,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
     }
 
+    /**
+     * Changes the number of bays that the player has bought, up to the limit.
+     *
+     * @param bays how many to add; a negative number takes some away
+     */
     public void addBays(int bays) {
         setBaysOwned(baysOwned + bays);
     }
@@ -2749,6 +2967,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     //@salient
+    /**
+     * Sets the Discord ID of the player.
+     *
+     * @param _discordID the ID; without one, the player gets a message and nothing changes
+     */
     public void setDiscordID(String _discordID) {
         if ((_discordID == null) || _discordID.isEmpty()) {
             toSelf("AM:You must enter a discord ID to set!");
@@ -2758,6 +2981,12 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         setSave();
     }
 
+    /**
+     * Finds an army of the player.
+     *
+     * @param id the ID of the army
+     * @return the army, or {@code null} if there is none
+     */
     public SArmy getArmy(int id) {
 
         for (SArmy currA : armies) {
@@ -2769,6 +2998,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return null;
     }
 
+    /**
+     * Removes an army of the player and tells the client. The units stay in the hangar.
+     *
+     * @param armyID the ID of the army
+     */
     public void removeArmy(int armyID) {
 
         java.util.Iterator<mekwars.server.campaign.SArmy> i = armies.iterator();
@@ -2813,6 +3047,9 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         scrapsThisTick = scraps;
     }
 
+    /**
+     * Counts one more unit that the player has scrapped since the last tick.
+     */
     public void addScrapThisTick() {
         scrapsThisTick += 1;
     }
@@ -2821,6 +3058,9 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return donationsThisTick;
     }
 
+    /**
+     * Counts one more unit that the player has donated since the last tick.
+     */
     public void addDonationThisTick() {
         donationsThisTick += 1;
     }
@@ -2837,6 +3077,12 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return lastOnline;
     }
 
+    /**
+     * Sets when the player was last online, also in the list of players of the faction. If they are not in that list,
+     * they are added.
+     *
+     * @param l the time in milliseconds
+     */
     public void setLastOnline(long l) {
         lastOnline = l;
         SmallPlayer smallp = null;
@@ -2874,6 +3120,12 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return activeSince;
     }
 
+    /**
+     * Counts the armies that a unit is in.
+     *
+     * @param unitID the ID of the unit
+     * @return the number of armies
+     */
     public int getAmountOfTimesUnitExistsInArmies(int unitID) {
         int result = 0;
         java.util.Vector<mekwars.server.campaign.SArmy> v = getArmies();
@@ -2886,6 +3138,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return result;
     }
 
+    /**
+     * Calculates the battle value of all armies with this unit again, and tells the client.
+     *
+     * @param unit the unit that has changed
+     */
     public void checkAndUpdateArmies(SUnit unit) {
 
         for (SArmy army : armies) {
@@ -2909,6 +3166,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     // sets counter to next RP injection triggered by XP gains.
+    /**
+     * Sets the counter for experience that leads to the next reward points.
+     *
+     * @param xp the new value of the counter
+     */
     public void setXpTillReward(int xp) {
         xpTillReward = xp;
         setSave();
@@ -2919,6 +3181,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     // @salient sets counter to next flu injection triggered by XP gains.
+    /**
+     * Sets the counter for experience that leads to the next influence.
+     *
+     * @param xp the new value of the counter
+     */
     public void setXpTillFlu(int xp) {
         xpTillFlu = xp;
         setSave();
@@ -3041,6 +3308,12 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         lastAttackFromReserve = time;
     }
 
+    /**
+     * Checks if units of the player are being repaired. It is the same as {@link #hasRepairingUnits(boolean)} with
+     * {@code true}.
+     *
+     * @return {@code true} if units are being repaired
+     */
     public boolean hasRepairingUnits() {
         return hasRepairingUnits(true);
     }
@@ -3131,11 +3404,18 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         }
     }
 
+    /**
+     * Heals the pilots of the player for several ticks at once, for example for the time in which they were offline.
+     * Nothing happens if the setting {@code AllowPilotDamageToTransfer} is off.
+     *
+     * @param numberOfHeals the number of ticks
+     */
     public void healAllPilots(int numberOfHeals) {
         if (!Boolean.parseBoolean(getMyHouse().getConfig("AllowPilotDamageToTransfer"))) {
             return;
         }
         int health = Integer.parseInt(getMyHouse().getConfig("PilotAmountHealedPerTick")) * numberOfHeals;
+        int medtechHeal = Integer.parseInt(getMyHouse().getConfig("MedTechAmountHealedPerTick")) * numberOfHeals;
 
         if (Boolean.parseBoolean(getMyHouse().getConfig("AllowPersonalPilotQueues"))) {
             int typeList[] = { Unit.MEK, Unit.PROTOMEK, Unit.AERO };
@@ -3149,6 +3429,9 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                         int hits = pilot.getHits();
 
                         hits -= health;
+                        if (pilot.getSkills().has(PilotSkill.MedTechID)) {
+                            hits -= medtechHeal;
+                        }
 
                         pilot.setHits(Math.max(0, hits));
                     }// end For each
@@ -3165,16 +3448,24 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             int hits = pilot.getHits();
 
             hits -= health;
+            if (pilot.getSkills().has(PilotSkill.MedTechID)) {
+                hits -= medtechHeal;
+            }
 
             pilot.setHits(Math.max(0, hits));
         }// end for each
     }// end healAllPilots
 
+    /**
+     * Heals the pilots of the player for one tick, both in units and in their own pilot queue. Pilots with the skill
+     * MedTech heal faster. Nothing happens if the setting {@code AllowPilotDamageToTransfer} is off.
+     */
     public void healPilots() {
         if (!Boolean.parseBoolean(getMyHouse().getConfig("AllowPilotDamageToTransfer"))) {
             return;
         }
         int health = Integer.parseInt(getMyHouse().getConfig("PilotAmountHealedPerTick"));
+        int medtechHeal = Integer.parseInt(getMyHouse().getConfig("MedTechAmountHealedPerTick"));
 
         if (Boolean.parseBoolean(getMyHouse().getConfig("AllowPersonalPilotQueues"))) {
             int typeList[] = { Unit.MEK, Unit.PROTOMEK, Unit.AERO };
@@ -3188,6 +3479,9 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                         int hits = pilot.getHits();
 
                         hits -= health;
+                        if (pilot.getSkills().has(PilotSkill.MedTechID)) {
+                            hits -= medtechHeal;
+                        }
 
                         pilot.setHits(Math.max(0, hits));
                     }// end For each
@@ -3203,6 +3497,9 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                 int hits = pilot.getHits();
 
                 hits -= health;
+                if (pilot.getSkills().has(PilotSkill.MedTechID)) {
+                    hits -= medtechHeal;
+                }
 
                 pilot.setHits(Math.max(0, hits));
             }// end for each
@@ -3443,6 +3740,23 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return s;
     }
 
+    /**
+     * The number of the player, which stays the same when the player gets another name. Everything that is saved about a
+     * player in other places should use it instead of the name.
+     *
+     * @return the number, or 0 if the player was never saved, such as bots
+     */
+    public int getPlayerId() {
+        return playerId;
+    }
+
+    /**
+     * @param playerId the permanent number, from {@link CampaignMain#assignPlayerID(SPlayer)}
+     */
+    public void setPlayerId(int playerId) {
+        this.playerId = playerId;
+    }
+
     // TOSTRING AND FROMSTRING METHODS
     // @salient - "Seems like instead of a boolean, this should be two separate methods.
     //            One for client. one for server."
@@ -3450,7 +3764,13 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * These would normally be under the "methods" heading; however, they're so
      * huge (and important) that they get a separate block.
      */
-    public String toString(boolean toClient) {
+    /**
+     * Writes the player with all units and armies as a message to the client. The fields are read by their order, so it must
+     * not change. It must not contain anything that only the server may know, such as the password.
+     *
+     * @return the text
+     */
+    public String toClientText() {
         SerializedMessage result = new SerializedMessage("~");
         result.append("CP");
         result.append(name);
@@ -3461,49 +3781,97 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             synchronized (units) {
                 for (SUnit currU : units) {
                     currU.getPilot().setCurrentFaction(myHouse.getName());
-                    result.append(currU.toString(toClient));
+                    result.append(currU.toClientText());
                 }
             }
         }
         result.append(armies.size());
         for (int i = 0; i < armies.size(); i++) {
-            result.append(armies.elementAt(i).toString(toClient, "%"));
-        }
-        if (!toClient) {
-            if (getMyHouse() != null) {
-                result.append(getMyHouse().getName());
-            } else {
-                result.append(CampaignMain.campaignMain.getConfig("NewbieHouseName"));
-            }
-            result.append(lastOnline);
-
+            result.append(armies.elementAt(i).toClientText("%"));
         }
         result.append(getTotalMekBays());
         result.append(getFreeBays());
 
-        if (toClient) {
-            if (Boolean.parseBoolean(getMyHouse().getConfig("HideELO"))) {
-                result.append("0");
-            } else {
-                result.append(getRatingRounded());
-            }
+        if (Boolean.parseBoolean(getMyHouse().getConfig("HideELO"))) {
+            result.append("0");
         } else {
-            result.append(rating);
+            result.append(getRatingRounded());
         }
         result.append(influence);
-        if (!toClient) {
-            result.append(fluffText + " ");
-            /*
-             * In older code, player-prefered game options were saved here. This
-             * feature has been eliminated. Because of terrible coding (using
-             * the standard ~ delimiter instead of an inner delimiter like $),
-             * we can't eliminate the read in without endangering older saves.
-             * We'll just save a 0 for now. Sometime in the future, this space
-             * can be reclaimed. @urgru 12.28.05
-             */
-            //@salient - i'm going to reclaim it then for fluXProllover :)
-            result.append(getXpTillFlu());
+
+        if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
+            result.append(getBaysOwned());
+        } else {
+            result.append(technicians);
         }
+        result.append(rewardPoints);
+        result.append(getMekToken());
+
+        result.append(myHouse.getName() + " ");
+        result.append(getHouseFightingFor().getName() + " ");
+        if (getMyLogo().length() == 0) {
+            result.append(myHouse.getLogo() + " ");
+        } else {
+            result.append(getMyLogo() + " ");
+        }
+        result.append(isInvisible());
+        result.append(unitParts.toString("|"));
+        result.append(getAutoReorder());
+        result.append(exportFlags().length() > 1 ?
+                            exportFlags() :
+                            CampaignMain.campaignMain.getDefaultPlayerFlags().export());
+        result.append(saveDiscordInfo());
+        return result.getMessage();
+    }
+
+    /**
+     * Writes the player with all units and armies for the saved file, which {@link #fromString(String)} reads. The fields
+     * are read by their order, so it must not change.
+     *
+     * @return the text
+     */
+    public String toSaveText() {
+        SerializedMessage result = new SerializedMessage("~");
+        result.append("CP");
+        result.append(name);
+        result.append(money);
+        result.append(experience);
+        result.append(units.size());
+        if (units.size() > 0) {
+            synchronized (units) {
+                for (SUnit currU : units) {
+                    currU.getPilot().setCurrentFaction(myHouse.getName());
+                    result.append(currU.toSaveText());
+                }
+            }
+        }
+        result.append(armies.size());
+        for (int i = 0; i < armies.size(); i++) {
+            result.append(armies.elementAt(i).toSaveText("%"));
+        }
+        if (getMyHouse() != null) {
+            result.append(getMyHouse().getName());
+        } else {
+            result.append(CampaignMain.campaignMain.getConfig("NewbieHouseName"));
+        }
+        result.append(lastOnline);
+
+        result.append(getTotalMekBays());
+        result.append(getFreeBays());
+
+        result.append(rating);
+        result.append(influence);
+        result.append(fluffText + " ");
+        /*
+         * In older code, player-prefered game options were saved here. This
+         * feature has been eliminated. Because of terrible coding (using
+         * the standard ~ delimiter instead of an inner delimiter like $),
+         * we can't eliminate the read in without endangering older saves.
+         * We'll just save a 0 for now. Sometime in the future, this space
+         * can be reclaimed. @urgru 12.28.05
+         */
+        //@salient - i'm going to reclaim it then for fluXProllover :)
+        result.append(getXpTillFlu());
 
         if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
             result.append(getBaysOwned());
@@ -3518,82 +3886,84 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
          * 9.30.06
          */
         //@salient reclaiming this for mini campaign data
-        if (!toClient) {
-            result.append(saveStatusMC());
-        }
+        result.append(saveStatusMC());
 
         result.append(getMekToken());
 
         result.append(myHouse.getName() + " ");
-        if (toClient) {
-            result.append(getHouseFightingFor().getName() + " ");
-            if (getMyLogo().length() == 0) {
-                result.append(myHouse.getLogo() + " ");
-            } else {
-                result.append(getMyLogo() + " ");
-            }
-        } else {
-            result.append(xpTillReward);
-            result.append(getBVTracker()); //@Salient for mini campaigns
-            result.append(getPersonalPilotQueue().toString(toClient));
-            result.append(getExclusionList().adminExcludeToString("$"));
-            result.append(getExclusionList().playerExcludeToString("$"));
+        result.append(xpTillReward);
+        result.append(getBVTracker()); //@Salient for mini campaigns
+        result.append(getPersonalPilotQueue().toSaveText());
+        result.append(getExclusionList().adminExcludeToString("$"));
+        result.append(getExclusionList().playerExcludeToString("$"));
 
-            if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
-                result.append(totalTechsToString());
-                result.append(availableTechsToString());
-                result.append(baysOwned);
-            } else {
-                result.append(" ");
-                result.append(" ");
-                result.append(technicians);
-            }
-            if (getMyLogo().trim().length() == 0) {
-                result.append(myHouse.getLogo() + " ");
-            } else {
-                result.append(getMyLogo() + " ");
-            }
-            result.append(getLastAttackFromReserve());
-            result.append(getGroupAllowance());
-            if (lastISP.length() < 1) {
-                result.append(" ");
-            } else {
-                result.append(lastISP);
-            }
+        if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
+            result.append(totalTechsToString());
+            result.append(availableTechsToString());
+            result.append(baysOwned);
+        } else {
+            result.append(" ");
+            result.append(" ");
+            result.append(technicians);
+        }
+        if (getMyLogo().trim().length() == 0) {
+            result.append(myHouse.getLogo() + " ");
+        } else {
+            result.append(getMyLogo() + " ");
+        }
+        result.append(getLastAttackFromReserve());
+        result.append(getGroupAllowance());
+        if (lastISP.length() < 1) {
+            result.append(" ");
+        } else {
+            result.append(lastISP);
         }
         result.append(isInvisible());
-        if (!toClient) {
-            result.append(groupAllowance);
-            if (password != null) {
-                result.append(password.getAccess());
-                result.append(password.getPasswd());
-                result.append(password.getTime());
-            } else {
-                result.append("0");
-                result.append(" ");
-                result.append("0");
-            }
+        result.append(groupAllowance);
+        if (password != null) {
+            result.append(password.getAccess());
+            result.append(password.getPasswd());
+            result.append(password.getTime());
+        } else {
+            result.append("0");
+            result.append(" ");
+            result.append("0");
         }
         result.append(unitParts.toString("|"));
         result.append(getAutoReorder());
-        if (!toClient) {
-            result.append(getTeamNumber());
-            if (getSubFactionName().trim().isEmpty()) {
-                result.append(" ");
-            } else {
-                result.append(getSubFactionName());
-            }
-            result.append(getLastPromoted());
+        result.append(getTeamNumber());
+        if (getSubFactionName().trim().isEmpty()) {
+            result.append(" ");
+        } else {
+            result.append(getSubFactionName());
         }
+        result.append(getLastPromoted());
         result.append(exportFlags().length() > 1 ?
                             exportFlags() :
                             CampaignMain.campaignMain.getDefaultPlayerFlags().export());
         result.append(saveDiscordInfo()); //@salient adding new field to save
+        result.append(ID_PREFIX + playerId);
         return result.getMessage();
     }
 
     /**
+     * @param toClient {@code true} for the message to the client, {@code false} for the saved text
+     *
+     * @return the text
+     *
+     * @deprecated use {@link #toClientText()} or {@link #toSaveText()}
+     */
+    @Deprecated(since = "0.8.0", forRemoval = true)
+    public String toString(boolean toClient) {
+        return toClient ? toClientText() : toSaveText();
+    }
+
+    /**
      * @param s - string from a pfile Used for sperate pfiles with faction name stuck on the end.
+     *
+     * @throws IllegalArgumentException if the text cannot be read to its end. This player is incomplete then and must not
+     *                                  be used, because saving it would destroy the rest of the data.
+     * @throws MissingFactionException  if the file of the faction could not be read. The text itself is good.
      *
      * @author jtighe
      */
@@ -3606,6 +3976,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         // print the player into the info log. only for Debug
         // MWLogger.infoLog("CSPlayer: " + s);
         isLoading = true;
+        boolean isRead = false;
 
         try {
             armies.clear();
@@ -3635,7 +4006,9 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                 SUnit m = new SUnit();
                 m.fromString((String) ST.nextElement());
                 units.add(m);
-                CampaignMain.campaignMain.toUser("PL|HD|" + m.toString(true), name, false);
+                // the damage and ammo are known only now, and the value also sets the crew of the entity
+                m.setBV(0);
+                m.getBV();
             }
 
             numofarmies = (Integer.parseInt((String) ST.nextElement()));
@@ -3647,10 +4020,16 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                 } else {
                     armies.add(a.getID(), a);
                 }
-                CampaignMain.campaignMain.toUser("PL|SAD|" + a.toString(true, "%"), name, false);
             }
 
-            setMyHouse(CampaignMain.campaignMain.getHouseFromPartialString(TokenReader.readString(ST), null));
+            if (!ST.hasMoreTokens()) {
+                throw new IllegalArgumentException("The faction of the player is missing.");
+            }
+            String faction = TokenReader.readString(ST);
+            setMyHouse(CampaignMain.campaignMain.getHouseFromPartialString(faction, null));
+            if ((myHouse == null) && PlayerFiles.isMissingFaction(faction)) {
+                throw new MissingFactionException(faction);
+            }
 
             lastOnline = TokenReader.readLong(ST);
             // Just read it. It's not necessary to use it on the server..
@@ -3778,6 +4157,8 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             setTeamNumber(TokenReader.readInt(ST));
             subFaction = TokenReader.readString(ST);
             lastPromoted = TokenReader.readLong(ST);
+            // Older files can end here
+            isRead = true;
 
             loadFlags(CampaignMain.campaignMain.getDefaultPlayerFlags().export());
 
@@ -3789,6 +4170,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             if (ST.hasMoreTokens()) {
                 //@salient... i sure hope this doesnt break anything
                 String discordData = TokenReader.readString(ST);
+                // files of older versions have no number
+                String idText = TokenReader.readString(ST);
+                if (idText.startsWith(ID_PREFIX)) {
+                    playerId = Integer.parseInt(idText.substring(ID_PREFIX.length()));
+                }
                 if (CampaignMain.campaignMain.getBooleanConfig("Enable_BotPlayerInfo")) {
                     loadDiscordInfo(discordData);
                 }
@@ -3799,23 +4185,9 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                 password.setAccess(IAuthenticator.GUEST);
             }
 
-            CampaignMain.campaignMain.toUser("PL|SB|" + getTotalMekBays(), name, false);
-            CampaignMain.campaignMain.toUser("PL|SF|" + getFreeBays(), name, false);
-            if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
-
-                if (!this.hasRepairingUnits()) {
-                    CampaignMain.campaignMain.toUser("PL|UTT|" + totalTechsToString(), name, false);
-                    CampaignMain.campaignMain.toUser("PL|UAT|" + totalTechsToString(), name, false);
-                    updateAvailableTechs(totalTechsToString());// make
-                    // sure
-                    // techs
-                    // are
-                    // in
-                    // synch
-                } else {
-                    CampaignMain.campaignMain.toUser("PL|UTT|" + totalTechsToString(), name, false);
-                    CampaignMain.campaignMain.toUser("PL|UAT|" + availableTechsToString(), name, false);
-                }
+            if (CampaignMain.campaignMain.isUsingAdvanceRepair() && !hasRepairingUnits()) {
+                // nobody works, so all technicians are available
+                updateAvailableTechs(totalTechsToString());
             }
 
             healAllPilots();
@@ -3824,14 +4196,18 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
              * Check all units for bad ammo or illegal/mis-set vacant pilots.
              * This was being done at the same time as the units are unstrung,
              * but caused a null b/c fixAmmo() uses .myHouse(), which is null at
-             * that point in the unstring. If the units are changed as a result
-             * of the checks, a PL|UU is sent, as well as a PL|SAD for each army
-             * that includes the unit.
+             * that point in the unstring.
              */
             for (SUnit currU : units) {
                 fixPilot(currU);
             }
         } catch (Exception ex) {
+            if (ex instanceof MissingFactionException missingFaction) {
+                throw missingFaction;
+            }
+            if (!isRead) {
+                throw new IllegalArgumentException("The saved player cannot be read.", ex);
+            }
             LOGGER.error(ex);
         } finally {
             isLoading = false;
@@ -3858,14 +4234,10 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         SPilot pilot = getMyHouse().getNewPilot(unit.getType());
         unit.setPilot(pilot);
 
-        // send an update to the player
-        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + " |" + unit.toString(true), name, false);
-
         // correct the BV of any army which contains the unit
         for (SArmy currA : armies) {
             if (currA.getUnit(unit.getId()) != null) {
                 currA.setBV(0);
-                CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toString(true, "%"), name, false);
                 CampaignMain.campaignMain.getOpsManager().checkOperations(currA, true);// update
                 // legal
                 // operations
@@ -3874,6 +4246,13 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
     }
 
+    /**
+     * Counts the spare parts of a kind that the player can use, which are their own and those of the faction they fight
+     * for.
+     *
+     * @param part the internal name of the part
+     * @return the number of parts
+     */
     public int getPartsAmount(String part) {
         int amount = 0;
         amount += getHouseFightingFor().getPartsAmount(part);
@@ -3885,6 +4264,13 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return unitParts;
     }
 
+    /**
+     * Adds or uses spare parts, and tells the client. If the player does not have enough, the rest comes from the
+     * faction they fight for.
+     *
+     * @param part the internal name of the part
+     * @param amount how many to add; a negative number uses some
+     */
     public void updatePartsCache(String part, int amount) {
 
         if (amount < 0) {
@@ -3905,6 +4291,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
     }
 
+    /**
+     * Finds the army that is locked because it is in an operation.
+     *
+     * @return the first locked army, or {@code null} if there is none
+     */
     public SArmy getLockedArmy() {
         for (SArmy army : getArmies()) {
             if (!army.isLocked()) {
@@ -3920,6 +4311,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return DBId;
     }
 
+    /**
+     * Sets the database ID of the player, also for their pilot queue.
+     *
+     * @param id the database ID
+     */
     public void setDBId(int id) {
         DBId = id;
         personalPilotQueue.setOwnerID(id);
@@ -3933,10 +4329,19 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         forumID = id;
     }
 
+    /**
+     * Checks if the data of the player is being read, so that they must not be saved.
+     *
+     * @return {@code true} while the data is being read
+     */
     public boolean playerIsLoading() {
         return isLoading;
     }
 
+    /**
+     * Tells the player about each subfaction with a higher access level whose requirements they meet, with a link to
+     * ask for a promotion. The setting {@code Disable_Promote_Subfaction} turns this off.
+     */
     public void checkForPromotion() {
 
         if (CampaignMain.campaignMain.getBooleanConfig("Disable_Promote_Subfaction")) //@salient
@@ -3965,6 +4370,12 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         }
     }
 
+    /**
+     * Checks if enough time has passed since the last promotion of the player. The setting
+     * {@code daysbetweenpromotions} has the number of days.
+     *
+     * @return {@code true} if they can be promoted; {@code false} also if the faction has no subfactions
+     */
     public boolean canBePromoted() {
 
         if (getMyHouse().getSubFactionList().size() < 1) {
@@ -3992,6 +4403,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
 
     }
 
+    /**
+     * Returns the access level of the subfaction that the player is in.
+     *
+     * @return the access level, or 0 without a subfaction
+     */
     public int getSubFactionAccess() {
         SubFaction sub = getMyHouse().getSubFactionList().get(subFaction);
 
@@ -4011,6 +4427,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         lastPromoted = promotedTime;
     }
 
+    /**
+     * Checks if the player still meets the requirements of their subfaction. If not, they are demoted, or the leaders
+     * of the faction get a message with a link to do it, depending on the setting {@code autoPromoteSubFaction}. The
+     * setting {@code Disable_Demote_Subfaction} turns this off.
+     */
     public void checkForDemotion() {
 
         if (CampaignMain.campaignMain.getBooleanConfig("Disable_Demote_Subfaction")) //@salient
@@ -4107,6 +4528,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         }
     }
 
+    /**
+     * Returns the subfaction that the player is in.
+     *
+     * @return the subfaction, or a new empty one if they are in none
+     */
     public SubFaction getSubFaction() {
 
         SubFaction sub = getMyHouse().getSubFactionList().get(subFaction);
@@ -4118,6 +4544,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         return sub;
     }
 
+    /**
+     * Moves the player to a subfaction. If its access level is not 0, this counts as a promotion now.
+     *
+     * @param subFaction the name of the subfaction
+     */
     public void setSubFaction(String subFaction) {
         this.subFaction = subFaction;
         if (getSubFactionAccess() != 0) {
@@ -4240,6 +4671,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     //@salient
+    /**
+     * Checks if the player has made fewer free units than allowed.
+     *
+     * @return {@code true} if they can make more
+     */
     public boolean hasUnusedMekTokens() {
 
         if (getMekToken() < Integer.parseInt(getMyHouse().getConfig("FreeBuild_Limit"))) {

@@ -88,7 +88,12 @@ import mekwars.common.UnitFactory;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.dialogs.HouseNameDialog;
 import mekwars.common.gui.dialogs.PlanetNameDialog;
+import mekwars.common.gui.dialogs.TraitDialog;
 
+/**
+ * The menu "Server Configs" of the client's main window, with the commands and settings for administrators. It offers
+ * only commands that the user level of the player allows.
+ */
 public class AdminMenu extends JMenu {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.admin.AdminMenu");
     private static final MMLogger LOGGER = MMLogger.create(AdminMenu.class);
@@ -120,6 +125,7 @@ public class AdminMenu extends JMenu {
     JMenuItem jMenuAdminHouseAmmoBan = new JMenuItem();
     JMenuItem jMenuAdminSetHouseFluFile = new JMenuItem();
     JMenuItem jMenuAdminSetHouseTechLevel = new JMenuItem();
+    JMenuItem jMenuAdminSetFactionTraits = new JMenuItem();
     JMenuItem jMenuAdminSetSubFactionConfigs = new JMenuItem();
     JMenuItem jMenuAdminSetFactionToFactionRewardPointMultiplier = new JMenuItem();
     JMenuItem jMenuAdminSetFactionTechPoints = new JMenuItem();
@@ -294,6 +300,8 @@ public class AdminMenu extends JMenu {
             }
         });
 
+        jMenuAdminSetFactionTraits.setText(MESSAGES.getString("factionTraits"));
+        jMenuAdminSetFactionTraits.addActionListener(e -> new TraitDialog(AdminMenu.this.client, false));
 
         jMenuAdminSetFactionTechPoints.setText(MESSAGES.getString("grantFactionTechPoints"));
         jMenuAdminSetFactionTechPoints.addActionListener(this::jMenuAdminSetFactionTechPoints_actionPerformed);
@@ -517,6 +525,9 @@ public class AdminMenu extends JMenu {
         }
         if (userLevel >= this.client.getData().getAccessLevel("AdminSetHouseAmmoBan")) {
             jMenuAdminSubSetHouse.add(jMenuAdminHouseAmmoBan);
+        }
+        if (userLevel >= this.client.getData().getAccessLevel("AddTrait")) {
+            jMenuAdminSubSetHouse.add(jMenuAdminSetFactionTraits);
         }
         if ((userLevel >= this.client.getData().getAccessLevel("CreateSubFaction")) &&
                   (userLevel >= this.client.getData().getAccessLevel("SetSubFactionConfig"))) {

@@ -35,13 +35,16 @@
 
 package mekwars.common.commands;
 
+import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.TreeSet;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 
+import jakarta.annotation.Nullable;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.WindowThread;
 
 /**
  * Command that sends a player's unit list.
@@ -112,6 +115,12 @@ public class ListPlayerUnitsCommand extends Command {
             list.add(String.format("#%s", units.nextToken()));
         }
 
+        String player = receivingPlayer;
+        // the thread that reads the messages must not wait for the answer
+        WindowThread.run(() -> askForUnit(commandName, username, player, list));
+    }
+
+    private void askForUnit(String commandName, String username, @Nullable String receivingPlayer, Set<String> list) {
         JComboBox<String> combo = new JComboBox<>();
         list.forEach(combo::addItem);
 

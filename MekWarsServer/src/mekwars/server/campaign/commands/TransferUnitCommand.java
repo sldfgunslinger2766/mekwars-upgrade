@@ -53,6 +53,9 @@ import mekwars.common.Unit;
 import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Gives a unit to another player.
+ */
 public class TransferUnitCommand implements Command {
 
     int accessLevel = 0;
@@ -114,6 +117,10 @@ public class TransferUnitCommand implements Command {
         mekwars.server.campaign.SUnit m = player.getUnit(unitid);
         if (m == null) {
             CampaignMain.campaignMain.toUser("AM:You do not own Unit #" + unitid + ".", Username, true);
+            return;
+        }
+
+        if (Answers.refuseMissingFile(m, Username)) {
             return;
         }
 

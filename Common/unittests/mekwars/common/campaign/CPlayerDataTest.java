@@ -93,7 +93,7 @@ class CPlayerDataTest {
         Army army = new Army();
         army.setID(1);
         army.setName(" ");
-        player.setArmyData(army.toString(true, "%"));
+        player.setArmyData(army.toClientText("%"));
 
         player.updateOperations("1*a*Raid*a*Assault");
         player.updateOperations("1*r*Raid");

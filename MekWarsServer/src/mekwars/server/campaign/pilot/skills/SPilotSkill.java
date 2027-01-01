@@ -94,7 +94,10 @@ public abstract class SPilotSkill extends PilotSkill {
      */
     public void addToPilot(Pilot pilot) {
 
-        if (this instanceof EdgeSkill) {
+        // AstechSkills follow their own Rules.
+        if (this instanceof AstechSkill) {
+            this.addToPilot(pilot);
+        } else if (this instanceof EdgeSkill) {
             this.addToPilot(pilot);
         } else {
             setLevel(-1);
@@ -110,8 +113,10 @@ public abstract class SPilotSkill extends PilotSkill {
 
         Pilot changes = new Pilot("", 0, 0);
         double bvMod = changes.getBVMod();
+        int bayModifier = changes.getBayModifier();
         modifyPilot(changes);
         pilot.setBVMod(pilot.getBVMod() - (changes.getBVMod() - bvMod));
+        pilot.setBayModifier(pilot.getBayModifier() - (changes.getBayModifier() - bayModifier));
         for (MegaMekPilotOption added : changes.getMegaMekOptions()) {
             pilot.getMegaMekOptions().removeIf(option -> added.getMegaMekName().equals(option.getMegaMekName()));
         }
@@ -136,7 +141,7 @@ public abstract class SPilotSkill extends PilotSkill {
     public abstract int getChance(int unitType, Pilot pilot);
 
     /**
-     * Says whether pilots of a type of unit can gain this skill, whatever the settings are.
+     * Says whether pilots of a type of unit can gain this skill, whatever the settings and their traits are.
      *
      * @param unitType the type, such as {@code Unit.MEK}
      *

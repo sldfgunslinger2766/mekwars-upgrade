@@ -56,8 +56,10 @@ package mekwars.server.campaign;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.StringTokenizer;
 import java.util.Vector;
+import java.util.function.Function;
 
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
@@ -163,50 +165,47 @@ public class SPersonalPilotQueues implements Serializable {
     }
 
     /**
-     * Convert the pilot queue information into a data string. Although toClient doesn't change this string-out
-     * directly, it is necessary by SPilot's toString equivalent (SPilot.toFileFormat()). WARNING: This format MAY NOT
-     * BE CHANGED. Any restructuring of this data would break servers' player saves.
+     * Writes the waiting pilots as a message to the client. The fields are read by their order, so it must not change.
      *
-     * @return - a data string.
+     * @return the text
      */
-    public String toString(boolean toClient) {
+    public String toClientText() {
+        return toText(pilot -> pilot.toClientText("#"));
+    }
+
+    /**
+     * Writes the waiting pilots for the file of their player. The fields are read by their order, so it must not change.
+     *
+     * @return the text
+     */
+    public String toSaveText() {
+        return toText(pilot -> pilot.toSaveText("#"));
+    }
+
+    private String toText(Function<SPilot, String> writePilot) {
         SerializedMessage result = new SerializedMessage("$");
-
-        // meks first
-        for (int weightClass = Unit.LIGHT; weightClass <= Unit.ASSAULT; weightClass++) {
-            LinkedList<Pilot> currList = this.getPilotQueue(Unit.MEK, weightClass);
-            result.append(currList.size());
-            for (Pilot pilot : currList) {
-                result.append(((SPilot) pilot).toFileFormat("#", toClient));
+        for (int unitType : new int[] { Unit.MEK, Unit.PROTOMEK, Unit.AERO }) {
+            for (int weightClass = Unit.LIGHT; weightClass <= Unit.ASSAULT; weightClass++) {
+                List<Pilot> pilots = getPilotQueue(unitType, weightClass);
+                result.append(pilots.size());
+                for (Pilot pilot : pilots) {
+                    result.append(writePilot.apply((SPilot) pilot));
+                }
             }
         }
-
-        // protos second
-        for (int weightClass = Unit.LIGHT; weightClass <= Unit.ASSAULT; weightClass++) {
-            LinkedList<Pilot> currList = this.getPilotQueue(Unit.PROTOMEK, weightClass);
-            result.append(currList.size());
-            for (Pilot pilot : currList) {
-                result.append(((SPilot) pilot).toFileFormat("#", toClient));
-            }
-        }
-
-        // aeros third
-        for (int weightClass = Unit.LIGHT; weightClass <= Unit.ASSAULT; weightClass++) {
-            LinkedList<Pilot> currList = this.getPilotQueue(Unit.AERO, weightClass);
-            result.append(currList.size());
-            for (Pilot pilot : currList) {
-                result.append(((SPilot) pilot).toFileFormat("#", toClient));
-            }
-        }
-
         return result.toString();
+    }
 
-        /*
-         * OLD SAVE STYLE PRESERVED FOR OUTPUT FORMATTING REFERENCE
-         */
-        /*
-         * for (int type = 0; type <= ppProto; type++){ for ( int weight = 0; weight <= SUnit.ASSAULT; weight++){ LinkedList list = getPilotQueue(type,weight); result.append(list.size()); result.append("$"); for ( int count = 0; count < list.size(); count++ ){ result.append(((SPilot)list.get(count)).toFileFormat("#",toClient)); result.append("$"); } } } return result.toString();
-         */
+    /**
+     * @param toClient {@code true} for the message to the client, {@code false} for the saved text
+     *
+     * @return the text
+     *
+     * @deprecated use {@link #toClientText()} or {@link #toSaveText()}
+     */
+    @Deprecated(since = "0.8.0", forRemoval = true)
+    public String toString(boolean toClient) {
+        return toClient ? toClientText() : toSaveText();
     }
 
     public void fromString(String buffer, String delimiter) {

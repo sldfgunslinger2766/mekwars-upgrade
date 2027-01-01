@@ -59,11 +59,16 @@ import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 
 import megamek.client.ui.dialogs.UnitLoadingDialog;
+import mekwars.admin.dialog.CampaignMonthsDialog;
 import mekwars.common.UnitFactory;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.dialogs.PlanetNameDialog;
 import mekwars.common.gui.dialogs.PlayerNameDialog;
 
+/**
+ * The menu of the client's main window with the commands for moderators. It offers only commands that the user level of
+ * the player allows.
+ */
 public class ModeratorMenu extends JMenu {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.admin.ModeratorMenu");
 
@@ -188,6 +193,11 @@ public class ModeratorMenu extends JMenu {
         }
         if (userLevel >= mwclient.getData().getAccessLevel("ModGames")) {
             this.add(jMenuModGames);
+        }
+        if (CampaignMonthsDialog.isAvailable(mwclient)) {
+            JMenuItem campaignMonths = new JMenuItem(MESSAGES.getString("campaignMonths"));
+            campaignMonths.addActionListener(event -> new CampaignMonthsDialog(mwclient, null).setVisible(true));
+            this.add(campaignMonths);
         }
         addSeparator();
 

@@ -51,7 +51,7 @@ import org.junit.jupiter.api.Test;
 /** Tests the table of the pilots in the player's queue with messages as the server sends them. */
 class PersonnelPanelTest {
     private static final String NO_PILOTS = "0$0$0$0$";
-    private static final String LIGHT_MEK_PILOT = "Ada#120#3#4#2#49#Range Master#-1#RM#Long#4#Dodge#-1#DM#7#0";
+    private static final String LIGHT_MEK_PILOT = "Ada#120#3#4#2#15#Trait#-1#TN#Marksman*10#4#Dodge#-1#DM#7#0";
     private static final String HEAVY_AERO_PILOT = "Ben#0#4#5#1#8#Weapon Specialist#-1#WS#PPC#0#0";
 
     private final CPersonalPilotQueues queues = new CPersonalPilotQueues();
@@ -63,7 +63,7 @@ class PersonnelPanelTest {
         model.setPilots(PersonnelPanel.createRows(queues.getAllPilots(), List.of()));
 
         assertEquals(2, model.getRowCount());
-        assertEquals(List.of("Ada", "Unassigned", "Mek", Unit.LIGHT, 3, 4, "Range Master Long, Dodge", 120), getRow(0));
+        assertEquals(List.of("Ada", "Unassigned", "Mek", Unit.LIGHT, 3, 4, "Marksman, Dodge", 120), getRow(0));
         assertEquals(List.of("Ben", "Unassigned", "Aero", Unit.HEAVY, 4, 5, "Weapon Specialist PPC", 0), getRow(1));
     }
 

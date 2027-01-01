@@ -75,6 +75,9 @@ import mekwars.common.gui.ClientTheme;
 import mekwars.common.util.SpringLayoutHelper;
 
 
+/**
+ * The main window of the operation editor, in which operators create and edit the files of operations.
+ */
 public class OperationsDialog extends JFrame implements ActionListener, KeyListener, MouseListener {
     public final static int OP_VERSION = 2;
     private final static MMLogger LOGGER = MMLogger.create(OperationsDialog.class);
@@ -598,11 +601,6 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         BaseCheckBox = new JCheckBox(MESSAGES.getString("individualInitiative"));
         BaseCheckBox.setToolTipText(MESSAGES.getString("setIndividualInitiativeForMegamekGames.toolTip"));
         BaseCheckBox.setName("IndividualInit");
-        rangesBox2.add(BaseCheckBox);
-
-        BaseCheckBox = new JCheckBox(MESSAGES.getString("autoResolveBattles"));
-        BaseCheckBox.setToolTipText(MESSAGES.getString("ifSetTheBattlesWillBe.toolTip"));
-        BaseCheckBox.setName("AutoResolveBattle");
         rangesBox2.add(BaseCheckBox);
 
         //Baruk Khazad! - 20151003 - a new checkbox
@@ -3807,6 +3805,7 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
 
         masterBox.add(checkBoxBox);
         masterBox.add(victoryParamsPanel);
+        masterBox.add(new BotOptionsPanel());
 
         victoryPanel.add(masterBox);
 

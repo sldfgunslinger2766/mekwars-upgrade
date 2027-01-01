@@ -39,6 +39,7 @@ import java.util.function.UnaryOperator;
 
 import megamek.codeUtilities.MathUtility;
 import mekwars.common.Unit;
+import mekwars.common.campaign.bot.PlayerBots;
 
 /**
  * The settings of the bot players, from the campaign configuration. They are read for every use, because operators can
@@ -171,6 +172,13 @@ public class BotSettings {
      */
     public int getPiloting() {
         return Math.clamp(getNumber("BotPiloting", 5), 0, 8);
+    }
+
+    /**
+     * @return the name of the bot of MegaMek that plays, Princess or Caspar
+     */
+    public String getType() {
+        return configuration.apply(PlayerBots.TYPE_KEY).trim();
     }
 
     /**

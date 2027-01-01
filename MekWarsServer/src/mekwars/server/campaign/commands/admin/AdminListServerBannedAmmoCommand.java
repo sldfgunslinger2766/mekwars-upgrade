@@ -53,6 +53,9 @@ package mekwars.server.campaign.commands.admin;
 import megamek.common.equipment.AmmoType;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Lists the munitions that are banned on the whole server.
+ */
 public class AdminListServerBannedAmmoCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

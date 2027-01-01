@@ -42,6 +42,9 @@ import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.votes.Vote;
 import mekwars.server.campaign.votes.VoteManager;
 
+/**
+ * Shows the votes that the player has cast for and against others, and how many are left.
+ */
 public class MyVotesCommand implements Command {
 
     int accessLevel = 0;

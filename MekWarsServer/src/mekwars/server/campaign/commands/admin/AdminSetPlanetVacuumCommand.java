@@ -49,9 +49,13 @@
 
 package mekwars.server.campaign.commands.admin;
 
-import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.commands.Answers;
 
 // AdminSetPlanetVacuum#Planet#true/false
+/**
+ * Obsolete command that once set whether a planet has an atmosphere. It only refers to
+ * {@code SetAdvancedPlanetTerrain}, because each terrain of a planet now has its own conditions.
+ */
 public class AdminSetPlanetVacuumCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
@@ -70,9 +74,7 @@ public class AdminSetPlanetVacuumCommand implements mekwars.server.campaign.comm
     public void process(java.util.StringTokenizer command, String Username) {
 
         //access level check
-        CampaignMain.campaignMain.toUser("AM: This command is deprecated, please use SetPlanetAdvancedTerrain",
-              Username,
-              true);
+        Answers.send(Username, "planet.obsolete");
         return;
 
     }

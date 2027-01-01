@@ -134,9 +134,9 @@ public class CPersonalPilotQueues {
      * <p>
      * Reads name, experience, gunnery, and piloting skill, then a skill count followed by that many
      * {@link PilotSkill} entries. Certain named skills carry extra payload beyond the base PilotSkill fields and are
-     * special-cased here: "Weapon Specialist" reads an extra weapon-name token, abilities with a
-     * choice read an extra token with it, and "Edge" reads four extra booleans (TAC/KO/head-hit/explosion re-roll
-     * flags). Finally reads a kill count.
+     * special-cased here: "Weapon Specialist" reads an extra weapon-name token, "Trait" reads an extra
+     * trait-name token, and "Edge" reads four extra booleans (TAC/KO/head-hit/explosion re-roll flags). Finally
+     * reads a kill count.
      *
      * @param pilotData the "#"-delimited fields describing a single pilot.
      * @return the fully reconstructed {@link Pilot}.
@@ -162,6 +162,10 @@ public class CPersonalPilotQueues {
 
             if (skill.getName().equals("Weapon Specialist")) {
                 pilot.setWeapon(TokenReader.readString(subTokenizer));
+            }
+
+            if (skill.getName().equals("Trait")) {
+                pilot.setTraitName(TokenReader.readString(subTokenizer));
             }
 
             PilotAbility ability = PilotAbility.fromId(skill.getId());

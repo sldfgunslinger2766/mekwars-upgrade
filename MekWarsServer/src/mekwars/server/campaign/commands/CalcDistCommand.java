@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Shows the distance between two planets in light years.
+ */
 public class CalcDistCommand implements Command {
 
     int accessLevel = 0;

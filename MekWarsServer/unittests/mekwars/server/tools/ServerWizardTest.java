@@ -57,6 +57,7 @@ import java.util.zip.ZipOutputStream;
 import javax.swing.JSpinner;
 import javax.swing.JTextField;
 
+import mekwars.common.Unit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -219,6 +220,54 @@ class ServerWizardTest {
     }
 
     @Test
+    void sandboxHasFreePlanetsAndNothingOfTheKnownUniverse() throws IOException {
+        run(new ServerWizard.Sandbox(-1, 5, 30, 50, 20,
+              Map.of(ServerWizard.getFactorySetting(Unit.LIGHT, Unit.MEK), 3)));
+
+        SettingsFile config = SettingsFile.read(data.resolve("campaignconfig.txt"));
+        assertEquals("true", config.get("AllowSinglePlayerFactions"));
+        assertEquals("true", config.get("NewFactionsGetNewPlanets"));
+        assertEquals("-1", config.get("ReplacementPlanetDelay"));
+        assertEquals("5", config.get("NewFactionProtection"));
+        assertEquals("20", config.get("StartingPlanetBays"));
+        assertEquals("3", config.get("StartingLightMekFactory"));
+        assertNull(config.get("StartingHeavyMekFactory"), "the server adds its default");
+        assertEquals("Training Company", config.get("NewbieHouseName"));
+        assertEquals("My Server", config.get("ServerName"));
+        assertTrue(BuildTableGeneratorMain.readFactions(data.resolve("factions.xml")).isEmpty());
+        assertTrue(readData("operations/short/Conquest.txt").contains("AttackerAllowAgainstUnclaimedLand=true"));
+
+        String map = readData("planets.xml");
+        assertFalse(map.contains("Solaris"));
+        assertFalse(map.contains("UNITFACTORY"));
+        List<PlanetWriter.OldPlanet> planets = PlanetWriter.readPlanets(map);
+        assertEquals(31, planets.stream().map(PlanetWriter.OldPlanet::name).distinct().count());
+        assertTrue(planets.getFirst().text().contains("<FACTION>Training Company</FACTION>"));
+        String terrains = readData("terrain.xml");
+        String climates = readData("advterr.xml");
+        for (PlanetWriter.OldPlanet planet : planets) {
+            double nearest = planets.stream().filter(other -> other != planet)
+                                   .mapToDouble(other -> Math.hypot(other.x() - planet.x(), other.y() - planet.y()))
+                                   .min().orElseThrow();
+            assertTrue((nearest > 9.9) && (nearest < 25.1), planet.text());
+            assertTrue(terrains.contains("<NAME>" + find("TERRAIN", planet) + "</NAME>"), planet.text());
+            assertTrue(climates.contains("<NAME>" + find("ADVTERRAIN", planet) + "</NAME>"), planet.text());
+        }
+        for (PlanetWriter.OldPlanet planet : planets.subList(1, planets.size())) {
+            assertEquals("None", find("FACTION", planet));
+            int production = Integer.parseInt(find("COMPPRODUCTION", planet));
+            int warehouses = Integer.parseInt(find("SIZE", planet));
+            assertTrue((production > 0) && (production <= 500) && (warehouses > 0) && (warehouses <= 10));
+        }
+    }
+
+    private static String find(String element, PlanetWriter.OldPlanet planet) {
+        String text = planet.text();
+        int start = text.indexOf("<" + element + ">") + element.length() + 2;
+        return text.substring(start, text.indexOf("</" + element + ">", start));
+    }
+
+    @Test
     void writesNameAndPortsForServerAndPlayers() throws IOException {
         run(new ServerWizard.BlankSlate());
         SettingsFile serverConfig = SettingsFile.read(data.resolve("serverconfig.txt"));
@@ -276,7 +325,7 @@ class ServerWizardTest {
     void generatesEverythingInOrder() throws IOException {
         ServerWizard.Generated everything = new ServerWizard.Generated(FactionSelection.ALL,
               new ServerWizard.Tables(ServerWizard.ALL_TYPES, false, 0, 5),
-              new ServerWizard.Planets(NEAR, 1, false), new ServerWizard.Factories(false, true));
+              new ServerWizard.Planets(NEAR, 1, false), new ServerWizard.Factories(false, InfantryWorlds.Choice.CAPITALS, true));
         assertTrue(createWizard().findWarnings(SETTINGS, everything, null).isEmpty());
         String report = run(everything);
 
@@ -293,12 +342,23 @@ class ServerWizardTest {
             assertTrue(Math.hypot(planet.x(), planet.y()) < NEAR + 1 || planet.name().equals("Solaris VII"));
         }
         assertTrue(planets.contains("<UNITFACTORY>"));
+        assertTrue(planets.contains("<FACTORYNAME>Infantry Training Center (Light Infantry)</FACTORYNAME>"));
         try (Stream<Path> files = Files.list(data)) {
             assertEquals(List.of("advterr.xml", "buildtables", "campaignconfig.txt", "factions.xml",
                         "factory-report.md", "map-report.md", "planets.xml", "server-wizard-report.txt",
                         "serverconfig.txt", "terrain.xml"),
                   files.map(file -> file.getFileName().toString()).sorted().toList());
         }
+    }
+
+    @Test
+    void standardFactionsTurnSinglePlayerFactionsOff() throws IOException {
+        SettingsFile config = SettingsFile.read(data.resolve("campaignconfig.txt"));
+        config.set("AllowSinglePlayerFactions", "true");
+        config.write(data.resolve("campaignconfig.txt"));
+        run(new ServerWizard.Generated(null, null, null, null));
+
+        assertTrue(readData("campaignconfig.txt").lines().anyMatch("AllowSinglePlayerFactions=false"::equals));
     }
 
     @Test
@@ -341,6 +401,7 @@ class ServerWizardTest {
         write(old.resolve("data/buildtables/standard/Common_Light.txt"), "Common_Light\nLocust LCT-1V,1\n");
         write(old.resolve("data/mails.txt"), "<EOF>");
         write(old.resolve("data/images/big.png"), "x");
+        write(old.resolve("data/certificate/server.p12"), "c");
         write(old.resolve("campaign/factions/davion.dat"), "f");
         write(old.resolve("campaign/planets/terra.dat"), "p");
         write(old.resolve("campaign/players/someone.dat"), "s");
@@ -361,6 +422,7 @@ class ServerWizardTest {
         assertFalse(Files.exists(data.resolve("buildtables/standard/Old Faction_Light.txt")));
         assertEquals("s", Files.readString(server.resolve("campaign/players/someone.dat")));
         assertFalse(Files.exists(server.resolve("campaign/backup")));
+        assertEquals("c", readData("certificate/server.p12"));
         assertTrue(Files.exists(server.resolve("mmconf/gameoptions.xml")));
         assertFalse(Files.exists(data.resolve("images")));
         // files that the old server does not have stay

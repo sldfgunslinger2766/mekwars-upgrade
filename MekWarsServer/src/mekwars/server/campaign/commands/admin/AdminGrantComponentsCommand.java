@@ -53,6 +53,9 @@ import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
 // AdminGrantComponents#Faction#Type#WeightClass#Components
+/**
+ * Gives a faction components for units of a type and weight class.
+ */
 public class AdminGrantComponentsCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

@@ -160,8 +160,8 @@ public class CConnector implements IConnectionListener {
     }
 
     /**
-     * Queues an outgoing message and logs it. The sign-on message is logged without its details because it contains
-     * the password. The frequent {@code pong} messages, and log lines that a dedicated host sends to a player, are not
+     * Queues an outgoing message and logs it. The sign-on and the registration are logged without their details because
+     * they contain the password. The frequent {@code pong} messages, and log lines that a dedicated host sends to a player, are not
      * logged at all.
      *
      * @param message the fully-formed protocol message to send (already delimited/encoded as needed)
@@ -169,11 +169,24 @@ public class CConnector implements IConnectionListener {
     public void send(String message) {
         if (message.startsWith(IClient.PROTOCOL_PREFIX + "signon")) {
             LOGGER.info("SENT: sign-on");
+        } else if (isRegistration(message)) {
+            LOGGER.info("SENT: registration");
         } else if (!message.contains("/pong") && !isHostLogLine(message)) {
             LOGGER.info("SENT: {}", message);
         }
 
         _connectionHandler.queueMessage(message);
+    }
+
+    /**
+     * @param message an outgoing protocol message
+     *
+     * @return {@code true} if the message registers a name with its password
+     */
+    static boolean isRegistration(String message) {
+        String prefix = IClient.PROTOCOL_PREFIX + "comm\t";
+        return message.startsWith(prefix)
+                     && decodeText(message.substring(prefix.length())).matches("(?is)CH\\|/\\s*(c\\s+)?register\\b.*");
     }
 
     /**
@@ -229,7 +242,7 @@ public class CConnector implements IConnectionListener {
         Socket socket;
 
         try {
-            socket = new Socket(_host, _port);
+            socket = ServerConnections.open(_host, _port);
             LOGGER.info("CConnector: connected to {}:{}", _host, _port);
             socket.setTcpNoDelay(true);
             _connectionHandler = new ConnectionHandlerLocal(socket);

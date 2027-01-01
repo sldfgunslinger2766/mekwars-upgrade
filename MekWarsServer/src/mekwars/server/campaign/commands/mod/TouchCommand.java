@@ -51,7 +51,12 @@ package mekwars.server.campaign.commands.mod;
 
 
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.commands.Answers;
 
+/**
+ * Sets the time at which an offline player was last online to now. This also saves the player, whose file then does not
+ * count as old when the server deletes old players.
+ */
 public class TouchCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
@@ -75,7 +80,10 @@ public class TouchCommand implements mekwars.server.campaign.commands.Command {
         }
 
         String player = command.nextToken();
-        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(player);
+        mekwars.server.campaign.SPlayer p = Answers.findPlayer(player, Username);
+        if (p == null) {
+            return;
+        }
         if (p.getDutyStatus() != mekwars.server.campaign.SPlayer.STATUS_LOGGED_OUT) {
             CampaignMain.campaignMain.toUser(p.getName() + " is already on-line and doesn't need a pfile update.",
                   Username);

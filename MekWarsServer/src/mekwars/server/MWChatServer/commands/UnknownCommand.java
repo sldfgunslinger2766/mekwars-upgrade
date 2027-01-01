@@ -61,6 +61,9 @@
 package mekwars.server.MWChatServer.commands;
 
 
+/**
+ * Answers commands that the chat server does not know with an error message.
+ */
 public class UnknownCommand extends CommandBase {
     @Override
     public boolean process(mekwars.server.MWChatServer.MWChatClient client, String[] args) {

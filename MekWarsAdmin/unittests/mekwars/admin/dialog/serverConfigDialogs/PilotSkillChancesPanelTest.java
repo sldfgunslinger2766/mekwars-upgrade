@@ -74,8 +74,8 @@ class PilotSkillChancesPanelTest {
     void everySettingHasAField() {
         Set<String> expected = new TreeSet<>();
         for (PilotAbility ability : PilotAbility.values()) {
-            ability.getUnitTypes().forEach(type -> expected.add(ability.getChanceSetting(type)));
             if (ability.hasFlatBattleValue()) {
+                ability.getUnitTypes().forEach(type -> expected.add(ability.getChanceSetting(type)));
                 expected.add(ability.getBattleValueSetting());
             }
         }

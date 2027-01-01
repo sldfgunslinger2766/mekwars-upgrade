@@ -50,7 +50,11 @@
 package mekwars.server.campaign.commands.mod;
 
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.commands.Answers;
 
+/**
+ * Unlocks the armies of a player that are locked for a battle.
+ */
 public class UnlockLancesCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
@@ -74,7 +78,10 @@ public class UnlockLancesCommand implements mekwars.server.campaign.commands.Com
         }
 
         //get the player
-        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(command.nextToken());
+        mekwars.server.campaign.SPlayer p = Answers.findPlayer(command.nextToken(), Username);
+        if (p == null) {
+            return;
+        }
 
         p.lockArmy(-1);
 

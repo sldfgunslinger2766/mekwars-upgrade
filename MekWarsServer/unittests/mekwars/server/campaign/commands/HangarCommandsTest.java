@@ -37,6 +37,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -46,7 +48,9 @@ import static org.mockito.Mockito.when;
 
 import java.util.HashMap;
 import java.util.Hashtable;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import megamek.common.equipment.AmmoMounted;
 import megamek.common.equipment.EquipmentType;
@@ -55,6 +59,7 @@ import megamek.common.units.Mek;
 import mekwars.common.BMEquipment;
 import mekwars.common.Unit;
 import mekwars.server.campaign.SArmy;
+import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.commands.admin.ForcedDefectCommand;
@@ -92,6 +97,32 @@ class HangarCommandsTest extends CommandTestBase {
         verify(army).addUnit(unit, 2);
         verify(hanse).resetWeightedArmyNumber();
         assertMessage("Army #1 was changed");
+    }
+
+    /** Without this, a crash of the server would lose the change. */
+    @Test
+    void changesOfArmiesAreSaved() {
+        campaign.set("AllowLimiters", true).set("UseOperationsRule", true).set("MaxLancesPerPlayer", 5);
+        Map<Command, String> commands = new LinkedHashMap<>();
+        commands.put(new NameArmyCommand(), "1#Guards");
+        commands.put(new ArmyLowerLimiterCommand(), "1#5000");
+        commands.put(new ArmyUpperLimiterCommand(), "1#5000");
+        commands.put(new ArmyOpForceSizeCommand(), "1#4");
+        commands.put(new PlayerLockArmyCommand(), "1");
+        commands.put(new PlayerUnlockArmyCommand(), "1");
+        commands.put(new ToggleArmyDisabledCommand(), "1");
+        commands.put(new ExchangeUnitCommand(), "1,-1#" + UNIT);
+        commands.put(new RemoveArmyCommand(), "1");
+        commands.put(new CreateArmyCommand(), "Lancers");
+        SArmy created = mock(SArmy.class);
+        when(hanse.getArmy(0)).thenReturn(created);
+
+        commands.forEach((command, arguments) -> {
+            clearInvocations(hanse);
+            send(command, arguments, hanse);
+            String name = command.getClass().getSimpleName();
+            verify(hanse, atLeastOnce().description(name + ": " + campaign.messages())).setSave();
+        });
     }
 
     @Test
@@ -189,6 +220,7 @@ class HangarCommandsTest extends CommandTestBase {
     @Test
     void staffMovesAPlayerToAnotherFaction() {
         doNothing().when(campaign.main()).doLoginPlayer(anyString());
+        doNothing().when(campaign.main()).forceSavePlayer(any());
         doReturn(false).when(campaign.main()).isLoggedIn(anyString());
         doReturn(kurita).when(campaign.main()).getHouseFromPartialString("Kurita", null);
 
@@ -198,5 +230,29 @@ class HangarCommandsTest extends CommandTestBase {
         verify(davion).removeLeader("Melissa");
         verify(melissa).setMyHouse(kurita);
         assertMessage("Melissa: AM:Hanse forced you to defect to Kurita");
+    }
+
+    @Test
+    void staffMovesPlayersInAndOutOfSinglePlayerFactions() {
+        doNothing().when(campaign.main()).doLoginPlayer(anyString());
+        doNothing().when(campaign.main()).forceSavePlayer(any());
+        doReturn(false).when(campaign.main()).isLoggedIn(anyString());
+        doReturn(kurita).when(campaign.main()).getHouseFromPartialString("Kurita", null);
+        for (SHouse faction : List.of(davion, kurita)) {
+            when(faction.isSinglePlayerFaction()).thenReturn(true);
+            when(faction.getAllOnlinePlayers()).thenReturn(new Hashtable<>());
+        }
+        when(kurita.hasLeaders()).thenReturn(true);
+
+        send(new ForcedDefectCommand(), "Melissa#Kurita", hanse);
+
+        verify(melissa).setMyHouse(kurita);
+        verify(kurita, never()).addLeader(anyString());
+        assertMessage("Hanse: AM:Davion has no players now");
+
+        // without an owner, the faction gets a new one
+        when(kurita.hasLeaders()).thenReturn(false);
+        send(new ForcedDefectCommand(), "Melissa#Kurita", hanse);
+        verify(kurita).addLeader("Melissa");
     }
 }

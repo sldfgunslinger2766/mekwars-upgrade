@@ -61,14 +61,29 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import mekwars.client.MWClient;
 import mekwars.common.Equipment;
+import mekwars.common.campaign.clientutils.protocol.ServerConnections;
 import mekwars.common.gui.GUIClientConfig;
+import mekwars.connection.ServerCertificate;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /** Tests what the client fetches from the data port and keeps in its cache, with a small local server. */
 class DataFetchClientTest {
+    @TempDir
+    private static Path certificateFolder;
+    private static ServerCertificate certificate;
+
+    @BeforeAll
+    static void createCertificate() throws IOException {
+        Path file = certificateFolder.resolve("server.p12");
+        ServerCertificate.create(file, "password");
+        certificate = ServerCertificate.load(file, "password");
+        ServerConnections.trustOnly(certificate.getFingerprint());
+    }
+
     @TempDir
     private Path cache;
 
@@ -83,7 +98,7 @@ class DataFetchClientTest {
 
     @BeforeEach
     void startServer() throws IOException {
-        server = new ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"));
+        server = certificate.createServerSocket(0, InetAddress.getByName("127.0.0.1"));
         Thread thread = new Thread(this::serve);
         thread.setDaemon(true);
         thread.start();
@@ -259,6 +274,19 @@ class DataFetchClientTest {
 
         verify(client).loadBanTargeting("3#");
         verify(client, never()).saveBannedTargetingSystems(anyString());
+    }
+
+    @Test
+    void traitFilesAreWrittenForEachFaction() throws IOException {
+        answers.put("ServerTrait", List.of("TraitLine=Davion", "TraitLine=2", "TraitLine=Brave", "TraitLine=Calm",
+              "TraitLine=../Liao", "TraitLine=1", "TraitLine=Sly"));
+
+        fetcher.getServerTraitFiles();
+
+        assertEquals(List.of("Brave", "Calm"), Files.readAllLines(cache.resolve("daviontraitnames.txt")));
+        try (var files = Files.list(cache)) {
+            assertEquals(2, files.count(), "A name from the server must not leave the cache folder");
+        }
     }
 
     @Test

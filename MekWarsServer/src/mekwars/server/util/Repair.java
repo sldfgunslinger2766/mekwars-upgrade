@@ -42,11 +42,17 @@ import megamek.common.equipment.Mounted;
 import megamek.common.units.Entity;
 import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
+import mekwars.common.campaign.pilot.Pilot;
+import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.util.StringUtils;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 
+/**
+ * A repair or salvage job on a unit: one part, one location of armor, or the whole unit. It knows how long the work
+ * takes, and what the result is.
+ */
 public class Repair {
     private static final MMLogger LOGGER = MMLogger.create(Repair.class);
 
@@ -148,12 +154,13 @@ public class Repair {
         startTime = System.currentTimeMillis();
         endTime = startTime + (repairTime * 1000L);
         this.salvage = salvage;
-        //CampaignMain.cm.toUser("PL|UU|"+unitID+"|"+unit.toString(true),Username,false);
+        //CampaignMain.cm.toUser("PL|UU|"+unitID+"|"+unit.toClientText(),Username,false);
     }
 
     public boolean finishRepair() {
 
         CriticalSlot cs = null;
+        Pilot pilot = null;
 
         mekwars.server.campaign.SPlayer player = CampaignMain.campaignMain.getPlayer(Username);
         if (player == null) {
@@ -170,6 +177,7 @@ public class Repair {
                                   " removing repair job from queue.");
             return true;
         }
+        pilot = mek.getPilot();
 
         try {
             int roll = 12;
@@ -178,6 +186,7 @@ public class Repair {
             int die2 = CampaignMain.campaignMain.getRandomNumber(6) + 1;
 
             boolean levelTech = false;
+            boolean pilotIsRepairing = false;
             boolean rear = false;
             boolean retireTech = false;
             boolean techDeath = false;
@@ -261,6 +270,14 @@ public class Repair {
                 for (int type = UnitUtils.ARMOR; type <= UnitUtils.ENGINES; type++) {
 
                     techType = techs.elementAt(type);
+                    pilotIsRepairing = techType == UnitUtils.TECH_PILOT;
+                    boolean canAdvance = !disableTechAdvancement;
+                    if (pilotIsRepairing) {
+                        // pilots work as well as their Astech skill allows, as in the repair of single parts
+                        PilotSkill astech = pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID);
+                        techType = (astech == null) ? UnitUtils.TECH_GREEN : astech.getLevel();
+                        canAdvance = canAdvance && (astech != null);
+                    }
                     levelTech = false;
                     retireTech = false;
                     // Tech made it so he can try and level
@@ -270,8 +287,12 @@ public class Repair {
                     // MWLogger.errLog("tech level roll: "+(die1+die2)+"
                     // base: "+(10+techType));
 
-                    if (!disableTechAdvancement && ((die1 + die2) >= (10 + techType)) && !repairTech) {
-                        levelTech = true;
+                    if (canAdvance) {
+                        if (((die1 + die2) >= (10 + techType)) && !pilotIsRepairing && !repairTech) {
+                            levelTech = true;
+                        } else if (((die1 + die2) >= (11 + techType)) && pilotIsRepairing) {
+                            levelTech = true;
+                        }
                     }
 
                     // Roll to see if the Tech Retires.
@@ -282,12 +303,31 @@ public class Repair {
                               && ((die1 + die2) <= ((9 + techType) / 4// Regs & Vets retire on 2. Elites on 3.
                     )
                     )
-                              && !levelTech && !repairTech && !disableTechAdvancement) {
+                              && !pilotIsRepairing && !levelTech && !repairTech && !disableTechAdvancement) {
                         retireTech = true;
                     }
 
+                    // not more repairing pilots.
+                    if (pilotIsRepairing) {
+                        mek.setPilotIsRepairing(false);
+                    }
+
                     if (levelTech) {
-                        if (player.getTotalTechs().elementAt(techType) > 0) {
+                        if (pilotIsRepairing) {
+                            pilot.getSkills()
+                                  .getPilotSkill(PilotSkill.AsTechSkillID)
+                                  .setLevel(pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel() + 1);
+                            CampaignMain.campaignMain.toUser("FSM|"
+                                                                   +
+                                                                   pilot.getName()
+                                                                   +
+                                                                   " has graduated to "
+                                                                   +
+                                                                   StringUtils.aOrAn(UnitUtils.techDescription(
+                                                                         techType + 1), true)
+                                                                   +
+                                                                   " tech.", Username, false);
+                        } else if (player.getTotalTechs().elementAt(techType) > 0) {
                             // unlike the repair of single parts, this one did not take the tech from the available ones
                             player.addAvailableTechs(techType, -1);
                             player.addAvailableTechs(techType + 1, 1);
@@ -318,7 +358,7 @@ public class Repair {
                     }
 
                     CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|"
-                                                           + mek.toString(true), Username, false);
+                                                           + mek.toClientText(), Username, false);
                     player.checkAndUpdateArmies(mek);
                 }
                 CampaignMain.campaignMain.toUser("FSM|Your " + unit.getShortNameRaw()
@@ -329,6 +369,12 @@ public class Repair {
                 return true;
             }
 
+
+            if (techType == UnitUtils.TECH_PILOT) {
+                pilot = mek.getPilot();
+                techType = pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel();
+                pilotIsRepairing = true;
+            }
 
             if (techWorkMod > 0) {
                 roll = UnitUtils.getTechRoll(unit,
@@ -362,8 +408,8 @@ public class Repair {
                 die1 = die2 = 6;
             }
 
-            //Check to see if the tech died while failing the repair.
-            if ((die1 + die2) == 2) {
+            //Check to see if the pilot died while failing the repair.
+            if (((die1 + die2) == 2) && !pilotIsRepairing) {
                 int chance = CampaignMain.campaignMain.getIntegerConfig("ChanceTechDiesOnFailedRepair");
                 if (chance > CampaignMain.campaignMain.getRandomNumber(100)) {
                     techDeath = true;
@@ -697,6 +743,11 @@ public class Repair {
                     }
                 }//end of failed roll
                 if ((retries > 0) && (roll < 13)) {
+                    //Reset back to pilot.
+                    if (pilotIsRepairing) {
+                        techType = UnitUtils.TECH_PILOT;
+                    }
+
                     int cost = CampaignMain.campaignMain.getRepairCost(unit,
                           location,
                           slot,
@@ -732,7 +783,7 @@ public class Repair {
                             location += 7;
                         }
                         mek.setEntity(unit);
-                        CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + mek.toString(true),
+                        CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + mek.toClientText(),
                               Username,
                               false);
                         player.checkAndUpdateArmies(mek);
@@ -755,7 +806,7 @@ public class Repair {
                 }
 
                 mek.setEntity(unit);
-                CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + mek.toString(true), Username, false);
+                CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + mek.toClientText(), Username, false);
                 player.checkAndUpdateArmies(mek);
                 //end Failure
             } else {
@@ -991,8 +1042,12 @@ public class Repair {
 
                 //MWLogger.errLog("tech level roll: "+(die1+die2)+" base: "+(10+techType));
 
-                if (!disableTechAdvancement && ((die1 + die2) >= (10 + techType)) && !repairTech) {
-                    levelTech = true;
+                if (!disableTechAdvancement) {
+                    if (((die1 + die2) >= (10 + techType)) && !pilotIsRepairing && !repairTech) {
+                        levelTech = true;
+                    } else if (((die1 + die2) >= (11 + techType)) && pilotIsRepairing) {
+                        levelTech = true;
+                    }
                 }
                 //Roll to see if the Tech Retires.
                 die1 = CampaignMain.campaignMain.getRandomNumber(6) + 1;
@@ -1002,6 +1057,7 @@ public class Repair {
                           && ((die1 + die2) <= ((9 + techType) / 4//Regs and Vets retire on 2 Elites on 3
                 )
                 )
+                          && !pilotIsRepairing
                           && !levelTech
                           && !repairTech
                           && !disableTechAdvancement) {
@@ -1009,6 +1065,11 @@ public class Repair {
                 }
 
             }//end of successful repair
+
+            //not more repairing pilots.
+            if (pilotIsRepairing) {
+                mek.setPilotIsRepairing(false);
+            }
 
             if (!UnitUtils.hasArmorDamage(unit) && !UnitUtils.hasCriticalDamage(unit) && !UnitUtils.isRepairing(unit)) {
                 mekwars.server.campaign.SUnit su = player.getUnit(unitID);
@@ -1022,19 +1083,32 @@ public class Repair {
             }
 
             if (levelTech) {
-                //AvailableTech was already removed so just move the tech to the next level
-                player.addAvailableTechs(techType + 1, 1);
-                //Now remove the tech from its old class and move it to its new class
-                player.addTotalTechs(techType, -1);
-                player.addTotalTechs(techType + 1, 1);
-                CampaignMain.campaignMain.toUser("FSM|<font color=#C11B17>One of your " +
-                                                       UnitUtils.techDescription(techType) +
-                                                       " techs advanced in skill and is now " +
-                                                       StringUtils.aOrAn(UnitUtils.techDescription(techType +
-                                                                                                         1),
-                                                             true) +
-                                                       " tech.</font>", Username, false);
-            } else if (!repairTech) {
+                if (pilotIsRepairing) {
+                    pilot.getSkills()
+                          .getPilotSkill(PilotSkill.AsTechSkillID)
+                          .setLevel(pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel() + 1);
+                    CampaignMain.campaignMain.toUser("FSM|<font color=#C11B17>" +
+                                                           pilot.getName() +
+                                                           " advanced in skill and is now " +
+                                                           StringUtils.aOrAn(UnitUtils.techDescription(techType +
+                                                                                                             1),
+                                                                 true) +
+                                                           " tech.</font>", Username, false);
+                } else {
+                    //AvailableTech was already removed so just move the tech to the next level
+                    player.addAvailableTechs(techType + 1, 1);
+                    //Now remove the tech from its old class and move it to its new class
+                    player.addTotalTechs(techType, -1);
+                    player.addTotalTechs(techType + 1, 1);
+                    CampaignMain.campaignMain.toUser("FSM|<font color=#C11B17>One of your " +
+                                                           UnitUtils.techDescription(techType) +
+                                                           " techs advanced in skill and is now " +
+                                                           StringUtils.aOrAn(UnitUtils.techDescription(techType +
+                                                                                                             1),
+                                                                 true) +
+                                                           " tech.</font>", Username, false);
+                }
+            } else if (!pilotIsRepairing && !repairTech) {
                 player.addAvailableTechs(techType, 1);
             }
 
@@ -1056,7 +1130,7 @@ public class Repair {
                 player.addTotalTechs(techType, -1);
             }
             mek.setEntity(unit);
-            CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + mek.toString(true), Username, false);
+            CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + mek.toClientText(), Username, false);
             player.setSave();
             player.checkAndUpdateArmies(mek);
             return true;
@@ -1065,7 +1139,7 @@ public class Repair {
             LOGGER.error(ex, "");
             if ((mek != null) && (player != null)) {
                 mek.setEntity(unit);
-                CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + mek.toString(true), Username, false);
+                CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + mek.toClientText(), Username, false);
                 player.setSave();
                 player.checkAndUpdateArmies(mek);
             }

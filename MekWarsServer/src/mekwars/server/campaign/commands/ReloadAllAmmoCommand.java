@@ -56,6 +56,9 @@ import megamek.common.units.Entity;
 import mekwars.common.util.MunitionUtils;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Reloads all ammunition of a unit. The player pays with money or, on servers that use them, with spare parts.
+ */
 public class ReloadAllAmmoCommand implements Command {
 
     int accessLevel = 0;
@@ -90,7 +93,10 @@ public class ReloadAllAmmoCommand implements Command {
             return;
         }
 
-        mekwars.server.campaign.SUnit unit = p.getUnit(unitid);
+        mekwars.server.campaign.SUnit unit = Answers.findUnit(p, unitid, Username);
+        if (unit == null) {
+            return;
+        }
         Entity en = unit.getEntity();
         int cost = 0;
         int refillShots = 0;
@@ -196,7 +202,7 @@ public class ReloadAllAmmoCommand implements Command {
 
         }
         //unit.toString() sent's BV to zero and recalculates, so we don't need to do it in this Command class.
-        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toString(true), Username, false);
+        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(), Username, false);
 
         p.addMoney(-cost);
         CampaignMain.campaignMain.toUser("AM:Ammo set for " +

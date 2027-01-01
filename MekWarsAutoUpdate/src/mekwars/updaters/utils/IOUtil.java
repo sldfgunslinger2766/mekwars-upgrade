@@ -40,13 +40,19 @@
 package mekwars.updaters.utils;
 
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.Iterator;
 import java.util.List;
 import java.util.StringTokenizer;
-import java.util.zip.CRC32;
-import java.util.zip.CheckedInputStream;
 
+/**
+ * Helpers to copy and read files, to calculate their checksums, and to work with paths and addresses.
+ */
 public class IOUtil {
 
     public static final int BUFFER_SIZE = 8192;
@@ -99,25 +105,27 @@ public class IOUtil {
     }
 
     /**
-     * Gets the CRC32 value from the given InputStream.  Note that the input stream should be pointing at the beginning
-     * when it is passed in (i.e. nothing should have been read from it yet) and it will be closed after the call
-     * completes.
+     * @param file a file
      *
-     * @param is InputStream for which to calculate the checksum.
+     * @return its SHA-256 checksum in lowercase
      *
-     * @return the checksum of is
+     * @throws IOException if it cannot be read
      */
-    public static long getCRC32(InputStream is) throws IOException {
-
-        CRC32 crc = new CRC32();
-        CheckedInputStream cis = new CheckedInputStream(is, crc);
-
-        while (cis.read(THROWAWAY_BUFFER, 0, THROWAWAY_BUFFER.length) != -1) {
-            //useful function here is cis.read().
+    public static String getSha256(Path file) throws IOException {
+        MessageDigest digest;
+        try {
+            digest = MessageDigest.getInstance("SHA-256");
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException("Every Java has SHA-256", ex);
         }
-
-        cis.close();
-        return crc.getValue();
+        try (InputStream in = Files.newInputStream(file)) {
+            byte[] buffer = new byte[BUFFER_SIZE];
+            int length;
+            while ((length = in.read(buffer)) != -1) {
+                digest.update(buffer, 0, length);
+            }
+        }
+        return HexFormat.of().formatHex(digest.digest());
     }
 
     public static String trimFileSeparator(String url) {

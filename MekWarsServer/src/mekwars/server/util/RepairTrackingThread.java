@@ -68,13 +68,30 @@ import mekwars.server.campaign.SPlayer;
 public class RepairTrackingThread extends Thread {
     private static final MMLogger LOGGER = MMLogger.create(RepairTrackingThread.class);
 
-    private final Vector<Repair> repairList = new Vector<>(1, 1);
+    private final Vector<Repair> repairList;
     private final long repairTime;
 
 
     public RepairTrackingThread(long Time) {
+        this(Time, new Vector<>(1, 1));
+    }
+
+    private RepairTrackingThread(long time, Vector<Repair> repairs) {
         super("Repair Tracking Thread");
-        repairTime = Time;
+        repairTime = time;
+        repairList = repairs;
+    }
+
+    /**
+     * Makes a thread that goes on with the repairs of this one, which must have ended. Both use the same list, so that
+     * no repair is lost that a player orders at this moment.
+     *
+     * @param time the time between two checks of the repairs, in milliseconds
+     *
+     * @return the new thread, which is not started yet
+     */
+    public RepairTrackingThread createSuccessor(long time) {
+        return new RepairTrackingThread(time, repairList);
     }
 
     public static Repair Repair(SPlayer player, int unitID, boolean armor, int location, int slot, int techType,
@@ -338,14 +355,16 @@ public class RepairTrackingThread extends Thread {
                     CampaignMain.campaignMain.toUser("FSM|Repair order cancelled.",
                           repairOrder.getUsername(),
                           false);
-                    // a complete repair does not take technicians from the available ones
-                    if (!repairOrder.isSimpleRepair()) {
+                    if (repairOrder.isSimpleRepair() || (repairOrder.getTechType() == UnitUtils.TECH_PILOT)) {
+                        // a complete repair does not take technicians from the available ones
+                        unit.setPilotIsRepairing(false);
+                    } else {
                         player.addAvailableTechs(repairOrder.getTechType(), 1);
                     }
                     repairOrder.stopRepair();
                     getRepairList().removeElement(repairOrder);
                     unit.setEntity(repairOrder.getUnit());
-                    CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toString(true),
+                    CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toClientText(),
                           player.getName(),
                           false);
                     return;
@@ -365,7 +384,7 @@ public class RepairTrackingThread extends Thread {
                 if (repairOrder.getUnitID() == unitID) {
                     try {
                         int techType = repairOrder.getTechType();
-                        if (!repairOrder.isSimpleRepair()) {
+                        if (!repairOrder.isSimpleRepair() && (techType != UnitUtils.TECH_PILOT)) {
                             player.addAvailableTechs(techType, 1);
                         }
                     } catch (Exception ex) {}
@@ -376,7 +395,8 @@ public class RepairTrackingThread extends Thread {
         }
         try {
             mekwars.server.campaign.SUnit unit = player.getUnit(unitID);
-            CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toString(true),
+            unit.setPilotIsRepairing(false);
+            CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toClientText(),
                   player.getName(),
                   false);
         } catch (Exception ex) {}

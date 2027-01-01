@@ -53,6 +53,9 @@ package mekwars.server.campaign.commands;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 
+/**
+ * Dissolves an army. Its units stay in the hangar.
+ */
 public class RemoveArmyCommand implements Command {
 
     int accessLevel = 0;
@@ -114,6 +117,7 @@ public class RemoveArmyCommand implements Command {
 
         //break outs passed, so remove the army.
         p.removeArmy(id);
+        p.setSave();
         p.resetWeightedArmyNumber();
         CampaignMain.campaignMain.toUser("AM:Army #" + id + " was removed.", Username, true);
 

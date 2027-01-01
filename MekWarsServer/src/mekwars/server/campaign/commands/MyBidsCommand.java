@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Shows the bids that the player has placed on the black market.
+ */
 public class MyBidsCommand implements Command {
 
     int accessLevel = 0;

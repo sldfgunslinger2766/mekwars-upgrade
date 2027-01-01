@@ -54,8 +54,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** Tests that the abilities fit MegaMek and the forms of the messages and settings. */
 class PilotAbilityTest {
-    /** The abbreviations of removed skills, for which old settings may still have values. */
-    private static final Set<String> REMOVED = Set.of("AT", "NAG", "NAP", "GB", "GL", "GM", "SV", "TN", "QS", "GT",
+    /** The abbreviations of the skills that only MekWars has. */
+    private static final Set<String> MEKWARS_ONLY = Set.of("AT", "NAG", "NAP", "GB", "GL", "GM", "SV", "TN", "QS", "GT",
           "MT");
 
     private static Crew convert(Pilot pilot, String optionName) {
@@ -100,12 +100,23 @@ class PilotAbilityTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"gunnery_laser", "pain_shunt"})
+    @ValueSource(strings = {"no_such_option", "pain_shunt"})
     void optionsThatMegaMekDoesNotKnowAreSkipped(String optionName) {
         Pilot pilot = new Pilot("Kai", 4, 5);
         pilot.addMegaMekOption(new MegaMekPilotOption(optionName, true));
 
         assertTrue(convert(pilot, "iron_man").getOptions().booleanOption("iron_man"));
+    }
+
+    @Test
+    void weaponSkillsImproveOnlyTheGunneryOfTheirWeapons() {
+        Crew crew = convert(new Pilot("Kai", 4, 5), PilotSkill.GUNNERY_LASER_OPTION);
+
+        assertEquals(List.of(4, 3, 4, 4),
+              List.of(crew.getGunnery(), crew.getGunneryL(), crew.getGunneryM(), crew.getGunneryB()));
+        assertEquals(3, convert(new Pilot("Kai", 4, 5), PilotSkill.GUNNERY_MISSILE_OPTION).getGunneryM());
+        assertEquals(3, convert(new Pilot("Kai", 4, 5), PilotSkill.GUNNERY_BALLISTIC_OPTION).getGunneryB());
+        assertEquals(0, convert(new Pilot("Kai", 0, 5), PilotSkill.GUNNERY_LASER_OPTION).getGunneryL());
     }
 
     @Test
@@ -119,7 +130,7 @@ class PilotAbilityTest {
             assertTrue(seen.add("short " + abbreviation.toLowerCase(Locale.ROOT)), ability.name());
             assertTrue(seen.add(ability.getBattleValueSetting()), ability.name());
             assertFalse(abbreviation.contains("for"), ability.name());
-            assertFalse(REMOVED.contains(abbreviation), ability.name());
+            assertFalse(MEKWARS_ONLY.contains(abbreviation), ability.name());
             assertFalse(ability.getDisplayName().matches(".*[#$|*,%].*"), ability.name());
         }
     }

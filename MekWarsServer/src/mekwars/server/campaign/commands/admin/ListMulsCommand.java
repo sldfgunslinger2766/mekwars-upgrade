@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Lists the MUL files in {@code data/armies}, as links in the chat or for a dialog of the client.
+ */
 public class ListMulsCommand implements mekwars.server.campaign.commands.Command {
 
     /*

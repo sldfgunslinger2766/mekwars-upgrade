@@ -56,6 +56,9 @@ import mekwars.server.campaign.util.PlanetNameComparator;
 //import mekwars.server.campaign.operations.ShortOperation;
 
 //BarukKahzad 20151129 with much copy and paste from HouseCommand.java
+/**
+ * Finds planets on which one faction has at least a certain share of the influence, and another faction has some too.
+ */
 public class FindContestedPlanetsCommand implements Command {
 
     int accessLevel = 0;

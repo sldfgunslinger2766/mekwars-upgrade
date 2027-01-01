@@ -55,6 +55,9 @@ import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 
+/**
+ * Buys a used unit from the bays of the player's faction, at a lower price than a new one.
+ */
 public class RequestDonatedCommand implements Command {
 
     int accessLevel = 0;
@@ -242,7 +245,7 @@ public class RequestDonatedCommand implements Command {
 
         // check to make sure the player has enough support for the unit
         // requested. if not, send hire and buy links.
-        int spaceTaken = mekwars.server.campaign.SUnit.getHangarSpaceRequired(type_id, weightclass, "null", p.getMyHouse());
+        int spaceTaken = mekwars.server.campaign.SUnit.getHangarSpaceRequired(type_id, weightclass, 0, "null", p.getMyHouse());
         if (spaceTaken > p.getFreeBays()) {// if only needs more technicians
             int techCost = p.getTechHiringFee();
             if (useBays) {

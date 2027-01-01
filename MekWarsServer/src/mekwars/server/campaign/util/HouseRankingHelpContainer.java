@@ -49,6 +49,9 @@
 
 package mekwars.server.campaign.util;
 
+/**
+ * Sorts factions by how much their influence has changed since the start, for the ranking.
+ */
 public class HouseRankingHelpContainer implements Comparable<Object> {
     mekwars.server.campaign.SHouse faction;
     int amount;

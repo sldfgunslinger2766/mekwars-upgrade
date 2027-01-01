@@ -192,6 +192,8 @@ public class CMainFrame extends JFrame {
      * ATTACK/GAME Menu is a class unto itself and needs constant update calls.
      */
     /** The dynamically-populated Attack/Game menu; a separate component class since its contents change with game state. */
+    /** An update of the attack menu is waiting for the thread of the window */
+    private volatile boolean isAttackMenuUpdatePending;
     AttackMenu jMenuAttackMenu;
     // HOST Menu
     JMenu jMenuHost = new JMenu();
@@ -228,6 +230,7 @@ public class CMainFrame extends JFrame {
     JMenuItem jMenuHelpHelp = new JMenuItem();
     JMenuItem jMenuHelpViewUnit = new JMenuItem();
     JMenuItem jMenuHelpViewBuildTables = new JMenuItem();
+    JMenuItem jMenuHelpViewTraits = new JMenuItem();
     JMenuItem jMenuHelpPilotSkills = new JMenuItem();
     JMenuItem jMenuHelpOpViewer = new JMenuItem();
 
@@ -969,6 +972,8 @@ public class CMainFrame extends JFrame {
         jMenuHelpViewBuildTables.setMnemonic('B');
         jMenuHelpViewBuildTables.addActionListener(actionEvent -> jMenuHelpViewBuildTables_actionPerformed());
 
+        jMenuHelpViewTraits.setText(MESSAGES.getString("viewFactionTraits"));
+        jMenuHelpViewTraits.addActionListener(actionEvent -> new TraitDialog(client, true));
 
         jMenuHelpPilotSkills.setText(MESSAGES.getString("pilotSkillDescriptions"));
         jMenuHelpPilotSkills.setMnemonic('P');
@@ -1160,6 +1165,15 @@ public class CMainFrame extends JFrame {
         jMenuHelp.addSeparator();
         jMenuHelp.add(jMenuHelpViewUnit);
         jMenuHelp.add(jMenuHelpViewBuildTables);
+
+        /*
+         * Only add the trait viewer if the server allows traits. We'll use BattleMek traits as a proxy for ALL
+         * trait types when deciding whether to show.
+         */
+
+        if (MathUtility.parseInt(client.getServerConfigs("chanceForTNforMek"), 0) > 0) {
+            jMenuHelp.add(jMenuHelpViewTraits);
+        }
 
         jMenuHelp.add(jMenuHelpHelp);
         jMenuHelp.add(jMenuHelpPilotSkills);
@@ -3017,7 +3031,7 @@ How much do you wish to offer? (%s)
                 if (type == Unit.PROTOMEK) {
                     result.append(client.getServerConfigs("TechsToProtoPointRatio")).append(" per 5");
                 } else {
-                    result.append(player.getHangarSpaceRequired(type, weight, ""));
+                    result.append(player.getHangarSpaceRequired(type, weight, 0, ""));
                 }
                 result.append("</td></tr>");
 
@@ -3172,8 +3186,60 @@ How much do you wish to offer? (%s)
     }
 
     /**
-     * Builds one HTML table row for the pilot skills help table, with the XP cost of every unit type that can gain the
-     * ability.
+     * Looks up the server-configured XP cost for gaining a given pilot skill
+     * on a given unit type (config key {@code chancefor<skillFullName>for<unitType>})
+     * and, if it is enabled (cost &gt; 0), formats a short "{unitType} xp cost: {cost}"
+     * fragment for use in the pilot skills help blurb; used by
+     * {@link #pilotSkillBlurbLine}.
+     *
+     * @param a the skill's full name, used to build the config key
+     * @param b the unit type name (e.g. "Mek", "Vehicle"), used to build the config key
+     * @return a short descriptive fragment, or an empty string if the config value is not positive
+     */
+    private String pilotSkillBVBlurbLine(String a, String b) {//BK added
+        // builds help menu's pilot skill bv blurb, wants a and b to build server config lookup and get the value
+        int i = Integer.parseInt(client.getServerConfigs(String.format("chancefor%sfor%s", a, b)));
+
+        if (i > 0) {
+            return String.format(" %s xp cost: %s", b, i);
+        } else {
+            return "";
+        }
+    }
+
+    /**
+     * Builds one HTML table row for the pilot skills help table (see
+     * {@link #jMenuHelpPilotSkills_actionPerformed()}), combining the skill's
+     * name/abbreviation/description with a per-unit-type XP cost breakdown
+     * assembled from repeated calls to {@link #pilotSkillBVBlurbLine} (Mek,
+     * Vehicle, Infantry, ProtoMek, BattleArmor, Aero). If none of those calls
+     * produced a cost fragment, an empty/near-empty row (just the leading
+     * space) is returned so the skill is effectively omitted from the table.
+     *
+     * @param skill     the skill's short display name for the "Name" column
+     * @param fullName  the skill's full name, used to build server config lookup keys
+     * @param shortName the skill's abbreviation, used for the "Abbreviation" column
+     * @return a complete {@code <tr>...</tr>} row of HTML, or a near-empty string if no unit type has a configured cost for this skill
+     */
+    private String pilotSkillBlurbLine(String skill, String fullName, String shortName) {//BK added
+        // builds help menu's pilot skill blurb line, wants skill and fullName and shortName as skill, full name and skill shortname and
+        // description, e.g. "AsTech" and "AT" and "does this..."
+        String s = " ";
+        //find if there is any chance for this skill, and if yes, create entry
+        s += pilotSkillBVBlurbLine(fullName, "Mek") +
+                   pilotSkillBVBlurbLine(fullName, "Vehicle") +
+                   pilotSkillBVBlurbLine(fullName, "Infantry") +
+                   pilotSkillBVBlurbLine(fullName, "ProtoMek") +
+                   pilotSkillBVBlurbLine(fullName, "BattleArmor") +
+                   pilotSkillBVBlurbLine(fullName, "Aero");//not sure where to get skill reiterable list for unit types
+        if (s.length() > 1) {
+            s = String.format("<tr><td>%s</td><td>%s</td><td>%s<br>%s</td></tr>", skill, fullName, shortName, s);
+        }
+        return s;
+    }
+
+    /**
+     * Builds the row of the pilot skills help table for an ability of MegaMek, with the description of MegaMek.
      *
      * @param ability the ability to describe
      *
@@ -3182,12 +3248,8 @@ How much do you wish to offer? (%s)
     private String pilotSkillBlurbLine(PilotAbility ability) {
         StringBuilder costs = new StringBuilder();
         for (int unitType : ability.getUnitTypes()) {
-            int cost = MathUtility.parseInt(client.getServerConfigs(ability.getChanceSetting(unitType)), 0);
-            if (cost > 0) {
-                costs.append(" ").append(Unit.getTypeClassDesc(unitType)).append(" xp cost: ").append(cost);
-            }
+            costs.append(pilotSkillBVBlurbLine(ability.getAbbreviation(), Unit.getTypeClassDesc(unitType)));
         }
-
         if (costs.isEmpty()) {
             return "";
         }
@@ -3196,18 +3258,96 @@ How much do you wish to offer? (%s)
     }
 
     /**
-     * Handles Help &gt; Pilot Skill Descriptions: builds an HTML table with every {@link PilotAbility} that pilots can
-     * gain on this server, including per-unit-type XP costs pulled live from server config via
-     * {@link #pilotSkillBlurbLine}, and routes the result to the misc chat output via
-     * {@link IClient#doParseDataInput(String)}. The descriptions are those of MegaMek.
+     * Handles Help &gt; Pilot Skill Descriptions: builds an HTML table
+     * describing every special pilot skill in the game (AsTech, Edge,
+     * Maneuvering Ace, etc.), including per-unit-type XP costs pulled live
+     * from server config via {@link #pilotSkillBlurbLine}, and routes the
+     * result to the misc chat output via {@link IClient#doParseDataInput(String)}.
+     * The skill descriptions themselves are hardcoded text (not server-configurable).
      */
     public void jMenuHelpPilotSkills_actionPerformed() {
-        StringBuilder result = new StringBuilder("<b><i>MekWars/MegaMek Pilot Skills</b></i><br>");
-        result.append("<table><tr><th>Name</th><th>Abbreviation</th><th>Description</th></tr>");
-        for (PilotAbility ability : PilotAbility.sortedByName()) {
-            result.append(pilotSkillBlurbLine(ability));
+        //BK; would prefer to have this Help Menu list built using a reiteration of the pilot skills by pulling the
+        // info from those classes step one was adding pilot xp costs to the help menu, step two will be adding bv
+        // costs, drawn via the skill
+        String result = "";
+        result += "<b><i>MekWars/MegaMek Pilot Skills</b></i><br>";
+        result += "<table><tr><th>Name</th>" + "<th>Abbreviation</th>" + "<th>Description</th></tr>";
+        if (useAdvanceRepairs) {
+            result += pilotSkillBlurbLine("AsTech", "AT", "Pilot acts as a tech with repairs only costing parts");
+        } else {
+            result += pilotSkillBlurbLine("AsTech", "AT", "Reduces the number of techs needed to repair a unit by 1");
         }
-        result.append("</table>");
+        result += pilotSkillBlurbLine("MD Buffered VDNI", "BVDNI", "Allows pilots to take more damage.");
+        result += pilotSkillBlurbLine("Dodge Maneuver",
+              "DM",
+              "Enables the unit to make a dodge maneuver instead of a physical attack.<br>This maneuver adds +2 to the BTH to physical attacks against the unit.");
+        result += pilotSkillBlurbLine("Edge", "ED", "Allows Pilot to reroll 1 roll(per level) per game.");
+        result += pilotSkillBlurbLine("Enhanced Interface",
+              "EI",
+              "Neural interface to the clan enhanced imaging system<br>-1 To PSR<br>+2 when targeting with TC instead of +3<br>Can Target without TC at +6<br>Reduces all forest and Smoke mods to 1<br>Pilot receives 1 point of damage every time Units IS is hit,<br>If you fail a roll of 7+<br>BA's recieve 1 extra point of damage every time they are hit.");
+        result += pilotSkillBlurbLine("Gifted",
+              "GT",
+              new StringBuilder("Pilots receive an extra ")
+                    .append(client.getServerConfigs("GiftedPercent"))
+                    .append("% chance to gain a skill when they fail<br>to level Piloting or Gunnery after a win.")
+                    .toString());
+        result += pilotSkillBlurbLine("Gunnery Ballistic",
+              "GB",
+              "NOTE: This is an unofficial rule. Pilot gets a -1 to-hit bonus on all<br>ballistic weapons (MGs, all ACs, Gauss rifles).");
+        result += pilotSkillBlurbLine("Gunnery Laser",
+              "GL",
+              "NOTE: This is an unofficial rule. Pilot gets a -1 to-hit bonus on all<br>energy-based weapons (Laser, PPC, and Flamer).");
+        result += pilotSkillBlurbLine("Gunnery Missile",
+              "GM",
+              "NOTE: This is an unofficial rule. Pilot gets a -1 to-hit bonus on all<br>missile weapons (LRM, MRM, SRM).");
+        result += pilotSkillBlurbLine("Iron Man",
+              "IM",
+              "NOTE: This is an unofficial rule. A pilot with this skill receives only<br>1 pilot hit from ammunition explosions.");
+        result += pilotSkillBlurbLine("Maneuvering Ace",
+              "MA",
+              "Enables the unit to move laterally like a Quad. Units also receive a -1<br>BTH to rolls against skidding.");
+        result += pilotSkillBlurbLine("Melee Specialist",
+              "MS",
+              "Enables the unit to do 1 additional point of damage with physical attacks<br>and subtracts one from the attacker movement modifier (to a minimum of zero).");
+        result += pilotSkillBlurbLine("MedTech",
+              "MT",
+              "A pilot with the MedTech skill will heal 1 extra point per tick.");
+        result += pilotSkillBlurbLine("Natural Aptitude: Gunnery",
+              "NAG",
+              "The pilot checks leveling for gunnery at one level higher then current i.e.<br>5 instead of 4 for a 4/5 pilot.");
+        result += pilotSkillBlurbLine("Natural Aptitude: Piloting",
+              "NAP",
+              "The pilot checks leveling for piloting at one level higher then current i.e.<br>6 instead of 5 for a 4/5 pilot.");
+        result += pilotSkillBlurbLine("Pain Resistance",
+              "PR",
+              "When making consciousness rolls, 1 is added to all rolls. Also, damage received<BR>from ammo explosions is reduced to 1.");
+        result += pilotSkillBlurbLine("Pain Shunt",
+              "PS",
+              "When making consciousness rolls, 1 is added to all rolls. Also, damage received<BR>from ammo explosions is reduced to 1.");
+        result += pilotSkillBlurbLine("Quick Study",
+              "QS",
+              "Pilots with the Quick Study skill gain a 5% bonus to all XP earned.");
+        result += pilotSkillBlurbLine("Survivalist",
+              "SV",
+              "If a pilot has this skill they will have a +20% of returning home if ejected and<br>left on the field.");
+        result += pilotSkillBlurbLine("Tactical Genius",
+              "TG",
+              "A pilot who has a Tactical Genius may reroll their initiative once per turn.<br>The second roll must be accepted.");
+        result += pilotSkillBlurbLine("Trait", "TN", "Pilot traits for use with modifying the gaining of other skills" +
+                                                           ".");
+        result += pilotSkillBlurbLine("VDNI MD Skill", "VDNI", "Allows Pilot to Take more Damage.");
+        result += pilotSkillBlurbLine("Weapon Specialist",
+              "WS",
+              "A pilot who specializes in a particular weapon receives a -2 to hit modifier<br>on all attacks with that weapon.");
+        result += pilotSkillBlurbLine("Clan Pilot Training",
+              "CPT",
+              "Pilot has a +1 penalty for physical attacks,<br>because clans do not train for dishonourable combat.");
+        for (PilotAbility ability : PilotAbility.sortedByName()) {
+            if (ability.hasFlatBattleValue()) {
+                result += pilotSkillBlurbLine(ability);
+            }
+        }
+        result += "</table>";
 
         /*
          * use process incoming, instead of adding directly to misc, so that
@@ -3226,6 +3366,10 @@ How much do you wish to offer? (%s)
      * @param data a {@code '#'}-delimited list of MUL file names, as sent by the server
      */
     public void showMulFileList(String data) {
+        WindowThread.run(() -> showMulFileListNow(data));
+    }
+
+    private void showMulFileListNow(String data) {
 
         java.util.StringTokenizer mulList = new java.util.StringTokenizer(data, "#");
 
@@ -3288,21 +3432,26 @@ How much do you wish to offer? (%s)
     }
 
     /**
-     * Refreshes the dynamic Attack/Game menu's contents. Guards against the
+     * Refreshes the dynamic Attack/Game menu's contents, a little later in the
+     * thread of the window, so that any thread can call it. Guards against the
      * menu not existing yet: during login, this can be invoked before
      * {@link #jMenuAttackMenu} has been constructed, so a null check with a
      * warning log avoids a {@link NullPointerException} in that window.
      */
     public void updateAttackMenu() {
-
-        // the login call of UOE occurs before the menu is
-        // created. return to stop NPE's.
-        if (jMenuAttackMenu == null) {
-            LOGGER.warn("Attack Menu is Null!");
+        // the last of several updates in a row is enough
+        if (isAttackMenuUpdatePending) {
             return;
         }
-
-        jMenuAttackMenu.updateMenuItems(true);
+        isAttackMenuUpdatePending = true;
+        SwingUtilities.invokeLater(() -> {
+            isAttackMenuUpdatePending = false;
+            if (jMenuAttackMenu == null) {
+                LOGGER.warn("Attack Menu is Null!");
+                return;
+            }
+            jMenuAttackMenu.updateMenuItems(true);
+        });
     }
 
     /**
@@ -3420,6 +3569,10 @@ How much do you wish to offer? (%s)
      * @param data a {@code '#'}-delimited list of MUL file names, as sent by the server
      */
     public void createArmyFromMul(String data) {
+        WindowThread.run(() -> createArmyFromMulNow(data));
+    }
+
+    private void createArmyFromMulNow(String data) {
         PlayerNameDialog playerDialog = new PlayerNameDialog(client, "Choose a Player.", PlayerNameDialog.ANY_PLAYER);
         playerDialog.setVisible(true);
         String player = playerDialog.getPlayerName();

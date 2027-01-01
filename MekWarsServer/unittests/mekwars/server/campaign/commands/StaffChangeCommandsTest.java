@@ -51,6 +51,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Vector;
 
 import mekwars.common.Unit;
 import mekwars.common.util.UnitComponents;
@@ -91,6 +92,8 @@ class StaffChangeCommandsTest extends CommandTestBase {
         doReturn(davion).when(main).getHouseFromPartialString("Davion", "Hanse");
         doNothing().when(main).doLogoutPlayer(anyString());
         doNothing().when(main).forceSavePlayer(any());
+        doReturn(new Vector<>()).when(main).getUnresolvedContracts();
+        doReturn(new Vector<>()).when(main).getMercHouses();
         army = mock(SArmy.class);
         when(army.getID()).thenReturn(1);
         when(hanse.getArmy(1)).thenReturn(army);

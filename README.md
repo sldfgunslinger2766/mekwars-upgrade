@@ -118,7 +118,8 @@ Apple processors). The start scripts always use it, even if another Java is inst
 other systems. Only on a system without a folder of its own, such as Linux on ARM, install Java 21 yourself.
 
 Before its first start, the server opens the Server Creation Wizard. It asks for the name, the ports and the game year, and
-then generates a campaign, loads the data of an old server, or starts with only the training faction. Without a screen, or
+then generates a campaign, makes a sandbox in which every player founds a faction, loads the data of an old server, or starts
+with only the training faction. Without a screen, or
 with the option `--no-wizard`, the server starts with the supplied campaign of 3025. To use the wizard again, stop the server
 and delete its folder `campaign`: this deletes the campaign and its players.
 

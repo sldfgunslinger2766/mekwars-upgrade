@@ -78,6 +78,8 @@ import megamek.common.units.Tank;
 import mekwars.common.House;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.pilot.Pilot;
+import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.gui.ClientTheme;
 import mekwars.common.util.SpringLayoutHelper;
 import mekwars.common.util.UnitUtils;
@@ -747,9 +749,10 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
      * read-only cost/base-roll fields, and (unless {@link #salvage} is set) the retry-count spinner.
      * <p>
      * The combo box always lists the four tech skill tiers (green/regular/veteran/elite) annotated with how
-     * many techs of that tier the player currently has available, and conditionally adds a "reward points" entry (if
-     * the server allows spending reward points on crit repairs and this isn't a salvage job). The
-     * previously-selected tech type is restored if still in range, otherwise the selection resets to the first tier.
+     * many techs of that tier the player currently has available, and conditionally adds a "pilot as tech"
+     * entry (if the unit's pilot has the AsTech skill) and/or a "reward points" entry (if the server allows
+     * spending reward points on crit repairs and this isn't a salvage job). The previously-selected tech type
+     * is restored if still in range, otherwise the selection resets to the first tier.
      * <p>
      * Called once from the constructor and again whenever {@link #loadPanel()} is (re-built), keeping both
      * panels in sync inside {@link #masterPanel}.
@@ -765,6 +768,13 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
         techString.add(String.format("Vet   - %s", techs.elementAt(UnitUtils.TECH_VET)));
         techString.add(String.format("Elite - %s", techs.elementAt(UnitUtils.TECH_ELITE)));
 
+        Pilot pilot = playerUnit.getPilot();
+
+        // If the unit's own pilot has the AsTech skill, offer "use the pilot as tech" as an option too.
+        if (pilot.getSkills().has(PilotSkill.AsTechSkillID)) {
+            techString.add(UnitUtils.techDescription(UnitUtils.TECH_PILOT));
+        }
+
         // Servers may allow crit repairs (but not salvage) to be paid for with reward/influence points instead
         // of a real tech + C-bills; offer that as a final option when enabled.
         if (Boolean.parseBoolean(client.getServerConfigs("AllowCritRepairsForRewards")) && !salvage) {
@@ -777,8 +787,8 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
 
         // Restore the previously-selected tech tier if still in range, otherwise default back to Green.
         // QUIRK: this compares techType against getMaximumRowCount() (the dropdown's visible-row count, which
-        // defaults to 8) rather than getItemCount() (the actual number of entries, 4-5 depending on the
-        // reward-points option above). Since techType is always well under 8, this bounds check almost
+        // defaults to 8) rather than getItemCount() (the actual number of entries, 4-6 depending on the
+        // pilot/reward-points options above). Since techType is always well under 8, this bounds check almost
         // never trips even when techType is actually out of range for the current (shorter) item list.
         try {
             if (techType >= techComboBox.getMaximumRowCount()) {
@@ -843,7 +853,8 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
      * ({@link #techComboCommand}).
      * <ul>
      *     <li>{@link #okayCommand}: validates a location/slot is selected, resolves the chosen tech type
-     *     (see {@link #getSelectedTechType()}), persists the player's repair preferences (location tab,
+     *     (translating the generic "pilot" combo-box index into the pilot's actual AsTech skill level, since it
+     *     could also be a reward-points selection), persists the player's repair preferences (location tab,
      *     retry count, tech type) back onto {@code client.getPlayer()} for next time, then either:
      *     <ul>
      *         <li>sends the {@code salvageunit} command immediately and disposes, if {@link #salvage} is set;</li>
@@ -877,7 +888,12 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
                     critSlot = UnitUtils.LOC_INTERNAL_ARMOR;
                 }
 
-                techType = getSelectedTechType();
+                techType = techComboBox.getSelectedIndex();
+
+                // Need to make sure that its really a pilot as it could be a Reward repair.
+                if (techType == UnitUtils.TECH_PILOT) {
+                    techType = UnitUtils.techType((String) Objects.requireNonNull(techComboBox.getSelectedItem()));
+                }
 
                 int retries = 0;
 
@@ -903,8 +919,10 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
 
                 int numberOfTechs = 1;
 
-                if (techType <= UnitUtils.TECH_ELITE) {
+                if (techType < UnitUtils.TECH_PILOT) {
                     numberOfTechs = client.getPlayer().getAvailableTechs().get(techType);
+                } else if ((techType == UnitUtils.TECH_PILOT) && playerUnit.getPilotIsRepairing()) {
+                    numberOfTechs = 0;
                 }
 
                 if (salvage) {
@@ -949,7 +967,17 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
                 super.dispose();
             }
             case techComboCommand -> {
-                techType = getSelectedTechType();
+                techType = techComboBox.getSelectedIndex();
+                String techString = (String) techComboBox.getSelectedItem();
+
+                if (techString != null) {
+                    if (UnitUtils.techType(techString) == UnitUtils.TECH_PILOT) {
+                        Pilot pilot = playerUnit.getPilot();
+                        techType = pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel();
+                    } else if (UnitUtils.techType(techString) == UnitUtils.TECH_REWARD_POINTS) {
+                        techType = UnitUtils.TECH_REWARD_POINTS;
+                    }
+                }
 
                 setCost();
                 setBaseRoll();
@@ -957,12 +985,6 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
             }
         }
 
-    }
-
-    /** @return the tech type of the selected entry; the one after the four skill tiers stands for reward points */
-    private int getSelectedTechType() {
-        int index = techComboBox.getSelectedIndex();
-        return (index <= UnitUtils.TECH_ELITE) ? index : UnitUtils.TECH_REWARD_POINTS;
     }
 
     /**
@@ -984,7 +1006,8 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
      * In both models, a flat tech labor cost (looked up per tech tier from the server's
      * "&lt;tier&gt;TechRepairCost" config) is added, scaled by how far the player's chosen work-hour count
      * deviates from the baseline (see {@link #techWorkMod}) - note the tech labor cost only applies for actual
-     * tech tiers (the check below only fires for a combo index up to {@link UnitUtils#TECH_ELITE}).
+     * tech tiers (the check below only fires when the combo index is less than {@link UnitUtils#TECH_PILOT}),
+     * not for the pilot-as-tech option.
      * <p>
      * Finally, if the server allows spending reward points on crit repairs and the reward-points "tech" option
      * is selected, the whole computed cost above is overridden with a reward-point cost based on
@@ -1002,8 +1025,8 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
         double totalCrits = 1;// For Armor
         critSlot = selectedSlot;
 
-        if (techComboBox.getSelectedIndex() <= UnitUtils.TECH_ELITE) {
-            techCost = Integer.parseInt(client.getServerConfigs(String.format("%sTechRepairCost", UnitUtils.techDescription(techType))));
+        if (techComboBox.getSelectedIndex() < UnitUtils.TECH_PILOT) {
+            techCost = Integer.parseInt(client.getServerConfigs(String.format("%sTechRepairCost", UnitUtils.techConfigName(techType))));
             techCostWorkMod = techWorkMod;
         }
 
@@ -1167,6 +1190,9 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
             baseLine *= totalCrits;
         }
 
+        if (techType == UnitUtils.TECH_PILOT) {
+            techType = UnitUtils.techType((String) Objects.requireNonNull(techComboBox.getSelectedItem()));
+        }
         if (techType == UnitUtils.TECH_REWARD_POINTS) {
             baseLine = 1;
         }

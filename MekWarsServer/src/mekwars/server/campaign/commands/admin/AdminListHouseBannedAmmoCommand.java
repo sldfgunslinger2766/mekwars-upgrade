@@ -53,6 +53,9 @@ package mekwars.server.campaign.commands.admin;
 import megamek.common.equipment.AmmoType;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Lists the munitions that a faction may not use.
+ */
 public class AdminListHouseBannedAmmoCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

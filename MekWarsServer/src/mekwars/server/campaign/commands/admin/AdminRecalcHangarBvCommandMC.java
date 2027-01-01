@@ -35,6 +35,9 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Calculates the battle value of a player's hangar again, which mini campaigns keep track of.
+ */
 public class AdminRecalcHangarBvCommandMC implements mekwars.server.campaign.commands.Command {
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "/c adminrecalchangarbvmc#name";

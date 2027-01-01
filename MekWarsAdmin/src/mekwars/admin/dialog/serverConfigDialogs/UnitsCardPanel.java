@@ -67,6 +67,10 @@ import mekwars.common.Unit;
 import mekwars.common.VerticalLayout;
 import mekwars.common.util.SpringLayoutHelper;
 
+/**
+ * The part of the server settings for units, divided into two cards for low screens. High screens get
+ * {@code UnitsPanel} instead.
+ */
 public class UnitsCardPanel extends JPanel {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.UnitsCardPanel");
