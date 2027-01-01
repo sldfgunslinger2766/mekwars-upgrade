@@ -543,7 +543,7 @@ public class DefectCommand implements Command {
                 for (mekwars.server.campaign.SPlanet planet : newHouse.getPlanets().values()) {
                     toReturn += planet.getNameAsColoredLink();
                 }
-                toReturn += "<br>";
+                toReturn += "<br>" + SinglePlayerFactions.describeNewProtection(newHouse) + "<br>";
             }
 
             // should be penalized, and the player is actually losing something

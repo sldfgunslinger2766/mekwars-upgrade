@@ -6,6 +6,23 @@ New MM 0.49
 ----------------
 + The result of a battle only counts if it comes from one of its players or from the host that they have joined. Before,
   every dedicated host could report the result of any battle.
++ Server Creation Wizard: the new choice "Sandbox for single player factions" makes a server without the known factions and
+  planets. Every player founds a faction and gets a planet with factories. Free planets with random warehouses and production
+  (10 by default) belong to nobody and can be conquered. The operator can choose the number of free planets, and the
+  warehouses and factories of a first planet (the "Starting" settings of single player factions). The wizard adds the operation Conquest, which wins land from other
+  factions in a battle, and from nobody without one.
++ A single player faction that loses its last planet gets a new, smaller one. The page "Single Player Factions" of the server
+  configuration has the hours until then (ReplacementPlanetDelay, 24; 0 = with the next tick, -1 = never) and its size in
+  percent of a first planet (ReplacementPlanetSize, 50). The player gets it when online.
++ Nobody can attack a new single player faction for 72 hours (NewFactionProtection), or one with a new planet for 24 hours
+  (ReplacementPlanetProtection). 0 turns this off. The protection ends at once when the player attacks another faction,
+  unless ProtectionEndsWithAttack is off; attacks on free planets do not count. Operators: on servers that already have
+  single player factions, these defaults count for new factions and lost planets from now on.
++ NewFactionsGetNewPlanets (off by default) always creates the planets of new factions, so that free planets stay free.
++ New planets of single player factions are about 10 light-years from the next one, as intended, and no longer 100, which was
+  out of the range of most operations.
++ On servers for single player factions, planets of nobody keep their warehouses after a restart.
++ A new campaign only gets the planet Solaris VII if the training faction has no planet in planets.xml.
 + Single player factions (AllowSinglePlayerFactions) work again. The owner can leave, but nobody else can defect to the
   faction. ForcedDefect still moves any player into it or out of it. The faction is dissolved when its last player defects,
   unenrolls or is deleted, and its planets are free again; the player is told before confirming a defection. After a

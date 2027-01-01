@@ -1193,6 +1193,15 @@ public class DefaultServerOptions {
         defaults.setProperty("BaseCommonBuildTableShares", "100");
         defaults.setProperty("BaseFactoryComponents", "1000");
         defaults.setProperty("StartingPlanetBays", "20");
+        defaults.setProperty("NewFactionsGetNewPlanets", "false");
+        // hours; 0 = at once, -1 = never
+        defaults.setProperty("ReplacementPlanetDelay", "24");
+        // percent of a first planet
+        defaults.setProperty("ReplacementPlanetSize", "50");
+        // hours; 0 = off
+        defaults.setProperty("NewFactionProtection", "72");
+        defaults.setProperty("ReplacementPlanetProtection", "24");
+        defaults.setProperty("ProtectionEndsWithAttack", "true");
 
         // Buying Factory options
         defaults.setProperty("NewFactoryBaseCost", "100");

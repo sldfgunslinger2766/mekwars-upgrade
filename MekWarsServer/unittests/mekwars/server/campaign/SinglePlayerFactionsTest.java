@@ -73,6 +73,7 @@ class SinglePlayerFactionsTest {
     private static final String NAME = "Test Legion";
     /** One for each of the 6 types and 4 weight classes, and 2 more for light Meks */
     private static final int FACTORIES = 26;
+    private static final long HOUR = 3_600_000;
     private static final Path TABLES = Path.of("data", "buildtables");
     private static final Path OTHER_PLAYER = Path.of("campaign", "players", "spftestplayer.dat");
 
@@ -129,6 +130,12 @@ class SinglePlayerFactionsTest {
         for (Path file : List.of(FACTION_FILE, MERCENARY_FILE, PLANET_FILE, Path.of("campaign", "topserverid.dat"))) {
             Files.deleteIfExists(file);
             Files.deleteIfExists(Path.of(file.toString().replace(".dat", ".bak")));
+        }
+        // a second planet of a faction has a number after its name
+        try (Stream<Path> planets = Files.list(PLANET_FILE.getParent())) {
+            for (Path file : planets.filter(path -> path.getFileName().toString().startsWith("test legion")).toList()) {
+                Files.delete(file);
+            }
         }
         for (String folder : List.of(BuildTable.STANDARD, BuildTable.REWARD)) {
             try (Stream<Path> tables = Files.list(TABLES.resolve(folder))) {
@@ -206,7 +213,7 @@ class SinglePlayerFactionsTest {
         assertEquals(FACTORIES, planet.getUnitFactories().size());
         assertEquals(20, faction.getBaysProvided());
         Planet neighbor = data.getPlanetByName("New Avalon");
-        assertEquals(10, Math.sqrt(planet.getPosition().distanceSq(neighbor.getPosition())), 0.1);
+        assertEquals(10, planet.getPosition().distanceSq(neighbor.getPosition()), 0.1);
         assertSame(davion, ((SPlanet) neighbor).getOwner());
 
         SPlanet loaded = new SPlanet();
@@ -224,9 +231,157 @@ class SinglePlayerFactionsTest {
         assertEquals("Test Legion Prime 2", planet.getName());
         for (Planet other : data.getAllPlanets()) {
             if (other != planet) {
-                assertTrue(planet.getPosition().distanceSq(other.getPosition()) > 98, other.getName());
+                assertTrue(planet.getPosition().distanceSq(other.getPosition()) > 9.8, other.getName());
             }
         }
+    }
+
+    @Test
+    void freePlanetsCanStayFree() {
+        SPlanet free = addPlanet("Outreach", Map.of(-1, 100), 90, 90);
+        campaign.set("NewFactionsGetNewPlanets", true);
+
+        SHouse faction = SinglePlayerFactions.found(NAME, "TL");
+
+        assertEquals("Test Legion Prime", getOnlyPlanet(faction).getName());
+        assertSame(none, free.getOwner());
+    }
+
+    @Test
+    void newFactionIsProtectedUntilTheTimeIsOver() {
+        long start = System.currentTimeMillis();
+        SHouse faction = SinglePlayerFactions.found(NAME, "TL");
+        SPlanet planet = getOnlyPlanet(faction);
+
+        assertTrue(faction.getProtectedUntil() >= (start + (72 * HOUR)));
+        assertTrue(SinglePlayerFactions.isProtected(planet, davion));
+        assertFalse(SinglePlayerFactions.isProtected(planet, faction));
+        assertFalse(SinglePlayerFactions.isProtected((SPlanet) data.getPlanetByName("New Avalon"), faction));
+
+        SinglePlayerFactions.update(faction, start + (71 * HOUR));
+        assertTrue(faction.getProtectedUntil() > 0);
+        SinglePlayerFactions.update(faction, start + (73 * HOUR));
+        assertEquals(0, faction.getProtectedUntil());
+        assertFalse(SinglePlayerFactions.isProtected(planet, davion));
+        assertEquals(1, countMessages("protection of your faction is over"));
+    }
+
+    @Test
+    void protectionEndsWithAnAttackOnOthers() {
+        SHouse faction = SinglePlayerFactions.found(NAME, "TL");
+        SPlanet enemy = (SPlanet) data.getPlanetByName("New Avalon");
+        SinglePlayerFactions.onAttack(faction, addPlanet("Outreach", Map.of(-1, 100), 90, 90));
+        SinglePlayerFactions.onAttack(faction, getOnlyPlanet(faction));
+        campaign.set("ProtectionEndsWithAttack", false);
+        SinglePlayerFactions.onAttack(faction, enemy);
+        assertTrue(faction.getProtectedUntil() > 0);
+
+        campaign.set("ProtectionEndsWithAttack", true);
+        SinglePlayerFactions.onAttack(faction, enemy);
+
+        assertEquals(0, faction.getProtectedUntil());
+    }
+
+    @Test
+    void protectionCanBeOff() {
+        campaign.set("NewFactionProtection", 0);
+
+        assertEquals(0, SinglePlayerFactions.found(NAME, "TL").getProtectedUntil());
+    }
+
+    @Test
+    void playerWithoutPlanetsGetsASmallerOne() {
+        SHouse faction = foundAndLoseThePlanet();
+        SinglePlayerFactions.update(faction, HOUR);
+        assertEquals(HOUR, faction.getWithoutPlanetSince());
+        SinglePlayerFactions.update(faction, 24 * HOUR);
+        assertTrue(faction.getPlanets().isEmpty());
+        assertEquals(1, countMessages("get a new planet in 24 hours"));
+
+        SinglePlayerFactions.update(faction, 25 * HOUR);
+        assertTrue(faction.getPlanets().isEmpty(), "nobody is online");
+
+        SPlayer owner = campaign.mockPlayer("Natasha", faction);
+        faction.getReservePlayers().put("natasha", owner);
+        SinglePlayerFactions.update(faction, 26 * HOUR);
+
+        SPlanet planet = getOnlyPlanet(faction);
+        assertEquals("Test Legion Prime 2", planet.getName());
+        assertEquals(FACTORIES / 2, planet.getUnitFactories().size());
+        assertTrue(planet.getUnitFactories().getFirst().getName().contains("Light Mek"));
+        assertEquals(10, planet.getBaysProvided());
+        assertEquals(500, planet.getCompProduction());
+        assertEquals(50 * HOUR, faction.getProtectedUntil());
+        assertEquals(0, faction.getWithoutPlanetSince());
+    }
+
+    @Test
+    void newPlanetCanComeAtOnceOrNever() {
+        SHouse faction = foundAndLoseThePlanet();
+        faction.getReservePlayers().put("natasha", campaign.mockPlayer("Natasha", faction));
+        campaign.set("ReplacementPlanetDelay", -1);
+        SinglePlayerFactions.update(faction, 1000 * HOUR);
+        SinglePlayerFactions.update(faction, 9000 * HOUR);
+        assertTrue(faction.getPlanets().isEmpty());
+
+        campaign.set("ReplacementPlanetDelay", 0).set("ReplacementPlanetSize", 1);
+        SinglePlayerFactions.update(faction, 9000 * HOUR);
+
+        assertEquals(1, getOnlyPlanet(faction).getUnitFactories().size());
+    }
+
+    @Test
+    void conqueredPlanetEndsTheWait() {
+        SHouse faction = foundAndLoseThePlanet();
+        SinglePlayerFactions.update(faction, HOUR);
+        SPlanet planet = addPlanet("Outreach", Map.of(faction.getId(), 100), 90, 90);
+        SinglePlayerFactions.update(faction, 2 * HOUR);
+
+        assertEquals(0, faction.getWithoutPlanetSince());
+        assertSame(planet, getOnlyPlanet(faction));
+    }
+
+    @Test
+    void timesAreSaved() {
+        SHouse faction = SinglePlayerFactions.found(NAME, "TL");
+        faction.setProtectedUntil(1_800_000_000_000L);
+        faction.setWithoutPlanetSince(1_700_000_000_000L);
+        SHouse loaded = new SHouse(50);
+        loaded.fromString(faction.toString(), new Random(0));
+
+        assertTrue(loaded.isSinglePlayerFaction());
+        assertEquals(1_800_000_000_000L, loaded.getProtectedUntil());
+        assertEquals(1_700_000_000_000L, loaded.getWithoutPlanetSince());
+        assertEquals(NAME, loaded.getName());
+
+        faction.setProtectedUntil(0);
+        faction.setWithoutPlanetSince(0);
+        assertTrue(faction.toString().startsWith("[S]"), "as older versions save it");
+    }
+
+    @Test
+    void freePlanetKeepsItsResourcesAfterARestart() {
+        SPlanet free = addPlanet("Outreach", Map.of(-1, 100), 90, 90);
+        free.setBaysProvided(7);
+
+        SPlanet loaded = new SPlanet();
+        loaded.fromString(free.toString(), new Random(0), data);
+
+        assertEquals(7, loaded.getBaysProvided());
+        assertTrue(loaded.isNullOwner());
+    }
+
+    private SHouse foundAndLoseThePlanet() {
+        campaign.set("NewFactionProtection", 0);
+        SHouse faction = SinglePlayerFactions.found(NAME, "TL");
+        SPlanet planet = getOnlyPlanet(faction);
+        planet.doGainInfluence(davion, faction, 1000, false);
+        assertTrue(faction.getPlanets().isEmpty());
+        return faction;
+    }
+
+    private long countMessages(String text) {
+        return campaign.messages().stream().filter(message -> message.contains(text)).count();
     }
 
     @Test
@@ -268,7 +423,8 @@ class SinglePlayerFactionsTest {
         assertTrue(SinglePlayerFactions.dissolveIfEmpty(faction, "Natasha"));
 
         assertNull(data.getHouseByName(NAME));
-        assertEquals(1000, planet.getInfluence().getInfluence(-1));
+        assertEquals(100, planet.getInfluence().getInfluence(-1));
+        assertEquals(100, planet.getConquestPoints());
         assertTrue(planet.isNullOwner());
         assertSame(none, planet.getOwner());
         assertTrue(planet.getUnitFactories().isEmpty(), "all factories are gone");
