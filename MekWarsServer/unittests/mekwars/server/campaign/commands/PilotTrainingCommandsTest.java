@@ -279,4 +279,27 @@ class PilotTrainingCommandsTest extends CommandTestBase {
         assertEquals(1000, pilot.getExperience());
         assertFalse(pilot.getSkills().has(PilotAbility.SANDBLASTER.getId()));
     }
+
+    @Test
+    void giftedPilotsHaveADiscountWithTheDefaultSettings() {
+        pilot.getSkills().add(new PilotSkill(PilotSkill.GiftedID, "Gifted", -1));
+
+        promote("gunnery");
+
+        assertEquals(3, pilot.getGunnery());
+        assertEquals(1000 - 95, pilot.getExperience());
+    }
+
+    @Test
+    void trainingCanCostWhatMekHqAsks() {
+        campaign.set("UseMekHQSkillCosts", true);
+
+        promote("gunnery");
+        assertEquals(1000 - 50, pilot.getExperience());
+        promote("piloting");
+        assertEquals(1000 - 50 - 40, pilot.getExperience());
+        // abilities keep the price of the server
+        promote(DODGE);
+        assertEquals(1000 - 50 - 40 - 20, pilot.getExperience());
+    }
 }

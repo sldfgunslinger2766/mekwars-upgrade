@@ -45,7 +45,10 @@
 
 package mekwars.server.campaign.commands;
 
+import java.util.function.UnaryOperator;
+
 import mekwars.common.Unit;
+import mekwars.common.campaign.pilot.PilotUpgradeCost;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
@@ -107,6 +110,7 @@ public class PromotePilotCommand implements Command {
         }
 
         pilot = (SPilot) unit.getPilot();
+        UnaryOperator<String> settings = player.getMyHouse()::getConfig;
 
         if (player.getMyHouse().getIntegerConfig("MaxPilotUpgrades") >= 0 &&
                   pilot.getSkills().size() >= player.getMyHouse().getIntegerConfig("MaxPilotUpgrades")) {
@@ -165,13 +169,8 @@ public class PromotePilotCommand implements Command {
                 return;
             }
 
-            // Since the max base skill is 10 no reason to make your total skill 10 or higher so you always have
-            // to pay the min exp.
-            int totalSkill = Math.min(9, gun + piloting);
-
-            cost = player.getMyHouse().getIntegerConfig("BaseRollToLevel");
-            cost *= player.getMyHouse().getIntegerConfig("MultiplierPerPreviousLevel");
-            cost *= 10 - totalSkill;
+            cost = PilotUpgradeCost.forSkill(pilot, pilot.getGunnery(), pilot.getPiloting(), true,
+                  unit.getEntity(), settings);
 
         } else if (skill.equalsIgnoreCase("piloting")) {
             int gun = pilot.getGunnery();
@@ -192,11 +191,8 @@ public class PromotePilotCommand implements Command {
                 return;
             }
 
-            int totalSkill = Math.min(9, gun + piloting);
-
-            cost = player.getMyHouse().getIntegerConfig("BaseRollToLevel");
-            cost *= player.getMyHouse().getIntegerConfig("MultiplierPerPreviousLevel");
-            cost *= 10 - totalSkill;
+            cost = PilotUpgradeCost.forSkill(pilot, pilot.getGunnery(), pilot.getPiloting(), false,
+                  unit.getEntity(), settings);
 
         } else {
             ps = SPilotSkills.getPilotSkill(skill);
@@ -252,9 +248,7 @@ public class PromotePilotCommand implements Command {
 
         }
 
-        if (pilot.getSkills().has(PilotSkill.GiftedID)) {
-            cost = (int) (cost * (1 - player.getMyHouse().getDoubleConfig("GiftedPercent")));
-        }
+        cost = PilotUpgradeCost.withDiscount(pilot, cost, settings);
 
         if (cost <= 0) {
             CampaignMain.campaignMain.toUser("AM:" + pilot.getName() + " can not purchase that skill", Username);

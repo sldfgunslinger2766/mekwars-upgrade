@@ -2988,6 +2988,7 @@ public class UnitUtils {
      * @return a MegaMek {@link Crew} representing the unit's pilot
      */
     public static Crew createEntityPilot(Unit mek) {
+        // TODO (Warchest): one pilot stands for the whole crew, see PilotPersonnel.
         // get and set the options
         Crew pilot;
 
