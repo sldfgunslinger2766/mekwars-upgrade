@@ -47,6 +47,7 @@
 package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SinglePlayerFactions;
 
 /**
  * JoinAttackCommand is used to join a faction ShortOperations. Checks the validity of the attacking force. syntax
@@ -181,6 +182,7 @@ public class JoinAttackCommand implements Command {
          */
 
         o.addAttacker(jp, aa, "");
+        SinglePlayerFactions.onAttack(jp.getHouseFightingFor(), o.getTargetWorld());
 
         CampaignMain.campaignMain.toUser("PL|STN|" + ap.getTeamNumber(), Username, false);
         CampaignMain.campaignMain.toUser("AM:You have been assigned to team #" + ap.getTeamNumber(), Username);

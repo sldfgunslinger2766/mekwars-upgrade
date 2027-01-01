@@ -43,7 +43,10 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import java.lang.reflect.Field;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.Hashtable;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 import mekwars.common.MMGame;
@@ -64,13 +67,16 @@ class BattleReportSenderTest {
 
     private final TestCampaign campaign = new TestCampaign();
     private final MWServ server = mock(MWServ.class, CALLS_REAL_METHODS);
+    private final ServerWrapper connections = mock(ServerWrapper.class);
     private final ShortOperation operation = mock(ShortOperation.class);
 
     @BeforeEach
     void createBattle() throws ReflectiveOperationException {
         // the constructor would start a real server
         setField(MWServ.class, server, "games", new Hashtable<String, MMGame>());
-        setField(MWServ.class, server, "myCommunicator", mock(ServerWrapper.class));
+        setField(MWServ.class, server, "joinedHosts", new ConcurrentHashMap<>());
+        setField(MWServ.class, server, "announcedHosts", new ConcurrentHashMap<>());
+        setField(MWServ.class, server, "myCommunicator", connections);
         setField(MWServ.class, server, "campaign", campaign.main());
         doReturn(server).when(campaign.main()).getServer();
         doReturn(2).when(server).getUserLevel(anyString());
@@ -79,15 +85,27 @@ class BattleReportSenderTest {
         doReturn(true).when(bots).isReportAccepted(any(), anyString());
         setField(CampaignMain.class, campaign.main(), "botPlayerManager", bots);
 
-        setField(ShortOperation.class, operation, "battleHosts", ConcurrentHashMap.newKeySet());
-        doCallRealMethod().when(operation).addBattleHost(anyString());
-        doCallRealMethod().when(operation).isBattleHost(anyString());
+        setField(ShortOperation.class, operation, "battleHosts", new ConcurrentHashMap<>());
+        doCallRealMethod().when(operation).addBattleHost(anyString(), any());
+        doCallRealMethod().when(operation).isBattleHost(anyString(), any());
+        doReturn(List.of("hanse", "katrina")).when(operation).getAllPlayerNames();
         doReturn(true).when(operation).validatePlayers(any());
         addPlayer("Hanse", true);
         addPlayer("Katrina", true);
         addPlayer("Romano", false);
+        setAddress(HOST, 1);
+        setAddress(OTHER_HOST, 2);
         openHost(HOST);
         openHost(OTHER_HOST);
+    }
+
+    private void setAddress(String host, int number) {
+        try {
+            doReturn(InetAddress.getByAddress(new byte[] { (byte) 192, 0, 2, (byte) number })).when(connections)
+                  .getIP(host);
+        } catch (UnknownHostException ex) {
+            throw new IllegalStateException(ex);
+        }
     }
 
     @AfterEach
@@ -159,6 +177,57 @@ class BattleReportSenderTest {
     void hostWithOnlyAnObserverCannotReport() {
         server.clientRecieve("JG|" + OTHER_HOST, "Romano");
         assertIgnored(OTHER_HOST);
+    }
+
+    @Test
+    void hostCannotClaimThatAFighterIsThere() {
+        for (String announced : List.of(OTHER_HOST, HOST)) {
+            server.clientRecieve("NG|" + announced + "~192.0.2.2~2346~12~0~ ~Hanse~Katrina~", OTHER_HOST);
+            server.sendBattleRole("Hanse");
+            server.sendBattleRole("Katrina");
+            assertIgnored(OTHER_HOST);
+        }
+    }
+
+    @Test
+    void otherProgramWithTheNameOfTheHostCannotReport() {
+        server.clientRecieve("JG|" + HOST, "Hanse");
+        setAddress(HOST, 3);
+        openHost(HOST);
+        server.sendBattleRole("Hanse");
+        assertIgnored(HOST);
+    }
+
+    @Test
+    void hostThatSignsOnAgainCanReport() {
+        server.clientRecieve("JG|" + HOST, "Hanse");
+        openHost(HOST);
+        assertAccepted(HOST);
+    }
+
+    @Test
+    void hostCanReportIfAFighterJoinedWhileItsConnectionWasLost() {
+        // the server then only knows an address of its own
+        setAddress(HOST, 99);
+        server.clientRecieve("JG|" + HOST, "Hanse");
+        setAddress(HOST, 1);
+        openHost(HOST);
+        assertAccepted(HOST);
+    }
+
+    @Test
+    void hostCannotReportForAFighterWhoHasLeftTheOperation() {
+        server.clientRecieve("JG|" + OTHER_HOST, "Hanse");
+        doReturn(List.of("katrina")).when(operation).getAllPlayerNames();
+        assertIgnored(OTHER_HOST);
+    }
+
+    @Test
+    void hostCannotReportAfterTheFighterHasGoneToAnotherOne() {
+        server.clientRecieve("JG|" + OTHER_HOST, "Hanse");
+        server.clientRecieve("JG|" + HOST, "Hanse");
+        assertIgnored(OTHER_HOST);
+        assertAccepted(HOST);
     }
 
     @Test

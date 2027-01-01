@@ -34,12 +34,15 @@
 package mekwars.common.campaign.clientutils;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
 
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
@@ -50,10 +53,18 @@ class PlannedRestartTest {
     @Test
     void restartHappensInAnotherThreadWithoutTheLockOfTheCaller() throws InterruptedException {
         CountDownLatch restarted = new CountDownLatch(1);
+        AtomicReference<Thread> thread = new AtomicReference<>();
+        AtomicBoolean hasLock = new AtomicBoolean(true);
         synchronized (host) {
-            host.planRestart(restarted::countDown, 1);
+            host.planRestart(() -> {
+                thread.set(Thread.currentThread());
+                hasLock.set(Thread.holdsLock(host));
+                restarted.countDown();
+            }, 1);
             assertTrue(restarted.await(10, TimeUnit.SECONDS));
         }
+        assertNotSame(Thread.currentThread(), thread.get());
+        assertFalse(hasLock.get());
     }
 
     @Test
@@ -68,6 +79,10 @@ class PlannedRestartTest {
             }
         }, 1);
         assertTrue(host.isRestartPlanned());
+        AtomicBoolean isSecondStarted = new AtomicBoolean();
+        host.planRestart(() -> isSecondStarted.set(true), 1);
+        Thread.sleep(100);
+        assertFalse(isSecondStarted.get(), "only one restart at a time");
 
         failure.countDown();
         long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);

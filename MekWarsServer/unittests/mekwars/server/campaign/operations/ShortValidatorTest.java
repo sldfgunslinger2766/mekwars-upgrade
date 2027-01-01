@@ -330,7 +330,7 @@ class ShortValidatorTest {
         when(owner.isSinglePlayerFaction()).thenReturn(true);
         when(owner.getProtectedUntil()).thenReturn(System.currentTimeMillis() + 60_000);
         SPlanet planet = planet(100);
-        when(planet.getOwner()).thenReturn(owner);
+        when(planet.checkOwner()).thenReturn(owner);
 
         assertEquals(List.of(SFAIL_ATTACK_PROTECTED), range("", planet));
 
