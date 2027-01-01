@@ -481,6 +481,9 @@ final class ServerWizard {
 
     private void generate(Generated options, int year, Progress progress) throws IOException {
         stage(CAMPAIGN_CONFIG);
+        SettingsFile config = SettingsFile.read(data.resolve(CAMPAIGN_CONFIG));
+        config.set("AllowSinglePlayerFactions", "false");
+        config.write(data.resolve(CAMPAIGN_CONFIG));
         if (options.factions() != null) {
             startStep(progress, (options.planets() == null) ? "wizard.progress.factions" : "wizard.progress.map");
             if (options.planets() == null) {

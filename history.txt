@@ -11,6 +11,8 @@ New MM 0.49
   (10 by default) belong to nobody and can be conquered. The operator can choose the number of free planets, and the
   warehouses and factories of a first planet (the "Starting" settings of single player factions). The wizard adds the operation Conquest, which wins land from other
   factions in a battle, and from nobody without one.
++ Server Creation Wizard: the second page now asks "Which factions?": standard factions, or the sandbox. Loading an old server
+  and the blank slate are below. Standard factions turn the setting AllowSinglePlayerFactions off.
 + A single player faction that loses its last planet gets a new, smaller one. The page "Single Player Factions" of the server
   configuration has the hours until then (ReplacementPlanetDelay, 24; 0 = with the next tick, -1 = never) and its size in
   percent of a first planet (ReplacementPlanetSize, 50). The player gets it when online.
