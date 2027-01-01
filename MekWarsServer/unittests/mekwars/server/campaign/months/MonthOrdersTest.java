@@ -49,8 +49,8 @@ import java.util.Hashtable;
 import java.util.List;
 import java.util.StringTokenizer;
 
-import mekwars.common.chaos.RepairTime;
 import mekwars.common.CampaignData;
+import mekwars.common.chaos.RepairTime;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.TestCampaign;
