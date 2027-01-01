@@ -260,6 +260,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
     // Dedicated Setup Tab -- converts/configures this client to run as an unattended dedicated game host
     private final javax.swing.JCheckBox enableDedicatedServerCB = new javax.swing.JCheckBox();
     private final javax.swing.JTextField portField = new javax.swing.JTextField();
+    private final javax.swing.JCheckBox routerPortCB = new javax.swing.JCheckBox();
     private final javax.swing.JTextField nameField = new javax.swing.JTextField();
     private final javax.swing.JTextField restartField = new javax.swing.JTextField();
     private final javax.swing.JTextField ownersField = new javax.swing.JTextField();
@@ -591,6 +592,13 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         portField.setMaximumSize(newDim);
         portField.setToolTipText(MESSAGES.getString("thePortWhichWillBeUsed.toolTip"));
         genOptSpring.add(portField);
+
+        javax.swing.JLabel routerPortLabel = new javax.swing.JLabel(MESSAGES.getString("openPortInRouter"),
+              javax.swing.SwingConstants.TRAILING);
+        routerPortLabel.setLabelFor(routerPortCB);
+        genOptSpring.add(routerPortLabel);
+        routerPortCB.setToolTipText(MESSAGES.getString("openPortInRouter.toolTip"));
+        genOptSpring.add(routerPortCB);
 
         genOptSpring.add(new javax.swing.JLabel("Socket Timeout:", javax.swing.SwingConstants.TRAILING));
         socketTimeOutField.setMaximumSize(newDim);
@@ -1481,6 +1489,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         // Dedicated Host Tab
         enableDedicatedServerCB.setSelected(this.client.isDedicated());
         portField.setText(this.client.getConfig().getParam("PORT").trim());
+        routerPortCB.setSelected(this.client.getConfig().isParam("UPNP"));
         nameField.setText(this.client.getConfig().getParam("NAME").trim());
         restartField.setText(this.client.getConfig().getParam("DEDAUTORESTART").trim());
         ownersField.setText(this.client.getConfig().getParam("DEDICATEDOWNERNAME").trim());
@@ -1770,6 +1779,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
             // Dedicated Host
             this.client.getConfig().setParam("DEDICATED", Boolean.toString(enableDedicatedServerCB.isSelected()));
             this.client.getConfig().setParam("PORT", portField.getText().trim());
+            this.client.getConfig().setParam("UPNP", Boolean.toString(routerPortCB.isSelected()));
             this.client.getConfig().setParam("SOCKETTIMEOUTDELAY", socketTimeOutField.getText().trim());
 
             // only save a new host name if Dedicated is in use

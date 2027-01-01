@@ -127,6 +127,7 @@ class ServerWizardFrame extends JFrame {
     private final JTextField nameField = new JTextField(30);
     private final JSpinner serverPortSpinner = createSpinner(1, 1, LAST_PORT);
     private final JSpinner dataPortSpinner = createSpinner(1, 1, LAST_PORT);
+    private final JCheckBox routerCheckBox = new JCheckBox(FactionGeneratorMessages.get("wizard.server.router"));
     private final JSpinner yearSpinner = createSpinner(ServerWizard.DEFAULT_YEAR, ServerWizard.FIRST_YEAR,
           ServerWizard.LAST_YEAR);
 
@@ -217,6 +218,7 @@ class ServerWizardFrame extends JFrame {
         serverPortSpinner.setValue(settings.serverPort());
         dataPortSpinner.setValue(settings.dataPort());
         yearSpinner.setValue(settings.year());
+        routerCheckBox.setSelected(settings.opensPorts());
         chaosRules = wizard.readChaosRules();
 
         pages.add(createServerPage(), Page.SERVER.name());
@@ -268,6 +270,8 @@ class ServerWizardFrame extends JFrame {
         addRow(form, 6, "wizard.server.warchestPoints", warchestPointsSpinner);
         addRow(form, 7, "wizard.server.supportPoints", supportPointsSpinner);
         addWide(form, 8, createText("wizard.server.system.text"));
+        addWide(form, 9, routerCheckBox);
+        addWide(form, 10, indent(createText("wizard.server.router.text")));
 
         systemComboBox.setRenderer(new DefaultListCellRenderer() {
             @Override
@@ -589,7 +593,8 @@ class ServerWizardFrame extends JFrame {
 
     private ServerWizard.Settings getSettings() {
         return new ServerWizard.Settings(nameField.getText().trim(), (Integer) serverPortSpinner.getValue(),
-              (Integer) dataPortSpinner.getValue(), (Integer) yearSpinner.getValue(), getEconomy());
+              (Integer) dataPortSpinner.getValue(), (Integer) yearSpinner.getValue(), getEconomy(),
+              routerCheckBox.isSelected());
     }
 
     /**
@@ -735,7 +740,8 @@ class ServerWizardFrame extends JFrame {
         }
         lines.addFirst(FactionGeneratorMessages.get("wizard.report.settings", settings.name(),
               String.valueOf(settings.serverPort()), String.valueOf(settings.dataPort()),
-              String.valueOf(settings.year())) + "\n");
+              String.valueOf(settings.year())) + "\n"
+                    + FactionGeneratorMessages.get(settings.getRouterTextKey()) + "\n");
         if (settings.economy() != null) {
             ServerWizard.Economy economy = settings.economy();
             lines.add(1, FactionGeneratorMessages.get("wizard.summary.system." + economy.system().getKey(),

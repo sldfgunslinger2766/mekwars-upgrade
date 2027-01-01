@@ -129,7 +129,8 @@ a server makes them in `campaign/backup`. The old files are only read. The wizar
 `.blk`, also in ZIP archives); players and dedicated hosts need the same files. See `data/server-wizard-report.txt` afterwards.
 
 The server uses the ports 2347 (chat) and 4867 (data), set in `data/serverconfig.txt`. Set the address of the server for
-a dedicated host in `data/mwconfig.txt`.
+a dedicated host in `data/mwconfig.txt`. A server or host at home can open its ports in the router itself: set `UPNP=true` in
+its file, see `docs/NetworkSecurity.txt`.
 
 ## Updates for players
 

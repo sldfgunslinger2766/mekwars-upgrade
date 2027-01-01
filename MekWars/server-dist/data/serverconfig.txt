@@ -22,6 +22,15 @@ RESOLVECOUNTRY=NO
 #------------------
 DATAPORT=4867
 
+#ROUTER OF A HOME NETWORK
+#
+#Set UPNP to true if the server runs at home. It then asks the router to open
+#the two ports above and those of battles with bots, and closes them when it
+#stops. Leave it false for a rented server, or if you have forwarded the ports
+#yourself. See docs/NetworkSecurity.txt.
+#------------------
+UPNP=false
+
 #ENCRYPTION
 #
 #Both ports only accept encrypted connections. At its first start, the server

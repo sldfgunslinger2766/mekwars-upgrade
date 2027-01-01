@@ -37,6 +37,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.file.Path;
 import java.util.Enumeration;
 import java.util.Locale;
 import java.util.Map;
@@ -75,6 +76,7 @@ import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.campaign.operations.MapAllowance;
 import mekwars.common.commands.IProtCommand;
+import mekwars.common.util.RouterPorts;
 
 /**
  * Base class for anything in MekWars that hosts a MegaMek {@link Server} instance and needs to talk back to the MekWars
@@ -115,6 +117,10 @@ public abstract class GameHost implements GameListener, IGameHost {
           ResourceBundle.getBundle("mekwars.common.campaign.clientutils.GameHost");
 
     protected volatile Server myServer = null;
+    /** Opens the port of the hosted game in the router, if the user wants that */
+    private final RouterPorts routerPorts = new RouterPorts(Path.of("data", "open-router-ports.txt"));
+    /** The port that {@link #openRouterPort} was last asked to open, or 0 */
+    private volatile int routerPort = 0;
     /** How many units each side may hide; the campaign server sends it */
     private volatile HiddenUnitsLimit hiddenUnitsLimit = HiddenUnitsLimit.UNLIMITED;
     /** Runs the hosted game, or the last one; {@code null} before the first */
@@ -360,6 +366,57 @@ public abstract class GameHost implements GameListener, IGameHost {
     protected Server createServer(String password, int port) throws IOException {
         setResultReported(false);
         return new CampaignServer(password, port, createGameManager());
+    }
+
+    /** Gets ready to open ports in the router. Call this at the start, after the settings are read. */
+    protected void prepareRouterPorts() {
+        routerPorts.prepareLater(isOpeningRouterPorts());
+    }
+
+    private boolean isOpeningRouterPorts() {
+        return Config.isParam("UPNP");
+    }
+
+    /**
+     * Opens the port of a hosted game in the router, if the setting UPNP is on. This returns at once; the user gets a
+     * message later.
+     *
+     * @param port the port of the game
+     */
+    protected void openRouterPort(int port) {
+        if (!isOpeningRouterPorts()) {
+            return;
+        }
+        routerPort = port;
+        routerPorts.openLater(port).thenAcceptAsync(result -> {
+            LOGGER.info("Port {} in the router: {}", port, result);
+            showHostMessage(String.format(MESSAGES.getString("routerPort." + result), port));
+            if (result.isOpen()) {
+                String address = routerPorts.getExternalAddress();
+                if ((address != null) && !RouterPorts.isPublic(address)) {
+                    LOGGER.warn("The router has no address of its own in the internet, but {}", address);
+                    showHostMessage(String.format(MESSAGES.getString("routerPort.notPublic"), port));
+                }
+            }
+        });
+    }
+
+    /** Closes the port of the hosted game in the router, if {@link #openRouterPort} opened it. */
+    protected void closeRouterPort() {
+        int port = routerPort;
+        routerPort = 0;
+        if (port != 0) {
+            routerPorts.closeLater(port);
+        }
+    }
+
+    /**
+     * Tells the user something about the hosted game. Hosts without a window only have the log.
+     *
+     * @param message the message
+     */
+    protected void showHostMessage(String message) {
+        LOGGER.info(message);
     }
 
     private void prepareHiddenUnits() {

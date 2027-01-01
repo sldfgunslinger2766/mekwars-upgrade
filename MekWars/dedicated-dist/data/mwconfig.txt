@@ -13,6 +13,9 @@ DATAPORT=4867
 
 # Port on which this host accepts players; must be reachable for all of them
 PORT=2346
+# true asks the router of a home network to open this port while the host runs (UPnP). Leave it false if you have
+# forwarded the port yourself, or if the computer has no router.
+UPNP=false
 
 # Players who may manage this host, separated by $. If nobody is named, every player can use most host commands.
 DEDICATEDOWNERNAME=
