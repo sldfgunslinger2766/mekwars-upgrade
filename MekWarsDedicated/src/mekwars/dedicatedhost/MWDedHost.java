@@ -956,6 +956,11 @@ public final class MWDedHost extends GameHost implements IClient {
         } // server can't send commands to itself
         command = st.nextToken().trim();
 
+        if (isRestartPlanned()) {
+            LOGGER.info("Ignored the command {} of {}, because this host restarts.", command, name);
+            return;
+        }
+
         if (HOST_LOG_COMMANDS.contains(command) && !isOwnerOrModerator(name)) {
             sendChat(PROTOCOL_PREFIX + "mail " + name + ", Only the owners of this host and moderators can read its logs.");
             LOGGER.info("Command error: {}: access denied for {}.", command, name);
@@ -1026,14 +1031,8 @@ public final class MWDedHost extends GameHost implements IClient {
                         LOGGER.error(ex, "");
                     }
 
-                    // sleep for a few seconds before restarting
-                    try {
-                        Thread.sleep(5000);
-                    } catch (Exception ex) {
-                        LOGGER.error(ex, "");
-                    }
                     sendChat(PROTOCOL_PREFIX + "c mm# " + name + " used the restart command on " + myUsername);
-                    restartDed();
+                    planRestart(this::restartDed);
                     return;
 
                 } else if (command.equals("reset")) { // server reset (like
@@ -1071,12 +1070,6 @@ public final class MWDedHost extends GameHost implements IClient {
                         stopHost();
                     }
 
-                    // sleep, then wait around for a start command ...
-                    try {
-                        Thread.sleep(5000);
-                    } catch (Exception ex) {
-                        LOGGER.error(ex, "");
-                    }
                     sendChat(PROTOCOL_PREFIX + "c mm# " + name + " used the stop command on " + myUsername);
                     return;
 
