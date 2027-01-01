@@ -58,7 +58,7 @@ class RepairRulesTest {
           "MEK, 50, 0, false, true, CRIPPLED, 150, 150", "MEK, 50, 0, true, true, DESTROYED, 300, 375",
           "VEHICLE, 50, 0, false, true, INTACT, 25, 13", "VEHICLE, 50, 0, true, true, DAMAGED, 150, 75",
           "BATTLE_ARMOR, 4, 3, false, true, INTACT, 8, 1", "BATTLE_ARMOR, 4, 4, false, true, DESTROYED, 10, 10",
-          "PROTOMEK, 5, 0, true, true, INTACT, 50, 4", "PROTOMEK, 5, 0, false, true, DAMAGED, 25, 10" })
+          "INFANTRY, 3, 0, false, true, DAMAGED, 0, 0", "PROTOMEK, 5, 0, true, true, INTACT, 50, 4", "PROTOMEK, 5, 0, false, true, DAMAGED, 25, 10" })
     void thePriceFollowsTheKindOfDamage(UnitKind kind, double tonnage, int suits, boolean isClan, boolean isArmorDamaged,
           Condition condition, int chaosPrice, int mercenaryPrice) {
         DamagedUnit unit = new DamagedUnit(kind, tonnage, suits, isClan, isArmorDamaged, condition);

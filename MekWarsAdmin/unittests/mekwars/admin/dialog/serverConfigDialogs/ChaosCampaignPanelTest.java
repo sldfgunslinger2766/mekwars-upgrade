@@ -35,12 +35,14 @@ package mekwars.admin.dialog.serverConfigDialogs;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Component;
 import java.awt.Container;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JSpinner;
 import javax.swing.JTable;
 import javax.swing.JTextField;
@@ -84,7 +86,7 @@ class ChaosCampaignPanelTest {
 
     @Test
     void numbersGoBothWays() {
-        ChaosCampaignPanel panel = createPanel(Section.MERCENARIES);
+        ChaosCampaignPanel panel = createPanel(Section.MERCENARY_CURRENCY);
         JSpinner startPoints = find(panel, JSpinner.class).getFirst();
         JTextField field = getField(panel, ChaosSetting.MERCENARY_START_SUPPORT_POINTS);
 
@@ -93,6 +95,21 @@ class ChaosCampaignPanelTest {
 
         field.setText("250");
         assertEquals(250, startPoints.getValue());
+    }
+
+    @Test
+    void partsCanOnlyBeChosenForCustom() {
+        ChaosCampaignPanel panel = new ChaosCampaignPanel(List.of(List.of(Section.GENERAL, Section.CUSTOM)));
+        List<JComboBox> choices = find(panel, JComboBox.class);
+        JComboBox<?> system = choices.getFirst();
+        assertFalse(choices.getLast().isEnabled());
+
+        system.setSelectedItem("Custom");
+        assertTrue(choices.getLast().isEnabled());
+
+        system.setSelectedItem("ChaosCampaign");
+        assertFalse(choices.getLast().isEnabled());
+        assertTrue(system.isEnabled());
     }
 
     @Test

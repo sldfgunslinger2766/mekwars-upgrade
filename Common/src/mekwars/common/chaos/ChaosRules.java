@@ -35,12 +35,20 @@ package mekwars.common.chaos;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.UnaryOperator;
 
 import megamek.logging.MMLogger;
+import mekwars.common.chaos.CampaignParts.PilotRules;
+import mekwars.common.chaos.CampaignParts.PriceSource;
 import mekwars.common.chaos.ContractRules.Term;
 import mekwars.common.chaos.NamedPilotRules.Field;
 import mekwars.common.chaos.NamedPilotRules.Level;
+import mekwars.common.chaos.PriceRules.Buying;
+import mekwars.common.chaos.PriceRules.Crew;
+import mekwars.common.chaos.PriceRules.Experience;
+import mekwars.common.chaos.PriceRules.Healing;
+import mekwars.common.chaos.PriceRules.Hiring;
 
 /**
  * Makes the rules of the Chaos Campaign from the settings of the operator. A value that is impossible or missing is
@@ -61,6 +69,93 @@ public final class ChaosRules {
         return CampaignSystem.find(getText(ChaosSetting.CAMPAIGN_SYSTEM)).orElseThrow();
     }
 
+    /** @return which rules each part of the campaign uses */
+    public CampaignParts getParts() {
+        return switch (getSystem()) {
+            case CLASSIC -> new CampaignParts(false, false, PilotRules.CLASSIC, PriceSource.CLASSIC, PriceSource.CLASSIC,
+                  false, false, false);
+            case CHAOS_CAMPAIGN -> new CampaignParts(true, true, PilotRules.CHAOS_CAMPAIGN, PriceSource.CHAOS_CAMPAIGN,
+                  PriceSource.CHAOS_CAMPAIGN, false, false, false);
+            case MERCENARIES -> new CampaignParts(false, true,
+                  (getMercenaryPilots() == MercenaryPilots.NAMED_PILOTS) ? PilotRules.NAMED_PILOTS : PilotRules.ALL_PILOTS,
+                  PriceSource.MERCENARIES, PriceSource.MERCENARIES, true, true, true);
+            case CUSTOM -> new CampaignParts(
+                  getText(ChaosSetting.CUSTOM_CURRENCY).equals(CampaignSystem.CHAOS_CAMPAIGN.getKey()), true,
+                  PilotRules.find(getText(ChaosSetting.CUSTOM_PILOTS)).orElseThrow(),
+                  PriceSource.find(getText(ChaosSetting.CUSTOM_PRICES)).orElseThrow(),
+                  PriceSource.find(getText(ChaosSetting.CUSTOM_REPAIRS)).orElseThrow(),
+                  getSwitch(ChaosSetting.CUSTOM_CONTRACTS), getSwitch(ChaosSetting.CUSTOM_FORCE_LIMITS),
+                  getSwitch(ChaosSetting.CUSTOM_REPUTATION));
+        };
+    }
+
+    /** @return the prices for buying, selling, hiring and healing, or empty if those of MekWars count */
+    public Optional<PriceRules> getPrices() {
+        return switch (getParts().prices()) {
+            case CLASSIC -> Optional.empty();
+            case CHAOS_CAMPAIGN -> Optional.of(getWarchestPrices());
+            case MERCENARIES -> Optional.of(getMercenaryPrices());
+        };
+    }
+
+    /** @return the prices for repairs and ammunition, or empty if those of MekWars count */
+    public Optional<RepairRules> getRepairs() {
+        return switch (getParts().repairs()) {
+            case CLASSIC -> Optional.empty();
+            case CHAOS_CAMPAIGN -> Optional.of(getWarchestRepairs());
+            case MERCENARIES -> Optional.of(getMercenaryRepairs());
+        };
+    }
+
+    /** @return the rules for training pilots, or empty if they do not improve by training for support points */
+    public Optional<PilotTrainingRules> getTraining() {
+        return switch (getParts().pilots()) {
+            case CLASSIC, NAMED_PILOTS -> Optional.empty();
+            case CHAOS_CAMPAIGN -> Optional.of(getWarchestTraining());
+            case ALL_PILOTS -> Optional.of(getMercenaryTraining());
+        };
+    }
+
+    /** @return the SP for a CBill, for costs that only MekWars has; 0 if the campaign uses CBills */
+    public int getSupportPointsPerCBill() {
+        CampaignParts parts = getParts();
+        if (!parts.usesSupportPoints()) {
+            return 0;
+        }
+        return getNumber(parts.usesWarchestPoints() ? ChaosSetting.CHAOS_SUPPORT_POINTS_PER_CBILL
+                               : ChaosSetting.MERCENARY_SUPPORT_POINTS_PER_CBILL);
+    }
+
+    /** @return the SP of a new player; 0 if the campaign has none */
+    public int getStartSupportPoints() {
+        CampaignParts parts = getParts();
+        if (!parts.usesSupportPoints()) {
+            return 0;
+        }
+        return getNumber(parts.usesWarchestPoints() ? ChaosSetting.CHAOS_START_SUPPORT_POINTS
+                               : ChaosSetting.MERCENARY_START_SUPPORT_POINTS);
+    }
+
+    /** @return the prices for units and personnel in the Chaos Campaign */
+    public PriceRules getWarchestPrices() {
+        Buying buying = new Buying(0, getNumber(ChaosSetting.CHAOS_BUY_INTRODUCTORY_PERCENT), getNumber(ChaosSetting.CHAOS_BUY_STANDARD_PERCENT), getNumber(ChaosSetting.CHAOS_BUY_VEHICLE_PERCENT), getDecimal(ChaosSetting.CHAOS_BUY_SUIT_PRICE), getNumber(ChaosSetting.CHAOS_BUY_PROTO_MEK_PERCENT), getNumber(ChaosSetting.CHAOS_BUY_CLAN_PERCENT));
+        Map<Crew, Integer> crews = Map.of(Crew.MEK_PILOT, getNumber(ChaosSetting.CHAOS_HIRE_MEK_PILOT), Crew.FIGHTER_PILOT, getNumber(ChaosSetting.CHAOS_HIRE_FIGHTER_PILOT), Crew.VEHICLE_CREW, getNumber(ChaosSetting.CHAOS_HIRE_VEHICLE_CREW), Crew.PROTOMEK_PILOT, getNumber(ChaosSetting.CHAOS_HIRE_PROTO_MEK_PILOT), Crew.BATTLE_ARMOR, getNumber(ChaosSetting.CHAOS_HIRE_BATTLE_ARMOR_SQUAD), Crew.FOOT_INFANTRY, getNumber(ChaosSetting.CHAOS_HIRE_FOOT_INFANTRY), Crew.MOTORIZED_INFANTRY, getNumber(ChaosSetting.CHAOS_HIRE_MOTORIZED_INFANTRY), Crew.JUMP_INFANTRY, getNumber(ChaosSetting.CHAOS_HIRE_JUMP_INFANTRY));
+        Map<Experience, Integer> experience = Map.of(Experience.GREEN, getNumber(ChaosSetting.CHAOS_HIRE_GREEN_PERCENT), Experience.REGULAR, getNumber(ChaosSetting.CHAOS_HIRE_REGULAR_PERCENT), Experience.VETERAN, getNumber(ChaosSetting.CHAOS_HIRE_VETERAN_PERCENT));
+        Hiring hiring = new Hiring(crews, getNumber(ChaosSetting.CHAOS_HIRE_BATTLE_ARMOR_TROOPER), experience, getNumber(ChaosSetting.CHAOS_PERSONNEL_CLAN_PERCENT));
+        Healing healing = new Healing(getNumber(ChaosSetting.CHAOS_HEAL_PILOT), getNumber(ChaosSetting.CHAOS_HEAL_VEHICLE_CREW), getNumber(ChaosSetting.CHAOS_HEAL_TROOPER), getNumber(ChaosSetting.CHAOS_HEAL_WOUNDS_PER_MONTH));
+        return new PriceRules(buying, hiring, healing, getNumber(ChaosSetting.CHAOS_SELLING_PERCENT), getNumber(ChaosSetting.CHAOS_DAMAGED_SELLING_PERCENT), getNumber(ChaosSetting.CHAOS_RECONFIGURE_PERCENT));
+    }
+
+    /** @return the prices for units and personnel for mercenaries */
+    public PriceRules getMercenaryPrices() {
+        Buying buying = new Buying(getNumber(ChaosSetting.MERCENARY_BUY_PERCENT), 0, 0, 0, 0, 0, 100);
+        Map<Crew, Integer> crews = Map.of(Crew.MEK_PILOT, getNumber(ChaosSetting.MERCENARY_HIRE_MEK_PILOT), Crew.FIGHTER_PILOT, getNumber(ChaosSetting.MERCENARY_HIRE_FIGHTER_PILOT), Crew.VEHICLE_CREW, getNumber(ChaosSetting.MERCENARY_HIRE_VEHICLE_CREW), Crew.PROTOMEK_PILOT, getNumber(ChaosSetting.MERCENARY_HIRE_PROTO_MEK_PILOT), Crew.BATTLE_ARMOR, getNumber(ChaosSetting.MERCENARY_HIRE_BATTLE_ARMOR_SQUAD), Crew.FOOT_INFANTRY, getNumber(ChaosSetting.MERCENARY_HIRE_FOOT_INFANTRY), Crew.MOTORIZED_INFANTRY, getNumber(ChaosSetting.MERCENARY_HIRE_MOTORIZED_INFANTRY), Crew.JUMP_INFANTRY, getNumber(ChaosSetting.MERCENARY_HIRE_JUMP_INFANTRY));
+        Map<Experience, Integer> experience = Map.of(Experience.GREEN, getNumber(ChaosSetting.MERCENARY_HIRE_GREEN_PERCENT), Experience.REGULAR, getNumber(ChaosSetting.MERCENARY_HIRE_REGULAR_PERCENT), Experience.VETERAN, getNumber(ChaosSetting.MERCENARY_HIRE_VETERAN_PERCENT));
+        Hiring hiring = new Hiring(crews, getNumber(ChaosSetting.MERCENARY_HIRE_BATTLE_ARMOR_TROOPER), experience, getNumber(ChaosSetting.MERCENARY_PERSONNEL_CLAN_PERCENT));
+        Healing healing = new Healing(getNumber(ChaosSetting.MERCENARY_HEAL_PILOT), getNumber(ChaosSetting.MERCENARY_HEAL_VEHICLE_CREW), getNumber(ChaosSetting.MERCENARY_HEAL_TROOPER), getNumber(ChaosSetting.MERCENARY_HEAL_WOUNDS_PER_MONTH));
+        return new PriceRules(buying, hiring, healing, getNumber(ChaosSetting.MERCENARY_SELLING_PERCENT), getNumber(ChaosSetting.MERCENARY_DAMAGED_SELLING_PERCENT), getNumber(ChaosSetting.MERCENARY_RECONFIGURE_PERCENT));
+    }
+
     /** @return the exchange of the currencies of the Chaos Campaign */
     public WarchestRules getWarchestRules() {
         return new WarchestRules(getNumber(ChaosSetting.CHAOS_START_WARCHEST_POINTS),
@@ -78,14 +173,12 @@ public final class ChaosRules {
 
     /** @return limits, pay and prices of the mercenaries */
     public MercenaryRules getMercenaryRules() {
-        return new MercenaryRules(getNumber(ChaosSetting.MERCENARY_BATTLE_VALUE_PER_SCALE),
+        return new MercenaryRules(getNumber(ChaosSetting.MERCENARY_BATTLE_VALUE_PER_SCALE), getNumber(ChaosSetting.MERCENARY_HIGHEST_SCALE),
               getNumber(ChaosSetting.MERCENARY_CONTRACT_PERCENT), getNumber(ChaosSetting.MERCENARY_UNITS_PER_SCALE),
               getNumber(ChaosSetting.MERCENARY_BATTLE_VALUE_PER_HANDICAP), getNumber(ChaosSetting.MERCENARY_COMBAT_PAY),
               getNumber(ChaosSetting.MERCENARY_UNSUCCESSFUL_PERCENT),
               getNumber(ChaosSetting.MERCENARY_ALL_OBJECTIVES_PERCENT), getNumber(ChaosSetting.MERCENARY_MAINTENANCE),
-              getNumber(ChaosSetting.MERCENARY_BASE_PAY), getNumber(ChaosSetting.MERCENARY_TRAVEL_PRICE),
-              getNumber(ChaosSetting.MERCENARY_SELLING_PERCENT),
-              getNumber(ChaosSetting.MERCENARY_DAMAGED_SELLING_PERCENT));
+              getNumber(ChaosSetting.MERCENARY_BASE_PAY), getNumber(ChaosSetting.MERCENARY_TRAVEL_PRICE));
     }
 
     /** @return which pilots of the mercenaries improve */

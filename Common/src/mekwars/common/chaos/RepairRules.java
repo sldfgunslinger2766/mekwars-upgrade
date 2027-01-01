@@ -67,7 +67,9 @@ public record RepairRules(int armorPercent, int structurePercent, int crippledPe
         /** Battle armor. */
         BATTLE_ARMOR,
         /** ProtoMeks. */
-        PROTOMEK
+        PROTOMEK,
+        /** Conventional infantry, which has nothing to repair: its troopers are healed. */
+        INFANTRY
     }
 
     /** The damage of a unit apart from its armor. */
@@ -121,6 +123,7 @@ public record RepairRules(int armorPercent, int structurePercent, int crippledPe
                                        : ((getPriceByTonnage(unit) * battleArmorPercent) / 100);
             case PROTOMEK -> (protoMekPercent > 0) ? ((unit.tonnage() * protoMekPercent) / 100)
                                    : getPriceByTonnage(unit);
+            case INFANTRY -> 0;
         };
         if (unit.isClan()) {
             price = (price * clanPercent) / 100;

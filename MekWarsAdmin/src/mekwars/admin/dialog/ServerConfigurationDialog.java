@@ -194,13 +194,15 @@ public final class ServerConfigurationDialog implements ActionListener {
         ConfigPane.addTab(MESSAGES.getString("bvOptions"), null, battleValuePanel, MESSAGES.getString("battleValue"));
         ConfigPane.addTab(MESSAGES.getString("campaignMonths"), null, campaignMonthsPanel, MESSAGES.getString("campaignMonths.toolTip"));
         ConfigPane.addTab(MESSAGES.getString("chaosCampaign"), null, new ChaosCampaignPanel(List.of(
-              List.of(Section.GENERAL, Section.WARCHEST), List.of(Section.WARCHEST_TRAINING, Section.WARCHEST_REPAIR))),
+              List.of(Section.GENERAL, Section.CUSTOM, Section.WARCHEST),
+              List.of(Section.WARCHEST_TRAINING, Section.WARCHEST_REPAIR), List.of(Section.WARCHEST_PRICES))),
               MESSAGES.getString("chaosCampaign.toolTip"));
         ConfigPane.addTab(MESSAGES.getString("chaosMercenaries"), null, new ChaosCampaignPanel(List.of(
-              List.of(Section.MERCENARIES), List.of(Section.NAMED_PILOTS, Section.MERCENARY_TRAINING),
-              List.of(Section.REPUTATION))), MESSAGES.getString("chaosMercenaries.toolTip"));
+              List.of(Section.MERCENARY_CURRENCY, Section.FORCE_LIMITS, Section.CONTRACT_PAY),
+              List.of(Section.NAMED_PILOTS, Section.MERCENARY_TRAINING), List.of(Section.REPUTATION))),
+              MESSAGES.getString("chaosMercenaries.toolTip"));
         ConfigPane.addTab(MESSAGES.getString("chaosContracts"), null, new ChaosCampaignPanel(List.of(
-              List.of(Section.CONTRACTS), List.of(Section.MERCENARY_REPAIR))),
+              List.of(Section.CONTRACTS), List.of(Section.MERCENARY_REPAIR), List.of(Section.MERCENARY_PRICES))),
               MESSAGES.getString("chaosContracts.toolTip"));
         ConfigPane.addTab(MESSAGES.getString("christmasUnits"), null, christmasPanel, MESSAGES.getString("merryChristmas"));
         ConfigPane.addTab(MESSAGES.getString("combat"), null, combatPanel, MESSAGES.getString("combat"));

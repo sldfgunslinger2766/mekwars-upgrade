@@ -35,8 +35,11 @@ package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.FlowLayout;
 import java.text.MessageFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
@@ -52,6 +55,7 @@ import javax.swing.JTextField;
 import javax.swing.SpringLayout;
 
 import mekwars.common.VerticalLayout;
+import mekwars.common.chaos.CampaignSystem;
 import mekwars.common.chaos.ChaosSetting;
 import mekwars.common.chaos.ChaosSetting.Section;
 import mekwars.common.chaos.ChaosValue.Kind;
@@ -85,6 +89,42 @@ public class ChaosCampaignPanel extends JPanel {
         JPanel corner = new JPanel(new FlowLayout(FlowLayout.LEADING));
         corner.add(content);
         add(corner, BorderLayout.CENTER);
+        enableCustomChoices(content);
+    }
+
+    /** The choices for each part only count for {@link CampaignSystem#CUSTOM}, so they are gray with other systems. */
+    private static void enableCustomChoices(JPanel content) {
+        List<JComponent> settings = new ArrayList<>();
+        findNamed(content, settings);
+        List<JComponent> parts = new ArrayList<>();
+        JComboBox<?> system = null;
+        for (JComponent component : settings) {
+            boolean isPart = Arrays.stream(ChaosSetting.values())
+                                   .anyMatch(setting -> (setting.getSection() == Section.CUSTOM)
+                                                              && setting.getKey().equals(component.getName()));
+            if (isPart) {
+                parts.add(component);
+            } else if (ChaosSetting.CAMPAIGN_SYSTEM.getKey().equals(component.getName())) {
+                system = (JComboBox<?>) component;
+            }
+        }
+        if (system != null) {
+            JComboBox<?> choice = system;
+            Runnable update = () -> parts.forEach(
+                  part -> part.setEnabled(CampaignSystem.CUSTOM.getKey().equals(choice.getSelectedItem())));
+            choice.addActionListener(event -> update.run());
+            update.run();
+        }
+    }
+
+    private static void findNamed(Container container, List<JComponent> found) {
+        for (Component component : container.getComponents()) {
+            if ((component instanceof JComponent control) && (component.getName() != null)) {
+                found.add(control);
+            } else if (component instanceof JPanel panel) {
+                findNamed(panel, found);
+            }
+        }
     }
 
     private static JPanel createSection(Section section) {
@@ -140,7 +180,7 @@ public class ChaosCampaignPanel extends JPanel {
             return checkBox;
         } else if (kind == Kind.CHOICE) {
             JComboBox<String> choices = new JComboBox<>(setting.getValue().choices().toArray(new String[0]));
-            choices.setRenderer(new ChoiceRenderer());
+            choices.setRenderer(new ChoiceRenderer(setting.getKey()));
             choices.setName(setting.getKey());
             return choices;
         }
@@ -172,10 +212,19 @@ public class ChaosCampaignPanel extends JPanel {
 
     /** Shows the name of a choice instead of the text that is saved. */
     private static final class ChoiceRenderer extends DefaultListCellRenderer {
+        private final String setting;
+
+        ChoiceRenderer(String setting) {
+            this.setting = setting;
+        }
+
         @Override
         public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected,
               boolean hasFocus) {
-            String text = (value == null) ? "" : MESSAGES.getString("choice." + value);
+            // a setting can describe its choices in its own words
+            String ownKey = "choice." + setting + "." + value;
+            String key = MESSAGES.containsKey(ownKey) ? ownKey : ("choice." + value);
+            String text = (value == null) ? "" : MESSAGES.getString(key);
             return super.getListCellRendererComponent(list, text, index, isSelected, hasFocus);
         }
     }

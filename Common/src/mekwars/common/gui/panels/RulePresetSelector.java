@@ -49,6 +49,7 @@ import java.util.function.UnaryOperator;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
@@ -84,6 +85,8 @@ public class RulePresetSelector extends JPanel {
 
     private final DefaultListModel<Entry> entries = new DefaultListModel<>();
     private final JList<Entry> list = new JList<>(entries);
+    /** The part that is loaded; the empty text stands for everything. */
+    private final JComboBox<String> part = new JComboBox<>();
     private final JTextArea details = new JTextArea(8, 40);
     private final JButton loadButton = createButton("load", this::load);
     private final JButton deleteButton = createButton("delete", this::delete);
@@ -123,6 +126,11 @@ public class RulePresetSelector extends JPanel {
         JScrollPane listPane = new JScrollPane(list);
         listPane.setPreferredSize(new Dimension(220, 200));
         JPanel buttons = new JPanel();
+        part.addItem("");
+        group.getParts().forEach(part::addItem);
+        part.setRenderer(new PartRenderer());
+        part.setToolTipText(MESSAGES.getString("part.toolTip"));
+        buttons.add(part);
         buttons.add(loadButton);
         buttons.add(createButton("saveAs", this::saveAs));
         buttons.add(deleteButton);
@@ -167,6 +175,15 @@ public class RulePresetSelector extends JPanel {
         }
     }
 
+    /**
+     * Chooses what is loaded.
+     *
+     * @param name the name of a part, or an empty text for everything
+     */
+    public void selectPart(String name) {
+        part.setSelectedItem(name);
+    }
+
     private void showSelected() {
         Entry entry = list.getSelectedValue();
         loadButton.setEnabled((entry != null) && entry.isReadable());
@@ -206,17 +223,20 @@ public class RulePresetSelector extends JPanel {
     }
 
     /**
-     * Compares a preset with the present values. Settings that do not exist here are left out.
+     * Compares a preset with the present values. Settings that do not exist here, and those of other
+     * parts than the chosen one, are left out.
      *
      * @param preset the preset
      *
      * @return the settings that would change
      */
     List<Change> getChanges(RulePreset preset) {
+        String chosenPart = String.valueOf(part.getSelectedItem());
         List<Change> changes = new ArrayList<>();
         preset.values().forEach((setting, newValue) -> {
             String oldValue = presentValues.apply(setting);
-            if ((oldValue != null) && !oldValue.equals(newValue)) {
+            boolean isChosen = chosenPart.isEmpty() || group.getPart(setting).filter(chosenPart::equals).isPresent();
+            if (isChosen && (oldValue != null) && !oldValue.equals(newValue)) {
                 changes.add(new Change(setting, oldValue, newValue));
             }
         });
@@ -349,6 +369,16 @@ public class RulePresetSelector extends JPanel {
     private void showError(String key, Exception ex) {
         LOGGER.warn(ex, "Rule presets: {}", key);
         showMessage(MessageFormat.format(MESSAGES.getString(key), ex.getMessage()));
+    }
+
+    /** Shows the parts in the language of the program. */
+    private static final class PartRenderer extends DefaultListCellRenderer {
+        @Override
+        public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected,
+              boolean hasFocus) {
+            return super.getListCellRendererComponent(list, MESSAGES.getString("part." + value), index, isSelected,
+                  hasFocus);
+        }
     }
 
     /** Shows the name of a preset, and marks files that cannot be read. */

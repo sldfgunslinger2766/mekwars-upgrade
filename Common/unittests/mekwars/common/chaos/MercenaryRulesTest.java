@@ -35,9 +35,11 @@ package mekwars.common.chaos;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -50,8 +52,8 @@ class MercenaryRulesTest {
     @Test
     void limitsAndCostsGrowWithTheScale() {
         assertEquals(3500, RULES.getBattleLimit(1));
-        assertEquals(5250, RULES.getContractLimit(1));
-        assertEquals(10500, RULES.getContractLimit(2));
+        assertEquals(OptionalInt.of(5250), RULES.getContractLimit(1));
+        assertEquals(OptionalInt.of(10500), RULES.getContractLimit(2));
         assertEquals(1500, RULES.getMaintenance(3));
         assertEquals(600, RULES.getTravelPrice(2));
         assertEquals(900, RULES.getBasePay(2, 90));
@@ -82,14 +84,6 @@ class MercenaryRulesTest {
         assertEquals(pay, RULES.getCombatPay(result, scale));
     }
 
-    @Test
-    void soldAndSalvagedUnitsAreWorthHalfTheirBattleValue() {
-        assertEquals(413, RULES.getSellingPrice(826, true));
-        assertEquals(206, RULES.getSellingPrice(826, false));
-        assertEquals(289, RULES.getSalvageShare(826, 70));
-        assertEquals(750, RULES.getSalvageShare(3000, 50));
-    }
-
     @ParameterizedTest
     @CsvSource({
           // points, reached, objectives and losses of the player; points and reached objectives of the opponent
@@ -103,8 +97,23 @@ class MercenaryRulesTest {
     }
 
     @Test
+    void theOperatorCanSetTheBaseBattleValueAndTheHighestScale() {
+        MercenaryRules rules = ChaosRulesTest.rules(Map.of("MercenaryBattleValuePerScale", "4000",
+              "MercenaryHighestScale", "5", "MercenaryContractPercent", "0", "MercenaryUnitsPerScale", "0"))
+                                     .getMercenaryRules();
+
+        assertEquals(20000, rules.getBattleLimit(5));
+        assertEquals(OptionalInt.empty(), rules.getContractLimit(5));
+        assertTrue(rules.isUnitCountAllowed(1, 50, 0));
+        assertThrows(IllegalArgumentException.class, () -> rules.getBattleLimit(6));
+        assertThrows(IllegalArgumentException.class, () -> RULES.getContractLimit(0));
+    }
+
+    @Test
     void impossibleRulesAreRefused() {
-        assertThrows(IllegalArgumentException.class, () -> new MercenaryRules(0, 150, 3, 20, 500, 50, 150, 500, 500, 300, 50, 25));
-        assertThrows(IllegalArgumentException.class, () -> new MercenaryRules(3500, 99, 3, 20, 500, 50, 150, 500, 500, 300, 50, 25));
+        assertThrows(IllegalArgumentException.class,
+              () -> new MercenaryRules(0, 3, 150, 3, 20, 500, 50, 150, 500, 500, 300));
+        assertThrows(IllegalArgumentException.class,
+              () -> new MercenaryRules(3500, 0, 150, 3, 20, 500, 50, 150, 500, 500, 300));
     }
 }

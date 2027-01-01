@@ -33,6 +33,8 @@
 
 package mekwars.common.chaos;
 
+import java.util.Optional;
+
 /**
  * All settings of the operator for the Chaos Campaign and Chaos Campaign: Mercenaries.
  *
@@ -41,7 +43,7 @@ package mekwars.common.chaos;
  * entry here, its texts in {@code ChaosCampaignPanel.properties}, and a place in {@link ChaosRules} that uses it.</p>
  */
 public enum ChaosSetting {
-    CAMPAIGN_SYSTEM("CampaignSystem", Section.GENERAL, ChaosValue.choice("Classic", "ChaosCampaign", "ChaosCampaignMercenaries"), "Classic"),
+    CAMPAIGN_SYSTEM("CampaignSystem", Section.GENERAL, ChaosValue.choice("Classic", "ChaosCampaign", "ChaosCampaignMercenaries", "Custom"), "Classic"),
     ALLOW_SUPPORT_POINT_TRANSFER("AllowSupportPointTransfer", Section.GENERAL, ChaosValue.SWITCH, "false"),
     CHAOS_START_WARCHEST_POINTS("ChaosStartWarchestPoints", Section.WARCHEST, ChaosValue.number(0, 1_000_000), "1000"),
     CHAOS_START_SUPPORT_POINTS("ChaosStartSupportPoints", Section.WARCHEST, ChaosValue.number(0, 1_000_000), "0"),
@@ -53,21 +55,22 @@ public enum ChaosSetting {
     CHAOS_GUNNERY_PRICES("ChaosGunneryPrices", Section.WARCHEST_TRAINING, ChaosValue.numbers(1, 8, 0, 1_000_000), "200"),
     CHAOS_PILOTING_PRICES("ChaosPilotingPrices", Section.WARCHEST_TRAINING, ChaosValue.numbers(1, 8, 0, 1_000_000), "150"),
     CHAOS_IDLE_TRAINING_FACTOR("ChaosIdleTrainingFactor", Section.WARCHEST_TRAINING, ChaosValue.number(1, 100), "3"),
-    MERCENARY_START_SUPPORT_POINTS("MercenaryStartSupportPoints", Section.MERCENARIES, ChaosValue.number(0, 1_000_000), "3000"),
-    MERCENARY_BATTLE_VALUE_PER_SCALE("MercenaryBattleValuePerScale", Section.MERCENARIES, ChaosValue.number(1, 1_000_000), "3500"),
-    MERCENARY_CONTRACT_PERCENT("MercenaryContractPercent", Section.MERCENARIES, ChaosValue.number(100, 10_000), "150"),
-    MERCENARY_UNITS_PER_SCALE("MercenaryUnitsPerScale", Section.MERCENARIES, ChaosValue.number(0, 1000), "3"),
-    MERCENARY_BATTLE_VALUE_PER_HANDICAP("MercenaryBattleValuePerHandicap", Section.MERCENARIES, ChaosValue.number(0, 100_000), "20"),
-    MERCENARY_COMBAT_PAY("MercenaryCombatPay", Section.MERCENARIES, ChaosValue.number(0, 1_000_000), "500"),
-    MERCENARY_UNSUCCESSFUL_PERCENT("MercenaryUnsuccessfulPercent", Section.MERCENARIES, ChaosValue.number(0, 10_000), "50"),
-    MERCENARY_ALL_OBJECTIVES_PERCENT("MercenaryAllObjectivesPercent", Section.MERCENARIES, ChaosValue.number(0, 10_000), "150"),
-    MERCENARY_MAINTENANCE("MercenaryMaintenance", Section.MERCENARIES, ChaosValue.number(0, 1_000_000), "500"),
-    MERCENARY_BASE_PAY("MercenaryBasePay", Section.MERCENARIES, ChaosValue.number(0, 1_000_000), "500"),
-    MERCENARY_TRAVEL_PRICE("MercenaryTravelPrice", Section.MERCENARIES, ChaosValue.number(0, 1_000_000), "300"),
-    MERCENARY_SELLING_PERCENT("MercenarySellingPercent", Section.MERCENARIES, ChaosValue.number(0, 100), "50"),
-    MERCENARY_DAMAGED_SELLING_PERCENT("MercenaryDamagedSellingPercent", Section.MERCENARIES, ChaosValue.number(0, 100), "25"),
-    MERCENARY_SUPPORT_POINTS_PER_CBILL("MercenarySupportPointsPerCBill", Section.MERCENARIES, ChaosValue.number(0, 1_000_000), "31"),
-    MERCENARY_PILOTS("MercenaryPilots", Section.MERCENARIES, ChaosValue.choice("NamedPilots", "AllPilots"), "NamedPilots"),
+    MERCENARY_START_SUPPORT_POINTS("MercenaryStartSupportPoints", Section.MERCENARY_CURRENCY, ChaosValue.number(0, 1_000_000), "3000"),
+    MERCENARY_BATTLE_VALUE_PER_SCALE("MercenaryBattleValuePerScale", Section.FORCE_LIMITS, ChaosValue.number(1, 1_000_000), "3500"),
+    MERCENARY_HIGHEST_SCALE("MercenaryHighestScale", Section.FORCE_LIMITS, ChaosValue.number(1, 100), "3"),
+    MERCENARY_CONTRACT_PERCENT("MercenaryContractPercent", Section.FORCE_LIMITS, ChaosValue.number(0, 10_000), "150"),
+    MERCENARY_UNITS_PER_SCALE("MercenaryUnitsPerScale", Section.FORCE_LIMITS, ChaosValue.number(0, 1000), "3"),
+    MERCENARY_BATTLE_VALUE_PER_HANDICAP("MercenaryBattleValuePerHandicap", Section.FORCE_LIMITS, ChaosValue.number(0, 100_000), "20"),
+    MERCENARY_COMBAT_PAY("MercenaryCombatPay", Section.CONTRACT_PAY, ChaosValue.number(0, 1_000_000), "500"),
+    MERCENARY_UNSUCCESSFUL_PERCENT("MercenaryUnsuccessfulPercent", Section.CONTRACT_PAY, ChaosValue.number(0, 10_000), "50"),
+    MERCENARY_ALL_OBJECTIVES_PERCENT("MercenaryAllObjectivesPercent", Section.CONTRACT_PAY, ChaosValue.number(0, 10_000), "150"),
+    MERCENARY_MAINTENANCE("MercenaryMaintenance", Section.CONTRACT_PAY, ChaosValue.number(0, 1_000_000), "500"),
+    MERCENARY_BASE_PAY("MercenaryBasePay", Section.CONTRACT_PAY, ChaosValue.number(0, 1_000_000), "500"),
+    MERCENARY_TRAVEL_PRICE("MercenaryTravelPrice", Section.CONTRACT_PAY, ChaosValue.number(0, 1_000_000), "300"),
+    MERCENARY_SELLING_PERCENT("MercenarySellingPercent", Section.MERCENARY_PRICES, ChaosValue.number(0, 100), "50"),
+    MERCENARY_DAMAGED_SELLING_PERCENT("MercenaryDamagedSellingPercent", Section.MERCENARY_PRICES, ChaosValue.number(0, 100), "25"),
+    MERCENARY_SUPPORT_POINTS_PER_CBILL("MercenarySupportPointsPerCBill", Section.MERCENARY_CURRENCY, ChaosValue.number(0, 1_000_000), "31"),
+    MERCENARY_PILOTS("MercenaryPilots", Section.NAMED_PILOTS, ChaosValue.choice("NamedPilots", "AllPilots"), "NamedPilots"),
     NAMED_PILOT_LIMIT("NamedPilotLimit", Section.NAMED_PILOTS, ChaosValue.number(0, 1000), "4"),
     NAMED_PILOT_HIRE_PRICE("NamedPilotHirePrice", Section.NAMED_PILOTS, ChaosValue.number(0, 1_000_000), "150"),
     NAMED_PILOT_PAY_PER_SCALE("NamedPilotPayPerScale", Section.NAMED_PILOTS, ChaosValue.number(0, 1_000_000), "200"),
@@ -158,6 +161,110 @@ public enum ChaosSetting {
           "-, -, -, -, 0, 25, 50, 75, 100"),
     CONTRACT_EXCHANGE_PERCENT("ContractExchangePercent", Section.CONTRACTS, ChaosValue.number(0, 100),
           "25"),
+    CUSTOM_CURRENCY("CustomCurrency", Section.CUSTOM, ChaosValue.choice("ChaosCampaign", "Mercenaries"),
+          "Mercenaries"),
+    CUSTOM_PILOTS("CustomPilots", Section.CUSTOM, ChaosValue.choice("Classic", "ChaosCampaign", "NamedPilots", "AllPilots"),
+          "NamedPilots"),
+    CUSTOM_PRICES("CustomPrices", Section.CUSTOM, ChaosValue.choice("Classic", "ChaosCampaign", "Mercenaries"),
+          "Mercenaries"),
+    CUSTOM_REPAIRS("CustomRepairs", Section.CUSTOM, ChaosValue.choice("Classic", "ChaosCampaign", "Mercenaries"),
+          "Mercenaries"),
+    CUSTOM_CONTRACTS("CustomContracts", Section.CUSTOM, ChaosValue.SWITCH,
+          "true"),
+    CUSTOM_FORCE_LIMITS("CustomForceLimits", Section.CUSTOM, ChaosValue.SWITCH,
+          "true"),
+    CUSTOM_REPUTATION("CustomReputation", Section.CUSTOM, ChaosValue.SWITCH,
+          "true"),
+    CHAOS_BUY_INTRODUCTORY_PERCENT("ChaosBuyIntroductoryPercent", Section.WARCHEST_PRICES, ChaosValue.number(0, 10_000),
+          "1000"),
+    CHAOS_BUY_STANDARD_PERCENT("ChaosBuyStandardPercent", Section.WARCHEST_PRICES, ChaosValue.number(0, 10_000),
+          "2000"),
+    CHAOS_BUY_VEHICLE_PERCENT("ChaosBuyVehiclePercent", Section.WARCHEST_PRICES, ChaosValue.number(0, 10_000),
+          "50"),
+    CHAOS_BUY_SUIT_PRICE("ChaosBuySuitPrice", Section.WARCHEST_PRICES, ChaosValue.decimal(0, 1_000_000),
+          "50"),
+    CHAOS_BUY_PROTO_MEK_PERCENT("ChaosBuyProtoMekPercent", Section.WARCHEST_PRICES, ChaosValue.number(0, 10_000),
+          "500"),
+    CHAOS_BUY_CLAN_PERCENT("ChaosBuyClanPercent", Section.WARCHEST_PRICES, ChaosValue.number(0, 10_000),
+          "200"),
+    CHAOS_SELLING_PERCENT("ChaosSellingPercent", Section.WARCHEST_PRICES, ChaosValue.number(0, 100),
+          "50"),
+    CHAOS_DAMAGED_SELLING_PERCENT("ChaosDamagedSellingPercent", Section.WARCHEST_PRICES, ChaosValue.number(0, 100),
+          "25"),
+    MERCENARY_BUY_PERCENT("MercenaryBuyPercent", Section.MERCENARY_PRICES, ChaosValue.number(1, 10_000),
+          "100"),
+    CHAOS_RECONFIGURE_PERCENT("ChaosReconfigurePercent", Section.WARCHEST_PRICES, ChaosValue.number(0, 10_000),
+          "25"),
+    CHAOS_HIRE_MEK_PILOT("ChaosHireMekPilot", Section.WARCHEST_PRICES, ChaosValue.number(0, 1_000_000),
+          "100"),
+    CHAOS_HIRE_FIGHTER_PILOT("ChaosHireFighterPilot", Section.WARCHEST_PRICES, ChaosValue.number(0, 1_000_000),
+          "50"),
+    CHAOS_HIRE_VEHICLE_CREW("ChaosHireVehicleCrew", Section.WARCHEST_PRICES, ChaosValue.number(0, 1_000_000),
+          "200"),
+    CHAOS_HIRE_PROTO_MEK_PILOT("ChaosHireProtoMekPilot", Section.WARCHEST_PRICES, ChaosValue.number(0, 1_000_000),
+          "500"),
+    CHAOS_HIRE_BATTLE_ARMOR_SQUAD("ChaosHireBattleArmorSquad", Section.WARCHEST_PRICES, ChaosValue.number(0, 1_000_000),
+          "25"),
+    CHAOS_HIRE_BATTLE_ARMOR_TROOPER("ChaosHireBattleArmorTrooper", Section.WARCHEST_PRICES, ChaosValue.number(0, 1_000_000),
+          "0"),
+    CHAOS_HIRE_FOOT_INFANTRY("ChaosHireFootInfantry", Section.WARCHEST_PRICES, ChaosValue.number(0, 1_000_000),
+          "100"),
+    CHAOS_HIRE_MOTORIZED_INFANTRY("ChaosHireMotorizedInfantry", Section.WARCHEST_PRICES, ChaosValue.number(0, 1_000_000),
+          "200"),
+    CHAOS_HIRE_JUMP_INFANTRY("ChaosHireJumpInfantry", Section.WARCHEST_PRICES, ChaosValue.number(0, 1_000_000),
+          "300"),
+    CHAOS_HIRE_GREEN_PERCENT("ChaosHireGreenPercent", Section.WARCHEST_PRICES, ChaosValue.number(-1, 10_000),
+          "100"),
+    CHAOS_HIRE_REGULAR_PERCENT("ChaosHireRegularPercent", Section.WARCHEST_PRICES, ChaosValue.number(-1, 10_000),
+          "200"),
+    CHAOS_HIRE_VETERAN_PERCENT("ChaosHireVeteranPercent", Section.WARCHEST_PRICES, ChaosValue.number(-1, 10_000),
+          "300"),
+    CHAOS_PERSONNEL_CLAN_PERCENT("ChaosPersonnelClanPercent", Section.WARCHEST_PRICES, ChaosValue.number(0, 10_000),
+          "200"),
+    CHAOS_HEAL_PILOT("ChaosHealPilot", Section.WARCHEST_PRICES, ChaosValue.number(0, 1_000_000),
+          "30"),
+    CHAOS_HEAL_VEHICLE_CREW("ChaosHealVehicleCrew", Section.WARCHEST_PRICES, ChaosValue.number(0, 1_000_000),
+          "60"),
+    CHAOS_HEAL_TROOPER("ChaosHealTrooper", Section.WARCHEST_PRICES, ChaosValue.number(0, 1_000_000),
+          "20"),
+    CHAOS_HEAL_WOUNDS_PER_MONTH("ChaosHealWoundsPerMonth", Section.WARCHEST_PRICES, ChaosValue.number(0, 1000),
+          "1"),
+    MERCENARY_RECONFIGURE_PERCENT("MercenaryReconfigurePercent", Section.MERCENARY_PRICES, ChaosValue.number(0, 10_000),
+          "50"),
+    MERCENARY_HIRE_MEK_PILOT("MercenaryHireMekPilot", Section.MERCENARY_PRICES, ChaosValue.number(0, 1_000_000),
+          "100"),
+    MERCENARY_HIRE_FIGHTER_PILOT("MercenaryHireFighterPilot", Section.MERCENARY_PRICES, ChaosValue.number(0, 1_000_000),
+          "100"),
+    MERCENARY_HIRE_VEHICLE_CREW("MercenaryHireVehicleCrew", Section.MERCENARY_PRICES, ChaosValue.number(0, 1_000_000),
+          "100"),
+    MERCENARY_HIRE_PROTO_MEK_PILOT("MercenaryHireProtoMekPilot", Section.MERCENARY_PRICES, ChaosValue.number(0, 1_000_000),
+          "100"),
+    MERCENARY_HIRE_BATTLE_ARMOR_SQUAD("MercenaryHireBattleArmorSquad", Section.MERCENARY_PRICES, ChaosValue.number(0, 1_000_000),
+          "0"),
+    MERCENARY_HIRE_BATTLE_ARMOR_TROOPER("MercenaryHireBattleArmorTrooper", Section.MERCENARY_PRICES, ChaosValue.number(0, 1_000_000),
+          "20"),
+    MERCENARY_HIRE_FOOT_INFANTRY("MercenaryHireFootInfantry", Section.MERCENARY_PRICES, ChaosValue.number(0, 1_000_000),
+          "100"),
+    MERCENARY_HIRE_MOTORIZED_INFANTRY("MercenaryHireMotorizedInfantry", Section.MERCENARY_PRICES, ChaosValue.number(0, 1_000_000),
+          "100"),
+    MERCENARY_HIRE_JUMP_INFANTRY("MercenaryHireJumpInfantry", Section.MERCENARY_PRICES, ChaosValue.number(0, 1_000_000),
+          "100"),
+    MERCENARY_HIRE_GREEN_PERCENT("MercenaryHireGreenPercent", Section.MERCENARY_PRICES, ChaosValue.number(-1, 10_000),
+          "100"),
+    MERCENARY_HIRE_REGULAR_PERCENT("MercenaryHireRegularPercent", Section.MERCENARY_PRICES, ChaosValue.number(-1, 10_000),
+          "100"),
+    MERCENARY_HIRE_VETERAN_PERCENT("MercenaryHireVeteranPercent", Section.MERCENARY_PRICES, ChaosValue.number(-1, 10_000),
+          "-1"),
+    MERCENARY_PERSONNEL_CLAN_PERCENT("MercenaryPersonnelClanPercent", Section.MERCENARY_PRICES, ChaosValue.number(0, 10_000),
+          "100"),
+    MERCENARY_HEAL_PILOT("MercenaryHealPilot", Section.MERCENARY_PRICES, ChaosValue.number(0, 1_000_000),
+          "30"),
+    MERCENARY_HEAL_VEHICLE_CREW("MercenaryHealVehicleCrew", Section.MERCENARY_PRICES, ChaosValue.number(0, 1_000_000),
+          "30"),
+    MERCENARY_HEAL_TROOPER("MercenaryHealTrooper", Section.MERCENARY_PRICES, ChaosValue.number(0, 1_000_000),
+          "10"),
+    MERCENARY_HEAL_WOUNDS_PER_MONTH("MercenaryHealWoundsPerMonth", Section.MERCENARY_PRICES, ChaosValue.number(0, 1000),
+          "2"),
     REPUTATION_START("ReputationStart", Section.REPUTATION, ChaosValue.number(-1000, 1000), "1"),
     REPUTATION_CONTRACT_WON("ReputationContractWon", Section.REPUTATION, ChaosValue.number(0, 1000), "1"),
     REPUTATION_BATTLE_WON("ReputationBattleWon", Section.REPUTATION, ChaosValue.number(0, 1000), "0"),
@@ -173,28 +280,62 @@ public enum ChaosSetting {
     REPUTATION_SECOND_RANK("ReputationSecondRank", Section.REPUTATION, ChaosValue.number(-1000, 1000), "3"),
     REPUTATION_THIRD_RANK("ReputationThirdRank", Section.REPUTATION, ChaosValue.number(-1000, 1000), "5");
 
+    /** The parts of the rules that can be mixed, see {@link CampaignSystem#CUSTOM}. */
+    public enum Part {
+        /** Warchest points and support points. */
+        CURRENCY,
+        /** How pilots improve. */
+        PILOTS,
+        /** Buying, selling, hiring and healing. */
+        PRICES,
+        /** Repairs and ammunition. */
+        REPAIRS,
+        /** Terms and pay of contracts. */
+        CONTRACTS,
+        /** Limits of BV and units. */
+        FORCE_LIMITS,
+        /** Reputation. */
+        REPUTATION
+    }
+
     /** The groups in which the settings are shown. */
     public enum Section {
         /** What counts for all systems. */
-        GENERAL,
+        GENERAL(null),
+        /** Which rules {@link CampaignSystem#CUSTOM} uses. */
+        CUSTOM(null),
         /** Currencies of the Chaos Campaign. */
-        WARCHEST,
+        WARCHEST(Part.CURRENCY),
         /** Training of pilots in the Chaos Campaign. */
-        WARCHEST_TRAINING,
-        /** Limits, pay and prices of Chaos Campaign: Mercenaries. */
-        MERCENARIES,
-        /** The pilots with {@link MercenaryPilots#NAMED_PILOTS}. */
-        NAMED_PILOTS,
-        /** The pilots with {@link MercenaryPilots#ALL_PILOTS}. */
-        MERCENARY_TRAINING,
+        WARCHEST_TRAINING(Part.PILOTS),
+        /** Buying, selling, hiring and healing in the Chaos Campaign. */
+        WARCHEST_PRICES(Part.PRICES),
         /** Repairs and ammunition in the Chaos Campaign. */
-        WARCHEST_REPAIR,
+        WARCHEST_REPAIR(Part.REPAIRS),
+        /** Currencies of Chaos Campaign: Mercenaries. */
+        MERCENARY_CURRENCY(Part.CURRENCY),
+        /** Limits of forces by their Scale. */
+        FORCE_LIMITS(Part.FORCE_LIMITS),
+        /** Pay and costs of contracts. */
+        CONTRACT_PAY(Part.CONTRACTS),
+        /** The pilots with {@link MercenaryPilots#NAMED_PILOTS}. */
+        NAMED_PILOTS(Part.PILOTS),
+        /** The pilots with {@link MercenaryPilots#ALL_PILOTS}. */
+        MERCENARY_TRAINING(Part.PILOTS),
+        /** Buying, selling, hiring and healing in Chaos Campaign: Mercenaries. */
+        MERCENARY_PRICES(Part.PRICES),
         /** Repairs and ammunition in Chaos Campaign: Mercenaries. */
-        MERCENARY_REPAIR,
+        MERCENARY_REPAIR(Part.REPAIRS),
         /** The terms of contracts and their negotiation. */
-        CONTRACTS,
+        CONTRACTS(Part.CONTRACTS),
         /** Reputation in Chaos Campaign: Mercenaries. */
-        REPUTATION
+        REPUTATION(Part.REPUTATION);
+
+        private final Part part;
+
+        Section(Part part) {
+            this.part = part;
+        }
     }
 
     private final String key;
@@ -217,6 +358,21 @@ public enum ChaosSetting {
     /** @return the group in which it is shown */
     public Section getSection() {
         return section;
+    }
+
+    /** @return the part of the rules to which it belongs, or empty for what concerns all of them */
+    public Optional<Part> getPart() {
+        Part part = switch (this) {
+            case CUSTOM_CURRENCY -> Part.CURRENCY;
+            case CUSTOM_PILOTS -> Part.PILOTS;
+            case CUSTOM_PRICES -> Part.PRICES;
+            case CUSTOM_REPAIRS -> Part.REPAIRS;
+            case CUSTOM_CONTRACTS -> Part.CONTRACTS;
+            case CUSTOM_FORCE_LIMITS -> Part.FORCE_LIMITS;
+            case CUSTOM_REPUTATION -> Part.REPUTATION;
+            default -> section.part;
+        };
+        return Optional.ofNullable(part);
     }
 
     /** @return which values are possible */

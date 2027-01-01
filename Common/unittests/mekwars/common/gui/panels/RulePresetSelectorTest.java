@@ -122,6 +122,18 @@ class RulePresetSelectorTest {
     }
 
     @Test
+    void onePartIsLoadedAlone() throws IOException {
+        folder.save(new RulePreset("Mix", "", GROUP, Map.of("UseCampaignMonths", "true", "CampaignSystem", "Custom",
+              "CustomPilots", "AllPilots", "MercenaryIdleTrainingFactor", "5", "ReputationStart", "7")));
+        selector.refresh();
+        selector.select("Mix");
+        selector.selectPart("PILOTS");
+        selector.load();
+
+        assertEquals(List.of(Map.of("CustomPilots", "AllPilots", "MercenaryIdleTrainingFactor", "5")), received);
+    }
+
+    @Test
     void nothingIsLoadedWithoutConsentSelectionOrChange() {
         selector.load();
         selector.agrees = false;

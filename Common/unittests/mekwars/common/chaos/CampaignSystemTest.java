@@ -35,8 +35,11 @@ package mekwars.common.chaos;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.Map;
 import java.util.Optional;
 
+import mekwars.common.chaos.CampaignParts.PilotRules;
+import mekwars.common.chaos.CampaignParts.PriceSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -44,17 +47,47 @@ import org.junit.jupiter.params.provider.CsvSource;
 /** Tests the names and the currencies of the three systems. */
 class CampaignSystemTest {
     @ParameterizedTest
-    @CsvSource({ "Classic, MekWars: Classic, false, false, false", "ChaosCampaign, Chaos Campaign, true, true, false",
-                 "ChaosCampaignMercenaries, Chaos Campaign: Mercenaries, false, true, true" })
-    void eachSystemHasItsNameAndCurrencies(String key, String name, boolean warchest, boolean support,
-          boolean reputation) {
+    @CsvSource({ "Classic, MekWars: Classic, false, false, false, false",
+                 "ChaosCampaign, Chaos Campaign, true, true, false, false",
+                 "ChaosCampaignMercenaries, Chaos Campaign: Mercenaries, false, true, true, true",
+                 "Custom, Custom, false, true, true, true" })
+    void eachSystemHasItsNameAndParts(String key, String name, boolean warchest, boolean support, boolean reputation,
+          boolean contracts) {
         CampaignSystem system = CampaignSystem.find(key).orElseThrow();
+        CampaignParts parts = ChaosRulesTest.rules(Map.of("CampaignSystem", key)).getParts();
 
         assertEquals(key, system.getKey());
         assertEquals(name, system.getDisplayName());
-        assertEquals(warchest, system.usesWarchestPoints());
-        assertEquals(support, system.usesSupportPoints());
-        assertEquals(reputation, system.usesReputation());
+        assertEquals(warchest, parts.usesWarchestPoints());
+        assertEquals(support, parts.usesSupportPoints());
+        assertEquals(reputation, parts.hasReputation());
+        assertEquals(contracts, parts.hasContracts());
+    }
+
+    @Test
+    void customMixesTheRules() {
+        ChaosRules rules = ChaosRulesTest.rules(Map.of("CampaignSystem", "Custom", "CustomCurrency", "ChaosCampaign",
+              "CustomPilots", "AllPilots", "CustomPrices", "ChaosCampaign", "CustomRepairs", "Classic",
+              "CustomContracts", "true", "CustomForceLimits", "false", "CustomReputation", "false"));
+
+        assertEquals(new CampaignParts(true, true, PilotRules.ALL_PILOTS, PriceSource.CHAOS_CAMPAIGN,
+              PriceSource.CLASSIC, true, false, false), rules.getParts());
+        assertEquals(Optional.of(rules.getMercenaryTraining()), rules.getTraining());
+        assertEquals(Optional.of(rules.getWarchestPrices()), rules.getPrices());
+        assertEquals(Optional.empty(), rules.getRepairs());
+        assertEquals(13, rules.getSupportPointsPerCBill());
+        assertEquals(0, rules.getStartSupportPoints());
+    }
+
+    @Test
+    void theChoicesOfCustomDoNotCountForOtherSystems() {
+        ChaosRules rules = ChaosRulesTest.rules(Map.of("CampaignSystem", "ChaosCampaignMercenaries", "CustomPilots",
+              "Classic", "CustomPrices", "Classic", "CustomContracts", "false"));
+
+        assertEquals(PilotRules.NAMED_PILOTS, rules.getParts().pilots());
+        assertEquals(Optional.of(rules.getMercenaryPrices()), rules.getPrices());
+        assertEquals(3000, rules.getStartSupportPoints());
+        assertEquals(0, ChaosRulesTest.rules(Map.of()).getSupportPointsPerCBill());
     }
 
     @Test

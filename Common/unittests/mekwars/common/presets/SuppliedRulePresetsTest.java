@@ -39,9 +39,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import mekwars.common.chaos.CampaignParts;
 import mekwars.common.chaos.CampaignSystem;
 import mekwars.common.chaos.ChaosRules;
 import mekwars.common.chaos.ChaosSetting;
@@ -81,13 +83,26 @@ class SuppliedRulePresetsTest {
         assertEquals(List.of(), entry.content().ignored());
         assertEquals(system, getRules(name).getSystem());
         for (ChaosSetting setting : ChaosSetting.values()) {
-            boolean isGeneral = setting.getSection() == ChaosSetting.Section.GENERAL;
+            boolean isGeneral = (setting.getSection() == ChaosSetting.Section.GENERAL)
+                                      || (setting.getSection() == ChaosSetting.Section.CUSTOM);
             boolean isWarchest = setting.getSection().name().startsWith("WARCHEST");
-            boolean isExpected = isGeneral || (isWarchest == system.usesWarchestPoints());
+            boolean isExpected = isGeneral || (isWarchest == (system == CampaignSystem.CHAOS_CAMPAIGN));
             assertEquals(isExpected, entry.content().preset().values().containsKey(setting.getKey()), setting.getKey());
         }
         // the months already have an effect, so a preset must not switch them without being asked
         assertFalse(entry.content().preset().values().containsKey("UseCampaignMonths"));
+    }
+
+    /** With a preset, "Custom" begins as a copy of its system, and the operator changes what should be different. */
+    @ParameterizedTest
+    @CsvSource({ "Campaign Operations", "Draconis Reach", "Hinterlands" })
+    void customBeginsAsTheSystemOfThePreset(String name) throws IOException {
+        Map<String, String> values = new HashMap<>(find(name).content().preset().values());
+        CampaignParts parts = getRules(name).getParts();
+
+        values.put("CampaignSystem", CampaignSystem.CUSTOM.getKey());
+
+        assertEquals(parts, new ChaosRules(values::get).getParts());
     }
 
     @Test

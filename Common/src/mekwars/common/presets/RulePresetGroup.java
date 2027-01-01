@@ -85,6 +85,25 @@ public enum RulePresetGroup {
     }
 
     /**
+     * @param setting the name of a server setting
+     *
+     * @return the name of the part to which it belongs, or empty if it is only loaded together with everything
+     */
+    public Optional<String> getPart(String setting) {
+        for (ChaosSetting chaosSetting : ChaosSetting.values()) {
+            if (chaosSetting.getKey().equals(setting)) {
+                return chaosSetting.getPart().map(Enum::name);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** @return the names of the parts that can be loaded alone */
+    public List<String> getParts() {
+        return getSettings().stream().flatMap(setting -> getPart(setting).stream()).distinct().sorted().toList();
+    }
+
+    /**
      * Checks a value before it gets into a preset or out of one.
      *
      * @param setting the name of a server setting

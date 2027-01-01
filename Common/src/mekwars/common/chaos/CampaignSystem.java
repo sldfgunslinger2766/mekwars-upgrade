@@ -43,7 +43,9 @@ public enum CampaignSystem {
     /** Warchest and support points, by the rules of Campaign Operations. */
     CHAOS_CAMPAIGN("ChaosCampaign"),
     /** Contracts and support points, by the rules of the Hot Spots books. */
-    MERCENARIES("ChaosCampaignMercenaries");
+    MERCENARIES("ChaosCampaignMercenaries"),
+    /** A mix for which the operator chooses each part of the rules, see {@link CampaignParts}. */
+    CUSTOM("Custom");
 
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.common.chaos.CampaignSystem");
@@ -62,21 +64,6 @@ public enum CampaignSystem {
     /** @return the name that people see */
     public String getDisplayName() {
         return MESSAGES.getString(key);
-    }
-
-    /** @return {@code true} if players have warchest points */
-    public boolean usesWarchestPoints() {
-        return this == CHAOS_CAMPAIGN;
-    }
-
-    /** @return {@code true} if players have support points; they then replace the money of {@link #CLASSIC} */
-    public boolean usesSupportPoints() {
-        return this != CLASSIC;
-    }
-
-    /** @return {@code true} if players have a Reputation, see {@link ReputationRules} */
-    public boolean usesReputation() {
-        return this == MERCENARIES;
     }
 
     /**
