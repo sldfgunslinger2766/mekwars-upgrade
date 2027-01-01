@@ -12,6 +12,8 @@ New MM 0.49
   name the fields of the table.
 + A host of the client sends the logs that players ask for one after the other, stops when a player may no longer read them,
   and finishes them before a restart. It starts again with the Java it runs with.
++ Dedicated hosts and hosts of the client still answer messages while they wait for the automatic restart after a number of
+  games, and never start twice.
 + The result of a battle only counts if it comes from one of its players or from the host that they have joined. Before,
   every dedicated host could report the result of any battle. What a host says about its players does not count, and another
   program that takes the name of the host from another address cannot report. A host whose address changes during a battle
