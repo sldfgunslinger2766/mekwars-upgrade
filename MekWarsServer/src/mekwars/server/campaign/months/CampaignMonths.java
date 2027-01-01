@@ -48,9 +48,9 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.RepairShop;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotPlayers;
-import mekwars.server.campaign.chaos.StartForce;
 import mekwars.server.campaign.chaos.BattlePoints;
 import mekwars.server.campaign.chaos.PilotTraining;
+import mekwars.server.campaign.chaos.StartForce;
 import mekwars.server.campaign.chaos.WarchestExchange;
 
 /**

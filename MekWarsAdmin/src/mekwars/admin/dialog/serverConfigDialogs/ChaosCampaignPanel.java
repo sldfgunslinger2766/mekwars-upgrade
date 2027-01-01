@@ -54,8 +54,8 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.SpringLayout;
 
-import mekwars.common.VerticalLayout;
 import mekwars.common.Unit;
+import mekwars.common.VerticalLayout;
 import mekwars.common.chaos.CampaignSystem;
 import mekwars.common.chaos.ChaosSetting;
 import mekwars.common.chaos.ChaosSetting.Section;
