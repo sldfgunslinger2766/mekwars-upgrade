@@ -48,6 +48,7 @@ import megamek.common.loaders.MapSettings;
 import megamek.common.options.OptionsConstants;
 import megamek.common.units.BipedMek;
 import megamek.common.units.Entity;
+import mekwars.common.campaign.Buildings;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -115,6 +116,33 @@ class HiddenDeploymentTest {
         assertTrue(canWalkOn(visibleUnit));
         assertTrue(canWalkOn(attackerUnit));
         assertEquals(Board.START_N, attackerUnit.getStartingPos());
+    }
+
+    /** Deep zones are at an edge for MegaMek, so the same order counts there */
+    @Test
+    void unitsInDeepZonesKeepTheOrder() {
+        DeploymentZone.assign(attacker, Buildings.NORTH_DEEP, game.getMapSettings());
+        DeploymentZone.assign(defender, Buildings.SOUTH_DEEP, game.getMapSettings());
+        int offset = HEIGHT / 5;
+
+        HiddenDeployment.prepare(game, HiddenUnitsLimit.UNLIMITED);
+
+        assertEquals(HiddenDeployment.HIDDEN_ROUND, hiddenUnit.getDeployRound());
+        assertTrue(board.isLegalDeployment(new Coords(5, HEIGHT - 1), hiddenUnit));
+        assertTrue(board.isLegalDeployment(new Coords(5, HEIGHT - 1 - offset), hiddenUnit));
+        assertFalse(board.isLegalDeployment(new Coords(5, HEIGHT / 2), hiddenUnit));
+
+        game.setCurrentRound(1);
+        assertFalse(canWalkOn(attackerUnit));
+        assertFalse(canWalkOn(visibleUnit));
+        game.setCurrentRound(HiddenDeployment.WALK_ON_ROUND);
+        game.setPhase(GamePhase.MOVEMENT);
+        assertTrue(canWalkOn(attackerUnit));
+        assertTrue(canWalkOn(visibleUnit));
+        assertFalse(board.isLegalDeployment(new Coords(5, 0), attackerUnit));
+        assertTrue(board.isLegalDeployment(new Coords(5, offset), attackerUnit));
+        assertFalse(board.isLegalDeployment(new Coords(5, offset + 1), attackerUnit));
+        assertTrue(board.isLegalDeployment(new Coords(5, HEIGHT - 1 - offset), visibleUnit));
     }
 
     @Test

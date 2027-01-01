@@ -39,21 +39,25 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import megamek.common.Player;
 import megamek.common.enums.GamePhase;
 import megamek.common.enums.Gender;
 import megamek.common.event.GameVictoryEvent;
 import megamek.common.game.Game;
+import megamek.common.loaders.MapSettings;
 import megamek.common.loaders.MekSummary;
 import megamek.common.loaders.MekSummaryCache;
 import megamek.common.units.Crew;
 import megamek.common.units.CrewType;
 import megamek.common.units.Entity;
 import megamek.common.units.EntityListFile;
+import mekwars.common.campaign.Buildings;
 import mekwars.common.campaign.bot.BotBattleSettings;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -91,6 +95,26 @@ class BotBattleTest {
         battle.reportIfNecessary();
 
         verify(reportSender, never()).run();
+    }
+
+    @Test
+    void deepZoneOfTheBotFollowsTheSizeOfTheMap() {
+        Game game = new Game();
+        MapSettings map = MapSettings.getInstance();
+        map.setBoardSize(30, 40);
+        map.setMapSize(1, 1);
+        game.setMapSettings(map);
+        BotBattleSettings settings = mock(BotBattleSettings.class);
+        BotBattle battle = new BotBattle(settings, List.of(), game, mock(Runnable.class));
+        Player player = new Player(0, "Bot");
+
+        when(settings.startingEdge()).thenReturn(Buildings.SOUTH);
+        battle.moveAwayFromEdge(player);
+        assertEquals(0, player.getStartOffset());
+
+        when(settings.startingEdge()).thenReturn(Buildings.SOUTH_DEEP);
+        battle.moveAwayFromEdge(player);
+        assertEquals(8, player.getStartOffset());
     }
 
     @Test
