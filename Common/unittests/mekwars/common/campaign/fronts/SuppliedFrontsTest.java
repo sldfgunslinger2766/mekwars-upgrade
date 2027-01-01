@@ -91,7 +91,7 @@ class SuppliedFrontsTest {
     void theTracksHaveTheirCosts() throws IOException {
         Map<String, FrontTrack> tracks = readTracks();
 
-        assertEquals(new FrontTrack("Assault", "Assault", 500, null, false, false, 0, 0, ""), tracks.get("Assault"));
+        assertEquals(new FrontTrack("Assault", "Assault", 500, null, false, false, 50, 100, ""), tracks.get("Assault"));
         assertEquals(FrontSide.INVADER, tracks.get("BloodyBasinPass").fixedAttacker());
         assertTrue(tracks.get("DezgraDemolition").isOnlyOnce());
     }
@@ -121,11 +121,15 @@ class SuppliedFrontsTest {
         FrontTrack recon = supplied.tracks().get("Recon");
         assertEquals("Front", rules.getOperation(supplied, recon));
         assertEquals("Tukayyid", rules.getPlanet(supplied));
-        assertEquals(33, rules.getPercent(recon));
+        // a track without own sizes
+        FrontTrack pass = supplied.tracks().get("BloodyBasinPass");
+        assertEquals(33, rules.getPercent(pass));
+        assertEquals(100, rules.getOpposingPercent(pass));
         assertEquals(FrontSide.INVADER, recon.getFirst(FrontSide.INVADER));
 
-        String tracks = Files.readString(FOLDER.resolve("tracks.xml")).replace("key=\"Recon\"",
-              "key=\"Recon\" first=\"DEFENDER\" percent=\"25\" opposingPercent=\"125\" operation=\"Scouting\"");
+        String tracks = Files.readString(FOLDER.resolve("tracks.xml")).replaceFirst("<track key=\"Recon\"[^>]*/>",
+              "<track key=\"Recon\" name=\"Recon\" cost=\"200\" first=\"DEFENDER\" percent=\"25\" opposingPercent=\"125\" "
+                    + "operation=\"Scouting\"/>");
         String file = Files.readString(FOLDER.resolve("ClanWolf.xml")).replace("key=\"ClanWolf\"",
               "key=\"ClanWolf\" operation=\"Raid\" planet=\"Terra\"");
         Front own = FrontXml.readFront(file.getBytes(StandardCharsets.UTF_8),
@@ -140,5 +144,23 @@ class SuppliedFrontsTest {
         assertEquals(FrontSide.DEFENDER, scouting.getFirst(FrontSide.INVADER));
         assertThrows(IOException.class, () -> FrontXml.readTracks(tracks.replace("\"25\"", "\"0\"")
                                                                         .getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Test
+    void theSuppliedTracksHaveTheSizesOfTheBook() throws IOException {
+        FrontBattleRules rules = new FrontBattleRules("Front", "Tukayyid", false, 1, 1, 30, true, false, false);
+        assertSizes(rules, "Assault", 50, 100, false);
+        assertSizes(rules, "Recon", 25, 100, false);
+        assertSizes(rules, "AssaultOnDvigradFortress", 33, 75, false);
+        assertSizes(rules, "TheSharksAreCircled", 33, 100, true);
+        assertSizes(rules, "RetreatOfTheFalcons", 25, 125, true);
+    }
+
+    private static void assertSizes(FrontBattleRules rules, String key, int percent, int opposing, boolean isDefenderFirst)
+          throws IOException {
+        FrontTrack track = readTracks().get(key);
+        assertEquals(percent, rules.getPercent(track), key);
+        assertEquals(opposing, rules.getOpposingPercent(track), key);
+        assertEquals(isDefenderFirst, track.isDefenderFirst(), key);
     }
 }

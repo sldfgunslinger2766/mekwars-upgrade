@@ -658,6 +658,8 @@ public class DefaultOperation {
          * SupportUnitsAreSalvageable   - boolean, if true then support units can go into the salvage pool
          * DefenderAlwaysSalvagesOwnUnits - boolean, if true defender gets all his salvageables;
          * AttackerAlwaysSalvagesOwnUnits - boolean, if true attacker gets all his salvageables;
+         * MeksLostOnlyWithoutCenterTorso - if enabled, a Mek can be salvaged as long as its center torso has structure left,
+         * however it was destroyed
          *
          * BaseAttackerSalvagePercent - attacker starting salvage rate if he wins;
          * BaseDefenderSalvagePercent - defender starting salvage rate if he wins;
@@ -1324,6 +1326,7 @@ public class DefaultOperation {
         operationsDefaults.put("SupportUnitsAreSalvageable", "false");
         operationsDefaults.put("DefenderAlwaysSalvagesOwnUnits", "false");
         operationsDefaults.put("AttackerAlwaysSalvagesOwnUnits", "false");
+        operationsDefaults.put("MeksLostOnlyWithoutCenterTorso", "false");
 
         operationsDefaults.put("DestroyAllSalvage", "false"); //@salient
 

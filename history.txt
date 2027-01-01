@@ -218,6 +218,8 @@ New MM 0.49
     result. Who can neither pay it nor enter the battle on debt (ChaosAllowDebt) cannot fight. The rewards are those of all battles.
   - FrontForcePercent and FrontOpposingPercent: the size of the armies. FrontArmyMinutes and FrontLateLoses: how long players
     can take to choose one, and what happens then.
+  - The supplied tracks have the sizes of the armies from the book, and each side recovers its own units. A Mek is only
+    lost without its center torso: MeksLostOnlyWithoutCenterTorso is a new setting of operations.
   - FrontAerospace and FrontArtillery (both off): whether armies can have aerospace units and artillery weapons.
   - FrontRegionChoice: the winner of the last region (default), the leaders or a vote of the faction choose the next region
     (FrontRegion). After FrontRegionHours (24) the votes or the dice decide. The staff can always choose (ModFrontRegion).

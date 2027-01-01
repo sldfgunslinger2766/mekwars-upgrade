@@ -1,5 +1,10 @@
 AllowInFaction=true
 OnlyForFronts=true
+AttackerAlwaysSalvagesOwnUnits=true
+DefenderAlwaysSalvagesOwnUnits=true
+MeksLostOnlyWithoutCenterTorso=true
+BVToBoostAttackerSalvageCost=0
+BVToBoostDefenderSalvageCost=0
 MinAttackerMeks=0
 MinDefenderMeks=0
 MaxAttackerAero=10000000

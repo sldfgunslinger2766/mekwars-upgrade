@@ -4117,6 +4117,11 @@ public class ShortResolver {
                             }
                         }
 
+                        // before the chances of the operation, which can scrap the unit after all
+                        if (o.getBooleanValue("MeksLostOnlyWithoutCenterTorso")) {
+                            oEntity.recoverMek();
+                        }
+
                         if (((fledSalvageChance > 0) || (fledScrappedChance > 0)) &&
                                   (oEntity.getRemovalReason() == IEntityRemovalConditions.REMOVE_IN_RETREAT)) {
                             if (CampaignMain.campaignMain.getRandomNumber(100) < fledSalvageChance) {

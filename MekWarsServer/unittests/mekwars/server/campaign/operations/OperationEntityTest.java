@@ -99,6 +99,20 @@ class OperationEntityTest {
         assertFalse(unit.isOffBoard());
     }
 
+    @ParameterizedTest(name = "type {0}, center {1}: salvage {2}")
+    @CsvSource({ Unit.MEK + ", 9, true", Unit.QUAD + ", 1, true", Unit.MEK + ", 0, false", Unit.VEHICLE + ", 9, false" })
+    void onlyAMekWithACenterTorsoCanBeRecovered(int type, int center, boolean isSalvage) {
+        campaign.set("ForceSalvage", false);
+        OperationEntity unit = new OperationEntity("12*Hanse*0*" + IEntityRemovalConditions.REMOVE_DEVASTATED + "*" + type
+                                                         + "* *false*" + center + "*3*4*5*6*7*0*0*Atlas AS7-D.mtf*0");
+        assertFalse(unit.isSalvagable());
+
+        unit.recoverMek();
+
+        assertEquals(isSalvage, unit.isSalvagable());
+        assertFalse(unit.isLiving());
+    }
+
     @ParameterizedTest(name = "center {0}, legs {1} and {2}, gyro {3}: living {4}, salvage {5}")
     @CsvSource({
           "9, 5, 5, 0, true, true",

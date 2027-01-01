@@ -278,6 +278,18 @@ public class OperationEntity {
         return false;
     }
 
+    /**
+     * Makes a Mek salvage that MegaMek has counted as lost, although its center torso has structure left. Such Meks can be
+     * repaired after a battle of Tukayyid. Other units do not change.
+     */
+    public void recoverMek() {
+        boolean isMek = (MMUnitType == Unit.MEK) || (MMUnitType == Unit.QUAD);
+        if (isMek && (CTint > 0) && (RemovalReason == IEntityRemovalConditions.REMOVE_DEVASTATED)) {
+            RemovalReason = IEntityRemovalConditions.REMOVE_SALVAGEABLE;
+            isSalvage = true;
+        }
+    }
+
     public int getRemovalReason() {
         return RemovalReason;
     }

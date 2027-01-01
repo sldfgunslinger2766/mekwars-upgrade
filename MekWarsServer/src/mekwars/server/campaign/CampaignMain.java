@@ -626,8 +626,8 @@ public final class CampaignMain implements Serializable {
                 if (refusal.isEmpty()) {
                     refusal = CampaignMonths.getRefusal(task, getArguments(text), Username);
                 }
-                if (refusal.isEmpty()) {
-                    refusal = fronts.getBattles().getRefusal(task, Username);
+                if (refusal.isEmpty() && FrontOrders.isEnabled()) {
+                    refusal = getFronts().getBattles().getRefusal(task, Username);
                 }
                 if (refusal.isPresent()) {
                     toUser(refusal.get(), Username, true);

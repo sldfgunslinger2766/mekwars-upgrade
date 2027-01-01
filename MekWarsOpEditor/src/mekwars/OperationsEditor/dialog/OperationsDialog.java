@@ -2823,6 +2823,11 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         BaseCheckBox.setName("AttackerAlwaysSalvagesOwnUnits");
         masterBox.add(BaseCheckBox);
 
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("meksLostOnlyWithoutCenterTorso"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("meksLostOnlyWithoutCenterTorso.toolTip"));
+        BaseCheckBox.setName("MeksLostOnlyWithoutCenterTorso");
+        masterBox.add(BaseCheckBox);
+
 
         BaseCheckBox = new JCheckBox(MESSAGES.getString("winnerSalvagesOwnUnits"));
         BaseCheckBox.setToolTipText(MESSAGES.getString("ifTrueWinnerGetsAllHis.toolTip"));
