@@ -28,10 +28,10 @@ New MM 0.49
 + Pain Shunt works in battles. Before, MegaMek did not know the name that MekWars used, and the unit could not take part.
 + An ability that MegaMek does not know no longer keeps a unit out of a battle. The log names it.
 + The base skills of a faction (its new pilots) work at once, not only after a restart of the server.
-+ Chaos Campaign: technicians, bays, parts, the black market, influence and reward points do not exist in campaigns with
-  support points. Their commands are refused with the reason, and all units are always maintained. Nobody gets free
-  units (welfare). Custom rules with Classic prices or repairs
-  do not work with support points yet; the log warns about it.
++ Chaos Campaign: technicians, bays, parts, the black market, influence and reward points do not exist in campaigns
+  with support points. Their commands are refused with the reason, and all units are always maintained. Nobody gets
+  free units (welfare). Custom rules with Classic prices or repairs do not work with support points yet; the log warns
+  about it.
 + Chaos Campaign: units are bought, sold and reconfigured for SP, with the prices on the pages of the Chaos Campaign. Since the
   price depends on the unit, buying a new or used unit first shows an offer, which stays the same until the player buys it
   or the month ends. Units still need the components of the faction.
