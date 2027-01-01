@@ -72,6 +72,11 @@
     <setting name="ContractTracksRaid">1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3</setting>
     <setting name="ContractTracksGarrison">0, 0, 0, 1, 1, 2, 2, 3, 4, 4, 5</setting>
     <setting name="ContractTracksInvasion">2, 2, 2, 2, 3, 3, 4, 4, 5, 5, 6</setting>
+    <setting name="ContractLengthRaid">3</setting>
+    <setting name="ContractLengthExpedition">6</setting>
+    <setting name="ContractLengthGarrison">6</setting>
+    <setting name="ContractLengthRetainer">6</setting>
+    <setting name="ContractLengthInvasion">6</setting>
     <setting name="MinBattlesPerContract">0</setting>
     <setting name="ContractShortMonths">4</setting>
     <setting name="ContractMonthsShort1">0-1-0, 0-1-0, 0-1-0, 0-0-1, 0-0-1, 1-0-0</setting>

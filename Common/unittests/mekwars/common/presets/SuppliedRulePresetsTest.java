@@ -59,6 +59,7 @@ import mekwars.common.chaos.ChaosRules;
 import mekwars.common.chaos.ChaosSetting;
 import mekwars.common.chaos.ContractRules;
 import mekwars.common.chaos.ContractRules.Term;
+import mekwars.common.chaos.ContractType;
 import mekwars.common.chaos.MercenaryPilots;
 import mekwars.common.chaos.RepairTimeSetting;
 import mekwars.common.chaos.TrackResult;
@@ -147,6 +148,13 @@ class SuppliedRulePresetsTest {
         }
         assertEquals("false", hinterlands.get(RepairTimeSetting.ROLL.getKey()));
         assertEquals("false", hinterlands.get(RepairTimeSetting.OMNI_READY.getKey()));
+    }
+
+    /** Hinterlands, p. 132, and Draconis Reach, p. 144. */
+    @Test
+    void anExpeditionIsLongerInHinterlands() throws IOException {
+        assertEquals(3, getRules("Draconis Reach").getTrackRules().getLength(ContractType.EXPEDITION));
+        assertEquals(6, getRules("Hinterlands").getTrackRules().getLength(ContractType.EXPEDITION));
     }
 
     @Test

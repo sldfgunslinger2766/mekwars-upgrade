@@ -125,7 +125,7 @@ New MM 0.49
   2 only armor and ammunition, 3-9 as above, 10-11 only crippled and destroyed units miss the battle, 12 only destroyed ones.
   The limits are settings, too (RepairTimeHastyUpTo, RepairTimeStandardUpTo, RepairTimeExtendedUpTo). The preset Draconis
   Reach turns the roll on. Ending the month also ends the wait, unless ChaosRepairWait or MercenaryRepairWait is used.
-+ Chaos Campaign: Mercenaries: settings for the number of battles (tracks) in a contract and for their months, on the new page
++ Chaos Campaign: Mercenaries: settings for the length of a contract, its number of battles (tracks) and their months, on the new page
   "Mercenaries: Tracks" and in the rule presets. The defaults are the tables of Hot Spots: Draconis Reach, p. 147.
   MinBattlesPerContract (0, as in the book) gives every contract a least number. Contracts do not exist yet, so these
   settings have no effect so far.
