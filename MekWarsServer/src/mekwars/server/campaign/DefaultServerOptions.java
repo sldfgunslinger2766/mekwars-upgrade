@@ -50,9 +50,9 @@
  */
 package mekwars.server.campaign;
 import megamek.logging.MMLogger;
-import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.BuildingWithoutFactory;
 import mekwars.common.Unit;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.chaos.ChaosSetting;
 
 /**

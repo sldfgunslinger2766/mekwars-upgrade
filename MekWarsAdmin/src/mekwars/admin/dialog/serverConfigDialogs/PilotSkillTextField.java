@@ -35,7 +35,6 @@ package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.awt.Dimension;
 import java.io.Serial;
-
 import javax.swing.JTextField;
 import javax.swing.text.Document;
 
