@@ -123,7 +123,11 @@ public abstract class GameHost implements GameListener, IGameHost {
     private boolean isResultReported = false;
     /** Whether the host is about to close */
     private volatile boolean isClosing = false;
+    /** {@code true} from the order to restart until it happens */
+    private volatile boolean isRestartPlanned = false;
     private static final long TICKET_WAIT_MILLIS = 5_000;
+    /** Time for the last messages to the server before a restart */
+    private static final long RESTART_DELAY_MILLIS = 5_000;
     private static final long TICKET_CHECK_MILLIS = 50;
     /** The secrets with which this player joins hosts, by the name of the host in lower case */
     private final Map<String, String> battleTickets = new ConcurrentHashMap<>();
@@ -374,6 +378,38 @@ public abstract class GameHost implements GameListener, IGameHost {
      * lounge.
      */
     protected void hideUnits() {}
+
+    /**
+     * Restarts this program in a few seconds, in a thread of its own. The caller can hold the lock of this host, which
+     * must not be kept for that long.
+     *
+     * @param restart ends this program and starts it again; returns only if that fails
+     */
+    public void planRestart(Runnable restart) {
+        planRestart(restart, RESTART_DELAY_MILLIS);
+    }
+
+    void planRestart(Runnable restart, long delayMillis) {
+        isRestartPlanned = true;
+        Thread.ofPlatform().name("Restart").start(() -> {
+            try {
+                Thread.sleep(delayMillis);
+                restart.run();
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+            } finally {
+                // only reached if this program goes on
+                isRestartPlanned = false;
+            }
+        });
+    }
+
+    /**
+     * @return {@code true} if this program restarts in a few seconds and takes no more commands
+     */
+    public boolean isRestartPlanned() {
+        return isRestartPlanned;
+    }
 
     /**
      * {@link GameListener} callback for a textual game report becoming available. Currently unimplemented (no-op stub);

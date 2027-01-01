@@ -1235,6 +1235,51 @@ public final class MWClient extends GameHost implements IClient {
         doParseDataHelper(input);
     }
 
+    /**
+     * Sends a log file to a player, with pauses, so that a long one does not hold up other messages. It has a thread of
+     * its own, because the caller holds the lock of this client.
+     *
+     * @param receiver    the name of the player
+     * @param title       the title of the log
+     * @param fileName    the path of the file
+     * @param commandName the name of the command, for the moderators
+     */
+    private void sendLogInBackground(String receiver, String title, String fileName, String commandName) {
+        Thread.ofPlatform().daemon().name("Log sender").start(() -> {
+            String prefix = IClient.PROTOCOL_PREFIX + "c sendtomisc#" + receiver + "#";
+            try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(fileName))) {
+                sendChat(prefix + title + " from " + myUsername);
+                int counter = 0;
+                String line = reader.readLine();
+                while (line != null) {
+                    sendChat(prefix + line);
+                    if ((counter++ % 100) == 0) {
+                        Thread.sleep(100);
+                    }
+                    line = reader.readLine();
+                }
+            } catch (java.io.IOException ex) {
+                LOGGER.warn("Unable to send the log {}: {}", fileName, ex.getMessage());
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+            }
+            sendChat(IClient.PROTOCOL_PREFIX + "c mm# " + receiver + " used the " + commandName + " command on "
+                           + myUsername);
+        });
+    }
+
+    /** Starts this program again and ends it. Returns only if that fails. */
+    private void restartProgram() {
+        String jar = new java.io.File("MekWarsDed.jar").exists() ? "MekWarsDed.jar" : "MekWarsClient.jar";
+        try {
+            Runtime.getRuntime().exec(new String[] { "java", "-Xmx512m", "-jar", jar });
+        } catch (java.io.IOException ex) {
+            LOGGER.error(ex, "Unable to start {}", jar);
+            return;
+        }
+        System.exit(0);
+    }
+
     @Override
     public synchronized void parseDedDataInput(String data) {
 
@@ -1281,6 +1326,11 @@ public final class MWClient extends GameHost implements IClient {
         } // server can't send commands to itself
         command = st.nextToken().trim();
 
+        if (isRestartPlanned()) {
+            LOGGER.info("Ignored the command {} of {}, because this host restarts.", command, name);
+            return;
+        }
+
         if (HOST_LOG_COMMANDS.contains(command) && !isOwnerOrModerator(name)) {
             sendChat(IClient.PROTOCOL_PREFIX + "mail " + name + ", Only the owners of this host and moderators can read its logs.");
             LOGGER.info("Command error: {}: access denied for {}.", command, name);
@@ -1302,107 +1352,16 @@ public final class MWClient extends GameHost implements IClient {
             return;
         } else if (command.equals("displaymegameklog")) { // display
             // megameklog.txt
-            LOGGER.info("display megameklog command received from " + name);
-            try {
-                java.io.File logFile = new java.io.File("./logs/megameklog.txt");
-                java.io.FileInputStream fis = new java.io.FileInputStream(logFile);
-                java.io.BufferedReader dis = new java.io.BufferedReader(new java.io.InputStreamReader(
-                      fis));
-                sendChat(IClient.PROTOCOL_PREFIX + "c sendtomisc#" + name
-                               + "#MegaMek Log from " + myUsername);
-                int counter = 0;
-                while (dis.ready()) {
-                    sendChat(IClient.PROTOCOL_PREFIX + "c sendtomisc#" + name + "#"
-                                   + dis.readLine());
-                    // problems with huge logs getting shoved down players
-                    // throats so a 100ms delay should allow
-                    // the message queue to breath.
-                    if ((counter++ % 100) == 0) {
-                        try {
-                            Thread.sleep(100);
-                        } catch (Exception ex) {
-                            // Do nothing
-                        }
-                    }
-                }
-                fis.close();
-                dis.close();
-
-            } catch (Exception ex) {
-                // do nothing?
-            }
-            sendChat(IClient.PROTOCOL_PREFIX + "c mm# " + name
-                           + " used the display megamek logs command on " + myUsername);
+            LOGGER.info("display megameklog command received from {}", name);
+            sendLogInBackground(name, "MegaMek Log", "./logs/megameklog.txt", "display megamek logs");
             return;
-        } else if (command.equals("displaydederrorlog")) { // display
-            // error.0
-            LOGGER.info("display ded error command received from " + name);
-            try {
-                java.io.File logFile = new java.io.File("./logs/errlog.0");
-                java.io.FileInputStream fis = new java.io.FileInputStream(logFile);
-                java.io.BufferedReader dis = new java.io.BufferedReader(new java.io.InputStreamReader(
-                      fis));
-                sendChat(IClient.PROTOCOL_PREFIX + "c sendtomisc#" + name
-                               + "#Error Log from " + myUsername);
-                int counter = 0;
-                while (dis.ready()) {
-                    sendChat(IClient.PROTOCOL_PREFIX + "c sendtomisc#" + name + "#"
-                                   + dis.readLine());
-                    // problems with huge logs getting shoved down players
-                    // throats so a 100ms delay should allow
-                    // the message queue to breath.
-                    if ((counter++ % 100) == 0) {
-                        try {
-                            Thread.sleep(100);
-                        } catch (Exception ex) {
-                            // Do nothing
-                        }
-                    }
-                }
-                fis.close();
-                dis.close();
-
-            } catch (Exception ex) {
-                // do nothing?
-            }
-            sendChat(IClient.PROTOCOL_PREFIX + "c mm# " + name
-                           + " used the display ded error log command on "
-                           + myUsername);
+        } else if (command.equals("displaydederrorlog")) {
+            LOGGER.info("display ded error command received from {}", name);
+            sendLogInBackground(name, "Error Log", "./logs/errlog.0", "display ded error log");
             return;
-        } else if (command.equals("displaydedlog")) { // display
-            // log.0
-            LOGGER.info("display ded log command received from "
-                              + name);
-            try {
-                java.io.File logFile = new java.io.File("./logs/infolog.0");
-                java.io.FileInputStream fis = new java.io.FileInputStream(logFile);
-                java.io.BufferedReader dis = new java.io.BufferedReader(new java.io.InputStreamReader(
-                      fis));
-                sendChat(IClient.PROTOCOL_PREFIX + "c sendtomisc#" + name
-                               + "#Ded Log from " + myUsername);
-                int counter = 0;
-                while (dis.ready()) {
-                    sendChat(IClient.PROTOCOL_PREFIX + "c sendtomisc#" + name + "#"
-                                   + dis.readLine());
-                    // problems with huge logs getting shoved down players
-                    // throats so a 100ms delay should allow
-                    // the message queue to breath.
-                    if ((counter++ % 100) == 0) {
-                        try {
-                            Thread.sleep(100);
-                        } catch (Exception ex) {
-                            // Do nothing
-                        }
-                    }
-                }
-                fis.close();
-                dis.close();
-
-            } catch (Exception ex) {
-                // do nothing?
-            }
-            sendChat(IClient.PROTOCOL_PREFIX + "c mm# " + name
-                           + " used the display ded log command on " + myUsername);
+        } else if (command.equals("displaydedlog")) {
+            LOGGER.info("display ded log command received from {}", name);
+            sendLogInBackground(name, "Ded Log", "./logs/infolog.0", "display ded log");
             return;
         }
 
@@ -1449,31 +1408,9 @@ public final class MWClient extends GameHost implements IClient {
                         LOGGER.error(ex, "");
                     }
 
-                    // sleep for a few seconds before restarting
-                    try {
-                        Thread.sleep(5000);
-                    } catch (Exception ex) {
-                        LOGGER.error(ex, "");
-                    }
                     sendChat(IClient.PROTOCOL_PREFIX + "c mm# " + name
                                    + " used the restart command on " + myUsername);
-
-                    try {
-                        Runtime runTime = Runtime.getRuntime();
-                        if (new java.io.File("MekWarsDed.jar").exists()) {
-                            String[] call = { "java", "-Xmx512m", "-jar",
-                                              "MekWarsDed.jar" };
-                            runTime.exec(call);
-                        } else {
-                            String[] call = { "java", "-Xmx512m", "-jar",
-                                              "MekWarsClient.jar" };
-                            runTime.exec(call);
-                        }
-                        System.exit(0);
-
-                    } catch (Exception ex) {
-                        LOGGER.error("Unable to find MekWarsDed.jar");
-                    }
+                    planRestart(this::restartProgram);
                     return;
 
                 } else if (command.equals("reset")) { // server reset (like
@@ -1516,12 +1453,6 @@ public final class MWClient extends GameHost implements IClient {
                         stopHost();
                     }
 
-                    // sleep, then wait around for a start command ...
-                    try {
-                        Thread.sleep(5000);
-                    } catch (Exception ex) {
-                        LOGGER.error(ex, "");
-                    }
                     sendChat(IClient.PROTOCOL_PREFIX + "c mm# " + name
                                    + " used the stop command on " + myUsername);
                     return;
