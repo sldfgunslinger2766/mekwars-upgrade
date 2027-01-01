@@ -54,6 +54,7 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.ReserveProposal;
 import mekwars.server.campaign.bot.BotBattleGuests;
 import mekwars.server.campaign.bot.BotMessages;
+import mekwars.server.campaign.chaos.BattlePoints;
 import mekwars.server.campaign.months.CampaignMonths;
 
 /**
@@ -254,6 +255,13 @@ public class AcceptAttackFromReserveCommand implements Command {
             }
         }
 
+        // The attacker can have spent the points since the proposal
+        if (!BattlePoints.canAttack(ap, o)) {
+            CampaignMain.campaignMain.toUser("AM:" + BattlePoints.getText("opponentTooFew", ap.getName()), Username,
+                  true);
+            return;
+        }
+
         // Each proposal leads to one battle
         if (!ap.takeReserveProposal(proposal)) {
             CampaignMain.campaignMain.toUser("AM:Sorry - this offer has expired.", Username, true);
@@ -309,9 +317,9 @@ public class AcceptAttackFromReserveCommand implements Command {
          * so strongly discouraged in the DefaultOperation comments.
          */
         //Operation o = CampaignMain.cm.getOpsManager().getOperation(so.getName());
-        int money = o.getIntValue("DefenderCostMoney");
-        int flu = o.getIntValue("DefenderCostInfluence");
-        int rp = o.getIntValue("DefenderCostReward");
+        int money = BattlePoints.getClassicCost(o, "DefenderCostMoney");
+        int flu = BattlePoints.getClassicCost(o, "DefenderCostInfluence");
+        int rp = BattlePoints.getClassicCost(o, "DefenderCostReward");
 
         String toSend = "AM:You are now defending Attack #" + opID;
 
@@ -345,6 +353,7 @@ public class AcceptAttackFromReserveCommand implements Command {
                                " w. Army #" +
                                da.getID());
         CampaignMain.campaignMain.toUser(toSend, Username, true);
+        BattlePoints.pay(dp, so, o, false);
 
     }//end process
 

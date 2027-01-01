@@ -46,8 +46,10 @@
  */
 package mekwars.server.campaign.commands;
 
+import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SinglePlayerFactions;
+import mekwars.server.campaign.chaos.BattlePoints;
 
 /**
  * JoinAttackCommand is used to join a faction ShortOperations. Checks the validity of the attacking force. syntax
@@ -172,6 +174,12 @@ public class JoinAttackCommand implements Command {
             return;
         }
 
+        Operation operation = manager.getOperation(o.getName());
+        if (!BattlePoints.canAttack(jp, operation)) {
+            CampaignMain.campaignMain.toUser("AM:" + BattlePoints.getText("cannotJoin"), Username, true);
+            return;
+        }
+
         CampaignMain.campaignMain.toUser("AM:" + o.checkTeam(ap.getTeamNumber(), aa.getBV(), true), Username);
         /*
          * Breaks passed. lets validate the attack =)
@@ -183,6 +191,7 @@ public class JoinAttackCommand implements Command {
 
         o.addAttacker(jp, aa, "");
         SinglePlayerFactions.onAttack(jp.getHouseFightingFor(), o.getTargetWorld());
+        BattlePoints.pay(jp, o, operation, true);
 
         CampaignMain.campaignMain.toUser("PL|STN|" + ap.getTeamNumber(), Username, false);
         CampaignMain.campaignMain.toUser("AM:You have been assigned to team #" + ap.getTeamNumber(), Username);

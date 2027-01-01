@@ -33,6 +33,7 @@
 
 package mekwars.server.campaign.commands;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -58,6 +59,8 @@ import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotPlayerManager;
+import mekwars.server.campaign.chaos.PlayerPoints;
+import mekwars.server.campaign.months.PlayerMonth;
 import mekwars.server.campaign.operations.OperationManager;
 import mekwars.server.campaign.operations.OpsChickenThread;
 import mekwars.server.campaign.operations.ShortOperation;
@@ -150,6 +153,32 @@ class BattleCommandsTest extends CommandTestBase {
         verify(attack).addDefender(theodore, theodoreArmy, "");
         verify(theodore).addMoney(-20);
         verify(theodore).setTeamNumber(2);
+    }
+
+    @Test
+    void defenderNeedsAndPaysWarchestPoints() {
+        campaign.set("CampaignSystem", "ChaosCampaign");
+        invite();
+        when(raid.getIntValue("DefenderCostWarchest")).thenReturn(300);
+        when(raid.getIntValue("DefenderCostMoney")).thenReturn(20);
+        PlayerPoints points = new PlayerPoints();
+        points.load("wc:0:299:0:0:-:0");
+        when(theodore.getPoints()).thenReturn(points);
+        when(theodore.getUnits()).thenReturn(new Vector<>());
+        when(theodore.getPlayerMonth()).thenReturn(new PlayerMonth());
+        when(theodore.getWarchestPoints()).thenAnswer(call -> points.getWarchestPoints(0));
+
+        send(new DefendCommand(), "3#1#0", theodore);
+        verify(attack, never()).addDefender(any(), any(), anyString());
+        verify(attack, never()).claimDefense();
+        assertMessage("You do not have enough WP");
+
+        points.load("wc:0:350:0:0:-:0");
+        send(new DefendCommand(), "3#1#0", theodore);
+        verify(attack).addDefender(theodore, theodoreArmy, "");
+        verify(theodore, never()).addMoney(anyInt());
+        assertEquals(50, points.getWarchestPoints(0));
+        assertEquals(300, points.getBattleDeposit());
     }
 
     @Test
@@ -339,6 +368,28 @@ class BattleCommandsTest extends CommandTestBase {
 
         verify(attack).addAttacker(melissa, melissaArmy, "");
         verify(davion).setProtectedUntil(0);
+    }
+
+    @Test
+    void alliesPayWarchestPointsLikeTheAttacker() {
+        campaign.set("CampaignSystem", "ChaosCampaign");
+        army(melissa);
+        when(operations.getShortOpForPlayer(hanse)).thenReturn(attack);
+        when(raid.getIntValue("AttackerCostWarchest")).thenReturn(300);
+        PlayerPoints points = new PlayerPoints();
+        points.load("wc:0:299:0:0:-:0");
+        when(melissa.getPoints()).thenReturn(points);
+        when(melissa.getUnits()).thenReturn(new Vector<>());
+        when(melissa.getPlayerMonth()).thenReturn(new PlayerMonth());
+        when(melissa.getWarchestPoints()).thenAnswer(call -> points.getWarchestPoints(0));
+
+        send(new JoinAttackCommand(), "Hanse#1", melissa);
+        verify(attack, never()).addAttacker(any(), any(), anyString());
+
+        points.load("wc:0:300:0:0:-:0");
+        send(new JoinAttackCommand(), "Hanse#1", melissa);
+        verify(attack).addAttacker(eq(melissa), any(), anyString());
+        assertEquals(0, points.getWarchestPoints(0));
     }
 
     /** Asks Theodore to defend with the army 1. */

@@ -397,6 +397,9 @@ public class DefaultOperation {
          * DefenderCostInfluence - charge, in influence, for defender to JOIN game - DFC=414
          * DefenderCostReward    - charge, in reward points, for defender to join  - DFC=415
          *
+         * AttackerCostWarchest, DefenderCostWarchest, Warchest...Reward, Warchest...Percent - cost and rewards in
+         *                         warchest points of the Chaos Campaign, which then replace the costs above - FC=12
+         *
          * [CAUTION: Using defender costs in normal operations is STRONGLY
          *  discouraged. These are best used as overloads from ModifyingOps]
          *
@@ -1096,6 +1099,17 @@ public class DefaultOperation {
         operationsDefaults.put("DefenderCostMoney", "0");
         operationsDefaults.put("DefenderCostInfluence", "0");
         operationsDefaults.put("DefenderCostReward", "0");
+
+        // warchest points of the Chaos Campaign, -1: as in the server configuration
+        operationsDefaults.put("AttackerCostWarchest", "-1");
+        operationsDefaults.put("DefenderCostWarchest", "-1");
+        operationsDefaults.put("WarchestWinReward", "-1");
+        operationsDefaults.put("WarchestLossReward", "-1");
+        operationsDefaults.put("WarchestDestroyReward", "-1");
+        operationsDefaults.put("WarchestDestroyPercent", "-1");
+        operationsDefaults.put("WarchestKeepReward", "-1");
+        operationsDefaults.put("WarchestKeepPercent", "-1");
+        operationsDefaults.put("WarchestBuildingsReward", "-1");
 
         operationsDefaults.put("AttackerAllowedMeks", "true");
         operationsDefaults.put("AttackerAllowedVehs", "true");

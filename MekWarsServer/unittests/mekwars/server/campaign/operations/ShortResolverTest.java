@@ -207,6 +207,81 @@ class ShortResolverTest {
         verify(losingPlayer).addReward(3);
     }
 
+    private void useWarchestPoints() {
+        campaign.set("CampaignSystem", "ChaosCampaign").set("DisconnectionPayPercentage", 50);
+        when(battle.getWarchestPayments()).thenReturn(new TreeMap<>(Map.of("hanse", 200, "romano", 200)));
+        for (SPlayer player : List.of(hanse, romano)) {
+            when(player.getPoints()).thenReturn(new PlayerPoints());
+            when(player.getPlayerMonth()).thenReturn(new PlayerMonth());
+            when(player.getUnits()).thenReturn(new Vector<>());
+        }
+        SUnit first = hanse.getUnit(1);
+        SUnit second = romano.getUnit(2);
+        SUnit third = romano.getUnit(3);
+        when(attackers.getUnits()).thenReturn(new Vector<>(List.of(first)));
+        when(defenders.getUnits()).thenReturn(new Vector<>(List.of(second, third)));
+    }
+
+    @Test
+    void warchestPointsReplaceTheClassicPay() {
+        useWarchestPoints();
+        set("BaseAttackerPayCBills", 100);
+        set("BaseAttackerPayInfluence", 100);
+        set("BaseAttackerPayExperience", 100);
+        set("RPForAttacker", 5);
+        when(hanse.getCurrentTechPayment()).thenReturn(30);
+
+        // Romano loses one of two units, so each side reaches the limit of 50 %
+        resolve("Hanse", unit(1, "Hanse", SURVIVED), unit(2, "Romano", DESTROYED), unit(3, "Romano", SURVIVED));
+
+        verify(hanse).addWarchestPoints(300);
+        verify(romano).addWarchestPoints(100);
+        verify(hanse).addExperience(100, false);
+        verify(hanse, never()).addMoney(anyInt());
+        verify(hanse, never()).addInfluence(anyInt());
+        verify(hanse, never()).addReward(anyInt());
+        verify(hanse, never()).doFireUnpaidTechnicians(anyInt());
+        assertTrue(messageTo("hanse").contains("You earned 300 WP"), messageTo("hanse"));
+        assertTrue(battle.getWarchestPayments().isEmpty());
+    }
+
+    @Test
+    void salvageOfBothSidesCountsAsLossesAndBuildingsPay() {
+        useWarchestPoints();
+        when(battle.getTotalBuildings()).thenReturn(5);
+        when(battle.getMinBuildings()).thenReturn(3);
+
+        resolve("Romano", unit(1, "Hanse", SALVAGE), unit(2, "Romano", SURVIVED), unit(3, "Romano", SURVIVED), "BL*2");
+
+        // only the buildings for Hanse; victory, losses and own units for Romano
+        verify(hanse).addWarchestPoints(100);
+        verify(romano).addWarchestPoints(300);
+    }
+
+    @Test
+    void battleWithoutDestructionReturnsTheWarchestPoints() {
+        useWarchestPoints();
+        set("NoDestructionMode", true);
+        hanse.getPoints().load("wc:0:800:0:0:-:0:200");
+
+        resolve("Hanse", unit(1, "Hanse", SURVIVED), unit(2, "Romano", DESTROYED), unit(3, "Romano", SURVIVED));
+
+        assertEquals(1000, hanse.getPoints().getWarchestPoints(0));
+        verify(hanse, never()).addWarchestPoints(anyInt());
+    }
+
+    @Test
+    void playerWhoDisconnectsGetsFewerWarchestPoints() {
+        useWarchestPoints();
+        // otherwise a unit of the player who is away is destroyed or salvaged
+        campaign.set("DisconnectionAddUnitsDestroyed", 0).set("DisconnectionAddUnitsSalvage", 0);
+
+        new ShortResolver().resolveShortAttack(operation, battle, "Hanse", "Romano");
+
+        verify(hanse).addWarchestPoints(200);
+        verify(romano).addWarchestPoints(50);
+    }
+
     @Test
     void playersWithoutPayLearnThat() {
         resolve("Hanse", unit(1, "Hanse", SURVIVED), unit(2, "Romano", SURVIVED));
