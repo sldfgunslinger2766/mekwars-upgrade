@@ -392,7 +392,7 @@ public final class LiveTest {
             append(folder("dedicated").resolve("data/mwconfig.txt"), ROUTER_SETTING);
         }
         Program host = new Program("The dedicated host", folder("dedicated"), "startDedicatedHost", List.of(), Map.of(),
-              work.resolve("dedicated.out"), work.resolve("dedicated.out"), null);
+              work.resolve("dedicated.out"), folder("dedicated").resolve("logs/unified_log.log"), null);
         programs.add(host);
         String hostName = "[Dedicated] " + HOST;
         waitForHost(attacker, hostName);

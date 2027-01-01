@@ -938,7 +938,8 @@ public final class MWClient extends GameHost implements IClient {
     @Override
     protected void showHostMessage(String message) {
         super.showHostMessage(message);
-        systemMessage(message);
+        // not systemMessage: its tab is hidden by default, and the player would not learn that nobody can join
+        addToChat("<font color=\"" + getConfigParam("SYSMESSAGECOLOR") + "\"><b>" + message + "</b></font>");
     }
 
     // IClient interface
