@@ -35,7 +35,9 @@ package mekwars.server.campaign.chaos;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.BiFunction;
 
+import jakarta.annotation.Nullable;
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.campaign.pilot.PilotUpgradeCost;
@@ -47,7 +49,8 @@ import mekwars.server.campaign.SUnit;
 
 /** Notes which pilots have fought, because the others pay more for their training in the Chaos Campaign. */
 public final class PilotTraining {
-    private static final int[] QUEUE_TYPES = { Unit.MEK, Unit.PROTOMEK, Unit.AERO };
+    /** The types of units whose pilots can be in the barracks of a player. */
+    static final int[] QUEUE_TYPES = { Unit.MEK, Unit.PROTOMEK, Unit.AERO };
 
     private PilotTraining() {}
 
@@ -64,8 +67,25 @@ public final class PilotTraining {
         }
         Set<Integer> unitsInBattle = new HashSet<>();
         army.getUnits().forEach(unit -> unitsInBattle.add(unit.getId()));
+        update(player, (unit, state) -> ((unit != null) && unitsInBattle.contains(unit.getId())) ? TrainingState.FOUGHT
+                                              : TrainingState.IDLE);
+    }
+
+    /**
+     * Notes that a month has passed without a battle: no pilot has fought in it.
+     *
+     * @param player the player
+     */
+    public static void noteIdleMonth(SPlayer player) {
+        if (PilotUpgradeCost.isPaidWithSupportPoints(player.getMyHouse()::getConfig)) {
+            update(player, (unit, state) -> state.withoutBattle());
+        }
+    }
+
+    /** Changes the state of all pilots. The change gets the unit of the pilot, or {@code null} for one in the barracks. */
+    private static void update(SPlayer player, BiFunction<SUnit, TrainingState, TrainingState> change) {
         for (SUnit unit : player.getUnits()) {
-            if (note(unit.getPilot(), unitsInBattle.contains(unit.getId()))) {
+            if (update(unit.getPilot(), unit, change)) {
                 CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(), player.getName(),
                       false);
             }
@@ -74,7 +94,7 @@ public final class PilotTraining {
         for (int unitType : QUEUE_TYPES) {
             for (int weightClass = Unit.LIGHT; weightClass <= Unit.ASSAULT; weightClass++) {
                 for (Pilot pilot : player.getPersonalPilotQueue().getPilotQueue(unitType, weightClass)) {
-                    isQueueChanged |= note(pilot, false);
+                    isQueueChanged |= update(pilot, null, change);
                 }
             }
         }
@@ -86,12 +106,13 @@ public final class PilotTraining {
     }
 
     /** @return {@code true} if the client must learn about it */
-    private static boolean note(Pilot pilot, boolean hasFought) {
-        TrainingState state = hasFought ? TrainingState.FOUGHT : TrainingState.IDLE;
-        if ((pilot == null) || state.equals(pilot.getTrainingState())) {
+    private static boolean update(@Nullable Pilot pilot, @Nullable SUnit unit,
+          BiFunction<SUnit, TrainingState, TrainingState> change) {
+        if (pilot == null) {
             return false;
         }
-        pilot.setTrainingState(state);
-        return true;
+        TrainingState before = pilot.getTrainingState();
+        pilot.setTrainingState(change.apply(unit, before));
+        return !before.equals(pilot.getTrainingState());
     }
 }

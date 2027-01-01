@@ -58,6 +58,10 @@ import mekwars.common.Unit;
 import mekwars.common.util.StringUtils;
 import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SHouse;
+import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.SUnit;
+import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.pilot.SPilot;
 
 /**
@@ -168,65 +172,13 @@ public class DonateCommand implements Command {
             return;
         }
 
-        //Determine donation cost multiplier
-        float costMulti = Float.parseFloat(house.getConfig("DonationCostMultiplier"));
-
-        //Now that we have the multimpliers, determine how much the scarp costs (or gives)
-        int moneyToDonate = Math.round(p.getMyHouse().getPriceForUnit(m.getWeightClass(), m.getType()) * costMulti);
-        int infToDonate = (int) (p.getMyHouse().getInfluenceForUnit(m.getWeightClass(), m.getType()) * costMulti);
-
-        //Allow negative monetary costs (give money back), but don't allow donations to grant flu.
-        if (infToDonate < 0) {infToDonate = 0;}
-
-        //Check to ensure player can afford the donation. A unit with a scrap value brings money instead.
-        boolean isTooExpensive = (p.getMoney() < moneyToDonate) || (p.getInfluence() < infToDonate);
-        if (isTooExpensive && (m.getScrappableFor() < 0)) {
-            CampaignMain.campaignMain.toUser("AM:You cannot afford to donate this unit. You need " +
-                                                   CampaignMain.campaignMain.moneyOrFluMessage(true,
-                                                         true,
-                                                         moneyToDonate) +
-                                                   " and " +
-                                                   CampaignMain.campaignMain.moneyOrFluMessage(false,
-                                                         true,
-                                                         infToDonate) +
-                                                   ".", Username, true);
+        boolean isFree = SupportEconomy.isEnabled();
+        if (!isFree && !payDonation(p, house, m, Username)) {
             return;
         }
-
-        //add/deduct the standard donation cost
-        if (m.getScrappableFor() >= 0) {
-            p.addMoney(m.getScrappableFor() / 2);
-            p.addInfluence(infToDonate / 2);
-            CampaignMain.campaignMain.toUser("AM:You donated the " +
-                                                   m.getModelName() +
-                                                   " (" +
-                                                   CampaignMain.campaignMain.moneyOrFluMessage(true,
-                                                         true,
-                                                         m.getScrappableFor() / 2,
-                                                         true) +
-                                                   ", " +
-                                                   CampaignMain.campaignMain.moneyOrFluMessage(false,
-                                                         true,
-                                                         infToDonate / 2,
-                                                         true) +
-                                                   ").", Username, true);
-        } else {
-            p.addMoney(-moneyToDonate);
-            p.addInfluence(-infToDonate);
+        if (isFree) {
             p.addDonationThisTick();
-            CampaignMain.campaignMain.toUser("AM:You donated the " +
-                                                   m.getModelName() +
-                                                   " (" +
-                                                   CampaignMain.campaignMain.moneyOrFluMessage(true,
-                                                         true,
-                                                         -moneyToDonate,
-                                                         true) +
-                                                   ", " +
-                                                   CampaignMain.campaignMain.moneyOrFluMessage(false,
-                                                         true,
-                                                         -infToDonate,
-                                                         true) +
-                                                   ").", Username, true);
+            Answers.send(Username, "donate.free", m.getModelName());
         }
 
         //notify house and, if needed, send warning to mod channel
@@ -264,6 +216,75 @@ public class DonateCommand implements Command {
 
         p.getMyHouse().addUnit(m, true);
 
+    }
+
+    /**
+     * Takes or gives the CBills and influence for a donation.
+     *
+     * @return {@code false} if the player cannot afford it
+     */
+    private static boolean payDonation(SPlayer p, SHouse house, SUnit m, String Username) {
+        //Determine donation cost multiplier
+        float costMulti = Float.parseFloat(house.getConfig("DonationCostMultiplier"));
+
+        //Now that we have the multimpliers, determine how much the scarp costs (or gives)
+        int moneyToDonate = Math.round(p.getMyHouse().getPriceForUnit(m.getWeightClass(), m.getType()) * costMulti);
+        int infToDonate = (int) (p.getMyHouse().getInfluenceForUnit(m.getWeightClass(), m.getType()) * costMulti);
+
+        //Allow negative monetary costs (give money back), but don't allow donations to grant flu.
+        if (infToDonate < 0) {infToDonate = 0;}
+
+        //Check to ensure player can afford the donation. A unit with a scrap value brings money instead.
+        boolean isTooExpensive = (p.getMoney() < moneyToDonate) || (p.getInfluence() < infToDonate);
+        if (isTooExpensive && (m.getScrappableFor() < 0)) {
+            CampaignMain.campaignMain.toUser("AM:You cannot afford to donate this unit. You need " +
+                                                   CampaignMain.campaignMain.moneyOrFluMessage(true,
+                                                         true,
+                                                         moneyToDonate) +
+                                                   " and " +
+                                                   CampaignMain.campaignMain.moneyOrFluMessage(false,
+                                                         true,
+                                                         infToDonate) +
+                                                   ".", Username, true);
+            return false;
+        }
+
+        //add/deduct the standard donation cost
+        if (m.getScrappableFor() >= 0) {
+            p.addMoney(m.getScrappableFor() / 2);
+            p.addInfluence(infToDonate / 2);
+            CampaignMain.campaignMain.toUser("AM:You donated the " +
+                                                   m.getModelName() +
+                                                   " (" +
+                                                   CampaignMain.campaignMain.moneyOrFluMessage(true,
+                                                         true,
+                                                         m.getScrappableFor() / 2,
+                                                         true) +
+                                                   ", " +
+                                                   CampaignMain.campaignMain.moneyOrFluMessage(false,
+                                                         true,
+                                                         infToDonate / 2,
+                                                         true) +
+                                                   ").", Username, true);
+        } else {
+            p.addMoney(-moneyToDonate);
+            p.addInfluence(-infToDonate);
+            p.addDonationThisTick();
+            CampaignMain.campaignMain.toUser("AM:You donated the " +
+                                                   m.getModelName() +
+                                                   " (" +
+                                                   CampaignMain.campaignMain.moneyOrFluMessage(true,
+                                                         true,
+                                                         -moneyToDonate,
+                                                         true) +
+                                                   ", " +
+                                                   CampaignMain.campaignMain.moneyOrFluMessage(false,
+                                                         true,
+                                                         -infToDonate,
+                                                         true) +
+                                                   ").", Username, true);
+        }
+        return true;
     }
 
     @Override

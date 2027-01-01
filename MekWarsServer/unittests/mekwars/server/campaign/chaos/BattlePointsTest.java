@@ -60,6 +60,7 @@ import org.junit.jupiter.api.Test;
 /** Tests how players pay warchest points for battles, and get them back. */
 class BattlePointsTest {
     private static final int START = 1000;
+    private static final Outcome VICTORY = new Outcome(true, 1000, 0, 1000, 0, false);
 
     private final Properties values = new Properties();
     private final Operation raid = new Operation("Raid", new DefaultOperation(), values);
@@ -112,6 +113,7 @@ class BattlePointsTest {
 
     @Test
     void nobodyGetsMoreBackThanTheyHad() {
+        campaign.set("ChaosAllowDebt", false);
         points.addWarchestPoints(-850, START);
         ShortOperation battle = battle(1);
 
@@ -139,6 +141,7 @@ class BattlePointsTest {
 
     @Test
     void aDefenderCanUseThePaymentOfTheirOwnAttack() {
+        campaign.set("ChaosAllowDebt", false);
         campaign.set("ChaosBattleCost", 600);
         BattlePoints.pay(hanse, battle(1), raid, true);
 
@@ -208,6 +211,12 @@ class BattlePointsTest {
         BattlePoints.refundAll(battle);
         assertPoints(START, 0);
 
+        assertTrue(BattlePoints.getTrackRefusal(hanse, raid, 1000).isEmpty());
+        campaign.set("ChaosAllowDebt", false);
+        assertTrue(BattlePoints.getTrackRefusal(hanse, raid, 1001).orElseThrow().contains("The track costs"));
+        campaign.set("ChaosAllowDebt", true);
+        assertTrue(BattlePoints.getTrackRefusal(hanse, raid, 1001).isEmpty());
+
         values.setProperty("NoDestructionMode", "true");
         assertEquals(0, BattlePoints.getTrackCost(raid, 400));
         values.setProperty("NoDestructionMode", "false");
@@ -227,6 +236,24 @@ class BattlePointsTest {
     }
 
     @Test
+    void defendersKnowTheCostBeforehand() {
+        campaign.set("ChaosBattleCost", 600).set("ChaosBothSidesPay", true);
+        assertEquals("<br>This battle costs you 600 WP. You have 1,000 WP.", BattlePoints.describeCost(hanse, raid));
+        assertEquals("|WP=600", BattlePoints.getCostMessage(raid));
+
+        campaign.set("ChaosBothSidesPay", false);
+        assertEquals("", BattlePoints.describeCost(hanse, raid));
+        assertEquals("", BattlePoints.getCostMessage(raid));
+
+        values.setProperty("TeamOperation", "true");
+        assertEquals("|WPMAX=600", BattlePoints.getCostMessage(raid));
+        assertTrue(BattlePoints.describeCost(hanse, raid).contains("up to 600 WP"));
+
+        campaign.set("CampaignSystem", "Classic");
+        assertEquals("", BattlePoints.getCostMessage(raid));
+    }
+
+    @Test
     void classicCampaignsKeepTheirCosts() {
         values.setProperty("AttackerCostMoney", "30");
         assertEquals(0, BattlePoints.getClassicCost(raid, "AttackerCostMoney"));
@@ -236,5 +263,125 @@ class BattlePointsTest {
         assertTrue(BattlePoints.canAttack(hanse, raid));
         BattlePoints.pay(hanse, battle(1), raid, true);
         assertFalse(points.isUsed());
+    }
+
+    @Test
+    void aBattleOnDebtCanBeCancelled() {
+        points.addWarchestPoints(-950, START);
+        assertTrue(BattlePoints.canAttack(hanse, raid));
+        ShortOperation battle = battle(1);
+        BattlePoints.pay(hanse, battle, raid, true);
+        assertPoints(-150, 200);
+        assertTrue(campaign.messages().getLast().contains("owe 150 WP"), campaign.messages().toString());
+
+        PlayerPoints loaded = new PlayerPoints();
+        loaded.load(points.toSaveText());
+        assertEquals(-150, loaded.getWarchestPoints(START));
+
+        BattlePoints.refund(hanse, battle);
+        assertPoints(50, 0);
+        assertTrue(BattlePoints.canAttack(hanse, raid));
+    }
+
+    @Test
+    void oneWarchestPointOfDebtIsNotANewPlayer() {
+        points.load("wc:5:-1:0:0:-:0:0:1:0:false");
+        assertPoints(-1, 0);
+        points.load("wc:5:-1:0:0:-:0:0");
+        assertPoints(START, 0);
+        PlayerPoints unused = new PlayerPoints();
+        unused.load(new PlayerPoints().toSaveText());
+        assertFalse(unused.isUsed());
+    }
+
+    @Test
+    void rewardsPayTheDebtOffButNoSecondBattleInARowIsPossible() {
+        points.addWarchestPoints(-START, START);
+        fight(new Outcome(false, 1000, 900, 1000, 0, false));
+        assertPoints(-200, 0);
+        assertFalse(BattlePoints.canAttack(hanse, raid));
+        assertFalse(BattlePoints.canJoin(hanse, raid));
+        assertTrue(BattlePoints.getRefusal("cannotJoin").contains("at most 1."));
+
+        campaign.set("ChaosDebtBattles", 2);
+        assertTrue(BattlePoints.canAttack(hanse, raid));
+        fight(VICTORY);
+        assertPoints(-200, 0);
+        assertFalse(BattlePoints.canAttack(hanse, raid));
+
+        points.addWarchestPoints(500, START);
+        fight(VICTORY);
+        assertPoints(300, 0);
+        campaign.set("ChaosDebtBattles", 1);
+        points.addWarchestPoints(-300, START);
+        assertTrue(BattlePoints.canAttack(hanse, raid));
+    }
+
+    @Test
+    void nothingElseLeadsToDebt() {
+        assertEquals(-START, points.addWarchestPoints(-5000, START));
+        BattlePoints.pay(hanse, battle(1), raid, true);
+        assertEquals(0, points.addWarchestPoints(-5000, START));
+        assertPoints(-200, 200);
+    }
+
+    @Test
+    void afterSittingOutInDebtTheNextBattlePaysHalf() {
+        points.addWarchestPoints(-START, START);
+        fight(new Outcome(false, 1000, 900, 1000, 0, false));
+        campaign.set("ChaosDebtSkipOnce", true);
+        assertTrue(BattlePoints.getSkipRefusal(hanse).isEmpty());
+
+        BattlePoints.noteSkip(hanse);
+        points.load(points.toSaveText());
+
+        assertTrue(BattlePoints.canAttack(hanse, raid));
+        fight(VICTORY);
+        assertPoints(-300, 0);
+        assertTrue(BattlePoints.getSkipRefusal(hanse).isPresent());
+        points.addWarchestPoints(600, START);
+        fight(VICTORY);
+        assertPoints(300, 0);
+        assertTrue(BattlePoints.getSkipRefusal(hanse).isEmpty());
+    }
+
+    @Test
+    void sittingOutWithoutDebtCostsNothing() {
+        BattlePoints.noteSkip(hanse);
+        fight(VICTORY);
+        assertPoints(START, 0);
+
+        campaign.set("ChaosDebtSkipOnly", true);
+        assertTrue(BattlePoints.getSkipRefusal(hanse).isPresent());
+        campaign.set("CampaignSystem", "Classic");
+        assertTrue(BattlePoints.getSkipRefusal(hanse).isEmpty());
+    }
+
+    @Test
+    void theOperatorCanForbidRepairsAndSalesInDebt() {
+        points.load("wc:5:-100:0:0:-:0:0:1:0:false");
+        assertFalse(BattlePoints.isRepairForbidden(hanse));
+        assertFalse(BattlePoints.isSaleForbidden(hanse, true));
+
+        campaign.set("ChaosDebtRepairs", false).set("ChaosDebtSellDamaged", false).set("UseCampaignMonths", true);
+        assertTrue(BattlePoints.isRepairForbidden(hanse));
+        assertTrue(BattlePoints.isSaleForbidden(hanse, true));
+        assertFalse(BattlePoints.isSaleForbidden(hanse, false));
+
+        PlayerMonth skipped = new PlayerMonth();
+        skipped.load("cm:3:true:true:0:0:0:0:0:STANDARD");
+        when(hanse.getPlayerMonth()).thenReturn(skipped);
+        assertFalse(BattlePoints.isRepairForbidden(hanse));
+
+        points.addWarchestPoints(100, START);
+        when(hanse.getPlayerMonth()).thenReturn(new PlayerMonth());
+        assertFalse(BattlePoints.isRepairForbidden(hanse));
+        assertFalse(BattlePoints.isSaleForbidden(hanse, true));
+    }
+
+    private void fight(Outcome outcome) {
+        ShortOperation battle = battle(1);
+        BattlePoints.pay(hanse, battle, raid, true);
+        BattlePoints.reward(hanse, battle, raid, outcome, 100);
     }
 }

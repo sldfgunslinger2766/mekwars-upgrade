@@ -213,6 +213,9 @@ public class ChaosCampaignPanel extends JPanel {
             case WARCHEST_TRAINING, MERCENARY_TRAINING -> new SettingTable(
                   ChaosCampaignPanel::getSkillStep,
                   MESSAGES.getString("skill"), true);
+            case WARCHEST_PRICES, MERCENARY_PRICES -> new SettingTable(
+                  (row, rows) -> MESSAGES.getString((row == 0) ? "gunnery" : "piloting"),
+                  MESSAGES.getString("newPersonnel"), false);
             case NAMED_PILOTS -> new SettingTable((row, rows) -> Integer.toString(row + 1), MESSAGES.getString("improvement"), true);
             case CONTRACTS -> new SettingTable((row, rows) -> Integer.toString(row + 1), MESSAGES.getString("step"), true);
             case TRACK_COUNTS -> new SettingTable((row, rows) -> Integer.toString(row + 2), MESSAGES.getString("twoDice"), false);

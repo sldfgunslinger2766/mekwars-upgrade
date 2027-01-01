@@ -131,6 +131,18 @@ class ReserveAttackCommandsTest extends CommandTestBase {
     }
 
     @Test
+    void theOtherPlayerKnowsTheCost() {
+        campaign.set("CampaignSystem", "ChaosCampaign").set("ChaosBattleCost", 600).set("ChaosBothSidesPay", true);
+        when(raid.getIntValue(any())).thenReturn(-1);
+        when(hanse.getWarchestPoints()).thenReturn(600);
+        when(theodore.getWarchestPoints()).thenReturn(700);
+
+        send(new AttackFromReserveCommand(), PROPOSAL, hanse);
+
+        assertMessage("This battle costs you 600 WP. You have 700 WP.");
+    }
+
+    @Test
     void proposalIsRefused() {
         for (String attempt : List.of("Unknown#1#Galax#Theodore", "Raid#x#Galax#Theodore", "Raid#2#Galax#Theodore",
               "Raid#1#Galax#Unknown", "Raid#1#Galax#Hanse")) {

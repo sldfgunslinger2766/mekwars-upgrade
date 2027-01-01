@@ -257,7 +257,7 @@ public class AcceptAttackFromReserveCommand implements Command {
 
         // The attacker can have spent the points since the proposal
         if (!BattlePoints.canAttack(ap, o)) {
-            CampaignMain.campaignMain.toUser("AM:" + BattlePoints.getText("opponentTooFew", ap.getName()), Username,
+            CampaignMain.campaignMain.toUser("AM:" + BattlePoints.getRefusal("opponentTooFew", ap.getName()), Username,
                   true);
             return;
         }

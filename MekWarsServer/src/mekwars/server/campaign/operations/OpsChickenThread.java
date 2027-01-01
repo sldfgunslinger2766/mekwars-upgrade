@@ -55,8 +55,10 @@ import mekwars.common.UnitFactory;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotBattleGuests;
 import mekwars.server.campaign.bot.BotMessages;
+import mekwars.server.campaign.chaos.BattlePoints;
 
 /**
  * Waits for a player who could defend against an attack. Those who do not defend in time are punished, for example with
@@ -279,6 +281,10 @@ public class OpsChickenThread extends Thread {
 
             hasAnArmy = true;
         }
+        SPlayer defender = CampaignMain.campaignMain.getPlayer(pdefender.getName());
+        if (defender != null) {
+            toSend.append(BattlePoints.describeCost(defender, o));
+        }
         if (isFightingBot()) {
             toSend.append(BotMessages.get("leaveBattle"));
         }
@@ -300,7 +306,7 @@ public class OpsChickenThread extends Thread {
             defendingArmyList.append("|" + aID);
         }
 
-        return opString + "|" + numberOfTeams + defendingArmyList.toString();
+        return opString + "|" + numberOfTeams + defendingArmyList + BattlePoints.getCostMessage(o);
     }
 
     /**

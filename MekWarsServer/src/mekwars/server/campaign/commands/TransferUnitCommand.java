@@ -52,6 +52,7 @@ package mekwars.server.campaign.commands;
 import mekwars.common.Unit;
 import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.chaos.SupportEconomy;
 
 /**
  * Gives a unit to another player.
@@ -270,7 +271,7 @@ public class TransferUnitCommand implements Command {
 
                 //if scrapping costs bills, subtract the appropriate amount.
                 int mechscrapprice = 0;
-                if (house.getIntegerConfig("ScrapsAllowed") > 0) {
+                if ((house.getIntegerConfig("ScrapsAllowed") > 0) && !SupportEconomy.isEnabled()) {
                     mechscrapprice = (int) (player.getMyHouse().getPriceForUnit(m.getWeightClass(), m.getType()) *
                                                   Double.parseDouble(house.getConfig("ScrapCostMultiplier")));
                     if (player.getMoney() < mechscrapprice) {mechscrapprice = player.getMoney();}

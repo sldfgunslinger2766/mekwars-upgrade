@@ -119,14 +119,12 @@ class FrontLauncher {
      */
     Optional<String> findMissingPoints(Front front, FrontTrack track, FrontBattleRules rules, SPlayer player) {
         Operation operation = CampaignMain.campaignMain.getOpsManager().getOperation(rules.getOperation(front, track));
-        int cost = BattlePoints.getTrackCost(operation, track.cost());
-        boolean isMissing = (cost > 0) && (player.getWarchestPoints() < cost);
-        return isMissing ? Optional.of(FrontOrders.getText("tooFewPoints", cost, player.getWarchestPoints()))
-                     : Optional.empty();
+        return BattlePoints.getTrackRefusal(player, operation, track.cost());
     }
 
     /**
-     * Begins the battle, and takes the cost of the track from both players. Both players come from the reserve and go back there, like after an attack from reserve.
+     * Begins the battle, and takes the cost of the track from both players. They come from the reserve and go back there, like
+     * after an attack from reserve.
      *
      * @param front        the front
      * @param battle       the battle

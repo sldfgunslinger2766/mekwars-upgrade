@@ -350,6 +350,21 @@ public class PilotQueues {
     }
 
     /**
+     * Makes a pilot with certain skills, whom a player hires. The pilot does not come from a queue.
+     *
+     * @param gunnery  the gunnery skill
+     * @param piloting the piloting skill
+     *
+     * @return the pilot, without special abilities
+     */
+    public SPilot createPilot(int gunnery, int piloting) {
+        SPilot pilot = new SPilot(getRandomPilotName(), gunnery, piloting);
+        pilot.setCurrentFaction(factionString);
+        pilot.setPilotId(CampaignMain.campaignMain.getAndUpdateCurrentPilotID());
+        return pilot;
+    }
+
+    /**
      * @param type the unit type of the pilots
      *
      * @return the number of pilots in this queue at the moment

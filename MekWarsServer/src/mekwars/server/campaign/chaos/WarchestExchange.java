@@ -75,7 +75,7 @@ public final class WarchestExchange {
      * Gives the month for which the limit counts. Without campaign months it is that of the calendar, because otherwise
      * players could exchange all their WP at once, or only once in the whole campaign.
      */
-    private static String getPeriod(SPlayer player) {
+    static String getPeriod(SPlayer player) {
         return CampaignMonths.isEnabled() ? ("m" + player.getPlayerMonth().getNumber()) : YearMonth.now().toString();
     }
 

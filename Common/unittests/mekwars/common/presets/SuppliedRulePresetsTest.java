@@ -102,6 +102,7 @@ class SuppliedRulePresetsTest {
             boolean isExpected = isGeneral || (isWarchest == (system == CampaignSystem.CHAOS_CAMPAIGN));
             assertEquals(isExpected, entry.content().preset().values().containsKey(setting.getKey()), setting.getKey());
         }
+        assertEquals("true", entry.content().preset().values().get("AllowPersonalPilotQueues"));
         // the months already have an effect, so a preset must not switch them without being asked
         assertFalse(entry.content().preset().values().containsKey("UseCampaignMonths"));
     }

@@ -47,6 +47,7 @@ import megamek.common.units.Mek;
 import megamek.common.units.Tank;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.SupportPrices;
 import mekwars.common.gui.dialogs.CustomUnitDialog;
 
 /*
@@ -142,9 +143,7 @@ public class MunitionChoicePanel extends JPanel {
                                                                                         .getPartsCache()
                                                                                         .getPartsCritCount(ammoType.getInternalName())));
                 } else {
-                    m_choice.addItem(String.format("%s (%s/1) %s", ammoType.getName(), shotsLeft, client.moneyOrFluMessage(true,
-                          true,
-                          (int) ammoCost)));
+                    m_choice.addItem(String.format("%s (%s/1) %s", ammoType.getName(), shotsLeft, getPriceText((int) ammoCost)));
                 }
             } else {
                 int refillShots = ammoType.getShots();
@@ -173,10 +172,7 @@ public class MunitionChoicePanel extends JPanel {
                                                                                                      .getPartsCritCount(
                                                                                                            ammoType.getInternalName())));
                 } else {
-                    m_choice.addItem(String.format("%s (%s/%s) %s", ammoType.getName(), shotsLeft, refillShots, client.moneyOrFluMessage(
-                          true,
-                          true,
-                          cost)));
+                    m_choice.addItem(String.format("%s (%s/%s) %s", ammoType.getName(), shotsLeft, refillShots, getPriceText(cost)));
                 }
 
             }
@@ -292,5 +288,10 @@ public class MunitionChoicePanel extends JPanel {
      */
     /* package */void setShotsLeft(int shots) {
         m_mounted.setShotsLeft(shots);
+    }
+
+    /** @return the price in CBills, or nothing if players pay with SP: then the Repair Shop has the prices */
+    private String getPriceText(int price) {
+        return SupportPrices.areUsed(client) ? "" : client.moneyOrFluMessage(true, true, price);
     }
 }

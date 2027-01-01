@@ -87,6 +87,7 @@ import mekwars.server.MWServ;
 import mekwars.server.campaign.bot.BotPlayerManager;
 import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.chaos.BattlePoints;
+import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.chaos.WarchestExchange;
 import mekwars.server.campaign.commands.*;
 import mekwars.server.campaign.commands.admin.*;
@@ -401,6 +402,7 @@ public final class CampaignMain implements Serializable {
 
         // start Advanced Repair, if enabled
         isUsingAdvanceRepair();
+        SupportEconomy.warnAboutClassicPrices();
 
         // finally, announce restart in news feed.
         this.addToNewsFeed("MekWars Server Started!", "Server News", "");
@@ -620,8 +622,13 @@ public final class CampaignMain implements Serializable {
                     }
                 }
 
-                Optional<String> refusal = CampaignMonths.getRefusal(task, getArguments(text), Username)
-                                                 .or(() -> fronts.getBattles().getRefusal(task, Username));
+                Optional<String> refusal = SupportEconomy.getRefusal(task);
+                if (refusal.isEmpty()) {
+                    refusal = CampaignMonths.getRefusal(task, getArguments(text), Username);
+                }
+                if (refusal.isEmpty()) {
+                    refusal = fronts.getBattles().getRefusal(task, Username);
+                }
                 if (refusal.isPresent()) {
                     toUser(refusal.get(), Username, true);
                     return;
@@ -1616,6 +1623,8 @@ public final class CampaignMain implements Serializable {
         commands.put("GRANTTECHPOINTS", new GrantTechPointsCommand());
         commands.put("GRANTTECHS", new GrantTechsCommand());
         commands.put("HARDTERMINATE", new HardTerminateCommand());
+        commands.put("HEALPILOT", new HealPilotCommand());
+        commands.put("HIRECREW", new HireCrewCommand());
         commands.put("HIREANDMAINTAIN", new HireAndMaintainHelper());
         commands.put("HIREANDREQUESTNEW", new HireAndRequestNewHelper());
         commands.put("HIREANDREQUESTUSED", new HireAndRequestUsedHelper());

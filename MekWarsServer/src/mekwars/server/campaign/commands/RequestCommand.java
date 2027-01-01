@@ -53,6 +53,7 @@ import megamek.logging.MMLogger;
 import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.RepairShop;
+import mekwars.server.campaign.chaos.UnitTrade;
 import mekwars.server.campaign.pilot.SPilot;
 
 /**
@@ -151,6 +152,17 @@ public class RequestCommand implements Command {
                   Username,
                   true);
             return;
+        }
+
+        UnitTrade.Order order = null;
+        if (UnitTrade.isOrder(weightstring)) {
+            order = UnitTrade.findOrder(p, command);
+            if (order == null) {
+                return;
+            }
+            // check everything again, as if the player asked for the unit now
+            command = order.getRequest();
+            weightstring = command.nextToken();
         }
 
         int weightclass;
@@ -368,6 +380,11 @@ public class RequestCommand implements Command {
                                                    "NonOriginalInfluenceMultiplier"));
             mechPP = Math.round(mechPP *
                                       CampaignMain.campaignMain.getFloatConfig("NonOriginalComponentMultiplier"));
+        }
+
+        if (UnitTrade.isEnabled()) {
+            UnitTrade.requestNew(p, factory, weightclass, type_id, mechPP, order);
+            return;
         }
 
         // Add penalty if the player is over a sliding limit

@@ -66,6 +66,7 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.HSMek;
 import mekwars.common.gui.MyHTMLEditorKit;
+import mekwars.common.gui.SupportPrices;
 import mekwars.common.gui.UnitDetails;
 import mekwars.common.gui.WindowThread;
 import mekwars.common.gui.listeners.BuyPopupListener;
@@ -1122,6 +1123,7 @@ public class CHSPanel extends JPanel {
               "LightFactoryTypeTitle"), client.getServerConfigs("MediumFactoryTypeTitle"), client.getServerConfigs(
               "HeavyFactoryTypeTitle"), client.getServerConfigs("AssaultFactoryTypeTitle")));
         int factoryGifCounter;
+        boolean isUsingSupportPoints = SupportPrices.areUsed(client);
 
         for (int type_id = 0; type_id < Unit.TOTAL_TYPES; type_id++) {
 
@@ -1228,6 +1230,9 @@ public class CHSPanel extends JPanel {
                                       true,
                                       fluCost,
                                       false), ppCost);
+                                if (isUsingSupportPoints) {
+                                    costString = MESSAGES.getString("supportPointsCost").formatted(ppCost);
+                                }
 
                                 StringBuilder openLink = new StringBuilder();
                                 openLink.append("<a href=\"MEKWARS/c request#").append(weight)
@@ -1322,11 +1327,12 @@ public class CHSPanel extends JPanel {
                     StringBuilder donatedLink = new StringBuilder();
                     donatedLink.append("<a href=\"MEKWARS/c requestdonated#").append(weight)
                           .append('#').append(type)
-                          .append("\"><img border=\"0\" alt=\"Request one of the Units from this bay (Cost: ")
-                          .append(client.moneyOrFluMessage(true, true, cBillCost, false))
-                          .append(", ")
-                          .append(client.moneyOrFluMessage(false, true, fluCost, false))
-                          .append(")\" src=\"data/images/cart.gif\"></a> ")
+                          .append("\"><img border=\"0\" alt=\"Request one of the Units from this bay ")
+                          .append(isUsingSupportPoints ? MESSAGES.getString("supportPointsCostUsed")
+                                        : String.format("(Cost: %s, %s)",
+                                              client.moneyOrFluMessage(true, true, cBillCost, false),
+                                              client.moneyOrFluMessage(false, true, fluCost, false)))
+                          .append("\" src=\"data/images/cart.gif\"></a> ")
                           .append(Unit.getWeightClassDesc(weight))
                           .append(": ");
                     result.append(donatedLink);
@@ -1485,6 +1491,11 @@ public class CHSPanel extends JPanel {
      */
     private String createLinkWithoutFactory(int weightClass, int unitType) {
         House house = thePlayer.getMyHouse();
+        if (SupportPrices.areUsed(client)) {
+            String offer = MESSAGES.getString("buyWithoutFactorySupportPoints").formatted(
+                  Unit.getTypeClassDesc(unitType), CUnit.getPPForUnit(client, weightClass, unitType, house));
+            return createRequestLink(weightClass, unitType, offer);
+        }
         int money = CUnit.getPriceForUnit(client, weightClass, unitType, house) +
                           thePlayer.getHangarPurchasePenalty(unitType, weightClass);
         int influence = CUnit.getInfluenceForUnit(client, weightClass, unitType, house);
@@ -1492,6 +1503,10 @@ public class CHSPanel extends JPanel {
               client.moneyOrFluMessage(true, true, money, false),
               client.moneyOrFluMessage(false, true, influence, false),
               CUnit.getPPForUnit(client, weightClass, unitType, house));
+        return createRequestLink(weightClass, unitType, text);
+    }
+
+    private static String createRequestLink(int weightClass, int unitType, String text) {
         return "<a href=\"MEKWARS/c request#%d#%d\"><img border=\"0\" alt=\"%s\" src=\"data/images/cart.gif\"></a>"
                      .formatted(weightClass, unitType, text);
     }

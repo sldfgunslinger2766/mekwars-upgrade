@@ -106,6 +106,33 @@ public final class ChaosRules {
         };
     }
 
+    /** @return which personnel players can hire, or empty if the rules of MekWars count */
+    public Optional<CrewRules> getCrewRules() {
+        return switch (getParts().prices()) {
+            case CLASSIC -> Optional.empty();
+            case CHAOS_CAMPAIGN -> Optional.of(createCrewRules(ChaosSetting.CHAOS_CREW_CHOICE, ChaosSetting.CHAOS_GREEN_SKILLS,
+                  ChaosSetting.CHAOS_REGULAR_SKILLS, ChaosSetting.CHAOS_VETERAN_SKILLS,
+                  ChaosSetting.CHAOS_EXPERIENCED_TROOPS, ChaosSetting.CHAOS_PAID_REPLACEMENT,
+                  ChaosSetting.CHAOS_HIRED_CREWS));
+            case MERCENARIES -> Optional.of(createCrewRules(ChaosSetting.MERCENARY_CREW_CHOICE,
+                  ChaosSetting.MERCENARY_GREEN_SKILLS, ChaosSetting.MERCENARY_REGULAR_SKILLS,
+                  ChaosSetting.MERCENARY_VETERAN_SKILLS, ChaosSetting.MERCENARY_EXPERIENCED_TROOPS,
+                  ChaosSetting.MERCENARY_PAID_REPLACEMENT, ChaosSetting.MERCENARY_HIRED_CREWS));
+        };
+    }
+
+    private CrewRules createCrewRules(ChaosSetting choice, ChaosSetting green, ChaosSetting regular, ChaosSetting veteran,
+          ChaosSetting experiencedTroops, ChaosSetting paidReplacement, ChaosSetting hiredCrews) {
+        boolean isChosenByPlayer = getText(choice).equals(choice.getValue().choices().getFirst());
+        return new CrewRules(isChosenByPlayer, Map.of(Experience.GREEN, getSkills(green), Experience.REGULAR,
+              getSkills(regular), Experience.VETERAN, getSkills(veteran)), getSwitch(experiencedTroops),
+              getSwitch(paidReplacement), getSwitch(hiredCrews));
+    }
+
+    private CrewRules.Skills getSkills(ChaosSetting setting) {
+        return new CrewRules.Skills(getNumbers(setting).getFirst(), getNumbers(setting).getLast());
+    }
+
     /** @return the prices for repairs and ammunition, or empty if those of MekWars count */
     public Optional<RepairRules> getRepairs() {
         return switch (getParts().repairs()) {
@@ -229,6 +256,14 @@ public final class ChaosRules {
               hasFixedRate ? getNumbers(ChaosSetting.CHAOS_CLAN_EXCHANGE_RATES).get(size) : 0,
               hasFixedRate ? getNumbers(ChaosSetting.CHAOS_OTHER_EXCHANGE_RATES).get(size) : 0,
               getSwitch(ChaosSetting.CHAOS_SUPPORT_POINTS_EXPIRE));
+    }
+
+    /** @return what players without enough WP for a battle can do */
+    public DebtRules getDebtRules() {
+        return new DebtRules(getSwitch(ChaosSetting.CHAOS_ALLOW_DEBT), getNumber(ChaosSetting.CHAOS_DEBT_BATTLES),
+              getSwitch(ChaosSetting.CHAOS_DEBT_SELL_DAMAGED), getSwitch(ChaosSetting.CHAOS_DEBT_REPAIRS),
+              getNumber(ChaosSetting.CHAOS_DEBT_SKIP_PERCENT), getSwitch(ChaosSetting.CHAOS_DEBT_SKIP_ONLY),
+              getSwitch(ChaosSetting.CHAOS_DEBT_SKIP_ONCE));
     }
 
     /**

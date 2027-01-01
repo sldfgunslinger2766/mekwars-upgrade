@@ -57,6 +57,10 @@ import mekwars.common.Unit;
 import mekwars.common.util.StringUtils;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SHouse;
+import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.SUnit;
+import mekwars.server.campaign.chaos.UnitTrade;
 import mekwars.server.campaign.pilot.SPilot;
 
 /**
@@ -164,91 +168,11 @@ public class ScrapCommand implements Command {
             return;
         }
 
-        //If he has not scrapped this tick and Scrapping is allowed, OR if the entity was salvaged recently
-        if (p.getScrapsThisTick() >= scrapsAllowed && m.getScrappableFor() <= 0) {
-            CampaignMain.campaignMain.toUser("AM:You may only scrap " + scrapsAllowed + " unit(s) per tick.",
-                  Username,
-                  true);
+        boolean isConfirmed = strConfirm.equals("CONFIRM");
+        boolean isSold = UnitTrade.isEnabled() ? UnitTrade.sell(p, m, isConfirmed)
+                               : payScrap(p, house, m, scrapsAllowed, isConfirmed, Username);
+        if (!isSold) {
             return;
-        }
-
-        //Determine scrap cost multiplier
-        float costMulti = 0;
-        if (!CampaignMain.campaignMain.isKeepingDamage() || m.getType() != Unit.MEK) {
-            costMulti = Float.parseFloat(house.getConfig("ScrapCostMultiplier"));
-        } else if (UnitUtils.getNumberOfDamagedEngineCrits(m.getEntity()) >= 3) {
-            costMulti = Float.parseFloat(house.getConfig("CostToScrapEngined"));
-        } else if (UnitUtils.hasCriticalDamage(m.getEntity())) {
-            costMulti = Float.parseFloat(house.getConfig("CostToScrapCriticallyDamaged"));
-        } else if (UnitUtils.hasArmorDamage(m.getEntity())) {
-            costMulti = Float.parseFloat(house.getConfig("CostToScrapOnlArmorDamage"));
-        } else {costMulti = Float.parseFloat(house.getConfig("ScrapCostMultiplier"));}
-
-        //Now that we have the multimpliers, determine how much the scarp costs (or gives)
-        int moneyToScrap = Math.round(p.getMyHouse().getPriceForUnit(m.getWeightClass(), m.getType()) * costMulti);
-        int infToScrap = (int) (p.getMyHouse().getInfluenceForUnit(m.getWeightClass(), m.getType()) * costMulti);
-
-        //Allow negative monetary costs (give money back), but don't allow scrapping to grant flu.
-        if (infToScrap < 0) {infToScrap = 0;}
-
-        //Check to ensure player can afford the scrap. A unit with a scrap value brings money instead.
-        boolean isTooExpensive = (p.getMoney() < moneyToScrap) || (p.getInfluence() < infToScrap);
-        if (isTooExpensive && (m.getScrappableFor() < 0)) {
-            CampaignMain.campaignMain.toUser("AM:You cannot afford to scrap this unit. You need " +
-                                                   CampaignMain.campaignMain.moneyOrFluMessage(true,
-                                                         true,
-                                                         moneyToScrap) +
-                                                   " and " +
-                                                   CampaignMain.campaignMain.moneyOrFluMessage(false,
-                                                         true,
-                                                         infToScrap) +
-                                                   ".", Username, true);
-            return;
-        }
-
-        //Give the player the amount the unit can be scrapped for (post-game), or add/deduct the standard cost
-        if (m.getScrappableFor() >= 0) {
-            p.addMoney(m.getScrappableFor());
-            CampaignMain.campaignMain.toUser("AM:You scrapped the " +
-                                                   m.getModelName() +
-                                                   " (" +
-                                                   CampaignMain.campaignMain.moneyOrFluMessage(true,
-                                                         true,
-                                                         m.getScrappableFor(),
-                                                         true) +
-                                                   ").", Username, true);
-        } else {
-            // it was intentional to allow the post-game scrap to process without a confirm... you don't want the guy getting a message "scrap for +1 cbill" then getting "scrapped for -1800cb" because of the time lag
-            if (!strConfirm.equals("CONFIRM")) {
-                String result = "AM:Quartermaster command will charge you " +
-                                      CampaignMain.campaignMain.moneyOrFluMessage(true, false, moneyToScrap) +
-                                      " to scrap #" +
-                                      m.getId() +
-                                      " " +
-                                      m.getModelName() +
-                                      ".";
-                result += "<br><a href=\"MEKWARS/c scrap#" + m.getId() + "#CONFIRM";
-                result += "\">Click here to scrap the unit.</a>";
-                CampaignMain.campaignMain.toUser(result, Username, true);
-                return;
-            } else {
-                p.addMoney(-moneyToScrap);
-                p.addInfluence(-infToScrap);
-                p.addScrapThisTick();
-                CampaignMain.campaignMain.toUser("AM:You scrapped the " +
-                                                       m.getModelName() +
-                                                       " (" +
-                                                       CampaignMain.campaignMain.moneyOrFluMessage(true,
-                                                             true,
-                                                             -moneyToScrap,
-                                                             true) +
-                                                       ", " +
-                                                       CampaignMain.campaignMain.moneyOrFluMessage(false,
-                                                             true,
-                                                             -infToScrap,
-                                                             true) +
-                                                       ").", Username, true);
-            }
         }
 
         //notify house and, if needed, send warning to mod channel
@@ -292,6 +216,102 @@ public class ScrapCommand implements Command {
         int initialPP = p.getMyHouse().getPPCost(m.getWeightClass(), m.getType());
         p.getMyHouse().addPP(m.getWeightClass(), m.getType(), initialPP / 4, true);
     }//end process()
+
+    /**
+     * Takes or gives the CBills and influence for scrapping a unit, or asks the player for a confirmation.
+     *
+     * @return {@code true} if it is paid, and the unit must be removed
+     */
+    private static boolean payScrap(SPlayer p, SHouse house, SUnit m, int scrapsAllowed, boolean isConfirmed,
+          String Username) {
+        //If he has not scrapped this tick and Scrapping is allowed, OR if the entity was salvaged recently
+        if (p.getScrapsThisTick() >= scrapsAllowed && m.getScrappableFor() <= 0) {
+            CampaignMain.campaignMain.toUser("AM:You may only scrap " + scrapsAllowed + " unit(s) per tick.",
+                  Username,
+                  true);
+            return false;
+        }
+
+        //Determine scrap cost multiplier
+        float costMulti = 0;
+        if (!CampaignMain.campaignMain.isKeepingDamage() || m.getType() != Unit.MEK) {
+            costMulti = Float.parseFloat(house.getConfig("ScrapCostMultiplier"));
+        } else if (UnitUtils.getNumberOfDamagedEngineCrits(m.getEntity()) >= 3) {
+            costMulti = Float.parseFloat(house.getConfig("CostToScrapEngined"));
+        } else if (UnitUtils.hasCriticalDamage(m.getEntity())) {
+            costMulti = Float.parseFloat(house.getConfig("CostToScrapCriticallyDamaged"));
+        } else if (UnitUtils.hasArmorDamage(m.getEntity())) {
+            costMulti = Float.parseFloat(house.getConfig("CostToScrapOnlArmorDamage"));
+        } else {costMulti = Float.parseFloat(house.getConfig("ScrapCostMultiplier"));}
+
+        //Now that we have the multimpliers, determine how much the scarp costs (or gives)
+        int moneyToScrap = Math.round(p.getMyHouse().getPriceForUnit(m.getWeightClass(), m.getType()) * costMulti);
+        int infToScrap = (int) (p.getMyHouse().getInfluenceForUnit(m.getWeightClass(), m.getType()) * costMulti);
+
+        //Allow negative monetary costs (give money back), but don't allow scrapping to grant flu.
+        if (infToScrap < 0) {infToScrap = 0;}
+
+        //Check to ensure player can afford the scrap. A unit with a scrap value brings money instead.
+        boolean isTooExpensive = (p.getMoney() < moneyToScrap) || (p.getInfluence() < infToScrap);
+        if (isTooExpensive && (m.getScrappableFor() < 0)) {
+            CampaignMain.campaignMain.toUser("AM:You cannot afford to scrap this unit. You need " +
+                                                   CampaignMain.campaignMain.moneyOrFluMessage(true,
+                                                         true,
+                                                         moneyToScrap) +
+                                                   " and " +
+                                                   CampaignMain.campaignMain.moneyOrFluMessage(false,
+                                                         true,
+                                                         infToScrap) +
+                                                   ".", Username, true);
+            return false;
+        }
+
+        //Give the player the amount the unit can be scrapped for (post-game), or add/deduct the standard cost
+        if (m.getScrappableFor() >= 0) {
+            p.addMoney(m.getScrappableFor());
+            CampaignMain.campaignMain.toUser("AM:You scrapped the " +
+                                                   m.getModelName() +
+                                                   " (" +
+                                                   CampaignMain.campaignMain.moneyOrFluMessage(true,
+                                                         true,
+                                                         m.getScrappableFor(),
+                                                         true) +
+                                                   ").", Username, true);
+        } else {
+            // it was intentional to allow the post-game scrap to process without a confirm... you don't want the guy getting a message "scrap for +1 cbill" then getting "scrapped for -1800cb" because of the time lag
+            if (!isConfirmed) {
+                String result = "AM:Quartermaster command will charge you " +
+                                      CampaignMain.campaignMain.moneyOrFluMessage(true, false, moneyToScrap) +
+                                      " to scrap #" +
+                                      m.getId() +
+                                      " " +
+                                      m.getModelName() +
+                                      ".";
+                result += "<br><a href=\"MEKWARS/c scrap#" + m.getId() + "#CONFIRM";
+                result += "\">Click here to scrap the unit.</a>";
+                CampaignMain.campaignMain.toUser(result, Username, true);
+                return false;
+            } else {
+                p.addMoney(-moneyToScrap);
+                p.addInfluence(-infToScrap);
+                p.addScrapThisTick();
+                CampaignMain.campaignMain.toUser("AM:You scrapped the " +
+                                                       m.getModelName() +
+                                                       " (" +
+                                                       CampaignMain.campaignMain.moneyOrFluMessage(true,
+                                                             true,
+                                                             -moneyToScrap,
+                                                             true) +
+                                                       ", " +
+                                                       CampaignMain.campaignMain.moneyOrFluMessage(false,
+                                                             true,
+                                                             -infToScrap,
+                                                             true) +
+                                                       ").", Username, true);
+            }
+        }
+        return true;
+    }
 
     @Override
     public int getExecutionLevel() {return accessLevel;}

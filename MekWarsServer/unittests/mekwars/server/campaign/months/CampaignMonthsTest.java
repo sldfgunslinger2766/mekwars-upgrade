@@ -44,6 +44,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.StringTokenizer;
+import java.util.Vector;
 
 import megamek.common.CriticalSlot;
 import megamek.common.units.Entity;
@@ -53,6 +54,7 @@ import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.TestCampaign;
+import mekwars.server.campaign.chaos.PlayerPoints;
 import mekwars.server.campaign.commands.EndMonthCommand;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -164,6 +166,26 @@ class CampaignMonthsTest {
         CampaignMonths.sitOut(hanse);
 
         assertFalse(month.isDowntime());
+    }
+
+    @Test
+    void sittingOutInDebtHasItsOwnRules() {
+        PlayerPoints points = new PlayerPoints();
+        points.load("wc:5:-100:0:0:-:0:0:1:0:false");
+        when(hanse.getPoints()).thenReturn(points);
+        when(hanse.getUnits()).thenReturn(new Vector<>());
+        SHouse davion = mock(SHouse.class);
+        when(hanse.getMyHouse()).thenReturn(davion);
+        campaign.set("CampaignSystem", "ChaosCampaign").set("ChaosDebtSkipOnly", true);
+        CampaignMonths.advance(hanse);
+        CampaignMonths.sitOut(hanse);
+        assertFalse(month.isDowntime());
+        assertTrue(campaign.messages().getLast().contains("less than 0 WP"), campaign.messages().toString());
+
+        when(hanse.getWarchestPoints()).thenReturn(-100);
+        CampaignMonths.sitOut(hanse);
+        assertTrue(month.isDowntime());
+        assertTrue(campaign.messages().stream().anyMatch(text -> text.contains("pays only 50%")));
     }
 
     @Test

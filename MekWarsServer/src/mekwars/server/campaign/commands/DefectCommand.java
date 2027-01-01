@@ -43,6 +43,7 @@ import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SinglePlayerFactions;
+import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.util.HouseRankingHelpContainer;
 import mekwars.server.util.MWPasswd;
 
@@ -250,7 +251,9 @@ public class DefectCommand implements Command {
 
             // store so player can be told exactly how much was lost.
             int oldExp = campaignMainPlayer.getExperience();
-            int oldMoney = campaignMainPlayer.getMoney();
+            // support points replace the money of MekWars
+            boolean usesSupportPoints = SupportEconomy.isEnabled();
+            int oldMoney = usesSupportPoints ? campaignMainPlayer.getSupportPoints() : campaignMainPlayer.getMoney();
             int oldFlu = campaignMainPlayer.getInfluence();
             int oldRP = campaignMainPlayer.getReward();
 
@@ -321,9 +324,9 @@ public class DefectCommand implements Command {
 
                 // determine new money
                 if (mnyLossPerc > 0) {
-                    newMoney = (oldMoney * (100 - mnyLossPerc)) / 100;
+                    newMoney = Math.toIntExact(((long) oldMoney * (100 - mnyLossPerc)) / 100);
                 } else {
-                    newMoney = oldMoney - mnyLossFlat;
+                    newMoney = oldMoney - SupportEconomy.getClassicPrice(mnyLossFlat);
                     if (newMoney < 0) {
                         newMoney = 0;
                     }
@@ -390,7 +393,8 @@ public class DefectCommand implements Command {
                 } else if (varsAddedToString > 0 && varsAddedToString != varsWhichChange) {penString += ", ";}
 
                 if (mnyLoss > 0) {
-                    penString += CampaignMain.campaignMain.moneyOrFluMessage(true, false, mnyLoss);
+                    penString += usesSupportPoints ? (mnyLoss + " SP")
+                                       : CampaignMain.campaignMain.moneyOrFluMessage(true, false, mnyLoss);
                     varsAddedToString++;
                 }
 
@@ -569,8 +573,12 @@ public class DefectCommand implements Command {
                     campaignMainPlayer.addExperience(-expLoss, false);// pos number for string
                     // setup. negate to
                     // reduce.
-                    campaignMainPlayer.addMoney(-mnyLoss);// pos number for string setup.
-                    // negate to reduce.
+                    if (usesSupportPoints) {
+                        campaignMainPlayer.addSupportPoints(-mnyLoss);
+                    } else {
+                        campaignMainPlayer.addMoney(-mnyLoss);// pos number for string setup.
+                        // negate to reduce.
+                    }
                     campaignMainPlayer.setInfluence(newFlu);
                     campaignMainPlayer.setReward(newRP);
 

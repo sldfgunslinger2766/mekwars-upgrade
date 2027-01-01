@@ -231,7 +231,9 @@ public class CPlayerPanel extends JScrollPane {
             InfoPanel.add(lblRating);
         }
 
-        InfoPanel.add(lblMoney);
+        if (!isUsingSupportPoints) {
+            InfoPanel.add(lblMoney);
+        }
         if (isUsingSupportPoints) {
             InfoPanel.add(lblSupportPoints);
         }
@@ -241,11 +243,13 @@ public class CPlayerPanel extends JScrollPane {
             InfoPanel.add(lblWarchestPoints);
             InfoPanel.add(btnExchange);
         }
-        InfoPanel.add(lblInfluence);
-        InfoPanel.add(lblMekBay);
-        InfoPanel.add(lblTechs);
+        if (!isUsingSupportPoints) {
+            InfoPanel.add(lblInfluence);
+            InfoPanel.add(lblMekBay);
+            InfoPanel.add(lblTechs);
+        }
 
-        if (Boolean.parseBoolean(client.getServerConfigs("ShowReward"))) {
+        if (!isUsingSupportPoints && Boolean.parseBoolean(client.getServerConfigs("ShowReward"))) {
             InfoPanel.add(lblRewardPoints);
         }
 

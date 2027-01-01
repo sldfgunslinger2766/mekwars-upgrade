@@ -35,16 +35,20 @@ package mekwars.common.util.unitdamage;
 
 import jakarta.annotation.Nullable;
 import megamek.common.CriticalSlot;
+import megamek.common.SimpleTechLevel;
 import megamek.common.battleArmor.BattleArmor;
 import megamek.common.equipment.AmmoMounted;
 import megamek.common.equipment.Mounted;
 import megamek.common.units.Aero;
 import megamek.common.units.Entity;
+import megamek.common.units.EntityMovementMode;
 import megamek.common.units.Infantry;
 import megamek.common.units.Mek;
 import megamek.common.units.ProtoMek;
 import megamek.common.units.Tank;
 import megamek.common.units.VTOL;
+import mekwars.common.chaos.PriceRules.Crew;
+import mekwars.common.chaos.PriceRules.Ware;
 import mekwars.common.chaos.RepairRules.Condition;
 import mekwars.common.chaos.RepairRules.DamagedUnit;
 import mekwars.common.chaos.RepairRules.UnitKind;
@@ -144,6 +148,50 @@ public final class UnitAssessment {
             case Aero aero when aero.isLargeCraft() -> UnitKind.LARGE_CRAFT;
             default -> UnitKind.MEK;
         };
+    }
+
+    /**
+     * Describes a unit for the prices of buying and selling.
+     *
+     * @param unit the unit; its BV counts as it is now, so give an undamaged one if damage must not matter
+     *
+     * @return what decides its price
+     */
+    public static Ware getWare(Entity unit) {
+        return new Ware(getKind(unit), unit.getWeight(), countTroopers(unit), unit.calculateBattleValue(true, true),
+              hasClanTechnology(unit), unit.getStaticTechLevel() == SimpleTechLevel.INTRO);
+    }
+
+    /**
+     * @param unit a unit
+     *
+     * @return the number of suits of battle armor, otherwise 0
+     */
+    public static int countTroopers(Entity unit) {
+        return (unit instanceof BattleArmor armor) ? armor.getSquadSize() : 0;
+    }
+
+    /**
+     * @param unit a unit
+     *
+     * @return the kind of personnel that it needs
+     */
+    public static Crew getCrew(Entity unit) {
+        return switch (getKind(unit)) {
+            case MEK -> (unit instanceof Aero) ? Crew.FIGHTER_PILOT : Crew.MEK_PILOT;
+            case LARGE_CRAFT -> Crew.FIGHTER_PILOT;
+            case VEHICLE -> Crew.VEHICLE_CREW;
+            case BATTLE_ARMOR -> Crew.BATTLE_ARMOR;
+            case PROTOMEK -> Crew.PROTOMEK_PILOT;
+            case INFANTRY -> getInfantryCrew(unit.getMovementMode());
+        };
+    }
+
+    private static Crew getInfantryCrew(EntityMovementMode mode) {
+        if (mode.isLegInfantry()) {
+            return Crew.FOOT_INFANTRY;
+        }
+        return mode.isJumpInfantry() ? Crew.JUMP_INFANTRY : Crew.MOTORIZED_INFANTRY;
     }
 
     static boolean hasClanTechnology(Entity unit) {

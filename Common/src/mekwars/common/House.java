@@ -59,6 +59,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import megamek.common.TechConstants;
 import megamek.common.equipment.AmmoType;
+import megamek.common.universe.Faction2;
+import megamek.common.universe.Factions2;
 import mekwars.common.persistence.BinReader;
 import mekwars.common.persistence.BinWriter;
 import mekwars.common.util.MunitionUtils;
@@ -629,6 +631,21 @@ public class House {
      */
     public int getTechLevel() {
         return this.techLevel;
+    }
+
+    /**
+     * Tells whether this is a Clan: by the data of MegaMek for the abbreviation, for example {@code CJF}, or by the
+     * technology of the faction if MegaMek does not know it.
+     *
+     * @return {@code true} for a Clan
+     */
+    public boolean isClan() {
+        return Factions2.getInstance().getFaction(getAbbreviation())
+                     .map(Faction2::isClan)
+                     .orElse((getTechLevel() == TechConstants.T_CLAN_TW)
+                                   || (getTechLevel() == TechConstants.T_CLAN_ADVANCED)
+                                   || (getTechLevel() == TechConstants.T_CLAN_EXPERIMENTAL)
+                                   || (getTechLevel() == TechConstants.T_CLAN_UNOFFICIAL));
     }
 
     /**

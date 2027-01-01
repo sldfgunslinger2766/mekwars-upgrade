@@ -56,6 +56,7 @@ import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.PlayerNames;
 import mekwars.server.campaign.SinglePlayerFactions;
+import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.saves.PlayerFiles;
 
 /**
@@ -128,7 +129,7 @@ public class EnrollCommand implements Command {
         newPlayer.setMyHouse(nh);
 
         String unitInfo = nh.getNewSOLUnits(newPlayer, null);
-        newPlayer.addMoney(CampaignMain.campaignMain.getIntegerConfig("PlayerBaseMoney"));
+        newPlayer.addMoney(SupportEconomy.getClassicPrice(CampaignMain.campaignMain.getIntegerConfig("PlayerBaseMoney")));
         newPlayer.addReward(CampaignMain.campaignMain.getIntegerConfig("PlayerBaseRP"));  //@Salient adding option to give new player RP
         newPlayer.addInfluence(CampaignMain.campaignMain.getIntegerConfig("PlayerBaseFlu")); //@Salient adding option to give new player Flu
 

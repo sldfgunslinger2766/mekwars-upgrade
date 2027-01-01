@@ -74,8 +74,10 @@ import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.chaos.ChaosRules;
+import mekwars.common.chaos.PriceRules.Crew;
 import mekwars.common.gui.AttackMenu;
 import mekwars.common.gui.MekInfo;
+import mekwars.common.gui.SupportPrices;
 import mekwars.common.gui.UnitDetails;
 import mekwars.common.gui.dialogs.AdvancedRepairDialog;
 import mekwars.common.gui.dialogs.BulkRepairDialog;
@@ -86,6 +88,7 @@ import mekwars.common.gui.panels.CHQPanel;
 import mekwars.common.util.MunitionUtils;
 import mekwars.common.util.UnitUtils;
 import mekwars.common.util.unitdamage.RepairOffer;
+import mekwars.common.util.unitdamage.UnitAssessment;
 
 /**
  * Mouse/action handler attached to the unit ("Mek") table shown on the {@link CHQPanel} (the player's
@@ -1378,6 +1381,8 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     menuItem.addActionListener(this);
                     popup.add(menuItem);
 
+                    boolean isUsingSupportPoints = SupportPrices.areUsed(chqPanel.getClient());
+                    SupportPrices prices = SupportPrices.find(chqPanel.getClient());
                     if (chqPanel.getClient().isUsingRepairShop()) {
                         addRepairShopMenu(popup, cm);
                     }
@@ -1488,7 +1493,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     // Maintain/Unmaintained toggle is only offered under the SIMPLE repair ruleset (i.e. not
                     // useAdvanceRepairs()); under advanced repairs, maintenance status is presumably managed
                     // elsewhere.
-                    if (!chqPanel.useAdvanceRepairs()) {
+                    if (!chqPanel.useAdvanceRepairs() && !isUsingSupportPoints) {
                         if (cm.getStatus() == Unit.STATUS_UNMAINTAINED) {
                             menuItem = new JMenuItem(MESSAGES.getString("maintain"));
                             menuItem.setActionCommand(String.format("MM|%s", cm.getId()));
@@ -1529,8 +1534,13 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     if (!cm.isChristmasUnit() ||
                               MathUtility.parseBoolean(chqPanel.getClient().getServerConfigs("Christmas_AllowScrap"),
                                     false)) {
-                        menuItem = new JMenuItem(MESSAGES.getString("scrapUnit"));
-                        menuItem.setActionCommand(String.format("S|%s", cm.getId()));
+                        if (prices.hasPrices()) {
+                            menuItem = new JMenuItem(prices.getSellingText(cm.getEntity()));
+                            menuItem.setActionCommand(String.format("SSP|%s", cm.getId()));
+                        } else {
+                            menuItem = new JMenuItem(MESSAGES.getString("scrapUnit"));
+                            menuItem.setActionCommand(String.format("S|%s", cm.getId()));
+                        }
                         menuItem.addActionListener(this);
                         transactionsMenu.add(menuItem);
                         numItems++;
@@ -1617,7 +1627,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                         }
                     }
 
-                    if (canSellUnit && (cm.getStatus() != Unit.STATUS_FOR_SALE)) {
+                    if (canSellUnit && !isUsingSupportPoints && (cm.getStatus() != Unit.STATUS_FOR_SALE)) {
                         menuItem = new JMenuItem(MESSAGES.getString("sellOnBm"));
                         menuItem.setActionCommand(String.format("AB|%s", cm.getId()));
                         menuItem.addActionListener(this);
@@ -1632,7 +1642,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     }
 
                     if (MathUtility.parseBoolean(chqPanel.getClient().getServerConfigs("UseDirectSell"), false) &&
-                              (cm.getStatus() != Unit.STATUS_FOR_SALE)) {
+                              !isUsingSupportPoints && (cm.getStatus() != Unit.STATUS_FOR_SALE)) {
                         menuItem = new JMenuItem(MESSAGES.getString("directSellUnit"));
                         menuItem.setActionCommand(String.format("DSU|%s", cm.getId()));
                         menuItem.addActionListener(this);
@@ -1643,8 +1653,25 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     // below) the personal pilot-queue exchange/assign feature.
                     JMenu pilotMenu = new JMenu(MESSAGES.getString("pilot"));
                     popup.add(pilotMenu);
+                    if (cm.hasVacantPilot() && prices.hasPrices()) {
+                        menuItem = new JMenuItem(MESSAGES.getString("hireCrew"));
+                        menuItem.setActionCommand(String.format("HCR|%s", cm.getId()));
+                        menuItem.addActionListener(this);
+                        pilotMenu.add(menuItem);
+                    }
+
                     // Cannot Retire or rename Vacant pilots.
                     if (!cm.hasVacantPilot()) {
+                        int wounds = cm.getPilot().getHits();
+                        if (prices.hasPrices() && (wounds > 0)) {
+                            Crew crew = UnitAssessment.getCrew(cm.getEntity());
+                            menuItem = new JMenuItem(prices.getHealingText(crew, wounds));
+                            menuItem.setActionCommand(String.format("HSP|%s|%s", cm.getId(),
+                                  prices.getHealingPrice(crew)));
+                            menuItem.addActionListener(this);
+                            pilotMenu.add(menuItem);
+                        }
+
                         menuItem = new JMenuItem(MESSAGES.getString("retire"));
                         menuItem.setActionCommand(String.format("RT|%s", cm.getId()));
                         menuItem.addActionListener(this);
@@ -1758,7 +1785,8 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                 // Branch 5: hangar cell is empty AND the player still has at least one free bay -> offer to
                 // pare down unused bay capacity, but only from the single cell that represents the very
                 // first free (unoccupied) bay slot, to avoid repeating the option on every empty cell.
-                } else if (chqPanel.getPlayer().getFreeBays() > 0) {
+                } else if ((chqPanel.getPlayer().getFreeBays() > 0)
+                                 && SupportPrices.isOffered(chqPanel.getClient(), "FIRETECHS")) {
                     int hangerNum = (((row - chqPanel.getMekTable().getRowsForArmies()) *
                                             (chqPanel.getMekTable().getColumnCount() - 1)) +
                                            col) - 1;
@@ -2956,6 +2984,14 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                 }
                 //@Salient for SOL free build option
             }
+            // the server answers with its price and a link for selling
+            case "SSP" -> chqPanel.getClient()
+                                .sendChat(String.format("%sc scrap#%s", IClient.CAMPAIGN_PREFIX, stringTokenizer.nextToken()));
+            case "HCR" -> chqPanel.getClient()
+                                .sendChat(String.format("%sc hirecrew#%s", IClient.CAMPAIGN_PREFIX, stringTokenizer.nextToken()));
+            case "HSP" -> chqPanel.getClient()
+                                .sendChat(String.format("%sc healpilot#unit#%s#%s", IClient.CAMPAIGN_PREFIX,
+                                      stringTokenizer.nextToken(), stringTokenizer.nextToken()));
             case "DL" -> {
                 int num = MathUtility.parseInt(stringTokenizer.nextToken(), 0);
                 chqPanel.getClient().sendChat(String.format("%sSOLDELETEUNIT %s", IClient.CAMPAIGN_PREFIX, num));
