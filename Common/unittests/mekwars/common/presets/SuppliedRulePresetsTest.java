@@ -1,0 +1,110 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+package mekwars.common.presets;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+
+import mekwars.common.chaos.CampaignSystem;
+import mekwars.common.chaos.ChaosRules;
+import mekwars.common.chaos.ChaosSetting;
+import mekwars.common.chaos.ContractRules;
+import mekwars.common.chaos.ContractRules.Term;
+import mekwars.common.chaos.MercenaryPilots;
+import mekwars.common.chaos.TrackResult;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+/** Tests the presets that come with the client. */
+class SuppliedRulePresetsTest {
+    private static RulePresetFolder.Entry find(String name) throws IOException {
+        Path folder = Path.of(System.getProperty("mekwars.templates"), "client-dist")
+                            .resolve(RulePresetFolder.DEFAULT_PATH);
+        List<RulePresetFolder.Entry> entries = new RulePresetFolder(folder).list(RulePresetGroup.CHAOS_CAMPAIGN);
+        assertEquals(3, entries.size());
+        return entries.stream().filter(entry -> name.equals(entry.getName())).findFirst().orElseThrow();
+    }
+
+    private static ChaosRules getRules(String name) throws IOException {
+        Map<String, String> values = find(name).content().preset().values();
+        // settings that the preset does not have stay as they are on the server
+        return new ChaosRules(key -> values.getOrDefault(key, List.of(ChaosSetting.values()).stream()
+                                                                    .filter(setting -> setting.getKey().equals(key))
+                                                                    .findFirst().orElseThrow().getDefaultValue()));
+    }
+
+    /** A setting that is added later must be added to the presets of its system, too. */
+    @ParameterizedTest
+    @CsvSource({ "Campaign Operations, CHAOS_CAMPAIGN", "Draconis Reach, MERCENARIES", "Hinterlands, MERCENARIES" })
+    void aPresetHasAllSettingsOfItsSystem(String name, CampaignSystem system) throws IOException {
+        RulePresetFolder.Entry entry = find(name);
+
+        assertTrue(entry.isReadable());
+        assertEquals(List.of(), entry.content().ignored());
+        assertEquals(system, getRules(name).getSystem());
+        for (ChaosSetting setting : ChaosSetting.values()) {
+            boolean isGeneral = setting.getSection() == ChaosSetting.Section.GENERAL;
+            boolean isWarchest = setting.getSection().name().startsWith("WARCHEST");
+            boolean isExpected = isGeneral || (isWarchest == system.usesWarchestPoints());
+            assertEquals(isExpected, entry.content().preset().values().containsKey(setting.getKey()), setting.getKey());
+        }
+        // the months already have an effect, so a preset must not switch them without being asked
+        assertFalse(entry.content().preset().values().containsKey("UseCampaignMonths"));
+    }
+
+    @Test
+    void draconisReachAndHinterlandsDiffer() throws IOException {
+        ChaosRules draconis = getRules("Draconis Reach");
+        ChaosRules hinterlands = getRules("Hinterlands");
+
+        assertEquals(MercenaryPilots.NAMED_PILOTS, draconis.getMercenaryPilots());
+        assertEquals(MercenaryPilots.ALL_PILOTS, hinterlands.getMercenaryPilots());
+        ContractRules contracts = hinterlands.getContractRules();
+        assertTrue(contracts.isPossible(Term.BASE_PAY, 13));
+        assertFalse(contracts.isPossible(Term.BASE_PAY, 14));
+        assertTrue(draconis.getContractRules().isPossible(Term.BASE_PAY, 17));
+        assertEquals(0, draconis.getReputationRules().afterBattle(0, TrackResult.SUCCESSFUL, TrackResult.UNSUCCESSFUL));
+        assertEquals(1,
+              hinterlands.getReputationRules().afterBattle(0, TrackResult.SUCCESSFUL, TrackResult.UNSUCCESSFUL));
+        assertEquals(7, hinterlands.getReputationRules().afterContractBroken(10, 3500, 3500));
+        assertTrue(hinterlands.getMercenaryRules().isUnitCountAllowed(1, 9, 0));
+    }
+}
