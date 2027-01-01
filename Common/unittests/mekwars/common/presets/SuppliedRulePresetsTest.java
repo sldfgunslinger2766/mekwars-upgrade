@@ -51,6 +51,7 @@ import mekwars.common.chaos.ChaosSetting;
 import mekwars.common.chaos.ContractRules;
 import mekwars.common.chaos.ContractRules.Term;
 import mekwars.common.chaos.ContractType;
+import mekwars.common.chaos.CrewRules;
 import mekwars.common.chaos.MercenaryPilots;
 import mekwars.common.chaos.PriceRules;
 import mekwars.common.chaos.PriceRules.Crew;
@@ -62,6 +63,7 @@ import mekwars.common.chaos.RepairRules.DamagedUnit;
 import mekwars.common.chaos.RepairRules.UnitKind;
 import mekwars.common.chaos.RepairTimeSetting;
 import mekwars.common.chaos.RepairWait;
+import mekwars.common.chaos.StartForceRules;
 import mekwars.common.chaos.TrackResult;
 import mekwars.common.chaos.TrainingLimit;
 import org.junit.jupiter.api.Test;
@@ -97,7 +99,8 @@ class SuppliedRulePresetsTest {
         assertEquals(system, getRules(name).getSystem());
         for (ChaosSetting setting : ChaosSetting.values()) {
             boolean isGeneral = (setting.getSection() == ChaosSetting.Section.GENERAL)
-                                      || (setting.getSection() == ChaosSetting.Section.CUSTOM);
+                                      || (setting.getSection() == ChaosSetting.Section.CUSTOM)
+                                      || setting.getSection().name().startsWith("START_FORCE");
             boolean isWarchest = setting.getSection().name().startsWith("WARCHEST");
             boolean isExpected = isGeneral || (isWarchest == (system == CampaignSystem.CHAOS_CAMPAIGN));
             assertEquals(isExpected, entry.content().preset().values().containsKey(setting.getKey()), setting.getKey());
@@ -156,6 +159,26 @@ class SuppliedRulePresetsTest {
     void anExpeditionIsLongerInHinterlands() throws IOException {
         assertEquals(3, getRules("Draconis Reach").getTrackRules().getLength(ContractType.EXPEDITION));
         assertEquals(6, getRules("Hinterlands").getTrackRules().getLength(ContractType.EXPEDITION));
+    }
+
+    /** Succession Wars, p. 4, and the Veteran Command of Draconis Reach, p. 19, with larger forces. */
+    @ParameterizedTest
+    @CsvSource({ "Campaign Operations, 12, 15, -1, -1, 3, 4, 3, 4, 0", "Draconis Reach, 12, 15, 16000, 20000, 4, 5, 4, 5, 6000",
+                 "Hinterlands, 12, 15, 16000, 20000, 4, 5, 4, 5, 6000", "Tukayyid, -1, -1, 40000, 40000, 4, 5, 3, 4, 0" })
+    void aPresetHasItsStartForce(String name, int units, int clanUnits, int battleValue, int clanBattleValue, int gunnery,
+          int piloting, int clanGunnery, int clanPiloting, int supportPoints) throws IOException {
+        ChaosRules rules = getRules(name);
+        StartForceRules others = rules.getStartForceRules(false);
+        StartForceRules clan = rules.getStartForceRules(true);
+
+        assertTrue(rules.hasStartForce());
+        assertEquals(units, others.size().units());
+        assertEquals(clanUnits, clan.size().units());
+        assertEquals(battleValue, others.size().battleValue());
+        assertEquals(clanBattleValue, clan.size().battleValue());
+        assertEquals(new CrewRules.Skills(gunnery, piloting), others.skills());
+        assertEquals(new CrewRules.Skills(clanGunnery, clanPiloting), clan.skills());
+        assertEquals(supportPoints, rules.getStartSupportPoints());
     }
 
     @Test

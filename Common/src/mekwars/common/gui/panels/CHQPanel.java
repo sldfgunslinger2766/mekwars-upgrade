@@ -303,6 +303,13 @@ public class CHQPanel extends JPanel {
             }
         }
 
+        if ((player != null) && player.getStartForce().isOpen()) {
+            JButton startForceButton = new JButton(MESSAGES.getString("chooseStartForce"));
+            startForceButton.addActionListener(this::solFreeBuildButtonActionPerformed);
+            hqButtonSpring.add(startForceButton);
+            numButtons++;
+        }
+
         // do the spring layout on the buttons, then add them to the box
         SpringLayoutHelper.setupSpringGrid(hqButtonSpring, 1, numButtons);
         pnlMeksButtons.add(hqButtonSpring);

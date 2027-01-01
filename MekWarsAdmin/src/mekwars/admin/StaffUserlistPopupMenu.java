@@ -51,6 +51,7 @@ package mekwars.admin;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.Serial;
+import java.text.MessageFormat;
 import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import javax.swing.JComboBox;
@@ -62,6 +63,7 @@ import javax.swing.JOptionPane;
 import mekwars.admin.dialog.CampaignMonthsDialog;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.chaos.ChaosRules;
 import mekwars.common.gui.dialogs.HouseNameDialog;
 import mekwars.common.gui.dialogs.PlayerNameDialog;
 
@@ -183,6 +185,13 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
         item.addActionListener(this);
         if (userLevel >= this.client.getData().getAccessLevel("ResetFreeMeks")
                   && Integer.parseInt(this.client.getServerConfigs("FreeBuild_Limit")) > 0) {unitsMen.add(item);}
+        item = new JMenuItem(MESSAGES.getString("resetStartForce"));
+        item.setActionCommand("RSF|" + userName);
+        item.addActionListener(this);
+        if ((userLevel >= this.client.getData().getAccessLevel("AdminResetStartForce"))
+                  && new ChaosRules(this.client::getServerConfigs).hasStartForce()) {
+            unitsMen.add(item);
+        }
         //@Salient added for locked units
         item = new JMenuItem(MESSAGES.getString("unlockUnitsMc"));
         item.setActionCommand("UUM|" + userName);
@@ -478,6 +487,15 @@ public class StaffUserlistPopupMenu extends JMenu implements ActionListener {
                   "Are you sure you want to strip " + userName + "'s units?");
             if (result == JOptionPane.YES_OPTION) {
                 client.sendChat(IClient.CAMPAIGN_PREFIX + "c stripunits#" + userName);
+            }
+        }
+        if (command.equals("RSF") && st.hasMoreElements()) {
+            userName = st.nextToken();
+            int result = JOptionPane.showConfirmDialog(client.getMainFrame(),
+                  MessageFormat.format(MESSAGES.getString("resetStartForce.question"), userName),
+                  MESSAGES.getString("resetStartForce"), JOptionPane.YES_NO_OPTION);
+            if (result == JOptionPane.YES_OPTION) {
+                client.sendChat(IClient.CAMPAIGN_PREFIX + "c adminresetstartforce#" + userName);
             }
         }
         if (command.equals("RFUL") && st.hasMoreElements()) { //@salient

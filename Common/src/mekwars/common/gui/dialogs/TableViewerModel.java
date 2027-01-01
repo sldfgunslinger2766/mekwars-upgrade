@@ -165,7 +165,7 @@ class TableViewerModel extends AbstractTableModel {
                     if ((currU.getType() == mekwars.common.Unit.MEK) &&
                               (currU.getEntity() != null) &&
                               !currU.getEntity().isOmni()) {
-                        return String.format("<html><body>%s, %s", currU.getEntity().getChassis(), currU.getModelName());
+                        return String.format("<html><body>%s %s", currU.getEntity().getChassis(), currU.getModelName());
                     }
                     // else
                     return String.format("<html><body>%s", currU.getModelName());

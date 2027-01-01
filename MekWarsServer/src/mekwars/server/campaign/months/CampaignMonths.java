@@ -50,6 +50,7 @@ import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.chaos.BattlePoints;
 import mekwars.server.campaign.chaos.PilotTraining;
+import mekwars.server.campaign.chaos.StartForce;
 import mekwars.server.campaign.chaos.WarchestExchange;
 
 /**
@@ -143,6 +144,10 @@ public final class CampaignMonths {
             return Optional.empty();
         }
 
+        if (command.equalsIgnoreCase("SOLCREATEUNIT") && StartForce.isOpen(player)) {
+            // the months of this player begin with the finished force
+            return Optional.empty();
+        }
         PlayerMonth month = player.getPlayerMonth();
         if (month.isDowntime()) {
             boolean isBattle = BATTLE_COMMANDS.contains(command.toUpperCase(Locale.ROOT));
@@ -159,6 +164,15 @@ public final class CampaignMonths {
         }
         boolean isPossible = DowntimeActivity.isPossibleInPause(command, arguments, player);
         return isPossible ? Optional.empty() : Optional.of(getText("noServicePause", getPauseServices(month)));
+    }
+
+    /**
+     * @param command the name of a command
+     *
+     * @return {@code true} if players go into a battle with it
+     */
+    public static boolean isBattleCommand(String command) {
+        return BATTLE_COMMANDS.contains(command.toUpperCase(Locale.ROOT));
     }
 
     /**

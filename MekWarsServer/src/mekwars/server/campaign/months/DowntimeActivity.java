@@ -94,6 +94,15 @@ public enum DowntimeActivity {
     }
 
     /**
+     * @param command the name of a command
+     *
+     * @return {@code true} if players change their force with it
+     */
+    public static boolean isActivity(String command) {
+        return ofCommand(command).isPresent();
+    }
+
+    /**
      * Checks a command of a player between two battles of the same month.
      *
      * @param command   the name of a command that belongs to an activity

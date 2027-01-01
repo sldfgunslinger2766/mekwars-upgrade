@@ -124,6 +124,14 @@ public class PlayerCommand extends Command {
             case "HD" -> player.setHangarData(TokenReader.readString(stringTokenizer));
             case "RU" -> player.removeUnit(TokenReader.readInt(stringTokenizer));
             case "SCM" -> player.setCampaignMonth(TokenReader.readString(stringTokenizer));
+            case "SSF" -> {
+                boolean wasOpen = player.getStartForce().isOpen();
+                player.setStartForce(TokenReader.readString(stringTokenizer));
+                if (!client.isDedicated() && (wasOpen != player.getStartForce().isOpen())) {
+                    // the button for the window comes or goes
+                    WindowThread.run(client.getMainFrame().getMainPanel().getHQPanel()::reinitialize);
+                }
+            }
             case "SE" -> player.setExp(TokenReader.readInt(stringTokenizer));
             case "SM" -> player.setMoney(TokenReader.readInt(stringTokenizer));
             case "UMT" -> player.setMekToken(TokenReader.readInt(stringTokenizer)); //@Salient

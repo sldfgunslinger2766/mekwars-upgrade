@@ -3,6 +3,24 @@
     <description>Chaos Campaign with warchest points and support points. The values for mercenaries stay as they are.</description>
     <setting name="AllowPersonalPilotQueues">true</setting>
     <setting name="CampaignSystem">ChaosCampaign</setting>
+    <setting name="StartForce">true</setting>
+    <setting name="StartForceSkillCounted">false</setting>
+    <setting name="StartForceUnits">12, 15</setting>
+    <setting name="StartForceBattleValue">-1, -1</setting>
+    <setting name="StartForceTonnage">-1, -1</setting>
+    <setting name="StartForceSameVariant">-1, -1</setting>
+    <setting name="StartForceSameChassis">-1, -1</setting>
+    <setting name="StartForceOtherTables">0, 0</setting>
+    <setting name="StartForceGunnery">3, 3</setting>
+    <setting name="StartForcePiloting">4, 4</setting>
+    <setting name="StartForceUnitBattleValue">-1, -1</setting>
+    <setting name="StartForceUnitTonnage">-1, -1</setting>
+    <setting name="StartForceMostInnerSphere">-1, -1, -1, -1</setting>
+    <setting name="StartForceMostClan">-1, -1, -1, -1</setting>
+    <setting name="StartForceLeastInnerSphere">0, 0, 0, 0</setting>
+    <setting name="StartForceLeastClan">0, 0, 0, 0</setting>
+    <setting name="StartForceTypesInnerSphere">-1, -1, -1, -1, -1, -1</setting>
+    <setting name="StartForceTypesClan">-1, -1, -1, -1, -1, -1</setting>
     <setting name="AllowSupportPointTransfer">false</setting>
     <setting name="ChaosStartWarchestPoints">1000</setting>
     <setting name="ChaosStartSupportPoints">0</setting>

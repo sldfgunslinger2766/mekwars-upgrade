@@ -69,6 +69,20 @@ public final class PlayerPoints {
     /** The next battle pays less, because the player has sat out in debt. */
     private boolean hasSkippedInDebt = false;
 
+    /** Forgets everything, so that the player gets the points of a new one. */
+    synchronized void reset() {
+        supportPoints = NONE;
+        warchestPoints = NO_WARCHEST;
+        forceSize = 0;
+        bestTechnology = 0;
+        period = NO_PERIOD;
+        exchangedInPeriod = 0;
+        battleDeposit = 0;
+        debtBattles = 0;
+        debtSkips = 0;
+        hasSkippedInDebt = false;
+    }
+
     /**
      * @param start the SP of a new player, for one who never had any
      *

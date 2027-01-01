@@ -55,6 +55,7 @@ import mekwars.common.util.BuildTableFile;
 import mekwars.common.util.BuildTableLine;
 import mekwars.common.util.UnitFileNames;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.chaos.StartForce;
 import mekwars.server.campaign.pilot.SPilot;
 
 
@@ -91,9 +92,14 @@ public class FreeBuildCreateUnitCommand implements Command {
     private mekwars.server.campaign.SUnit unit;
 
     @Override
-    public void process(java.util.StringTokenizer command, String Username) {
-
+    public synchronized void process(java.util.StringTokenizer command, String Username) {
+        // the fields are for one player at a time
         initVars(Username);
+
+        if (StartForce.isOpen(player) && (userlvl >= accessLevel)) {
+            addToStartForce(command);
+            return;
+        }
 
         if (!accessChecks()) {return;}
 
@@ -121,6 +127,19 @@ public class FreeBuildCreateUnitCommand implements Command {
               Username,
               true);
 
+    }
+
+    /** The arguments are the same; the server finds the weight class itself. */
+    private void addToStartForce(java.util.StringTokenizer command) {
+        if (!command.hasMoreTokens()) {
+            Answers.send(username, "startForce.syntax", "solcreateunit#" + syntax);
+            return;
+        }
+        String fileName = command.nextToken();
+        if (command.hasMoreTokens()) {
+            command.nextToken();
+        }
+        StartForce.addUnit(player, fileName, command.hasMoreTokens() ? command.nextToken() : null);
     }
 
     @Override
@@ -262,7 +281,7 @@ public class FreeBuildCreateUnitCommand implements Command {
             java.util.Vector<mekwars.server.campaign.SUnit> playersUnits = player.getUnits();
 
             for (mekwars.server.campaign.SUnit aUnit : playersUnits) {
-                if (aUnit.getVerboseModelName().equalsIgnoreCase(unit.getVerboseModelName())) {
+                if (isSameVariant(aUnit)) {
                     CampaignMain.campaignMain.toUser(
                           "AM:Freebuild duplicates are not allowed on this server! Please choose a different variant or unit.",
                           username,
@@ -277,7 +296,7 @@ public class FreeBuildCreateUnitCommand implements Command {
             int unitCount = 0;
 
             for (mekwars.server.campaign.SUnit aUnit : playersUnits) {
-                if (aUnit.getVerboseModelName().equalsIgnoreCase(unit.getVerboseModelName())) {
+                if (isSameVariant(aUnit)) {
                     unitCount++;
                 }
             }
@@ -288,6 +307,11 @@ public class FreeBuildCreateUnitCommand implements Command {
         }
 
         return true;
+    }
+
+    /** The names of the units also have the skills of the pilots, which do not matter here. */
+    private boolean isSameVariant(mekwars.server.campaign.SUnit other) {
+        return other.getUnitFilename().equalsIgnoreCase(unit.getUnitFilename());
     }
 
     private Boolean checkDupeLimits(int unitCount) {

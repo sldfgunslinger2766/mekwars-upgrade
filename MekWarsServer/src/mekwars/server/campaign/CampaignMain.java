@@ -87,6 +87,7 @@ import mekwars.server.MWServ;
 import mekwars.server.campaign.bot.BotPlayerManager;
 import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.chaos.BattlePoints;
+import mekwars.server.campaign.chaos.StartForce;
 import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.chaos.WarchestExchange;
 import mekwars.server.campaign.commands.*;
@@ -618,7 +619,8 @@ public final class CampaignMain implements Serializable {
                     }
                 }
 
-                Optional<String> refusal = SupportEconomy.getRefusal(task);
+                Optional<String> refusal = SupportEconomy.getRefusal(task)
+                                                 .or(() -> StartForce.getRefusal(task, Username));
                 if (refusal.isEmpty()) {
                     refusal = CampaignMonths.getRefusal(task, getArguments(text), Username);
                 }
@@ -1280,6 +1282,7 @@ public final class CampaignMain implements Serializable {
             BattlePoints.returnLostPayment(toLogin);
             toLogin.sendSupportPoints();
             WarchestExchange.send(toLogin);
+            StartForce.send(toLogin);
             SinglePlayerFactions.onLogin(toLogin);
 
             // Send him the Tick Counter
@@ -1467,6 +1470,7 @@ public final class CampaignMain implements Serializable {
         commands.put("ADMINREQUESTBUILDTABLE", new AdminRequestBuildTableCommand());
         commands.put("ADMINRESETFACTIONCOMPONENTS", new AdminResetFactionComponentsCommand());
         commands.put("ADMINRESETHOUSERANKINGS", new AdminResetHouseRankingsCommand());
+        commands.put("ADMINRESETSTARTFORCE", new AdminResetStartForceCommand());
         commands.put("ADMINRESETPLAYER", new AdminResetPlayerCommand());
         commands.put("ADMINRESTARTTRACKERTHREAD", new AdminRestartTrackerThreadCommand());
         commands.put("ADMINRETURNPLANETSTOORIGINALOWNERS", new AdminReturnPlanetsToOriginalOwnersCommand());
@@ -1774,6 +1778,7 @@ public final class CampaignMain implements Serializable {
         commands.put("STARTCHRISTMAS", new StartChristmasCommand());
         commands.put("STOPREPAIRJOB", new StopRepairJobCommand());
         commands.put("STRIPALLPARTSCACHE", new StripAllPartsCacheCommand());
+        commands.put("STARTFORCE", new StartForceCommand());
         commands.put("STRIPUNITS", new StripUnitsCommand());
         commands.put("TERMINATE", new TerminateCommand());
         commands.put("TERMINATECONTRACT", new TerminateContractCommand());
