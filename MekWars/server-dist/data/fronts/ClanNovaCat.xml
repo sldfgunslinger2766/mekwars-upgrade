@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<front version="1" key="ClanNovaCat" name="Losiije" drawTrack="Retreat">
+    <invader name="Clan Nova Cat" advantage="SKILLED_PILOTS"/>
+    <defender name="ComStar" advantage="FREE_SUPPORT"/>
+    <start region="NorthLosiije"/>
+    <region key="NorthLosiije" name="North Losiije">
+        <terrain name="forested,plain"/>
+        <terrain name="Hills Region"/>
+        <roll track="Flank"/>
+        <roll track="Strike"/>
+        <roll track="MeetingEngagement"/>
+        <roll track="Strike"/>
+        <roll track="Recon"/>
+        <roll track="Pushback"/>
+        <fixedTrack track="BrokenLanding" when="FIRST_VISIT"/>
+        <fixedTrack track="ParkAndRide" when="AFTER_LOSS"/>
+        <afterWin region="SouthwestLosiije"/>
+        <afterWin region="SoutheastLosiije"/>
+    </region>
+    <region key="SouthwestLosiije" name="Southwest Losiije" objective="true">
+        <terrain name="Plains Region"/>
+        <terrain name="Urban Region"/>
+        <roll track="Assault"/>
+        <roll track="Strike"/>
+        <roll track="Pushback"/>
+        <roll track="Recon"/>
+        <roll track="Retreat"/>
+        <roll track="Flank"/>
+        <fixedTrack track="HerdingSheep" when="FIRST_VISIT"/>
+        <afterWin region="SoutheastLosiije"/>
+        <afterLoss region="NorthLosiije"/>
+    </region>
+    <region key="SoutheastLosiije" name="Southeast Losiije" objective="true">
+        <terrain name="desert,uneven"/>
+        <terrain name="Hills Region"/>
+        <roll track="Assault"/>
+        <roll track="Breakthrough"/>
+        <roll track="Strike"/>
+        <roll track="Retreat"/>
+        <roll track="Pushback"/>
+        <roll track="Supply"/>
+        <fixedTrack track="SwimmingToVictory" when="FIRST_VISIT"/>
+        <afterWin region="SouthwestLosiije"/>
+        <afterLoss region="NorthLosiije"/>
+    </region>
+</front>

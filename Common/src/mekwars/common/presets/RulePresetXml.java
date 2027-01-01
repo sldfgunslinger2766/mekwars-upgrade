@@ -33,7 +33,6 @@
 
 package mekwars.common.presets;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.text.MessageFormat;
@@ -43,9 +42,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.regex.Pattern;
-import javax.xml.XMLConstants;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Transformer;
@@ -54,11 +50,10 @@ import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 
+import mekwars.common.util.SafeXml;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
-import org.xml.sax.SAXException;
-import org.xml.sax.helpers.DefaultHandler;
 
 /** Turns presets into the text of an XML file and back. */
 public final class RulePresetXml {
@@ -82,18 +77,6 @@ public final class RulePresetXml {
 
     private RulePresetXml() {}
 
-    private static DocumentBuilder createBuilder() throws ParserConfigurationException {
-        // the one of Java, whatever other libraries bring along
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newDefaultInstance();
-        // operators pass these files on, so they must not be able to read other files or addresses
-        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-        DocumentBuilder builder = factory.newDocumentBuilder();
-        // without this, Java prints errors to the console
-        builder.setErrorHandler(new DefaultHandler());
-        return builder;
-    }
-
     /**
      * Writes a preset.
      *
@@ -108,7 +91,7 @@ public final class RulePresetXml {
             throw new RulePresetException(MESSAGES.getString("forbiddenCharacters"));
         }
         try {
-            Document document = createBuilder().newDocument();
+            Document document = SafeXml.createBuilder().newDocument();
             document.setXmlStandalone(true);
             Element root = document.createElement(ROOT);
             root.setAttribute("version", FORMAT_VERSION);
@@ -190,8 +173,8 @@ public final class RulePresetXml {
 
     private static Element parse(byte[] file) throws RulePresetException {
         try {
-            return createBuilder().parse(new ByteArrayInputStream(file)).getDocumentElement();
-        } catch (IOException | SAXException | ParserConfigurationException ex) {
+            return SafeXml.parse(file);
+        } catch (IOException ex) {
             throw new RulePresetException(MESSAGES.getString("damaged"), ex);
         }
     }

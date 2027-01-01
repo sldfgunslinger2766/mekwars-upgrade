@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The tracks (kinds of battles) for all fronts. cost: the WP that each side pays. attacker: INVADER or DEFENDER if the dice do not decide. once: only once in a region. -->
+<tracks version="1">
+    <track key="Assault" name="Assault" cost="500"/>
+    <track key="Breakthrough" name="Breakthrough" cost="300"/>
+    <track key="Flank" name="Flank" cost="300"/>
+    <track key="MeetingEngagement" name="Meeting Engagement" cost="100"/>
+    <track key="Pursuit" name="Pursuit" cost="300"/>
+    <track key="Pushback" name="Pushback" cost="400"/>
+    <track key="Recon" name="Recon" cost="200"/>
+    <track key="Retreat" name="Retreat" cost="300"/>
+    <track key="Strike" name="Strike" cost="200"/>
+    <track key="Supply" name="Supply" cost="200"/>
+    <track key="SoftLanding" name="Soft Landing" cost="300" attacker="INVADER"/>
+    <track key="EndRun" name="End Run" cost="300" attacker="INVADER"/>
+    <track key="TheSharksAreCircled" name="The Sharks Are Circled" cost="400" attacker="DEFENDER"/>
+    <track key="BloodFrenzy" name="Blood Frenzy" cost="400" attacker="INVADER"/>
+    <track key="SwimmingUphill" name="Swimming Uphill" cost="400" attacker="INVADER"/>
+    <track key="TeddyBearsPicnic" name="Teddy Bears' Picnic" cost="400"/>
+    <track key="AssaultOnDvigradFortress" name="Assault on Dvigrad Fortress" cost="400"/>
+    <track key="AMatterOfLuk" name="A Matter of Luk" cost="400" attacker="INVADER"/>
+    <track key="DezgraDemolition" name="Dezgra Demolition" cost="400" attacker="INVADER" once="true"/>
+    <track key="SadTimeAtTheStation" name="Sad Time at the Station" cost="300" attacker="INVADER"/>
+    <track key="SpringsEternal" name="Springs Eternal" cost="300" attacker="INVADER"/>
+    <track key="BrokenLanding" name="Broken Landing" cost="300" attacker="INVADER"/>
+    <track key="HerdingSheep" name="Herding Sheep" cost="300" attacker="INVADER"/>
+    <track key="SwimmingToVictory" name="Swimming to Victory" cost="300" attacker="INVADER"/>
+    <track key="ParkAndRide" name="Park and Ride" cost="300" attacker="INVADER"/>
+    <track key="CrossingTheStreams" name="Crossing the Streams" cost="300" attacker="INVADER"/>
+    <track key="CityOfDeath" name="City of Death" cost="300" attacker="INVADER"/>
+    <track key="FlowerPower" name="Flower Power" cost="300"/>
+    <track key="RetreatOfTheFalcons" name="Retreat of the Falcons" cost="300" attacker="DEFENDER"/>
+    <track key="ForestsEnd" name="Forest's End" cost="300" attacker="INVADER"/>
+    <track key="BattleInTheTrenches" name="Battle in the Trenches" cost="400" attacker="INVADER"/>
+    <track key="BloodyBasinPass" name="Bloody Basin Pass" cost="600" attacker="INVADER"/>
+    <track key="StormInTheMountains" name="Storm in the Mountains" cost="500" attacker="INVADER"/>
+</tracks>

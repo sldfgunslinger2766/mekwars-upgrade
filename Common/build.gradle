@@ -28,5 +28,7 @@ test {
     inputs.files(new File(templates, 'server-dist/sentry.properties'),
             new File(templates, 'client-dist/sentry.properties')).withPropertyName('sentrySettings')
     inputs.dir(new File(templates, 'client-dist/data/rulepresets')).withPropertyName('rulePresets')
+    inputs.dir(new File(templates, 'server-dist/data/fronts')).withPropertyName('fronts')
+    inputs.file(new File(templates, 'server-dist/data/terrain.xml')).withPropertyName('frontTerrains')
     systemProperty 'mekwars.templates', templates
 }

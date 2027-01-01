@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<front version="1" key="ClanWolf" name="Skupo and Brzo">
+    <invader name="Clan Wolf" advantage="SKILLED_PILOTS"/>
+    <defender name="ComStar" advantage="FREE_SUPPORT"/>
+    <start region="NewPannonianPlains"/>
+    <region key="NewPannonianPlains" name="New Pannonian Plains">
+        <terrain name="Plains Region"/>
+        <terrain name="Forest Region"/>
+        <roll track="ForestsEnd"/>
+        <roll track="Pursuit"/>
+        <roll track="Recon"/>
+        <roll track="Strike"/>
+        <roll track="Flank"/>
+        <roll track="MeetingEngagement"/>
+        <afterWin region="GolijaPalisades"/>
+        <afterWin region="PozoristuMountains"/>
+    </region>
+    <region key="GolijaPalisades" name="Golija Palisades" objective="true">
+        <terrain name="Hills Region"/>
+        <terrain name="Ruined Trenches"/>
+        <roll track="BattleInTheTrenches"/>
+        <roll track="Breakthrough"/>
+        <roll track="MeetingEngagement"/>
+        <roll track="Strike"/>
+        <roll track="Pushback"/>
+        <roll track="Retreat"/>
+        <fixedTrack track="BloodyBasinPass" when="WITH_OBJECTIVE"/>
+        <afterWin region="PozoristuMountains"/>
+        <afterLoss region="NewPannonianPlains"/>
+    </region>
+    <region key="PozoristuMountains" name="Pozoristu Mountains" objective="true">
+        <terrain name="Mountain Region"/>
+        <roll track="StormInTheMountains"/>
+        <roll track="Breakthrough"/>
+        <roll track="Supply"/>
+        <roll track="Flank"/>
+        <roll track="Pushback"/>
+        <roll track="Assault"/>
+        <fixedTrack track="BloodyBasinPass" when="WITH_OBJECTIVE"/>
+        <afterWin region="GolijaPalisades"/>
+        <afterLoss region="NewPannonianPlains"/>
+    </region>
+</front>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<front version="1" key="ClanSmokeJaguar" name="Racice and Dinju Heights">
+    <invader name="Clan Smoke Jaguar" advantage="SKILLED_PILOTS"/>
+    <defender name="ComStar" advantage="FREE_SUPPORT"/>
+    <start region="RaciceDelta"/>
+    <start region="DinjuMountains"/>
+    <region key="RaciceDelta" name="Racice Delta" objective="true">
+        <terrain name="Swamp Region"/>
+        <terrain name="agricultural,water rich,plain"/>
+        <roll track="SoftLanding"/>
+        <roll track="Recon"/>
+        <roll track="Assault"/>
+        <roll track="Pushback"/>
+        <roll track="Strike"/>
+        <roll track="Retreat"/>
+        <afterWin region="DinjuMountains"/>
+    </region>
+    <region key="DinjuMountains" name="Dinju Mountains" objective="true">
+        <terrain name="Mountain Region"/>
+        <roll track="Assault"/>
+        <roll track="Recon"/>
+        <roll track="Strike"/>
+        <roll track="EndRun"/>
+        <roll track="Strike"/>
+        <roll track="Retreat"/>
+        <afterWin region="RaciceDelta"/>
+    </region>
+</front>

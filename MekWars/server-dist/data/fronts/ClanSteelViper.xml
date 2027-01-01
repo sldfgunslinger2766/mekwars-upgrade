@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<front version="1" key="ClanSteelViper" name="The Nestlie River">
+    <invader name="Clan Steel Viper" advantage="SKILLED_PILOTS"/>
+    <defender name="ComStar" advantage="FREE_SUPPORT"/>
+    <start region="NestlieRiverDelta"/>
+    <region key="NestlieRiverDelta" name="Nestlie River Delta">
+        <terrain name="Swamp Region"/>
+        <terrain name="agricultural,water rich,plain"/>
+        <roll track="MeetingEngagement"/>
+        <roll track="Breakthrough"/>
+        <roll track="Recon"/>
+        <roll track="Strike"/>
+        <roll track="Retreat"/>
+        <roll track="Supply"/>
+        <afterWin region="DevilsBath"/>
+    </region>
+    <region key="DevilsBath" name="Devil's Bath">
+        <terrain name="Swamp Region"/>
+        <terrain name="Volcano Region"/>
+        <roll track="DezgraDemolition"/>
+        <roll track="Breakthrough"/>
+        <roll track="Flank"/>
+        <roll track="Pushback"/>
+        <roll track="Recon"/>
+        <roll track="Pursuit"/>
+        <afterWin region="KoziceRanchStation"/>
+    </region>
+    <region key="KoziceRanchStation" name="Kozice Ranch Station" objective="true">
+        <terrain name="Steppe Region"/>
+        <terrain name="Plains Region"/>
+        <roll track="SadTimeAtTheStation"/>
+        <roll track="Breakthrough"/>
+        <roll track="Assault"/>
+        <roll track="Supply"/>
+        <roll track="Pushback"/>
+        <roll track="Strike"/>
+        <afterWin region="KellySprings"/>
+        <afterLoss region="DevilsBath"/>
+    </region>
+    <region key="KellySprings" name="Kelly Springs" objective="true">
+        <terrain name="Hills Region"/>
+        <terrain name="desert,hilly"/>
+        <roll track="SpringsEternal"/>
+        <roll track="Assault"/>
+        <roll track="Supply"/>
+        <roll track="Recon"/>
+        <roll track="Flank"/>
+        <roll track="Breakthrough"/>
+        <afterWin region="KoziceRanchStation"/>
+        <afterLoss region="KoziceRanchStation"/>
+    </region>
+</front>

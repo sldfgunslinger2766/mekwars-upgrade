@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<front version="1" key="ClanJadeFalcon" name="The Prezno River" drawTrack="RetreatOfTheFalcons">
+    <invader name="Clan Jade Falcon" advantage="SKILLED_PILOTS"/>
+    <defender name="ComStar" advantage="FREE_SUPPORT"/>
+    <start region="PreznoPlain"/>
+    <region key="PreznoPlain" name="Prezno Plain">
+        <terrain name="Plains Region"/>
+        <roll track="Pushback"/>
+        <roll track="Strike"/>
+        <roll track="Recon"/>
+        <roll track="MeetingEngagement"/>
+        <roll track="Flank"/>
+        <roll track="Pursuit"/>
+        <fixedTrack track="RetreatOfTheFalcons" when="FIRST_VISIT"/>
+        <fixedTrack track="RetreatOfTheFalcons" when="RETURN_WITH_OBJECTIVE" last="true"/>
+        <afterWin region="PreznoRiver"/>
+    </region>
+    <region key="PreznoRiver" name="Prezno River">
+        <terrain name="agricultural,water rich,plain"/>
+        <roll track="CrossingTheStreams"/>
+        <roll track="Assault"/>
+        <roll track="Breakthrough"/>
+        <roll track="MeetingEngagement"/>
+        <roll track="Retreat"/>
+        <roll track="Strike"/>
+        <fixedTrack track="CrossingTheStreams" when="NOT_PLAYED" last="true"/>
+        <afterWin region="Olalla"/>
+        <afterWin region="Humptulips"/>
+        <afterLoss region="PreznoPlain"/>
+    </region>
+    <region key="Olalla" name="Olalla" objective="true">
+        <terrain name="Urban Region"/>
+        <terrain name="Hills Region"/>
+        <roll track="MeetingEngagement"/>
+        <roll track="Assault"/>
+        <roll track="Breakthrough"/>
+        <roll track="Flank"/>
+        <roll track="Retreat"/>
+        <roll track="Pushback"/>
+        <fixedTrack track="CityOfDeath" when="FIRST_VISIT"/>
+        <afterWin region="Humptulips"/>
+        <afterLoss region="PreznoRiver"/>
+    </region>
+    <region key="Humptulips" name="Humptulips" objective="true">
+        <terrain name="Urban Region"/>
+        <terrain name="Plains Region"/>
+        <roll track="FlowerPower"/>
+        <roll track="Recon"/>
+        <roll track="Pursuit"/>
+        <roll track="MeetingEngagement"/>
+        <roll track="Retreat"/>
+        <roll track="Strike"/>
+        <afterWin region="Olalla"/>
+        <afterLoss region="PreznoRiver"/>
+    </region>
+</front>

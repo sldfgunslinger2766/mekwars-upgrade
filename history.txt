@@ -142,6 +142,8 @@ New MM 0.49
 + Chaos Campaign: settings for forces that are bought by BV, in the sizes Star, Binary and Trinary (ChaosForceBudgets), with an
   advantage for the Clans, whose pilots cost less (ChaosPilotDiscountSteps), and one for ComStar, which can have a larger
   force (ChaosFreeSupport, ChaosSupportBudgetValue, ChaosSupportBattleValue, ChaosSupportUnitsOnly). Nothing uses them yet.
++ Fronts, in development, without an effect so far: seven campaigns of the Clans against ComStar over several regions, as XML
+  files in data/fronts of the server. Operators can change them or write their own.
 + Staff tools for campaign months: "Campaign Months..." in the moderator menu and in the menu of a player. Commands for
   moderators: ModAdvanceMonth, ModOpenDowntime and ModCampaignMonth (month and latest changes). Commands for administrators:
   AdminAdvanceMonthFaction, AdminAdvanceMonthAll and AdminSetMonth. Offline players get the months of their faction or of

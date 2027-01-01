@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<front version="1" key="ClanGhostBear" name="Holth Forest">
+    <invader name="Clan Ghost Bear" advantage="SKILLED_PILOTS"/>
+    <defender name="ComStar" advantage="FREE_SUPPORT"/>
+    <start region="HolthForest"/>
+    <region key="HolthForest" name="Holth Forest">
+        <terrain name="Forest Region"/>
+        <roll track="TeddyBearsPicnic"/>
+        <roll track="Pushback"/>
+        <roll track="Breakthrough"/>
+        <roll track="Flank"/>
+        <roll track="Retreat"/>
+        <roll track="Strike"/>
+        <afterWin region="Luk"/>
+        <afterWin region="Spanac"/>
+    </region>
+    <region key="Luk" name="Luk" objective="true">
+        <terrain name="Hills Region"/>
+        <terrain name="Urban Region"/>
+        <roll track="AMatterOfLuk"/>
+        <roll track="Assault"/>
+        <roll track="Breakthrough"/>
+        <roll track="Flank"/>
+        <roll track="Retreat"/>
+        <roll track="Strike"/>
+        <afterWin region="HolthForest"/>
+        <afterLoss region="HolthForest"/>
+    </region>
+    <region key="Spanac" name="Spanac" objective="true">
+        <terrain name="Hills Region"/>
+        <terrain name="Urban Region"/>
+        <roll track="AssaultOnDvigradFortress"/>
+        <roll track="Assault"/>
+        <roll track="Breakthrough"/>
+        <roll track="Flank"/>
+        <roll track="Retreat"/>
+        <roll track="Strike"/>
+        <afterWin region="HolthForest"/>
+        <afterLoss region="HolthForest"/>
+    </region>
+</front>

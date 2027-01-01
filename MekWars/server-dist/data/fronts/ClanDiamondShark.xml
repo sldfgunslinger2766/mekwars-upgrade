@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<front version="1" key="ClanDiamondShark" name="Kozice">
+    <invader name="Clan Diamond Shark" advantage="SKILLED_PILOTS"/>
+    <defender name="ComStar" advantage="FREE_SUPPORT"/>
+    <start region="KoziceValley"/>
+    <region key="KoziceValley" name="Kozice Valley">
+        <terrain name="Plains Region"/>
+        <terrain name="agricultural,water poor,plain"/>
+        <roll track="Assault"/>
+        <roll track="Pushback"/>
+        <roll track="Flank"/>
+        <roll track="Supply"/>
+        <roll track="Strike"/>
+        <roll track="Pursuit"/>
+        <fixedTrack track="TheSharksAreCircled" when="AFTER_LOSS"/>
+        <afterWin region="Urcunat"/>
+        <afterWin region="KozicePrime"/>
+    </region>
+    <region key="Urcunat" name="Urcunat" objective="true">
+        <terrain name="agricultural,water rich,uneven"/>
+        <roll track="SwimmingUphill"/>
+        <roll track="Breakthrough"/>
+        <roll track="Recon"/>
+        <roll track="Strike"/>
+        <roll track="Pushback"/>
+        <roll track="Assault"/>
+        <afterWin region="KozicePrime"/>
+        <afterLoss region="KoziceValley"/>
+    </region>
+    <region key="KozicePrime" name="Kozice Prime" objective="true">
+        <terrain name="Urban Region"/>
+        <terrain name="Plains Region"/>
+        <roll track="BloodFrenzy"/>
+        <roll track="Breakthrough"/>
+        <roll track="Flank"/>
+        <roll track="Strike"/>
+        <roll track="MeetingEngagement"/>
+        <roll track="Assault"/>
+        <afterWin region="Urcunat"/>
+        <afterLoss region="KoziceValley"/>
+    </region>
+</front>
