@@ -45,6 +45,7 @@ import mekwars.common.MegaMekPilotOption;
 import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.campaign.pilot.skills.PilotSkills;
+import mekwars.common.chaos.TrainingState;
 
 
 /**
@@ -82,6 +83,8 @@ public class Pilot {
     private String name = "John Doe";
     private int experience = 0;
     private int hits = 0;
+    /** What the pilot has done since the last battle, for the training in the Chaos Campaign. */
+    private TrainingState trainingState = TrainingState.IDLE;
 
     /** Weapon chosen for the "Weapon Specialist" skill; ignored unless that skill is present. */
     private String weapon = "Default";//for Weapon Specialist skill
@@ -292,6 +295,16 @@ public class Pilot {
      */
     public void setHits(int hits) {
         this.hits = hits;
+    }
+
+    /** @return what the pilot has done since the last battle of the player; only noted in the Chaos Campaign */
+    public TrainingState getTrainingState() {
+        return trainingState;
+    }
+
+    /** @param trainingState what the pilot has done since the last battle of the player */
+    public void setTrainingState(TrainingState trainingState) {
+        this.trainingState = trainingState;
     }
 
     /**

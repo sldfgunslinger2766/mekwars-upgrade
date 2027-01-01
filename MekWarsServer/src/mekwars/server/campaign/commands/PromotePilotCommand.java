@@ -45,11 +45,15 @@
 
 package mekwars.server.campaign.commands;
 
+import java.text.MessageFormat;
+import java.util.Locale;
+import java.util.ResourceBundle;
 import java.util.function.UnaryOperator;
 
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.PilotUpgradeCost;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
+import mekwars.common.chaos.TrainingState;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.pilot.SPilotSkills;
@@ -59,6 +63,8 @@ import mekwars.server.campaign.pilot.skills.SPilotSkill;
  * Buys a new skill for a pilot, or a better level of a skill, with the experience of the pilot.
  */
 public class PromotePilotCommand implements Command {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.server.campaign.commands.PromotePilotCommand");
 
     int accessLevel = 0;
     String syntax = "promotepilot#unitid#skill";
@@ -147,6 +153,12 @@ public class PromotePilotCommand implements Command {
         if ((skill.equalsIgnoreCase("gunnery") && (pilot.getGunnery() <= 0))
                   || (skill.equalsIgnoreCase("piloting") && (pilot.getPiloting() <= 0))) {
             CampaignMain.campaignMain.toUser("AM:" + pilot.getName() + " cannot get any better.", Username);
+            return;
+        }
+
+        if (!PilotUpgradeCost.isAllowedNow(pilot, skill, settings)) {
+            CampaignMain.campaignMain.toUser("AM:" + MessageFormat.format(MESSAGES.getString("notBeforeNextBattle"),
+                  pilot.getName()), Username);
             return;
         }
 
@@ -293,6 +305,12 @@ public class PromotePilotCommand implements Command {
 
         if (isPaidWithSupportPoints) {
             player.addSupportPoints(-cost);
+            TrainingState state = pilot.getTrainingState();
+            pilot.setTrainingState(switch (skill.toLowerCase(Locale.ROOT)) {
+                case "gunnery" -> state.withGunnery();
+                case "piloting" -> state.withPiloting();
+                default -> state.withAbility();
+            });
         } else {
             pilot.setExperience(pilot.getExperience() - cost);
         }

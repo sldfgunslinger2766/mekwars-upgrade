@@ -138,6 +138,7 @@ class ChaosCampaignPanelTest {
           "TRACK_COUNTS | CONTRACT_TRACKS_INVASION | 10 | 3 | 7 | 7",
           "TRACK_MONTHS | CONTRACT_MONTHS_SHORT_2 | 5 | 2 | 1-1-0 | 1-1-0",
           "TRACK_MONTHS | CONTRACT_MONTHS_LONG_1 | 5 | 4 | 1-0-0-0-0-0 | 1-0-0-0-0-0",
+          "WARCHEST_RATES | CHAOS_OTHER_EXCHANGE_RATES | 2 | 2 | 25 | 25",
           "WARCHEST | CHAOS_TECHNOLOGY_MODIFIERS | 4 | 2 | 300 | 300" })
     void aCellChangesItsEntry(Section section, ChaosSetting setting, int row, int column, String entered, String end) {
         ChaosCampaignPanel panel = createPanel(section);

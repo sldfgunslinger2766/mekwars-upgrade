@@ -53,7 +53,8 @@ import mekwars.server.campaign.months.CampaignMonths;
  * Exchanges the warchest points (WP) of players for support points (SP) and back, by the rules of the Chaos Campaign.
  * <p>
  * The rate is the number of formations times the modifier for technology. The number is that of the first exchange. Buying
- * WP back costs the highest rate that the player ever had, so that nobody gains points by changing their units.
+ * WP back costs the highest rate that the player ever had, so that nobody gains points by changing their units. The
+ * operator can also choose a fixed rate for the Clans and one for all others.
  */
 public final class WarchestExchange {
     private static final ResourceBundle MESSAGES =
@@ -114,12 +115,46 @@ public final class WarchestExchange {
             return WarchestInfo.NONE;
         }
         WarchestRules rules = getRules().getWarchestRules();
-        int forceSize = getForceSize(player, rules);
-        int technology = getTechnology(player, rules);
-        int returnTechnology = Math.max(technology, player.getPoints().getBestTechnology());
         int left = Math.max(0, rules.warchestPointsPerMonth() - player.getPoints().getExchanged(getPeriod(player)));
-        return new WarchestInfo(player.getWarchestPoints(), forceSize * technology,
-              rules.allowsSupportToWarchest() ? (forceSize * returnTechnology) : 0, left);
+        return new WarchestInfo(player.getWarchestPoints(), getRate(player, rules, 0),
+              rules.allowsSupportToWarchest() ? getReturnRate(player, rules) : 0, left);
+    }
+
+    /** @return the SP for 100 WP, or 0 if the player has no units and the rate depends on them */
+    private static int getRate(SPlayer player, WarchestRules rules, int leastTechnology) {
+        int fixedRate = getFixedRate(player, rules);
+        return (fixedRate > 0) ? (fixedRate * 100) :
+                     (getForceSize(player, rules) * Math.max(leastTechnology, getTechnology(player, rules)));
+    }
+
+    private static int getReturnRate(SPlayer player, WarchestRules rules) {
+        return getRate(player, rules, player.getPoints().getBestTechnology());
+    }
+
+    private static int getFixedRate(SPlayer player, WarchestRules rules) {
+        return rules.getFixedRate(player.getMyHouse().isClan());
+    }
+
+    /**
+     * Turns the SP that a player has left at a battle back into WP, rounded down, if the operator has chosen that SP only
+     * last from one battle to the next.
+     *
+     * @param player a player of the battle
+     */
+    public static void expireSupportPoints(SPlayer player) {
+        if (!isEnabled()) {
+            return;
+        }
+        WarchestRules rules = getRules().getWarchestRules();
+        int supportPoints = player.getSupportPoints();
+        if (!rules.doSupportPointsExpire() || (supportPoints <= 0)) {
+            return;
+        }
+        int rate = getReturnRate(player, rules);
+        int warchestPoints = (rate > 0) ? new WarchestConversion(1, rate).toWarchestPoints(supportPoints) : 0;
+        player.addSupportPoints(-supportPoints);
+        player.addWarchestPoints(warchestPoints);
+        tell(player, "expired", supportPoints, warchestPoints);
     }
 
     /**
@@ -160,8 +195,9 @@ public final class WarchestExchange {
         }
 
         WarchestRules rules = getRules().getWarchestRules();
-        player.getPoints().noteExchange(getForceSize(player, rules), getTechnology(player, rules), getPeriod(player),
-              isToSupport ? points : 0);
+        boolean isFixed = getFixedRate(player, rules) > 0;
+        player.getPoints().noteExchange(isFixed ? 0 : getForceSize(player, rules),
+              isFixed ? 0 : getTechnology(player, rules), getPeriod(player), isToSupport ? points : 0);
         player.addWarchestPoints(isToSupport ? -points : points);
         player.addSupportPoints(isToSupport ? price : -price);
         tell(player, isToSupport ? "toSupport" : "toWarchest", points, price);

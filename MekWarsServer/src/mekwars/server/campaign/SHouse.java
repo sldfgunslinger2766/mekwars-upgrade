@@ -49,6 +49,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import megamek.common.TechConstants;
+import megamek.common.universe.Faction2;
+import megamek.common.universe.Factions2;
 import megamek.common.units.Entity;
 import megamek.logging.MMLogger;
 import mekwars.common.BMEquipment;
@@ -764,6 +766,21 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     public void setAbbreviation(String abbreviation) {
         super.setAbbreviation(abbreviation);
         getPilotQueues().setFactionCode(abbreviation);
+    }
+
+    /**
+     * Tells whether this is a Clan: by the data of MegaMek for the abbreviation, for example {@code CJF}, or by the
+     * technology of the faction if MegaMek does not know it.
+     *
+     * @return {@code true} for a Clan
+     */
+    public boolean isClan() {
+        return Factions2.getInstance().getFaction(getAbbreviation())
+                     .map(Faction2::isClan)
+                     .orElse((getTechLevel() == TechConstants.T_CLAN_TW)
+                                   || (getTechLevel() == TechConstants.T_CLAN_ADVANCED)
+                                   || (getTechLevel() == TechConstants.T_CLAN_EXPERIMENTAL)
+                                   || (getTechLevel() == TechConstants.T_CLAN_UNOFFICIAL));
     }
 
     public java.util.Hashtable<String, ComponentToCritsConverter> getComponentConverter() {

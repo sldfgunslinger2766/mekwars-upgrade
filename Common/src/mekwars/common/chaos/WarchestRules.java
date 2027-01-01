@@ -45,11 +45,15 @@ import java.util.List;
  * @param allowsSupportToWarchest {@code true} if players can also exchange SP for WP
  * @param technologyLimits       the highest share of advanced units in percent for each equipment rating except the last
  * @param technologyModifiers    the modifier of each equipment rating in percent, one more than the limits
+ * @param clanRate               the SP for a WP of a Clan, or 0 if the rate comes from the units of the player
+ * @param otherRate              the same for all other factions
+ * @param doSupportPointsExpire  {@code true} if the SP that are left at a battle turn back into WP
  */
 public record WarchestRules(int startWarchestPoints, int startSupportPoints, int warchestPointsPerMonth,
                             int unitsPerFormation,
                             boolean allowsSupportToWarchest, List<Integer> technologyLimits,
-                            List<Integer> technologyModifiers) {
+                            List<Integer> technologyModifiers, int clanRate, int otherRate,
+                            boolean doSupportPointsExpire) {
 
     /** Refuses lists that do not fit together, and copies them. */
     public WarchestRules {
@@ -58,6 +62,15 @@ public record WarchestRules(int startWarchestPoints, int startSupportPoints, int
         if (technologyModifiers.size() != (technologyLimits.size() + 1)) {
             throw new IllegalArgumentException("Each rating needs a modifier");
         }
+    }
+
+    /**
+     * @param isClan {@code true} for a player of a Clan
+     *
+     * @return the fixed number of SP for a WP, or 0 if the rate comes from the units of the player
+     */
+    public int getFixedRate(boolean isClan) {
+        return isClan ? clanRate : otherRate;
     }
 
     /**

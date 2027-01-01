@@ -70,6 +70,7 @@ import megamek.logging.MMLogger;
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.campaign.pilot.PilotUpgradeCost;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
+import mekwars.common.chaos.TrainingState;
 import mekwars.common.util.TokenReader;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
@@ -541,6 +542,7 @@ public class SPilot extends Pilot {
                   getHits() / CampaignMain.campaignMain.getIntegerConfig("AmountOfDamagePerPilotHit"));
         }
         result.append(shownHits);
+        result.append(getTrainingState().toNumber());
         return result.toString();
     }
 
@@ -570,7 +572,7 @@ public class SPilot extends Pilot {
         }
         result.append(getPilotId());
         result.append(CampaignMain.campaignMain.getBooleanConfig("AllowPilotDamageToTransfer") ? getHits() : 0);
-        result.append(0);// unused
+        result.append(getTrainingState().toNumber());
         return result.toString();
     }
 
@@ -673,7 +675,7 @@ public class SPilot extends Pilot {
 
             setHits(TokenReader.readInt(stringTokenizer));
 
-            TokenReader.readString(stringTokenizer);
+            setTrainingState(TrainingState.fromNumber(TokenReader.readInt(stringTokenizer)));
 
             /*
              * sometimes a pilot doesn't get assigned a skill this code fixes

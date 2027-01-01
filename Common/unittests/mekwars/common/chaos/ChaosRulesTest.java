@@ -81,6 +81,8 @@ class ChaosRulesTest {
               ChaosSetting.CAMPAIGN_SYSTEM.getValue().choices());
         assertEquals(List.of(MercenaryPilots.values()).stream().map(MercenaryPilots::getKey).toList(),
               ChaosSetting.MERCENARY_PILOTS.getValue().choices());
+        assertEquals(List.of(TrainingLimit.values()).stream().map(TrainingLimit::getKey).toList(),
+              ChaosSetting.CHAOS_TRAINING_LIMIT.getValue().choices());
     }
 
     @Test
@@ -93,6 +95,18 @@ class ChaosRulesTest {
         assertEquals(6000, rules.getMercenaryRules().getBattleLimit(2));
         assertEquals(20, rules.getMercenaryTraining().getGunneryPrice(5, true));
         assertEquals(3, rules.getReputationRules().afterBattle(1, TrackResult.SUCCESSFUL, TrackResult.UNSUCCESSFUL));
+    }
+
+    @Test
+    void theFixedRateDependsOnTheSizeOfTheForce() {
+        WarchestRules formula = rules(Map.of("ChaosForceSize", "Binary")).getWarchestRules();
+        WarchestRules fixed = rules(Map.of("ChaosFixedExchangeRate", "true", "ChaosForceSize", "Binary"))
+                                    .getWarchestRules();
+
+        assertEquals(0, formula.getFixedRate(true));
+        assertEquals(0, formula.getFixedRate(false));
+        assertEquals(10, fixed.getFixedRate(true));
+        assertEquals(20, fixed.getFixedRate(false));
     }
 
     @Test

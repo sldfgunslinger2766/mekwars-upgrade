@@ -32,6 +32,7 @@
  */
 package mekwars.common.campaign.pilot;
 
+import java.util.Locale;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
 
@@ -41,6 +42,7 @@ import mekhq.campaign.personnel.skills.SkillType;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.chaos.ChaosRules;
 import mekwars.common.chaos.PilotTrainingRules;
+import mekwars.common.chaos.TrainingLimit;
 
 /**
  * Prices of the training that players buy for their pilots: with experience in a Classic campaign, and with support points
@@ -105,9 +107,9 @@ public final class PilotUpgradeCost {
             if ((isGunnery ? gunnery : piloting) < 1) {
                 return 0;
             }
-            // nothing notes yet which pilots have fought, so nobody pays the price for idle ones
-            return isGunnery ? training.get().getGunneryPrice(gunnery, true)
-                         : training.get().getPilotingPrice(piloting, true);
+            boolean hasFought = pilot.getTrainingState().hasFought();
+            return isGunnery ? training.get().getGunneryPrice(gunnery, hasFought)
+                         : training.get().getPilotingPrice(piloting, hasFought);
         }
         if (Boolean.parseBoolean(settings.apply(USE_MEKHQ_COSTS))) {
             return isGunnery ?
@@ -126,6 +128,28 @@ public final class PilotUpgradeCost {
         return Integer.parseInt(settings.apply("BaseRollToLevel"))
                      * Integer.parseInt(settings.apply("MultiplierPerPreviousLevel"))
                      * (10 - Math.min(9, totalSkill));
+    }
+
+    /**
+     * Tells whether a pilot can train now, or must fight first. Only the Chaos Campaign limits this.
+     *
+     * @param pilot    the pilot
+     * @param skill    {@code gunnery}, {@code piloting}, or any other text for a special ability
+     * @param settings the settings of the server
+     *
+     * @return {@code true} if the limit between two battles allows it, whatever it costs
+     */
+    public static boolean isAllowedNow(Pilot pilot, String skill, UnaryOperator<String> settings) {
+        Optional<PilotTrainingRules> training = getTrainingRules(settings);
+        if (training.isEmpty()) {
+            return true;
+        }
+        TrainingLimit limit = training.get().limit();
+        return switch (skill.toLowerCase(Locale.ROOT)) {
+            case "gunnery" -> limit.isGunneryPossible(pilot.getTrainingState());
+            case "piloting" -> limit.isPilotingPossible(pilot.getTrainingState());
+            default -> limit.isAbilityPossible(pilot.getTrainingState());
+        };
     }
 
     /**

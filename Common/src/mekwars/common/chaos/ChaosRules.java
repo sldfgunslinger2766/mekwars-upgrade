@@ -214,18 +214,24 @@ public final class ChaosRules {
 
     /** @return the exchange of the currencies of the Chaos Campaign */
     public WarchestRules getWarchestRules() {
+        boolean hasFixedRate = getSwitch(ChaosSetting.CHAOS_FIXED_EXCHANGE_RATE);
+        int size = ChaosSetting.CHAOS_FORCE_SIZE.getValue().choices().indexOf(getText(ChaosSetting.CHAOS_FORCE_SIZE));
         return new WarchestRules(getNumber(ChaosSetting.CHAOS_START_WARCHEST_POINTS),
               getNumber(ChaosSetting.CHAOS_START_SUPPORT_POINTS), getNumber(ChaosSetting.CHAOS_WARCHEST_POINTS_PER_MONTH),
               getNumber(ChaosSetting.CHAOS_UNITS_PER_FORMATION),
               getSwitch(ChaosSetting.CHAOS_ALLOW_SUPPORT_TO_WARCHEST), getNumbers(ChaosSetting.CHAOS_TECHNOLOGY_LIMITS),
-              getNumbers(ChaosSetting.CHAOS_TECHNOLOGY_MODIFIERS));
+              getNumbers(ChaosSetting.CHAOS_TECHNOLOGY_MODIFIERS),
+              hasFixedRate ? getNumbers(ChaosSetting.CHAOS_CLAN_EXCHANGE_RATES).get(size) : 0,
+              hasFixedRate ? getNumbers(ChaosSetting.CHAOS_OTHER_EXCHANGE_RATES).get(size) : 0,
+              getSwitch(ChaosSetting.CHAOS_SUPPORT_POINTS_EXPIRE));
     }
 
     /** @return the training of pilots in the Chaos Campaign */
     public PilotTrainingRules getWarchestTraining() {
         return new PilotTrainingRules(getNumbers(ChaosSetting.CHAOS_GUNNERY_PRICES),
               getNumbers(ChaosSetting.CHAOS_PILOTING_PRICES), getNumber(ChaosSetting.CHAOS_ABILITY_PRICE),
-              getNumber(ChaosSetting.CHAOS_IDLE_TRAINING_FACTOR), false, 0, 0);
+              getNumber(ChaosSetting.CHAOS_IDLE_TRAINING_FACTOR), false, 0, 0,
+              TrainingLimit.find(getText(ChaosSetting.CHAOS_TRAINING_LIMIT)).orElseThrow());
     }
 
     /** @return limits, pay and prices of the mercenaries */
@@ -259,7 +265,8 @@ public final class ChaosRules {
               getNumbers(ChaosSetting.MERCENARY_PILOTING_PRICES), getNumber(ChaosSetting.MERCENARY_ABILITY_PRICE),
               getNumber(ChaosSetting.MERCENARY_IDLE_TRAINING_FACTOR),
               getSwitch(ChaosSetting.MERCENARY_TRAINING_BETWEEN_CONTRACTS),
-              getNumber(ChaosSetting.MERCENARY_FREE_ADVANCES), getNumber(ChaosSetting.MERCENARY_BATTLE_VALUE_PER_ADVANCE));
+              getNumber(ChaosSetting.MERCENARY_FREE_ADVANCES), getNumber(ChaosSetting.MERCENARY_BATTLE_VALUE_PER_ADVANCE),
+              TrainingLimit.NONE);
     }
 
     /** @return the rules for Reputation */

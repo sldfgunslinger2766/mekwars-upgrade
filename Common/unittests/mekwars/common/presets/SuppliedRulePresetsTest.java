@@ -62,6 +62,7 @@ import mekwars.common.chaos.ContractRules.Term;
 import mekwars.common.chaos.MercenaryPilots;
 import mekwars.common.chaos.RepairTimeSetting;
 import mekwars.common.chaos.TrackResult;
+import mekwars.common.chaos.TrainingLimit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -159,6 +160,13 @@ class SuppliedRulePresetsTest {
         assertEquals(RepairWait.NONE, operations.getWarchestRepairs().repairWait());
         assertTrue(tukayyid.isNewUnitWaiting());
         assertFalse(operations.isNewUnitWaiting());
+        assertEquals(5, tukayyid.getWarchestRules().getFixedRate(true));
+        assertEquals(10, tukayyid.getWarchestRules().getFixedRate(false));
+        assertEquals(0, operations.getWarchestRules().getFixedRate(false));
+        assertTrue(tukayyid.getWarchestRules().doSupportPointsExpire());
+        assertFalse(operations.getWarchestRules().doSupportPointsExpire());
+        assertEquals(TrainingLimit.SKILLS_OR_ABILITY, tukayyid.getWarchestTraining().limit());
+        assertEquals(TrainingLimit.ONE_STEP, operations.getWarchestTraining().limit());
     }
 
     /** Battle of Tukayyid, p. 16, with the errata 4.0: the Clans pay the same as ComStar. */

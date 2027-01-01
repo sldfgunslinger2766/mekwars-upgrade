@@ -50,12 +50,18 @@ public enum ChaosSetting {
     CHAOS_WARCHEST_POINTS_PER_MONTH("ChaosWarchestPointsPerMonth", Section.WARCHEST, ChaosValue.number(0, 1_000_000), "100"),
     CHAOS_UNITS_PER_FORMATION("ChaosUnitsPerFormation", Section.WARCHEST, ChaosValue.number(1, 12), "4"),
     CHAOS_ALLOW_SUPPORT_TO_WARCHEST("ChaosAllowSupportToWarchest", Section.WARCHEST, ChaosValue.SWITCH, "true"),
+    CHAOS_SUPPORT_POINTS_EXPIRE("ChaosSupportPointsExpire", Section.WARCHEST, ChaosValue.SWITCH, "false"),
     CHAOS_TECHNOLOGY_LIMITS("ChaosTechnologyLimits", Section.WARCHEST, ChaosValue.numbers(4, 4, 0, 100), "15, 45, 65, 85"),
     CHAOS_TECHNOLOGY_MODIFIERS("ChaosTechnologyModifiers", Section.WARCHEST, ChaosValue.numbers(5, 5, 1, 10_000), "50, 100, 125, 150, 200"),
     CHAOS_SUPPORT_POINTS_PER_CBILL("ChaosSupportPointsPerCBill", Section.WARCHEST, ChaosValue.number(0, 1_000_000), "13"),
+    CHAOS_FIXED_EXCHANGE_RATE("ChaosFixedExchangeRate", Section.WARCHEST_RATES, ChaosValue.SWITCH, "false"),
+    CHAOS_FORCE_SIZE("ChaosForceSize", Section.WARCHEST_RATES, ChaosValue.choice("Star", "Binary", "Trinary"), "Star"),
+    CHAOS_CLAN_EXCHANGE_RATES("ChaosClanExchangeRates", Section.WARCHEST_RATES, ChaosValue.numbers(3, 3, 1, 10_000), "5, 10, 15"),
+    CHAOS_OTHER_EXCHANGE_RATES("ChaosOtherExchangeRates", Section.WARCHEST_RATES, ChaosValue.numbers(3, 3, 1, 10_000), "10, 20, 30"),
     CHAOS_GUNNERY_PRICES("ChaosGunneryPrices", Section.WARCHEST_TRAINING, ChaosValue.numbers(1, 8, 0, 1_000_000), "200"),
     CHAOS_PILOTING_PRICES("ChaosPilotingPrices", Section.WARCHEST_TRAINING, ChaosValue.numbers(1, 8, 0, 1_000_000), "150"),
     CHAOS_IDLE_TRAINING_FACTOR("ChaosIdleTrainingFactor", Section.WARCHEST_TRAINING, ChaosValue.number(1, 100), "3"),
+    CHAOS_TRAINING_LIMIT("ChaosTrainingLimit", Section.WARCHEST_TRAINING, ChaosValue.choice("None", "OneStep", "SkillsOrAbility"), "None"),
     CHAOS_ABILITY_PRICE("ChaosAbilityPrice", Section.WARCHEST_TRAINING, ChaosValue.number(0, 1_000_000), "100"),
     MERCENARY_START_SUPPORT_POINTS("MercenaryStartSupportPoints", Section.MERCENARY_CURRENCY, ChaosValue.number(0, 1_000_000), "3000"),
     MERCENARY_BATTLE_VALUE_PER_SCALE("MercenaryBattleValuePerScale", Section.FORCE_LIMITS, ChaosValue.number(1, 1_000_000), "3500"),
@@ -361,6 +367,8 @@ public enum ChaosSetting {
         CUSTOM(null),
         /** Currencies of the Chaos Campaign. */
         WARCHEST(Part.CURRENCY),
+        /** A rate for exchanging WP and SP that does not depend on the units of the player. */
+        WARCHEST_RATES(Part.CURRENCY),
         /** Training of pilots in the Chaos Campaign. */
         WARCHEST_TRAINING(Part.PILOTS),
         /** Buying, selling, hiring and healing in the Chaos Campaign. */

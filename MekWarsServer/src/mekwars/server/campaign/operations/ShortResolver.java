@@ -69,8 +69,12 @@ import mekwars.common.util.UnitFileNames;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SArmy;
+import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.bot.BotSettings;
+import mekwars.server.campaign.chaos.PilotTraining;
+import mekwars.server.campaign.chaos.WarchestExchange;
 import mekwars.server.campaign.months.CampaignMonths;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.util.ELORanking;
@@ -303,6 +307,7 @@ public class ShortResolver {
         // set to reporting status
         so.changeStatus(ShortOperation.STATUS_REPORTING);
         so.getReporter().setWinnersAndLosers(so.getWinners(), so.getLosers());
+        endTimeBetweenBattles();
 
         if (so.preCapturedUnits.size() > 0) {
 
@@ -339,6 +344,24 @@ public class ShortResolver {
         checkAllPlayersForRestockMC();
 
     }// end resolveShortAttack
+
+    /**
+     * What the Chaos Campaign has between two battles ends with this one: support points, and the training of pilots.
+     * Battles without effects do not count.
+     */
+    private void endTimeBetweenBattles() {
+        if (nonDestructionMode) {
+            return;
+        }
+        for (java.util.Map.Entry<String, SPlayer> entry : allPlayers.entrySet()) {
+            SPlayer player = entry.getValue();
+            SArmy army = allArmies.get(entry.getKey());
+            if ((player != null) && (army != null) && !BotPlayers.isBot(player.getName())) {
+                WarchestExchange.expireSupportPoints(player);
+                PilotTraining.noteBattle(player, army);
+            }
+        }
+    }
 
     public void init(ShortOperation so) {
         /*
@@ -677,6 +700,7 @@ public class ShortResolver {
 
         allArmies.put(winnerName.toLowerCase(), winnerA);
         allArmies.put(loserName.toLowerCase(), loserA);
+        endTimeBetweenBattles();
 
         if (so.preCapturedUnits.size() > 0) {
 

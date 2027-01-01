@@ -67,6 +67,7 @@ import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.campaign.targetsystems.TargetSystem;
 import mekwars.common.campaign.targetsystems.TargetTypeOutOfBoundsException;
+import mekwars.common.chaos.TrainingState;
 import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitUtils;
 
@@ -459,6 +460,7 @@ public class CUnit extends Unit {
 
         pilot.setKills(TokenReader.readInt(STR));
         pilot.setHits(TokenReader.readInt(STR));
+        pilot.setTrainingState(TrainingState.fromNumber(TokenReader.readInt(STR)));
 
         int mmOptionsAmount = TokenReader.readInt(stringTokenizer);
 

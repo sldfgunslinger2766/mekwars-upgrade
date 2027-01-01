@@ -202,6 +202,9 @@ public class ChaosCampaignPanel extends JPanel {
     private static SettingTable createTable(Section section) {
         return switch (section) {
             case WARCHEST -> new SettingTable((row, rows) -> "FDCBA".substring(row, row + 1), MESSAGES.getString("rating"), false);
+            case WARCHEST_RATES -> new SettingTable(
+                  (row, rows) -> MESSAGES.getString("choice." + ChaosSetting.CHAOS_FORCE_SIZE.getValue().choices().get(row)),
+                  MESSAGES.getString("forceSize"), false);
             case WARCHEST_TRAINING, MERCENARY_TRAINING -> new SettingTable(
                   ChaosCampaignPanel::getSkillStep,
                   MESSAGES.getString("skill"), true);

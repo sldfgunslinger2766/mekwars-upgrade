@@ -105,6 +105,36 @@ class ExchangePointsCommandTest extends CommandTestBase {
     }
 
     @Test
+    void theRateCanBeFixedForTheClansAndOthers() {
+        campaign.set("ChaosFixedExchangeRate", true).set("ChaosForceSize", "Binary");
+        assertEquals(new WarchestInfo(1000, 2000, 2000, 100), WarchestExchange.describe(hanse));
+        when(davion.isClan()).thenReturn(true);
+        assertEquals(new WarchestInfo(1000, 1000, 1000, 100), WarchestExchange.describe(hanse));
+
+        exchange("support#10#100");
+        assertBalance(990, 100);
+
+        // the fixed rate leaves no traces for the other one
+        campaign.set("ChaosFixedExchangeRate", false);
+        giveForce(4, SimpleTechLevel.INTRO);
+        assertEquals(new WarchestInfo(990, 50, 50, 90), WarchestExchange.describe(hanse));
+    }
+
+    @Test
+    void supportPointsExpireWithABattle() {
+        exchange("support#60#240");
+        points.addSupportPoints(3, 0);
+
+        WarchestExchange.expireSupportPoints(hanse);
+        assertBalance(940, 243);
+
+        campaign.set("ChaosSupportPointsExpire", true).set("ChaosAllowSupportToWarchest", false);
+        WarchestExchange.expireSupportPoints(hanse);
+        assertBalance(1000, 0);
+        assertMessage("have become 60 WP");
+    }
+
+    @Test
     void limitCountsForEachMonth() {
         exchange("support#100#400");
         exchange("support#1#4");
