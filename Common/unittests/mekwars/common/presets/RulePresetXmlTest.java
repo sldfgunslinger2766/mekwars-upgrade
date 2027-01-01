@@ -43,6 +43,7 @@ import java.util.List;
 import java.util.Map;
 
 import mekwars.common.chaos.ChaosSetting;
+import mekwars.common.chaos.RepairTimeSetting;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -62,7 +63,11 @@ class RulePresetXmlTest {
 
     @Test
     void aPresetIsTheSameAfterWritingAndReading() throws RulePresetException {
-        Map<String, String> values = new HashMap<>(Map.of("UseCampaignMonths", "true", "AllowSittingOut", "false"));
+        Map<String, String> values = new HashMap<>(Map.of("UseCampaignMonths", "true", "AllowSittingOut", "false",
+              "BattlesPerMonth", "2"));
+        for (RepairTimeSetting setting : RepairTimeSetting.values()) {
+            values.put(setting.getKey(), setting.getDefaultValue());
+        }
         for (ChaosSetting setting : ChaosSetting.values()) {
             values.put(setting.getKey(), setting.getDefaultValue());
         }
@@ -92,11 +97,11 @@ class RulePresetXmlTest {
 
     @Test
     void unknownSettingsAndWrongValuesAreReportedAndNotLoaded() throws RulePresetException {
-        RulePresetXml.Content content = read(START + setting("UseCampaignMonths", "yes")
+        RulePresetXml.Content content = read(START + setting("UseCampaignMonths", "yes") + setting("BattlesPerMonth", "11")
                                                   + setting("AdminPassword", "x") + setting("AllowSittingOut", "") + END);
 
         assertEquals(Map.of(), content.preset().values());
-        assertEquals(List.of("UseCampaignMonths", "AdminPassword", "AllowSittingOut"), content.ignored());
+        assertEquals(List.of("UseCampaignMonths", "BattlesPerMonth", "AdminPassword", "AllowSittingOut"), content.ignored());
     }
 
     @ParameterizedTest

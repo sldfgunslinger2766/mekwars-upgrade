@@ -54,6 +54,7 @@ import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.BuildingWithoutFactory;
 import mekwars.common.Unit;
 import mekwars.common.chaos.ChaosSetting;
+import mekwars.common.chaos.RepairTimeSetting;
 
 /**
  * @author Torren Oct 22, 2004 Loads the default settings for the server config If any configs are added please add them
@@ -1527,6 +1528,10 @@ public class DefaultServerOptions {
         // Campaign months: own time for each player, with a downtime between two battles
         defaults.setProperty("UseCampaignMonths", "false");
         defaults.setProperty("AllowSittingOut", "true");
+        defaults.setProperty("BattlesPerMonth", "1");
+        for (RepairTimeSetting setting : RepairTimeSetting.values()) {
+            defaults.setProperty(setting.getKey(), setting.getDefaultValue());
+        }
         for (ChaosSetting setting : ChaosSetting.values()) {
             defaults.setProperty(setting.getKey(), setting.getDefaultValue());
         }

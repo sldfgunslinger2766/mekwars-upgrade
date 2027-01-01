@@ -43,6 +43,7 @@ import java.util.function.Predicate;
 
 import mekwars.common.chaos.ChaosSetting;
 import mekwars.common.chaos.ChaosValue;
+import mekwars.common.chaos.RepairTimeSetting;
 
 /**
  * Server settings that belong together and are saved in one {@link RulePreset}. Only settings that are listed here are
@@ -67,6 +68,10 @@ public enum RulePresetGroup {
         Map<String, Predicate<String>> settings = new LinkedHashMap<>();
         for (String monthSwitch : List.of("UseCampaignMonths", "AllowSittingOut")) {
             settings.put(monthSwitch, ChaosValue.SWITCH::isValid);
+        }
+        settings.put("BattlesPerMonth", ChaosValue.BATTLES_PER_MONTH::isValid);
+        for (RepairTimeSetting setting : RepairTimeSetting.values()) {
+            settings.put(setting.getKey(), setting.getValue()::isValid);
         }
         for (ChaosSetting setting : ChaosSetting.values()) {
             settings.put(setting.getKey(), setting.getValue()::isValid);

@@ -386,6 +386,11 @@ class SPlayerTest {
         assertEquals(false, loaded.getPlayerMonth().isDowntime());
         assertEquals(true, loaded.getPlayerMonth().hasSatOut());
 
+        player.getPlayerMonth().load("cm:14:false:false:0:1:0:2:1");
+        loaded.fromString(player.toSaveText());
+        assertEquals(true, loaded.getPlayerMonth().isPause());
+        assertEquals(2, loaded.getPlayerMonth().getBattlesLeft());
+
         SPlayer old = new SPlayer();
         old.fromString(saved.replaceFirst("&cm:14:false:true[-:0-9]*", ""));
         assertEquals(1, old.getPlayerMonth().getNumber());

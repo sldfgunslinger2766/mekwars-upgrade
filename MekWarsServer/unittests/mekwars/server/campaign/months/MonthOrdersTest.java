@@ -49,6 +49,7 @@ import java.util.Hashtable;
 import java.util.List;
 import java.util.StringTokenizer;
 
+import mekwars.common.chaos.RepairTime;
 import mekwars.common.CampaignData;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
@@ -144,7 +145,7 @@ class MonthOrdersTest {
         assertEquals(4, month(hanse));
         assertTrue(hanse.getPlayerMonth().isDowntime());
         assertMessage("Hanse: AM:Carol has moved you to month 4");
-        assertMessage("Hanse: PL|SCM|4#true#false");
+        assertMessage("Hanse: PL|SCM|4#true#false#0#false#STANDARD");
         assertMessage("Carol: AM:Carol moved Hanse from month 1 to 4");
         assertMessage("moderators: Carol moved Hanse");
     }
@@ -248,7 +249,7 @@ class MonthOrdersTest {
 
     @Test
     void downtimeIsReopenedButNotOnDuty() {
-        hanse.getPlayerMonth().advance();
+        hanse.getPlayerMonth().advance(1);
         when(hanse.getDutyStatus()).thenReturn(SPlayer.STATUS_ACTIVE);
         send(new ModOpenDowntimeCommand(), "Hanse");
         assertFalse(hanse.getPlayerMonth().isDowntime());
@@ -313,5 +314,32 @@ class MonthOrdersTest {
         assertEquals(1, month(hanse));
         assertFalse(Files.exists(MonthGrants.FILE));
         assertMessage("does not use campaign months");
+    }
+
+    @Test
+    void monthsDuringAPauseBeginANewMonth() {
+        campaign.set("BattlesPerMonth", 2);
+        CampaignMonths.receiveGroupMonths(hanse);
+        PlayerMonth month = hanse.getPlayerMonth();
+        month.advance(2);
+        month.endBattle(2, RepairTime.STANDARD);
+        send(new ModCampaignMonthCommand(), "Hanse");
+        assertMessage("month 2, pause between two battles, battles left: 1");
+
+        send(new ModAdvanceMonthCommand(), "Hanse#1");
+        assertEquals(3, month(hanse));
+        assertFalse(month.isPause());
+        assertEquals(2, month.getBattlesLeft());
+
+        month.endBattle(2, RepairTime.STANDARD);
+        send(new AdminAdvanceMonthAllCommand(), "1");
+        assertEquals(4, month(hanse));
+        assertFalse(month.isPause());
+        assertEquals(2, month.getBattlesLeft());
+
+        month.endBattle(2, RepairTime.STANDARD);
+        send(new ModOpenDowntimeCommand(), "Hanse");
+        assertTrue(month.isDowntime());
+        assertEquals(0, month.getBattlesLeft());
     }
 }

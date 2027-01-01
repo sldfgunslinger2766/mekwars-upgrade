@@ -52,6 +52,7 @@ import mekwars.common.chaos.ChaosSetting;
 import mekwars.common.chaos.ContractRules;
 import mekwars.common.chaos.ContractRules.Term;
 import mekwars.common.chaos.MercenaryPilots;
+import mekwars.common.chaos.RepairTimeSetting;
 import mekwars.common.chaos.TrackResult;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -123,6 +124,20 @@ class SuppliedRulePresetsTest {
               hinterlands.getReputationRules().afterBattle(0, TrackResult.SUCCESSFUL, TrackResult.UNSUCCESSFUL));
         assertEquals(7, hinterlands.getReputationRules().afterContractBroken(10, 3500, 3500));
         assertTrue(hinterlands.getMercenaryRules().isUnitCountAllowed(1, 9, 0));
+    }
+
+    /** The book rolls for the time between two battles of a month; the older one always has the standard time. */
+    @Test
+    void onlyDraconisReachRollsForRepairTime() throws IOException {
+        Map<String, String> draconis = find("Draconis Reach").content().preset().values();
+        Map<String, String> hinterlands = find("Hinterlands").content().preset().values();
+
+        for (RepairTimeSetting setting : RepairTimeSetting.values()) {
+            String expected = (setting == RepairTimeSetting.ROLL) ? "true" : setting.getDefaultValue();
+            assertEquals(expected, draconis.get(setting.getKey()), setting.getKey());
+        }
+        assertEquals("false", hinterlands.get(RepairTimeSetting.ROLL.getKey()));
+        assertEquals("false", hinterlands.get(RepairTimeSetting.OMNI_READY.getKey()));
     }
 
     @Test

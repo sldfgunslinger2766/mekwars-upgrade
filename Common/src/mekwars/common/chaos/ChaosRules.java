@@ -38,6 +38,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
 
+import jakarta.annotation.Nullable;
 import megamek.logging.MMLogger;
 import mekwars.common.chaos.CampaignParts.PilotRules;
 import mekwars.common.chaos.CampaignParts.PriceSource;
@@ -49,6 +50,7 @@ import mekwars.common.chaos.PriceRules.Crew;
 import mekwars.common.chaos.PriceRules.Experience;
 import mekwars.common.chaos.PriceRules.Healing;
 import mekwars.common.chaos.PriceRules.Hiring;
+import mekwars.common.chaos.RepairRules.DamagedUnit;
 
 /**
  * Makes the rules of the Chaos Campaign from the settings of the operator. A value that is impossible or missing is
@@ -118,6 +120,20 @@ public final class ChaosRules {
     public int getRepairWaitHours() {
         return getNumber((getParts().repairs() == PriceSource.MERCENARIES) ? ChaosSetting.MERCENARY_REPAIR_WAIT_HOURS
                                : ChaosSetting.CHAOS_REPAIR_WAIT_HOURS);
+    }
+
+    /**
+     * @param unit   a unit before its repair
+     * @param isOmni {@code true} for an Omni unit
+     * @param time   the time for repairs between two battles of the same month, or {@code null} at any other time
+     *
+     * @return {@code true} if the unit misses the next battle after the repair; never without a Repair Shop
+     */
+    public boolean isWaitNeededFor(DamagedUnit unit, boolean isOmni, @Nullable RepairTime time) {
+        if (time != null) {
+            return hasRepairShop() && time.isWaitNeededFor(unit, isOmni, settings);
+        }
+        return getRepairs().filter(repairs -> repairs.repairWait().isNeededFor(unit)).isPresent();
     }
 
     /** @return {@code true} if units that players buy miss the next battle */

@@ -45,11 +45,13 @@ import megamek.common.equipment.AmmoType;
 import megamek.common.units.Entity;
 import mekwars.common.Unit;
 import mekwars.common.chaos.ChaosRules;
+import mekwars.common.chaos.RepairWait;
 import mekwars.common.util.MunitionUtils;
 import mekwars.common.util.unitdamage.LocationDamageHandler;
 import mekwars.common.util.unitdamage.RepairOffer;
 import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.common.util.unitdamage.UnitRestorer;
+import mekwars.server.campaign.months.CampaignMonths;
 
 /**
  * Repairs and rearms units for support points (SP). This is the system of repairs of the Chaos Campaign: no technicians, bays,
@@ -82,11 +84,20 @@ public final class RepairShop {
          */
         public static Service find(String key) {
             for (Service service : values()) {
-                if (service.key.equalsIgnoreCase(key)) {
+                if (service.isCalled(key)) {
                     return service;
                 }
             }
             throw new IllegalArgumentException("Unknown service: " + key);
+        }
+
+        /**
+         * @param word a word in a command
+         *
+         * @return {@code true} if it means this service
+         */
+        public boolean isCalled(String word) {
+            return key.equalsIgnoreCase(word.trim());
         }
 
         private boolean isWaiting(RepairOffer offer) {
@@ -122,7 +133,8 @@ public final class RepairShop {
             return;
         }
         Entity entity = unit.getEntity();
-        RepairOffer offer = RepairOffer.find(entity, getRules(), ammo -> isAvailable(player, ammo)).orElseThrow();
+        RepairOffer offer = RepairOffer.find(entity, getRules(), ammo -> isAvailable(player, ammo),
+              CampaignMonths.getPauseRepairTime(player)).orElseThrow();
         OptionalInt offered = service.getPrice(offer);
         if (offered.isEmpty()) {
             tell(player, service.key + ".nothing", getName(unit));
@@ -211,6 +223,19 @@ public final class RepairShop {
      */
     public static void endWaits(SPlayer player) {
         endWaits(player, false);
+    }
+
+    /**
+     * Ends the waits of a player whose month is over without the next battle: they only count in the same month. If the
+     * operator wants that repaired units also wait in the next month, the waits stay, or players could avoid them.
+     *
+     * @param player the player, who was between two battles of a month
+     */
+    public static void endWaitsOfPause(SPlayer player) {
+        boolean isOnlyForMonth = getRules().getRepairs().filter(rules -> rules.repairWait() == RepairWait.NONE).isPresent();
+        if (isOnlyForMonth) {
+            endWaits(player);
+        }
     }
 
     /**

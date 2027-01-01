@@ -39,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -46,6 +47,7 @@ import static org.mockito.Mockito.when;
 
 import java.nio.file.Path;
 import java.util.EnumSet;
+import java.util.List;
 
 import megamek.common.equipment.AmmoType;
 import megamek.common.equipment.EquipmentType;
@@ -53,10 +55,13 @@ import megamek.common.loaders.MekFileParser;
 import megamek.common.units.Entity;
 import megamek.common.units.Mek;
 import mekwars.common.Unit;
+import mekwars.common.chaos.RepairTime;
 import mekwars.server.campaign.RepairShop;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
+import mekwars.server.campaign.chaos.PlayerPoints;
 import mekwars.server.campaign.months.CampaignMonths;
+import mekwars.server.campaign.months.PlayerMonth;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -196,10 +201,10 @@ class RepairShopCommandTest extends CommandTestBase {
         RepairShop.endExpiredWaits(hanse);
         verify(unit, never()).setWaitsUntil(0);
 
-        CampaignMonths.endBattle(hanse, true);
+        CampaignMonths.endBattle(hanse, true, CampaignMonths.rollRepairTime());
         verify(unit, never()).setWaitsUntil(0);
 
-        CampaignMonths.endBattle(hanse, false);
+        CampaignMonths.endBattle(hanse, false, CampaignMonths.rollRepairTime());
         verify(unit).setWaitsUntil(0);
     }
 
@@ -215,5 +220,94 @@ class RepairShopCommandTest extends CommandTestBase {
         assertTrue(bought.isWaiting());
         bought.setWaitsUntil(System.currentTimeMillis() - 1);
         assertFalse(bought.isWaiting());
+    }
+
+    private PlayerMonth useMonths(int firstDie, int secondDie) {
+        campaign.set("UseCampaignMonths", true).set("BattlesPerMonth", 2).set("RepairTimeRoll", true);
+        doReturn(firstDie - 1, secondDie - 1).when(campaign.main()).getRandomNumber(6);
+        PlayerMonth month = new PlayerMonth();
+        month.load("cm:3:false:false:0:1:0:2:0");
+        when(hanse.getPlayerMonth()).thenReturn(month);
+        when(hanse.getPoints()).thenReturn(new PlayerPoints());
+        when(hanse.getDutyStatus()).thenReturn(SPlayer.STATUS_RESERVE);
+        CampaignMonths.endBattle(hanse, false, CampaignMonths.rollRepairTime());
+        return month;
+    }
+
+    private boolean isRefused(String... arguments) {
+        return CampaignMonths.getRefusal("REPAIRSHOP", List.of(arguments), hanse.getName()).isPresent();
+    }
+
+    @Test
+    void aHastyPauseOnlyAllowsArmorAndAmmunition() {
+        PlayerMonth month = useMonths(1, 1);
+        assertEquals(RepairTime.HASTY, month.getRepairTime());
+        assertMessage("2, hasty. Until then you can only rearm");
+
+        assertFalse(isRefused("repair", "5", "100"));
+        atlas.setInternal(1, Mek.LOC_LEFT_ARM);
+        assertTrue(isRefused("repair", "5", "300"));
+        assertFalse(isRefused("armor", "5", "100"));
+        assertFalse(isRefused("rearm", "5", "100"));
+    }
+
+    @Test
+    void theRollDecidesWhoMissesTheNextBattle() {
+        useMonths(3, 4);
+        atlas.setInternal(1, Mek.LOC_LEFT_ARM);
+        assertFalse(isRefused("repair", "5", "300"));
+        send(command, "repair#5#300", hanse);
+        verify(unit).setWaitsUntil(anyLong());
+        assertMessage("7, standard");
+    }
+
+    @Test
+    void withExtendedTimeADamagedUnitIsReady() {
+        useMonths(5, 5);
+        atlas.setInternal(1, Mek.LOC_LEFT_ARM);
+        send(command, "repair#5#300", hanse);
+        verify(hanse).addSupportPoints(-300);
+        verify(unit, never()).setWaitsUntil(anyLong());
+    }
+
+    @Test
+    void theEndOfTheMonthEndsTheWaitUnlessTheOperatorWantsIt() {
+        when(unit.getWaitsUntil()).thenReturn(Long.MAX_VALUE);
+        useMonths(3, 4);
+        clearInvocations(unit);
+        campaign.set("ChaosRepairWait", "Damaged");
+        CampaignMonths.endEarly(hanse);
+        verify(unit, never()).setWaitsUntil(0);
+
+        useMonths(3, 4);
+        clearInvocations(unit);
+        campaign.set("ChaosRepairWait", "None");
+        CampaignMonths.endEarly(hanse);
+        verify(unit).setWaitsUntil(0);
+    }
+
+    @Test
+    void theRollIsSavedAndEndsWithThePause() {
+        PlayerMonth month = useMonths(6, 6);
+        PlayerMonth loaded = new PlayerMonth();
+        loaded.load(month.toSaveText());
+        assertEquals(RepairTime.FULL, loaded.getRepairTime());
+
+        loaded.load("cm:3:false:false:0:1:0:1:1");
+        assertTrue(loaded.isPause());
+        assertEquals(RepairTime.STANDARD, loaded.getRepairTime());
+
+        CampaignMonths.endEarly(hanse);
+        assertEquals(RepairTime.STANDARD, month.getRepairTime());
+    }
+
+    @Test
+    void nobodyRollsWithoutTheSettingMonthsOrShop() {
+        campaign.set("UseCampaignMonths", true).set("RepairTimeRoll", false);
+        assertEquals(new CampaignMonths.RepairTimeRoll(0, RepairTime.STANDARD), CampaignMonths.rollRepairTime());
+        campaign.set("RepairTimeRoll", true).set("UseCampaignMonths", false);
+        assertEquals(0, CampaignMonths.rollRepairTime().dice());
+        campaign.set("UseCampaignMonths", true).set("CampaignSystem", "Classic");
+        assertEquals(0, CampaignMonths.rollRepairTime().dice());
     }
 }

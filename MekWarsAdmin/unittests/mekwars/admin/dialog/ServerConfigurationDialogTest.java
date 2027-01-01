@@ -58,6 +58,7 @@ import mekwars.admin.dialog.serverConfigDialogs.CampaignMonthsPanel;
 import mekwars.admin.dialog.serverConfigDialogs.ChaosCampaignPanel;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.chaos.ChaosSetting;
+import mekwars.common.chaos.RepairTimeSetting;
 import mekwars.common.presets.RulePresetGroup;
 import org.jdatepicker.JDatePicker;
 import org.junit.jupiter.api.BeforeEach;
@@ -220,8 +221,16 @@ class ServerConfigurationDialogTest {
         }
         when(client.getServerConfigs("UseCampaignMonths")).thenReturn("false");
         when(client.getServerConfigs("AllowSittingOut")).thenReturn("false");
+        when(client.getServerConfigs("BattlesPerMonth")).thenReturn("2");
+        for (RepairTimeSetting setting : RepairTimeSetting.values()) {
+            when(client.getServerConfigs(setting.getKey())).thenReturn(setting.getDefaultValue());
+        }
         dialog.findAndPopulateTextAndCheckBoxes(pages);
         for (ChaosSetting setting : ChaosSetting.values()) {
+            assertEquals(setting.getDefaultValue(), ServerConfigurationDialog.getFieldValue(pages, setting.getKey()));
+        }
+        assertEquals("2", ServerConfigurationDialog.getFieldValue(pages, "BattlesPerMonth"));
+        for (RepairTimeSetting setting : RepairTimeSetting.values()) {
             assertEquals(setting.getDefaultValue(), ServerConfigurationDialog.getFieldValue(pages, setting.getKey()));
         }
         dialog.findAndSaveConfigs(pages);

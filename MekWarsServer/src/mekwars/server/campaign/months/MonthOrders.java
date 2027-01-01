@@ -42,6 +42,7 @@ import java.util.Map;
 import megamek.logging.MMLogger;
 import mekwars.common.House;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.RepairShop;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotPlayers;
@@ -63,7 +64,8 @@ public final class MonthOrders {
     private MonthOrders() {}
 
     /**
-     * Gives a player months, whether they have a downtime or are ready. This state stays as it is.
+     * Gives a player months, whether they have a downtime or are ready. A downtime stays; otherwise the player has all
+     * battles of the new month.
      *
      * @param staff       who gives the order
      * @param playerName  the player, who may be offline
@@ -77,7 +79,11 @@ public final class MonthOrders {
         }
         PlayerMonth month = player.getPlayerMonth();
         int before = month.getNumber();
-        month.add(months);
+        boolean isPause = month.isPause();
+        month.add(months, CampaignMonths.getBattlesPerMonth());
+        if (isPause) {
+            RepairShop.endWaitsOfPause(player);
+        }
         changed(staff, player, before, "staffAdvanced");
     }
 
@@ -155,7 +161,11 @@ public final class MonthOrders {
             return;
         }
         PlayerMonth month = player.getPlayerMonth();
+        boolean isPause = month.isPause();
         if (month.reopenDowntime()) {
+            if (isPause) {
+                RepairShop.endWaitsOfPause(player);
+            }
             changed(staff, player, month.getNumber(), "staffDowntime");
         } else {
             tell(staff, CampaignMonths.getText("staffHasDowntime", player.getName()));
@@ -202,8 +212,9 @@ public final class MonthOrders {
             }
             name = player.getName();
             PlayerMonth month = player.getPlayerMonth();
-            text.append(CampaignMonths.getText(month.isDowntime() ? "staffStatusDowntime" : "staffStatusReady", name,
-                  String.valueOf(month.getNumber())));
+            String key = month.isPause() ? "staffStatusPause" : "staffStatusReady";
+            text.append(CampaignMonths.getText(month.isDowntime() ? "staffStatusDowntime" : key, name,
+                  String.valueOf(month.getNumber()), String.valueOf(month.getBattlesLeft())));
         }
         for (String line : MonthHistory.read(name, HISTORY_LINES)) {
             text.append("<br>").append(line);

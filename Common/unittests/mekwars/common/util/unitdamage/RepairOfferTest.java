@@ -57,6 +57,7 @@ import megamek.common.units.Tank;
 import mekwars.common.chaos.ChaosRules;
 import mekwars.common.chaos.ChaosSetting;
 import mekwars.common.chaos.RepairRules.Condition;
+import mekwars.common.chaos.RepairTime;
 import mekwars.common.util.UnitUtils;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -207,6 +208,33 @@ class RepairOfferTest {
     }
 
     @Test
+    void aHastyRepairIsOnlyForArmor() throws Exception {
+        Entity atlas = load(MEK);
+        atlas.setArmor(1, Mek.LOC_HEAD);
+        RepairOffer armorOnly = RepairOffer.find(atlas, rules(Map.of()), ammo -> true, RepairTime.HASTY).orElseThrow();
+        assertEquals(OptionalInt.of(100), armorOnly.repair());
+        assertFalse(armorOnly.isWaitingAfterRepair());
+
+        atlas.setInternal(1, Mek.LOC_LEFT_ARM);
+        RepairOffer offer = RepairOffer.find(atlas, rules(Map.of()), ammo -> true, RepairTime.HASTY).orElseThrow();
+        assertEquals(OptionalInt.empty(), offer.repair());
+        assertEquals(OptionalInt.of(100), offer.armor());
+        assertFalse(offer.isEmpty());
+    }
+
+    @Test
+    void duringAPauseTheTimeDecidesWhoWaits() throws Exception {
+        Entity atlas = load(MEK);
+        atlas.setInternal(1, Mek.LOC_LEFT_ARM);
+        ChaosRules rules = rules(Map.of("ChaosRepairWait", "Armor"));
+
+        assertTrue(RepairOffer.find(atlas, rules, ammo -> true, RepairTime.STANDARD).orElseThrow().isWaitingAfterRepair());
+        RepairOffer extended = RepairOffer.find(atlas, rules, ammo -> true, RepairTime.EXTENDED).orElseThrow();
+        assertFalse(extended.isWaitingAfterRepair());
+        assertFalse(extended.isWaitingAfterArmor());
+    }
+
+    @Test
     void damagedArmorHasTheLowPriceOfTheRules() throws Exception {
         Entity atlas = load(MEK);
         atlas.setArmor(1, Mek.LOC_HEAD);
@@ -249,7 +277,7 @@ class RepairOfferTest {
         assertFalse(UnitAssessment.isDamaged(atlas));
         assertEquals(OptionalInt.empty(), offer(atlas).repair());
         assertTrue(offer(atlas).rearm().isPresent());
-        RepairOffer without = RepairOffer.find(atlas, rules(Map.of()), ammo -> false).orElseThrow();
+        RepairOffer without = RepairOffer.find(atlas, rules(Map.of()), ammo -> false, null).orElseThrow();
         assertTrue(without.isEmpty());
     }
 
@@ -304,7 +332,7 @@ class RepairOfferTest {
 
     @Test
     void classicRepairsHaveNoOffer() throws Exception {
-        assertTrue(RepairOffer.find(load(MEK), rules(Map.of("CampaignSystem", "Classic")), ammo -> true).isEmpty());
+        assertTrue(RepairOffer.find(load(MEK), rules(Map.of("CampaignSystem", "Classic")), ammo -> true, null).isEmpty());
     }
 
     private RepairOffer offer(Entity unit) {
@@ -312,7 +340,7 @@ class RepairOfferTest {
     }
 
     private RepairOffer offer(Entity unit, Map<String, String> settings) {
-        return RepairOffer.find(unit, rules(settings), ammo -> true).orElseThrow();
+        return RepairOffer.find(unit, rules(settings), ammo -> true, null).orElseThrow();
     }
 
     private ChaosRules rules(Map<String, String> changes) {

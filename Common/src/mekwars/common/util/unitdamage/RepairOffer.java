@@ -39,6 +39,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Predicate;
 
+import jakarta.annotation.Nullable;
 import megamek.common.SimpleTechLevel;
 import megamek.common.equipment.AmmoMounted;
 import megamek.common.equipment.AmmoType;
@@ -50,6 +51,7 @@ import mekwars.common.chaos.RepairRules;
 import mekwars.common.chaos.RepairRules.AmmoLevel;
 import mekwars.common.chaos.RepairRules.Condition;
 import mekwars.common.chaos.RepairRules.DamagedUnit;
+import mekwars.common.chaos.RepairTime;
 
 /**
  * What the Repair Shop can do for a unit, and its prices in support points (SP). The client shows the offer, and the server
@@ -67,20 +69,25 @@ public record RepairOffer(OptionalInt repair, OptionalInt armor, OptionalInt rea
      * @param unit        a unit
      * @param rules       the rules of the campaign
      * @param isAvailable decides for each kind of ammunition whether the player can get it
+     * @param time        the time for repairs between two battles of the same month, or {@code null} at any other time
      *
      * @return the offer, or empty if the campaign has no Repair Shop
      */
-    public static Optional<RepairOffer> find(Entity unit, ChaosRules rules, Predicate<AmmoType> isAvailable) {
+    public static Optional<RepairOffer> find(Entity unit, ChaosRules rules, Predicate<AmmoType> isAvailable,
+          @Nullable RepairTime time) {
+        DamagedUnit damage = UnitAssessment.assess(unit);
+        boolean isRepairPossible = (time == null) || time.isCompleteRepairPossible(damage);
         return rules.getRepairs().map(repairs -> new RepairOffer(
-              getRepairPrice(unit, repairs, rules.getTrooperPrices().orElseThrow()), getArmorPrice(unit, repairs),
-              getRearmPrice(unit, repairs, isAvailable),
-              repairs.repairWait().isNeededFor(UnitAssessment.assess(unit)),
-              repairs.repairWait().isNeededFor(UnitAssessment.assessArmor(unit))));
+              isRepairPossible ? getRepairPrice(unit, repairs, rules.getTrooperPrices().orElseThrow())
+                    : OptionalInt.empty(),
+              getArmorPrice(unit, repairs), getRearmPrice(unit, repairs, isAvailable),
+              rules.isWaitNeededFor(damage, unit.isOmni(), time),
+              rules.isWaitNeededFor(UnitAssessment.assessArmor(unit), unit.isOmni(), time)));
     }
 
     /** @return {@code true} if the unit needs nothing */
     public boolean isEmpty() {
-        return repair.isEmpty() && rearm.isEmpty();
+        return repair.isEmpty() && armor.isEmpty() && rearm.isEmpty();
     }
 
     private static OptionalInt getRepairPrice(Entity unit, RepairRules repairs, PriceRules prices) {

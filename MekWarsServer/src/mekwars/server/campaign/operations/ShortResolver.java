@@ -453,6 +453,7 @@ public class ShortResolver {
          * Send messages to the players, remove them from fighting status, and
          * inform them of any immunity they may have received.
          */
+        CampaignMonths.RepairTimeRoll repairTime = CampaignMonths.rollRepairTime();
         for (mekwars.server.campaign.SPlayer currPlayer : allPlayers.values()) {
 
             // send messages
@@ -507,7 +508,7 @@ public class ShortResolver {
 
             // set immunity && make unbusy
             CampaignMain.campaignMain.getImmunityThread().addImmunePlayer(currPlayer);
-            boolean hasDowntime = CampaignMonths.endBattle(currPlayer, nonDestructionMode);
+            boolean hasDowntime = CampaignMonths.endBattle(currPlayer, nonDestructionMode, repairTime);
             if (so.isFromReserve() || hasDowntime) {
                 currPlayer.setFighting(false, true);
             } else {
@@ -813,8 +814,10 @@ public class ShortResolver {
         // set immunity && make unbusy
         LOGGER.debug("Autoreporting debug [" + so.getShortID() + "]:" + "set immunity && make unbusy");
         CampaignMain.campaignMain.getImmunityThread().addImmunePlayer(winner);
-        boolean hasDowntime = (winner != null) && CampaignMonths.endBattle(winner, nonDestructionMode);
-        CampaignMonths.endBattle(loser, nonDestructionMode);
+        CampaignMonths.RepairTimeRoll repairTime = CampaignMonths.rollRepairTime();
+        boolean hasDowntime = (winner != null)
+                                    && CampaignMonths.endBattle(winner, nonDestructionMode, repairTime);
+        CampaignMonths.endBattle(loser, nonDestructionMode, repairTime);
         if ((so.isFromReserve() || hasDowntime) && (winner != null)) {
             winner.setFighting(false, true);// return AFR players to reserve
         } else if (winner != null) {

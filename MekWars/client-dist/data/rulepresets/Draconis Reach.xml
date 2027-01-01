@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?><rulePreset group="ChaosCampaign" version="1">
     <name>Draconis Reach</name>
     <description>Chaos Campaign: Mercenaries with named pilots, 17 contract steps and Reputation for each contract. BV takes the place of battlefield support points. The values of the Chaos Campaign stay as they are.</description>
+    <setting name="RepairTimeRoll">true</setting>
+    <setting name="RepairTimeHastyUpTo">2</setting>
+    <setting name="RepairTimeStandardUpTo">9</setting>
+    <setting name="RepairTimeExtendedUpTo">11</setting>
+    <setting name="RepairTimeOmniReady">true</setting>
     <setting name="CampaignSystem">ChaosCampaignMercenaries</setting>
     <setting name="AllowSupportPointTransfer">false</setting>
     <setting name="MercenaryStartSupportPoints">3000</setting>

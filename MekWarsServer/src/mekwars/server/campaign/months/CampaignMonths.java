@@ -34,11 +34,16 @@
 package mekwars.server.campaign.months;
 
 import java.text.MessageFormat;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.Set;
 
+import jakarta.annotation.Nullable;
+import mekwars.common.chaos.ChaosValue;
+import mekwars.common.chaos.RepairTime;
+import mekwars.common.chaos.RepairTimeSetting;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.RepairShop;
 import mekwars.server.campaign.SPlayer;
@@ -57,7 +62,54 @@ public final class CampaignMonths {
     static final Set<String> BATTLE_COMMANDS = Set.of("ACCEPTATTACKFROMRESERVE", "ACTIVATE", "ATTACK",
           "ATTACKFROMRESERVE", "DEFEND", "JOINATTACK");
 
+    private static final int DEFAULT_BATTLES = 1;
+
+    private static final int DIE_SIDES = 6;
+
+    /**
+     * How much time there is for repairs after a battle. It is the same for both sides.
+     *
+     * @param dice the sum of 2D6, or 0 if nobody rolled because the operator does not want it
+     * @param time the time for repairs
+     */
+    public record RepairTimeRoll(int dice, RepairTime time) {}
+
     private CampaignMonths() {}
+
+    /**
+     * Rolls the time for repairs after a battle. Call this once for a battle and give the result to
+     * {@link #endBattle(SPlayer, boolean, RepairTimeRoll)} for each player.
+     *
+     * @return the result; without the setting {@code RepairTimeRoll}, months or a Repair Shop always the standard time
+     */
+    public static RepairTimeRoll rollRepairTime() {
+        CampaignMain campaign = CampaignMain.campaignMain;
+        boolean isRolling = isEnabled()
+                                  && campaign.isUsingRepairShop()
+                                  && Boolean.parseBoolean(RepairTimeSetting.ROLL.read(campaign::getConfig));
+        if (!isRolling) {
+            return new RepairTimeRoll(0, RepairTime.STANDARD);
+        }
+        int dice = campaign.getRandomNumber(DIE_SIDES) + campaign.getRandomNumber(DIE_SIDES) + 2;
+        return new RepairTimeRoll(dice, RepairTime.find(dice, campaign::getConfig));
+    }
+
+    /**
+     * @param player a player
+     *
+     * @return the time for repairs if the player is between two battles of the same month, otherwise {@code null}
+     */
+    @Nullable
+    public static RepairTime getPauseRepairTime(SPlayer player) {
+        PlayerMonth month = isEnabled() ? player.getPlayerMonth() : null;
+        return ((month != null) && month.isPause()) ? month.getRepairTime() : null;
+    }
+
+    /** What players can do in a pause depends on the kind of repairs and on the time for them. */
+    private static String getPauseServices(PlayerMonth month) {
+        boolean hasShop = CampaignMain.campaignMain.isUsingRepairShop();
+        return getText(hasShop ? ("pauseServices." + month.getRepairTime()) : "pauseServices");
+    }
 
     /**
      * @return {@code true} if the operator has turned on campaign months
@@ -67,14 +119,23 @@ public final class CampaignMonths {
     }
 
     /**
+     * @return how many battles a player can fight in a month before the downtime. With 0 nobody can fight
+     */
+    static int getBattlesPerMonth() {
+        String battles = CampaignMain.campaignMain.getConfig("BattlesPerMonth");
+        return ChaosValue.BATTLES_PER_MONTH.isValid(battles) ? Integer.parseInt(battles) : DEFAULT_BATTLES;
+    }
+
+    /**
      * Checks a command before it is carried out.
      *
-     * @param command  the name of the command
-     * @param userName who sent it, not always a player
+     * @param command   the name of the command
+     * @param arguments what follows the name
+     * @param userName  who sent it, not always a player
      *
      * @return the reason for the player if the command is not possible in their month, otherwise nothing
      */
-    public static Optional<String> getRefusal(String command, String userName) {
+    public static Optional<String> getRefusal(String command, List<String> arguments, String userName) {
         SPlayer player = isEnabled() ? CampaignMain.campaignMain.getPlayer(userName) : null;
         if (player == null) {
             return Optional.empty();
@@ -88,7 +149,14 @@ public final class CampaignMonths {
         if (DowntimeActivity.ofCommand(command).isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(getText(canSitOut(month) ? "noServiceSitOut" : "noService"));
+        if (!month.isPause()) {
+            return Optional.of(getText(canSitOut(month) ? "noServiceSitOut" : "noService"));
+        }
+        if (player.getDutyStatus() != SPlayer.STATUS_RESERVE) {
+            return Optional.of(getText("noServiceOnDuty"));
+        }
+        boolean isPossible = DowntimeActivity.isPossibleInPause(command, arguments, player);
+        return isPossible ? Optional.empty() : Optional.of(getText("noServicePause", getPauseServices(month)));
     }
 
     /**
@@ -101,14 +169,15 @@ public final class CampaignMonths {
     }
 
     /**
-     * Begins the downtime of a player whose battle has a result.
+     * Begins the downtime of a player whose battle has a result, or a pause if the month has more battles.
      *
      * @param player           a player of the battle
      * @param isWithoutEffects {@code true} if the battle was only for training, which takes no time
+     * @param roll             the time for repairs after this battle
      *
-     * @return {@code true} if the downtime has begun, so that the player must leave the front lines
+     * @return {@code true} if the downtime or a pause has begun, so that the player must leave the front lines
      */
-    public static boolean endBattle(SPlayer player, boolean isWithoutEffects) {
+    public static boolean endBattle(SPlayer player, boolean isWithoutEffects, RepairTimeRoll roll) {
         if (isWithoutEffects || BotPlayers.isBot(player.getName())) {
             return false;
         }
@@ -117,10 +186,19 @@ public final class CampaignMonths {
             return false;
         }
         PlayerMonth month = player.getPlayerMonth();
-        month.openDowntime();
+        boolean isDowntime = month.endBattle(getBattlesPerMonth(), roll.time());
+        String number = String.valueOf(month.getNumber());
+        String battlesLeft = String.valueOf(month.getBattlesLeft());
         player.setSave();
-        MonthHistory.add(player.getName(), getText("historyBattle", String.valueOf(month.getNumber())));
-        tell(player, getText("downtime", String.valueOf(month.getNumber()), next(month)));
+        if (isDowntime) {
+            MonthHistory.add(player.getName(), getText("historyBattle", number));
+            tell(player, getText("downtime", number, next(month)));
+        } else {
+            String dice = (roll.dice() > 0) ? getText("repairTimeRoll", String.valueOf(roll.dice()),
+                  getText("repairTime." + roll.time())) : "";
+            MonthHistory.add(player.getName(), getText("historyPause", number, battlesLeft, dice));
+            tell(player, getText("pause", number, battlesLeft, getPauseServices(month), dice));
+        }
         sendMonth(player);
         return true;
     }
@@ -134,18 +212,50 @@ public final class CampaignMonths {
         PlayerMonth month = player.getPlayerMonth();
         if (!isEnabled()) {
             tell(player, getText("disabled"));
-        } else if (month.advance()) {
+        } else if (month.advance(getBattlesPerMonth())) {
+            String number = String.valueOf(month.getNumber());
             player.setSave();
-            MonthHistory.add(player.getName(), getText("historyAdvanced", String.valueOf(month.getNumber())));
-            tell(player, getText("advanced", String.valueOf(month.getNumber())));
+            if (month.isDowntime()) {
+                MonthHistory.add(player.getName(), getText("historyNoBattle", number));
+                tell(player, getText("advancedNoBattle", number, next(month)));
+            } else {
+                MonthHistory.add(player.getName(), getText("historyAdvanced", number));
+                tell(player, getText("advanced", number, String.valueOf(month.getBattlesLeft())));
+            }
             sendMonth(player);
         } else {
-            tell(player, getText("noDowntime", String.valueOf(month.getNumber())));
+            tell(player, getText(month.isPause() ? "noDowntimePause" : "noDowntime", String.valueOf(month.getNumber())));
         }
     }
 
     /**
-     * Gives a player a downtime without a battle, or tells them why not.
+     * Begins the downtime of a player who has fought in this month and does not want the other battles, or tells them why
+     * not.
+     *
+     * @param player the player
+     */
+    public static void endEarly(SPlayer player) {
+        PlayerMonth month = player.getPlayerMonth();
+        if (!isEnabled()) {
+            tell(player, getText("disabled"));
+        } else if (month.isDowntime()) {
+            tell(player, getText("alreadyDowntime", next(month)));
+        } else if (!month.isPause()) {
+            tell(player, getText(canSitOut(month) ? "noBattleYetSitOut" : "noBattleYet"));
+        } else if (player.getDutyStatus() != SPlayer.STATUS_RESERVE) {
+            tell(player, getText("endEarlyOnDuty"));
+        } else if (month.endEarly()) {
+            RepairShop.endWaitsOfPause(player);
+            player.setSave();
+            MonthHistory.add(player.getName(), getText("historyEndedEarly", String.valueOf(month.getNumber())));
+            tell(player, getText("downtime", String.valueOf(month.getNumber()), next(month)));
+            sendMonth(player);
+        }
+    }
+
+    /**
+     * Gives a player a downtime without a battle, or tells them why not. During a pause this is the same as
+     * {@link #endEarly(SPlayer)}, because the player has fought in this month.
      *
      * @param player the player
      */
@@ -153,6 +263,8 @@ public final class CampaignMonths {
         PlayerMonth month = player.getPlayerMonth();
         if (!isEnabled()) {
             tell(player, getText("disabled"));
+        } else if (month.isPause()) {
+            endEarly(player);
         } else if (!CampaignMain.campaignMain.getBooleanConfig("AllowSittingOut")) {
             tell(player, getText("sitOutForbidden"));
         } else if (player.getDutyStatus() != SPlayer.STATUS_RESERVE) {
@@ -179,8 +291,13 @@ public final class CampaignMonths {
             return;
         }
         PlayerMonth month = player.getPlayerMonth();
-        String key = month.isDowntime() ? "statusDowntime" : (canSitOut(month) ? "statusReadySitOut" : "statusReady");
-        tell(player, getText(key, String.valueOf(month.getNumber()), next(month)));
+        String number = String.valueOf(month.getNumber());
+        if (month.isDowntime()) {
+            tell(player, getText("statusDowntime", number, next(month)));
+        } else {
+            String key = month.isPause() ? "pause" : (canSitOut(month) ? "statusReadySitOut" : "statusReady");
+            tell(player, getText(key, number, String.valueOf(month.getBattlesLeft()), getPauseServices(month), ""));
+        }
     }
 
     /**
@@ -190,7 +307,11 @@ public final class CampaignMonths {
      * @param player the player
      */
     public static void receiveGroupMonths(SPlayer player) {
+        boolean isPause = getPauseRepairTime(player) != null;
         int added = isEnabled() ? MonthGrants.receive(player) : 0;
+        if (isPause && (added > 0)) {
+            RepairShop.endWaitsOfPause(player);
+        }
         if (added > 0) {
             tell(player, getText("groupMonths", String.valueOf(added),
                   String.valueOf(player.getPlayerMonth().getNumber())));
@@ -206,7 +327,8 @@ public final class CampaignMonths {
         if (isEnabled()) {
             PlayerMonth month = player.getPlayerMonth();
             CampaignMain.campaignMain.toUser("PL|SCM|" + month.getNumber() + "#" + month.isDowntime() + "#"
-                                                   + canSitOut(month), player.getName(), false);
+                                                   + canSitOut(month) + "#" + month.getBattlesLeft() + "#"
+                                                   + month.isPause() + "#" + month.getRepairTime(), player.getName(), false);
             // a new month has a new limit
             WarchestExchange.send(player);
         }
@@ -224,6 +346,7 @@ public final class CampaignMonths {
 
     private static boolean canSitOut(PlayerMonth month) {
         return !month.isDowntime()
+                     && !month.isPause()
                      && !month.hasSatOut()
                      && CampaignMain.campaignMain.getBooleanConfig("AllowSittingOut");
     }

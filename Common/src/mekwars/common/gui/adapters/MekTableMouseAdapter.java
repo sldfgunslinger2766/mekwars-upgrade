@@ -3106,7 +3106,8 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
     private void addRepairShopMenu(JPopupMenu popup, CUnit unit) {
         IClient client = chqPanel.getClient();
         RepairOffer offer = RepairOffer.find(unit.getEntity(), new ChaosRules(client::getServerConfigs),
-              ammo -> !MunitionUtils.isBanned(client.getData().getServerBannedAmmo(), ammo)).orElseThrow();
+              ammo -> !MunitionUtils.isBanned(client.getData().getServerBannedAmmo(), ammo),
+              client.getPlayer().getCampaignMonth().getPauseRepairTime()).orElseThrow();
         if (offer.isEmpty()) {
             return;
         }
