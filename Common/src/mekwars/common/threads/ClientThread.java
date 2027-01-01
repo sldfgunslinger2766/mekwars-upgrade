@@ -81,6 +81,7 @@ import mekwars.common.campaign.CArmy;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.bot.PlayerBots;
 import mekwars.common.campaign.clientutils.BattleClient;
+import mekwars.common.campaign.clientutils.DeploymentZone;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.UnitUtils;
 
@@ -313,6 +314,7 @@ public class ClientThread extends Thread implements CloseClientListener {
                 Thread.sleep(50);
             }
 
+            MapSettings battleMap = mmClient.getGame().getMapSettings();
             // Let's start with the environment set first then do everything else.
             if ((client.getCurrentEnvironment() != null) && (mmClient.getGame().getPhase() == GamePhase.LOUNGE)) {
                 PlanetEnvironment environment = client.getCurrentEnvironment();
@@ -335,6 +337,8 @@ public class ClientThread extends Thread implements CloseClientListener {
 
                 mapSettings.setMedium(client.getMapMedium());
                 mmClient.sendMapSettings(mapSettings);
+                // the answer of the host may take a moment
+                battleMap = mapSettings;
 
                 AdvancedTerrain aTerrain = client.getCurrentAdvancedTerrain();
                 if (aTerrain != null) {
@@ -441,12 +445,8 @@ public class ClientThread extends Thread implements CloseClientListener {
 
                     // Set the correct home edge for off-board units
                     if (entity.isOffBoard()) {
-                        OffBoardDirection direction = switch (client.getPlayerStartingEdge()) {
-                            case 4, 14 -> OffBoardDirection.EAST;
-                            case 5, 6, 7, 15, 16, 17 -> OffBoardDirection.SOUTH;
-                            case 8, 18 -> OffBoardDirection.WEST;
-                            default -> OffBoardDirection.NORTH;
-                        };
+                        OffBoardDirection direction = DeploymentZone.getOffBoardDirection(
+                              client.getPlayerStartingEdge());
                         entity.setOffBoard(entity.getOffBoardDistance(), direction);
                     }
 
@@ -500,7 +500,7 @@ public class ClientThread extends Thread implements CloseClientListener {
                 }
 
                 if (client.getPlayerStartingEdge() != Buildings.EDGE_UNKNOWN) {
-                    mmClient.getLocalPlayer().setStartingPos(client.getPlayerStartingEdge());
+                    DeploymentZone.assign(mmClient.getLocalPlayer(), client.getPlayerStartingEdge(), battleMap);
                     playerUpdate = true;
                 }
 

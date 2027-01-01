@@ -53,6 +53,7 @@ import megamek.common.units.Entity;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.bot.BotBattleSettings;
 import mekwars.common.campaign.bot.PlayerBots;
+import mekwars.common.campaign.clientutils.DeploymentZone;
 
 /**
  * Lets MegaMek's bot fight one battle on this host, and then ends the program. The exit code tells the campaign server
@@ -163,7 +164,8 @@ class BotBattle implements Runnable {
     private void addGarrison(List<Entity> units) {
         Player player = bot.getLocalPlayer();
         player.setTeam(DEFENDER_TEAM);
-        player.setStartingPos(settings.startingEdge());
+        // the attacker may not have sent the map yet, so moveAwayFromEdge() follows when the battle begins
+        player.setStartingPos(DeploymentZone.getStartingPosition(settings.startingEdge()));
         player.setNbrMFConventional(settings.conventionalMines());
         player.setNbrMFVibra(settings.vibraMines());
         bot.sendPlayerInfo();
@@ -172,6 +174,23 @@ class BotBattle implements Runnable {
         }
         bot.sendAddEntity(units);
         LOGGER.info("{} joined with {} units.", settings.botName(), units.size());
+    }
+
+    /**
+     * Sets how far a deep deployment zone of the bot is away from the edge. This needs the final size of the map, so it
+     * happens on the host when the battle begins. MegaMek sends the players to all clients before they deploy.
+     */
+    void moveAwayFromEdge() {
+        if (bot != null) {
+            moveAwayFromEdge(game.getPlayer(bot.getLocalPlayerNumber()));
+        }
+    }
+
+    /** @param player the player of the bot in the game on this host */
+    void moveAwayFromEdge(Player player) {
+        if (DeploymentZone.isDeep(settings.startingEdge())) {
+            player.setStartOffset(DeploymentZone.getOffset(settings.startingEdge(), game.getMapSettings()));
+        }
     }
 
     /**

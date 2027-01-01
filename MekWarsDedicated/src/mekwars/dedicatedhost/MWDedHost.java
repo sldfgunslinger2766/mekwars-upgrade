@@ -867,6 +867,7 @@ public final class MWDedHost extends GameHost implements IClient {
     @Override
     protected void hideUnits() {
         if (runningBattle != null) {
+            runningBattle.moveAwayFromEdge();
             runningBattle.hideUnits();
         }
     }
