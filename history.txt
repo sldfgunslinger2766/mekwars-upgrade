@@ -31,13 +31,13 @@ New MM 0.49
 + Chaos Campaign: players have support points (SP), and the training of pilots costs SP instead of experience, for gunnery,
   piloting and special abilities. The prices are on the pages of the Chaos Campaign (new: ChaosAbilityPrice,
   MercenaryAbilityPrice). "Players Level Pilots" must be on; an ability is for sale if its number for the unit type is above
-  0. Battles do not pay SP yet: give them with the new command grantsupportpoints#player#amount (Moderator menu).
+  0. Battles pay WP, not SP. Staff can give SP with the new command grantsupportpoints#player#amount (Moderator menu).
   Classic campaigns do not change.
 + Chaos Campaign: players have warchest points (WP), shown in the player panel. The button "Exchange..." there turns them into
   SP, and back if the operator allows it (ChaosAllowSupportToWarchest). The rate depends on the number of lances
   (ChaosUnitsPerFormation, 4 by default) and the technology of the units. ChaosWarchestPointsPerMonth is the limit: for each
   campaign month of the player, or for each calendar month if UseCampaignMonths is off. With campaign months the exchange
-  is only possible in the downtime. Staff can give WP with grantwarchestpoints#player#amount. Battles do not pay WP yet.
+  is only possible in the downtime. Staff can give WP with grantwarchestpoints#player#amount.
 + Server Creation Wizard: the page for the server asks for the campaign system and for the WP and SP of a new player.
 + Chaos Campaign: the Repair Shop repairs and rearms units of all types for SP, at once and without technicians: Meks,
   vehicles, fighters, ProtoMeks, battle armor and infantry. They keep their damage and used ammunition after a battle, and
@@ -162,6 +162,14 @@ New MM 0.49
   - ChaosSupportPointsExpire: the SP that are left at a battle turn back into WP.
   The preset Tukayyid uses all of them and has no limit for the exchange per month. Campaign Operations now allows one step
   for each skill between two battles.
++ Chaos Campaign: battles cost and pay WP, with the new settings "Battles" on the page of the Chaos Campaign.
+  - Attackers and defenders pay ChaosBattleCost (ChaosBothSidesPay: defenders, too). Who cannot pay cannot take part. A
+    cancelled battle returns exactly what was paid, also after a restart of the server.
+  - Rewards: for winners and losers, for enemy losses and own units kept (in percent of the BV), and for buildings.
+    ChaosBotRewardPercent changes them for battles against bots. Bots neither pay nor earn.
+  - An operation can have its own cost and rewards (operation editor, "Operation Costs"); -1 means as in the server configuration.
+  - WP replace CBills, influence and reward points as cost and pay of battles, also the wages of technicians. Experience
+    stays. Operations with NoDestructionMode are free and pay nothing. Classic campaigns do not change.
 + Chaos Campaign: settings for forces that are bought by BV, in the sizes Star, Binary and Trinary (ChaosForceBudgets), with an
   advantage for the Clans, whose pilots cost less (ChaosPilotDiscountSteps), and one for ComStar, which can have a larger
   force (ChaosFreeSupport, ChaosSupportBudgetValue, ChaosSupportBattleValue, ChaosSupportUnitsOnly). Nothing uses them yet.

@@ -43,6 +43,7 @@ import mekwars.common.campaign.operations.ModifyingOperation;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SinglePlayerFactions;
+import mekwars.server.campaign.chaos.BattlePoints;
 import mekwars.server.campaign.operations.newopmanager.AbstractOperationManager;
 import mekwars.server.campaign.operations.newopmanager.I_OperationManager;
 import mekwars.server.campaign.saves.SaveGroup;
@@ -366,13 +367,15 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
         //finish the strings and send them to their users.
         Operation o = this.getOperation(so.getName());
 
-        int attmoney = o.getIntValue("AttackerCostMoney");
-        int attflu = o.getIntValue("AttackerCostInfluence");
-        int attrp = o.getIntValue("AttackerCostReward");
+        BattlePoints.refundAll(so);
 
-        int defmoney = o.getIntValue("DefenderCostMoney");
-        int defflu = o.getIntValue("DefenderCostInfluence");
-        int defrp = o.getIntValue("DefenderCostReward");
+        int attmoney = BattlePoints.getClassicCost(o, "AttackerCostMoney");
+        int attflu = BattlePoints.getClassicCost(o, "AttackerCostInfluence");
+        int attrp = BattlePoints.getClassicCost(o, "AttackerCostReward");
+
+        int defmoney = BattlePoints.getClassicCost(o, "DefenderCostMoney");
+        int defflu = BattlePoints.getClassicCost(o, "DefenderCostInfluence");
+        int defrp = BattlePoints.getClassicCost(o, "DefenderCostReward");
 
         for (String currName : so.getAttackers().keySet()) {
             mekwars.server.campaign.SPlayer currP = CampaignMain.campaignMain.getPlayer(currName);
@@ -692,9 +695,9 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
         this.runningOperations.put(so.getShortID(), so);
 
         //if there are costs, charge the attacker
-        int money = o.getIntValue("AttackerCostMoney");
-        int flu = o.getIntValue("AttackerCostInfluence");
-        int rp = o.getIntValue("AttackerCostReward");
+        int money = BattlePoints.getClassicCost(o, "AttackerCostMoney");
+        int flu = BattlePoints.getClassicCost(o, "AttackerCostInfluence");
+        int rp = BattlePoints.getClassicCost(o, "AttackerCostReward");
 
         String toSend = "You are on your way to " + so.getTargetWorld().getName() + " (" + o.getName();
         if (money > 0) {
@@ -713,6 +716,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
 
         //tell the attacker that his attack has begun
         CampaignMain.campaignMain.toUser(toSend, ap.getName(), true);
+        BattlePoints.pay(ap, so, o, true);
         SinglePlayerFactions.onAttack(ap.getHouseFightingFor(), so.getTargetWorld());
 
         CampaignMain.campaignMain.getBotPlayerManager().onAttack(so);

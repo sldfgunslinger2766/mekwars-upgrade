@@ -1408,7 +1408,13 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         BaseTextField.setName("AttackerCostReward");
         attackerPanel.add(BaseTextField);
 
-        SpringLayoutHelper.setupSpringGrid(attackerPanel, 3, 2);
+        BaseTextField = new JTextField(5);
+        attackerPanel.add(new JLabel(MESSAGES.getString("costWarchest"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("warchestCost.toolTip"));
+        BaseTextField.setName("AttackerCostWarchest");
+        attackerPanel.add(BaseTextField);
+
+        SpringLayoutHelper.setupSpringGrid(attackerPanel, 4, 2);
 
         BaseTextField = new JTextField(5);
         defenderPanel.add(new JLabel(MESSAGES.getString("costMoney"), SwingConstants.TRAILING));
@@ -1428,7 +1434,13 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         BaseTextField.setName("DefenderCostReward");
         defenderPanel.add(BaseTextField);
 
-        SpringLayoutHelper.setupSpringGrid(defenderPanel, 3, 2);
+        BaseTextField = new JTextField(5);
+        defenderPanel.add(new JLabel(MESSAGES.getString("costWarchest"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("warchestCost.toolTip"));
+        BaseTextField.setName("DefenderCostWarchest");
+        defenderPanel.add(BaseTextField);
+
+        SpringLayoutHelper.setupSpringGrid(defenderPanel, 4, 2);
 
         attackerBox.add(new JLabel(MESSAGES.getString("attacker")));
         attackerBox.add(attackerPanel);
@@ -1444,6 +1456,54 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         costBox.add(defenderBox);
 
         costsPanel.add(costBox);
+
+        JPanel warchestPanel = new JPanel(new SpringLayout());
+        warchestPanel.setBorder(BorderFactory.createTitledBorder(MESSAGES.getString("warchestRewards")));
+
+        BaseTextField = new JTextField(5);
+        warchestPanel.add(new JLabel(MESSAGES.getString("warchestWinReward"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("warchestWinReward.toolTip"));
+        BaseTextField.setName("WarchestWinReward");
+        warchestPanel.add(BaseTextField);
+
+        BaseTextField = new JTextField(5);
+        warchestPanel.add(new JLabel(MESSAGES.getString("warchestLossReward"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("warchestLossReward.toolTip"));
+        BaseTextField.setName("WarchestLossReward");
+        warchestPanel.add(BaseTextField);
+
+        BaseTextField = new JTextField(5);
+        warchestPanel.add(new JLabel(MESSAGES.getString("warchestDestroyReward"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("warchestDestroyReward.toolTip"));
+        BaseTextField.setName("WarchestDestroyReward");
+        warchestPanel.add(BaseTextField);
+
+        BaseTextField = new JTextField(5);
+        warchestPanel.add(new JLabel(MESSAGES.getString("warchestDestroyPercent"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("warchestDestroyPercent.toolTip"));
+        BaseTextField.setName("WarchestDestroyPercent");
+        warchestPanel.add(BaseTextField);
+
+        BaseTextField = new JTextField(5);
+        warchestPanel.add(new JLabel(MESSAGES.getString("warchestKeepReward"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("warchestKeepReward.toolTip"));
+        BaseTextField.setName("WarchestKeepReward");
+        warchestPanel.add(BaseTextField);
+
+        BaseTextField = new JTextField(5);
+        warchestPanel.add(new JLabel(MESSAGES.getString("warchestKeepPercent"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("warchestKeepPercent.toolTip"));
+        BaseTextField.setName("WarchestKeepPercent");
+        warchestPanel.add(BaseTextField);
+
+        BaseTextField = new JTextField(5);
+        warchestPanel.add(new JLabel(MESSAGES.getString("warchestBuildingsReward"), SwingConstants.TRAILING));
+        BaseTextField.setToolTipText(MESSAGES.getString("warchestBuildingsReward.toolTip"));
+        BaseTextField.setName("WarchestBuildingsReward");
+        warchestPanel.add(BaseTextField);
+
+        SpringLayoutHelper.setupSpringGrid(warchestPanel, 7, 2);
+        costsPanel.add(warchestPanel);
 
         /*
          * Player Properties

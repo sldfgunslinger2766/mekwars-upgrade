@@ -37,6 +37,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.ToIntFunction;
 import java.util.function.UnaryOperator;
 
 import jakarta.annotation.Nullable;
@@ -224,6 +225,31 @@ public final class ChaosRules {
               hasFixedRate ? getNumbers(ChaosSetting.CHAOS_CLAN_EXCHANGE_RATES).get(size) : 0,
               hasFixedRate ? getNumbers(ChaosSetting.CHAOS_OTHER_EXCHANGE_RATES).get(size) : 0,
               getSwitch(ChaosSetting.CHAOS_SUPPORT_POINTS_EXPIRE));
+    }
+
+    /**
+     * @param operation gives the value of an operation for a name; a negative one means that of the server
+     *
+     * @return what a battle of this operation costs and pays in WP
+     */
+    public BattleRules getBattleRules(ToIntFunction<String> operation) {
+        int attackerCost = choose(operation, "AttackerCostWarchest", ChaosSetting.CHAOS_BATTLE_COST);
+        int ownDefenderCost = operation.applyAsInt("DefenderCostWarchest");
+        int serverDefenderCost = getSwitch(ChaosSetting.CHAOS_BOTH_SIDES_PAY) ? attackerCost : 0;
+        return new BattleRules(attackerCost, (ownDefenderCost >= 0) ? ownDefenderCost : serverDefenderCost,
+              choose(operation, "WarchestWinReward", ChaosSetting.CHAOS_WIN_REWARD),
+              choose(operation, "WarchestLossReward", ChaosSetting.CHAOS_LOSS_REWARD),
+              new BattleRules.Share(choose(operation, "WarchestDestroyReward", ChaosSetting.CHAOS_DESTROY_REWARD),
+                    choose(operation, "WarchestDestroyPercent", ChaosSetting.CHAOS_DESTROY_PERCENT)),
+              new BattleRules.Share(choose(operation, "WarchestKeepReward", ChaosSetting.CHAOS_KEEP_REWARD),
+                    choose(operation, "WarchestKeepPercent", ChaosSetting.CHAOS_KEEP_PERCENT)),
+              choose(operation, "WarchestBuildingsReward", ChaosSetting.CHAOS_BUILDINGS_REWARD),
+              getNumber(ChaosSetting.CHAOS_BOT_REWARD_PERCENT));
+    }
+
+    private int choose(ToIntFunction<String> operation, String name, ChaosSetting setting) {
+        int value = operation.applyAsInt(name);
+        return (value >= 0) ? value : getNumber(setting);
     }
 
     /** @return the row of the size that the operator has chosen, in all lists with a value for each size */
