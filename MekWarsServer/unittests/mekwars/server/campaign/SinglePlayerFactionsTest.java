@@ -49,12 +49,15 @@ import static org.mockito.Mockito.doReturn;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.TreeMap;
 import java.util.Vector;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -292,8 +295,7 @@ class SinglePlayerFactionsTest {
     @Test
     void playerWithoutPlanetsGetsASmallerOne() {
         SHouse faction = foundAndLoseThePlanet();
-        SinglePlayerFactions.update(faction, HOUR);
-        assertEquals(HOUR, faction.getWithoutPlanetSince());
+        faction.setWithoutPlanetSince(HOUR);
         SinglePlayerFactions.update(faction, 24 * HOUR);
         assertTrue(faction.getPlanets().isEmpty());
         assertEquals(1, countMessages("get a new planet in 24 hours"));
@@ -318,6 +320,7 @@ class SinglePlayerFactionsTest {
     @Test
     void newPlanetCanComeAtOnceOrNever() {
         SHouse faction = foundAndLoseThePlanet();
+        faction.setWithoutPlanetSince(HOUR);
         faction.getReservePlayers().put("natasha", campaign.mockPlayer("Natasha", faction));
         campaign.set("ReplacementPlanetDelay", -1);
         SinglePlayerFactions.update(faction, 1000 * HOUR);
@@ -333,12 +336,86 @@ class SinglePlayerFactionsTest {
     @Test
     void conqueredPlanetEndsTheWait() {
         SHouse faction = foundAndLoseThePlanet();
-        SinglePlayerFactions.update(faction, HOUR);
         SPlanet planet = addPlanet("Outreach", Map.of(faction.getId(), 100), 90, 90);
-        SinglePlayerFactions.update(faction, 2 * HOUR);
 
         assertEquals(0, faction.getWithoutPlanetSince());
         assertSame(planet, getOnlyPlanet(faction));
+    }
+
+    @Test
+    void lossIsNotedAtOnce() {
+        long start = System.currentTimeMillis();
+        SHouse faction = foundAndLoseThePlanet();
+
+        assertTrue(faction.getWithoutPlanetSince() >= start);
+        assertEquals(1, countMessages("get a new planet in 24 hours"));
+        SinglePlayerFactions.update(faction, System.currentTimeMillis());
+        assertEquals(1, countMessages("get a new planet in 24 hours"));
+    }
+
+    @Test
+    void playerLearnsAtLoginThatThePlanetIsLostForGood() {
+        campaign.set("ReplacementPlanetDelay", -1);
+        SHouse faction = foundAndLoseThePlanet();
+        long before = countMessages("lost its last planet");
+
+        SinglePlayerFactions.onLogin(campaign.mockPlayer("Natasha", faction));
+
+        assertEquals(before + 1, countMessages("lost its last planet"));
+    }
+
+    @Test
+    void planetThatNobodyOwnsIsNotProtected() {
+        SHouse faction = SinglePlayerFactions.found(NAME, "TL");
+        SPlanet planet = getOnlyPlanet(faction);
+        planet.doGainInfluence(davion, faction, 500, false);
+
+        assertNull(planet.checkOwner());
+        assertSame(faction, planet.getOwner(), "the last owner");
+        assertFalse(SinglePlayerFactions.isProtected(planet, davion));
+    }
+
+    @Test
+    void attackOnAPlanetWithATieEndsTheProtection() {
+        SHouse faction = SinglePlayerFactions.found(NAME, "TL");
+        // as after a restart: it never had an owner
+        SPlanet tie = addPlanet("Galtor", Map.of(1, 50, faction.getId(), 50), 90, 90);
+        assertNull(tie.checkOwner());
+
+        SinglePlayerFactions.onAttack(faction, tie);
+
+        assertEquals(0, faction.getProtectedUntil());
+    }
+
+    @Test
+    void factionsFoundedAtTheSameTimeGetDifferentPlanets() throws InterruptedException {
+        for (int number = 0; number < 4; number++) {
+            addPlanet("Free " + number, Map.of(-1, 100), 90 + (20 * number), 90);
+        }
+        List<SHouse> factions = new CopyOnWriteArrayList<>();
+        CountDownLatch start = new CountDownLatch(1);
+        List<Thread> threads = new ArrayList<>();
+        for (int number = 0; number < 4; number++) {
+            String name = NAME + " " + number;
+            threads.add(Thread.ofPlatform().daemon().start(() -> {
+                try {
+                    start.await();
+                    SHouse faction = SinglePlayerFactions.found(name, "T");
+                    SinglePlayerFactions.update(faction, System.currentTimeMillis());
+                    factions.add(faction);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                }
+            }));
+        }
+        start.countDown();
+        for (Thread thread : threads) {
+            thread.join(20_000);
+        }
+
+        assertEquals(4, factions.size());
+        assertEquals(4, factions.stream().map(SHouse::getId).distinct().count());
+        assertEquals(4, factions.stream().map(SinglePlayerFactionsTest::getOnlyPlanet).distinct().count());
     }
 
     @Test

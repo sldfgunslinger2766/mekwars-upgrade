@@ -43,6 +43,7 @@ import static org.mockito.Mockito.verify;
 import java.lang.reflect.Field;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 
 import mekwars.common.MMGame;
 import mekwars.server.campaign.TestCampaign;
@@ -64,6 +65,7 @@ class GameMasterMessagesTest {
     void createServer() throws ReflectiveOperationException {
         // the constructor would start a real server
         setField("games", new Hashtable<String, MMGame>());
+        setField("joinedHosts", new ConcurrentHashMap<>());
         setField("myCommunicator", connections);
         setField("campaign", campaign.main());
         doReturn(server).when(campaign.main()).getServer();

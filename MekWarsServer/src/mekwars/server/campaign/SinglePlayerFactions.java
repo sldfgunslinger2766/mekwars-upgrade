@@ -123,6 +123,13 @@ public final class SinglePlayerFactions {
      * @return the faction, or {@code null} if there is already one with this name
      */
     public static @Nullable SHouse found(String name, String shortName) {
+        // the tick has this lock, too; without it, two factions could get the same name, number or planet
+        synchronized (CampaignMain.campaignMain) {
+            return foundLocked(name, shortName);
+        }
+    }
+
+    private static @Nullable SHouse foundLocked(String name, String shortName) {
         CampaignMain campaign = CampaignMain.campaignMain;
         String factionName = shorten(name, campaign.getIntegerConfig("MaxFactionName"));
         if (campaign.getData().getHouseByName(factionName) != null) {
@@ -173,10 +180,19 @@ public final class SinglePlayerFactions {
      * @param faction the faction
      */
     public static void assignPlanet(SHouse faction) {
-        assignPlanet(faction, COMPLETE);
+        synchronized (CampaignMain.campaignMain) {
+            assignPlanet(faction, COMPLETE);
+        }
     }
 
+    /** The caller must hold the lock of the campaign. */
     private static SPlanet assignPlanet(SHouse faction, int percent) {
+        synchronized (SPlanet.OWNERSHIP_LOCK) {
+            return choosePlanet(faction, percent);
+        }
+    }
+
+    private static SPlanet choosePlanet(SHouse faction, int percent) {
         CampaignMain campaign = CampaignMain.campaignMain;
         List<Planet> freePlanets = new ArrayList<>();
         Collection<Planet> candidates = campaign.getBooleanConfig("NewFactionsGetNewPlanets")
@@ -245,24 +261,32 @@ public final class SinglePlayerFactions {
      * @return {@code true} if an attack must be refused
      */
     public static boolean isProtected(SPlanet planet, SHouse attacker) {
-        SHouse owner = planet.getOwner();
+        // SPlanet.getOwner still returns the last owner when the planet belongs to nobody
+        SHouse owner = planet.checkOwner();
         return (owner != null) && !owner.equals(attacker) && owner.isSinglePlayerFaction()
                      && (owner.getProtectedUntil() > System.currentTimeMillis());
     }
 
     /**
-     * Ends the protection of a faction that attacks a planet of another one, unless the operator has turned this off with
-     * the setting {@code ProtectionEndsWithAttack}. Planets of nobody and of the training faction do not count.
+     * Ends the protection of a faction that attacks a planet on which another one has influence, even if nobody has enough
+     * of it to own the planet. The operator can turn this off with the setting {@code ProtectionEndsWithAttack}. Nobody
+     * and the training faction do not count.
      *
      * @param attacker the faction of the attacker
      * @param target   the planet
      */
     public static void onAttack(SHouse attacker, SPlanet target) {
-        SHouse owner = target.getOwner();
-        boolean isAgainstOthers = (owner != null) && (owner.getId() != NO_FACTION) && !owner.isNewbieHouse()
-                                        && !owner.equals(attacker);
-        if (isAgainstOthers && attacker.isSinglePlayerFaction() && (attacker.getProtectedUntil() > 0)
-                  && CampaignMain.campaignMain.getBooleanConfig("ProtectionEndsWithAttack")) {
+        if (!attacker.isSinglePlayerFaction() || (attacker.getProtectedUntil() == 0)) {
+            return;
+        }
+        boolean isAgainstOthers = false;
+        for (House faction : target.getInfluence().getHouses()) {
+            // the number of a faction that is gone has no faction
+            isAgainstOthers |= (faction instanceof SHouse other) && (other.getId() != NO_FACTION)
+                                     && !other.isNewbieHouse() && !other.equals(attacker)
+                                     && (target.getInfluence().getInfluence(other.getId()) > 0);
+        }
+        if (isAgainstOthers && CampaignMain.campaignMain.getBooleanConfig("ProtectionEndsWithAttack")) {
             attacker.setProtectedUntil(0);
             tell(attacker, "protection.endsWithAttack");
         }
@@ -290,6 +314,7 @@ public final class SinglePlayerFactions {
             return;
         }
         long now = System.currentTimeMillis();
+        boolean wasWithoutPlanet = faction.getWithoutPlanetSince() > 0;
         update(faction, now);
         int delay = CampaignMain.campaignMain.getIntegerConfig("ReplacementPlanetDelay");
         String text = null;
@@ -298,6 +323,9 @@ public final class SinglePlayerFactions {
         } else if ((faction.getWithoutPlanetSince() > 0) && (delay >= 0)) {
             text = getText("planet.wait",
                   getHours((faction.getWithoutPlanetSince() + TimeUnit.HOURS.toMillis(delay)) - now));
+        } else if (wasWithoutPlanet && (faction.getWithoutPlanetSince() > 0) && isSinglePlayerServer()) {
+            // the loss may have come while the player was away, and there will be no new planet
+            text = getText("planet.lost");
         }
         if (text != null) {
             CampaignMain.campaignMain.toUser("AM:" + text, player.getName(), true);
@@ -318,6 +346,10 @@ public final class SinglePlayerFactions {
     static void update(SHouse faction, long now) {
         // the tick has this lock, too; without it, a login at the same time could give a second planet
         synchronized (CampaignMain.campaignMain) {
+            if (CampaignMain.campaignMain.getData().getHouse(faction.getId()) != faction) {
+                // dissolved in the meantime
+                return;
+            }
             try (SaveGroup group = SaveGroup.begin()) {
                 if ((faction.getProtectedUntil() > 0) && (faction.getProtectedUntil() <= now)) {
                     faction.setProtectedUntil(0);
@@ -341,12 +373,8 @@ public final class SinglePlayerFactions {
         CampaignMain campaign = CampaignMain.campaignMain;
         int delay = campaign.getIntegerConfig("ReplacementPlanetDelay");
         if (faction.getWithoutPlanetSince() == 0) {
-            faction.setWithoutPlanetSince(now);
-            if (delay < 0) {
-                tell(faction, "planet.lost");
-            } else if (delay > 0) {
-                tell(faction, "planet.lostWithDelay", delay);
-            }
+            // normally noted with the loss, but not if the server was not for single player factions then
+            noteLoss(faction, now);
         }
         boolean isDue = (delay >= 0) && (now >= (faction.getWithoutPlanetSince() + TimeUnit.HOURS.toMillis(delay)));
         // the protection would be wasted while the owner is away
@@ -357,6 +385,34 @@ public final class SinglePlayerFactions {
             faction.setWithoutPlanetSince(0);
             protect(faction, "ReplacementPlanetProtection", now);
             tell(faction, "planet.replaced", planet.getNameAsColoredLink(), describeNewProtection(faction));
+        }
+    }
+
+    /**
+     * Notes at once when a single player faction loses its last planet or gets one again, so that it is saved together
+     * with the planet.
+     *
+     * @param lastOwner the faction that had the planet before, or {@code null}
+     * @param newOwner  the faction that has it now, or {@code null}
+     */
+    static void onOwnerChange(@Nullable SHouse lastOwner, @Nullable SHouse newOwner) {
+        if ((newOwner != null) && newOwner.isSinglePlayerFaction() && (newOwner.getWithoutPlanetSince() > 0)) {
+            newOwner.setWithoutPlanetSince(0);
+        }
+        boolean isLoss = (lastOwner != null) && !lastOwner.equals(newOwner) && lastOwner.isSinglePlayerFaction()
+                               && (lastOwner.getWithoutPlanetSince() == 0) && lastOwner.getPlanets().isEmpty();
+        if (isLoss && isSinglePlayerServer()) {
+            noteLoss(lastOwner, System.currentTimeMillis());
+        }
+    }
+
+    private static void noteLoss(SHouse faction, long now) {
+        faction.setWithoutPlanetSince(now);
+        int delay = CampaignMain.campaignMain.getIntegerConfig("ReplacementPlanetDelay");
+        if (delay < 0) {
+            tell(faction, "planet.lost");
+        } else if (delay > 0) {
+            tell(faction, "planet.lostWithDelay", delay);
         }
     }
 
@@ -509,6 +565,12 @@ public final class SinglePlayerFactions {
      * @return {@code true} if the faction was removed
      */
     public static boolean dissolveIfEmpty(SHouse faction, String leaver) {
+        synchronized (CampaignMain.campaignMain) {
+            return dissolveLocked(faction, leaver);
+        }
+    }
+
+    private static boolean dissolveLocked(SHouse faction, String leaver) {
         if (!isLastPlayer(faction, leaver)) {
             return false;
         }
@@ -525,7 +587,9 @@ public final class SinglePlayerFactions {
 
         for (Planet planet : campaign.getData().getAllPlanets()) {
             if (planet.getInfluence().getInfluence(faction.getId()) > 0) {
-                releasePlanet((SPlanet) planet, faction);
+                synchronized (SPlanet.OWNERSHIP_LOCK) {
+                    releasePlanet((SPlanet) planet, faction);
+                }
             }
         }
 

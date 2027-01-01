@@ -1007,7 +1007,7 @@ public final class CampaignMain implements Serializable {
 
         SPlayer authenticatedReporter = this.getPlayer(Username);
         if (!shortOpForPlayer.isBotBattle()
-              && !shortOpForPlayer.isBattleHost(Username)
+              && !shortOpForPlayer.isBattleHost(Username, getServer().getIP(Username))
               && ((authenticatedReporter == null) || !shortOpForPlayer.hasPlayer(authenticatedReporter))) {
             LOGGER.warn("Ignored battle report because sender {} is neither a participant nor the host.", Username);
             return;

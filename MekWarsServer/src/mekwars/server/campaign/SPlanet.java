@@ -80,6 +80,13 @@ import mekwars.server.campaign.util.SerializedMessage;
  * text.
  */
 public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparable<Object> {
+    /**
+     * For changes of owners, and for the choice of planets for new factions. While you hold it, do not take the lock of
+     * the campaign, and do not wait for other threads: threads of operations need it while they hold locks of their own,
+     * for which the tick can wait.
+     */
+    static final Object OWNERSHIP_LOCK = new Object();
+
     private static final MMLogger LOGGER = MMLogger.create(SPlanet.class);
 
     @Serial
@@ -257,19 +264,25 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
      * @param sendHouseUpdates whether to update the faction status of the players of both factions
      */
     public void setOwner(SHouse oldOwner, SHouse newOwner, boolean sendHouseUpdates) {
-        // the last owner may have lost the planet to nobody, and now gets it back
-        boolean isRegained = (newOwner != null) &&
-                                   newOwner.equals(oldOwner) &&
-                                   !newOwner.getPlanets().containsKey(getName());
+        boolean isRegained;
+        SHouse lastOwner;
+        synchronized (OWNERSHIP_LOCK) {
+            // the last owner may have lost the planet to nobody, and now gets it back
+            isRegained = (newOwner != null) &&
+                               newOwner.equals(oldOwner) &&
+                               !newOwner.getPlanets().containsKey(getName());
 
-        if (owner != null) {
-            owner.removePlanet(this);
-        }
+            lastOwner = owner;
+            if (owner != null) {
+                owner.removePlanet(this);
+            }
 
-        if (newOwner != null) {
-            owner = newOwner;
-            owner.addPlanet(this);
+            if (newOwner != null) {
+                owner = newOwner;
+                owner.addPlanet(this);
+            }
         }
+        SinglePlayerFactions.onOwnerChange(lastOwner, newOwner);
 
         if (sendHouseUpdates) {
             this.sendHouseStatusUpdate(isRegained ? null : oldOwner, newOwner);
@@ -626,14 +639,18 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
             return 0;
         }
 
-        int influenceGain = getInfluence().moveInfluence(winner, loser, amount, this.getConquestPoints());
+        int influenceGain;
+        SHouse newOwner;
+        synchronized (OWNERSHIP_LOCK) {
+            influenceGain = getInfluence().moveInfluence(winner, loser, amount, this.getConquestPoints());
+            newOwner = checkOwner();
+        }
         // dont bother with updates if land has not changed hands.
         if (influenceGain > 0) {
             SaveGroup.addPlanet(this);
             this.updated();
 
             SHouse oldOwner = owner;
-            SHouse newOwner = checkOwner();
             setOwner(oldOwner, newOwner, true);
         }
 
