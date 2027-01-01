@@ -41,12 +41,14 @@ import megamek.logging.MMLogger;
 import mekwars.common.campaign.fronts.Front;
 import mekwars.common.campaign.fronts.FrontBattle;
 import mekwars.common.campaign.fronts.FrontBattleRules;
+import mekwars.common.campaign.fronts.FrontTrack;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.RepairShop;
 import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.chaos.BattlePoints;
 import mekwars.server.campaign.operations.OperationManager;
 import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.campaign.operations.ShortValidator;
@@ -108,7 +110,23 @@ class FrontLauncher {
     }
 
     /**
-     * Begins the battle. Both players come from the reserve and go back there, like after an attack from reserve.
+     * @param front  the front
+     * @param track  the track of a battle
+     * @param rules  the rules for battles
+     * @param player a player who takes part
+     *
+     * @return the reason why the player cannot pay for the track, or nothing
+     */
+    Optional<String> findMissingPoints(Front front, FrontTrack track, FrontBattleRules rules, SPlayer player) {
+        Operation operation = CampaignMain.campaignMain.getOpsManager().getOperation(rules.getOperation(front, track));
+        int cost = BattlePoints.getTrackCost(operation, track.cost());
+        boolean isMissing = (cost > 0) && (player.getWarchestPoints() < cost);
+        return isMissing ? Optional.of(FrontOrders.getText("tooFewPoints", cost, player.getWarchestPoints()))
+                     : Optional.empty();
+    }
+
+    /**
+     * Begins the battle, and takes the cost of the track from both players. Both players come from the reserve and go back there, like after an attack from reserve.
      *
      * @param front        the front
      * @param battle       the battle
@@ -121,7 +139,8 @@ class FrontLauncher {
     void launch(Front front, FrontBattle battle, FrontBattleRules rules, SPlayer attacker, SArmy attackerArmy,
           SPlayer defender, SArmy defenderArmy) {
         I_OperationManager manager = CampaignMain.campaignMain.getOpsManager();
-        Operation type = manager.getOperation(rules.getOperation(front, front.tracks().get(battle.track())));
+        FrontTrack track = front.tracks().get(battle.track());
+        Operation type = manager.getOperation(rules.getOperation(front, track));
         List<String> terrains = front.regions().get(battle.region()).terrains();
         ShortOperation operation = new ShortOperation(type.getName(), findPlanet(front, rules), attacker, attackerArmy,
               manager.getFreeShortID(), new FrontReference(front.key(), battle.number()), terrains);
@@ -130,6 +149,9 @@ class FrontLauncher {
         join(defender, 2);
         manager.removePlayerFromAllAttackerLists(defender, operation, true);
         manager.removePlayerFromAllDefenderLists(defender, operation, true);
+        // before the battle begins, so that both get everything back if it cannot
+        BattlePoints.payTrack(attacker, operation, type, track.cost());
+        BattlePoints.payTrack(defender, operation, type, track.cost());
         try {
             // this begins the battle
             operation.addDefender(defender, defenderArmy, "");

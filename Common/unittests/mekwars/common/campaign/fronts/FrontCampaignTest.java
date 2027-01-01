@@ -225,6 +225,8 @@ class FrontCampaignTest {
         assertEquals(Outcome.INVADER_WINS, wolf.giveUp(wolf.begin(), FrontSide.INVADER).outcome());
         assertEquals(Outcome.DRAW, wolf.giveUp(wolf.begin(), null).outcome());
         assertEquals(500, wolf.getHighestCost(wolf.choose(win(wolf, wolf.begin()), "GolijaPalisades")) - 100);
+        FrontState begin = wolf.begin();
+        assertTrue(wolf.getCheapestTrack(begin).cost() <= wolf.getHighestCost(begin));
     }
 
     /** Plays many campaigns at random: every one must end, and never get stuck. */

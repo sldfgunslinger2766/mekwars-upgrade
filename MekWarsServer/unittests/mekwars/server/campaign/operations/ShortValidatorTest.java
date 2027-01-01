@@ -66,6 +66,7 @@ import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.TestCampaign;
+import mekwars.server.campaign.chaos.PlayerPoints;
 import mekwars.server.campaign.pilot.SPilot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -572,6 +573,8 @@ class ShortValidatorTest {
     @Test
     void aWaitingUnitKeepsItsArmyOutOfBattle() {
         campaign.set("CampaignSystem", "ChaosCampaign");
+        when(player.getPoints()).thenReturn(new PlayerPoints());
+        when(player.getWarchestPoints()).thenReturn(1000);
         SArmy army = army("mek");
         SUnit unit = (SUnit) army.getUnits().getFirst();
         Aero fighter = new AeroSpaceFighter();

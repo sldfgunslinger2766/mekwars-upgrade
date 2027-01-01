@@ -64,6 +64,7 @@ import mekwars.common.Unit;
 import mekwars.common.UnitFactory;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
+import mekwars.common.chaos.BattleRules;
 import mekwars.common.threads.ThreadManager;
 import mekwars.common.util.StringUtils;
 import mekwars.common.util.UnitFileNames;
@@ -74,6 +75,7 @@ import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.bot.BotSettings;
+import mekwars.server.campaign.chaos.BattlePoints;
 import mekwars.server.campaign.chaos.PilotTraining;
 import mekwars.server.campaign.chaos.WarchestExchange;
 import mekwars.server.campaign.months.CampaignMonths;
@@ -127,6 +129,9 @@ public class ShortResolver {
 
     java.util.TreeMap<String, OpsScrapThread> scrapThreads;// threads are put into
     // OpsMan @ end.
+
+    /** The BV of each army at the beginning of the battle and what was lost of it, by the name of the player. */
+    private final java.util.Map<String, BattleValues> battleValues = new java.util.TreeMap<>();
 
     boolean attackersWon = false;
 
@@ -320,6 +325,7 @@ public class ShortResolver {
 
         // break units in living/salvagable/dead, etc.
         possibleSalvageFromReport(reportTokenizer, so);
+        rememberBattleValues();
 
         //@salient - if "LockUnits_ForOneFightOnly", unlocks last match's army before locking this army
         unlockAllPlayerUnits();
@@ -402,6 +408,7 @@ public class ShortResolver {
          * actual game pay by salvage & tech/bay costs.
          */
         assemblePaymentStrings(o, so, null);
+        payWarchestPoints(o, so, null);
 
         processCapturedUnits(so);
 
@@ -721,6 +728,7 @@ public class ShortResolver {
                                 loserName +
                                 "'s units in living/salvagable/dead, etc.");
         possibleSalvageFromInProgressInfo(so, loser);
+        rememberBattleValues();
 
         unlockAllPlayerUnits(); //@salient - this is only active if using locked units w/ one fight only option
 
@@ -755,6 +763,7 @@ public class ShortResolver {
                                 "]:" +
                                 "Put together the payment strings, and pay the players");
         assemblePaymentStrings(o, so, loser);
+        payWarchestPoints(o, so, loser);
 
         LOGGER.debug("Autoreporting debug [" + so.getShortID() + "]:" + "Process Captured units");
         processCapturedUnits(so);
@@ -1393,6 +1402,15 @@ public class ShortResolver {
                 earnedFlu = botSettings.scaleInfluence(earnedFlu);
                 earnedXP = botSettings.scaleExperience(earnedXP);
             }
+            if (BattlePoints.isEnabled()) {
+                // warchest points replace these currencies; experience is none
+                earnedMoney = 0;
+                earnedRP = 0;
+                earnedFlu = 0;
+                salvageAndRepairCosts = 0;
+                battleLossCompensation = 0;
+                techPayment = 0;
+            }
 
             /*
              * Put together the actual string to show our bold hero, and add the
@@ -1599,8 +1617,9 @@ public class ShortResolver {
                 // set the player's payString
                 payStrings.put(currName, toSave.toString());
             } else {// no money, XP, Flu or RP so set a "no pay" message
-                payStrings.put(currName, buildingReport +
-                                               "You received no pay (money, experience, etc.) for this game.");
+                payStrings.put(currName, BattlePoints.isEnabled() ? buildingReport :
+                                               (buildingReport +
+                                                      "You received no pay (money, experience, etc.) for this game."));
             }
 
         }// end for(each player name)
@@ -2463,6 +2482,81 @@ public class ShortResolver {
 
         }// end foreach(destroyed unit)
     }// end this.assembleSalvageStrings()
+
+    /** The BV of an army at the beginning of a battle, and of its units that were destroyed or are salvage. */
+    private record BattleValues(int start, int losses) {
+        private static final BattleValues NONE = new BattleValues(0, 0);
+
+        private BattleValues plus(BattleValues other) {
+            return new BattleValues(start + other.start, losses + other.losses);
+        }
+    }
+
+    /** Stores the BV of the armies and their losses, before units get another owner. */
+    private void rememberBattleValues() {
+        battleValues.clear();
+        for (java.util.Map.Entry<String, SArmy> entry : allArmies.entrySet()) {
+            int start = 0;
+            int losses = 0;
+            java.util.List<Unit> units = (entry.getValue() == null) ? java.util.List.of()
+                                               : java.util.List.copyOf(entry.getValue().getUnits());
+            for (Unit unit : units) {
+                int battleValue = ((mekwars.server.campaign.SUnit) unit).getBVForMatch();
+                start += battleValue;
+                if (salvagableUnits.containsKey(unit.getId()) || destroyedUnits.containsKey(unit.getId())) {
+                    losses += battleValue;
+                }
+            }
+            battleValues.put(entry.getKey(), new BattleValues(start, losses));
+        }
+    }
+
+    /**
+     * Pays the warchest points of a Chaos Campaign. Battles without effects return what was paid for them.
+     *
+     * @param disconnector the player who was away too long, or {@code null}
+     */
+    private void payWarchestPoints(Operation o, ShortOperation so, SPlayer disconnector) {
+        if (!BattlePoints.isEnabled()) {
+            return;
+        }
+        if (nonDestructionMode) {
+            BattlePoints.refundAll(so);
+            return;
+        }
+        int disconnectionPercent = Math.clamp(
+              CampaignMain.campaignMain.getIntegerConfig("DisconnectionPayPercentage"), 0, 100);
+        for (java.util.Map.Entry<String, SPlayer> entry : allPlayers.entrySet()) {
+            SPlayer player = entry.getValue();
+            if ((player == null) || BotPlayers.isBot(player.getName())) {
+                continue;
+            }
+            boolean isDisconnected = (disconnector != null)
+                                           && disconnector.getName().equalsIgnoreCase(player.getName());
+            String text = BattlePoints.reward(player, so, o, getOutcome(entry.getKey(), so),
+                  isDisconnected ? disconnectionPercent : 100);
+            payStrings.merge(entry.getKey(), text, (pay, points) -> pay + "<br>" + points);
+        }
+    }
+
+    private BattleRules.Outcome getOutcome(String name, ShortOperation so) {
+        boolean isAttacker = so.getAttackers().containsKey(name);
+        BattleValues own = BattleValues.NONE;
+        BattleValues enemy = BattleValues.NONE;
+        for (java.util.Map.Entry<String, BattleValues> entry : battleValues.entrySet()) {
+            boolean isOwnSide = freeForAll ? entry.getKey().equals(name)
+                                      : (so.getAttackers().containsKey(entry.getKey()) == isAttacker);
+            if (isOwnSide) {
+                own = own.plus(entry.getValue());
+            } else {
+                enemy = enemy.plus(entry.getValue());
+            }
+        }
+        boolean hasBuildings = (buildingsLeft > -1) && (buildingsLeft <= so.getTotalBuildings());
+        boolean areBuildingsDestroyed = buildingsDestroyed >= Math.max(1, so.getMinBuildings());
+        return new BattleRules.Outcome(so.getWinners().containsKey(name), own.start(), own.losses(), enemy.start(),
+              enemy.losses(), hasBuildings && (areBuildingsDestroyed == isAttacker));
+    }
 
     /** Stores the BV of the salvage and the destroyed units. Later, they can have another owner or none. */
     private void rememberVictimBVs() {

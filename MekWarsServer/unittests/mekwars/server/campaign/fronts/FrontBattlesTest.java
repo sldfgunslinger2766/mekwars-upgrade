@@ -252,6 +252,27 @@ class FrontBattlesTest {
     }
 
     @Test
+    void whoCannotPayTheTrackCannotFight() {
+        makeBothReady();
+        when(launcher.findMissingPoints(any(), any(), any(), same(ulric))).thenReturn(Optional.of("AM:Too few WP"));
+
+        battles.chooseArmy(ulric, 1);
+
+        verify(ulric, never()).lockArmy(1);
+        assertTrue(getMessages().contains("Ulric: AM:Too few WP"), getMessages());
+    }
+
+    @Test
+    void whoCannotPayAnyTrackIsNotReady() {
+        when(launcher.findMissingPoints(any(), any(), any(), same(ulric))).thenReturn(Optional.of("AM:Too few WP"));
+
+        makeBothReady();
+
+        assertEquals(List.of(), front.getSave().battles());
+        assertTrue(getMessages().contains("Ulric: AM:Too few WP"), getMessages());
+    }
+
+    @Test
     void playersOfTheSameSideDoNotFightEachOther() {
         SPlayer natasha = login("Natasha", 22, wolf);
 

@@ -58,6 +58,16 @@ public enum ChaosSetting {
     CHAOS_FORCE_SIZE("ChaosForceSize", Section.WARCHEST_RATES, ChaosValue.choice("Star", "Binary", "Trinary"), "Star"),
     CHAOS_CLAN_EXCHANGE_RATES("ChaosClanExchangeRates", Section.WARCHEST_RATES, ChaosValue.numbers(3, 3, 1, 10_000), "5, 10, 15"),
     CHAOS_OTHER_EXCHANGE_RATES("ChaosOtherExchangeRates", Section.WARCHEST_RATES, ChaosValue.numbers(3, 3, 1, 10_000), "10, 20, 30"),
+    CHAOS_BATTLE_COST("ChaosBattleCost", Section.WARCHEST_BATTLES, ChaosValue.number(0, 1_000_000), "200"),
+    CHAOS_BOTH_SIDES_PAY("ChaosBothSidesPay", Section.WARCHEST_BATTLES, ChaosValue.SWITCH, "true"),
+    CHAOS_WIN_REWARD("ChaosWinReward", Section.WARCHEST_BATTLES, ChaosValue.number(0, 1_000_000), "100"),
+    CHAOS_LOSS_REWARD("ChaosLossReward", Section.WARCHEST_BATTLES, ChaosValue.number(0, 1_000_000), "0"),
+    CHAOS_DESTROY_REWARD("ChaosDestroyReward", Section.WARCHEST_BATTLES, ChaosValue.number(0, 1_000_000), "100"),
+    CHAOS_DESTROY_PERCENT("ChaosDestroyPercent", Section.WARCHEST_BATTLES, ChaosValue.number(1, 100), "50"),
+    CHAOS_KEEP_REWARD("ChaosKeepReward", Section.WARCHEST_BATTLES, ChaosValue.number(0, 1_000_000), "100"),
+    CHAOS_KEEP_PERCENT("ChaosKeepPercent", Section.WARCHEST_BATTLES, ChaosValue.number(1, 100), "50"),
+    CHAOS_BUILDINGS_REWARD("ChaosBuildingsReward", Section.WARCHEST_BATTLES, ChaosValue.number(0, 1_000_000), "100"),
+    CHAOS_BOT_REWARD_PERCENT("ChaosBotRewardPercent", Section.WARCHEST_BATTLES, ChaosValue.number(0, 1000), "100"),
     CHAOS_FORCE_BUDGETS("ChaosForceBudgets", Section.WARCHEST_FORCE, ChaosValue.numbers(3, 3, 1, 10_000_000), "40000, 80000, 120000"),
     CHAOS_FREE_SUPPORT("ChaosFreeSupport", Section.WARCHEST_FORCE, ChaosValue.numbers(3, 3, 0, 1000), "12, 24, 36"),
     CHAOS_PILOT_DISCOUNT_STEPS("ChaosPilotDiscountSteps", Section.WARCHEST_FORCE, ChaosValue.number(0, 8), "1"),
@@ -403,6 +413,8 @@ public enum ChaosSetting {
         WARCHEST(Part.CURRENCY),
         /** A rate for exchanging WP and SP that does not depend on the units of the player. */
         WARCHEST_RATES(Part.CURRENCY),
+        /** What battles cost and pay in WP. */
+        WARCHEST_BATTLES(Part.CURRENCY),
         /** The size of forces that are bought by BV, and the advantages of the sides. */
         WARCHEST_FORCE(Part.FORCE_LIMITS),
         /** Campaigns of two sides over several regions. */

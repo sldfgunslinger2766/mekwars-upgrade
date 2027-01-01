@@ -34,10 +34,12 @@
 package mekwars.common.campaign.fronts;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.IntSupplier;
+import java.util.stream.Stream;
 
 import jakarta.annotation.Nullable;
 import mekwars.common.campaign.fronts.FrontState.Outcome;
@@ -249,15 +251,18 @@ public record FrontCampaign(Front front, FrontRules rules) {
 
     /** @return the highest cost of a track in the present region, which players should know before they are ready */
     public int getHighestCost(FrontState state) {
+        return getTracks(state).stream().mapToInt(FrontTrack::cost).max().orElse(0);
+    }
+
+    /** @return the track with the lowest cost in the present region: who cannot pay it cannot fight there */
+    public FrontTrack getCheapestTrack(FrontState state) {
+        return getTracks(state).stream().min(Comparator.comparingInt(FrontTrack::cost)).orElseThrow();
+    }
+
+    private List<FrontTrack> getTracks(FrontState state) {
         FrontRegion region = getRegion(state);
-        int highest = 0;
-        for (String track : region.tracks()) {
-            highest = Math.max(highest, front.tracks().get(track).cost());
-        }
-        for (FixedTrack fixed : region.fixedTracks()) {
-            highest = Math.max(highest, front.tracks().get(fixed.track()).cost());
-        }
-        return highest;
+        return Stream.concat(region.tracks().stream(), region.fixedTracks().stream().map(FixedTrack::track))
+                     .map(front.tracks()::get).toList();
     }
 
     private FrontRegion getRegion(FrontState state) {

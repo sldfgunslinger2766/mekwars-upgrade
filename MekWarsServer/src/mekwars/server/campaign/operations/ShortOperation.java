@@ -90,6 +90,7 @@ import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.bot.BotPlayers;
+import mekwars.server.campaign.chaos.BattlePoints;
 import mekwars.server.campaign.fronts.FrontReference;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.util.StringUtil;
@@ -115,6 +116,7 @@ public class ShortOperation implements Comparable<Object> {
     private final boolean fromReserve;
     private final TreeMap<String, Integer> defenders;
     private final TreeMap<String, Integer> attackers;
+    private final Map<String, Integer> warchestPayments = new ConcurrentHashMap<>();
     private final TreeMap<String, SPlayer> winners;
     private final TreeMap<String, SPlayer> losers;
     private final ArrayList<SArmy> pdList;
@@ -380,6 +382,7 @@ public class ShortOperation implements Comparable<Object> {
         String pNameLower = p.getName().toLowerCase();
         if (attackers.containsKey(pNameLower)) {
             int armyID = attackers.remove(pNameLower);
+            BattlePoints.refund(p, this);
 
             SArmy army = p.getArmy(armyID);
 
@@ -389,6 +392,11 @@ public class ShortOperation implements Comparable<Object> {
                 startingUnits -= army.getAmountOfUnits();
             }
         }
+    }
+
+    /** @return the warchest points that each player has really paid for this battle, by the name in lower case */
+    public Map<String, Integer> getWarchestPayments() {
+        return warchestPayments;
     }
 
     /**
@@ -488,6 +496,7 @@ public class ShortOperation implements Comparable<Object> {
         String pNameLower = p.getName().toLowerCase();
         if (defenders.containsKey(pNameLower)) {
             int armyID = defenders.remove(pNameLower);
+            BattlePoints.refund(p, this);
 
             SArmy army = p.getArmy(armyID);
 

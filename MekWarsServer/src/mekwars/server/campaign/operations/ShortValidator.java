@@ -78,6 +78,7 @@ import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.SinglePlayerFactions;
 import mekwars.server.campaign.bot.BotBattleGuests;
 import mekwars.server.campaign.bot.BotPlayerManager;
+import mekwars.server.campaign.chaos.BattlePoints;
 import mekwars.server.campaign.operations.validation.I_SpreadValidator;
 import mekwars.server.campaign.operations.validation.PercentBVSpreadValidator;
 import mekwars.server.campaign.operations.validation.StandardBVSpreadValidator;
@@ -165,7 +166,9 @@ public class ShortValidator {
 
     /** Players cannot attack with the operation, because it is for battles on fronts. */
     public static final int SFAIL_COMMON_ONLY_FOR_FRONTS = 12;
-    // public static final int SFAIL_COMMON = 13;
+
+    /** The player does not have enough warchest points for the battle. */
+    public static final int SFAIL_COMMON_WARCHEST = 13;
     // public static final int SFAIL_COMMON = 14;
     // public static final int SFAIL_COMMON = 15;
     // public static final int SFAIL_COMMON = 16;
@@ -1522,11 +1525,13 @@ public class ShortValidator {
     public void checkAttackerCosts(java.util.ArrayList<Integer> failureReasons, mekwars.server.campaign.SPlayer ap,
           Operation o) {
 
-        if (ap.getMoney() < o.getIntValue("AttackerCostMoney")) {failureReasons.add(SFAIL_ATTACK_MONEY);}
+        if (ap.getMoney() < BattlePoints.getClassicCost(o, "AttackerCostMoney")) {failureReasons.add(SFAIL_ATTACK_MONEY);}
 
-        if (ap.getInfluence() < o.getIntValue("AttackerCostInfluence")) {failureReasons.add(SFAIL_ATTACK_INFLUENCE);}
+        if (ap.getInfluence() < BattlePoints.getClassicCost(o, "AttackerCostInfluence")) {failureReasons.add(SFAIL_ATTACK_INFLUENCE);}
 
-        if (ap.getReward() < o.getIntValue("AttackerCostReward")) {failureReasons.add(SFAIL_ATTACK_REWARD);}
+        if (ap.getReward() < BattlePoints.getClassicCost(o, "AttackerCostReward")) {failureReasons.add(SFAIL_ATTACK_REWARD);}
+
+        if (!BattlePoints.canAttack(ap, o)) {failureReasons.add(SFAIL_COMMON_WARCHEST);}
     }
 
     private void checkAttackerFlags(java.util.ArrayList<Integer> failureReasons,
@@ -1696,6 +1701,9 @@ public class ShortValidator {
             case SFAIL_ATTACK_MINARMYTON:// "MinTotalAttackerTonnage",
                 // contruction prop
                 return " the army is under the tonnage minimum for this type of attack";
+
+            case SFAIL_COMMON_WARCHEST:
+                return BattlePoints.getText("tooFew");
 
             case SFAIL_ATTACK_MONEY:// "AttackerCostMoney", cost prop
                 return " you cannot afford the attack";
@@ -2166,11 +2174,13 @@ public class ShortValidator {
     private void checkDefenderCosts(java.util.ArrayList<Integer> failureReasons, mekwars.server.campaign.SPlayer dp,
           Operation o) {
 
-        if (dp.getMoney() < o.getIntValue("DefenderCostMoney")) {failureReasons.add(SFAIL_DEFEND_MONEY);}
+        if (dp.getMoney() < BattlePoints.getClassicCost(o, "DefenderCostMoney")) {failureReasons.add(SFAIL_DEFEND_MONEY);}
 
-        if (dp.getInfluence() < o.getIntValue("DefenderCostInfluence")) {failureReasons.add(SFAIL_DEFEND_INFLUENCE);}
+        if (dp.getInfluence() < BattlePoints.getClassicCost(o, "DefenderCostInfluence")) {failureReasons.add(SFAIL_DEFEND_INFLUENCE);}
 
-        if (dp.getReward() < o.getIntValue("DefenderCostReward")) {failureReasons.add(SFAIL_DEFEND_REWARD);}
+        if (dp.getReward() < BattlePoints.getClassicCost(o, "DefenderCostReward")) {failureReasons.add(SFAIL_DEFEND_REWARD);}
+
+        if (!BattlePoints.canJoin(dp, o)) {failureReasons.add(SFAIL_COMMON_WARCHEST);}
     }
 
     /**

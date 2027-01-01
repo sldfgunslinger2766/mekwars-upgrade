@@ -51,6 +51,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.TreeMap;
 import java.util.Vector;
@@ -64,6 +65,8 @@ import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.TestCampaign;
 import mekwars.server.campaign.bot.BotPlayerManager;
+import mekwars.server.campaign.chaos.PlayerPoints;
+import mekwars.server.campaign.months.PlayerMonth;
 import mekwars.server.campaign.operations.newopmanager.I_OperationManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -139,6 +142,24 @@ class OperationManagerTest {
         verify(battle).terminateChickenThreads();
         assertTrue(manager.getRunningOps().isEmpty());
         assertTrue(campaign.messages().getFirst().contains("no potential defenders"));
+    }
+
+    @Test
+    void cancelledBattleGivesTheWarchestPointsBackInsteadOfTheCosts() {
+        campaign.set("CampaignSystem", "ChaosCampaign");
+        addOperation("AttackerCostMoney", 10);
+        ShortOperation battle = battle(0, ShortOperation.STATUS_WAITING);
+        when(battle.getWarchestPayments()).thenReturn(new TreeMap<>(Map.of("hanse", 200)));
+        PlayerPoints points = new PlayerPoints();
+        points.load("wc:0:800:0:0:-:0:200");
+        when(hanse.getPoints()).thenReturn(points);
+        when(hanse.getUnits()).thenReturn(new Vector<>());
+        when(hanse.getPlayerMonth()).thenReturn(new PlayerMonth());
+
+        manager.terminateOperation(battle, I_OperationManager.TERM_NO_POSSIBLE_DEFENDERS, null);
+
+        assertEquals(1000, points.getWarchestPoints(0));
+        verify(hanse, never()).addMoney(anyInt());
     }
 
     @Test

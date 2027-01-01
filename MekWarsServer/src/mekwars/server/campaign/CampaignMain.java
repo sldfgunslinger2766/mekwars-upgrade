@@ -86,6 +86,7 @@ import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.MWServ;
 import mekwars.server.campaign.bot.BotPlayerManager;
 import mekwars.server.campaign.bot.BotPlayers;
+import mekwars.server.campaign.chaos.BattlePoints;
 import mekwars.server.campaign.chaos.WarchestExchange;
 import mekwars.server.campaign.commands.*;
 import mekwars.server.campaign.commands.admin.*;
@@ -1276,6 +1277,7 @@ public final class CampaignMain implements Serializable {
 
             CampaignMonths.receiveGroupMonths(toLogin);
             CampaignMonths.sendMonth(toLogin);
+            BattlePoints.returnLostPayment(toLogin);
             toLogin.sendSupportPoints();
             WarchestExchange.send(toLogin);
             SinglePlayerFactions.onLogin(toLogin);

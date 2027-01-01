@@ -56,6 +56,8 @@ public final class PlayerPoints {
     private int bestTechnology = 0;
     private String period = NO_PERIOD;
     private int exchangedInPeriod = 0;
+    /** The WP that the player has paid for battles without a result yet. */
+    private int battleDeposit = 0;
 
     /**
      * @param start the SP of a new player, for one who never had any
@@ -109,6 +111,44 @@ public final class PlayerPoints {
         return warchestPoints - before;
     }
 
+    /** @return the WP that the player has paid for battles without a result yet */
+    public synchronized int getBattleDeposit() {
+        return battleDeposit;
+    }
+
+    /**
+     * Takes WP for a battle and remembers them until it has a result.
+     *
+     * @param cost  how many the battle costs
+     * @param start the WP of a new player
+     *
+     * @return how many were really paid, never more than the player has
+     */
+    synchronized int payForBattle(int cost, int start) {
+        int paid = -addWarchestPoints(-cost, start);
+        battleDeposit += paid;
+        return paid;
+    }
+
+    /**
+     * Gives back WP that were paid for a battle.
+     *
+     * @param paid  how many were paid
+     * @param start the WP of a new player
+     *
+     * @return how many were really given back, never more than what is remembered
+     */
+    synchronized int returnBattleDeposit(int paid, int start) {
+        int returned = Math.min(paid, battleDeposit);
+        battleDeposit -= returned;
+        return addWarchestPoints(returned, start);
+    }
+
+    /** Forgets WP that were paid for a battle, because it has a result. */
+    synchronized void spendBattleDeposit(int paid) {
+        battleDeposit = Math.max(0, battleDeposit - paid);
+    }
+
     private static int add(int points, int amount) {
         return Math.clamp((long) points + amount, 0, Integer.MAX_VALUE);
     }
@@ -157,7 +197,8 @@ public final class PlayerPoints {
     /** @return the text for the file of the player */
     public synchronized String toSaveText() {
         return SAVE_PREFIX + supportPoints + SAVE_SEPARATOR + warchestPoints + SAVE_SEPARATOR + forceSize + SAVE_SEPARATOR
-                     + bestTechnology + SAVE_SEPARATOR + period + SAVE_SEPARATOR + exchangedInPeriod;
+                     + bestTechnology + SAVE_SEPARATOR + period + SAVE_SEPARATOR + exchangedInPeriod
+                     + SAVE_SEPARATOR + battleDeposit;
     }
 
     /**
@@ -184,12 +225,15 @@ public final class PlayerPoints {
             int savedWarchestPoints = Integer.parseInt(values[2]);
             int savedForceSize = Integer.parseInt(values[3]);
             int savedTechnology = Integer.parseInt(values[4]);
+            // players who were saved before battles cost WP have no such value
+            int savedDeposit = (values.length > SAVED_VALUES) ? Integer.parseInt(values[SAVED_VALUES]) : 0;
             exchangedInPeriod = Integer.parseInt(values[6]);
             supportPoints = Math.max(NONE, savedSupportPoints);
             warchestPoints = Math.max(NONE, savedWarchestPoints);
             forceSize = Math.max(0, savedForceSize);
             bestTechnology = Math.max(0, savedTechnology);
             period = values[5];
+            battleDeposit = Math.max(0, savedDeposit);
         } catch (IllegalArgumentException exception) {
             LOGGER.warn("The saved points \"{}\" are not valid. The player gets those of a new one. "
                               + "Correct them with grantsupportpoints and grantwarchestpoints.", text);

@@ -53,6 +53,7 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SinglePlayerFactions;
 import mekwars.server.campaign.bot.BotBattleGuests;
 import mekwars.server.campaign.bot.BotMessages;
+import mekwars.server.campaign.chaos.BattlePoints;
 
 /**
  * DefendCommand is analagous to the Task system's "join" command - it allows a player to register himself as the
@@ -210,6 +211,11 @@ public class DefendCommand implements Command {
                 return;
             }
         }
+        // the player can have spent the points since the attack was announced
+        if (!BattlePoints.canJoin(dp, o)) {
+            CampaignMain.campaignMain.toUser("AM:" + BattlePoints.getText("cannotJoin"), Username, true);
+            return;
+        }
         // a bot or another player can take the defense at the same time
         boolean isSingleDefender = !o.getBooleanValue("TeamOperation") && !o.getBooleanValue("FreeForAllOperation");
         if (isSingleDefender) {
@@ -322,9 +328,9 @@ public class DefendCommand implements Command {
          * This is why defender costs for non-modifying operations are so
          * strongly discouraged in the DefaultOperation comments.
          */
-        int money = o.getIntValue("DefenderCostMoney");
-        int flu = o.getIntValue("DefenderCostInfluence");
-        int rp = o.getIntValue("DefenderCostReward");
+        int money = BattlePoints.getClassicCost(o, "DefenderCostMoney");
+        int flu = BattlePoints.getClassicCost(o, "DefenderCostInfluence");
+        int rp = BattlePoints.getClassicCost(o, "DefenderCostReward");
 
         String toSend = "AM:You are now ";
 
@@ -360,6 +366,7 @@ public class DefendCommand implements Command {
         // tell the defender that he has successfully joined the attack.
         LOGGER.info("Defend: " + so.getShortID() + "/" + dp.getName() + " w. Army #" + da.getID());
         CampaignMain.campaignMain.toUser(toSend, Username, true);
+        BattlePoints.pay(dp, so, o, isAttacker);
 
         if (o.getBooleanValue("FreeForAllOperation")) {
             toSend = "AM:" + dp.getName() + " has joined the operation, as ";

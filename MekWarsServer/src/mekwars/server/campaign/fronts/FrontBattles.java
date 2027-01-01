@@ -226,7 +226,11 @@ public final class FrontBattles {
         if (!CampaignMonths.isReadyForBattle(player)) {
             return Optional.of(getText("downtime"));
         }
-        return launcher.findProblem(campaign.getFront(), getRules());
+        Front front = campaign.getFront();
+        Optional<String> problem = launcher.findProblem(front, getRules());
+        // the dice may still choose a track that is too expensive, but there must be one that the player can pay
+        return problem.isPresent() ? problem : launcher.findMissingPoints(front,
+              campaign.getCampaign().getCheapestTrack(save.state()), getRules(), player);
     }
 
     /** @return those who can fight at this moment; the others are no longer ready */
@@ -394,6 +398,9 @@ public final class FrontBattles {
               firstArmy.price());
         SArmy army = player.getArmy(armyId);
         Optional<String> problem = findProblem(place, side, army, armyId, limit, rules);
+        if (problem.isEmpty()) {
+            problem = launcher.findMissingPoints(place.front(), place.track(), rules, player);
+        }
         if (problem.isPresent()) {
             tell(player, problem.get());
             return;

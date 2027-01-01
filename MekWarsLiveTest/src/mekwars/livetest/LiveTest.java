@@ -202,6 +202,8 @@ public final class LiveTest {
         append(folder("server").resolve("data/campaignconfig.txt"), "ImmunityTime=0", "MinActiveTime=0",
               // the first units are drawn by lot and can need more technicians than a new player has
               "MaxNegativeBaysForActivation=-1",
+              // and the server must not scrap units without technicians while the test counts them
+              "BaseUnmaintainedLevel=100", "UnmaintainedPenalty=0", "MaintainanceDecrease=0",
               // the units are drawn by lot, and the army of the second player must not be too large for the first one
               "UseFronts=true", "FrontOpposingPercent=999",
               "BotDefenseEnabled=true", "BotDefenseDelay=20", "BotOnlyOperations=BotStrike", "BotHostMode=Process",

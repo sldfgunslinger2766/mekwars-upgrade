@@ -16,6 +16,16 @@
     <setting name="ChaosForceSize">Star</setting>
     <setting name="ChaosClanExchangeRates">5, 10, 15</setting>
     <setting name="ChaosOtherExchangeRates">10, 20, 30</setting>
+    <setting name="ChaosBattleCost">300</setting>
+    <setting name="ChaosBothSidesPay">true</setting>
+    <setting name="ChaosWinReward">400</setting>
+    <setting name="ChaosLossReward">0</setting>
+    <setting name="ChaosDestroyReward">0</setting>
+    <setting name="ChaosDestroyPercent">50</setting>
+    <setting name="ChaosKeepReward">0</setting>
+    <setting name="ChaosKeepPercent">50</setting>
+    <setting name="ChaosBuildingsReward">0</setting>
+    <setting name="ChaosBotRewardPercent">100</setting>
     <setting name="ChaosForceBudgets">40000, 80000, 120000</setting>
     <setting name="ChaosFreeSupport">12, 24, 36</setting>
     <setting name="ChaosPilotDiscountSteps">1</setting>
