@@ -70,6 +70,7 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.SinglePlayerFactions;
 import mekwars.server.campaign.bot.BotBattleGuests;
 import mekwars.server.campaign.bot.BotPlayerManager;
 import mekwars.server.campaign.operations.validation.I_SpreadValidator;
@@ -338,6 +339,8 @@ public class ShortValidator {
     public static final int SFAIL_ATTACK_SKILLSUM_TOOLOW = 267;
     /** The target is a connector system, see {@link mekwars.common.Planet#isConnector()}. */
     public static final int SFAIL_ATTACK_CONNECTOR = 268;
+    /** The owner is a single player faction that nobody can attack yet */
+    public static final int SFAIL_ATTACK_PROTECTED = 269;
     /*
      * Failure codes for defender-specific checks.
      *
@@ -1371,6 +1374,10 @@ public class ShortValidator {
         // Always allow attacks on newbie worlds
         if (target.getOwner() != null && target.getOwner() instanceof mekwars.server.campaign.NewbieHouse) {return;}
 
+        if (SinglePlayerFactions.isProtected(target, ap.getHouseFightingFor())) {
+            failureReasons.add(SFAIL_ATTACK_PROTECTED);
+        }
+
         // Check for a long op. If present, autopass.
         // if (manager.factionHasLongRunningOn(target))
         // return;
@@ -1688,6 +1695,9 @@ public class ShortValidator {
 
             case SFAIL_ATTACK_CONNECTOR:
                 return " nobody lives in the target system, so it cannot be attacked";
+
+            case SFAIL_ATTACK_PROTECTED:
+                return " the faction that owns the planet is new and still protected";
 
             case SFAIL_ATTACK_OUTOFRANGE:// Catchall for range property failures.
                 return " the target world is out of range";

@@ -42,6 +42,7 @@ import megamek.logging.MMLogger;
 import mekwars.common.campaign.operations.ModifyingOperation;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SinglePlayerFactions;
 import mekwars.server.campaign.operations.newopmanager.AbstractOperationManager;
 import mekwars.server.campaign.operations.newopmanager.I_OperationManager;
 import mekwars.server.campaign.saves.SaveGroup;
@@ -712,6 +713,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
 
         //tell the attacker that his attack has begun
         CampaignMain.campaignMain.toUser(toSend, ap.getName(), true);
+        SinglePlayerFactions.onAttack(ap.getHouseFightingFor(), so.getTargetWorld());
 
         CampaignMain.campaignMain.getBotPlayerManager().onAttack(so);
     }

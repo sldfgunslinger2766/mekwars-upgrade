@@ -57,6 +57,7 @@ import java.util.zip.ZipOutputStream;
 import javax.swing.JSpinner;
 import javax.swing.JTextField;
 
+import mekwars.common.Unit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -216,6 +217,54 @@ class ServerWizardTest {
         assertFalse(Files.exists(server.resolve("wizard-work")));
         assertFalse(report.contains("wizard-work"), report);
         assertEquals(report, readData(ServerWizard.REPORT));
+    }
+
+    @Test
+    void sandboxHasFreePlanetsAndNothingOfTheKnownUniverse() throws IOException {
+        run(new ServerWizard.Sandbox(-1, 5, 30, 50, 20,
+              Map.of(ServerWizard.getFactorySetting(Unit.LIGHT, Unit.MEK), 3)));
+
+        SettingsFile config = SettingsFile.read(data.resolve("campaignconfig.txt"));
+        assertEquals("true", config.get("AllowSinglePlayerFactions"));
+        assertEquals("true", config.get("NewFactionsGetNewPlanets"));
+        assertEquals("-1", config.get("ReplacementPlanetDelay"));
+        assertEquals("5", config.get("NewFactionProtection"));
+        assertEquals("20", config.get("StartingPlanetBays"));
+        assertEquals("3", config.get("StartingLightMekFactory"));
+        assertNull(config.get("StartingHeavyMekFactory"), "the server adds its default");
+        assertEquals("Training Company", config.get("NewbieHouseName"));
+        assertEquals("My Server", config.get("ServerName"));
+        assertTrue(BuildTableGeneratorMain.readFactions(data.resolve("factions.xml")).isEmpty());
+        assertTrue(readData("operations/short/Conquest.txt").contains("AttackerAllowAgainstUnclaimedLand=true"));
+
+        String map = readData("planets.xml");
+        assertFalse(map.contains("Solaris"));
+        assertFalse(map.contains("UNITFACTORY"));
+        List<PlanetWriter.OldPlanet> planets = PlanetWriter.readPlanets(map);
+        assertEquals(31, planets.stream().map(PlanetWriter.OldPlanet::name).distinct().count());
+        assertTrue(planets.getFirst().text().contains("<FACTION>Training Company</FACTION>"));
+        String terrains = readData("terrain.xml");
+        String climates = readData("advterr.xml");
+        for (PlanetWriter.OldPlanet planet : planets) {
+            double nearest = planets.stream().filter(other -> other != planet)
+                                   .mapToDouble(other -> Math.hypot(other.x() - planet.x(), other.y() - planet.y()))
+                                   .min().orElseThrow();
+            assertTrue((nearest > 9.9) && (nearest < 25.1), planet.text());
+            assertTrue(terrains.contains("<NAME>" + find("TERRAIN", planet) + "</NAME>"), planet.text());
+            assertTrue(climates.contains("<NAME>" + find("ADVTERRAIN", planet) + "</NAME>"), planet.text());
+        }
+        for (PlanetWriter.OldPlanet planet : planets.subList(1, planets.size())) {
+            assertEquals("None", find("FACTION", planet));
+            int production = Integer.parseInt(find("COMPPRODUCTION", planet));
+            int warehouses = Integer.parseInt(find("SIZE", planet));
+            assertTrue((production > 0) && (production <= 500) && (warehouses > 0) && (warehouses <= 10));
+        }
+    }
+
+    private static String find(String element, PlanetWriter.OldPlanet planet) {
+        String text = planet.text();
+        int start = text.indexOf("<" + element + ">") + element.length() + 2;
+        return text.substring(start, text.indexOf("</" + element + ">", start));
     }
 
     @Test

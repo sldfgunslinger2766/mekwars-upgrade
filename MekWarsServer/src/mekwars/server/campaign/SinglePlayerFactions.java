@@ -34,12 +34,15 @@
 package mekwars.server.campaign;
 
 import java.io.File;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ResourceBundle;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 import jakarta.annotation.Nullable;
@@ -48,12 +51,14 @@ import megamek.logging.MMLogger;
 import mekwars.common.AdvancedTerrain;
 import mekwars.common.CampaignData;
 import mekwars.common.Continent;
+import mekwars.common.House;
 import mekwars.common.Influences;
 import mekwars.common.Planet;
 import mekwars.common.Terrain;
 import mekwars.common.UnitFactory;
 import mekwars.common.util.Position;
 import mekwars.common.util.SafeFileName;
+import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
 import mekwars.server.campaign.saves.PlayerFiles;
@@ -66,6 +71,8 @@ import mekwars.server.campaign.saves.SaveGroup;
  */
 public final class SinglePlayerFactions {
     private static final MMLogger LOGGER = MMLogger.create(SinglePlayerFactions.class);
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.server.campaign.commands.messages");
 
     /** The build tables that all factions share */
     private static final String COMMON_TABLE = "Common";
@@ -74,6 +81,9 @@ public final class SinglePlayerFactions {
     private static final int NO_FACTION = -1;
     private static final int CONQUEST_POINTS = 1000;
     private static final int COMPONENT_PRODUCTION = 1000;
+    /** What a planet has that belongs to nobody */
+    private static final int UNOWNED_CONQUEST_POINTS = 100;
+    private static final int COMPLETE = 100;
 
     /** A new planet has no neighbor that is nearer, in light-years. */
     private static final double MINIMUM_DISTANCE = 10;
@@ -145,6 +155,7 @@ public final class SinglePlayerFactions {
 
         if (isSinglePlayerServer()) {
             assignPlanet(faction);
+            protect(faction, "NewFactionProtection", System.currentTimeMillis());
         }
         faction.updated();
         return faction;
@@ -156,14 +167,21 @@ public final class SinglePlayerFactions {
     }
 
     /**
-     * Gives a faction a planet with factories and build tables: one that belongs to nobody, or else a new one.
+     * Gives a faction a planet with factories and build tables: one that belongs to nobody, or else a new one. With the
+     * setting {@code NewFactionsGetNewPlanets}, it is always a new one.
      *
      * @param faction the faction
      */
     public static void assignPlanet(SHouse faction) {
+        assignPlanet(faction, COMPLETE);
+    }
+
+    private static SPlanet assignPlanet(SHouse faction, int percent) {
         CampaignMain campaign = CampaignMain.campaignMain;
         List<Planet> freePlanets = new ArrayList<>();
-        for (Planet planet : campaign.getData().getAllPlanets()) {
+        Collection<Planet> candidates = campaign.getBooleanConfig("NewFactionsGetNewPlanets")
+              ? List.of() : campaign.getData().getAllPlanets();
+        for (Planet planet : candidates) {
             boolean isFree = planet.getInfluence().getInfluence(NO_FACTION) == planet.getConquestPoints();
             if (isFree && !planet.isConnector()) {
                 freePlanets.add(planet);
@@ -176,18 +194,178 @@ public final class SinglePlayerFactions {
 
         SaveGroup.addPlanet(planet);
         planet.setConquestPoints(CONQUEST_POINTS);
-        planet.setCompProduction(COMPONENT_PRODUCTION);
+        planet.setCompProduction(scale(COMPONENT_PRODUCTION, percent));
+        // the light ones come first, so a smaller planet has those
+        List<UnitFactory> factories = new ArrayList<>();
         for (int weight = 0; weight <= SUnit.ASSAULT; weight++) {
             for (int type = 0; type < SUnit.MAX_BUILD; type++) {
-                addFactories(faction, planet, weight, type);
+                addFactories(faction, planet, factories, weight, type);
                 writeBuildTables(faction, weight, type);
             }
         }
+        planet.getUnitFactories().addAll(factories.subList(0, Math.min(factories.size(),
+              scale(factories.size(), percent))));
         planet.getInfluence().setInfluence(new HashMap<>(Map.of(faction.getId(), CONQUEST_POINTS)));
-        planet.setBaysProvided(campaign.getIntegerConfig("StartingPlanetBays"));
+        planet.setBaysProvided(scale(campaign.getIntegerConfig("StartingPlanetBays"), percent));
         planet.setOwner(null, planet.checkOwner(), true);
         faction.setInitialHouseRanking(planet.getConquestPoints());
         planet.updated();
+        return planet;
+    }
+
+    /** Rounds up, so that something remains of everything that a complete planet has. */
+    private static int scale(int amount, int percent) {
+        return (int) Math.ceil((amount * (double) Math.max(1, percent)) / COMPLETE);
+    }
+
+    private static void protect(SHouse faction, String setting, long now) {
+        int hours = CampaignMain.campaignMain.getIntegerConfig(setting);
+        faction.setProtectedUntil((hours > 0) ? (now + TimeUnit.HOURS.toMillis(hours)) : 0);
+    }
+
+    /**
+     * Describes the protection of a faction that has just begun, for the answer to a player.
+     *
+     * @param faction the faction
+     *
+     * @return the text, or an empty one if the faction is not protected
+     */
+    public static String describeNewProtection(SHouse faction) {
+        long remaining = faction.getProtectedUntil() - System.currentTimeMillis();
+        return (remaining > 0) ? getText("protection.begins", getHours(remaining)) : "";
+    }
+
+    /**
+     * Tells whether nobody can attack a planet, because it belongs to a single player faction that is new, or that has
+     * just got a new planet.
+     *
+     * @param planet   the planet
+     * @param attacker the faction of the attacker, who can always fight on the own planets
+     *
+     * @return {@code true} if an attack must be refused
+     */
+    public static boolean isProtected(SPlanet planet, SHouse attacker) {
+        SHouse owner = planet.getOwner();
+        return (owner != null) && !owner.equals(attacker) && owner.isSinglePlayerFaction()
+                     && (owner.getProtectedUntil() > System.currentTimeMillis());
+    }
+
+    /**
+     * Ends the protection of a faction that attacks a planet of another one, unless the operator has turned this off with
+     * the setting {@code ProtectionEndsWithAttack}. Planets of nobody and of the training faction do not count.
+     *
+     * @param attacker the faction of the attacker
+     * @param target   the planet
+     */
+    public static void onAttack(SHouse attacker, SPlanet target) {
+        SHouse owner = target.getOwner();
+        boolean isAgainstOthers = (owner != null) && (owner.getId() != NO_FACTION) && !owner.isNewbieHouse()
+                                        && !owner.equals(attacker);
+        if (isAgainstOthers && attacker.isSinglePlayerFaction() && (attacker.getProtectedUntil() > 0)
+                  && CampaignMain.campaignMain.getBooleanConfig("ProtectionEndsWithAttack")) {
+            attacker.setProtectedUntil(0);
+            tell(attacker, "protection.endsWithAttack");
+        }
+    }
+
+    /** Ends the protection of factions whose time is over, and gives new planets to those who have waited for one. */
+    public static void updateAll() {
+        long now = System.currentTimeMillis();
+        for (House faction : List.copyOf(CampaignMain.campaignMain.getData().getAllHouses())) {
+            if (((SHouse) faction).isSinglePlayerFaction()) {
+                update((SHouse) faction, now);
+            }
+        }
+    }
+
+    /**
+     * Brings the faction of a player up to date who has just logged in, and tells the player how long the protection
+     * lasts, or when a new planet comes.
+     *
+     * @param player the player, who is already in the list of the faction
+     */
+    public static void onLogin(SPlayer player) {
+        SHouse faction = player.getMyHouse();
+        if (!faction.isSinglePlayerFaction()) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        update(faction, now);
+        int delay = CampaignMain.campaignMain.getIntegerConfig("ReplacementPlanetDelay");
+        String text = null;
+        if (faction.getProtectedUntil() > now) {
+            text = getText("protection.remains", getHours(faction.getProtectedUntil() - now));
+        } else if ((faction.getWithoutPlanetSince() > 0) && (delay >= 0)) {
+            text = getText("planet.wait",
+                  getHours((faction.getWithoutPlanetSince() + TimeUnit.HOURS.toMillis(delay)) - now));
+        }
+        if (text != null) {
+            CampaignMain.campaignMain.toUser("AM:" + text, player.getName(), true);
+        }
+    }
+
+    /** Rounds up, so that there is always at least one hour left. */
+    private static long getHours(long milliseconds) {
+        return Math.max(1, (long) Math.ceil(milliseconds / (double) TimeUnit.HOURS.toMillis(1)));
+    }
+
+    /**
+     * Compares the state of a faction with the time.
+     *
+     * @param faction a single player faction
+     * @param now     the time in milliseconds
+     */
+    static void update(SHouse faction, long now) {
+        // the tick has this lock, too; without it, a login at the same time could give a second planet
+        synchronized (CampaignMain.campaignMain) {
+            try (SaveGroup group = SaveGroup.begin()) {
+                if ((faction.getProtectedUntil() > 0) && (faction.getProtectedUntil() <= now)) {
+                    faction.setProtectedUntil(0);
+                    tell(faction, "protection.ends");
+                }
+                if (isSinglePlayerServer()) {
+                    updatePlanet(faction, now);
+                }
+            }
+        }
+    }
+
+    private static void updatePlanet(SHouse faction, long now) {
+        if (!faction.getPlanets().isEmpty()) {
+            if (faction.getWithoutPlanetSince() > 0) {
+                faction.setWithoutPlanetSince(0);
+            }
+            return;
+        }
+
+        CampaignMain campaign = CampaignMain.campaignMain;
+        int delay = campaign.getIntegerConfig("ReplacementPlanetDelay");
+        if (faction.getWithoutPlanetSince() == 0) {
+            faction.setWithoutPlanetSince(now);
+            if (delay < 0) {
+                tell(faction, "planet.lost");
+            } else if (delay > 0) {
+                tell(faction, "planet.lostWithDelay", delay);
+            }
+        }
+        boolean isDue = (delay >= 0) && (now >= (faction.getWithoutPlanetSince() + TimeUnit.HOURS.toMillis(delay)));
+        // the protection would be wasted while the owner is away
+        boolean isOnline = faction.getAllOnlinePlayers().values().stream()
+                                 .anyMatch(player -> !BotPlayers.isBot(player.getName()));
+        if (isDue && isOnline) {
+            SPlanet planet = assignPlanet(faction, campaign.getIntegerConfig("ReplacementPlanetSize"));
+            faction.setWithoutPlanetSince(0);
+            protect(faction, "ReplacementPlanetProtection", now);
+            tell(faction, "planet.replaced", planet.getNameAsColoredLink(), describeNewProtection(faction));
+        }
+    }
+
+    private static void tell(SHouse faction, String key, Object... arguments) {
+        CampaignMain.campaignMain.doSendToAllOnlinePlayers(faction, "AM:" + getText(key, arguments), true);
+    }
+
+    private static String getText(String key, Object... arguments) {
+        return MessageFormat.format(MESSAGES.getString(key), arguments);
     }
 
     /** Adds a planet that belongs to nobody. Its terrain is that of a planet nearby. */
@@ -206,7 +384,7 @@ public final class SinglePlayerFactions {
         campaign.addPlanet(planet);
         // otherwise the clients would only ask for changes of the planets that they know
         campaign.updateHousePlanetUpdate();
-        LOGGER.info("Created the planet {} for a new faction, because no planet was free.", planet.getName());
+        LOGGER.info("Created the planet {} for a single player faction.", planet.getName());
         return planet;
     }
 
@@ -240,9 +418,8 @@ public final class SinglePlayerFactions {
     }
 
     private static boolean isFarEnough(Position first, Position second) {
-        // a little less, because the positions are rounded
-        double minimum = MINIMUM_DISTANCE - 0.1;
-        return first.distanceSq(second) >= (minimum * minimum);
+        // a little less, because the positions are rounded; despite its name, the method returns the distance itself
+        return first.distanceSq(second) >= (MINIMUM_DISTANCE - 0.1);
     }
 
     private static void copyTerrain(@Nullable Planet source, SPlanet target, CampaignData data) {
@@ -261,7 +438,8 @@ public final class SinglePlayerFactions {
         }
     }
 
-    private static void addFactories(SHouse faction, SPlanet planet, int weight, int type) {
+    private static void addFactories(SHouse faction, SPlanet planet, List<UnitFactory> factories, int weight,
+          int type) {
         CampaignMain campaign = CampaignMain.campaignMain;
         String weightName = SUnit.getWeightClassDesc(weight);
         String typeName = SUnit.getTypeClassDesc(type);
@@ -276,7 +454,7 @@ public final class SinglePlayerFactions {
         int wanted = campaign.getIntegerConfig("Starting" + weightName + typeName + "Factory");
         int count = Math.min(wanted, FACTORY_NAMES.length);
         for (int number = 0; number < count; number++) {
-            planet.getUnitFactories().add(new SUnitFactory(
+            factories.add(new SUnitFactory(
                   FACTORY_NAMES[number] + " " + weightName + " " + typeName + " Factory",
                   planet,
                   weightName,
@@ -366,6 +544,11 @@ public final class SinglePlayerFactions {
         int unowned = influences.getInfluence(NO_FACTION);
         influences.removeHouse(faction);
         influences.updateHouse(NO_FACTION, unowned + released);
+        if (planet.isNullOwner()) {
+            // as much as other planets of nobody have
+            planet.setConquestPoints(UNOWNED_CONQUEST_POINTS);
+            influences.setInfluence(new HashMap<>(Map.of(NO_FACTION, UNOWNED_CONQUEST_POINTS)));
+        }
 
         SHouse oldOwner = planet.getOwner();
         planet.setOwner(oldOwner, planet.checkOwner(), true);

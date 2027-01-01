@@ -45,6 +45,8 @@ import java.util.Random;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import megamek.common.TechConstants;
 import megamek.common.units.Entity;
@@ -117,9 +119,11 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
     private Properties config = new Properties();
     private int techResearchPoints = 0;
     private double activityPP = 0.0;
-    /** Stands before the saved text of a faction that belongs to one player */
-    private static final String SINGLE_PLAYER_MARK = "[S]";
+    /** Stands before the saved text of a faction that belongs to one player, with the two times below if one is set */
+    private static final Pattern SINGLE_PLAYER_MARK = Pattern.compile("^\\[S(?::(\\d{1,18}):(\\d{1,18}))?]");
     private boolean singlePlayerFaction = false;
+    private long protectedUntil = 0;
+    private long withoutPlanetSince = 0;
 
     public SHouse(int id) {
         super(id);
@@ -226,8 +230,13 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      */
     public String fromString(String string, Random random) {
         try {
-            setSinglePlayerFaction(string.startsWith(SINGLE_PLAYER_MARK));
-            String savedText = isSinglePlayerFaction() ? string.substring(SINGLE_PLAYER_MARK.length()) : string;
+            Matcher mark = SINGLE_PLAYER_MARK.matcher(string);
+            setSinglePlayerFaction(mark.find());
+            String savedText = isSinglePlayerFaction() ? string.substring(mark.end()) : string;
+            if (isSinglePlayerFaction() && (mark.group(1) != null)) {
+                protectedUntil = Long.parseLong(mark.group(1));
+                withoutPlanetSince = Long.parseLong(mark.group(2));
+            }
             StringTokenizer stringTokenizer = new StringTokenizer(savedText, "|");
             setName(TokenReader.readString(stringTokenizer));
             // the pilots loaded below get this name
@@ -613,6 +622,36 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
      */
     public void setSinglePlayerFaction(boolean singlePlayerFaction) {
         this.singlePlayerFaction = singlePlayerFaction;
+    }
+
+    /**
+     * @return the time in milliseconds until which nobody can attack the planets of this single player faction, or 0
+     */
+    public long getProtectedUntil() {
+        return protectedUntil;
+    }
+
+    /**
+     * @param time the end of the protection in milliseconds, or 0 for none
+     */
+    public void setProtectedUntil(long time) {
+        protectedUntil = time;
+        SaveGroup.addFaction(this);
+    }
+
+    /**
+     * @return the time in milliseconds since when this single player faction is known to have no planet, or 0 if it has one
+     */
+    public long getWithoutPlanetSince() {
+        return withoutPlanetSince;
+    }
+
+    /**
+     * @param time the time in milliseconds when the faction was found without a planet, or 0 if it has one
+     */
+    public void setWithoutPlanetSince(long time) {
+        withoutPlanetSince = time;
+        SaveGroup.addFaction(this);
     }
 
     /**
@@ -2730,7 +2769,11 @@ public class SHouse extends TimeUpdateHouse implements Comparable<Object>, ISell
         // Store Aero (Pilots)
         appendPilots(result, Unit.AERO);
 
-        return isSinglePlayerFaction() ? (SINGLE_PLAYER_MARK + result) : result.toString();
+        if (!isSinglePlayerFaction()) {
+            return result.toString();
+        }
+        boolean hasTimes = (protectedUntil > 0) || (withoutPlanetSince > 0);
+        return (hasTimes ? ("[S:" + protectedUntil + ":" + withoutPlanetSince + "]") : "[S]") + result;
     }
 
     /**

@@ -56,6 +56,7 @@ import megamek.common.units.Entity;
 import mekwars.common.CampaignData;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
+import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.SinglePlayerFactions;
@@ -203,6 +204,10 @@ class DefectCommandTest extends CommandTestBase {
         when(legion.isSinglePlayerFaction()).thenReturn(true);
         when(legion.getPlanets()).thenReturn(new ConcurrentHashMap<>());
         when(legion.getLogo()).thenReturn("");
+        SPlanet planet = mock(SPlanet.class);
+        when(planet.getNameAsColoredLink()).thenReturn("Test Legion Prime");
+        legion.getPlanets().put("Test Legion Prime", planet);
+        when(legion.getProtectedUntil()).thenReturn(System.currentTimeMillis() + 3_600_000);
         try (MockedStatic<SinglePlayerFactions> factions = mockStatic(SinglePlayerFactions.class, CALLS_REAL_METHODS)) {
             factions.when(() -> SinglePlayerFactions.found("Test Legion", "TL")).thenReturn(legion);
 
@@ -213,6 +218,7 @@ class DefectCommandTest extends CommandTestBase {
             defect("Test Legion#CONFIRM#TL");
         }
 
+        assertMessage("Nobody can attack your planets for 1 hours");
         verify(legion).addLeader("Hanse");
         verify(hanse).setMyHouse(legion);
     }
