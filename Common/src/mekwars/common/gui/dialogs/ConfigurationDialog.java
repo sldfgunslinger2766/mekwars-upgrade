@@ -1875,7 +1875,8 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
                 this.client.getMainFrame().getMainPanel().getMapPanel().repaint();
             }
 
-            if (!this.client.getConfigParam("BMPREVIEWIMAGE").equalsIgnoreCase(originalBMPreview)) {
+            if ((this.client.getMainFrame().getMainPanel().getBMPanel() != null)
+                      && !this.client.getConfigParam("BMPREVIEWIMAGE").equalsIgnoreCase(originalBMPreview)) {
                 this.client.getMainFrame().getMainPanel().getBMPanel().resetButtonBar();
             }
         } else {

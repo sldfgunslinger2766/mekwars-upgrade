@@ -49,6 +49,10 @@ New MM 0.49
   - Pilots always keep their wounds after a battle, and do not heal with time. healpilot heals one wound for SP, up to
     Chaos/MercenaryHealWoundsPerMonth for each pilot and month. AllowPilotDamageToTransfer does not count.
   - In a month without a battle, all pilots train for the price of those who did not fight.
+  - The client shows SP instead of CBills: prices for selling, healing and other configurations in the menus, and a price
+    list in the help. Whatever needs CBills, influence, reward points, technicians or parts is hidden. The list of pilots
+    shows their wounds, and heals them with the right mouse button.
+  - Defenders see what a battle costs in WP before they accept it, in the chat and in the window for the defense.
   - Costs without a price in the books are free: removing players from the no-play list, and dismissing pilots. Defection
     takes DefectionCBillLossPercent from the SP.
 + Chaos Campaign: players have support points (SP), and the training of pilots costs SP instead of experience, for gunnery,

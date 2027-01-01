@@ -45,6 +45,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.io.Serial;
+import java.text.MessageFormat;
 import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import java.util.TreeSet;
@@ -156,9 +157,16 @@ public class ArmyViewerDialog extends JDialog implements ActionListener, ListSel
         //We are defending and need to parse out which armies we can do that with!
         //Each token is an army ID; invalid/unparseable tokens fall back to -1 (which will
         //simply never match a real army ID in sortArmies()).
+        String cost = "";
         if (validArmyList != null) {
             while (validArmyList.hasMoreElements()) {
-                this.validArmyList.add(MathUtility.parseInt(validArmyList.nextToken(), -1));
+                String token = validArmyList.nextToken();
+                String text = describeCost(token, player.getWarchest().warchestPoints());
+                if (text.isEmpty()) {
+                    this.validArmyList.add(MathUtility.parseInt(token, -1));
+                } else {
+                    cost = text;
+                }
             }
         }
 
@@ -216,6 +224,9 @@ public class ArmyViewerDialog extends JDialog implements ActionListener, ListSel
             teamBox.setSelectedIndex(-1);
         }
 
+        if (!cost.isEmpty()) {
+            springHolder.add(new JLabel(cost));
+        }
         springHolder.add(textBoxSpring);
         springHolder.add(buttonHolder);
         SpringLayoutHelper.setupSpringGrid(springHolder, 1);
@@ -237,6 +248,25 @@ public class ArmyViewerDialog extends JDialog implements ActionListener, ListSel
         this.pack();
         this.setVisible(true);
         this.armyList.requestFocus();
+    }
+
+    /**
+     * @param token          a part of the message about an attack
+     * @param warchestPoints the WP of the player
+     *
+     * @return what the battle costs, or an empty text if this part does not tell it
+     */
+    static String describeCost(String token, int warchestPoints) {
+        String[] parts = token.split("=", 2);
+        String key = switch (parts[0]) {
+            case "WP" -> "cost";
+            case "WPMAX" -> "costUpTo";
+            default -> "";
+        };
+        if (key.isEmpty() || (parts.length < 2)) {
+            return "";
+        }
+        return MessageFormat.format(MESSAGES.getString(key), MathUtility.parseInt(parts[1], 0), warchestPoints);
     }
 
     /** Blanks the army roster preview (equivalent to no army being selected). */

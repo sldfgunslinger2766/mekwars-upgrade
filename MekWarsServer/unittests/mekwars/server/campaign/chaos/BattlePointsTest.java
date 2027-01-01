@@ -212,6 +212,24 @@ class BattlePointsTest {
     }
 
     @Test
+    void defendersKnowTheCostBeforehand() {
+        campaign.set("ChaosBattleCost", 600).set("ChaosBothSidesPay", true);
+        assertEquals("<br>This battle costs you 600 WP. You have 1,000 WP.", BattlePoints.describeCost(hanse, raid));
+        assertEquals("|WP=600", BattlePoints.getCostMessage(raid));
+
+        campaign.set("ChaosBothSidesPay", false);
+        assertEquals("", BattlePoints.describeCost(hanse, raid));
+        assertEquals("", BattlePoints.getCostMessage(raid));
+
+        values.setProperty("TeamOperation", "true");
+        assertEquals("|WPMAX=600", BattlePoints.getCostMessage(raid));
+        assertTrue(BattlePoints.describeCost(hanse, raid).contains("up to 600 WP"));
+
+        campaign.set("CampaignSystem", "Classic");
+        assertEquals("", BattlePoints.getCostMessage(raid));
+    }
+
+    @Test
     void classicCampaignsKeepTheirCosts() {
         values.setProperty("AttackerCostMoney", "30");
         assertEquals(0, BattlePoints.getClassicCost(raid, "AttackerCostMoney"));

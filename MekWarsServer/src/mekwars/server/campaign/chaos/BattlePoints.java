@@ -119,6 +119,42 @@ public final class BattlePoints {
     }
 
     /**
+     * Tells a player what a battle costs before they accept it.
+     *
+     * @param player    a player who can defend
+     * @param operation the operation
+     *
+     * @return the text, or an empty one if the battle is free
+     */
+    public static String describeCost(SPlayer player, Operation operation) {
+        int cost = getJoinCost(operation);
+        return (cost == 0) ? "" : ("<br>" + getText(isSideOpen(operation) ? "costsUpTo" : "costs", cost,
+              player.getWarchestPoints()));
+    }
+
+    /**
+     * @param operation the operation
+     *
+     * @return the cost for the window in which a player chooses an army for the defense: a part of the message that begins
+     *       with {@code |}, or an empty text if the battle is free
+     */
+    public static String getCostMessage(Operation operation) {
+        int cost = getJoinCost(operation);
+        return (cost == 0) ? "" : ((isSideOpen(operation) ? "|WPMAX=" : "|WP=") + cost);
+    }
+
+    /** @return the WP that a player needs to defend; if their side is open, those of the more expensive one */
+    private static int getJoinCost(Operation operation) {
+        int cost = getCost(operation, false);
+        return operation.getBooleanValue("TeamOperation") ? Math.max(cost, getCost(operation, true)) : cost;
+    }
+
+    /** @return {@code true} if the sides have different costs and the player does not know theirs yet */
+    private static boolean isSideOpen(Operation operation) {
+        return operation.getBooleanValue("TeamOperation") && (getCost(operation, true) != getCost(operation, false));
+    }
+
+    /**
      * Takes the WP for a battle. Check first whether the player has enough.
      *
      * @param player     the player, never a bot

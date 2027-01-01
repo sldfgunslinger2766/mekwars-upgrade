@@ -34,16 +34,15 @@
 package mekwars.server.campaign.chaos;
 
 import java.text.MessageFormat;
-import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.ResourceBundle;
-import java.util.TreeMap;
 
 import megamek.logging.MMLogger;
 import mekwars.common.chaos.CampaignParts;
 import mekwars.common.chaos.CampaignParts.PriceSource;
 import mekwars.common.chaos.ChaosRules;
+import mekwars.common.chaos.ClosedCommands;
+import mekwars.common.chaos.ClosedCommands.Reason;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 
@@ -63,37 +62,7 @@ public final class SupportEconomy {
     /** Stands for the bays of a player, who does not need any. It is small enough to calculate with. */
     public static final int UNLIMITED_BAYS = 100_000;
 
-    /** Why a command is refused. The names are keys in the file of the texts. */
-    private enum Reason {
-        TECHNICIANS("BUYBAYS", "BUYPARTS", "FIRETECHS", "HIREANDMAINTAIN", "HIREANDREQUESTNEW", "HIREANDREQUESTUSED",
-              "HIRETECHS", "SELLBAYS", "SETMAINTAINED", "SETUNMAINTAINED"),
-        REPAIRS("REPAIRUNIT", "SALVAGEUNIT", "SIMPLEREPAIR"),
-        CURRENCIES("REFRESHFACTORY", "TRANSFERINFLUENCE", "TRANSFERREWARDPOINTS", "USEINFLUENCE", "USEREWARDPOINTS"),
-        TRADE("BID", "DIRECTSELLUNIT", "SELL", "TRANSFERMONEY"),
-        FACTION("PURCHASEFACTORY", "RESEARCHTECHLEVEL", "RESEARCHUNIT"),
-        CONTRACTS("ACCEPTCONTRACT", "OFFERCONTRACT"),
-        GRANT("GRANTMONEY");
-
-        private final String[] commands;
-
-        Reason(String... commands) {
-            this.commands = commands;
-        }
-    }
-
-    private static final Map<String, Reason> REFUSED_COMMANDS = findRefusedCommands();
-
     private SupportEconomy() {}
-
-    private static Map<String, Reason> findRefusedCommands() {
-        Map<String, Reason> refused = new TreeMap<>();
-        for (Reason reason : Reason.values()) {
-            for (String command : reason.commands) {
-                refused.put(command, reason);
-            }
-        }
-        return Map.copyOf(refused);
-    }
 
     private static ChaosRules getRules() {
         return new ChaosRules(CampaignMain.campaignMain::getConfig);
@@ -112,11 +81,11 @@ public final class SupportEconomy {
      * @return the reason for the user if the command does not exist in this economy, otherwise nothing
      */
     public static Optional<String> getRefusal(String command) {
-        Reason reason = REFUSED_COMMANDS.get(command.toUpperCase(Locale.ROOT));
-        if ((reason == null) || !isEnabled()) {
+        Optional<Reason> reason = ClosedCommands.find(command);
+        if (reason.isEmpty() || !isEnabled()) {
             return Optional.empty();
         }
-        return Optional.of("AM:" + getText("refused." + reason));
+        return Optional.of("AM:" + getText("refused." + reason.get()));
     }
 
     /**

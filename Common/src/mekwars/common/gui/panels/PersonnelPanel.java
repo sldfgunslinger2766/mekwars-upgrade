@@ -34,6 +34,8 @@
 package mekwars.common.gui.panels;
 
 import java.awt.BorderLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.Serial;
 import java.text.MessageFormat;
 import java.util.ArrayList;
@@ -41,7 +43,9 @@ import java.util.List;
 import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
+import javax.swing.JMenuItem;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SwingConstants;
@@ -56,6 +60,8 @@ import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.pilot.Pilot;
+import mekwars.common.chaos.PriceRules.Crew;
+import mekwars.common.gui.SupportPrices;
 
 /**
  * The tab that shows the player's pilots, with their skills, special abilities, experience and current unit: those in the
@@ -103,6 +109,7 @@ public class PersonnelPanel extends JPanel {
         columns.getColumn(Column.ABILITIES.ordinal()).setCellRenderer(new AbilitiesRenderer());
 
         summary.setBorder(BorderFactory.createEmptyBorder(GAP, GAP, GAP, GAP));
+        pilotTable.addMouseListener(new HealingMenu(pilotTable));
         add(summary, BorderLayout.NORTH);
         add(new JScrollPane(pilotTable), BorderLayout.CENTER);
         refresh();
@@ -140,15 +147,24 @@ public class PersonnelPanel extends JPanel {
      */
     static List<PilotRow> createRows(List<QueuedPilot> queuedPilots, List<CUnit> units) {
         List<PilotRow> rows = new ArrayList<>();
+        int position = 0;
+        QueuedPilot previous = null;
         for (QueuedPilot queued : queuedPilots) {
+            boolean isSameQueue = (previous != null) && (previous.unitType() == queued.unitType())
+                                        && (previous.weightClass() == queued.weightClass());
+            position = isSameQueue ? (position + 1) : 0;
             rows.add(new PilotRow(queued.pilot(),
                   queued.unitType(),
                   queued.weightClass(),
-                  MESSAGES.getString("assignedTo.none")));
+                  MESSAGES.getString("assignedTo.none"),
+                  String.join("#", "barracks", String.valueOf(queued.unitType()), String.valueOf(queued.weightClass()),
+                        String.valueOf(position))));
+            previous = queued;
         }
         for (CUnit unit : units) {
             if (unit.isSinglePilotUnit() && !unit.hasVacantPilot()) {
-                rows.add(new PilotRow(unit.getPilot(), unit.getType(), unit.getWeightClass(), describe(unit)));
+                rows.add(new PilotRow(unit.getPilot(), unit.getType(), unit.getWeightClass(), describe(unit),
+                      "unit#" + unit.getId()));
             }
         }
         return rows;
@@ -161,6 +177,45 @@ public class PersonnelPanel extends JPanel {
         return MessageFormat.format(MESSAGES.getString("assignedTo.unit"), name, Integer.toString(unit.getId()));
     }
 
+    /** Offers to heal the pilot under the mouse if players pay for it. */
+    private final class HealingMenu extends MouseAdapter {
+        private final JTable table;
+
+        HealingMenu(JTable table) {
+            this.table = table;
+        }
+
+        @Override
+        public void mousePressed(MouseEvent event) {
+            show(event);
+        }
+
+        @Override
+        public void mouseReleased(MouseEvent event) {
+            show(event);
+        }
+
+        private void show(MouseEvent event) {
+            int row = table.rowAtPoint(event.getPoint());
+            if (!event.isPopupTrigger() || (row < 0)) {
+                return;
+            }
+            PilotRow selected = pilotTableModel.getPilot(table.convertRowIndexToModel(row));
+            SupportPrices prices = SupportPrices.find(client);
+            int wounds = selected.pilot().getHits();
+            if (!prices.hasPrices() || (wounds <= 0)) {
+                return;
+            }
+            JPopupMenu menu = new JPopupMenu();
+            JMenuItem item = new JMenuItem(prices.getHealingText(Crew.MEK_PILOT, wounds));
+            // without a price: the queue can have changed, so the server names the pilot first
+            item.addActionListener(action -> client.sendChat(
+                  IClient.CAMPAIGN_PREFIX + "c healpilot#" + selected.place()));
+            menu.add(item);
+            menu.show(table, event.getX(), event.getY());
+        }
+    }
+
     /**
      * One pilot of the player.
      *
@@ -168,8 +223,9 @@ public class PersonnelPanel extends JPanel {
      * @param unitType    the type of the unit, or the type that the pilot waits for
      * @param weightClass the weight class of the unit, or the one that the pilot waits for
      * @param assignedTo  the unit of the pilot, as the player sees it
+     * @param place       where the command for healing finds the pilot
      */
-    record PilotRow(Pilot pilot, int unitType, int weightClass, String assignedTo) {}
+    record PilotRow(Pilot pilot, int unitType, int weightClass, String assignedTo, String place) {}
 
     /** The columns of the table, in their order. */
     enum Column {
@@ -180,7 +236,8 @@ public class PersonnelPanel extends JPanel {
         GUNNERY("column.gunnery", Integer.class),
         PILOTING("column.piloting", Integer.class),
         ABILITIES("column.abilities", String.class),
-        EXPERIENCE("column.experience", Integer.class);
+        EXPERIENCE("column.experience", Integer.class),
+        WOUNDS("column.wounds", Integer.class);
 
         private final String titleKey;
         private final Class<?> valueClass;
@@ -204,6 +261,10 @@ public class PersonnelPanel extends JPanel {
         void setPilots(List<PilotRow> pilots) {
             this.pilots = List.copyOf(pilots);
             fireTableDataChanged();
+        }
+
+        PilotRow getPilot(int row) {
+            return pilots.get(row);
         }
 
         @Override
@@ -239,6 +300,7 @@ public class PersonnelPanel extends JPanel {
                 case PILOTING -> pilot.getPiloting();
                 case ABILITIES -> pilot.getSkillString(false);
                 case EXPERIENCE -> pilot.getExperience();
+                case WOUNDS -> pilot.getHits();
             };
         }
     }

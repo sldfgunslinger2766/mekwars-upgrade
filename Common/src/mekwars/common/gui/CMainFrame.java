@@ -48,6 +48,7 @@ import java.io.InputStreamReader;
 import java.io.Serial;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.ResourceBundle;
@@ -561,8 +562,10 @@ public class CMainFrame extends JFrame {
         jMenuCampaignSubMerc.setVisible(loggedin);
         jMenuCampaignSubTransfer.setVisible(loggedin);
         jMenuCampaignSubStatus.setVisible(loggedin);
-        jMenuCampaignSubTechs.setVisible(loggedin);
-        jMenuCampaignSubBays.setVisible(useAdvanceRepairs && loggedin);
+        boolean hasTechs = SupportPrices.isOffered(client, "HIRETECHS");
+        jMenuCampaignPersonnelTechSubMenu.setVisible(hasTechs);
+        jMenuCampaignSubTechs.setVisible(loggedin && (hasTechs || usePersonalPilotQueues));
+        jMenuCampaignSubBays.setVisible(useAdvanceRepairs && loggedin && SupportPrices.isOffered(client, "BUYBAYS"));
         jMenuCampaignSubOther.setVisible(loggedin);
         // jMenuTask.setVisible(loggedin);
         jMenuHost.setVisible(!disconnected);
@@ -597,10 +600,26 @@ public class CMainFrame extends JFrame {
         jMenuCampaignPersonalPilotQueue.setVisible(usePersonalPilotQueues);
         jMenuCampaignTransferPilot.setVisible(usePersonalPilotQueues);
         jMenuCampaignDonatePersonalPilot.setVisible(usePersonalPilotQueues);
-        jMenuCampaignDirectSell.setVisible(Boolean.parseBoolean(client.getServerConfigs("UseDirectSell")));
+        jMenuCampaignDirectSell.setVisible(Boolean.parseBoolean(client.getServerConfigs("UseDirectSell"))
+                                                 && SupportPrices.isOffered(client, "DIRECTSELLUNIT"));
+        hideClosedCommands();
 
         addMenuListener(jMenuBar1.getComponents());
         this.repaint();
+    }
+
+    /** Hides what players cannot do because they pay with support points. */
+    private void hideClosedCommands() {
+        Map<JMenuItem, String> commands = Map.of(jMenuCampaignTransferMoney, "TRANSFERMONEY",
+              jMenuCampaignRewardPoints, "USEREWARDPOINTS", jMenuCampaignInfluencePoints, "USEINFLUENCE",
+              jMenuCampaignPartsCache, "BUYPARTS", jMenuMercOfferContract, "OFFERCONTRACT",
+              jMenuLeaderPurchaseFactory, "PURCHASEFACTORY", jMenuLeaderResearchTech, "RESEARCHTECHLEVEL",
+              jMenuLeaderResearchUnit, "RESEARCHUNIT", jMenuLeaderViewFactionPartsCache, "BUYPARTS");
+        commands.forEach((item, command) -> {
+            if (!SupportPrices.isOffered(client, command)) {
+                item.setVisible(false);
+            }
+        });
     }
 
     /**
@@ -2444,6 +2463,12 @@ How much do you wish to offer? (%s)
 
         unitClass = Unit.getWeightIDForName(pWeightClassString);
 
+        if (SupportPrices.areUsed(client)) {
+            // the server shows whom the player can hire, one at a time
+            client.sendChat(String.format("%sc buypilotsfromhouse#%s#%s", IClient.CAMPAIGN_PREFIX, unitType, unitClass));
+            return;
+        }
+
         String numberOfPilots = JOptionPane.showInputDialog(getContentPane(),
               MESSAGES.getString("howManyPilotsDoYouWant"),
               1);
@@ -2959,22 +2984,10 @@ How much do you wish to offer? (%s)
 
     }
 
-    /**
-     * Handles Help &gt; Online Help: builds a large HTML reference table
-     * covering unit purchase/re-podding/tech-hire/bay costs, per-weight-class
-     * experience requirements, black-market experience thresholds, defection
-     * experience requirements, and the meaning of every unit status icon shown
-     * elsewhere in the UI, all derived live from current server config values
-     * so it reflects this particular server's rules. Also lists any
-     * server-wide or house-specific banned ammunition types. The final HTML is
-     * routed to the misc chat output via {@link IClient#doParseDataInput(String)}.
-     */
-    public void jMenuHelpHelp_actionPerformed() {
+    /** Adds the prices in CBills and influence to the help. */
+    private void appendClassicPrices(StringBuilder result) {
         CPlayer player = client.getPlayer();
         boolean trueCost = Boolean.parseBoolean(client.getServerConfigs("UseCalculatedCosts"));
-        StringBuilder result = new StringBuilder();
-        result.append("MEKWARS ONLINE HELP<br>");
-
         result.append("<table><tr><th>Name</th><th>")
               .append(client.moneyOrFluMessage(true, false, -2))
               .append("</th><th>")
@@ -3100,6 +3113,28 @@ How much do you wish to offer? (%s)
             }
             result.append("</table>");
         }
+    }
+
+    /**
+     * Handles Help &gt; Online Help: builds a large HTML reference table
+     * covering unit purchase/re-podding/tech-hire/bay costs, per-weight-class
+     * experience requirements, black-market experience thresholds, defection
+     * experience requirements, and the meaning of every unit status icon shown
+     * elsewhere in the UI, all derived live from current server config values
+     * so it reflects this particular server's rules. Also lists any
+     * server-wide or house-specific banned ammunition types. The final HTML is
+     * routed to the misc chat output via {@link IClient#doParseDataInput(String)}.
+     */
+    public void jMenuHelpHelp_actionPerformed() {
+        StringBuilder result = new StringBuilder();
+        result.append("MEKWARS ONLINE HELP<br>");
+
+        boolean isUsingSupportPoints = SupportPrices.areUsed(client);
+        if (isUsingSupportPoints) {
+            result.append(SupportPrices.find(client).getPriceList());
+        } else {
+            appendClassicPrices(result);
+        }
         result.append("<table><tr><th>Size of Unit</th><th>EXP needed</th></tr>");
         result.append("<tr><td>Light</td><td>")
               .append(client.getServerConfigs("MinEXPforLight"))
@@ -3112,11 +3147,13 @@ How much do you wish to offer? (%s)
               .append(client.getServerConfigs("MinEXPforAssault"))
               .append("</td></tr>");
         result.append("</table>");
-        result.append("EXP needed to Buy/Sell on the Black Market: ")
-              .append(client.getServerConfigs("MinEXPforBMBuying"))
-              .append("/")
-              .append(client.getServerConfigs("MinEXPforBMSelling"))
-              .append("<br>");
+        if (!isUsingSupportPoints) {
+            result.append("EXP needed to Buy/Sell on the Black Market: ")
+                  .append(client.getServerConfigs("MinEXPforBMBuying"))
+                  .append("/")
+                  .append(client.getServerConfigs("MinEXPforBMSelling"))
+                  .append("<br>");
+        }
         result.append("EXP needed to defect from ")
               .append(client.getServerConfigs("NewbieHouseName"))
               .append(" to a Faction: ")
