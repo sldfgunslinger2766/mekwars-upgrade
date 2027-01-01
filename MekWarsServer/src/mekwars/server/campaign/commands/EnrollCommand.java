@@ -50,9 +50,12 @@
 package mekwars.server.campaign.commands;
 
 
+import java.util.ResourceBundle;
+
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.PlayerNames;
+import mekwars.server.campaign.SinglePlayerFactions;
 import mekwars.server.campaign.saves.PlayerFiles;
 
 /**
@@ -60,6 +63,8 @@ import mekwars.server.campaign.saves.PlayerFiles;
  */
 public class EnrollCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(EnrollCommand.class);
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.server.campaign.commands.messages");
 
     int accessLevel = 0;
     String syntax = "";
@@ -159,6 +164,9 @@ public class EnrollCommand implements Command {
         }
 
         CampaignMain.campaignMain.doLoginPlayer(Username);
+        if (SinglePlayerFactions.isSinglePlayerServer()) {
+            CampaignMain.campaignMain.toUser("AM:" + MESSAGES.getString("faction.howToFound"), Username, true);
+        }
 
         //tell the mods and add to the IP log
         java.net.InetAddress ip = CampaignMain.campaignMain.getServer().getIP(Username);

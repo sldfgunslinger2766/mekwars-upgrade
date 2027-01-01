@@ -1258,6 +1258,7 @@ public final class CampaignMain implements Serializable {
 
             CampaignMonths.receiveGroupMonths(toLogin);
             CampaignMonths.sendMonth(toLogin);
+            SinglePlayerFactions.onLogin(toLogin);
 
             // Send him the Tick Counter
             mekwars.server.campaign.CampaignMain.campaignMain.toUser("CC|NT|" +
@@ -1923,8 +1924,11 @@ public final class CampaignMain implements Serializable {
             solFlu.put(
                   mekwars.server.campaign.CampaignMain.campaignMain.getHouseFromPartialString(mekwars.server.campaign.CampaignMain.campaignMain.getConfig(
                         "NewbieHouseName"), null).getId(), 100);
+            // a map without the known universe has another planet for the training faction
+            boolean hasTrainingPlanet = !((SHouse) data.getHouseByName(getConfig("NewbieHouseName"))).getPlanets()
+                                               .isEmpty();
             SPlanet newbieP = new SPlanet(0, "Solaris VII", new Influences(solFlu), 0, 0, -3, -2);
-            if (data.getPlanetByName("Solaris VII") == null) {
+            if (!hasTrainingPlanet && (data.getPlanetByName("Solaris VII") == null)) {
                 addPlanet(newbieP);
                 mekwars.server.campaign.CampaignMain.campaignMain.getHouseFromPartialString(mekwars.server.campaign.CampaignMain.campaignMain.getConfig(
                       "NewbieHouseName"), null).addPlanet(newbieP);
@@ -2402,6 +2406,12 @@ public final class CampaignMain implements Serializable {
             market.tick();
         } catch (Exception ex) {
             LOGGER.error(ex, "");
+        }
+
+        try {
+            SinglePlayerFactions.updateAll();
+        } catch (RuntimeException ex) {
+            LOGGER.error(ex, "Unable to update the single player factions");
         }
 
         LOGGER.info("Parts Market Tick Started");

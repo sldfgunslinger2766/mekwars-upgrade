@@ -51,6 +51,11 @@ import mekwars.common.Planet;
  * new.
  */
 final class PlanetWriter {
+    private static final String FILE_START = """
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE DOCUMENT SYSTEM "planets.dtd">
+          """;
+
     /** The names of the factions in the template of the server, with their codes in MegaMek. */
     private static final Map<String, String> TEMPLATE_FACTIONS = Map.of("Davion", "FS", "Steiner", "LA", "Liao", "CC",
           "Marik", "FWL", "Kurita", "DC", "Comstar", "CS");
@@ -67,6 +72,10 @@ final class PlanetWriter {
 
     /** The faction that the server creates for worlds without an owner. */
     private static final String NO_FACTION = "None";
+
+    /** The position of the training world */
+    static final double TRAINING_X = -122.32;
+    static final double TRAINING_Y = -7.03;
 
     /** The template is a little larger than the canon map, and its positions are rounded. */
     private static final double TEMPLATE_SCALE = 1.009;
@@ -131,20 +140,54 @@ final class PlanetWriter {
     String write(List<MapWorld> worlds, List<MapWorld> removedWorlds, Map<MapWorld, Map<String, Integer>> biomes,
           List<OldPlanet> oldPlanets, String trainingFaction) {
         Map<String, List<String>> factories = findFactories(worlds, removedWorlds, oldPlanets);
-        StringBuilder text = new StringBuilder("""
-              <?xml version="1.0" encoding="UTF-8"?>
-              <!DOCTYPE DOCUMENT SYSTEM "planets.dtd">
+        StringBuilder text = new StringBuilder(FILE_START).append("""
               <!-- Made by the map generator from the data of MegaMek, (C) The MegaMek Team, CC BY-NC-SA 4.0
                 https://creativecommons.org/licenses/by-nc-sa/4.0/ -->
               <DOCUMENT>
               \t<MEGAMEKNETPLANETDATA>
               """);
-        text.append(getTrainingWorld(oldPlanets, trainingFaction)).append('\n');
+        text.append(getTrainingWorld(oldPlanets, trainingFaction, CanonSystemReader.TRAINING_WORLD))
+              .append('\n');
         for (MapWorld world : worlds) {
             appendWorld(text, world, biomes.get(world), factories.getOrDefault(world.name(), List.of()));
         }
         text.append("\t</MEGAMEKNETPLANETDATA>\n</DOCUMENT>\n");
         return text.toString();
+    }
+
+    /**
+     * Writes a file with the training world and the free planets of a server for single player factions.
+     *
+     * @param worlds          the free planets
+     * @param trainingFaction the name of the faction for new players
+     * @param trainingWorld   the name of its planet
+     *
+     * @return the text of {@code planets.xml}
+     */
+    static String writeSandbox(List<SandboxMap.World> worlds, String trainingFaction, String trainingWorld) {
+        StringBuilder text = new StringBuilder(FILE_START).append("<DOCUMENT>\n\t<MEGAMEKNETPLANETDATA>\n");
+        text.append(getTrainingWorld(List.of(), trainingFaction, trainingWorld)).append('\n');
+        for (SandboxMap.World world : worlds) {
+            text.append("\t\t<PLANET>\n");
+            XmlText.append(text, 3, "NAME", world.name());
+            XmlText.append(text, 3, "COMPPRODUCTION", world.production());
+            text.append("\t\t\t<WAREHOUSE>\n");
+            XmlText.append(text, 4, "SIZE", world.warehouses());
+            text.append("\t\t\t</WAREHOUSE>\n");
+            XmlText.append(text, 3, "XCOOD", String.format(Locale.ROOT, "%.2f", world.x()));
+            XmlText.append(text, 3, "YCOOD", String.format(Locale.ROOT, "%.2f", world.y()));
+            text.append("\t\t\t<INFLUENCE>\n\t\t\t\t<INF>\n");
+            XmlText.append(text, 5, "FACTION", NO_FACTION);
+            XmlText.append(text, 5, "AMOUNT", 100);
+            text.append("\t\t\t\t</INF>\n\t\t\t</INFLUENCE>\n\t\t\t<CONTINENT>\n");
+            XmlText.append(text, 4, "TERRAIN", world.terrain());
+            XmlText.append(text, 4, "ADVTERRAIN", world.climate());
+            XmlText.append(text, 4, "SIZE", 100);
+            text.append("\t\t\t</CONTINENT>\n");
+            XmlText.append(text, 3, "ORIGINALOWNER", NO_FACTION);
+            text.append("\t\t</PLANET>\n");
+        }
+        return text.append("\t</MEGAMEKNETPLANETDATA>\n</DOCUMENT>\n").toString();
     }
 
     private void appendWorld(StringBuilder text, MapWorld world, Map<String, Integer> biomes, List<String> factories) {
@@ -191,22 +234,22 @@ final class PlanetWriter {
         return MapWorld.toPercent(weights);
     }
 
-    private String getTrainingWorld(List<OldPlanet> oldPlanets, String trainingFaction) {
+    private static String getTrainingWorld(List<OldPlanet> oldPlanets, String trainingFaction, String name) {
         for (OldPlanet planet : oldPlanets) {
-            if (planet.name().equalsIgnoreCase(CanonSystemReader.TRAINING_WORLD)) {
+            if (planet.name().equalsIgnoreCase(name)) {
                 return OWNER.matcher(planet.text())
                       .replaceAll(Matcher.quoteReplacement("<FACTION>" + trainingFaction + "</FACTION>"));
             }
         }
         StringBuilder text = new StringBuilder("\t\t<PLANET>\n");
-        XmlText.append(text, 3, "NAME", CanonSystemReader.TRAINING_WORLD);
+        XmlText.append(text, 3, "NAME", name);
         text.append("""
               \t\t\t<COMPPRODUCTION>100</COMPPRODUCTION>
-              \t\t\t<XCOOD>-122.32</XCOOD>
-              \t\t\t<YCOOD>-7.03</YCOOD>
+              \t\t\t<XCOOD>%s</XCOOD>
+              \t\t\t<YCOOD>%s</YCOOD>
               \t\t\t<INFLUENCE>
               \t\t\t\t<INF>
-              """);
+              """.formatted(TRAINING_X, TRAINING_Y));
         XmlText.append(text, 5, "FACTION", trainingFaction);
         text.append("""
               \t\t\t\t\t<AMOUNT>100</AMOUNT>

@@ -239,15 +239,6 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
 
         updateInfluences();
 
-        if (singleFaction) {
-            if (isNullOwner()) {
-                this.setConquestPoints(100);
-                this.setBaysProvided(0);
-                SHouse house = CampaignMain.campaignMain.getHouseById(-1);
-                this.getInfluence().moveInfluence(house, house, 100, 100);
-            }
-        }
-
         setOwner(null, checkOwner(), false);
 
         return string;
