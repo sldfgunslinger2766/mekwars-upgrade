@@ -24,7 +24,8 @@ It does not look at the pictures. Look at them yourself after changes of windows
 ## On GitHub
 
 "Actions", "Live Test on Linux", "Run workflow". Choose the branch. The page of the run shows the results; `live-test` at
-its end has the logs and the pictures. Pull requests that change the test run it, too.
+its end has the logs and the pictures. Pull requests that change the test run it, too. It plays twice at the same time:
+all programs in one network, and with a router.
 
 ## On your computer
 
@@ -37,6 +38,21 @@ java -jar MekWarsLiveTest/build/libs/MekWarsLiveTest.jar <new folder> <folder fo
 ```
 
 The second client is a copy of the first, `client2`.
+
+## With a router (UPnP)
+
+`-Dmekwars.livetest.router` before `-jar` turns the option UPNP on in all programs, and leaves out steps 5, 7 and the passwords:
+
+- `none`: there is no router with UPnP. The programs have to say so, and everything else must work. This also works on
+  Windows. Do not use it in a network whose router has UPnP: the programs would open real ports.
+- the path of `MekWarsLiveTest/router/home-router.sh` (Linux, needs `sudo`): the script makes three separate networks: a
+  home with the server, the dedicated host and one player; a router with `miniupnpd`, which many real routers use; and an
+  internet with the other player, who only gets in through ports that are open in the router. The test checks which ports
+  are open during and after each battle, and after the end of the server. `start` and then `check` try the router without
+  MekWars in a few seconds.
+
+`RouterPortsNetworkTest`, a unit test, covers what is hard to play: a router that refuses, is slow or restarts, a program
+that is killed, and ports that belong to others. Neither test replaces a real router and the firewall of Windows.
 
 ## How it works
 

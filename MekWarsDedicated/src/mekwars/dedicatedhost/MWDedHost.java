@@ -213,6 +213,7 @@ public final class MWDedHost extends GameHost implements IClient {
         ProtCommands = new TreeMap<String, IProtCommand>();
 
         Config = config;
+        prepareRouterPorts();
 
         Connector = new CConnector(this);
 
@@ -821,6 +822,7 @@ public final class MWDedHost extends GameHost implements IClient {
         }
 
         ((Game) myServer.getGame()).addGameListener(this);
+        openRouterPort(myPort);
         // Send the new game info to the Server
         serverSend("NG|" +
                          new MMGame(myUsername,
@@ -865,6 +867,7 @@ public final class MWDedHost extends GameHost implements IClient {
     @Override
     protected void hideUnits() {
         if (runningBattle != null) {
+            runningBattle.moveAwayFromEdge();
             runningBattle.hideUnits();
         }
     }
@@ -2044,6 +2047,7 @@ public final class MWDedHost extends GameHost implements IClient {
     public void stopHost() {
         reportBeforeClosing();
 
+        closeRouterPort();
         serverSend("CG");// send close game to server
         try {
             if (myServer != null) {
@@ -2758,24 +2762,18 @@ public final class MWDedHost extends GameHost implements IClient {
         }
 
         if (gameCount >= dedRestartAt) {
-            LOGGER.info("System has reached " + gameCount + " games played and is restarting");
-            try {
-                Thread.sleep(5000);
-            }// give people time to vacate
-            catch (Exception ex) {
-                LOGGER.error(ex, "");
-            }
-            try {
+            LOGGER.info("System has reached {} games played and is restarting", gameCount);
+            // in another thread: this one can hold the lock of this host, or belong to the server that stopHost ends
+            planRestart(() -> {
                 stopHost();
-                Thread.sleep(5000);
-            }// give people time to vacate
-            catch (InterruptedException ex) {
-                // normal after a battle: this is a thread of the MegaMek server, which stopHost() ends
-                LOGGER.debug("The host is stopped, restarting without a further pause.");
-            } catch (Exception ex) {
-                LOGGER.error(ex, "");
-            }
-            restartDed();
+                try {
+                    // give people time to vacate
+                    Thread.sleep(5000);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                }
+                restartDed();
+            });
         }
 
         lastResetCheck = System.currentTimeMillis();

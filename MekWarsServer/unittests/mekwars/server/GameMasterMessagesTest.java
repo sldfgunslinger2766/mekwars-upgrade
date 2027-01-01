@@ -43,10 +43,12 @@ import static org.mockito.Mockito.verify;
 import java.lang.reflect.Field;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 
 import mekwars.common.MMGame;
 import mekwars.server.campaign.TestCampaign;
 import mekwars.server.campaign.operations.GameMasterTools;
+import mekwars.server.util.HomeNetwork;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -64,6 +66,9 @@ class GameMasterMessagesTest {
     void createServer() throws ReflectiveOperationException {
         // the constructor would start a real server
         setField("games", new Hashtable<String, MMGame>());
+        setField("homeNetwork", new HomeNetwork());
+        setField("joinedHosts", new ConcurrentHashMap<>());
+        setField("announcedHosts", new ConcurrentHashMap<>());
         setField("myCommunicator", connections);
         setField("campaign", campaign.main());
         doReturn(server).when(campaign.main()).getServer();

@@ -356,11 +356,17 @@ public final class ChaosRules {
                     Term.TRANSPORT, getList(ChaosSetting.CONTRACT_TRANSPORT_STEPS)));
     }
 
-    /** @return how many tracks a contract has, and in which months */
+    /** @return how long a contract is, how many tracks it has, and in which months */
     public TrackRules getTrackRules() {
         List<Integer> raid = getNumbers(ChaosSetting.CONTRACT_TRACKS_RAID);
         List<Integer> garrison = getNumbers(ChaosSetting.CONTRACT_TRACKS_GARRISON);
-        return new TrackRules(Map.of(ContractType.RAID, raid, ContractType.EXPEDITION, raid,
+        Map<ContractType, Integer> lengths = Map.of(
+              ContractType.RAID, getNumber(ChaosSetting.CONTRACT_LENGTH_RAID),
+              ContractType.EXPEDITION, getNumber(ChaosSetting.CONTRACT_LENGTH_EXPEDITION),
+              ContractType.GARRISON, getNumber(ChaosSetting.CONTRACT_LENGTH_GARRISON),
+              ContractType.RETAINER, getNumber(ChaosSetting.CONTRACT_LENGTH_RETAINER),
+              ContractType.INVASION, getNumber(ChaosSetting.CONTRACT_LENGTH_INVASION));
+        return new TrackRules(lengths, Map.of(ContractType.RAID, raid, ContractType.EXPEDITION, raid,
               ContractType.GARRISON, garrison, ContractType.RETAINER, garrison,
               ContractType.INVASION, getNumbers(ChaosSetting.CONTRACT_TRACKS_INVASION)),
               getNumber(ChaosSetting.MIN_BATTLES_PER_CONTRACT), getNumber(ChaosSetting.CONTRACT_SHORT_MONTHS),

@@ -54,6 +54,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -78,12 +80,18 @@ public final class LiveTest {
     private static final String FINGERPRINT = "(?:[0-9A-F]{2}:){31}[0-9A-F]{2}";
     private static final int CHAT_PORT = 2347;
     private static final int DATA_PORT = 4867;
+    private static final int DEDICATED_PORT = 2346;
+    private static final int ATTACKER_PORT = 2350;
+    private static final int DEFENDER_PORT = 2351;
+    /** The ports that the server opens in a router for as long as it runs */
+    private static final Set<Integer> SERVER_PORTS = Set.of(CHAT_PORT, DATA_PORT);
     private static final int SECONDS_TO_READ_UNITS = 480;
     private static final int SECONDS_FOR_ANSWER = 30;
     private static final int SECONDS_FOR_HOST = 120;
     private static final int SECONDS_FOR_BATTLE = 300;
     /** After this time without the player, the bot wins */
     private static final int SECONDS_TO_RETURN = 60;
+    private static final String ROUTER_SETTING = "UPNP=true";
     private static final int STATUS_RESERVE = 2;
     private static final int STATUS_ACTIVE = 3;
     private static final int STATUS_FIGHTING = 4;
@@ -91,6 +99,7 @@ public final class LiveTest {
     private final Path install;
     private final Path work;
     private final Log log;
+    private final HomeRouter router = new HomeRouter();
     private final Map<String, String> results = new LinkedHashMap<>();
     private final List<Program> programs = new ArrayList<>();
     private Program server;
@@ -132,10 +141,17 @@ public final class LiveTest {
                 step("Battle on the host of a player", this::playOnPlayerHost);
                 step("Battle on a front", this::playOnFront);
                 step("Battle against a bot", this::playAgainstBot);
-                step("Leave a battle against a bot", this::leaveBot);
+                if (!router.isWanted()) {
+                    step("Leave a battle against a bot", this::leaveBot);
+                }
                 step("Close the clients", this::closeClients);
-                step("Passwords are only saved encrypted", this::checkPasswords);
-                step("A unit without its file keeps its details", this::hideUnitFile);
+                if (!router.isWanted()) {
+                    step("Passwords are only saved encrypted", this::checkPasswords);
+                    step("A unit without its file keeps its details", this::hideUnitFile);
+                }
+                if (router.isPresent()) {
+                    step("The server closes its ports in the router", this::closeServerPorts);
+                }
             }
         } finally {
             for (Program program : programs) {
@@ -168,7 +184,7 @@ public final class LiveTest {
 
     // Preparation
 
-    private void prepare() throws IOException {
+    private void prepare() throws IOException, InterruptedException {
         Path players = folder("server").resolve("campaign").resolve("players");
         if (Files.isDirectory(players)) {
             try (Stream<Path> files = Files.list(players)) {
@@ -200,8 +216,11 @@ public final class LiveTest {
         Files.createDirectories(folder("server").resolve("data/commands"));
         Files.writeString(folder("server").resolve("data/commands/commands.dat"), "ADMINSTARTFRONT#0\n");
 
-        writeClientSettings("client", ATTACKER, 2350);
-        writeClientSettings("client2", DEFENDER, 2351);
+        if (router.isWanted()) {
+            append(folder("server").resolve("data/serverconfig.txt"), ROUTER_SETTING);
+        }
+        writeClientSettings("client", ATTACKER, ATTACKER_PORT, "127.0.0.1");
+        writeClientSettings("client2", DEFENDER, DEFENDER_PORT, router.getServerAddress());
         // The update has to bring this file back
         Files.deleteIfExists(folder("client").resolve("MekWarsAdmin.jar"));
     }
@@ -210,11 +229,14 @@ public final class LiveTest {
         return install.resolve(name);
     }
 
-    private void writeClientSettings(String folderName, String name, int port) throws IOException {
+    private void writeClientSettings(String folderName, String name, int port, String server) throws IOException {
         Path file = folder(folderName).resolve("data/mwconfig.txt");
         Files.deleteIfExists(file);
-        append(file, "NAME=" + name, "NAMEPASSWORD=" + password(name), "AUTOCONNECT=true", "SERVERIP=127.0.0.1",
+        append(file, "NAME=" + name, "NAMEPASSWORD=" + password(name), "AUTOCONNECT=true", "SERVERIP=" + server,
               "SERVERPORT=" + CHAT_PORT, "DATAPORT=" + DATA_PORT, "PORT=" + port);
+        if (router.isWanted()) {
+            append(file, ROUTER_SETTING);
+        }
     }
 
     /** Only for this server, which nobody else can reach. */
@@ -251,6 +273,18 @@ public final class LiveTest {
         programs.add(server);
         waitForPort(CHAT_PORT);
         waitForPort(DATA_PORT);
+        if (router.isWanted()) {
+            for (int port : SERVER_PORTS) {
+                server.waitForText(router.isPresent() ? "The router lets players reach port " + port + "."
+                                         : "Port " + port + " is not open: no router with UPnP was found.",
+                      SECONDS_FOR_ANSWER);
+            }
+        }
+        if (router.isPresent()) {
+            server.waitForText("The address of this server for players in the internet: " + router.getServerAddress(),
+                  SECONDS_FOR_ANSWER);
+        }
+        router.waitForPorts(SERVER_PORTS);
     }
 
     private void waitForPort(int port) throws IOException, InterruptedException {
@@ -268,8 +302,8 @@ public final class LiveTest {
     }
 
     private void startClients() throws IOException, InterruptedException {
-        attacker = startClient("client", ATTACKER);
-        defender = startClient("client2", DEFENDER);
+        attacker = startClient("client", ATTACKER, List.of());
+        defender = startClient("client2", DEFENDER, router.outside());
         String fingerprint = server.waitFor(FINGERPRINT, SECONDS_FOR_ANSWER).group();
 
         attacker.waitFor("DIALOG .*" + fingerprint.substring(0, 20), SECONDS_FOR_HOST);
@@ -286,7 +320,7 @@ public final class LiveTest {
         savePictures("started");
     }
 
-    private Program startClient(String folderName, String player) throws IOException {
+    private Program startClient(String folderName, String player, List<String> runner) throws IOException {
         Path jar;
         try {
             jar = Path.of(LiveTest.class.getProtectionDomain().getCodeSource().getLocation().toURI());
@@ -296,7 +330,7 @@ public final class LiveTest {
         // The key for saved passwords must not go into the home folder of whoever runs the test
         String options = "-javaagent:" + jar + '=' + work + ',' + player + " -Dmekwars.keyFolder="
                                + work.resolve("keys") + " -Duser.language=en";
-        Program client = new Program("The client of " + player, folder(folderName), "startClient", List.of(),
+        Program client = new Program("The client of " + player, runner, folder(folderName), "startClient", List.of(),
               Map.of("JAVA_TOOL_OPTIONS", options), work.resolve(player + ".out"), work.resolve(player + ".log"),
               work.resolve(player + ".commands"));
         programs.add(client);
@@ -362,19 +396,35 @@ public final class LiveTest {
                                    .group();
         append(folder("dedicated").resolve("data/mwconfig.txt"), "NAME=" + HOST, "DEDICATEDOWNERNAME=" + ATTACKER,
               "SERVERCERTIFICATE=" + fingerprint);
+        if (router.isWanted()) {
+            append(folder("dedicated").resolve("data/mwconfig.txt"), ROUTER_SETTING);
+        }
         Program host = new Program("The dedicated host", folder("dedicated"), "startDedicatedHost", List.of(), Map.of(),
-              work.resolve("dedicated.out"), work.resolve("dedicated.out"), null);
+              work.resolve("dedicated.out"), folder("dedicated").resolve("logs/unified_log.log"), null);
         programs.add(host);
         String hostName = "[Dedicated] " + HOST;
         waitForHost(attacker, hostName);
         waitForHost(defender, hostName);
+        if (router.isWanted()) {
+            host.waitForText("Port " + DEDICATED_PORT + " in the router: "
+                                   + (router.isPresent() ? "OPENED" : "NO_ROUTER"), SECONDS_FOR_ANSWER);
+        }
+        router.waitForPorts(withServerPorts(DEDICATED_PORT));
         playAgainstEachOther(hostName, false, "dedicated");
         host.stop();
+        router.waitForPorts(SERVER_PORTS);
+    }
+
+    private static Set<Integer> withServerPorts(int port) {
+        Set<Integer> ports = new TreeSet<>(SERVER_PORTS);
+        ports.add(port);
+        return ports;
     }
 
     private void playOnPlayerHost() throws IOException, InterruptedException {
         playAgainstEachOther(ATTACKER, true, "player-host");
         attacker.send("stophost");
+        router.waitForPorts(SERVER_PORTS);
     }
 
     private void waitForHost(Program client, String hostName) throws IOException, InterruptedException {
@@ -409,6 +459,12 @@ public final class LiveTest {
     private void fight(String hostName, boolean isPlayerHost, String pictures) throws IOException, InterruptedException {
         if (isPlayerHost) {
             attacker.send("host");
+            if (router.isWanted()) {
+                attacker.waitForText(router.isPresent()
+                                           ? "Your router now lets players reach your game on port " + ATTACKER_PORT
+                                           : "No router with UPnP was found.", SECONDS_FOR_ANSWER);
+            }
+            router.waitForPorts(withServerPorts(ATTACKER_PORT));
             waitForHost(defender, hostName);
         } else {
             attacker.send("join " + hostName);
@@ -483,10 +539,14 @@ public final class LiveTest {
         int experience = getExperience(attacker);
         startBattleWithBot();
         savePictures("bot");
+        if (router.isPresent() && (router.getOpenPorts().size() != (SERVER_PORTS.size() + 1))) {
+            throw new IOException("The port of the battle with the bot is not open: " + router.getOpenPorts());
+        }
         attacker.send("say /victory");
         attacker.waitFor("BATTLE CHAT .*does not give up", SECONDS_FOR_ANSWER);
         attacker.send("say /defeat");
         finishBattle(attacker, experience);
+        router.waitForPorts(SERVER_PORTS);
     }
 
     /** The bot wins if the player does not return. It gets one of the units, and the player must be free again. */
@@ -548,6 +608,11 @@ public final class LiveTest {
         }
     }
 
+    private void closeServerPorts() throws IOException, InterruptedException {
+        server.stop();
+        router.waitForPorts(Set.of());
+    }
+
     private void checkPasswords() throws IOException {
         for (String folderName : List.of("client", "client2")) {
             String settings = Files.readString(folder(folderName).resolve("data/mwconfig.txt"),
@@ -603,7 +668,7 @@ public final class LiveTest {
     private void savePlayerAgain(Path saved) throws IOException, InterruptedException {
         // The new client would do all commands of the old one again
         Files.deleteIfExists(work.resolve(ATTACKER + ".commands"));
-        attacker = startClient("client", ATTACKER);
+        attacker = startClient("client", ATTACKER, List.of());
         attacker.skipLog();
         attacker.waitFor("STARTED", SECONDS_TO_READ_UNITS);
         waitForState(attacker, "faction=");

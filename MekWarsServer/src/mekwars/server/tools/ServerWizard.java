@@ -57,7 +57,9 @@ import mekwars.common.Unit;
 import mekwars.common.chaos.CampaignSystem;
 import mekwars.common.chaos.ChaosRules;
 import mekwars.common.chaos.ChaosSetting;
+import mekwars.common.util.RouterPorts;
 import mekwars.common.util.UnitFileNames;
+import mekwars.server.util.HomeNetwork;
 
 /**
  * Sets up a new server: the work behind the window of the server creation wizard. It uses the generators and converters
@@ -121,8 +123,15 @@ final class ServerWizard {
      * @param dataPort   the port from which the clients get the map and other data
      * @param year       the game year
      * @param economy    the rules and money of the campaign, or {@code null} to keep those that the server has
+     * @param opensPorts {@code true} to open the ports in the router of a home network with UPnP
      */
-    record Settings(String name, int serverPort, int dataPort, int year, @Nullable Economy economy) {
+    record Settings(String name, int serverPort, int dataPort, int year, @Nullable Economy economy,
+          boolean opensPorts) {
+
+        /** Settings of a server that leaves the router alone. */
+        Settings(String name, int serverPort, int dataPort, int year, @Nullable Economy economy) {
+            this(name, serverPort, dataPort, year, economy, false);
+        }
 
         /** The same without a choice of the economy. */
         Settings(String name, int serverPort, int dataPort, int year) {
@@ -145,6 +154,11 @@ final class ServerWizard {
                       String.valueOf(LAST_YEAR));
             }
             return null;
+        }
+
+        /** @return the key of the text about the router in the summary and the report */
+        String getRouterTextKey() {
+            return opensPorts ? "wizard.report.router.open" : "wizard.report.router.manual";
         }
 
         private static boolean isPort(int number) {
@@ -389,10 +403,12 @@ final class ServerWizard {
         if ((name == null) || (name.length() > LONGEST_NAME) || name.matches(UNSAFE_NAME)) {
             name = defaults.name();
         }
+        String router = serverConfig.get(HomeNetwork.SETTING);
         return new Settings(name,
               orElse(serverConfig.getNumber("SERVERPORT", 1, LAST_PORT), defaults.serverPort()),
               orElse(serverConfig.getNumber("DATAPORT", 1, LAST_PORT), defaults.dataPort()),
-              orElse(campaignConfig.getNumber("CampaignYear", FIRST_YEAR, LAST_YEAR), defaults.year()));
+              orElse(campaignConfig.getNumber("CampaignYear", FIRST_YEAR, LAST_YEAR), defaults.year()), null,
+              (router == null) ? defaults.opensPorts() : RouterPorts.isOn(router));
     }
 
     /**
@@ -844,6 +860,7 @@ final class ServerWizard {
         serverConfig.set("SERVERNAME", settings.name());
         serverConfig.set("SERVERPORT", String.valueOf(settings.serverPort()));
         serverConfig.set("DATAPORT", String.valueOf(settings.dataPort()));
+        serverConfig.set(HomeNetwork.SETTING, String.valueOf(settings.opensPorts()));
         serverConfig.set("CAMPAIGNCONFIG", "./data/" + CAMPAIGN_CONFIG);
         serverConfig.write(data.resolve(SERVER_CONFIG));
 
@@ -856,6 +873,7 @@ final class ServerWizard {
         campaignConfig.write(data.resolve(CAMPAIGN_CONFIG));
         addLine("wizard.report.settings", settings.name(), String.valueOf(settings.serverPort()),
               String.valueOf(settings.dataPort()), String.valueOf(settings.year()));
+        addLine(settings.getRouterTextKey());
     }
 
     private String readTrainingFaction() throws IOException {

@@ -44,6 +44,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
 
+import mekwars.common.chaos.CampaignParts;
+import mekwars.common.chaos.CampaignSystem;
+import mekwars.common.chaos.ChaosRules;
+import mekwars.common.chaos.ChaosSetting;
+import mekwars.common.chaos.ContractRules;
+import mekwars.common.chaos.ContractRules.Term;
+import mekwars.common.chaos.ContractType;
+import mekwars.common.chaos.MercenaryPilots;
 import mekwars.common.chaos.PriceRules;
 import mekwars.common.chaos.PriceRules.Crew;
 import mekwars.common.chaos.PriceRules.Experience;
@@ -52,15 +60,8 @@ import mekwars.common.chaos.RepairRules.AmmoLevel;
 import mekwars.common.chaos.RepairRules.Condition;
 import mekwars.common.chaos.RepairRules.DamagedUnit;
 import mekwars.common.chaos.RepairRules.UnitKind;
-import mekwars.common.chaos.RepairWait;
-import mekwars.common.chaos.CampaignParts;
-import mekwars.common.chaos.CampaignSystem;
-import mekwars.common.chaos.ChaosRules;
-import mekwars.common.chaos.ChaosSetting;
-import mekwars.common.chaos.ContractRules;
-import mekwars.common.chaos.ContractRules.Term;
-import mekwars.common.chaos.MercenaryPilots;
 import mekwars.common.chaos.RepairTimeSetting;
+import mekwars.common.chaos.RepairWait;
 import mekwars.common.chaos.TrackResult;
 import mekwars.common.chaos.TrainingLimit;
 import org.junit.jupiter.api.Test;
@@ -147,6 +148,13 @@ class SuppliedRulePresetsTest {
         }
         assertEquals("false", hinterlands.get(RepairTimeSetting.ROLL.getKey()));
         assertEquals("false", hinterlands.get(RepairTimeSetting.OMNI_READY.getKey()));
+    }
+
+    /** Hinterlands, p. 132, and Draconis Reach, p. 144. */
+    @Test
+    void anExpeditionIsLongerInHinterlands() throws IOException {
+        assertEquals(3, getRules("Draconis Reach").getTrackRules().getLength(ContractType.EXPEDITION));
+        assertEquals(6, getRules("Hinterlands").getTrackRules().getLength(ContractType.EXPEDITION));
     }
 
     @Test

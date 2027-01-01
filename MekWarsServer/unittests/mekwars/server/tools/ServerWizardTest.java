@@ -38,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -286,6 +287,22 @@ class ServerWizardTest {
         assertEquals("My Server", campaignConfig.get("ServerName"));
         assertEquals("3050", campaignConfig.get("CampaignYear"));
         assertEquals(SETTINGS, createWizard().readSettings());
+    }
+
+    @Test
+    void onlyOpensPortsInTheRouterIfChosen() throws IOException {
+        ServerWizard.Settings home = new ServerWizard.Settings("Home", 3001, 3002, 3050, null, true);
+        ServerWizard.Progress progress = mock(ServerWizard.Progress.class);
+        String report = createWizard().run(home, new ServerWizard.BlankSlate(), null, progress);
+        assertEquals("true", SettingsFile.read(data.resolve("serverconfig.txt")).get("UPNP"));
+        assertTrue(report.contains(FactionGeneratorMessages.get("wizard.report.router.open")));
+        assertEquals(home, createWizard().readSettings());
+    }
+
+    @Test
+    void leavesTheRouterAloneByDefault() throws IOException {
+        run(new ServerWizard.BlankSlate());
+        assertEquals("false", SettingsFile.read(data.resolve("serverconfig.txt")).get("UPNP"));
     }
 
     @Test

@@ -86,6 +86,7 @@ import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.MWServ;
 import mekwars.server.campaign.bot.BotPlayerManager;
 import mekwars.server.campaign.bot.BotPlayers;
+import mekwars.server.campaign.chaos.WarchestExchange;
 import mekwars.server.campaign.commands.*;
 import mekwars.server.campaign.commands.admin.*;
 import mekwars.server.campaign.commands.helpers.HireAndMaintainHelper;
@@ -94,13 +95,12 @@ import mekwars.server.campaign.commands.helpers.HireAndRequestUsedHelper;
 import mekwars.server.campaign.commands.helpers.RemoveAndAddNoPlayHelper;
 import mekwars.server.campaign.commands.leader.*;
 import mekwars.server.campaign.commands.mod.*;
+import mekwars.server.campaign.fronts.FrontOrders;
+import mekwars.server.campaign.fronts.Fronts;
 import mekwars.server.campaign.market.Market;
 import mekwars.server.campaign.market.PartsMarket;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
-import mekwars.server.campaign.chaos.WarchestExchange;
-import mekwars.server.campaign.fronts.FrontOrders;
-import mekwars.server.campaign.fronts.Fronts;
 import mekwars.server.campaign.months.CampaignMonths;
 import mekwars.server.campaign.operations.GameMasterTools;
 import mekwars.server.campaign.operations.OperationManager;
@@ -1025,7 +1025,7 @@ public final class CampaignMain implements Serializable {
 
         SPlayer authenticatedReporter = this.getPlayer(Username);
         if (!shortOpForPlayer.isBotBattle()
-              && !shortOpForPlayer.isBattleHost(Username)
+              && !shortOpForPlayer.isBattleHost(Username, getServer().getIP(Username))
               && ((authenticatedReporter == null) || !shortOpForPlayer.hasPlayer(authenticatedReporter))) {
             LOGGER.warn("Ignored battle report because sender {} is neither a participant nor the host.", Username);
             return;

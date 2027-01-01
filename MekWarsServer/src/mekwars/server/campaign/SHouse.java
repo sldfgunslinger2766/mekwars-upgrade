@@ -49,9 +49,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import megamek.common.TechConstants;
+import megamek.common.units.Entity;
 import megamek.common.universe.Faction2;
 import megamek.common.universe.Factions2;
-import megamek.common.units.Entity;
 import megamek.logging.MMLogger;
 import mekwars.common.BMEquipment;
 import mekwars.common.BuildingWithoutFactory;

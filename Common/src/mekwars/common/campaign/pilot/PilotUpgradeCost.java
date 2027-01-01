@@ -37,8 +37,6 @@ import java.util.Optional;
 import java.util.function.UnaryOperator;
 
 import megamek.codeUtilities.MathUtility;
-import megamek.common.units.Entity;
-import mekhq.campaign.personnel.skills.SkillType;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.chaos.ChaosRules;
 import mekwars.common.chaos.PilotTrainingRules;
@@ -46,12 +44,10 @@ import mekwars.common.chaos.TrainingLimit;
 
 /**
  * Prices of the training that players buy for their pilots: with experience in a Classic campaign, and with support points
- * if {@link PilotTrainingRules} count. The server charges and the client shows them, so both use this class. Every method gets the settings of the server as a function from the name of a setting to its value.
+ * if {@link PilotTrainingRules} count. The server charges and the client shows them, so both use this class. Every method
+ * gets the settings of the server as a function from the name of a setting to its value.
  */
 public final class PilotUpgradeCost {
-    /** Setting: gunnery and piloting cost what MekHQ asks for them, not what BaseRollToLevel gives. */
-    public static final String USE_MEKHQ_COSTS = "UseMekHQSkillCosts";
-
     private PilotUpgradeCost() {
     }
 
@@ -95,12 +91,11 @@ public final class PilotUpgradeCost {
      * @param gunnery   the present gunnery; not taken from the pilot, so that several steps can be added up
      * @param piloting  the present piloting
      * @param isGunnery {@code true} to improve gunnery, {@code false} for piloting
-     * @param entity    the unit of the pilot, which decides the kind of skill in MekHQ
      * @param settings  the settings of the server
      *
      * @return the price, 0 or less if the skill cannot be bought
      */
-    public static int forSkill(Pilot pilot, int gunnery, int piloting, boolean isGunnery, Entity entity,
+    public static int forSkill(Pilot pilot, int gunnery, int piloting, boolean isGunnery,
           UnaryOperator<String> settings) {
         Optional<PilotTrainingRules> training = getTrainingRules(settings);
         if (training.isPresent()) {
@@ -110,11 +105,6 @@ public final class PilotUpgradeCost {
             boolean hasFought = pilot.getTrainingState().hasFought();
             return isGunnery ? training.get().getGunneryPrice(gunnery, hasFought)
                          : training.get().getPilotingPrice(piloting, hasFought);
-        }
-        if (Boolean.parseBoolean(settings.apply(USE_MEKHQ_COSTS))) {
-            return isGunnery ?
-                         PilotPersonnel.getImprovementCost(SkillType.getGunnerySkillFor(entity), gunnery) :
-                         PilotPersonnel.getImprovementCost(SkillType.getDrivingSkillFor(entity), piloting);
         }
 
         int totalSkill = gunnery + piloting;

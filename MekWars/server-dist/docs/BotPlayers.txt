@@ -44,10 +44,11 @@ Bots only defend. They never attack, and nobody can attack them.
     version to see the settings.
  2. Open the ports 2360 to 2369 (TCP) in the firewall of the server, and
     forward them in the router. Players connect to them directly.
+    With UPNP=true in data/serverconfig.txt the server does the latter.
  3. Open the server configuration in the client, page "Bot Player".
  4. Select "Bots defend their faction".
  5. Enter the public address of the server at "Address for players". If it is
-    empty, only players in the same network can join.
+    empty, only players in the same network can join, unless UPNP is on.
  6. Set "Start hosts as" to Process if you do not use Docker or Podman.
  7. Save the configuration. If you changed "Start hosts as", restart the
     server; it then loads the image for containers. Other changes count at

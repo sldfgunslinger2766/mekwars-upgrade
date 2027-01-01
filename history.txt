@@ -4,6 +4,17 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Operations with the "deep" deployment zones (Northwest (Deep) and so on in the operation editor) work again. MegaMek no
+  longer has such zones, so units had nowhere to deploy. They start in 3 rows of hexes again, a fifth of the map away from
+  the edge; players see the distance in the lobby as "offset". Artillery off the map is on the right side there, too.
+  Server, clients and hosts need this version.
++ Servers and hosts at home can open their ports in the router (UPnP), and close them again. It is off by default. Server:
+  UPNP in data/serverconfig.txt, or the new box in the Server Creation Wizard; this includes the battles of bots. Dedicated
+  hosts: UPNP in data/mwconfig.txt. Clients: "Open Port in Router" in the settings. See docs/NetworkSecurity.txt.
++ With UPNP on, the server gives players in its own network and players in the internet the right address of battles on
+  computers in its network.
++ Players can sign on to a server whose computer cannot look up its own name. Before, nobody could ("Temporary failure in
+  name resolution" in the log). This concerned some Linux computers.
 + Pilots can have all special abilities that work in MegaMek, among them Jumping Jack, Range Master, Sniper and the Terrain
   Masters: 41 new ones, next to the skills that MekWars had before. All are off. Give them a chance, or a price with
   PlayersCanBuyPilotUpgrades, on the new page "Pilot Abilities" of the server and faction configuration
@@ -48,13 +59,24 @@ New MM 0.49
 + Battles in space: the setting "Allow Space Battles" (AllowSpaceBattles, page Combat) is OFF by default. Operations with the
   map "Space" cannot be started before you turn it on. Only fighters, small craft, DropShips and larger ships can take part,
   and the operation must allow armies without Meks (MinAttackerMeks and MinDefenderMeks 0).
-+ "Use MekHQ Skill Costs" (UseMekHQSkillCosts, off by default) lets gunnery and piloting cost as much experience as in MekHQ.
 + The window for training shows the price that the server charges, also for gunnery and piloting together and for gifted
   pilots.
 + Gifted pilots can buy training with the default settings. GiftedPercent is a number in percent (5 for 5% off); before,
   the discount needed a fraction, and 5 made the price negative. Fractions such as 0.05 still work.
++ Sandbox: all free planets can be reached from each other. Before, there could be groups too far apart for operations.
++ A single player faction that loses its last planet is saved with the time of the loss at once, and not with the next tick.
+  With ReplacementPlanetDelay -1, its player also learns of the loss at the next login.
++ Two single player factions can no longer get the same planet when they are founded at the same time.
++ Server Creation Wizard: wrong numbers of factories no longer block "Next" when own factories are off, and screen readers
+  name the fields of the table.
++ A host of the client sends the logs that players ask for one after the other, stops when a player may no longer read them,
+  and finishes them before a restart. It starts again with the Java it runs with.
++ Dedicated hosts and hosts of the client still answer messages while they wait for the automatic restart after a number of
+  games, and never start twice.
 + The result of a battle only counts if it comes from one of its players or from the host that they have joined. Before,
-  every dedicated host could report the result of any battle.
+  every dedicated host could report the result of any battle. What a host says about its players does not count, and another
+  program that takes the name of the host from another address cannot report. A host whose address changes during a battle
+  can only report after a player has joined it again.
 + Server Creation Wizard: the new choice "Sandbox for single player factions" makes a server without the known factions and
   planets. Every player founds a faction and gets a planet with factories. Free planets with random warehouses and production
   (10 by default) belong to nobody and can be conquered. The operator can choose the number of free planets, and the
@@ -67,7 +89,8 @@ New MM 0.49
   percent of a first planet (ReplacementPlanetSize, 50). The player gets it when online.
 + Nobody can attack a new single player faction for 72 hours (NewFactionProtection), or one with a new planet for 24 hours
   (ReplacementPlanetProtection). 0 turns this off. The protection ends at once when the player attacks another faction,
-  unless ProtectionEndsWithAttack is off; attacks on free planets do not count. Operators: on servers that already have
+  unless ProtectionEndsWithAttack is off; attacks on free planets do not count. Joining the attack of somebody else, and
+  planets on which several factions have influence but none owns, count as well. Operators: on servers that already have
   single player factions, these defaults count for new factions and lost planets from now on.
 + NewFactionsGetNewPlanets (off by default) always creates the planets of new factions, so that free planets stay free.
 + New planets of single player factions are about 10 light-years from the next one, as intended, and no longer 100, which was
@@ -125,7 +148,7 @@ New MM 0.49
   2 only armor and ammunition, 3-9 as above, 10-11 only crippled and destroyed units miss the battle, 12 only destroyed ones.
   The limits are settings, too (RepairTimeHastyUpTo, RepairTimeStandardUpTo, RepairTimeExtendedUpTo). The preset Draconis
   Reach turns the roll on. Ending the month also ends the wait, unless ChaosRepairWait or MercenaryRepairWait is used.
-+ Chaos Campaign: Mercenaries: settings for the number of battles (tracks) in a contract and for their months, on the new page
++ Chaos Campaign: Mercenaries: settings for the length of a contract, its number of battles (tracks) and their months, on the new page
   "Mercenaries: Tracks" and in the rule presets. The defaults are the tables of Hot Spots: Draconis Reach, p. 147.
   MinBattlesPerContract (0, as in the book) gives every contract a least number. Contracts do not exist yet, so these
   settings have no effect so far.

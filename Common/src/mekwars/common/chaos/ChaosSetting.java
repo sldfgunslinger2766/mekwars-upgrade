@@ -224,6 +224,16 @@ public enum ChaosSetting {
           "0, 0, 0, 1, 1, 2, 2, 3, 4, 4, 5"),
     CONTRACT_TRACKS_INVASION("ContractTracksInvasion", Section.TRACK_COUNTS, ChaosValue.numbers(11, 11, 0, 10),
           "2, 2, 2, 2, 3, 3, 4, 4, 5, 5, 6"),
+    CONTRACT_LENGTH_RAID("ContractLengthRaid", Section.TRACK_COUNTS, ChaosValue.number(1, 60),
+          "3"),
+    CONTRACT_LENGTH_EXPEDITION("ContractLengthExpedition", Section.TRACK_COUNTS, ChaosValue.number(1, 60),
+          "3"),
+    CONTRACT_LENGTH_GARRISON("ContractLengthGarrison", Section.TRACK_COUNTS, ChaosValue.number(1, 60),
+          "6"),
+    CONTRACT_LENGTH_RETAINER("ContractLengthRetainer", Section.TRACK_COUNTS, ChaosValue.number(1, 60),
+          "6"),
+    CONTRACT_LENGTH_INVASION("ContractLengthInvasion", Section.TRACK_COUNTS, ChaosValue.number(1, 60),
+          "6"),
     MIN_BATTLES_PER_CONTRACT("MinBattlesPerContract", Section.TRACK_COUNTS, ChaosValue.number(0, 10),
           "0"),
     CONTRACT_SHORT_MONTHS("ContractShortMonths", Section.TRACK_COUNTS, ChaosValue.number(0, 100),
@@ -419,7 +429,7 @@ public enum ChaosSetting {
         MERCENARY_REPAIR(Part.REPAIRS),
         /** The terms of contracts and their negotiation. */
         CONTRACTS(Part.CONTRACTS),
-        /** How many tracks a contract has. */
+        /** How long a contract is, and how many tracks it has. */
         TRACK_COUNTS(Part.CONTRACTS),
         /** The months of a contract in which its tracks are. */
         TRACK_MONTHS(Part.CONTRACTS),

@@ -26,9 +26,11 @@ To show the values of a unit, use `UnitDetails` (MegaMek's `EntityReadoutDialog`
 - `PilotAbility` (Common) lists the abilities of MegaMek with their IDs, options, unit types and choices. Settings, windows and server skills come from it: a new ability only needs an entry there. Abilities with `hasFlatBattleValue()` share the server class `MegaMekAbilitySkill`; the others have classes of their own.
 - The skills that only MekWars has (Astech, Trait, Gifted and so on) are not in that list, only in `PilotSkill`.
 - Gunnery/Laser, /Missile and /Ballistic have no option in MegaMek. `UnitUtils.createEntityPilot` sets the separate gunnery values of the crew, which MegaMek only uses with the game option `rpg_gunnery`.
-### Pilots and the personnel of MekHQ
 
-- `PilotPersonnel.createPerson` makes a MekHQ `Person` from a pilot. Make it when needed and do not keep it: each takes about 20 KB. Without a `Campaign`, `awardXP` and `writeToXML` fail.
+### Pilots and crews
+
+- Pilots, crews and the prices of their training are MekWars' own code. Do not convert them into the `Person` of MekHQ, and do not take roles, skill levels or prices from `mekhq.campaign.personnel`. This is an exception to "Using MekHQ and MegaMekLab" above.
+- Planned for the Chaos Campaign: one crew entry for each unit, with a fixed type that is set when the crew is hired. A unit takes only crews of its type. Only units with several pilots (such as tripods and QuadVees) need more than one entry.
 - One pilot stands for the whole crew of a unit. The places that change for Warchest are marked `TODO (Warchest)`.
 - `PilotUpgradeCost` has the prices of pilot training, for the server and the client.
 
@@ -50,6 +52,10 @@ User commands (`/c name#arg#arg`) go `MWServ.clientRecieve` → `CampaignMain.fr
 Note there are several unrelated `Command` types: `mekwars.server.campaign.commands.Command` (server) and `mekwars.common.commands.Command` (protocol handler).
 
 The data port also answers HTTPS `GET` requests of the updater (`ClientFileRequest`), with the files in `client-files` of the server folder (`ClientFiles`), whose version is `SERVER_VERSION` and a checksum of all files. `MekWarsAutoUpdate` runs from the start script before every start of the client (`CHECK`), or from the client if its version is wrong (`PLAYER`, through `UpdaterLauncher`). It replaces the libraries of the client, so it must not use any, not even `Common` (only `MekWarsConnection`, copied into its jar); it runs from a copy in `update-tmp` to replace itself. It asks the player first. Dedicated hosts are only updated from `UPDATEURL`. `ClientUpdateTest` tests both sides together.
+
+### Ports in the router (UPnP)
+
+`RouterPorts` (Common) opens and closes ports through `megamek.common.net.upnp.UPnP`, in a thread of its own, because the router can take seconds; never call `UPnP` directly. It closes only what it opened, and notes that in `data/open-router-ports.txt` for the next start after a crash. `GameHost.openRouterPort` uses it for clients and dedicated hosts. `HomeNetwork` (server) uses it for the ports of the server and of the hosts of bots, which can run in containers and so cannot do it themselves; it also decides which address of a battle each user gets (`MWServ.describeGame`). The setting `UPNP` is in `serverconfig.txt` or `mwconfig.txt`, off by default. Tests without a real router: `RouterPortsNetworkTest` with `SimulatedRouter`, and the live test, see `docs/live-test.md`.
 
 ### Error reports
 

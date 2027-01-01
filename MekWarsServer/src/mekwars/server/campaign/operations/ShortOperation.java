@@ -48,12 +48,13 @@
 package mekwars.server.campaign.operations;
 
 import java.awt.Dimension;
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
+import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.Vector;
@@ -125,8 +126,8 @@ public class ShortOperation implements Comparable<Object> {
     private final PlanetEnvironment playEnvironment;
     private final StringBuilder cityBuilder = new StringBuilder();
     private final TreeSet<String> cancellingPlayers = new TreeSet<>();
-    /** The names, in lower case, of the hosts that fighters of this operation have joined. Several threads use it. */
-    private final Set<String> battleHosts = ConcurrentHashMap.newKeySet();
+    /** The last host that each fighter has joined, by the name of the fighter in lower case. Several threads use it. */
+    private final Map<String, BattleHost> battleHosts = new ConcurrentHashMap<>();
     /*
      * For the time being, we're only allowing 1 v 1 games. This will change in
      * the future, and MOST of the code is already multiplayer friendly.
@@ -609,9 +610,6 @@ public class ShortOperation implements Comparable<Object> {
                 int pos = getRandomDeployment(operation);
                 attackerEdge = playerEdge[pos];
                 defenderEdge = playerEdgeReverse[pos];
-                if (pos >= Buildings.NORTHWEST_DEEP) {
-                    gameOptions.append("|deep_deployment|true");
-                }
             }
 
             // a bot cannot agree with the player on who deploys where
@@ -2727,23 +2725,33 @@ public class ShortOperation implements Comparable<Object> {
     }
 
     /**
-     * Notes that a fighter of this operation has joined a host, which may then report the result.
+     * Lets a host report the result of this operation, because one of the fighters has joined it. A fighter who joins
+     * another host takes the right of the earlier one away, unless another fighter has joined that, too.
      *
-     * @param hostName the name of the host
+     * @param fighterName the name of the fighter
+     * @param host        the host
      */
-    public void addBattleHost(String hostName) {
-        battleHosts.add(hostName.toLowerCase(Locale.ROOT));
+    public void addBattleHost(String fighterName, BattleHost host) {
+        battleHosts.put(fighterName.toLowerCase(Locale.ROOT), host);
     }
 
     /**
-     * The answer stays {@code true} after all fighters have left the host, because the report can come later.
+     * The answer stays {@code true} after all fighters have left the host, because the report can come later. A fighter
+     * who has left the operation does not count.
      *
      * @param hostName the name of a host
+     * @param address  the network address from which it has signed on
      *
      * @return {@code true} if a fighter of this operation has joined the host
      */
-    public boolean isBattleHost(String hostName) {
-        return battleHosts.contains(hostName.toLowerCase(Locale.ROOT));
+    public boolean isBattleHost(String hostName, @Nullable InetAddress address) {
+        for (String fighter : getAllPlayerNames()) {
+            BattleHost host = battleHosts.get(fighter.toLowerCase(Locale.ROOT));
+            if ((host != null) && host.isSame(hostName, address)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

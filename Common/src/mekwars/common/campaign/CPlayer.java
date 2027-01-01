@@ -51,6 +51,7 @@ import mekwars.common.House;
 import mekwars.common.Player;
 import mekwars.common.SubFaction;
 import mekwars.common.Unit;
+import mekwars.common.campaign.clientutils.DeploymentZone;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.WindowThread;
 import mekwars.common.util.CArmyComparator;
@@ -968,8 +969,8 @@ public class CPlayer extends Player {
     /**
      * Builds a single auto-unit from a weight-class template filename, placed off-board at the given distance in
      * the direction implied by the player's starting deployment edge (mapped from {@code getPlayerStartingEdge()}
-     * to a compass {@link OffBoardDirection}; edges 0-3 are treated as "no offset direction override" and left
-     * as NORTH). Used for artillery/auto-deployed units so their off-board edge matches the player's chosen side.
+     * to a compass {@link OffBoardDirection}; zones that are at no other side are treated as NORTH).
+     * Used for artillery/auto-deployed units so their off-board edge matches the player's chosen side.
      *
      * @param filename    unit template filename to load
      * @param distInHexes distance off-board, in hexes, to place the unit
@@ -983,22 +984,7 @@ public class CPlayer extends Player {
          * set for players. Else, arty edge is set in MM when the players
          * click on the edge they want.
          */
-        OffBoardDirection direction = OffBoardDirection.NORTH;
-        switch (client.getPlayerStartingEdge()) {
-            case 0, 1, 2, 3:
-                break;
-            case 4:
-                direction = OffBoardDirection.EAST;
-                break;
-            case 5:
-            case 6:
-            case 7:
-                direction = OffBoardDirection.SOUTH;
-                break;
-            case 8:
-                direction = OffBoardDirection.WEST;
-                break;
-        }
+        OffBoardDirection direction = DeploymentZone.getOffBoardDirection(client.getPlayerStartingEdge());
 
         currUnit.setAutoUnitData(filename, distInHexes, direction);
         return currUnit;

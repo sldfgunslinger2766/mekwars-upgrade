@@ -40,9 +40,10 @@ import java.util.Map;
 import java.util.function.IntSupplier;
 
 /**
- * How many tracks (battles) a contract has, and in which of its months they are. Both are rolled after signing. The
- * defaults are the tables of Hot Spots: Draconis Reach, p. 147; the operator can change all values.
+ * How long a contract is, how many tracks (battles) it has, and in which of its months they are. The player knows the
+ * length before signing; the others are rolled after it. The defaults are the tables of Hot Spots: Draconis Reach, pp. 144 and 147; the operator can change all values.
  *
+ * @param lengths     the length in months for each type of contract
  * @param counts      the number of tracks for each type of contract, for the results 2 to 12 of 2D6
  * @param leastTracks the least number of tracks, whatever the dice say; 0 as in the book, which has no such rule
  * @param shortMonths contracts of at most so many months use the short table
@@ -50,19 +51,30 @@ import java.util.function.IntSupplier;
  *                    entry for each result of 1D6
  * @param longTable   the same for all other contracts
  */
-public record TrackRules(Map<ContractType, List<Integer>> counts, int leastTracks, int shortMonths,
+public record TrackRules(Map<ContractType, Integer> lengths, Map<ContractType, List<Integer>> counts, int leastTracks, int shortMonths,
                          List<List<List<Integer>>> shortTable, List<List<List<Integer>>> longTable) {
     private static final int LEAST_DICE = 2;
     private static final int MOST_DICE = 12;
 
     /** Refuses tables that do not have a value for each type of contract. */
     public TrackRules {
+        lengths = Map.copyOf(lengths);
         counts = Map.copyOf(counts);
-        boolean isComplete = (counts.size() == ContractType.values().length) && !shortTable.isEmpty()
+        int types = ContractType.values().length;
+        boolean isComplete = (lengths.size() == types) && (counts.size() == types) && !shortTable.isEmpty()
                                    && !longTable.isEmpty();
         if (!isComplete || (leastTracks < 0)) {
             throw new IllegalArgumentException("Impossible rules for tracks");
         }
+    }
+
+    /**
+     * @param type the type of the contract
+     *
+     * @return its length in months
+     */
+    public int getLength(ContractType type) {
+        return lengths.get(type);
     }
 
     /**

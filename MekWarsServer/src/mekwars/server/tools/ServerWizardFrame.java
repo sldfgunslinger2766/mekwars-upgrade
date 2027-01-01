@@ -127,6 +127,7 @@ class ServerWizardFrame extends JFrame {
     private final JTextField nameField = new JTextField(30);
     private final JSpinner serverPortSpinner = createSpinner(1, 1, LAST_PORT);
     private final JSpinner dataPortSpinner = createSpinner(1, 1, LAST_PORT);
+    private final JCheckBox routerCheckBox = new JCheckBox(FactionGeneratorMessages.get("wizard.server.router"));
     private final JSpinner yearSpinner = createSpinner(ServerWizard.DEFAULT_YEAR, ServerWizard.FIRST_YEAR,
           ServerWizard.LAST_YEAR);
 
@@ -217,6 +218,7 @@ class ServerWizardFrame extends JFrame {
         serverPortSpinner.setValue(settings.serverPort());
         dataPortSpinner.setValue(settings.dataPort());
         yearSpinner.setValue(settings.year());
+        routerCheckBox.setSelected(settings.opensPorts());
         chaosRules = wizard.readChaosRules();
 
         pages.add(createServerPage(), Page.SERVER.name());
@@ -268,6 +270,8 @@ class ServerWizardFrame extends JFrame {
         addRow(form, 6, "wizard.server.warchestPoints", warchestPointsSpinner);
         addRow(form, 7, "wizard.server.supportPoints", supportPointsSpinner);
         addWide(form, 8, createText("wizard.server.system.text"));
+        addWide(form, 9, routerCheckBox);
+        addWide(form, 10, indent(createText("wizard.server.router.text")));
 
         systemComboBox.setRenderer(new DefaultListCellRenderer() {
             @Override
@@ -412,11 +416,20 @@ class ServerWizardFrame extends JFrame {
             table.add(new JLabel(Unit.getTypeClassDesc(type)));
             for (int weight = Unit.LIGHT; weight <= Unit.ASSAULT; weight++) {
                 JSpinner spinner = createSpinner(1, 0, MOST_FACTORIES);
+                setAccessibleName(spinner, Unit.getWeightClassDesc(weight) + " " + Unit.getTypeClassDesc(type));
                 startFactorySpinners.put(ServerWizard.getFactorySetting(weight, type), spinner);
                 table.add(spinner);
             }
         }
         return table;
+    }
+
+    /** For screen readers: the headings of a table do not belong to its fields. */
+    private static void setAccessibleName(JSpinner spinner, String name) {
+        spinner.getAccessibleContext().setAccessibleName(name);
+        if (spinner.getEditor() instanceof JSpinner.DefaultEditor editor) {
+            editor.getTextField().getAccessibleContext().setAccessibleName(name);
+        }
     }
 
     /** @return the numbers of the table, or nothing if the operator does not want to choose them */
@@ -561,7 +574,10 @@ class ServerWizardFrame extends JFrame {
             case SANDBOX -> {
                 List<JSpinner> spinners = new ArrayList<>(List.of(replacementSpinner, protectionSpinner,
                       freePlanetsSpinner, resourcesSpinner, warehousesSpinner));
-                spinners.addAll(startFactorySpinners.values());
+                // the operator cannot correct them while they are off
+                if (startFactoriesCheckBox.isSelected()) {
+                    spinners.addAll(startFactorySpinners.values());
+                }
                 String problem = findSpinnerProblem(spinners.toArray(JSpinner[]::new));
                 if (problem == null) {
                     showUnits();
@@ -577,7 +593,8 @@ class ServerWizardFrame extends JFrame {
 
     private ServerWizard.Settings getSettings() {
         return new ServerWizard.Settings(nameField.getText().trim(), (Integer) serverPortSpinner.getValue(),
-              (Integer) dataPortSpinner.getValue(), (Integer) yearSpinner.getValue(), getEconomy());
+              (Integer) dataPortSpinner.getValue(), (Integer) yearSpinner.getValue(), getEconomy(),
+              routerCheckBox.isSelected());
     }
 
     /**
@@ -723,7 +740,8 @@ class ServerWizardFrame extends JFrame {
         }
         lines.addFirst(FactionGeneratorMessages.get("wizard.report.settings", settings.name(),
               String.valueOf(settings.serverPort()), String.valueOf(settings.dataPort()),
-              String.valueOf(settings.year())) + "\n");
+              String.valueOf(settings.year())) + "\n"
+                    + FactionGeneratorMessages.get(settings.getRouterTextKey()) + "\n");
         if (settings.economy() != null) {
             ServerWizard.Economy economy = settings.economy();
             lines.add(1, FactionGeneratorMessages.get("wizard.summary.system." + economy.system().getKey(),

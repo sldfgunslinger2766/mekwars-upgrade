@@ -53,13 +53,13 @@
  */
 package mekwars.server.campaign.pilot.skills;
 
+import megamek.common.battleValue.BVCalculator;
+import megamek.common.equipment.Mounted;
+import megamek.common.equipment.WeaponType;
+import megamek.common.units.Entity;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
-import megamek.common.units.Entity;
-import megamek.common.equipment.Mounted;
-import megamek.common.equipment.WeaponType;
-import megamek.common.battleValue.BVCalculator;
 import mekwars.server.campaign.CampaignMain;
 
 /**

@@ -72,6 +72,14 @@ class TrackRulesTest {
         assertEquals(invasion, RULES.getTrackCount(ContractType.INVASION, dice));
     }
 
+    @ParameterizedTest
+    @CsvSource({ "RAID, 3", "EXPEDITION, 3", "GARRISON, 6", "RETAINER, 6", "INVASION, 6" })
+    void theLengthsAreThoseOfTheBook(ContractType type, int months) {
+        assertEquals(months, RULES.getLength(type));
+        assertEquals(12, ChaosRulesTest.rules(Map.of("ContractLengthRaid", "12")).getTrackRules()
+                               .getLength(ContractType.RAID));
+    }
+
     @Test
     void onlyResultsOfTwoDiceCount() {
         assertThrows(IllegalArgumentException.class, () -> RULES.getTrackCount(ContractType.RAID, 1));
