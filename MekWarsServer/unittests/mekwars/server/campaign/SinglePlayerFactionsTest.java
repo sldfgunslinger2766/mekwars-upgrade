@@ -419,6 +419,21 @@ class SinglePlayerFactionsTest {
     }
 
     @Test
+    void dissolvedFactionNeverOwnsAPlanetThatOthersFightFor() throws InterruptedException {
+        campaign.set("NewFactionProtection", 0);
+        for (int round = 0; round < 50; round++) {
+            SHouse faction = SinglePlayerFactions.found(NAME, "TL");
+            SPlanet shared = addPlanet("Galtor " + round, Map.of(1, 40, faction.getId(), 60), 500 + (round * 20), 500);
+            Thread battle = Thread.ofPlatform().daemon().start(() -> shared.doGainInfluence(davion, faction, 5, false));
+            SinglePlayerFactions.dissolveIfEmpty(faction, "Natasha");
+            battle.join(20_000);
+
+            assertFalse(battle.isAlive());
+            assertFalse(faction.getPlanets().containsKey(shared.getName()), "round " + round);
+        }
+    }
+
+    @Test
     void timesAreSaved() {
         SHouse faction = SinglePlayerFactions.found(NAME, "TL");
         faction.setProtectedUntil(1_800_000_000_000L);

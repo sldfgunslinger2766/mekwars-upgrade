@@ -34,14 +34,21 @@
 package mekwars.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -105,6 +112,19 @@ class MWClientLogTest {
         assertEquals(300, lines.size());
         assertEquals(150, lines.indexOf("second"));
         assertEquals(149, lines.lastIndexOf("first"));
+    }
+
+    @Test
+    void restartAfterManyGamesIsPlannedOnceAndDoesNotBlock() {
+        ClientFixture.set(client, "gameCount", 10);
+        ClientFixture.set(client, "dedRestartAt", 5);
+        doNothing().when(client).planRestart(any());
+
+        assertTimeoutPreemptively(Duration.ofSeconds(3), client::checkForRestart);
+        client.checkForRestart();
+
+        verify(client, times(1)).planRestart(any());
+        verify(client, never()).stopHost();
     }
 
     @Test

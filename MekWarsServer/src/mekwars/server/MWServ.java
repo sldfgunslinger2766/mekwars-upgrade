@@ -115,6 +115,11 @@ public class MWServ {
      * {@link #games}, it does not depend on what a host says.
      */
     private final Map<String, BattleHost> joinedHosts = new ConcurrentHashMap<>();
+    /**
+     * The hosts of {@link #games}, with the address from which they announced the game. A player can still join for a
+     * moment after a host has lost its connection, when its address is no longer known.
+     */
+    private final Map<String, BattleHost> announcedHosts = new ConcurrentHashMap<>();
     private final Hashtable<String, MWClientInfo> users = new Hashtable<>();
     private final Hashtable<InetAddress, Vector<MWClientInfo>> ips = new Hashtable<>();
     private final Hashtable<InetAddress, Long> bannedIPs = new Hashtable<>();
@@ -854,6 +859,7 @@ public class MWServ {
         if (games.get(name) != null) {
             MMGame game = games.get(name);
             games.remove(name);
+            announcedHosts.remove(name);
             doCloseGame(game);
         }
 
@@ -1060,12 +1066,14 @@ public class MWServ {
                     newGame.setIp(myCommunicator.getClient(name).getHost());
                 }
 
+                announcedHosts.put(name, new BattleHost(name, getIP(name)));
                 games.put(name, newGame);
                 myCommunicator.broadcastComm("SL|NG|" + newGame.toString());
 
             } else if (task.equals("CG")) { // close game command, received from
                 // player
                 MMGame game = games.remove(name);
+                announcedHosts.remove(name);
                 joinedHosts.values().removeIf(host -> host.name().equalsIgnoreCase(name));
                 doCloseGame(game);
             } else if (task.equals("LG")) { // player leaving game
@@ -1081,15 +1089,16 @@ public class MWServ {
             } else if (task.equals("JG")) {// join a specified host. JG|HostName
 
                 String hostName = st.nextToken();
+                BattleHost host = announcedHosts.get(hostName);
                 MMGame toUpdate = games.get(hostName);
-                if (toUpdate != null) {
+                if ((toUpdate != null) && (host != null)) {
                     BattleRole role = BattleAccess.getRole(name, hostName);
                     clientSend(role.toMessage(), toUpdate.getHostName());
                     if (role.role() == BattleRole.Role.NONE) {
                         clientSend("PM|SERVER|" + BattleAccess.getRefusal(), name);
                         return;
                     }
-                    joinedHosts.put(name.toLowerCase(Locale.ROOT), new BattleHost(hostName, getIP(hostName)));
+                    joinedHosts.put(name.toLowerCase(Locale.ROOT), host);
                     noteBattleHost(name);
                     clientSend(new BattleTicket(toUpdate.getHostName(), role.ticket()).toMessage(), name);
                     if (toUpdate.getCurrentPlayers().add(name)) {

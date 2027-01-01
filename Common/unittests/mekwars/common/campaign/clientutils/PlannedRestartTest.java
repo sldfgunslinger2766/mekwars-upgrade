@@ -79,6 +79,10 @@ class PlannedRestartTest {
             }
         }, 1);
         assertTrue(host.isRestartPlanned());
+        AtomicBoolean isSecondStarted = new AtomicBoolean();
+        host.planRestart(() -> isSecondStarted.set(true), 1);
+        Thread.sleep(100);
+        assertFalse(isSecondStarted.get(), "only one restart at a time");
 
         failure.countDown();
         long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);

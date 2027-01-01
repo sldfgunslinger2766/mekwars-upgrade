@@ -66,6 +66,7 @@ class GameMasterMessagesTest {
         // the constructor would start a real server
         setField("games", new Hashtable<String, MMGame>());
         setField("joinedHosts", new ConcurrentHashMap<>());
+        setField("announcedHosts", new ConcurrentHashMap<>());
         setField("myCommunicator", connections);
         setField("campaign", campaign.main());
         doReturn(server).when(campaign.main()).getServer();

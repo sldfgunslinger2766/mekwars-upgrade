@@ -3801,20 +3801,18 @@ public final class MWClient extends GameHost implements IClient {
         }
 
         if (gameCount >= dedRestartAt) {
-            LOGGER.info("System has reached " + gameCount + " games played and is restarting");
-            try {
-                Thread.sleep(5000);
-            }// give people time to vacate
-            catch (Exception ex) {
-                LOGGER.error(ex, "");
-            }
-            stopHost();
-            try {
-                Thread.sleep(5000);
-            } catch (Exception ex) {
-                LOGGER.error(ex, "");
-            }
-            restartProgram();
+            LOGGER.info("System has reached {} games played and is restarting", gameCount);
+            // in another thread: this one can hold the lock of this client, or belong to the server that stopHost ends
+            planRestart(() -> {
+                stopHost();
+                try {
+                    // give people time to vacate
+                    Thread.sleep(5000);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                }
+                restartProgram();
+            });
         }
 
         lastResetCheck = System.currentTimeMillis();

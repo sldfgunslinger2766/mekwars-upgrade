@@ -75,6 +75,7 @@ class BattleReportSenderTest {
         // the constructor would start a real server
         setField(MWServ.class, server, "games", new Hashtable<String, MMGame>());
         setField(MWServ.class, server, "joinedHosts", new ConcurrentHashMap<>());
+        setField(MWServ.class, server, "announcedHosts", new ConcurrentHashMap<>());
         setField(MWServ.class, server, "myCommunicator", connections);
         setField(MWServ.class, server, "campaign", campaign.main());
         doReturn(server).when(campaign.main()).getServer();
@@ -92,10 +93,10 @@ class BattleReportSenderTest {
         addPlayer("Hanse", true);
         addPlayer("Katrina", true);
         addPlayer("Romano", false);
-        openHost(HOST);
-        openHost(OTHER_HOST);
         setAddress(HOST, 1);
         setAddress(OTHER_HOST, 2);
+        openHost(HOST);
+        openHost(OTHER_HOST);
     }
 
     private void setAddress(String host, int number) {
@@ -200,6 +201,16 @@ class BattleReportSenderTest {
     @Test
     void hostThatSignsOnAgainCanReport() {
         server.clientRecieve("JG|" + HOST, "Hanse");
+        openHost(HOST);
+        assertAccepted(HOST);
+    }
+
+    @Test
+    void hostCanReportIfAFighterJoinedWhileItsConnectionWasLost() {
+        // the server then only knows an address of its own
+        setAddress(HOST, 99);
+        server.clientRecieve("JG|" + HOST, "Hanse");
+        setAddress(HOST, 1);
         openHost(HOST);
         assertAccepted(HOST);
     }

@@ -264,15 +264,24 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
      * @param sendHouseUpdates whether to update the faction status of the players of both factions
      */
     public void setOwner(SHouse oldOwner, SHouse newOwner, boolean sendHouseUpdates) {
-        boolean isRegained;
-        SHouse lastOwner;
+        finishOwnerChange(changeOwner(oldOwner, newOwner), sendHouseUpdates);
+    }
+
+    /**
+     * @param lastOwner  the faction that had this planet until now, or {@code null}
+     * @param toldOwner  the faction whose players are told that they lost the factories, or {@code null}
+     * @param newOwner   the new owner, or {@code null}
+     */
+    private record OwnerChange(@Nullable SHouse lastOwner, @Nullable SHouse toldOwner, @Nullable SHouse newOwner) {}
+
+    private OwnerChange changeOwner(@Nullable SHouse oldOwner, @Nullable SHouse newOwner) {
         synchronized (OWNERSHIP_LOCK) {
             // the last owner may have lost the planet to nobody, and now gets it back
-            isRegained = (newOwner != null) &&
-                               newOwner.equals(oldOwner) &&
-                               !newOwner.getPlanets().containsKey(getName());
+            boolean isRegained = (newOwner != null) &&
+                                       newOwner.equals(oldOwner) &&
+                                       !newOwner.getPlanets().containsKey(getName());
 
-            lastOwner = owner;
+            SHouse lastOwner = owner;
             if (owner != null) {
                 owner.removePlanet(this);
             }
@@ -281,11 +290,14 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
                 owner = newOwner;
                 owner.addPlanet(this);
             }
+            return new OwnerChange(lastOwner, isRegained ? null : oldOwner, newOwner);
         }
-        SinglePlayerFactions.onOwnerChange(lastOwner, newOwner);
+    }
 
+    private void finishOwnerChange(OwnerChange change, boolean sendHouseUpdates) {
+        SinglePlayerFactions.onOwnerChange(change.lastOwner(), change.newOwner());
         if (sendHouseUpdates) {
-            this.sendHouseStatusUpdate(isRegained ? null : oldOwner, newOwner);
+            this.sendHouseStatusUpdate(change.toldOwner(), change.newOwner());
         }
     }
 
@@ -640,18 +652,19 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
         }
 
         int influenceGain;
-        SHouse newOwner;
+        OwnerChange change = null;
+        // all at once: another thread may change the influence, or dissolve the faction that would be the owner
         synchronized (OWNERSHIP_LOCK) {
             influenceGain = getInfluence().moveInfluence(winner, loser, amount, this.getConquestPoints());
-            newOwner = checkOwner();
+            if (influenceGain > 0) {
+                change = changeOwner(owner, checkOwner());
+            }
         }
         // dont bother with updates if land has not changed hands.
-        if (influenceGain > 0) {
+        if (change != null) {
             SaveGroup.addPlanet(this);
             this.updated();
-
-            SHouse oldOwner = owner;
-            setOwner(oldOwner, newOwner, true);
+            finishOwnerChange(change, true);
         }
 
         return influenceGain;
