@@ -75,6 +75,7 @@ import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.bot.BotSettings;
 import mekwars.server.campaign.chaos.BattlePoints;
+import mekwars.server.campaign.chaos.PilotCare;
 import mekwars.server.campaign.chaos.PilotTraining;
 import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.chaos.WarchestExchange;
@@ -1789,13 +1790,15 @@ public class ShortResolver {
 
             // If damaged is transfered from Game to campaign then save it the
             // pilot
-            if (CampaignMain.campaignMain.getBooleanConfig("AllowPilotDamageToTransfer") &&
+            if (PilotCare.areWoundsKept() &&
                       currU.isSinglePilotUnit()) {
                 if (nonDestructionMode) {
-                    currU.getPilot().setHits(0);
+                    if (!PilotCare.isEnabled()) {
+                        currU.getPilot().setHits(0);
+                    }
                     currEntity.setPilothits(0);
                 } else {
-                    int hits = CampaignMain.campaignMain.getIntegerConfig("AmountOfDamagePerPilotHit") *
+                    int hits = PilotCare.getDamagePerWound() *
                                      currEntity.getPilothits();
                     currU.getPilot().setHits(hits);
                 }
@@ -4785,7 +4788,7 @@ public class ShortResolver {
 
             // If damaged is transfered from Game to campaign then save it the
             // pilot
-            if (CampaignMain.campaignMain.getBooleanConfig("AllowPilotDamageToTransfer") &&
+            if (PilotCare.areWoundsKept() &&
                       currUnit.isSinglePilotUnit()) {
                 currUnit.getPilot().setHits(currEntity.getPilothits());
             }

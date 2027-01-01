@@ -6,6 +6,7 @@
     <setting name="RepairTimeStandardUpTo">9</setting>
     <setting name="RepairTimeExtendedUpTo">11</setting>
     <setting name="RepairTimeOmniReady">true</setting>
+    <setting name="AllowPersonalPilotQueues">true</setting>
     <setting name="CampaignSystem">ChaosCampaignMercenaries</setting>
     <setting name="AllowSupportPointTransfer">false</setting>
     <setting name="MercenaryStartSupportPoints">3000</setting>
@@ -114,6 +115,7 @@
     <setting name="MercenaryRegularSkills">4, 5</setting>
     <setting name="MercenaryVeteranSkills">3, 4</setting>
     <setting name="MercenaryExperiencedTroops">true</setting>
+    <setting name="MercenaryPaidReplacement">true</setting>
     <setting name="MercenaryPersonnelClanPercent">100</setting>
     <setting name="MercenaryHealPilot">30</setting>
     <setting name="MercenaryHealVehicleCrew">30</setting>

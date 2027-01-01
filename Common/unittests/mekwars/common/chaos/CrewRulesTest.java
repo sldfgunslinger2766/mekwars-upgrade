@@ -66,14 +66,17 @@ class CrewRulesTest {
         assertEquals(List.of(Experience.GREEN), chaos.getPossible(Crew.FOOT_INFANTRY));
         assertEquals(List.of(Experience.values()), chaos.getPossible(Crew.MEK_PILOT));
         assertEquals(List.of(Experience.values()), mercenaries.getPossible(Crew.PROTOMEK_PILOT));
+        assertTrue(chaos.isReplacementPaid());
+        assertTrue(mercenaries.isReplacementPaid());
     }
 
     @Test
     void operatorsCanChangeEverything() {
         CrewRules rules = rules(Map.of("CampaignSystem", "ChaosCampaign", "ChaosCrewChoice", "Random",
-              "ChaosVeteranSkills", "2, 3", "ChaosExperiencedTroops", "true"));
+              "ChaosVeteranSkills", "2, 3", "ChaosExperiencedTroops", "true", "ChaosPaidReplacement", "false"));
 
         assertFalse(rules.isChosenByPlayer());
+        assertFalse(rules.isReplacementPaid());
         assertEquals(new Skills(2, 3), rules.skills().get(Experience.VETERAN));
         assertEquals(List.of(Experience.values()), rules.getPossible(Crew.JUMP_INFANTRY));
     }
@@ -81,7 +84,7 @@ class CrewRulesTest {
     @Test
     void classicCampaignsHaveNone() {
         assertEquals(Optional.empty(), ChaosRulesTest.rules(Map.of("CampaignSystem", "Classic")).getCrewRules());
-        assertThrows(IllegalArgumentException.class, () -> new CrewRules(true, Map.of(), false));
+        assertThrows(IllegalArgumentException.class, () -> new CrewRules(true, Map.of(), false, true));
     }
 
     @ParameterizedTest(name = "{0} with {1}/{2} is {3}")

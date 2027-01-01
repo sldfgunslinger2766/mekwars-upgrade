@@ -68,6 +68,7 @@ import mekwars.common.util.UnitComponents;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.bot.BotPlayers;
+import mekwars.server.campaign.chaos.PilotCare;
 import mekwars.server.campaign.chaos.PlayerPoints;
 import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.chaos.UnitOffers;
@@ -3498,7 +3499,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      */
     public void healAllPilots() {
         try {
-            if (!Boolean.parseBoolean(getMyHouse().getConfig("AllowPilotDamageToTransfer"))) {
+            if (!Boolean.parseBoolean(getMyHouse().getConfig("AllowPilotDamageToTransfer")) || PilotCare.isEnabled()) {
                 return;
             }
             long timeGone = System.currentTimeMillis() - lastOnline;// timeGone
@@ -3519,7 +3520,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * @param numberOfHeals the number of ticks
      */
     public void healAllPilots(int numberOfHeals) {
-        if (!Boolean.parseBoolean(getMyHouse().getConfig("AllowPilotDamageToTransfer"))) {
+        if (!Boolean.parseBoolean(getMyHouse().getConfig("AllowPilotDamageToTransfer")) || PilotCare.isEnabled()) {
             return;
         }
         int health = Integer.parseInt(getMyHouse().getConfig("PilotAmountHealedPerTick")) * numberOfHeals;
@@ -3569,7 +3570,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * MedTech heal faster. Nothing happens if the setting {@code AllowPilotDamageToTransfer} is off.
      */
     public void healPilots() {
-        if (!Boolean.parseBoolean(getMyHouse().getConfig("AllowPilotDamageToTransfer"))) {
+        if (!Boolean.parseBoolean(getMyHouse().getConfig("AllowPilotDamageToTransfer")) || PilotCare.isEnabled()) {
             return;
         }
         int health = Integer.parseInt(getMyHouse().getConfig("PilotAmountHealedPerTick"));

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><rulePreset group="ChaosCampaign" version="1">
     <name>Tukayyid</name>
     <description>The prices of the Battle of Tukayyid: ammunition by the ton, and repaired or bought units miss the next battle. Warchest points have a fixed rate for the Clans and for ComStar, without a limit per month, and support points expire with each battle. Choose the size of the forces yourself. The book has no prices for DropShips and larger ships. Its regions, and that units are only bought as replacements, are not in here. The values for mercenaries stay as they are.</description>
+    <setting name="AllowPersonalPilotQueues">true</setting>
     <setting name="CampaignSystem">ChaosCampaign</setting>
     <setting name="AllowSupportPointTransfer">false</setting>
     <setting name="ChaosStartWarchestPoints">1000</setting>
@@ -90,6 +91,7 @@
     <setting name="ChaosRegularSkills">4, 5</setting>
     <setting name="ChaosVeteranSkills">3, 4</setting>
     <setting name="ChaosExperiencedTroops">false</setting>
+    <setting name="ChaosPaidReplacement">true</setting>
     <setting name="ChaosPersonnelClanPercent">100</setting>
     <setting name="ChaosHealPilot">30</setting>
     <setting name="ChaosHealVehicleCrew">60</setting>

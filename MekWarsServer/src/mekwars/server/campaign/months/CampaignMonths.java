@@ -48,6 +48,7 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.RepairShop;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotPlayers;
+import mekwars.server.campaign.chaos.PilotTraining;
 import mekwars.server.campaign.chaos.WarchestExchange;
 
 /**
@@ -216,6 +217,7 @@ public final class CampaignMonths {
             String number = String.valueOf(month.getNumber());
             player.setSave();
             if (month.isDowntime()) {
+                PilotTraining.noteIdleMonth(player);
                 MonthHistory.add(player.getName(), getText("historyNoBattle", number));
                 tell(player, getText("advancedNoBattle", number, next(month)));
             } else {
@@ -270,6 +272,7 @@ public final class CampaignMonths {
         } else if (player.getDutyStatus() != SPlayer.STATUS_RESERVE) {
             tell(player, getText("sitOutOnDuty"));
         } else if (month.sitOut()) {
+            PilotTraining.noteIdleMonth(player);
             RepairShop.endWaits(player);
             player.setSave();
             MonthHistory.add(player.getName(), getText("historySatOut", String.valueOf(month.getNumber())));
@@ -313,6 +316,7 @@ public final class CampaignMonths {
             RepairShop.endWaitsOfPause(player);
         }
         if (added > 0) {
+            PilotTraining.noteIdleMonth(player);
             tell(player, getText("groupMonths", String.valueOf(added),
                   String.valueOf(player.getPlayerMonth().getNumber())));
         }

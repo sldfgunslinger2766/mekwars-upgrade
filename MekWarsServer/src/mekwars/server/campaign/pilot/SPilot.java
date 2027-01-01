@@ -76,6 +76,7 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
+import mekwars.server.campaign.chaos.PilotCare;
 import mekwars.server.campaign.pilot.skills.AstechSkill;
 import mekwars.server.campaign.pilot.skills.EdgeSkill;
 import mekwars.server.campaign.pilot.skills.MegaMekAbilitySkill;
@@ -89,6 +90,11 @@ import mekwars.server.campaign.util.SerializedMessage;
  *
  */
 public class SPilot extends Pilot {
+    private static final String NO_PERIOD = "-";
+
+    /** The month in which the pilot was healed for support points, and how many wounds in it. */
+    private String healingPeriod = NO_PERIOD;
+    private int healedWounds = 0;
     private final static MMLogger LOGGER = MMLogger.create(SPilot.class);
     /**
      *
@@ -537,9 +543,9 @@ public class SPilot extends Pilot {
 
         // the client shows the hits by the rules of BattleTech: a pilot with less than one hit has one
         int shownHits = 0;
-        if (CampaignMain.campaignMain.getBooleanConfig("AllowPilotDamageToTransfer") && (getHits() != 0)) {
+        if (PilotCare.areWoundsKept() && (getHits() != 0)) {
             shownHits = Math.max(1,
-                  getHits() / CampaignMain.campaignMain.getIntegerConfig("AmountOfDamagePerPilotHit"));
+                  getHits() / PilotCare.getDamagePerWound());
         }
         result.append(shownHits);
         result.append(getTrainingState().toNumber());
@@ -571,8 +577,10 @@ public class SPilot extends Pilot {
             result.append(getCurrentFaction());
         }
         result.append(getPilotId());
-        result.append(CampaignMain.campaignMain.getBooleanConfig("AllowPilotDamageToTransfer") ? getHits() : 0);
+        result.append(PilotCare.areWoundsKept() ? getHits() : 0);
         result.append(getTrainingState().toNumber());
+        result.append(healingPeriod);
+        result.append(healedWounds);
         return result.toString();
     }
 
@@ -612,6 +620,26 @@ public class SPilot extends Pilot {
     @Deprecated(since = "0.8.0", forRemoval = true)
     public String toFileFormat(String delimiter, boolean toPlayer) {
         return toPlayer ? toClientText(delimiter) : toSaveText(delimiter);
+    }
+
+    /**
+     * @param period the present month of the player
+     *
+     * @return how many wounds were healed in it for support points
+     */
+    public int getHealedWounds(String period) {
+        return healingPeriod.equals(period) ? healedWounds : 0;
+    }
+
+    /**
+     * Heals a wound and notes it for the limit of the month.
+     *
+     * @param period the present month of the player
+     */
+    public void healWound(String period) {
+        healedWounds = getHealedWounds(period) + 1;
+        healingPeriod = period;
+        setHits(Math.max(0, getHits() - 1));
     }
 
     public void fromFileFormat(String s, String delimiter) {
@@ -676,6 +704,12 @@ public class SPilot extends Pilot {
             setHits(TokenReader.readInt(stringTokenizer));
 
             setTrainingState(TrainingState.fromNumber(TokenReader.readInt(stringTokenizer)));
+
+            // pilots who were saved before they could be healed have no such values
+            if (stringTokenizer.countTokens() > 1) {
+                healingPeriod = TokenReader.readString(stringTokenizer);
+                healedWounds = Math.max(0, TokenReader.readInt(stringTokenizer));
+            }
 
             /*
              * sometimes a pilot doesn't get assigned a skill this code fixes

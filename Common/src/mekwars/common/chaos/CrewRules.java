@@ -47,8 +47,11 @@ import mekwars.common.chaos.PriceRules.Experience;
  *                             crew, whose skill decides the price
  * @param skills               the skills of new personnel for each experience
  * @param hasExperiencedTroops {@code true} if infantry and ProtoMek pilots can be better than green, too
+ * @param isReplacementPaid    {@code true} if the player pays for the successor of a dismissed pilot like for a new crew,
+ *                             {@code false} if the faction sends one for free; only without own barracks
  */
-public record CrewRules(boolean isChosenByPlayer, Map<Experience, Skills> skills, boolean hasExperiencedTroops) {
+public record CrewRules(boolean isChosenByPlayer, Map<Experience, Skills> skills, boolean hasExperiencedTroops,
+                        boolean isReplacementPaid) {
     /**
      * The skills of new personnel, where a lower number is better.
      *

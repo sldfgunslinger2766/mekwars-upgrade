@@ -108,18 +108,19 @@ public final class ChaosRules {
             case CLASSIC -> Optional.empty();
             case CHAOS_CAMPAIGN -> Optional.of(createCrewRules(ChaosSetting.CHAOS_CREW_CHOICE, ChaosSetting.CHAOS_GREEN_SKILLS,
                   ChaosSetting.CHAOS_REGULAR_SKILLS, ChaosSetting.CHAOS_VETERAN_SKILLS,
-                  ChaosSetting.CHAOS_EXPERIENCED_TROOPS));
+                  ChaosSetting.CHAOS_EXPERIENCED_TROOPS, ChaosSetting.CHAOS_PAID_REPLACEMENT));
             case MERCENARIES -> Optional.of(createCrewRules(ChaosSetting.MERCENARY_CREW_CHOICE,
                   ChaosSetting.MERCENARY_GREEN_SKILLS, ChaosSetting.MERCENARY_REGULAR_SKILLS,
-                  ChaosSetting.MERCENARY_VETERAN_SKILLS, ChaosSetting.MERCENARY_EXPERIENCED_TROOPS));
+                  ChaosSetting.MERCENARY_VETERAN_SKILLS, ChaosSetting.MERCENARY_EXPERIENCED_TROOPS, ChaosSetting.MERCENARY_PAID_REPLACEMENT));
         };
     }
 
     private CrewRules createCrewRules(ChaosSetting choice, ChaosSetting green, ChaosSetting regular, ChaosSetting veteran,
-          ChaosSetting experiencedTroops) {
+          ChaosSetting experiencedTroops, ChaosSetting paidReplacement) {
         boolean isChosenByPlayer = getText(choice).equals(choice.getValue().choices().getFirst());
         return new CrewRules(isChosenByPlayer, Map.of(Experience.GREEN, getSkills(green), Experience.REGULAR,
-              getSkills(regular), Experience.VETERAN, getSkills(veteran)), getSwitch(experiencedTroops));
+              getSkills(regular), Experience.VETERAN, getSkills(veteran)), getSwitch(experiencedTroops),
+              getSwitch(paidReplacement));
     }
 
     private CrewRules.Skills getSkills(ChaosSetting setting) {

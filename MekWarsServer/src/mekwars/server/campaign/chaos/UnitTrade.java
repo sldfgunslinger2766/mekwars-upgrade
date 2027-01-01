@@ -48,7 +48,6 @@ import mekwars.common.Unit;
 import mekwars.common.chaos.ChaosRules;
 import mekwars.common.chaos.CrewRules;
 import mekwars.common.chaos.PriceRules;
-import mekwars.common.chaos.PriceRules.Crew;
 import mekwars.common.chaos.PriceRules.Experience;
 import mekwars.common.chaos.PriceRules.Ware;
 import mekwars.common.util.unitdamage.UnitAssessment;
@@ -83,51 +82,6 @@ public final class UnitTrade {
         /** @return the arguments with which the player asked for the offer, so that everything is checked again */
         public StringTokenizer getRequest() {
             return new StringTokenizer(offer.request(), SEPARATOR);
-        }
-    }
-
-    /** What decides the price for a player. */
-    private record Terms(PriceRules prices, CrewRules crews, boolean isClan, boolean hasOwnBarracks) {
-        static Terms find(SPlayer player) {
-            ChaosRules rules = getRules();
-            return new Terms(rules.getPrices().orElseThrow(), rules.getCrewRules().orElseThrow(),
-                  player.getMyHouse().isClan(),
-                  CampaignMain.campaignMain.getBooleanConfig("AllowPersonalPilotQueues"));
-        }
-
-        /** @return {@code false} if the player puts a pilot from the own barracks into the unit */
-        boolean isSoldWithCrew(SUnit unit) {
-            return !(hasOwnBarracks && unit.isSinglePilotUnit());
-        }
-
-        boolean isCrewChosen(SUnit unit) {
-            return isSoldWithCrew(unit) && unit.hasVacantPilot();
-        }
-
-        /** @return the SP for a crew that is already there; better than what can be hired costs like the best one */
-        int getPriceOfPresentCrew(SUnit unit) {
-            Crew crew = UnitAssessment.getCrew(unit.getEntity());
-            int reached = crews.getExperience(crew, unit.getPilot().getGunnery(), unit.getPilot().getPiloting())
-                                .ordinal();
-            for (int index = reached; index >= 0; index--) {
-                OptionalInt price = getHiringPrice(unit, Experience.values()[index]);
-                if (price.isPresent()) {
-                    return price.getAsInt();
-                }
-            }
-            return 0;
-        }
-
-        OptionalInt getHiringPrice(SUnit unit, Experience experience) {
-            Entity entity = unit.getEntity();
-            return prices.getHiringPrice(UnitAssessment.getCrew(entity), UnitAssessment.countTroopers(entity), experience,
-                  isClan);
-        }
-
-        /** @return the experience that the crew really gets: some personnel is always green */
-        Experience limit(SUnit unit, Experience experience) {
-            return crews.getPossible(UnitAssessment.getCrew(unit.getEntity())).contains(experience) ? experience
-                         : Experience.GREEN;
         }
     }
 
@@ -275,7 +229,7 @@ public final class UnitTrade {
     }
 
     private static Offer addOffer(SPlayer player, String key, String request, List<SUnit> units) {
-        Terms terms = Terms.find(player);
+        CrewTerms terms = CrewTerms.find(player);
         for (SUnit unit : units) {
             if (!terms.isSoldWithCrew(unit)) {
                 unit.setPilot(createVacancy());
@@ -288,7 +242,7 @@ public final class UnitTrade {
         return offer;
     }
 
-    private static SPilot createVacancy() {
+    static SPilot createVacancy() {
         return new SPilot("Vacant", 99, 99);
     }
 
@@ -298,7 +252,7 @@ public final class UnitTrade {
      * @return {@code true} if the units belong to the player now
      */
     private static boolean accept(SPlayer player, String command, Offer offer, @Nullable Order order) {
-        Terms terms = Terms.find(player);
+        CrewTerms terms = CrewTerms.find(player);
         boolean isAccepted = (order != null) && (order.offer() == offer);
         OptionalInt price = isAccepted ? getPrice(terms, offer, order.experience()) : OptionalInt.empty();
         if (price.isEmpty() || (price.getAsInt() > order.highestPrice())) {
@@ -322,7 +276,7 @@ public final class UnitTrade {
         return true;
     }
 
-    private static void showOffer(SPlayer player, String command, Offer offer, Terms terms) {
+    private static void showOffer(SPlayer player, String command, Offer offer, CrewTerms terms) {
         List<SUnit> choices = offer.units().stream().filter(terms::isCrewChosen).toList();
         StringBuilder text = new StringBuilder(getText(isUsed(offer) ? "offer.used" : "offer.new", getNames(offer)));
         if (offer.units().stream().anyMatch(unit -> !terms.isSoldWithCrew(unit))) {
@@ -352,7 +306,7 @@ public final class UnitTrade {
     }
 
     /** @return the SP for the units and their crews, or empty if nobody with this experience can be hired */
-    private static OptionalInt getPrice(Terms terms, Offer offer, Experience experience) {
+    private static OptionalInt getPrice(CrewTerms terms, Offer offer, Experience experience) {
         int price = 0;
         for (SUnit unit : offer.units()) {
             price += isUsed(offer) ? getUsedPrice(terms.prices(), unit) : terms.prices().getBuyingPrice(getWare(unit));
@@ -400,7 +354,7 @@ public final class UnitTrade {
      */
     public static boolean sell(SPlayer player, SUnit unit, boolean isConfirmed) {
         boolean isIntact = !UnitAssessment.isDamaged(unit.getEntity());
-        int price = Terms.find(player).prices().getSellingPrice(getWare(unit), isIntact);
+        int price = CrewTerms.find(player).prices().getSellingPrice(getWare(unit), isIntact);
         String name = getName(unit);
         if (!isConfirmed) {
             tell(player, isIntact ? "sell.offer" : "sell.offerDamaged", name, price,
@@ -444,7 +398,8 @@ public final class UnitTrade {
         return true;
     }
 
-    private static boolean canPay(SPlayer player, int price) {
+    /** @return {@code false} if the player has too few SP; then they are told */
+    static boolean canPay(SPlayer player, int price) {
         if (price <= player.getSupportPoints()) {
             return true;
         }
@@ -452,7 +407,7 @@ public final class UnitTrade {
         return false;
     }
 
-    private static void pay(SPlayer player, int price) {
+    static void pay(SPlayer player, int price) {
         if (price != 0) {
             player.addSupportPoints(-price);
         }

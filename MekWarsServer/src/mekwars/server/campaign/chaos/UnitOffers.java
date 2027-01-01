@@ -39,9 +39,10 @@ import java.util.Map;
 import java.util.Optional;
 
 import mekwars.server.campaign.SUnit;
+import mekwars.server.campaign.pilot.SPilot;
 
 /**
- * The units that a faction offers to one player. An offer stays the same until the player buys it or the month ends, so nobody
+ * The units and pilots that a faction offers to one player. An offer stays the same until the player buys it or the month ends, so nobody
  * can ask again and again for a better unit. Offers are not saved: a restart of the server forgets them.
  */
 public final class UnitOffers {
@@ -60,7 +61,17 @@ public final class UnitOffers {
         }
     }
 
+    /**
+     * A pilot for a player who cannot choose one.
+     *
+     * @param factionId the faction that offers the pilot
+     * @param period    the month of the offer
+     * @param pilot     the pilot
+     */
+    record PilotOffer(int factionId, String period, SPilot pilot) {}
+
     private final Map<String, Offer> offers = new HashMap<>();
+    private final Map<Integer, PilotOffer> pilots = new HashMap<>();
 
     synchronized Optional<Offer> find(String key) {
         return Optional.ofNullable(offers.get(key));
@@ -76,5 +87,17 @@ public final class UnitOffers {
 
     synchronized void remove(Offer offer) {
         offers.remove(offer.key(), offer);
+    }
+
+    synchronized Optional<PilotOffer> findPilot(int unitType) {
+        return Optional.ofNullable(pilots.get(unitType));
+    }
+
+    synchronized void addPilot(int unitType, PilotOffer offer) {
+        pilots.put(unitType, offer);
+    }
+
+    synchronized void removePilot(int unitType) {
+        pilots.remove(unitType);
     }
 }

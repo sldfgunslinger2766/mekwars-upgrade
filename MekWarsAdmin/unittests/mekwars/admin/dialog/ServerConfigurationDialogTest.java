@@ -56,6 +56,7 @@ import javax.swing.JTextField;
 
 import mekwars.admin.dialog.serverConfigDialogs.CampaignMonthsPanel;
 import mekwars.admin.dialog.serverConfigDialogs.ChaosCampaignPanel;
+import mekwars.admin.dialog.serverConfigDialogs.PilotsPanel;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.chaos.ChaosSetting;
 import mekwars.common.chaos.RepairTimeSetting;
@@ -212,8 +213,10 @@ class ServerConfigurationDialogTest {
         JPanel pages = new JPanel();
         pages.add(new CampaignMonthsPanel());
         pages.add(new ChaosCampaignPanel(List.of(List.of(ChaosSetting.Section.values()))));
+        PilotsPanel pilots = new PilotsPanel(client);
         for (String setting : RulePresetGroup.CHAOS_CAMPAIGN.getSettings()) {
-            assertNotNull(ServerConfigurationDialog.getFieldValue(pages, setting), setting);
+            JPanel page = setting.equals("AllowPersonalPilotQueues") ? pilots : pages;
+            assertNotNull(ServerConfigurationDialog.getFieldValue(page, setting), setting);
         }
 
         for (ChaosSetting setting : ChaosSetting.values()) {

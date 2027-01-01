@@ -38,6 +38,13 @@ New MM 0.49
   - Used units cost the price of a new one x UsedPurchaseCostMulti, but never less than they bring when they are sold.
   - Scrapping is selling: intact and damaged units have their own percentages. ScrapsAllowed 0 forbids it; the limit for each
     tick does not count. Giving a unit to the faction is free.
+  - Pilots for the own barracks are hired like crews, one at a time. The presets of the Chaos Campaign turn on
+    AllowPersonalPilotQueues.
+  - Without own barracks the successor of a dismissed pilot is hired and paid like a new crew, or free if
+    Chaos/MercenaryPaidReplacement is off.
+  - Pilots always keep their wounds after a battle, and do not heal with time. healpilot heals one wound for SP, up to
+    Chaos/MercenaryHealWoundsPerMonth for each pilot and month. AllowPilotDamageToTransfer does not count.
+  - In a month without a battle, all pilots train for the price of those who did not fight.
   - Costs without a price in the books are free: removing players from the no-play list, and dismissing pilots. Defection
     takes DefectionCBillLossPercent from the SP.
 + Chaos Campaign: players have support points (SP), and the training of pilots costs SP instead of experience, for gunnery,
