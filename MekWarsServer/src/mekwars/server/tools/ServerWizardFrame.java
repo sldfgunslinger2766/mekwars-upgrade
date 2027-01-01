@@ -256,17 +256,22 @@ class ServerWizardFrame extends JFrame {
     private JComponent createStartPage() {
         JPanel form = new JPanel(new GridBagLayout());
         ButtonGroup group = new ButtonGroup();
-        int row = 0;
-        for (Map.Entry<JRadioButton, String> choice : List.of(
-              Map.entry(generateButton, "wizard.start.generate.text"),
-              Map.entry(sandboxButton, "wizard.start.sandbox.text"),
-              Map.entry(oldServerButton, "wizard.start.old.text"),
-              Map.entry(blankButton, "wizard.start.blank.text"))) {
-            group.add(choice.getKey());
-            addWide(form, row++, choice.getKey());
-            addWide(form, row++, indent(createText(choice.getValue())));
-        }
+        addChoice(form, group, 0, generateButton, "wizard.start.generate.text");
+        addChoice(form, group, 2, sandboxButton, "wizard.start.sandbox.text");
+        JLabel otherLabel = new JLabel(FactionGeneratorMessages.get("wizard.start.other"));
+        otherLabel.setFont(otherLabel.getFont().deriveFont(Font.BOLD));
+        otherLabel.setBorder(BorderFactory.createEmptyBorder(12, 0, 0, 0));
+        addWide(form, 4, otherLabel);
+        addChoice(form, group, 5, oldServerButton, "wizard.start.old.text");
+        addChoice(form, group, 7, blankButton, "wizard.start.blank.text");
         return toTop(form);
+    }
+
+    /** Adds a choice and its explanation, which take two rows. */
+    private static void addChoice(JPanel form, ButtonGroup group, int row, JRadioButton button, String textKey) {
+        group.add(button);
+        addWide(form, row, button);
+        addWide(form, row + 1, indent(createText(textKey)));
     }
 
     private JComponent createGeneratePage() {
@@ -642,6 +647,7 @@ class ServerWizardFrame extends JFrame {
             }
             lines.add(FactionGeneratorMessages.get("wizard.summary.old", old.folder().toAbsolutePath()));
         } else if (start instanceof ServerWizard.Generated generated) {
+            lines.add(FactionGeneratorMessages.get("wizard.summary.standard"));
             addStep(lines, "wizard.step.factions", generated.factions());
             addStep(lines, "wizard.step.tables", generated.tables());
             addStep(lines, "wizard.step.planets", generated.planets());

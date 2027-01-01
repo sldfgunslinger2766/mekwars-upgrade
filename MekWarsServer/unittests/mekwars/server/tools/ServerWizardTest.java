@@ -352,6 +352,16 @@ class ServerWizardTest {
     }
 
     @Test
+    void standardFactionsTurnSinglePlayerFactionsOff() throws IOException {
+        SettingsFile config = SettingsFile.read(data.resolve("campaignconfig.txt"));
+        config.set("AllowSinglePlayerFactions", "true");
+        config.write(data.resolve("campaignconfig.txt"));
+        run(new ServerWizard.Generated(null, null, null, null));
+
+        assertTrue(readData("campaignconfig.txt").lines().anyMatch("AllowSinglePlayerFactions=false"::equals));
+    }
+
+    @Test
     void planetsAloneKeepTheFactions() throws IOException {
         String factions = readData("factions.xml");
         String tables = readTree(data.resolve("buildtables")).toString();
