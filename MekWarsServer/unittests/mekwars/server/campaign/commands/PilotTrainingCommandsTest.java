@@ -38,9 +38,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -294,19 +294,6 @@ class PilotTrainingCommandsTest extends CommandTestBase {
 
         assertEquals(3, pilot.getGunnery());
         assertEquals(1000 - 95, pilot.getExperience());
-    }
-
-    @Test
-    void trainingCanCostWhatMekHqAsks() {
-        campaign.set("UseMekHQSkillCosts", true);
-
-        promote("gunnery");
-        assertEquals(1000 - 50, pilot.getExperience());
-        promote("piloting");
-        assertEquals(1000 - 50 - 40, pilot.getExperience());
-        // abilities keep the price of the server
-        promote(DODGE);
-        assertEquals(1000 - 50 - 40 - 20, pilot.getExperience());
     }
 
     private void useSupportPoints(int balance) {

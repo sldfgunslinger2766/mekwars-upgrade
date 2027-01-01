@@ -66,9 +66,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Date;
 import java.util.Hashtable;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Properties;
 import java.util.StringTokenizer;
 import java.util.Vector;
+import java.util.concurrent.ConcurrentHashMap;
 
 import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
@@ -90,9 +94,11 @@ import mekwars.server.campaign.DefaultServerOptions;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotHostManager;
 import mekwars.server.campaign.operations.BattleAccess;
+import mekwars.server.campaign.operations.BattleHost;
 import mekwars.server.campaign.operations.GameMasterTools;
 import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.tools.ServerWizardLauncher;
+import mekwars.server.util.HomeNetwork;
 import mekwars.server.util.IpCountry;
 import mekwars.server.util.TrackerThread;
 
@@ -106,6 +112,17 @@ public class MWServ {
     public static final String SERVER_VERSION = "0.8.0.0";
     private static final MMLogger LOGGER = MMLogger.create(MWServ.class);
     private final Hashtable<String, MMGame> games = new Hashtable<>();
+    private final HomeNetwork homeNetwork = new HomeNetwork();
+    /**
+     * The last host that each player has asked to join, by the name of the player in lower case. Unlike the players of
+     * {@link #games}, it does not depend on what a host says.
+     */
+    private final Map<String, BattleHost> joinedHosts = new ConcurrentHashMap<>();
+    /**
+     * The hosts of {@link #games}, with the address from which they announced the game. A player can still join for a
+     * moment after a host has lost its connection, when its address is no longer known.
+     */
+    private final Map<String, BattleHost> announcedHosts = new ConcurrentHashMap<>();
     private final Hashtable<String, MWClientInfo> users = new Hashtable<>();
     private final Hashtable<InetAddress, Vector<MWClientInfo>> ips = new Hashtable<>();
     private final Hashtable<InetAddress, Long> bannedIPs = new Hashtable<>();
@@ -178,6 +195,7 @@ public class MWServ {
         LOGGER.info("Mail file loaded.");
         LOGGER.info("Creating new campaign environment...");
         campaign = new CampaignMain(this);
+        campaign.getBotPlayerManager().getHosts().setHomeNetwork(homeNetwork);
         LOGGER.info("Environment created.");
 
         // Touch log files
@@ -331,6 +349,9 @@ public class MWServ {
         }
         try {
             myCommunicator = ServerWrapper.createServer(this);
+            homeNetwork.start(getConfigParam(HomeNetwork.SETTING),
+                  List.of(MathUtility.parseInt(getConfigParam("SERVER_PORT"), 2350),
+                        MathUtility.parseInt(getConfigParam("DATA_PORT"), 4867)));
             myCommunicator.start();
         } catch (Exception e) {
             LOGGER.error(e, "== PROBLEM STARTING SERVER WRAPPER ==");
@@ -689,7 +710,7 @@ public class MWServ {
             if (currGame == null) {
                 continue;
             }
-            clientSend("SL|NG|" + currGame.toString(), name);
+            clientSend(describeGame(currGame, name), name);
             clientSend("SL|SHS|" + currGame.getHostName() + "|" + currGame.getStatus(), name);
         }
 
@@ -838,10 +859,14 @@ public class MWServ {
         LOGGER.info("client " + name + "logged out.");
         users.remove(name.toLowerCase());
 
+        // but not the players who have joined this user, who may be a host that comes back in a moment
+        joinedHosts.remove(name.toLowerCase(Locale.ROOT));
+
         // remove his host, if he has a game open
         if (games.get(name) != null) {
             MMGame game = games.get(name);
             games.remove(name);
+            announcedHosts.remove(name);
             doCloseGame(game);
         }
 
@@ -988,21 +1013,26 @@ public class MWServ {
         for (MMGame game : games.values()) {
             if (game.getCurrentPlayers().stream().anyMatch(playerName::equalsIgnoreCase)) {
                 BattleRole role = BattleAccess.getRole(playerName, game.getHostName());
-                noteBattleHost(role, game.getHostName());
                 clientSend(role.toMessage(), game.getHostName());
             }
         }
+        noteBattleHost(playerName);
     }
 
-    /** Lets a host report the result of an operation, because one of its fighters is there. */
-    private void noteBattleHost(BattleRole role, String hostName) {
-        if (role.role() != BattleRole.Role.FIGHTER) {
+    /**
+     * Lets the host that a player has joined report the result of the player's operation. The player must have asked to
+     * join: a host can claim that anybody is there.
+     */
+    private void noteBattleHost(String playerName) {
+        BattleHost host = joinedHosts.get(playerName.toLowerCase(Locale.ROOT));
+        if ((host == null)
+                  || (BattleAccess.getRole(playerName, host.name()).role() != BattleRole.Role.FIGHTER)) {
             return;
         }
-        SPlayer player = campaign.getPlayer(role.playerName());
+        SPlayer player = campaign.getPlayer(playerName);
         ShortOperation operation = (player == null) ? null : campaign.getOpsManager().getShortOpForPlayer(player);
         if (operation != null) {
-            operation.addBattleHost(hostName);
+            operation.addBattleHost(playerName, host);
         }
     }
 
@@ -1021,6 +1051,18 @@ public class MWServ {
         String change = role.isPermitted() ? "is now the game master" : "is no longer the game master";
         LOGGER.info("{} {} on {}", role.playerName(), change, hostName);
         campaign.doSendModMail("NOTE", String.format("%s %s on %s", role.playerName(), change, hostName));
+    }
+
+    /**
+     * @param game     an open game
+     * @param userName the user who gets the message
+     *
+     * @return the message about the game, with the address under which this user can join
+     */
+    private String describeGame(MMGame game, String userName) {
+        MMGame description = new MMGame(game.toString());
+        description.setIp(homeNetwork.getAddressFor(game.getIp(), getIP(userName)));
+        return "SL|NG|" + description;
     }
 
     /*** when the user sends information to the server this function kicks off ***/
@@ -1043,15 +1085,21 @@ public class MWServ {
                     newGame.setIp(myCommunicator.getClient(name).getHost());
                 }
 
+                announcedHosts.put(name, new BattleHost(name, getIP(name)));
                 games.put(name, newGame);
-                myCommunicator.broadcastComm("SL|NG|" + newGame.toString());
+                myCommunicator.broadcastToEach(player -> describeGame(newGame, player));
 
             } else if (task.equals("CG")) { // close game command, received from
                 // player
                 MMGame game = games.remove(name);
+                announcedHosts.remove(name);
+                joinedHosts.values().removeIf(host -> host.name().equalsIgnoreCase(name));
                 doCloseGame(game);
             } else if (task.equals("LG")) { // player leaving game
-                MMGame toUpdate = games.get(st.nextToken());
+                String hostName = st.nextToken();
+                joinedHosts.computeIfPresent(name.toLowerCase(Locale.ROOT),
+                      (player, host) -> host.name().equalsIgnoreCase(hostName) ? null : host);
+                MMGame toUpdate = games.get(hostName);
                 if (toUpdate != null) {
                     doRemoveUserFromGame(name, toUpdate);
                     // a player who still takes part in an operation can come back
@@ -1060,15 +1108,17 @@ public class MWServ {
             } else if (task.equals("JG")) {// join a specified host. JG|HostName
 
                 String hostName = st.nextToken();
+                BattleHost host = announcedHosts.get(hostName);
                 MMGame toUpdate = games.get(hostName);
-                if (toUpdate != null) {
+                if ((toUpdate != null) && (host != null)) {
                     BattleRole role = BattleAccess.getRole(name, hostName);
-                    noteBattleHost(role, hostName);
                     clientSend(role.toMessage(), toUpdate.getHostName());
                     if (role.role() == BattleRole.Role.NONE) {
                         clientSend("PM|SERVER|" + BattleAccess.getRefusal(), name);
                         return;
                     }
+                    joinedHosts.put(name.toLowerCase(Locale.ROOT), host);
+                    noteBattleHost(name);
                     clientSend(new BattleTicket(toUpdate.getHostName(), role.ticket()).toMessage(), name);
                     if (toUpdate.getCurrentPlayers().add(name)) {
                         myCommunicator.broadcastComm("SL|JG|" + toUpdate.getHostName() + "|" + name);

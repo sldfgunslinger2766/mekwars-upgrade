@@ -50,9 +50,9 @@
  */
 package mekwars.server.campaign;
 import megamek.logging.MMLogger;
-import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.BuildingWithoutFactory;
 import mekwars.common.Unit;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.chaos.ChaosSetting;
 import mekwars.common.chaos.RepairTimeSetting;
 
@@ -1296,7 +1296,6 @@ public class DefaultServerOptions {
         defaults.setProperty("PlayersCanSellPilotUpgrades", "false");
         defaults.setProperty("MaxPilotUpgrades", "-1");
         defaults.setProperty("PilotUpgradeSellBackPercent", ".5");
-        defaults.setProperty("UseMekHQSkillCosts", "false");
 
         // Max Units by Weight Category
         defaults.setProperty("MaxHangarLightMek", "-1");

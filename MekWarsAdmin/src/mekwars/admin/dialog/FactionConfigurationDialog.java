@@ -66,8 +66,8 @@ import javax.swing.*;
 import javax.swing.border.EtchedBorder;
 
 import megamek.logging.MMLogger;
-import mekwars.common.BuildingWithoutFactory;
 import mekwars.admin.dialog.serverConfigDialogs.PilotSkillChancesPanel;
+import mekwars.common.BuildingWithoutFactory;
 import mekwars.common.Unit;
 import mekwars.common.VerticalLayout;
 import mekwars.common.campaign.clientutils.protocol.IClient;

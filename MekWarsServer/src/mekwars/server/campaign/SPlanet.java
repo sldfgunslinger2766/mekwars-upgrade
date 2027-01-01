@@ -80,6 +80,13 @@ import mekwars.server.campaign.util.SerializedMessage;
  * text.
  */
 public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparable<Object> {
+    /**
+     * For changes of owners, and for the choice of planets for new factions. While you hold it, do not take the lock of
+     * the campaign, and do not wait for other threads: threads of operations need it while they hold locks of their own,
+     * for which the tick can wait.
+     */
+    static final Object OWNERSHIP_LOCK = new Object();
+
     private static final MMLogger LOGGER = MMLogger.create(SPlanet.class);
 
     @Serial
@@ -257,22 +264,40 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
      * @param sendHouseUpdates whether to update the faction status of the players of both factions
      */
     public void setOwner(SHouse oldOwner, SHouse newOwner, boolean sendHouseUpdates) {
-        // the last owner may have lost the planet to nobody, and now gets it back
-        boolean isRegained = (newOwner != null) &&
-                                   newOwner.equals(oldOwner) &&
-                                   !newOwner.getPlanets().containsKey(getName());
+        finishOwnerChange(changeOwner(oldOwner, newOwner), sendHouseUpdates);
+    }
 
-        if (owner != null) {
-            owner.removePlanet(this);
+    /**
+     * @param lastOwner  the faction that had this planet until now, or {@code null}
+     * @param toldOwner  the faction whose players are told that they lost the factories, or {@code null}
+     * @param newOwner   the new owner, or {@code null}
+     */
+    private record OwnerChange(@Nullable SHouse lastOwner, @Nullable SHouse toldOwner, @Nullable SHouse newOwner) {}
+
+    private OwnerChange changeOwner(@Nullable SHouse oldOwner, @Nullable SHouse newOwner) {
+        synchronized (OWNERSHIP_LOCK) {
+            // the last owner may have lost the planet to nobody, and now gets it back
+            boolean isRegained = (newOwner != null) &&
+                                       newOwner.equals(oldOwner) &&
+                                       !newOwner.getPlanets().containsKey(getName());
+
+            SHouse lastOwner = owner;
+            if (owner != null) {
+                owner.removePlanet(this);
+            }
+
+            if (newOwner != null) {
+                owner = newOwner;
+                owner.addPlanet(this);
+            }
+            return new OwnerChange(lastOwner, isRegained ? null : oldOwner, newOwner);
         }
+    }
 
-        if (newOwner != null) {
-            owner = newOwner;
-            owner.addPlanet(this);
-        }
-
+    private void finishOwnerChange(OwnerChange change, boolean sendHouseUpdates) {
+        SinglePlayerFactions.onOwnerChange(change.lastOwner(), change.newOwner());
         if (sendHouseUpdates) {
-            this.sendHouseStatusUpdate(isRegained ? null : oldOwner, newOwner);
+            this.sendHouseStatusUpdate(change.toldOwner(), change.newOwner());
         }
     }
 
@@ -626,15 +651,20 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
             return 0;
         }
 
-        int influenceGain = getInfluence().moveInfluence(winner, loser, amount, this.getConquestPoints());
+        int influenceGain;
+        OwnerChange change = null;
+        // all at once: another thread may change the influence, or dissolve the faction that would be the owner
+        synchronized (OWNERSHIP_LOCK) {
+            influenceGain = getInfluence().moveInfluence(winner, loser, amount, this.getConquestPoints());
+            if (influenceGain > 0) {
+                change = changeOwner(owner, checkOwner());
+            }
+        }
         // dont bother with updates if land has not changed hands.
-        if (influenceGain > 0) {
+        if (change != null) {
             SaveGroup.addPlanet(this);
             this.updated();
-
-            SHouse oldOwner = owner;
-            SHouse newOwner = checkOwner();
-            setOwner(oldOwner, newOwner, true);
+            finishOwnerChange(change, true);
         }
 
         return influenceGain;

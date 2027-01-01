@@ -1727,7 +1727,7 @@ public class ShortValidator {
                 return " nobody lives in the target system, so it cannot be attacked";
 
             case SFAIL_ATTACK_PROTECTED:
-                return " the faction that owns the planet is new and still protected";
+                return " the faction that owns the planet is still protected, because it is new or has just got a new planet";
 
             case SFAIL_ATTACK_OUTOFRANGE:// Catchall for range property failures.
                 return " the target world is out of range";

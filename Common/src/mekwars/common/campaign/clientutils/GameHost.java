@@ -37,6 +37,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.file.Path;
 import java.util.Enumeration;
 import java.util.Locale;
 import java.util.Map;
@@ -75,6 +76,7 @@ import mekwars.common.campaign.operations.GameMasterPermission;
 import mekwars.common.campaign.operations.HiddenUnitsLimit;
 import mekwars.common.campaign.operations.MapAllowance;
 import mekwars.common.commands.IProtCommand;
+import mekwars.common.util.RouterPorts;
 
 /**
  * Base class for anything in MekWars that hosts a MegaMek {@link Server} instance and needs to talk back to the MekWars
@@ -115,6 +117,10 @@ public abstract class GameHost implements GameListener, IGameHost {
           ResourceBundle.getBundle("mekwars.common.campaign.clientutils.GameHost");
 
     protected volatile Server myServer = null;
+    /** Opens the port of the hosted game in the router, if the user wants that */
+    private final RouterPorts routerPorts = new RouterPorts(Path.of("data", "open-router-ports.txt"));
+    /** The port that {@link #openRouterPort} was last asked to open, or 0 */
+    private volatile int routerPort = 0;
     /** How many units each side may hide; the campaign server sends it */
     private volatile HiddenUnitsLimit hiddenUnitsLimit = HiddenUnitsLimit.UNLIMITED;
     /** Runs the hosted game, or the last one; {@code null} before the first */
@@ -126,6 +132,8 @@ public abstract class GameHost implements GameListener, IGameHost {
     /** {@code true} from the order to restart until it happens */
     private volatile boolean isRestartPlanned = false;
     private static final long TICKET_WAIT_MILLIS = 5_000;
+    /** So that two threads cannot both plan a restart; the lock of the host may be held for long */
+    private static final Object RESTART_LOCK = new Object();
     /** Time for the last messages to the server before a restart */
     private static final long RESTART_DELAY_MILLIS = 5_000;
     private static final long TICKET_CHECK_MILLIS = 50;
@@ -360,6 +368,57 @@ public abstract class GameHost implements GameListener, IGameHost {
         return new CampaignServer(password, port, createGameManager());
     }
 
+    /** Gets ready to open ports in the router. Call this at the start, after the settings are read. */
+    protected void prepareRouterPorts() {
+        routerPorts.prepareLater(isOpeningRouterPorts());
+    }
+
+    private boolean isOpeningRouterPorts() {
+        return Config.isParam("UPNP");
+    }
+
+    /**
+     * Opens the port of a hosted game in the router, if the setting UPNP is on. This returns at once; the user gets a
+     * message later.
+     *
+     * @param port the port of the game
+     */
+    protected void openRouterPort(int port) {
+        if (!isOpeningRouterPorts()) {
+            return;
+        }
+        routerPort = port;
+        routerPorts.openLater(port).thenAcceptAsync(result -> {
+            LOGGER.info("Port {} in the router: {}", port, result);
+            showHostMessage(String.format(MESSAGES.getString("routerPort." + result), port));
+            if (result.isOpen()) {
+                String address = routerPorts.getExternalAddress();
+                if ((address != null) && !RouterPorts.isPublic(address)) {
+                    LOGGER.warn("The router has no address of its own in the internet, but {}", address);
+                    showHostMessage(String.format(MESSAGES.getString("routerPort.notPublic"), port));
+                }
+            }
+        });
+    }
+
+    /** Closes the port of the hosted game in the router, if {@link #openRouterPort} opened it. */
+    protected void closeRouterPort() {
+        int port = routerPort;
+        routerPort = 0;
+        if (port != 0) {
+            routerPorts.closeLater(port);
+        }
+    }
+
+    /**
+     * Tells the user something about the hosted game. Hosts without a window only have the log.
+     *
+     * @param message the message
+     */
+    protected void showHostMessage(String message) {
+        LOGGER.info(message);
+    }
+
     private void prepareHiddenUnits() {
         try {
             hideUnits();
@@ -381,7 +440,7 @@ public abstract class GameHost implements GameListener, IGameHost {
 
     /**
      * Restarts this program in a few seconds, in a thread of its own. The caller can hold the lock of this host, which
-     * must not be kept for that long.
+     * must not be kept for that long. Does nothing if a restart is planned already.
      *
      * @param restart ends this program and starts it again; returns only if that fails
      */
@@ -390,7 +449,12 @@ public abstract class GameHost implements GameListener, IGameHost {
     }
 
     void planRestart(Runnable restart, long delayMillis) {
-        isRestartPlanned = true;
+        synchronized (RESTART_LOCK) {
+            if (isRestartPlanned) {
+                return;
+            }
+            isRestartPlanned = true;
+        }
         Thread.ofPlatform().name("Restart").start(() -> {
             try {
                 Thread.sleep(delayMillis);

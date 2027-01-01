@@ -36,6 +36,8 @@ package mekwars.common.campaign.clientutils;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import java.util.Set;
+
 import org.junit.jupiter.api.Test;
 
 /** Tests copies of the settings of a player. */
@@ -55,5 +57,8 @@ class ClientPropertiesCloneTest {
         assertEquals("blue", original.getProperty("CHATCOLOR"));
         assertEquals("red", copy.getProperty("CHAT_COLOR"));
         assertNull(copy.getProperty("OTHER"));
+        // a shared list of spellings would store the color of the original as CHATCOLOR
+        assertEquals(Set.of("MAP_TAB", "CHAT_COLOR"), original.keySet());
+        assertEquals(Set.of("MAP_TAB", "CHATCOLOR"), copy.keySet());
     }
 }

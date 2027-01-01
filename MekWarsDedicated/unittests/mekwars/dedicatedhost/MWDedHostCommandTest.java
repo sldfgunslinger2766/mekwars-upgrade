@@ -43,6 +43,7 @@ import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -281,6 +282,20 @@ class MWDedHostCommandTest {
         verify(host).stopHost();
         verify(host).planRestart(any());
         assertTrue(sent().getLast().contains("used the restart command"));
+    }
+
+    @Test
+    void restartAfterManyGamesIsPlannedOnceAndDoesNotHoldUpOtherMessages() {
+        set("gameCount", 10);
+        set("dedRestartAt", 5);
+        doCallRealMethod().when(host).checkForRestart();
+        doNothing().when(host).planRestart(any());
+
+        assertTimeout(Duration.ofSeconds(3), () -> message("Stranger", "checkrestartcount"));
+        message("Stranger", "checkrestartcount");
+
+        verify(host, times(1)).planRestart(any());
+        verify(host, never()).stopHost();
     }
 
     @Test

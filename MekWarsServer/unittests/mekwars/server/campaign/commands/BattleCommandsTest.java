@@ -47,10 +47,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.Vector;
 
+import mekwars.common.Influences;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SPlanet;
@@ -296,6 +298,47 @@ class BattleCommandsTest extends CommandTestBase {
         send(new JoinAttackCommand(), "Hanse#1", melissa);
 
         verify(attack).addAttacker(melissa, melissaArmy, "");
+    }
+
+    /** Makes Davion a protected single player faction, which attacks a planet of Kurita. */
+    private void protectAttackers() {
+        when(davion.isSinglePlayerFaction()).thenReturn(true);
+        when(davion.getProtectedUntil()).thenReturn(Long.MAX_VALUE);
+        when(melissa.getHouseFightingFor()).thenReturn(davion);
+        when(kurita.getId()).thenReturn(2);
+        Influences influences = mock(Influences.class);
+        when(influences.getHouses()).thenReturn(Set.of(kurita));
+        when(influences.getInfluence(2)).thenReturn(100);
+        SPlanet target = mock(SPlanet.class);
+        when(target.getInfluence()).thenReturn(influences);
+        when(attack.getTargetWorld()).thenReturn(target);
+        campaign.set("ProtectionEndsWithAttack", true);
+    }
+
+    @Test
+    void joiningAnAttackEndsTheProtection() {
+        protectAttackers();
+        army(melissa);
+        when(operations.getShortOpForPlayer(hanse)).thenReturn(attack);
+        when(attack.checkTeam(anyInt(), anyInt(), anyBoolean())).thenReturn("");
+
+        send(new JoinAttackCommand(), "Hanse#1", melissa);
+
+        verify(davion).setProtectedUntil(0);
+    }
+
+    @Test
+    void joiningTheTeamOfTheAttackersEndsTheProtection() {
+        protectAttackers();
+        SArmy melissaArmy = army(melissa);
+        melissaArmy.getOpponents().add(hanseArmy);
+        when(raid.getBooleanValue("TeamOperation")).thenReturn(true);
+        when(attack.getAttackersTeam()).thenReturn(1);
+
+        send(new DefendCommand(), "3#1#1", melissa);
+
+        verify(attack).addAttacker(melissa, melissaArmy, "");
+        verify(davion).setProtectedUntil(0);
     }
 
     /** Asks Theodore to defend with the army 1. */

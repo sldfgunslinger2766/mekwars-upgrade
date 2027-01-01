@@ -332,11 +332,13 @@ public class MWChatServer implements ICommands {
         room.join(client, password);
     }
 
+    /** @return the name of this computer and the port, which no user may have as a name */
     public String getName() {
         try {
             return java.net.InetAddress.getLocalHost().getHostName() + ":" + _port;
         } catch (java.net.UnknownHostException e) {
-            throw new RuntimeException(e.toString());
+            // Linux computers do not always know their own name, and users must be able to sign on all the same
+            return "localhost:" + _port;
         }
     }
 

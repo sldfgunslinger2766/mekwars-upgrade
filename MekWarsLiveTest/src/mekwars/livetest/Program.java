@@ -71,12 +71,23 @@ final class Program {
      */
     Program(String name, Path folder, String script, List<String> arguments, Map<String, String> environment,
           Path output, Path log, Path commands) throws IOException {
+        this(name, List.of(), folder, script, arguments, environment, output, log, commands);
+    }
+
+    /**
+     * The same, with a command that runs the script.
+     *
+     * @param runner the command, or an empty list
+     */
+    Program(String name, List<String> runner, Path folder, String script, List<String> arguments,
+          Map<String, String> environment, Path output, Path log, Path commands) throws IOException {
         this.name = name;
         this.log = log;
         this.commands = commands;
-        List<String> command = new ArrayList<>(IS_WINDOWS
-                                                     ? List.of("cmd", "/c", folder.resolve(script + ".bat").toString())
-                                                     : List.of("sh", folder.resolve(script + ".sh").toString()));
+        List<String> command = new ArrayList<>(runner);
+        command.addAll(IS_WINDOWS
+                             ? List.of("cmd", "/c", folder.resolve(script + ".bat").toString())
+                             : List.of("sh", folder.resolve(script + ".sh").toString()));
         command.addAll(arguments);
         ProcessBuilder builder = new ProcessBuilder(command)
                                        .redirectErrorStream(true)
@@ -128,6 +139,24 @@ final class Program {
             }
             if (System.nanoTime() > end) {
                 throw new IOException(name + " did not report within " + seconds + " seconds: " + pattern);
+            }
+            Thread.sleep(PAUSE);
+        }
+    }
+
+    /**
+     * Waits for a message anywhere in the log. This does not change what {@link #waitFor} finds next.
+     *
+     * @param text    the message, or a part of it
+     * @param seconds how long to wait
+     *
+     * @throws IOException if the message does not come
+     */
+    void waitForText(String text, int seconds) throws IOException, InterruptedException {
+        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(seconds);
+        while (!readLog().contains(text)) {
+            if (System.nanoTime() > end) {
+                throw new IOException(name + " did not report within " + seconds + " seconds: " + text);
             }
             Thread.sleep(PAUSE);
         }
