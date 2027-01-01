@@ -71,6 +71,9 @@ public record ChaosValue(Kind kind, double least, double most, int fewest, int l
     /** The levels of a named pilot; each one needs more points than the one before. */
     public static final ChaosValue LEVELS = new ChaosValue(Kind.LEVELS, 0, 0, 0, 0, List.of());
 
+    /** The battles of a campaign month before the downtime; 0 is a month without battles. */
+    public static final ChaosValue BATTLES_PER_MONTH = number(0, 10);
+
     /** A step of a contract term that cannot be chosen. */
     static final String NOT_POSSIBLE = "-";
 

@@ -100,7 +100,8 @@ final class MonthGrants {
     private static synchronized int addMissing(PlayerMonth month, int factionId) {
         try {
             Properties counts = read();
-            return month.receive(count(counts, EVERYONE), factionId, count(counts, FACTION + factionId));
+            return month.receive(count(counts, EVERYONE), factionId, count(counts, FACTION + factionId),
+                  CampaignMonths.getBattlesPerMonth());
         } catch (IOException exception) {
             // Without the right numbers the player would get months twice later
             LOGGER.error(exception, "Unable to read {}. Players do not get months of their groups until it is repaired.",

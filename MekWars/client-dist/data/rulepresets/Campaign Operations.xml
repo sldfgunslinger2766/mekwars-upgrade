@@ -6,12 +6,14 @@
     <setting name="ChaosStartWarchestPoints">1000</setting>
     <setting name="ChaosStartSupportPoints">0</setting>
     <setting name="ChaosWarchestPointsPerMonth">100</setting>
+    <setting name="ChaosUnitsPerFormation">4</setting>
     <setting name="ChaosAllowSupportToWarchest">true</setting>
     <setting name="ChaosTechnologyLimits">15, 45, 65, 85</setting>
     <setting name="ChaosTechnologyModifiers">50, 100, 125, 150, 200</setting>
     <setting name="ChaosSupportPointsPerCBill">13</setting>
     <setting name="ChaosGunneryPrices">200</setting>
     <setting name="ChaosPilotingPrices">150</setting>
+    <setting name="ChaosAbilityPrice">100</setting>
     <setting name="ChaosIdleTrainingFactor">3</setting>
     <setting name="ChaosRepairArmorPercent">100</setting>
     <setting name="ChaosRepairStructurePercent">200</setting>

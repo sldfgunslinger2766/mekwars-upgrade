@@ -21,6 +21,19 @@ The client uses FlatLaf themes, set up in `common.gui.ClientTheme`. Do not use f
 
 To show the values of a unit, use `UnitDetails` (MegaMek's `EntityReadoutDialog`). MegaMek's `UnitDisplayPanel` stays empty outside a running game.
 
+### Pilot skills and abilities
+
+- `PilotAbility` (Common) lists the abilities of MegaMek with their IDs, options, unit types and choices. Settings, windows and server skills come from it: a new ability only needs an entry there. Abilities with `hasFlatBattleValue()` share the server class `MegaMekAbilitySkill`; the others have classes of their own.
+- The skills that only MekWars has (Astech, Trait, Gifted and so on) are not in that list, only in `PilotSkill`.
+- Gunnery/Laser, /Missile and /Ballistic have no option in MegaMek. `UnitUtils.createEntityPilot` sets the separate gunnery values of the crew, which MegaMek only uses with the game option `rpg_gunnery`.
+
+### Pilots and crews
+
+- Pilots, crews and the prices of their training are MekWars' own code. Do not convert them into the `Person` of MekHQ, and do not take roles, skill levels or prices from `mekhq.campaign.personnel`. This is an exception to "Using MekHQ and MegaMekLab" above.
+- Planned for the Chaos Campaign: one crew entry for each unit, with a fixed type that is set when the crew is hired. A unit takes only crews of its type. Only units with several pilots (such as tripods and QuadVees) need more than one entry.
+- One pilot stands for the whole crew of a unit. The places that change for Warchest are marked `TODO (Warchest)`.
+- `PilotUpgradeCost` has the prices of pilot training, for the server and the client.
+
 ### Shared vs. server domain types
 
 Base types are in `mekwars.common` (`House`, `Planet`, `Unit`, `Army`, `Player`). Server subclasses are prefixed `S` (`SHouse`, `SPlanet`, `SUnit`, `SArmy`, `SPlayer`) in `mekwars.server.campaign`; client counterparts are prefixed `C` (`CPlayer`, `CUnit`, ...) in `mekwars.common.campaign`. "House" and "faction" mean the same thing.
@@ -42,7 +55,7 @@ The data port also answers HTTPS `GET` requests of the updater (`ClientFileReque
 
 ### Ports in the router (UPnP)
 
-`RouterPorts` (Common) opens and closes ports through `megamek.common.net.upnp.UPnP`, in a thread of its own, because the router can take seconds; never call `UPnP` directly. It closes only what it opened, and notes that in `data/open-router-ports.txt` for the next start after a crash. `GameHost.openRouterPort` uses it for clients and dedicated hosts. `HomeNetwork` (server) uses it for the ports of the server and of the hosts of bots, which can run in containers and so cannot do it themselves; it also decides which address of a battle each user gets (`MWServ.describeGame`). The setting `UPNP` is in `serverconfig.txt` or `mwconfig.txt`, off by default.
+`RouterPorts` (Common) opens and closes ports through `megamek.common.net.upnp.UPnP`, in a thread of its own, because the router can take seconds; never call `UPnP` directly. It closes only what it opened, and notes that in `data/open-router-ports.txt` for the next start after a crash. `GameHost.openRouterPort` uses it for clients and dedicated hosts. `HomeNetwork` (server) uses it for the ports of the server and of the hosts of bots, which can run in containers and so cannot do it themselves; it also decides which address of a battle each user gets (`MWServ.describeGame`). The setting `UPNP` is in `serverconfig.txt` or `mwconfig.txt`, off by default. Tests without a real router: `RouterPortsNetworkTest` with `SimulatedRouter`, and the live test, see `docs/live-test.md`.
 
 ### Error reports
 

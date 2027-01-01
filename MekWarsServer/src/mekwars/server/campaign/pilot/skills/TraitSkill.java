@@ -50,6 +50,7 @@ package mekwars.server.campaign.pilot.skills;
 
 import java.util.Vector;
 
+import jakarta.annotation.Nullable;
 import megamek.common.units.Entity;
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
@@ -92,6 +93,12 @@ public class TraitSkill extends SPilotSkill {
     @Override
     public int getBVMod(Entity unit) {
         return 0;
+    }
+
+    @Override
+    public boolean choose(@Nullable Entity entity, Pilot pilot) {
+        assignTrait(pilot);
+        return true;
     }
 
     public void assignTrait(Pilot pilot) {

@@ -63,6 +63,7 @@ import mekwars.common.MegaMekPilotOption;
 import mekwars.common.Unit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.pilot.Pilot;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.campaign.targetsystems.TargetSystem;
 import mekwars.common.campaign.targetsystems.TargetTypeOutOfBoundsException;
@@ -437,6 +438,11 @@ public class CUnit extends Unit {
 
             if (skill.getName().equals("Trait")) {
                 pilot.setTraitName(TokenReader.readString(STR));
+            }
+
+            PilotAbility ability = PilotAbility.fromId(skill.getId());
+            if ((ability != null) && ability.hasChoice()) {
+                pilot.setAbilityChoice(skill.getId(), TokenReader.readString(STR));
             }
 
             if (skill.getName().equals("Edge")) {

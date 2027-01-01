@@ -227,6 +227,8 @@ public final class ServerConfigurationDialog implements ActionListener {
         ConfigPane.addTab(MESSAGES.getString("payoutMods"), null, payoutModPanel, MESSAGES.getString("modificationsToOpsPayout"));
         ConfigPane.addTab(MESSAGES.getString("pilots"), null, pilotsPanel, MESSAGES.getString("pilotOptions"));
         ConfigPane.addTab(MESSAGES.getString("pilotSkills"), null, pilotSkillsPanel, MESSAGES.getString("serverConfigurablePilotSkills"));
+        ConfigPane.addTab(MESSAGES.getString("pilotAbilities"), null, new PilotSkillChancesPanel(client),
+              MESSAGES.getString("pilotAbilities.toolTip"));
         ConfigPane.addTab(MESSAGES.getString("repodding"), null, repodPanel, MESSAGES.getString("repod"));
         ConfigPane.addTab(MESSAGES.getString("rewards"), null, rewardPanel, MESSAGES.getString("rewardPoints"));
         ConfigPane.addTab(MESSAGES.getString("scheduler"), null, schedulerPanel, MESSAGES.getString("repeatingTasks"));
@@ -434,6 +436,9 @@ public final class ServerConfigurationDialog implements ActionListener {
                 picker.getModel().setDay(day);
                 picker.getModel().setSelected(true);
 
+            } else if ((field instanceof JScrollPane scrollPane)
+                             && (scrollPane.getViewport().getView() instanceof JPanel view)) {
+                findAndPopulateTextAndCheckBoxes(view);
             } else if (field instanceof JScrollPane) {
                 JScrollPane pane = (JScrollPane) field;
                 JTextArea area = (JTextArea) pane.getViewport().getView();
@@ -548,6 +553,9 @@ public final class ServerConfigurationDialog implements ActionListener {
                                           value +
                                           "#CONFIRM");
                 }
+            } else if ((field instanceof JScrollPane scrollPane)
+                             && (scrollPane.getViewport().getView() instanceof JPanel view)) {
+                findAndSaveConfigs(view);
             } else if (field instanceof JScrollPane) {
                 JScrollPane pane = (JScrollPane) field;
                 JTextArea area = (JTextArea) pane.getViewport().getView();

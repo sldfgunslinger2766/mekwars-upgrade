@@ -33,6 +33,9 @@
  */
 package mekwars.common.util;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.annotation.Nonnull;
 import megamek.common.CriticalSlot;
 import megamek.common.TechConstants;
@@ -48,6 +51,7 @@ import megamek.common.equipment.Mounted;
 import megamek.common.loaders.MekFileParser;
 import megamek.common.loaders.MekSummary;
 import megamek.common.loaders.MekSummaryCache;
+import megamek.common.options.IOption;
 import megamek.common.units.BipedMek;
 import megamek.common.units.Crew;
 import megamek.common.units.CrewType;
@@ -59,6 +63,7 @@ import megamek.logging.MMLogger;
 import mekwars.common.I18N.I18NMessages;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.Unit;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.util.unitdamage.UnitDamageHandlerFactory;
 
@@ -2973,7 +2978,9 @@ public class UnitUtils {
      * count, then translates MekWars pilot options ({@link MegaMekPilotOption}) into MegaMek's crew
      * {@code PilotOptions}: the "weapon_specialist" option carries the specialized weapon name, "edge" also pulls
      * in the four "edge_when_*" trigger flags (head hit, TAC, KO, explosion) from the pilot's Edge skill and other
-     * settings, and any other option is copied through as a plain boolean value.
+     * settings, abilities with a choice carry what the pilot has chosen, and any other option is copied through as a
+     * plain boolean value. An option that MegaMek does not know is left out, so that it cannot keep the unit out of
+     * the battle.
      *
      * @param mek the MekWars unit whose pilot should be converted; if it has no pilot assigned, an empty default
      *            {@link Crew} is returned instead
@@ -2981,6 +2988,8 @@ public class UnitUtils {
      * @return a MegaMek {@link Crew} representing the unit's pilot
      */
     public static Crew createEntityPilot(Unit mek) {
+        // TODO (Warchest): one pilot stands for the whole crew. Every crew needs a fixed type, and a unit may only take
+        //  crews of its type. Only units with several pilots (such as tripods and QuadVees) need more than one entry.
         // get and set the options
         Crew pilot;
 
@@ -3001,16 +3010,23 @@ public class UnitUtils {
         // Hits defaults to 0 so no reason to keep checking over and over again.
         pilot.setHits(mek.getPilot().getHits(), 0);
 
+        List<String> unknownOptions = new ArrayList<>();
         for (MegaMekPilotOption megaMekPilotOption : mek.getPilot().getMegaMekOptions()) {
-            if (megaMekPilotOption.getMegaMekName().equals("weapon_specialist")) {
-                pilot.getOptions().getOption(megaMekPilotOption.getMegaMekName())
-                      .setValue(mek.getPilot().getWeapon());
-            } else if (megaMekPilotOption.getMegaMekName().equals("edge")) {
-                pilot.getOptions()
-                      .getOption(megaMekPilotOption.getMegaMekName())
-                      .setValue(mek.getPilot().getSkills()
-                                      .getPilotSkill(PilotSkill.EdgeSkillID)
-                                      .getLevel());
+            String optionName = megaMekPilotOption.getMegaMekName();
+            IOption option = pilot.getOptions().getOption(optionName);
+            PilotAbility ability = PilotAbility.fromOptionName(optionName);
+            if (setWeaponGunnery(pilot, optionName)) {
+                continue;
+            }
+
+            if (option == null) {
+                unknownOptions.add(optionName);
+            } else if (ability == PilotAbility.WEAPON_SPECIALIST) {
+                option.setValue(mek.getPilot().getWeapon());
+            } else if ((ability != null) && ability.hasChoice()) {
+                option.setValue(mek.getPilot().getAbilityChoice(ability.getId()));
+            } else if (ability == PilotAbility.EDGE) {
+                option.setValue(mek.getPilot().getSkills().getPilotSkill(PilotSkill.EdgeSkillID).getLevel());
                 pilot.getOptions().getOption("edge_when_headhit")
                       .setValue(mek.getPilot().getHeadHit());
                 pilot.getOptions().getOption("edge_when_tac")
@@ -3020,12 +3036,35 @@ public class UnitUtils {
                 pilot.getOptions().getOption("edge_when_explosion")
                       .setValue(mek.getPilot().getExplosion());
             } else {
-                pilot.getOptions().getOption(megaMekPilotOption.getMegaMekName())
-                      .setValue(megaMekPilotOption.isValue());
+                option.setValue(megaMekPilotOption.isValue());
             }
         }
 
+        if (!unknownOptions.isEmpty()) {
+            LOGGER.warn("MegaMek does not know these abilities of {}, so they have no effect in the battle: {}",
+                  mek.getPilot().getName(), unknownOptions);
+        }
+
         return pilot;
+    }
+
+    /**
+     * Gives a crew the better gunnery of the skills Gunnery/Laser, Gunnery/Missile and Gunnery/Ballistic. MegaMek only
+     * uses the separate values for the kinds of weapons with its game option {@code rpg_gunnery}.
+     *
+     * @return {@code true} if the option belongs to one of these skills
+     */
+    private static boolean setWeaponGunnery(Crew crew, String optionName) {
+        int betterGunnery = Math.max(0, crew.getGunnery() - 1);
+        switch (optionName) {
+            case PilotSkill.GUNNERY_LASER_OPTION -> crew.setGunneryL(betterGunnery, 0);
+            case PilotSkill.GUNNERY_MISSILE_OPTION -> crew.setGunneryM(betterGunnery, 0);
+            case PilotSkill.GUNNERY_BALLISTIC_OPTION -> crew.setGunneryB(betterGunnery, 0);
+            default -> {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

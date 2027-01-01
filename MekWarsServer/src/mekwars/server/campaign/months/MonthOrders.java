@@ -63,7 +63,8 @@ public final class MonthOrders {
     private MonthOrders() {}
 
     /**
-     * Gives a player months, whether they have a downtime or are ready. This state stays as it is.
+     * Gives a player months, whether they have a downtime or are ready. A downtime stays; otherwise the player has all
+     * battles of the new month.
      *
      * @param staff       who gives the order
      * @param playerName  the player, who may be offline
@@ -77,7 +78,7 @@ public final class MonthOrders {
         }
         PlayerMonth month = player.getPlayerMonth();
         int before = month.getNumber();
-        month.add(months);
+        month.add(months, CampaignMonths.getBattlesPerMonth());
         changed(staff, player, before, "staffAdvanced");
     }
 
@@ -202,8 +203,9 @@ public final class MonthOrders {
             }
             name = player.getName();
             PlayerMonth month = player.getPlayerMonth();
-            text.append(CampaignMonths.getText(month.isDowntime() ? "staffStatusDowntime" : "staffStatusReady", name,
-                  String.valueOf(month.getNumber())));
+            String key = month.isPause() ? "staffStatusPause" : "staffStatusReady";
+            text.append(CampaignMonths.getText(month.isDowntime() ? "staffStatusDowntime" : key, name,
+                  String.valueOf(month.getNumber()), String.valueOf(month.getBattlesLeft())));
         }
         for (String line : MonthHistory.read(name, HISTORY_LINES)) {
             text.append("<br>").append(line);

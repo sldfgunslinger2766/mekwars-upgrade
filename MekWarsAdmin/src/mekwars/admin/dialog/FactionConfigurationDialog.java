@@ -66,6 +66,7 @@ import javax.swing.*;
 import javax.swing.border.EtchedBorder;
 
 import megamek.logging.MMLogger;
+import mekwars.admin.dialog.serverConfigDialogs.PilotSkillChancesPanel;
 import mekwars.common.BuildingWithoutFactory;
 import mekwars.common.Unit;
 import mekwars.common.VerticalLayout;
@@ -709,7 +710,7 @@ public final class FactionConfigurationDialog implements ActionListener {
         JPanel battlearmorPilotSkillsSpring = new JPanel(new SpringLayout());
         JPanel aeroPilotSkillsSpring = new JPanel(new SpringLayout());
         JPanel bannedWSWeaponsSpring = new JPanel(new SpringLayout());
-        Dimension fieldSize = new Dimension(5, 10);
+        Dimension fieldSize = SpringLayoutHelper.getTextFieldSize(4);
 
         JPanel mainSpring = new JPanel(new SpringLayout());
 
@@ -3158,7 +3159,10 @@ public final class FactionConfigurationDialog implements ActionListener {
         unit2Box.add(unit2SpringGrid);
         unit2Box.add(unit2TextFlow);
         unit2Box.add(unit3TextFlow);
-        unit2Box.add(unit4TextFlow);
+        // in a panel of its own, because the grid breaks when the box makes it wider
+        JPanel classTitlePanel = new JPanel();
+        classTitlePanel.add(unit4TextFlow);
+        unit2Box.add(classTitlePanel);
         unit2Box.add(unitCommanderSpring);
 
         unit2Panel.add(unit2Box);
@@ -4386,6 +4390,8 @@ public final class FactionConfigurationDialog implements ActionListener {
         ConfigPane.addTab(MESSAGES.getString("pilots"), null, pilotsPanel, MESSAGES.getString("pilotOptions"));
         ConfigPane.addTab(MESSAGES.getString("pilotSkillsMek"), null, mekPilotSkillsPanel, MESSAGES.getString("serverConfigurablePilotSkillsMek"));
         ConfigPane.addTab(MESSAGES.getString("pilotSkills"), null, pilotSkillsPanel, MESSAGES.getString("serverConfigurablePilotSkills"));
+        ConfigPane.addTab(MESSAGES.getString("pilotAbilities"), null, new PilotSkillChancesPanel(client),
+              MESSAGES.getString("pilotAbilities.toolTip"));
         ConfigPane.addTab(MESSAGES.getString("pilotSkillMods"), null, pilotSkillsModPanel, MESSAGES.getString("serverConfigurablePilotSkillsModifiers"));
         ConfigPane.addTab(MESSAGES.getString("repodding"), null, repodPanel, MESSAGES.getString("repod"));
         ConfigPane.addTab(MESSAGES.getString("rewards"), null, rewardPanel, MESSAGES.getString("rewardPoints"));
@@ -4452,6 +4458,9 @@ public final class FactionConfigurationDialog implements ActionListener {
 
             if (field instanceof JPanel) {
                 findAndPopulateTextAndCheckBoxes((JPanel) field);
+            } else if ((field instanceof JScrollPane scrollPane)
+                             && (scrollPane.getViewport().getView() instanceof JPanel view)) {
+                findAndPopulateTextAndCheckBoxes(view);
             } else if (field instanceof JTextField textBox) {
 
                 key = textBox.getName();
@@ -4505,6 +4514,9 @@ public final class FactionConfigurationDialog implements ActionListener {
             //found another JPanel keep digging!
             if (field instanceof JPanel) {
                 findAndSaveConfigs((JPanel) field);
+            } else if ((field instanceof JScrollPane scrollPane)
+                             && (scrollPane.getViewport().getView() instanceof JPanel view)) {
+                findAndSaveConfigs(view);
             } else if (field instanceof JTextField textBox) {
 
                 value = textBox.getText();

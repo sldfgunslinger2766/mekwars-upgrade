@@ -135,6 +135,23 @@ class ServerConfigurationDialogTest {
     }
 
     @Test
+    void fieldsOfAScrollingPanelAreShownAndSent() {
+        JTextField text = new JTextField();
+        text.setName("Text");
+        when(client.getServerConfigs("Text")).thenReturn("12");
+        JPanel table = new JPanel();
+        table.add(text);
+        panel.add(new JScrollPane(table));
+        dialog.findAndPopulateTextAndCheckBoxes(panel);
+        assertEquals("12", text.getText());
+
+        text.setText("13");
+        dialog.findAndSaveConfigs(panel);
+
+        verify(client).sendChat(change("Text", "13"));
+    }
+
+    @Test
     void anUnchangedTextAreaIsNotSent() {
         JTextArea area = new JTextArea();
         area.setName("Lines");
@@ -203,10 +220,12 @@ class ServerConfigurationDialogTest {
         }
         when(client.getServerConfigs("UseCampaignMonths")).thenReturn("false");
         when(client.getServerConfigs("AllowSittingOut")).thenReturn("false");
+        when(client.getServerConfigs("BattlesPerMonth")).thenReturn("2");
         dialog.findAndPopulateTextAndCheckBoxes(pages);
         for (ChaosSetting setting : ChaosSetting.values()) {
             assertEquals(setting.getDefaultValue(), ServerConfigurationDialog.getFieldValue(pages, setting.getKey()));
         }
+        assertEquals("2", ServerConfigurationDialog.getFieldValue(pages, "BattlesPerMonth"));
         dialog.findAndSaveConfigs(pages);
         verify(client, never()).sendChat(anyString());
 

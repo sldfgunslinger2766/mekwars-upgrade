@@ -49,6 +49,7 @@
 package mekwars.server.campaign.pilot.skills;
 
 
+import jakarta.annotation.Nullable;
 import megamek.common.units.Entity;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.campaign.pilot.Pilot;
@@ -119,6 +120,18 @@ public abstract class SPilotSkill extends PilotSkill {
         for (MegaMekPilotOption added : changes.getMegaMekOptions()) {
             pilot.getMegaMekOptions().removeIf(option -> added.getMegaMekName().equals(option.getMegaMekName()));
         }
+    }
+
+    /**
+     * Lets the pilot choose what the skill needs, such as the weapon of a specialist. The choice is random.
+     *
+     * @param entity the unit of the pilot, or {@code null} if there is none yet
+     * @param pilot  gets the choice, but not the skill itself
+     *
+     * @return {@code false} if the skill has no use because the unit has nothing to choose from
+     */
+    public boolean choose(@Nullable Entity entity, Pilot pilot) {
+        return true;
     }
 
     /**

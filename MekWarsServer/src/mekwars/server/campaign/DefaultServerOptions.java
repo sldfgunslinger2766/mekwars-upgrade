@@ -52,6 +52,7 @@ package mekwars.server.campaign;
 import megamek.logging.MMLogger;
 import mekwars.common.BuildingWithoutFactory;
 import mekwars.common.Unit;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.chaos.ChaosSetting;
 
 /**
@@ -745,6 +746,13 @@ public class DefaultServerOptions {
         defaults.setProperty("chanceforPSforInfantry", "0");
         defaults.setProperty("chanceforPSforBattleArmor", "0");
         defaults.setProperty("chanceforPSforAero", "0");
+        // The other abilities of MegaMek are off until the operator gives them a chance or a price.
+        for (PilotAbility ability : PilotAbility.values()) {
+            if (ability.hasFlatBattleValue()) {
+                ability.getUnitTypes().forEach(type -> defaults.setProperty(ability.getChanceSetting(type), "0"));
+                defaults.setProperty(ability.getBattleValueSetting(), "0");
+            }
+        }
 
         // limiter settings
         defaults.setProperty("ShowInfInCheckAttack", "true");
@@ -1517,6 +1525,7 @@ public class DefaultServerOptions {
         // Campaign months: own time for each player, with a downtime between two battles
         defaults.setProperty("UseCampaignMonths", "false");
         defaults.setProperty("AllowSittingOut", "true");
+        defaults.setProperty("BattlesPerMonth", "1");
         for (ChaosSetting setting : ChaosSetting.values()) {
             defaults.setProperty(setting.getKey(), setting.getDefaultValue());
         }

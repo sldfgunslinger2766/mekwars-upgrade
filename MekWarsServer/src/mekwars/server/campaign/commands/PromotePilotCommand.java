@@ -45,14 +45,15 @@
 
 package mekwars.server.campaign.commands;
 
+import java.util.function.UnaryOperator;
+
 import mekwars.common.Unit;
+import mekwars.common.campaign.pilot.PilotUpgradeCost;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.pilot.SPilotSkills;
 import mekwars.server.campaign.pilot.skills.SPilotSkill;
-import mekwars.server.campaign.pilot.skills.TraitSkill;
-import mekwars.server.campaign.pilot.skills.WeaponSpecialistSkill;
 
 /**
  * Buys a new skill for a pilot, or a better level of a skill, with the experience of the pilot.
@@ -109,6 +110,7 @@ public class PromotePilotCommand implements Command {
         }
 
         pilot = (SPilot) unit.getPilot();
+        UnaryOperator<String> settings = player.getMyHouse()::getConfig;
 
         if (player.getMyHouse().getIntegerConfig("MaxPilotUpgrades") >= 0 &&
                   pilot.getSkills().size() >= player.getMyHouse().getIntegerConfig("MaxPilotUpgrades")) {
@@ -167,13 +169,8 @@ public class PromotePilotCommand implements Command {
                 return;
             }
 
-            // Since the max base skill is 10 no reason to make your total skill 10 or higher so you always have
-            // to pay the min exp.
-            int totalSkill = Math.min(9, gun + piloting);
-
-            cost = player.getMyHouse().getIntegerConfig("BaseRollToLevel");
-            cost *= player.getMyHouse().getIntegerConfig("MultiplierPerPreviousLevel");
-            cost *= 10 - totalSkill;
+            cost = PilotUpgradeCost.forSkill(pilot, pilot.getGunnery(), pilot.getPiloting(), true,
+                  settings);
 
         } else if (skill.equalsIgnoreCase("piloting")) {
             int gun = pilot.getGunnery();
@@ -194,11 +191,8 @@ public class PromotePilotCommand implements Command {
                 return;
             }
 
-            int totalSkill = Math.min(9, gun + piloting);
-
-            cost = player.getMyHouse().getIntegerConfig("BaseRollToLevel");
-            cost *= player.getMyHouse().getIntegerConfig("MultiplierPerPreviousLevel");
-            cost *= 10 - totalSkill;
+            cost = PilotUpgradeCost.forSkill(pilot, pilot.getGunnery(), pilot.getPiloting(), false,
+                  settings);
 
         } else {
             ps = SPilotSkills.getPilotSkill(skill);
@@ -226,7 +220,7 @@ public class PromotePilotCommand implements Command {
                                                          ps.getAbbreviation() +
                                                          "for" +
                                                          Unit.getTypeClassDesc(unit.getType()));
-                    cost *= ps.getLevel() + 2;
+                    cost = PilotUpgradeCost.forAbility(cost, ps.getLevel() + 2, settings);
                 } else if (ps.getId() == PilotSkill.EdgeSkillID) {
                     ps = (SPilotSkill) pilot.getSkills().getPilotSkill(PilotSkill.EdgeSkillID);
                     if (ps.getLevel() >= player.getMyHouse().getIntegerConfig("MaxEdgeChanges")) {
@@ -239,7 +233,7 @@ public class PromotePilotCommand implements Command {
                                                          ps.getAbbreviation() +
                                                          "for" +
                                                          Unit.getTypeClassDesc(unit.getType()));
-                    cost *= ps.getLevel() + 1;
+                    cost = PilotUpgradeCost.forAbility(cost, ps.getLevel() + 1, settings);
                 } else {
                     CampaignMain.campaignMain.toUser("AM:Your pilot already has that skill!", Username);
                     return;
@@ -250,23 +244,36 @@ public class PromotePilotCommand implements Command {
                                                      ps.getAbbreviation() +
                                                      "for" +
                                                      Unit.getTypeClassDesc(unit.getType()));
+                cost = PilotUpgradeCost.forAbility(cost, 1, settings);
             }
 
         }
 
-        if (pilot.getSkills().has(PilotSkill.GiftedID)) {
-            cost = (int) (cost * (1 - player.getMyHouse().getDoubleConfig("GiftedPercent")));
-        }
+        cost = PilotUpgradeCost.withDiscount(pilot, cost, settings);
 
         if (cost <= 0) {
             CampaignMain.campaignMain.toUser("AM:" + pilot.getName() + " can not purchase that skill", Username);
             return;
         }
 
-        if (pilot.getExperience() < cost) {
+        boolean isPaidWithSupportPoints = PilotUpgradeCost.isPaidWithSupportPoints(settings);
+        if (isPaidWithSupportPoints && (player.getSupportPoints() < cost)) {
+            CampaignMain.campaignMain.toUser("AM:You need " + cost + " SP to train " + pilot.getName() + ", but have "
+                                                   + player.getSupportPoints() + ".", Username);
+            return;
+        }
+
+        if (!isPaidWithSupportPoints && (pilot.getExperience() < cost)) {
             CampaignMain.campaignMain.toUser("AM:" +
                                                    pilot.getName() +
                                                    " does not have enough experience to purchase that skill",
+                  Username);
+            return;
+        }
+
+        // the pilot chooses at random what the skill needs, such as the weapon of a specialist
+        if ((ps != null) && !isNextLevel && !ps.choose(unit.getEntity(), pilot)) {
+            CampaignMain.campaignMain.toUser("AM:" + unit.getModelName() + " has no weapon for " + skill + ".",
                   Username);
             return;
         }
@@ -276,13 +283,6 @@ public class PromotePilotCommand implements Command {
         } else if (skill.equalsIgnoreCase("piloting")) {
             pilot.setPiloting(pilot.getPiloting() - 1);
         } else {
-            // special accomidation for WS and Trait
-            if (ps instanceof WeaponSpecialistSkill) {
-                ((WeaponSpecialistSkill) ps).assignWeapon(unit.getEntity(), pilot);
-            } else if (ps instanceof TraitSkill) {
-                ((TraitSkill) ps).assignTrait(pilot);
-            }
-
             if (isNextLevel) {
                 ps.setLevel(ps.getLevel() + 1);
             } else {
@@ -291,7 +291,11 @@ public class PromotePilotCommand implements Command {
             }
         }
 
-        pilot.setExperience(pilot.getExperience() - cost);
+        if (isPaidWithSupportPoints) {
+            player.addSupportPoints(-cost);
+        } else {
+            pilot.setExperience(pilot.getExperience() - cost);
+        }
 
         unit.setPilot(pilot);
         player.setSave();
@@ -302,7 +306,7 @@ public class PromotePilotCommand implements Command {
                                                pilot.getName() +
                                                " for " +
                                                cost +
-                                               " exp.", Username);
+                                               (isPaidWithSupportPoints ? " SP." : " exp."), Username);
         CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(), Username, false);
         //start code section 2 of 2 - Baruk Khazad! 20150929
         // correct the BV of any army which contains the unit

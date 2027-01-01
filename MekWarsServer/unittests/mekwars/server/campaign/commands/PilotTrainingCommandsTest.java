@@ -36,13 +36,19 @@ package mekwars.server.campaign.commands;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Vector;
 
+import megamek.common.units.BipedMek;
+import megamek.common.units.Mek;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SPlayer;
@@ -248,5 +254,96 @@ class PilotTrainingCommandsTest extends CommandTestBase {
         demote("Astech");
         assertFalse(pilot.getSkills().has(PilotSkill.AsTechSkillID));
         assertEquals(1000 - 10 - 20 + 10 + 5, pilot.getExperience());
+    }
+
+    @Test
+    void abilityWithAChoiceIsBoughtWithARandomOne() {
+        campaign.set("chanceforRMforMek", 40);
+        doReturn(1).when(campaign.main()).getRandomNumber(3);
+
+        promote("RM");
+
+        assertEquals(960, pilot.getExperience());
+        assertEquals("Long", pilot.getAbilityChoice(PilotAbility.RANGE_MASTER.getId()));
+        demote("RM");
+        assertFalse(pilot.hasAbilityChoice(PilotAbility.RANGE_MASTER.getId()));
+        assertEquals(0, pilot.getMegaMekOptions().size());
+    }
+
+    @Test
+    void sandblasterIsNotSoldToAPilotWithoutAMatchingWeapon() {
+        campaign.set("chanceforSBforMek", 40);
+        Mek mek = new BipedMek();
+        when(unit.getEntity()).thenReturn(mek);
+
+        promote("Sandblaster");
+
+        assertMessage("has no weapon for Sandblaster");
+        assertEquals(1000, pilot.getExperience());
+        assertFalse(pilot.getSkills().has(PilotAbility.SANDBLASTER.getId()));
+    }
+
+    @Test
+    void giftedPilotsHaveADiscountWithTheDefaultSettings() {
+        pilot.getSkills().add(new PilotSkill(PilotSkill.GiftedID, "Gifted", -1));
+
+        promote("gunnery");
+
+        assertEquals(3, pilot.getGunnery());
+        assertEquals(1000 - 95, pilot.getExperience());
+    }
+
+    private void useSupportPoints(int balance) {
+        campaign.set("CampaignSystem", "ChaosCampaign").set("ChaosGunneryPrices", "200").set("ChaosPilotingPrices", "150")
+              .set("ChaosAbilityPrice", 100);
+        when(hanse.getSupportPoints()).thenReturn(balance);
+    }
+
+    @Test
+    void chaosCampaignTakesSupportPointsForSkillsAndAbilities() {
+        useSupportPoints(1000);
+
+        promote("gunnery");
+        promote("piloting");
+        promote(DODGE);
+
+        assertEquals(3, pilot.getGunnery());
+        verify(hanse).addSupportPoints(-200);
+        verify(hanse).addSupportPoints(-150);
+        verify(hanse).addSupportPoints(-100);
+        assertEquals(1000, pilot.getExperience());
+    }
+
+    @Test
+    void trainingIsRefusedWithoutEnoughSupportPoints() {
+        useSupportPoints(199);
+
+        promote("gunnery");
+
+        assertMessage("You need 200 SP");
+        assertEquals(4, pilot.getGunnery());
+        verify(hanse, never()).addSupportPoints(anyInt());
+    }
+
+    @Test
+    void abilityThatIsNotForSaleCostsNoSupportPoints() {
+        useSupportPoints(1000);
+        campaign.set("chanceforDMforMek", 0);
+
+        promote(DODGE);
+
+        assertMessage("can not purchase that skill");
+        verify(hanse, never()).addSupportPoints(anyInt());
+    }
+
+    @Test
+    void soldAbilityGivesSupportPoints() {
+        useSupportPoints(1000);
+        promote(DODGE);
+
+        demote(DODGE);
+
+        verify(hanse).addSupportPoints(50);
+        assertEquals(1000, pilot.getExperience());
     }
 }

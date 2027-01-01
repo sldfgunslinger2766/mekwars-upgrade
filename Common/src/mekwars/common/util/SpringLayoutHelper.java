@@ -50,8 +50,10 @@
 
 package mekwars.common.util;
 
+import java.awt.Dimension;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JTextField;
 import javax.swing.Spring;
 import javax.swing.SpringLayout;
 
@@ -72,6 +74,18 @@ public class SpringLayoutHelper {
      * shared/singleton instance, but this class is used purely through its static methods.
      */
     public static SpringLayoutHelper slh;
+
+    /**
+     * Gives the size of a text field for forms with many of them. The height depends on the font, because text is cut
+     * off in a field with a fixed height if the font or the theme is a larger one.
+     *
+     * @param columns the number of characters that fit into the field
+     *
+     * @return the size that a field needs with the active theme
+     */
+    public static Dimension getTextFieldSize(int columns) {
+        return new JTextField(columns).getPreferredSize();
+    }
 
     /**
      * Arranges {@code panel}'s components into a grid with the given number of columns, computing the number of

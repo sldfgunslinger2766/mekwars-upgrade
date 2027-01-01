@@ -61,12 +61,15 @@ import mekwars.common.SubFaction;
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
+import mekwars.common.chaos.ChaosRules;
 import mekwars.common.flags.PlayerFlags;
 import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitComponents;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.bot.BotPlayers;
+import mekwars.server.campaign.chaos.PlayerPoints;
+import mekwars.server.campaign.chaos.WarchestExchange;
 import mekwars.server.campaign.market.IBuyer;
 import mekwars.server.campaign.market.ISeller;
 import mekwars.server.campaign.mercenaries.ContractInfo;
@@ -122,6 +125,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     private int money = 0;
     private int experience = 0;
     private int influence = 0; //@salient - changed from 50 to 0, starting flu can be set in SO faction.
+    private final PlayerPoints points = new PlayerPoints();
     private int rewardPoints = 0; // number of rewards a player has. //@salient changed name to rewardPoints
     private int xpTillReward = 0; // counter until next RP injection triggered by XP gains, see XPRollOverCap in server options
     private int xpTillFlu = 0; // @ Salient , same as above. counter until next flu injection triggered by XP gains.
@@ -2333,6 +2337,82 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         setSave();
     }
 
+    /** @return the support points and warchest points, with what their exchange has to remember */
+    public PlayerPoints getPoints() {
+        return points;
+    }
+
+    /**
+     * Gives the support points of the player. A player who never had any gets those of a new player first.
+     *
+     * @return the support points, 0 if the campaign does not use them
+     */
+    public int getSupportPoints() {
+        ChaosRules rules = getChaosRules();
+        return rules.getParts().usesSupportPoints() ? points.getSupportPoints(rules.getStartSupportPoints()) : 0;
+    }
+
+    /**
+     * Gives support points to the player, or takes them away. Nobody can have less than 0. Without a campaign that uses
+     * support points nothing happens.
+     *
+     * @param amount the support points, negative to take them away
+     *
+     * @return how many the player really got or lost
+     */
+    public int addSupportPoints(int amount) {
+        ChaosRules rules = getChaosRules();
+        if (!rules.getParts().usesSupportPoints()) {
+            return 0;
+        }
+        int added = points.addSupportPoints(amount, rules.getStartSupportPoints());
+        sendSupportPoints();
+        setSave();
+        return added;
+    }
+
+    /**
+     * Gives the warchest points of the player. A player who never had any gets those of a new player first.
+     *
+     * @return the warchest points, 0 if the campaign does not use them
+     */
+    public int getWarchestPoints() {
+        ChaosRules rules = getChaosRules();
+        return rules.getParts().usesWarchestPoints() ?
+                     points.getWarchestPoints(rules.getWarchestRules().startWarchestPoints()) :
+                     0;
+    }
+
+    /**
+     * Gives warchest points to the player, or takes them away. Nobody can have less than 0. Without a campaign that uses
+     * warchest points nothing happens.
+     *
+     * @param amount the warchest points, negative to take them away
+     *
+     * @return how many the player really got or lost
+     */
+    public int addWarchestPoints(int amount) {
+        ChaosRules rules = getChaosRules();
+        if (!rules.getParts().usesWarchestPoints()) {
+            return 0;
+        }
+        int added = points.addWarchestPoints(amount, rules.getWarchestRules().startWarchestPoints());
+        WarchestExchange.send(this);
+        setSave();
+        return added;
+    }
+
+    /** Sends the support points to the client of the player, for the display there, if the campaign uses them. */
+    public void sendSupportPoints() {
+        if (getChaosRules().getParts().usesSupportPoints()) {
+            CampaignMain.campaignMain.toUser("PL|SSP|" + getSupportPoints(), name, false);
+        }
+    }
+
+    private static ChaosRules getChaosRules() {
+        return new ChaosRules(CampaignMain.campaignMain::getConfig);
+    }
+
     /**
      * Get the amount of money the player currently has on hand. Required for IBuyer.
      */
@@ -2502,6 +2582,12 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         SerializedMessage result = new SerializedMessage("&");
         result.append(phaseMC);
         result.append(playerMonth.toSaveText());
+        // these give a new player the first points
+        getSupportPoints();
+        getWarchestPoints();
+        if (points.isUsed()) {
+            result.append(points.toSaveText());
+        }
         return result.toString();
     }
 
@@ -2515,6 +2601,8 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             String value = st.nextToken();
             if (PlayerMonth.isSaveText(value)) {
                 playerMonth.load(value);
+            } else if (PlayerPoints.isSaveText(value)) {
+                points.load(value);
             }
         }
     }

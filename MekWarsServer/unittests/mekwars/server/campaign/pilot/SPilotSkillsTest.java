@@ -35,6 +35,7 @@ package mekwars.server.campaign.pilot;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -51,6 +52,7 @@ import java.util.stream.Stream;
 import megamek.common.units.Mek;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.Unit;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.TestCampaign;
@@ -61,7 +63,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Tests what all pilot skills have in common, and the choice of a new skill. */
 class SPilotSkillsTest {
@@ -245,7 +249,7 @@ class SPilotSkillsTest {
     @CsvSource({"DM, dodge_maneuver", "MA, maneuvering_ace", "MS, melee_specialist", "PR, pain_resistance",
           "IM, iron_man", "TG, tactical_genius", "GB, gunnery_ballistic", "GL, gunnery_laser",
           "GM, gunnery_missile", "WS, weapon_specialist", "EI, ei_implant", "ED, edge", "VDNI, vdni",
-          "BVDNI, bvdni", "PS, pain_shunt", "CPT, clan_pilot_training"})
+          "BVDNI, bvdni", "PS, artificial_pain_shunt", "CPT, clan_pilot_training"})
     void skillSetsTheOptionOfMegaMek(String skill, String option) {
         SPilotSkills.getPilotSkill(skill).modifyPilot(pilot);
 
@@ -314,5 +318,37 @@ class SPilotSkillsTest {
               arguments -> chanceEverywhere(SPilotSkills.getPilotSkill((String) arguments.get()[0]), 0));
 
         assertNull(SPilotSkills.getRandomSkill(pilot, Unit.VEHICLE));
+    }
+
+    @ParameterizedTest
+    @EnumSource(PilotAbility.class)
+    void everyAbilityHasASkillWithItsNamesAndOption(PilotAbility ability) {
+        SPilotSkill skill = SPilotSkills.getPilotSkill(ability.getId());
+
+        assertEquals(ability.getId(), skill.getId());
+        assertEquals(ability.getDisplayName(), skill.getName());
+        assertEquals(ability.getAbbreviation(), skill.getAbbreviation());
+        skill.modifyPilot(pilot);
+        assertEquals(ability.getOptionName(), pilot.getMegaMekOptions().get(0).getMegaMekName());
+    }
+
+    @ParameterizedTest
+    @EnumSource(PilotAbility.class)
+    void everySettingOfAnAbilityHasADefault(PilotAbility ability) {
+        for (int type : ability.getUnitTypes()) {
+            String setting = ability.getChanceSetting(type);
+            int chance = campaign.main().getIntegerConfig(setting);
+            assertTrue(ability.hasFlatBattleValue() ? (chance == 0) : (chance >= 0), setting);
+        }
+        if (ability.hasFlatBattleValue()) {
+            assertEquals(0, campaign.main().getIntegerConfig(ability.getBattleValueSetting()));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {2, 5, 6, 9, 10, 11, 14, 15, 17, 18, 19})
+    void skillsOfMekWarsStayNextToTheAbilities(int id) {
+        assertNotNull(SPilotSkills.getPilotSkill(id));
+        assertNull(PilotAbility.fromId(id));
     }
 }

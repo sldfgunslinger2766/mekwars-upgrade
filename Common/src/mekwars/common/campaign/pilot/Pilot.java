@@ -35,11 +35,14 @@
 
 package mekwars.common.campaign.pilot;
 
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
+import java.util.Map;
 import java.util.StringTokenizer;
 
 import mekwars.common.MegaMekPilotOption;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.campaign.pilot.skills.PilotSkills;
 
@@ -82,6 +85,8 @@ public class Pilot {
 
     /** Weapon chosen for the "Weapon Specialist" skill; ignored unless that skill is present. */
     private String weapon = "Default";//for Weapon Specialist skill
+    /** What the pilot has chosen for the abilities with a choice, by the ID of the ability. */
+    private final Map<Integer, String> abilityChoices = new HashMap<>();
     private String currentFaction = "none";
 
     /** Free-text trait descriptor used by the "Trait" skill; may contain multiple {@code *}-separated parts. */
@@ -145,6 +150,7 @@ public class Pilot {
      * <p>
      * "Weapon Specialist" is special-cased to append the pilot's chosen {@link #getWeapon()} instead of a level,
      * and "Trait" is special-cased to show only the first {@code *}-delimited segment of {@link #getTraitName()}.
+     * Abilities with a {@link PilotAbility.Choice} append what the pilot has chosen.
      *
      * @param abbreviated whether to use each skill's short abbreviation instead of its full name
      * @param houseSkills skill names that belong to the player's house rather than the pilot personally; these are
@@ -174,6 +180,8 @@ public class Pilot {
                 } else if (skill.getName().equalsIgnoreCase("Trait")) {
                     StringTokenizer traitName = new StringTokenizer(getTraitName(), "*");
                     result.append(traitName.nextToken().trim());
+                } else if (hasAbilityChoice(skill.getId())) {
+                    result.append(skill.getName().trim()).append(" ").append(getAbilityChoice(skill.getId()));
                 } else if (!lvl.isEmpty()) {
                     result.append(skill.getName().trim()).append(" ").append(lvl);
                 } else {
@@ -205,6 +213,33 @@ public class Pilot {
     /** @param weapon the weapon to associate with the "Weapon Specialist" skill. */
     public void setWeapon(String weapon) {
         this.weapon = weapon;
+    }
+
+    /**
+     * @param abilityId the ID of an ability with a {@link PilotAbility.Choice}
+     *
+     * @return what this pilot has chosen for it, such as {@code "Long"} for Range Master, or
+     *       {@link PilotAbility#NO_CHOICE}
+     */
+    public String getAbilityChoice(int abilityId) {
+        return abilityChoices.getOrDefault(abilityId, PilotAbility.NO_CHOICE);
+    }
+
+    /**
+     * @param abilityId the ID of an ability with a {@link PilotAbility.Choice}
+     *
+     * @return whether this pilot has chosen something for it
+     */
+    public boolean hasAbilityChoice(int abilityId) {
+        return !getAbilityChoice(abilityId).equals(PilotAbility.NO_CHOICE);
+    }
+
+    /**
+     * @param abilityId the ID of an ability with a {@link PilotAbility.Choice}
+     * @param choice    what the pilot chooses for it, or {@link PilotAbility#NO_CHOICE} to take the choice back
+     */
+    public void setAbilityChoice(int abilityId, String choice) {
+        abilityChoices.put(abilityId, choice);
     }
 
     /** @return the raw trait descriptor used by the "Trait" skill; may be {@code *}-delimited. */

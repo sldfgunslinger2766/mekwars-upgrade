@@ -108,6 +108,7 @@ class RulePresetSelectorTest {
         }
         settings.put("UseCampaignMonths", "false");
         settings.put("AllowSittingOut", "true");
+        settings.put("BattlesPerMonth", "1");
         selector = new TestSelector();
     }
 

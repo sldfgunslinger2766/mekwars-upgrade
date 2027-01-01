@@ -186,6 +186,9 @@ clients can ask the router to do that. This is off by default:
    Client           "Open Port in Router (UPnP)" below the port in the
                     settings
 
+This is new and has not been tried with many routers yet. Please report how it
+works with yours.
+
 UPnP must be on in the router. The log of the server and of the host, and the
 chat of the client, say whether it worked.
 

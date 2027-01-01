@@ -33,12 +33,20 @@
 
 package mekwars.server.campaign.months;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
+import megamek.codeUtilities.MathUtility;
+import megamek.common.units.Entity;
+import mekwars.common.util.UnitUtils;
+import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.SUnit;
+
 /**
- * What players do with their force between battles. With campaign months, this is only possible during a downtime.
+ * What players do with their force between battles. With campaign months, this is only possible during a downtime. Between
+ * two battles of the same month, players can only reload ammunition and repair armor.
  */
 public enum DowntimeActivity {
     REARM("RELOADALLAMMO"),
@@ -48,7 +56,11 @@ public enum DowntimeActivity {
           "SOLCREATEUNIT", "USEREWARDPOINTS"),
     SELL("DIRECTSELLUNIT", "DONATE", "SCRAP", "SELL", "SELLBAYS", "TRANSFERUNIT"),
     HIRE("BUYPILOTSFROMHOUSE", "HIREANDMAINTAIN", "HIRETECHS"),
-    TRAIN("DEMOTEPILOT", "PROMOTEPILOT");
+    TRAIN("DEMOTEPILOT", "PROMOTEPILOT"),
+    EXCHANGE("EXCHANGEPOINTS");
+
+    /** The commands for ammunition, which are possible between two battles of a month. To change pods takes longer. */
+    private static final Set<String> AMMUNITION_COMMANDS = Set.of("RELOADALLAMMO", "SETUNITAMMO", "SETUNITAMMOBYCRIT");
 
     private final Set<String> commands;
 
@@ -76,5 +88,37 @@ public enum DowntimeActivity {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * Checks a command of a player between two battles of the same month.
+     *
+     * @param command   the name of a command that belongs to an activity
+     * @param arguments what follows the name
+     * @param player    who sent it
+     *
+     * @return {@code true} if the command only reloads ammunition or repairs armor
+     */
+    static boolean isPossibleInPause(String command, List<String> arguments, SPlayer player) {
+        String name = command.toUpperCase(Locale.ROOT);
+        return switch (name) {
+            case "REPAIRUNIT" -> isArmorRepair(arguments);
+            case "SIMPLEREPAIR" -> !arguments.isEmpty() && hasOnlyArmorDamage(player, arguments.getFirst());
+            default -> AMMUNITION_COMMANDS.contains(name);
+        };
+    }
+
+    /** The arguments are the unit, the location, the slot, and whether the slot stands for armor or structure. */
+    private static boolean isArmorRepair(List<String> arguments) {
+        return (arguments.size() > 3)
+                     && (MathUtility.parseInt(arguments.get(2), 0) < UnitUtils.LOC_INTERNAL_ARMOR)
+                     && MathUtility.parseBoolean(arguments.get(3), false);
+    }
+
+    /** This command repairs everything at once, so there must be nothing else to repair. */
+    private static boolean hasOnlyArmorDamage(SPlayer player, String unitId) {
+        SUnit unit = player.getUnit(MathUtility.parseInt(unitId, -1));
+        Entity entity = (unit == null) ? null : unit.getEntity();
+        return (entity != null) && !UnitUtils.hasISDamage(entity) && !UnitUtils.hasCriticalDamage(entity);
     }
 }
