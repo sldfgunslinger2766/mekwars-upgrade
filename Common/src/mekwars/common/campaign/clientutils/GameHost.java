@@ -126,6 +126,8 @@ public abstract class GameHost implements GameListener, IGameHost {
     /** {@code true} from the order to restart until it happens */
     private volatile boolean isRestartPlanned = false;
     private static final long TICKET_WAIT_MILLIS = 5_000;
+    /** So that two threads cannot both plan a restart; the lock of the host may be held for long */
+    private static final Object RESTART_LOCK = new Object();
     /** Time for the last messages to the server before a restart */
     private static final long RESTART_DELAY_MILLIS = 5_000;
     private static final long TICKET_CHECK_MILLIS = 50;
@@ -381,7 +383,7 @@ public abstract class GameHost implements GameListener, IGameHost {
 
     /**
      * Restarts this program in a few seconds, in a thread of its own. The caller can hold the lock of this host, which
-     * must not be kept for that long.
+     * must not be kept for that long. Does nothing if a restart is planned already.
      *
      * @param restart ends this program and starts it again; returns only if that fails
      */
@@ -390,7 +392,12 @@ public abstract class GameHost implements GameListener, IGameHost {
     }
 
     void planRestart(Runnable restart, long delayMillis) {
-        isRestartPlanned = true;
+        synchronized (RESTART_LOCK) {
+            if (isRestartPlanned) {
+                return;
+            }
+            isRestartPlanned = true;
+        }
         Thread.ofPlatform().name("Restart").start(() -> {
             try {
                 Thread.sleep(delayMillis);

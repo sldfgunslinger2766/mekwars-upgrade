@@ -50,6 +50,7 @@ package mekwars.server.campaign.commands;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SinglePlayerFactions;
 import mekwars.server.campaign.bot.BotBattleGuests;
 import mekwars.server.campaign.bot.BotMessages;
 
@@ -291,6 +292,7 @@ public class DefendCommand implements Command {
 
         if (teamNumber > 0 && so.getAttackersTeam() == teamNumber) {
             so.addAttacker(dp, da, "");
+            SinglePlayerFactions.onAttack(dp.getHouseFightingFor(), so.getTargetWorld());
             /*
              * At this point, we can assume that we have a valid army - Add the
              * player to the ShortOperation as an attacker.
