@@ -229,7 +229,7 @@ public class PromotePilotDialog extends javax.swing.JFrame
 
         java.awt.Dimension dim = SpringLayoutHelper.getTextFieldSize(5);
 
-        MasterPanel.add(new javax.swing.JLabel("Current Exp", javax.swing.SwingConstants.TRAILING));
+        MasterPanel.add(new javax.swing.JLabel(MESSAGES.getString("currentExp"), javax.swing.SwingConstants.TRAILING));
         currentExp.setEditable(false);
         currentExp.setText(Integer.toString(pilot.getExperience()));
         currentExp.setMinimumSize(dim);
@@ -237,7 +237,8 @@ public class PromotePilotDialog extends javax.swing.JFrame
         currentExp.setMaximumSize(dim);
         MasterPanel.add(currentExp);
 
-        MasterPanel.add(new javax.swing.JLabel("Exp Cost", javax.swing.SwingConstants.TRAILING));
+        MasterPanel.add(new javax.swing.JLabel(MESSAGES.getString(demoting ? "expGained" : "expCost"),
+              javax.swing.SwingConstants.TRAILING));
         expCost.setEditable(false);
         expCost.setMinimumSize(dim);
         expCost.setPreferredSize(dim);

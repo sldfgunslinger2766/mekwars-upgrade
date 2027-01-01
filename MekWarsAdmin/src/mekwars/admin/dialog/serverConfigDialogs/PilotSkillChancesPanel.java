@@ -78,7 +78,7 @@ public class PilotSkillChancesPanel extends JPanel {
      * @param client gives the settings of the server. If players buy abilities there, the numbers are prices.
      */
     public PilotSkillChancesPanel(IClient client) {
-        super();
+        super(new GridBagLayout());
         areAbilitiesForSale = Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"));
 
         List<JComponent[]> rows = new ArrayList<>();
@@ -106,7 +106,13 @@ public class PilotSkillChancesPanel extends JPanel {
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
         int scrollBarWidth = scrollPane.getVerticalScrollBar().getPreferredSize().width;
         scrollPane.setPreferredSize(new Dimension(table.getPreferredSize().width + (2 * scrollBarWidth), HEIGHT));
-        add(scrollPane);
+        scrollPane.setMinimumSize(scrollPane.getPreferredSize());
+        // the table uses the whole height of the window
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.weighty = 1;
+        constraints.fill = GridBagConstraints.VERTICAL;
+        constraints.insets = new Insets(5, 5, 5, 5);
+        add(scrollPane, constraints);
     }
 
     private JComponent[] createHeader() {

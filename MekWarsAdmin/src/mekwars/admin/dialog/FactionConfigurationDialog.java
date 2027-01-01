@@ -3159,7 +3159,10 @@ public final class FactionConfigurationDialog implements ActionListener {
         unit2Box.add(unit2SpringGrid);
         unit2Box.add(unit2TextFlow);
         unit2Box.add(unit3TextFlow);
-        unit2Box.add(unit4TextFlow);
+        // in a panel of its own, because the grid breaks when the box makes it wider
+        JPanel classTitlePanel = new JPanel();
+        classTitlePanel.add(unit4TextFlow);
+        unit2Box.add(classTitlePanel);
         unit2Box.add(unitCommanderSpring);
 
         unit2Panel.add(unit2Box);
