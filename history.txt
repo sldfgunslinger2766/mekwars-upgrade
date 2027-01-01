@@ -28,13 +28,24 @@ New MM 0.49
   campaign month of the player, or for each calendar month if UseCampaignMonths is off. With campaign months the exchange
   is only possible in the downtime. Staff can give WP with grantwarchestpoints#player#amount. Battles do not pay WP yet.
 + Server Creation Wizard: the page for the server asks for the campaign system and for the WP and SP of a new player.
-+ "Use MekHQ Skill Costs" (UseMekHQSkillCosts, off by default) lets gunnery and piloting cost as much experience as in MekHQ.
 + The window for training shows the price that the server charges, also for gunnery and piloting together and for gifted
   pilots.
 + Gifted pilots can buy training with the default settings. GiftedPercent is a number in percent (5 for 5% off); before,
   the discount needed a fraction, and 5 made the price negative. Fractions such as 0.05 still work.
++ Sandbox: all free planets can be reached from each other. Before, there could be groups too far apart for operations.
++ A single player faction that loses its last planet is saved with the time of the loss at once, and not with the next tick.
+  With ReplacementPlanetDelay -1, its player also learns of the loss at the next login.
++ Two single player factions can no longer get the same planet when they are founded at the same time.
++ Server Creation Wizard: wrong numbers of factories no longer block "Next" when own factories are off, and screen readers
+  name the fields of the table.
++ A host of the client sends the logs that players ask for one after the other, stops when a player may no longer read them,
+  and finishes them before a restart. It starts again with the Java it runs with.
++ Dedicated hosts and hosts of the client still answer messages while they wait for the automatic restart after a number of
+  games, and never start twice.
 + The result of a battle only counts if it comes from one of its players or from the host that they have joined. Before,
-  every dedicated host could report the result of any battle.
+  every dedicated host could report the result of any battle. What a host says about its players does not count, and another
+  program that takes the name of the host from another address cannot report. A host whose address changes during a battle
+  can only report after a player has joined it again.
 + Server Creation Wizard: the new choice "Sandbox for single player factions" makes a server without the known factions and
   planets. Every player founds a faction and gets a planet with factories. Free planets with random warehouses and production
   (10 by default) belong to nobody and can be conquered. The operator can choose the number of free planets, and the
@@ -47,7 +58,8 @@ New MM 0.49
   percent of a first planet (ReplacementPlanetSize, 50). The player gets it when online.
 + Nobody can attack a new single player faction for 72 hours (NewFactionProtection), or one with a new planet for 24 hours
   (ReplacementPlanetProtection). 0 turns this off. The protection ends at once when the player attacks another faction,
-  unless ProtectionEndsWithAttack is off; attacks on free planets do not count. Operators: on servers that already have
+  unless ProtectionEndsWithAttack is off; attacks on free planets do not count. Joining the attack of somebody else, and
+  planets on which several factions have influence but none owns, count as well. Operators: on servers that already have
   single player factions, these defaults count for new factions and lost planets from now on.
 + NewFactionsGetNewPlanets (off by default) always creates the planets of new factions, so that free planets stay free.
 + New planets of single player factions are about 10 light-years from the next one, as intended, and no longer 100, which was

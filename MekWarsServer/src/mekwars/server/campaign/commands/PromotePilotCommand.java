@@ -170,7 +170,7 @@ public class PromotePilotCommand implements Command {
             }
 
             cost = PilotUpgradeCost.forSkill(pilot, pilot.getGunnery(), pilot.getPiloting(), true,
-                  unit.getEntity(), settings);
+                  settings);
 
         } else if (skill.equalsIgnoreCase("piloting")) {
             int gun = pilot.getGunnery();
@@ -192,7 +192,7 @@ public class PromotePilotCommand implements Command {
             }
 
             cost = PilotUpgradeCost.forSkill(pilot, pilot.getGunnery(), pilot.getPiloting(), false,
-                  unit.getEntity(), settings);
+                  settings);
 
         } else {
             ps = SPilotSkills.getPilotSkill(skill);

@@ -82,7 +82,8 @@ final class SandboxMap {
     private SandboxMap() {}
 
     /**
-     * Invents planets around the training world. Each is in reach of another one, and none is too near.
+     * Invents planets around the training world. The first one is in reach of it. All others are in reach of another free
+     * planet, so that there is a way between all of them. None is too near.
      *
      * @param count         the number of planets, at most {@link #MOST_PLANETS}
      * @param mostResources the most that a planet can have, in percent of the first planet of a new faction
@@ -97,7 +98,9 @@ final class SandboxMap {
         List<String> names = new ArrayList<>();
         List<World> worlds = new ArrayList<>();
         while (worlds.size() < count) {
-            double[] neighbor = pick(positions, random);
+            // nobody can attack from the training world
+            double[] neighbor = worlds.isEmpty() ? positions.getFirst()
+                                      : pick(positions.subList(1, positions.size()), random);
             double angle = random.nextDouble() * 2 * Math.PI;
             double distance = random.nextDouble(SHORTEST_DISTANCE, LONGEST_DISTANCE);
             double x = round(neighbor[0] + (distance * Math.cos(angle)));

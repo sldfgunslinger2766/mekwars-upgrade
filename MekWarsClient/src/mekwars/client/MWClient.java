@@ -54,6 +54,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -64,6 +65,11 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.Vector;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import javax.swing.JOptionPane;
 
 import megamek.client.ui.dialogs.buttonDialogs.GameOptionsDialog;
@@ -153,6 +159,11 @@ public final class MWClient extends GameHost implements IClient {
     /** The lowest access level of a moderator. */
     private static final int MODERATOR_LEVEL = 100;
 
+    /** How long a restart waits for logs that are still being sent */
+    private static final long LOG_TIMEOUT_SECONDS = 60;
+    /** Sends the logs of this host one after the other */
+    private final ExecutorService logSender =
+          Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().name("Log sender").factory());
     /** The commands that send a log of this host to a player. */
     private static final Set<String> HOST_LOG_COMMANDS = Set.of("displaymegameklog", "displaydederrorlog",
           "displaydedlog");
@@ -232,7 +243,7 @@ public final class MWClient extends GameHost implements IClient {
         if (isDedicated()) {
             try {
                 Runtime runTime = Runtime.getRuntime();
-                String[] call = { "java", "-Xmx512m", "-jar", "MekWarsDed.jar" };
+                String[] call = { getJava(), "-Xmx512m", "-jar", "MekWarsDed.jar" };
                 runTime.exec(call);
                 System.exit(0);
             } catch (Exception ex) {
@@ -1237,7 +1248,8 @@ public final class MWClient extends GameHost implements IClient {
 
     /**
      * Sends a log file to a player, with pauses, so that a long one does not hold up other messages. It has a thread of
-     * its own, because the caller holds the lock of this client.
+     * its own, because the caller holds the lock of this client. Several logs are sent one after the other, so that their
+     * lines do not mix. Sending ends if the player loses the right to read logs.
      *
      * @param receiver    the name of the player
      * @param title       the title of the log
@@ -1245,13 +1257,17 @@ public final class MWClient extends GameHost implements IClient {
      * @param commandName the name of the command, for the moderators
      */
     private void sendLogInBackground(String receiver, String title, String fileName, String commandName) {
-        Thread.ofPlatform().daemon().name("Log sender").start(() -> {
+        logSender.execute(() -> {
             String prefix = IClient.PROTOCOL_PREFIX + "c sendtomisc#" + receiver + "#";
             try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(fileName))) {
                 sendChat(prefix + title + " from " + myUsername);
                 int counter = 0;
                 String line = reader.readLine();
                 while (line != null) {
+                    if (((counter % 100) == 0) && !isOwnerOrModerator(receiver)) {
+                        LOGGER.info("Stopped sending the log {}: access denied for {}.", fileName, receiver);
+                        break;
+                    }
                     sendChat(prefix + line);
                     if ((counter++ % 100) == 0) {
                         Thread.sleep(100);
@@ -1268,11 +1284,28 @@ public final class MWClient extends GameHost implements IClient {
         });
     }
 
+    /** Waits until the logs are sent that players have asked for, but not for ever. */
+    private void finishSendingLogs() {
+        try {
+            logSender.submit(() -> {}).get(LOG_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException | TimeoutException ex) {
+            LOGGER.warn("The restart cuts off a log that is still being sent.");
+        }
+    }
+
+    /** @return the Java that runs this program; another one on the search path may be too old, or not Java at all */
+    private static String getJava() {
+        return Path.of(System.getProperty("java.home"), "bin", "java").toString();
+    }
+
     /** Starts this program again and ends it. Returns only if that fails. */
     private void restartProgram() {
+        finishSendingLogs();
         String jar = new java.io.File("MekWarsDed.jar").exists() ? "MekWarsDed.jar" : "MekWarsClient.jar";
         try {
-            Runtime.getRuntime().exec(new String[] { "java", "-Xmx512m", "-jar", jar });
+            Runtime.getRuntime().exec(new String[] { getJava(), "-Xmx512m", "-jar", jar });
         } catch (java.io.IOException ex) {
             LOGGER.error(ex, "Unable to start {}", jar);
             return;
@@ -3768,33 +3801,18 @@ public final class MWClient extends GameHost implements IClient {
         }
 
         if (gameCount >= dedRestartAt) {
-            LOGGER.info("System has reached " + gameCount + " games played and is restarting");
-            try {
-                Thread.sleep(5000);
-            }// give people time to vacate
-            catch (Exception ex) {
-                LOGGER.error(ex, "");
-            }
-            stopHost();
-            try {
-                Thread.sleep(5000);
-            } catch (Exception ex) {
-                LOGGER.error(ex, "");
-            }
-            try {
-                Runtime runTime = Runtime.getRuntime();
-                if (new java.io.File("MekWarsDed.jar").exists()) {
-                    String[] call = { "java", "-Xmx512m", "-jar", "MekWarsDed.jar" };
-                    runTime.exec(call);
-                } else {
-                    String[] call = { "java", "-Xmx512m", "-jar", "MekWarsClient.jar" };
-                    runTime.exec(call);
+            LOGGER.info("System has reached {} games played and is restarting", gameCount);
+            // in another thread: this one can hold the lock of this client, or belong to the server that stopHost ends
+            planRestart(() -> {
+                stopHost();
+                try {
+                    // give people time to vacate
+                    Thread.sleep(5000);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
                 }
-                System.exit(0);
-
-            } catch (Exception ex) {
-                LOGGER.error("Unable to find MekWarsDed.jar");
-            }
+                restartProgram();
+            });
         }
 
         lastResetCheck = System.currentTimeMillis();

@@ -55,7 +55,6 @@ import javax.swing.SpringLayout;
 import javax.swing.SwingConstants;
 
 import mekwars.common.campaign.clientutils.protocol.IClient;
-import mekwars.common.campaign.pilot.PilotUpgradeCost;
 import mekwars.common.util.SpringLayoutHelper;
 
 
@@ -343,11 +342,6 @@ public class PilotsPanel extends JPanel {
         baseCheckBox.setToolTipText(
               MESSAGES.getString("ifCheckedAsWellAsPlayers.toolTip"));
         baseCheckBox.setName("PlayersCanSellPilotUpgrades");
-        pilotCBoxGrid.add(baseCheckBox);
-
-        baseCheckBox = new JCheckBox(MESSAGES.getString("useMekHqSkillCosts"));
-        baseCheckBox.setToolTipText(MESSAGES.getString("useMekHqSkillCosts.toolTip"));
-        baseCheckBox.setName(PilotUpgradeCost.USE_MEKHQ_COSTS);
         pilotCBoxGrid.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox(MESSAGES.getString("allowAsymmetricLevelling"));

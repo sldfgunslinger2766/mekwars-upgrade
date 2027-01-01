@@ -412,11 +412,20 @@ class ServerWizardFrame extends JFrame {
             table.add(new JLabel(Unit.getTypeClassDesc(type)));
             for (int weight = Unit.LIGHT; weight <= Unit.ASSAULT; weight++) {
                 JSpinner spinner = createSpinner(1, 0, MOST_FACTORIES);
+                setAccessibleName(spinner, Unit.getWeightClassDesc(weight) + " " + Unit.getTypeClassDesc(type));
                 startFactorySpinners.put(ServerWizard.getFactorySetting(weight, type), spinner);
                 table.add(spinner);
             }
         }
         return table;
+    }
+
+    /** For screen readers: the headings of a table do not belong to its fields. */
+    private static void setAccessibleName(JSpinner spinner, String name) {
+        spinner.getAccessibleContext().setAccessibleName(name);
+        if (spinner.getEditor() instanceof JSpinner.DefaultEditor editor) {
+            editor.getTextField().getAccessibleContext().setAccessibleName(name);
+        }
     }
 
     /** @return the numbers of the table, or nothing if the operator does not want to choose them */
@@ -561,7 +570,10 @@ class ServerWizardFrame extends JFrame {
             case SANDBOX -> {
                 List<JSpinner> spinners = new ArrayList<>(List.of(replacementSpinner, protectionSpinner,
                       freePlanetsSpinner, resourcesSpinner, warehousesSpinner));
-                spinners.addAll(startFactorySpinners.values());
+                // the operator cannot correct them while they are off
+                if (startFactoriesCheckBox.isSelected()) {
+                    spinners.addAll(startFactorySpinners.values());
+                }
                 String problem = findSpinnerProblem(spinners.toArray(JSpinner[]::new));
                 if (problem == null) {
                     showUnits();
