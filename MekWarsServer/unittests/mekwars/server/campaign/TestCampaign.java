@@ -52,6 +52,7 @@ import java.util.Properties;
 
 import mekwars.common.CampaignData;
 import mekwars.server.MWServ;
+import mekwars.server.campaign.fronts.Fronts;
 import mekwars.server.campaign.operations.OperationManager;
 
 /**
@@ -89,6 +90,7 @@ public final class TestCampaign implements AutoCloseable {
         doReturn(data).when(campaign).getData();
         doReturn(server).when(campaign).getServer();
         doReturn(operations).when(campaign).getOpsManager();
+        doReturn(mock(Fronts.class)).when(campaign).getFronts();
         // tests that depend on chance set the number that they need
         doReturn(0).when(campaign).getRandomNumber(anyInt());
         CampaignMain.campaignMain = campaign;

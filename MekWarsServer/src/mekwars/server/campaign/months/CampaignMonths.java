@@ -160,6 +160,15 @@ public final class CampaignMonths {
     }
 
     /**
+     * @param command the name of a command
+     *
+     * @return {@code true} if a player gets into a battle with it
+     */
+    public static boolean isBattleCommand(String command) {
+        return BATTLE_COMMANDS.contains(command.toUpperCase(Locale.ROOT));
+    }
+
+    /**
      * @param player a player
      *
      * @return {@code true} if the player may take part in a battle now

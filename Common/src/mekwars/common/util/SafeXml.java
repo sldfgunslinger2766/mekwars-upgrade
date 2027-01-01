@@ -35,16 +35,28 @@ package mekwars.common.util;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.StringWriter;
+import java.nio.charset.Charset;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerException;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
 
+import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
-/** Reads XML files that operators pass on to each other: they cannot read other files or addresses. */
+/**
+ * Reads XML files that operators pass on to each other: they cannot read other files or addresses. It also writes
+ * documents.
+ */
 public final class SafeXml {
     private SafeXml() {}
 
@@ -77,5 +89,22 @@ public final class SafeXml {
         } catch (SAXException | ParserConfigurationException ex) {
             throw new IOException(ex.getMessage(), ex);
         }
+    }
+
+    /**
+     * @param document a document
+     * @param charset  the character set of the file; characters that it does not have are written as numbers
+     *
+     * @return the document as text with indented lines
+     *
+     * @throws TransformerException if the document cannot be written
+     */
+    public static String toText(Document document, Charset charset) throws TransformerException {
+        Transformer transformer = TransformerFactory.newDefaultInstance().newTransformer();
+        transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+        transformer.setOutputProperty(OutputKeys.ENCODING, charset.name());
+        StringWriter text = new StringWriter();
+        transformer.transform(new DOMSource(document), new StreamResult(text));
+        return text.toString();
     }
 }

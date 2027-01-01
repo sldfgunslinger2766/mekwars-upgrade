@@ -701,6 +701,7 @@ public class DefaultOperation {
          * NoDestructionMode - if enabled, no units will be destroyed and no units will
          *                     be salvaged (essentially sets up a sim-match).
          * AllowInFaction		 - if enabled then players in the same faction will be able to attack each other
+         * OnlyForFronts - if enabled, players cannot attack with this operation; it is only for battles on fronts
          *
          * NOTEs: for a training game, AllowSOLtoUse and AllowAgainsSOL should be
          *       set true simultaneously, otherwise player would be able to LAUNCH
@@ -1354,6 +1355,7 @@ public class DefaultOperation {
         operationsDefaults.put("NoStatisticsMode", "false");
         operationsDefaults.put("NoDestructionMode", "false");
         operationsDefaults.put("AllowInFaction", "false");
+        operationsDefaults.put("OnlyForFronts", "false");
 
         // META outcome paramaters
         operationsDefaults.put("AttackerBaseConquestAmount", "0");

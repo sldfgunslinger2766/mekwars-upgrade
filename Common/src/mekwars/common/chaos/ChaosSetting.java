@@ -64,6 +64,19 @@ public enum ChaosSetting {
     CHAOS_SUPPORT_BUDGET_VALUE("ChaosSupportBudgetValue", Section.WARCHEST_FORCE, ChaosValue.number(0, 100_000), "500"),
     CHAOS_SUPPORT_BATTLE_VALUE("ChaosSupportBattleValue", Section.WARCHEST_FORCE, ChaosValue.number(0, 100_000), "165"),
     CHAOS_SUPPORT_UNITS_ONLY("ChaosSupportUnitsOnly", Section.WARCHEST_FORCE, ChaosValue.SWITCH, "true"),
+    USE_FRONTS("UseFronts", Section.WARCHEST_FRONTS, ChaosValue.SWITCH, "false"),
+    FRONT_WINS_PER_REGION("FrontWinsPerRegion", Section.WARCHEST_FRONTS, ChaosValue.number(1, 10), "1"),
+    FRONT_REGION_LIMIT("FrontRegionLimit", Section.WARCHEST_FRONTS, ChaosValue.number(1, 100), "5"),
+    FRONT_HAS_MOMENTUM("FrontHasMomentum", Section.WARCHEST_FRONTS, ChaosValue.SWITCH, "true"),
+    FRONT_MOMENTUM_CHANCE("FrontMomentumChance", Section.WARCHEST_FRONTS, ChaosValue.number(0, 6), "4"),
+    FRONT_BALANCED_CHANCE("FrontBalancedChance", Section.WARCHEST_FRONTS, ChaosValue.number(0, 6), "3"),
+    FRONT_OPERATION("FrontOperation", Section.WARCHEST_FRONTS, ChaosValue.NAME, "Front"),
+    FRONT_PLANET("FrontPlanet", Section.WARCHEST_FRONTS, ChaosValue.NAME, "Tukayyid"),
+    FRONT_PAIRING("FrontPairing", Section.WARCHEST_FRONTS, ChaosValue.choice("Automatic", "Challenge"), "Automatic"),
+    FRONT_FORCE_PERCENT("FrontForcePercent", Section.WARCHEST_FRONTS, ChaosValue.number(1, 100), "33"),
+    FRONT_OPPOSING_PERCENT("FrontOpposingPercent", Section.WARCHEST_FRONTS, ChaosValue.number(1, 999), "100"),
+    FRONT_ARMY_MINUTES("FrontArmyMinutes", Section.WARCHEST_FRONTS, ChaosValue.number(0, 100_000), "30"),
+    FRONT_LATE_LOSES("FrontLateLoses", Section.WARCHEST_FRONTS, ChaosValue.SWITCH, "true"),
     CHAOS_GUNNERY_PRICES("ChaosGunneryPrices", Section.WARCHEST_TRAINING, ChaosValue.numbers(1, 8, 0, 1_000_000), "200"),
     CHAOS_PILOTING_PRICES("ChaosPilotingPrices", Section.WARCHEST_TRAINING, ChaosValue.numbers(1, 8, 0, 1_000_000), "150"),
     CHAOS_IDLE_TRAINING_FACTOR("ChaosIdleTrainingFactor", Section.WARCHEST_TRAINING, ChaosValue.number(1, 100), "3"),
@@ -377,6 +390,8 @@ public enum ChaosSetting {
         WARCHEST_RATES(Part.CURRENCY),
         /** The size of forces that are bought by BV, and the advantages of the sides. */
         WARCHEST_FORCE(Part.FORCE_LIMITS),
+        /** Campaigns of two sides over several regions. */
+        WARCHEST_FRONTS(null),
         /** Training of pilots in the Chaos Campaign. */
         WARCHEST_TRAINING(Part.PILOTS),
         /** Buying, selling, hiring and healing in the Chaos Campaign. */

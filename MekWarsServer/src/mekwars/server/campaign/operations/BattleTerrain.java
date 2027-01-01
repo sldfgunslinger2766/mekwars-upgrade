@@ -33,6 +33,8 @@
 
 package mekwars.server.campaign.operations;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import java.util.function.Predicate;
 
@@ -40,6 +42,7 @@ import megamek.common.board.BoardDimensions;
 import megamek.common.loaders.MapSettings;
 import megamek.logging.MMLogger;
 import mekwars.common.AdvancedTerrain;
+import mekwars.common.CampaignData;
 import mekwars.common.Continent;
 import mekwars.common.PlanetEnvironment;
 import mekwars.common.PlanetEnvironments;
@@ -100,6 +103,25 @@ record BattleTerrain(Continent continent, PlanetEnvironment environment) {
             environment.setStaticMap(false);
         }
         return new BattleTerrain(continent, hasOwnMap ? withOperationMap(environment, operation) : environment);
+    }
+
+    /**
+     * Moves the battle into a region of a front. The weather and gravity stay those of the planet.
+     *
+     * @param names  the names of the terrains of the region; one of them is chosen
+     * @param data   the terrains of the server
+     * @param random the source of random numbers
+     *
+     * @return the place in the region, or this one if the server has none of the terrains
+     */
+    BattleTerrain inRegion(List<String> names, CampaignData data, Random random) {
+        List<Terrain> terrains = names.stream().map(data::getTerrainByName).filter(Objects::nonNull).toList();
+        if (terrains.isEmpty()) {
+            return this;
+        }
+        Terrain terrain = terrains.get(random.nextInt(terrains.size()));
+        PlanetEnvironment place = terrain.getRandomEnvironment(random, found -> !StaticMap.isBoard(found));
+        return (place == null) ? this : new BattleTerrain(new Continent(1, terrain, continent.getAdvancedTerrain()), place);
     }
 
     private static PlanetEnvironment withOperationMap(PlanetEnvironment environment, Operation operation) {

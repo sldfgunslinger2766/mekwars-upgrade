@@ -30,7 +30,6 @@
  * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
  * affiliated with Microsoft.
  */
-
 package mekwars.common.campaign.fronts;
 
 import jakarta.annotation.Nullable;
@@ -38,10 +37,24 @@ import jakarta.annotation.Nullable;
 /**
  * A kind of battle on a front.
  *
- * @param key           the name in files, which never changes
- * @param name          the name for players
- * @param cost          the warchest points that each side pays for it
- * @param fixedAttacker the side that always attacks, or {@code null} if the dice decide
- * @param isOnlyOnce    {@code true} if it is played only once in a region
+ * @param key             the name in files, which never changes
+ * @param name            the name for players
+ * @param cost            the warchest points that each side pays for it
+ * @param fixedAttacker   the side that always attacks, or {@code null} if the dice decide
+ * @param isOnlyOnce      {@code true} if it is played only once in a region
+ * @param isDefenderFirst {@code true} if the defender of the battle chooses an army first, {@code false} for the attacker
+ * @param percent         the part of its whole force that the first side can bring, or 0 for the setting of the server
+ * @param opposingPercent the size of the other side in percent of the first one, or 0 for the setting of the server
+ * @param operation       the name of the operation with which it is fought, or an empty text for that of the front
  */
-public record FrontTrack(String key, String name, int cost, @Nullable FrontSide fixedAttacker, boolean isOnlyOnce) {}
+public record FrontTrack(String key, String name, int cost, @Nullable FrontSide fixedAttacker, boolean isOnlyOnce,
+                         boolean isDefenderFirst, int percent, int opposingPercent, String operation) {
+    /**
+     * @param attacker the side that attacks
+     *
+     * @return the side that chooses its army first
+     */
+    public FrontSide getFirst(FrontSide attacker) {
+        return isDefenderFirst ? attacker.getOpponent() : attacker;
+    }
+}

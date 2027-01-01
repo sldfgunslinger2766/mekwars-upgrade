@@ -185,6 +185,11 @@ public class ChaosCampaignPanel extends JPanel {
             choices.setName(setting.getKey());
             return choices;
         }
+        if (kind == Kind.NAME) {
+            JTextField name = new JTextField();
+            name.setName(setting.getKey());
+            return name;
+        }
         return new SettingSpinner(setting, createHiddenField(setting, fields),
               MESSAGES.getString(setting.getKey() + ".unit"));
     }

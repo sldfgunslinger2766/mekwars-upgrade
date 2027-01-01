@@ -99,6 +99,8 @@ import mekwars.server.campaign.market.PartsMarket;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
 import mekwars.server.campaign.chaos.WarchestExchange;
+import mekwars.server.campaign.fronts.FrontOrders;
+import mekwars.server.campaign.fronts.Fronts;
 import mekwars.server.campaign.months.CampaignMonths;
 import mekwars.server.campaign.operations.GameMasterTools;
 import mekwars.server.campaign.operations.OperationManager;
@@ -157,6 +159,7 @@ public final class CampaignMain implements Serializable {
     private final TickThread tickThread;
     private final ImmunityThread immunityThread;
     private final BotPlayerManager botPlayerManager;
+    private final Fronts fronts;
     private final Market market;
     private final PartsMarket partsMarket;
     private final VoteManager voteManager;
@@ -292,6 +295,7 @@ public final class CampaignMain implements Serializable {
         // Read the data from the SHouse Data File
         loadFactionData();
         loadPlanetData();
+        fronts = Fronts.load();
 
         try {
             MekWarsFileReader dis = new MekWarsFileReader("./campaign/banammo.dat");
@@ -615,7 +619,8 @@ public final class CampaignMain implements Serializable {
                     }
                 }
 
-                Optional<String> refusal = CampaignMonths.getRefusal(task, getArguments(text), Username);
+                Optional<String> refusal = CampaignMonths.getRefusal(task, getArguments(text), Username)
+                                                 .or(() -> fronts.getBattles().getRefusal(task, Username));
                 if (refusal.isPresent()) {
                     toUser(refusal.get(), Username, true);
                     return;
@@ -1274,6 +1279,7 @@ public final class CampaignMain implements Serializable {
             toLogin.sendSupportPoints();
             WarchestExchange.send(toLogin);
             SinglePlayerFactions.onLogin(toLogin);
+            FrontOrders.onLogin(toLogin);
 
             // Send him the Tick Counter
             mekwars.server.campaign.CampaignMain.campaignMain.toUser("CC|NT|" +
@@ -1465,6 +1471,8 @@ public final class CampaignMain implements Serializable {
         commands.put("ADMINRETURNPLANETSTOORIGINALOWNERS", new AdminReturnPlanetsToOriginalOwnersCommand());
         commands.put("ADMINADVANCEMONTHALL", new AdminAdvanceMonthAllCommand());
         commands.put("ADMINADVANCEMONTHFACTION", new AdminAdvanceMonthFactionCommand());
+        commands.put("ADMINSTARTFRONT", new AdminStartFrontCommand());
+        commands.put("ADMINENDFRONT", new AdminEndFrontCommand());
         commands.put("ADMINSETMONTH", new AdminSetMonthCommand());
         commands.put("ADMINSAVE", new AdminSaveCommand());
         commands.put("ADMINSAVEBLACKMARKETCONFIGS", new AdminSaveBlackMarketConfigsCommand());
@@ -1581,6 +1589,10 @@ public final class CampaignMain implements Serializable {
         commands.put("FIXAMMO", new FixAmmoCommand());
         commands.put("FLUFF", new FluffCommand());
         commands.put("FORCEDDEFECT", new ForcedDefectCommand());
+        commands.put("FRONT", new FrontStatusCommand());
+        commands.put("FRONTARMY", new FrontArmyCommand());
+        commands.put("FRONTCHALLENGE", new FrontChallengeCommand());
+        commands.put("FRONTREADY", new FrontReadyCommand());
         commands.put("FORCEUPDATE", new ForceUpdateCommand());
         commands.put("GAMES", new GamesCommand());
         commands.put("GETCOMPONENTCONVERSION", new GetComponentConversionCommand());
@@ -1646,6 +1658,7 @@ public final class CampaignMain implements Serializable {
         //
         commands.put("MODADVANCEMONTH", new ModAdvanceMonthCommand());
         commands.put("MODCAMPAIGNMONTH", new ModCampaignMonthCommand());
+        commands.put("MODFRONTS", new ModFrontsCommand());
         commands.put("MODOPENDOWNTIME", new ModOpenDowntimeCommand());
         commands.put("MODDEACTIVATE", new ModDeactivateCommand());
         commands.put("MODGAMES", new ModGamesCommand());
@@ -2435,6 +2448,12 @@ public final class CampaignMain implements Serializable {
             LOGGER.error(ex, "Unable to update the single player factions");
         }
 
+        try (SaveGroup group = SaveGroup.begin()) {
+            fronts.getBattles().checkTime();
+        } catch (RuntimeException ex) {
+            LOGGER.error(ex, "Unable to check the battles on fronts");
+        }
+
         LOGGER.info("Parts Market Tick Started");
         try (SaveGroup group = SaveGroup.begin()) {
             partsMarket.tick();
@@ -2755,6 +2774,11 @@ public final class CampaignMain implements Serializable {
 
     public ImmunityThread getImmunityThread() {
         return immunityThread;
+    }
+
+    /** @return the fronts of this server with the campaigns on them */
+    public Fronts getFronts() {
+        return fronts;
     }
 
     /**

@@ -2888,6 +2888,11 @@ public class OperationsDialog extends JFrame implements ActionListener, KeyListe
         BaseCheckBox.setName("AllowInFaction");
         newbiePanel3.add(BaseCheckBox);
 
+        BaseCheckBox = new JCheckBox(MESSAGES.getString("onlyForFronts"));
+        BaseCheckBox.setToolTipText(MESSAGES.getString("onlyForFronts.toolTip"));
+        BaseCheckBox.setName("OnlyForFronts");
+        newbiePanel3.add(BaseCheckBox);
+
         SpringLayoutHelper.setupSpringGrid(newbiePanel3, 4);
 
         newbiePanel4.add(new JLabel(MESSAGES.getString("countGameForProduction"), SwingConstants.TRAILING));

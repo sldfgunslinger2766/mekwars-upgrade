@@ -30,22 +30,16 @@
  * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
  * affiliated with Microsoft.
  */
-
 package mekwars.server.campaign.months;
 
-import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.StringTokenizer;
 
-import mekwars.server.campaign.CampaignMain;
-import mekwars.server.campaign.commands.Command;
+import mekwars.server.campaign.commands.CheckedCommand;
 
-/** What all commands of the staff about campaign months have in common: rights, the setting, and wrong arguments. */
-public abstract class MonthStaffCommand implements Command {
+/** What all commands of the staff about campaign months have in common. */
+public abstract class MonthStaffCommand extends CheckedCommand {
     private static final String CONFIRM = "CONFIRM";
-
-    private final String name;
-    private final String syntax;
-    private int accessLevel;
 
     /**
      * @param accessLevel the level that this command needs, unless the operator changes it
@@ -53,36 +47,17 @@ public abstract class MonthStaffCommand implements Command {
      * @param syntax      its arguments
      */
     protected MonthStaffCommand(int accessLevel, String name, String syntax) {
-        this.accessLevel = accessLevel;
-        this.name = name;
-        this.syntax = syntax;
+        super(accessLevel, name, syntax);
     }
 
-    /**
-     * Carries out the command. Missing arguments and wrong numbers need no check here.
-     *
-     * @param arguments the arguments
-     * @param staff     who has sent the command
-     */
-    protected abstract void execute(StringTokenizer arguments, String staff);
+    @Override
+    protected Optional<String> getRefusal() {
+        return CampaignMonths.isEnabled() ? Optional.empty() : Optional.of(CampaignMonths.getText("disabled"));
+    }
 
     @Override
-    public final void process(StringTokenizer command, String userName) {
-        int userLevel = CampaignMain.campaignMain.getServer().getUserLevel(userName);
-        if (userLevel < accessLevel) {
-            CampaignMain.campaignMain.toUser("AM:Insufficient access level for command. Level: " + userLevel
-                                                   + ". Required: " + accessLevel + ".", userName, true);
-            return;
-        }
-        if (!CampaignMonths.isEnabled()) {
-            CampaignMain.campaignMain.toUser(CampaignMonths.getText("disabled"), userName, true);
-            return;
-        }
-        try {
-            execute(command, userName);
-        } catch (NoSuchElementException | NumberFormatException exception) {
-            CampaignMain.campaignMain.toUser(CampaignMonths.getText("wrongSyntax", name + "#" + syntax), userName, true);
-        }
+    protected String describeUsage(String usage) {
+        return CampaignMonths.getText("wrongSyntax", usage);
     }
 
     /**
@@ -101,20 +76,5 @@ public abstract class MonthStaffCommand implements Command {
      */
     protected static boolean readConfirmation(StringTokenizer arguments) {
         return arguments.hasMoreTokens() && CONFIRM.equalsIgnoreCase(arguments.nextToken().trim());
-    }
-
-    @Override
-    public int getExecutionLevel() {
-        return accessLevel;
-    }
-
-    @Override
-    public void setExecutionLevel(int level) {
-        accessLevel = level;
-    }
-
-    @Override
-    public String getSyntax() {
-        return syntax;
     }
 }

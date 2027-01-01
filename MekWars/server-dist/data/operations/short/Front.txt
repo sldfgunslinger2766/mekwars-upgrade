@@ -1,0 +1,4 @@
+AllowInFaction=true
+OnlyForFronts=true
+MinAttackerMeks=0
+MinDefenderMeks=0

@@ -52,6 +52,7 @@ package mekwars.server.campaign.commands.admin;
 import java.util.ArrayList;
 import java.util.List;
 
+import mekwars.common.campaign.fronts.FrontParty;
 import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.PlayerNames;
@@ -157,6 +158,7 @@ public class ChangeNameCommand implements mekwars.server.campaign.commands.Comma
         }
         renameEmployer(savedName, newName);
         CampaignMain.campaignMain.forceSavePlayer(p);
+        CampaignMain.campaignMain.getFronts().rename(new FrontParty(FrontParty.Kind.PLAYER, p.getPlayerId(), newName));
         if (!isSamePlayer && PlayerFiles.exists(newName)) {
             PlayerFiles.delete(savedName);
         }

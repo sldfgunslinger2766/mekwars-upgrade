@@ -41,6 +41,8 @@ import java.util.function.UnaryOperator;
 
 import jakarta.annotation.Nullable;
 import megamek.logging.MMLogger;
+import mekwars.common.campaign.fronts.FrontBattleRules;
+import mekwars.common.campaign.fronts.FrontRules;
 import mekwars.common.chaos.CampaignParts.PilotRules;
 import mekwars.common.chaos.CampaignParts.PriceSource;
 import mekwars.common.chaos.ContractRules.Term;
@@ -238,6 +240,31 @@ public final class ChaosRules {
               getNumber(ChaosSetting.CHAOS_PILOT_DISCOUNT_STEPS), getNumbers(ChaosSetting.CHAOS_FREE_SUPPORT).get(size),
               getNumber(ChaosSetting.CHAOS_SUPPORT_BUDGET_VALUE), getNumber(ChaosSetting.CHAOS_SUPPORT_BATTLE_VALUE),
               getSwitch(ChaosSetting.CHAOS_SUPPORT_UNITS_ONLY));
+    }
+
+    /** @return the name of the size that the operator has chosen for forces, for example "Star" */
+    public String getForceSizeName() {
+        return getText(ChaosSetting.CHAOS_FORCE_SIZE);
+    }
+
+    /** @return {@code true} if the campaign has fronts */
+    public boolean hasFronts() {
+        return getSwitch(ChaosSetting.USE_FRONTS);
+    }
+
+    /** @return the rules for a campaign on a front that begins now */
+    public FrontRules getFrontRules() {
+        return new FrontRules(getNumber(ChaosSetting.FRONT_WINS_PER_REGION), getNumber(ChaosSetting.FRONT_REGION_LIMIT),
+              getSwitch(ChaosSetting.FRONT_HAS_MOMENTUM), getNumber(ChaosSetting.FRONT_MOMENTUM_CHANCE),
+              getNumber(ChaosSetting.FRONT_BALANCED_CHANCE));
+    }
+
+    /** @return the rules for the battles on all fronts */
+    public FrontBattleRules getFrontBattleRules() {
+        return new FrontBattleRules(getText(ChaosSetting.FRONT_OPERATION), getText(ChaosSetting.FRONT_PLANET),
+              "Challenge".equals(getText(ChaosSetting.FRONT_PAIRING)), getNumber(ChaosSetting.FRONT_FORCE_PERCENT),
+              getNumber(ChaosSetting.FRONT_OPPOSING_PERCENT), getNumber(ChaosSetting.FRONT_ARMY_MINUTES),
+              getSwitch(ChaosSetting.FRONT_LATE_LOSES));
     }
 
     /** @return the training of pilots in the Chaos Campaign */

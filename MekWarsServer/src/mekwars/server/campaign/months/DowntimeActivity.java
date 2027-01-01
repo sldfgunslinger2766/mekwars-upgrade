@@ -82,7 +82,7 @@ public enum DowntimeActivity {
      *
      * @return the activity to which the command belongs, or nothing if it is always possible
      */
-    static Optional<DowntimeActivity> ofCommand(String command) {
+    public static Optional<DowntimeActivity> ofCommand(String command) {
         String name = command.toUpperCase(Locale.ROOT);
         for (DowntimeActivity activity : values()) {
             if (activity.commands.contains(name)) {

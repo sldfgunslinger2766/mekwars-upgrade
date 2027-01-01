@@ -74,6 +74,7 @@ public final class LiveTest {
     private static final String HOST = "LiveHost";
     /** Belongs to the faction of the defender in the campaign of the template and is near the attacker. */
     private static final String PLANET = "Marlowe's Rift";
+    private static final String FRONT = "ClanWolf";
     private static final String FINGERPRINT = "(?:[0-9A-F]{2}:){31}[0-9A-F]{2}";
     private static final int CHAT_PORT = 2347;
     private static final int DATA_PORT = 4867;
@@ -129,6 +130,7 @@ public final class LiveTest {
             if (isReady) {
                 step("Battle on a dedicated host", this::playOnDedicatedHost);
                 step("Battle on the host of a player", this::playOnPlayerHost);
+                step("Battle on a front", this::playOnFront);
                 step("Battle against a bot", this::playAgainstBot);
                 step("Leave a battle against a bot", this::leaveBot);
                 step("Close the clients", this::closeClients);
@@ -184,6 +186,7 @@ public final class LiveTest {
         append(folder("server").resolve("data/campaignconfig.txt"), "ImmunityTime=0", "MinActiveTime=0",
               // the first units are drawn by lot and can need more technicians than a new player has
               "MaxNegativeBaysForActivation=-1",
+              "UseFronts=true",
               "BotDefenseEnabled=true", "BotDefenseDelay=20", "BotOnlyOperations=BotStrike", "BotHostMode=Process",
               "BotHostJoinTimeout=" + SECONDS_TO_RETURN, "DisconnectionAddUnitsDestroyed=0", "DisconnectionAddUnitsSalvage=1");
         String operation = String.join("\n", "MinAttackerBV=0", "MaxAttackerBV=50000", "MaxBVDifference=50000",
@@ -191,6 +194,10 @@ public final class LiveTest {
               "BaseAttackerSalvagePercent=100", "BaseDefenderSalvagePercent=100", "");
         Files.writeString(folder("server").resolve("data/operations/short/Strike.txt"), operation);
         Files.writeString(folder("server").resolve("data/operations/short/BotStrike.txt"), operation);
+
+        // No player of the test is an administrator
+        Files.createDirectories(folder("server").resolve("data/commands"));
+        Files.writeString(folder("server").resolve("data/commands/commands.dat"), "ADMINSTARTFRONT#0\n");
 
         writeClientSettings("client", ATTACKER, 2350);
         writeClientSettings("client2", DEFENDER, 2351);
@@ -392,7 +399,13 @@ public final class LiveTest {
         defender.send("campaign defend#" + operation + "#0#-1");
         waitForState(attacker, "status=" + STATUS_FIGHTING);
         waitForState(defender, "status=" + STATUS_FIGHTING);
+        fight(hostName, isPlayerHost, pictures);
+        finishBattle(attacker, attackerExperience);
+        finishBattle(defender, defenderExperience);
+    }
 
+    /** Both players join, stand still for a round and agree that the attacker has won. */
+    private void fight(String hostName, boolean isPlayerHost, String pictures) throws IOException, InterruptedException {
         if (isPlayerHost) {
             attacker.send("host");
             waitForHost(defender, hostName);
@@ -410,8 +423,55 @@ public final class LiveTest {
         // MegaMek refuses to concede before the other side has declared its victory
         defender.waitFor("BATTLE CHAT .*declares .*victory", SECONDS_FOR_ANSWER);
         defender.send("say /defeat");
-        finishBattle(attacker, attackerExperience);
-        finishBattle(defender, defenderExperience);
+    }
+
+    /**
+     * Two factions fight for a front. The dice decide who attacks, so the winner of the front can be the defender of the
+     * operation. The supplied operation is used as it is.
+     */
+    private void playOnFront() throws IOException, InterruptedException {
+        // players cannot use the operation of the fronts for usual attacks
+        activate(attacker);
+        ask(attacker, "attack#Front#0#" + PLANET, "only for battles on fronts");
+        attacker.send("campaign deactivate");
+        waitForState(attacker, "status=" + STATUS_RESERVE);
+
+        ask(attacker, "adminstartfront#" + FRONT + "#Federated Suns#Draconis Combine", "A campaign begins on the front");
+        ask(defender, "frontready#" + FRONT, "You are ready for a battle on the front");
+        ask(defender, "activate#" + clientVersion(), "You are ready for a battle on a front, so this is not possible");
+        defender.skipLog();
+        ask(attacker, "frontready#" + FRONT, "The dice have decided");
+        boolean isInvaderFirst = ATTACKER.equals(attacker.waitFor("(\\w+) attacks\\.", SECONDS_FOR_ANSWER).group(1));
+        Program first = isInvaderFirst ? attacker : defender;
+        Program second = isInvaderFirst ? defender : attacker;
+        second.waitFor("Your opponent chooses an army first", SECONDS_FOR_ANSWER);
+        second.skipLog();
+        ask(first, "frontarmy#0", "You fight with army #0");
+        second.waitFor("Choose an army.*frontarmy#0", SECONDS_FOR_ANSWER);
+        second.send("campaign frontarmy#0");
+        waitForState(attacker, "status=" + STATUS_FIGHTING);
+        waitForState(defender, "status=" + STATUS_FIGHTING);
+
+        defender.skipLog();
+        fight(ATTACKER, true, "front");
+        defender.waitFor("Federated Suns has won a battle", SECONDS_FOR_BATTLE);
+        for (Program client : List.of(attacker, defender)) {
+            client.send("closebattle");
+            waitForState(client, "status=" + STATUS_RESERVE);
+        }
+        attacker.send("stophost");
+        ask(attacker, "front#" + FRONT, "Victories here|Decided regions");
+        try (Stream<Path> files = Files.list(folder("server").resolve("campaign/fronts"))) {
+            if (files.findAny().isEmpty()) {
+                throw new IOException("The server has not saved the front");
+            }
+        }
+    }
+
+    private static void ask(Program client, String command, String answer) throws IOException, InterruptedException {
+        client.skipLog();
+        client.send("campaign " + command);
+        client.waitFor(answer, SECONDS_FOR_ANSWER);
     }
 
     /** An undamaged bot does not give up, so the player has to; nobody has to confirm that. */

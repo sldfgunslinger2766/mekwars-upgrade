@@ -504,7 +504,9 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
 
         //finally, completely nuke the short op
         this.runningOperations.remove(so.getShortID());
-        so = null;//faster gc.
+        if (so.getFrontBattle() != null) {
+            CampaignMain.campaignMain.getFronts().getBattles().onCancelled(so.getFrontBattle());
+        }
 
     }//end terminateOperation
 
@@ -650,6 +652,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
         try (SaveGroup group = SaveGroup.begin()) {
             synchronized (this.shortResolver) {
                 this.shortResolver.resolveShortAttack(operation, shortOperation, report);
+                noteFrontResult(shortOperation);
             }
         }
     }
@@ -668,7 +671,18 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
         try (SaveGroup group = SaveGroup.begin()) {
             synchronized (this.shortResolver) {
                 this.shortResolver.resolveShortAttack(operation, shortOperation, winnerName, loserName);
+                noteFrontResult(shortOperation);
             }
+        }
+    }
+
+    /** Tells the front the result of its battle. An operation that could not be resolved has been terminated instead. */
+    private void noteFrontResult(ShortOperation operation) {
+        boolean isFinished = (operation.getFrontBattle() != null)
+                                   && (operation.getStatus() == ShortOperation.STATUS_FINISHED);
+        if (isFinished) {
+            CampaignMain.campaignMain.getFronts().getBattles()
+                  .onResult(operation.getFrontBattle(), this.shortResolver.hasAttackerWon(operation));
         }
     }
 
@@ -713,6 +727,10 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
 
         //tell the attacker that his attack has begun
         CampaignMain.campaignMain.toUser(toSend, ap.getName(), true);
+        if (so.getFrontBattle() != null) {
+            // nobody attacks the planet, and the opponent is known
+            return;
+        }
         SinglePlayerFactions.onAttack(ap.getHouseFightingFor(), so.getTargetWorld());
 
         CampaignMain.campaignMain.getBotPlayerManager().onAttack(so);

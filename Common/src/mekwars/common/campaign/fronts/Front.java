@@ -54,10 +54,12 @@ import mekwars.common.chaos.ForceAdvantage;
  * @param regions           all regions by their keys
  * @param tracks            the tracks that they use, by their keys
  * @param drawTrack         the key of a track that the invader must have won for a draw, or an empty text
+ * @param operation         the name of the operation for its battles, or an empty text for the setting of the server
+ * @param planet            the name of the planet for its battles, or an empty text for the setting of the server
  */
 public record Front(String key, String name, String invader, String defender, ForceAdvantage invaderAdvantage,
                     ForceAdvantage defenderAdvantage, List<String> starts, Map<String, FrontRegion> regions,
-                    Map<String, FrontTrack> tracks, String drawTrack) {
+                    Map<String, FrontTrack> tracks, String drawTrack, String operation, String planet) {
     /** Copies the collections and refuses a front with a region or track that does not exist. */
     public Front {
         starts = List.copyOf(starts);

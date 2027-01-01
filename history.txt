@@ -142,8 +142,22 @@ New MM 0.49
 + Chaos Campaign: settings for forces that are bought by BV, in the sizes Star, Binary and Trinary (ChaosForceBudgets), with an
   advantage for the Clans, whose pilots cost less (ChaosPilotDiscountSteps), and one for ComStar, which can have a larger
   force (ChaosFreeSupport, ChaosSupportBudgetValue, ChaosSupportBattleValue, ChaosSupportUnitsOnly). Nothing uses them yet.
-+ Fronts, in development, without an effect so far: seven campaigns of the Clans against ComStar over several regions, as XML
++ Fronts, in development: seven campaigns of the Clans against ComStar over several regions, as XML
   files in data/fronts of the server. Operators can change them or write their own.
+  - UseFronts (off) turns them on.
+  - Battles: players say that they are ready (FrontReady), the dice decide track and attacker, and both choose an army
+    (FrontArmy). FrontPairing: the first opponent who is ready, or players choose (FrontChallenge).
+  - FrontOperation and FrontPlanet: the operation and the planet for all battles. The file of a front can name its own, and a
+    track its own operation. The new operation Front is for them; it changes no planet and costs nothing. Existing servers
+    have to copy data/operations/short/Front.txt. OnlyForFronts is a new setting of operations.
+  - FrontForcePercent and FrontOpposingPercent: the size of the armies. FrontArmyMinutes and FrontLateLoses: how long players
+    can take to choose one, and what happens then.
+  - Settings for campaigns that begin later: FrontWinsPerRegion, FrontRegionLimit, FrontHasMomentum, FrontMomentumChance and
+    FrontBalancedChance.
+  - Commands: Front (how the campaigns stand), ModFronts (all fronts, and problems with their files), AdminStartFront and
+    AdminEndFront. A side is a faction, or a player with "player:" before the name.
+  - Campaigns are saved in campaign/fronts. If such a file cannot be read, and its backup neither, the front stands still
+    until the operator has corrected it.
 + Staff tools for campaign months: "Campaign Months..." in the moderator menu and in the menu of a player. Commands for
   moderators: ModAdvanceMonth, ModOpenDowntime and ModCampaignMonth (month and latest changes). Commands for administrators:
   AdminAdvanceMonthFaction, AdminAdvanceMonthAll and AdminSetMonth. Offline players get the months of their faction or of

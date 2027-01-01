@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The tracks (kinds of battles) for all fronts. cost: the WP that each side pays. attacker: INVADER or DEFENDER if the dice do not decide. once: only once in a region. -->
+<!-- The tracks (kinds of battles) for all fronts. cost: the WP that each side pays. attacker: INVADER or DEFENDER if the dice do not decide. once: only once in a region. Optional: first="DEFENDER" if the defender chooses an army first, percent and opposingPercent for the size of the armies, and operation; without them, the settings of the server count. -->
 <tracks version="1">
     <track key="Assault" name="Assault" cost="500"/>
     <track key="Breakthrough" name="Breakthrough" cost="300"/>

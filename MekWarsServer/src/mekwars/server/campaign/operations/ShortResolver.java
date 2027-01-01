@@ -53,6 +53,7 @@
  */
 package mekwars.server.campaign.operations;
 
+import jakarta.annotation.Nullable;
 import megamek.common.interfaces.IEntityRemovalConditions;
 import megamek.common.units.Entity;
 import megamek.common.units.Infantry;
@@ -357,7 +358,10 @@ public class ShortResolver {
             SPlayer player = entry.getValue();
             SArmy army = allArmies.get(entry.getKey());
             if ((player != null) && (army != null) && !BotPlayers.isBot(player.getName())) {
-                WarchestExchange.expireSupportPoints(player);
+                // on a front they expire before the dice are rolled
+                if (shortOp.getFrontBattle() == null) {
+                    WarchestExchange.expireSupportPoints(player);
+                }
                 PilotTraining.noteBattle(player, army);
             }
         }
@@ -5064,6 +5068,15 @@ public class ShortResolver {
                   true);
             ((mekwars.server.campaign.mercenaries.MercHouse) player.getMyHouse()).endContract(player);
         }
+    }
+
+    /**
+     * @param operation the operation that was resolved last
+     *
+     * @return {@code true} if the attacker has won, {@code false} for the defender, or {@code null} for a draw
+     */
+    @Nullable Boolean hasAttackerWon(ShortOperation operation) {
+        return drawGame ? null : Boolean.valueOf(attackerisWinner(operation));
     }
 
     private boolean attackerisWinner(ShortOperation so) {

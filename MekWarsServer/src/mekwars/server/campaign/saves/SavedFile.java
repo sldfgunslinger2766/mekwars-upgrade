@@ -316,20 +316,54 @@ public final class SavedFile {
      * @throws IOException          if the file cannot be read at the moment
      */
     public static String readOrRestore(Path file) throws IOException {
+        return readOrRestore(file, text -> text);
+    }
+
+    /**
+     * Turns the content of a file into an object.
+     *
+     * @param <T> the type of the object
+     */
+    @FunctionalInterface
+    public interface Parser<T> {
+        /**
+         * @param text the content
+         *
+         * @return the object
+         *
+         * @throws DamagedSaveException if the content makes no sense
+         */
+        T parse(String text) throws DamagedSaveException;
+    }
+
+    /**
+     * Reads an object from a file, or from its backup if the file is damaged or its content makes no sense. The backup then
+     * takes the place of the file.
+     *
+     * @param file   the file
+     * @param parser makes the object
+     * @param <T>    the type of the object
+     *
+     * @return the object
+     *
+     * @throws DamagedSaveException if the backup is damaged or missing, too. The damaged file has been copied.
+     * @throws IOException          if the file cannot be read at the moment
+     */
+    public static <T> T readOrRestore(Path file, Parser<T> parser) throws IOException {
         try {
-            return read(file);
+            return parser.parse(read(file));
         } catch (DamagedSaveException ex) {
             LOGGER.error("The file {} is damaged: {}", file, ex.getMessage());
             keepDamaged(file);
-            String text;
+            T content;
             try {
-                text = readBackup(file);
+                content = parser.parse(readBackup(file));
             } catch (IOException backupProblem) {
                 ex.addSuppressed(backupProblem);
                 throw ex;
             }
             restore(file);
-            return text;
+            return content;
         }
     }
 

@@ -61,6 +61,8 @@ public record ChaosValue(Kind kind, double least, double most, int fewest, int l
         DECIMAL,
         /** One of several texts. */
         CHOICE,
+        /** The name of something that the operator has, such as a planet. */
+        NAME,
         /** Whole numbers, separated by commas. */
         NUMBERS,
         /** Support points and handicap with a colon between them, such as {@code 300:12, 700:28}. */
@@ -73,6 +75,8 @@ public record ChaosValue(Kind kind, double least, double most, int fewest, int l
 
     /** {@code true} or {@code false}. */
     public static final ChaosValue SWITCH = new ChaosValue(Kind.SWITCH, 0, 0, 0, 0, List.of());
+    /** The name of something that the operator has. It is not checked if it exists. */
+    public static final ChaosValue NAME = new ChaosValue(Kind.NAME, 0, 0, 0, 0, List.of());
     /** The levels of a named pilot; each one needs more points than the one before. */
     public static final ChaosValue LEVELS = new ChaosValue(Kind.LEVELS, 0, 0, 0, 0, List.of());
 
@@ -82,6 +86,8 @@ public record ChaosValue(Kind kind, double least, double most, int fewest, int l
     /** A step of a contract term that cannot be chosen. */
     static final String NOT_POSSIBLE = "-";
 
+    /** Without the characters that separate settings and arguments of commands. */
+    private static final Pattern NAME_PATTERN = Pattern.compile("[^\\s#|*$\\p{Cntrl}]([^#|*$\\p{Cntrl}]{0,98}[^\\s#|*$\\p{Cntrl}])?");
     private static final Pattern WHOLE_NUMBER = Pattern.compile("-?[0-9]{1,9}");
     private static final Pattern TRACKS_IN_MONTHS = Pattern.compile("[0-9](-[0-9])*");
     private static final Pattern DECIMAL_NUMBER = Pattern.compile("-?[0-9]{1,9}(\\.[0-9]{1,9})?");
@@ -134,6 +140,7 @@ public record ChaosValue(Kind kind, double least, double most, int fewest, int l
         return switch (kind) {
             case SWITCH -> "true".equals(text) || "false".equals(text);
             case CHOICE -> choices.contains(text);
+            case NAME -> NAME_PATTERN.matcher(text).matches();
             case NUMBER -> WHOLE_NUMBER.matcher(text).matches() && isInRange(text);
             case DECIMAL -> DECIMAL_NUMBER.matcher(text).matches() && isInRange(text);
             case NUMBERS -> areNumbers(split(text));

@@ -50,20 +50,22 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.fronts.Fronts;
+import mekwars.server.campaign.fronts.SFront;
 
 /**
  * Collects what one action changes, such as a command or the result of a battle, and saves all of it together at the end.
  * After a crash either the whole action is saved or nothing of it, so that no unit is lost or doubled.
  * <pre>
  * try (SaveGroup group = SaveGroup.begin()) {
- *     // change players, factions and planets
+ *     // change players, factions, planets and fronts
  * }
  * </pre>
  * The group belongs to the thread that began it. A group within another one is part of it. When {@link PlayerFiles#save} is
  * called in a group, the player is only noted. An exception does not undo anything: what has been changed until then is
  * saved, because the campaign goes on with it.
  * <p>
- * If two threads change the same player, faction or planet at the same time, the first one to end leaves its part to the
+ * If two threads change the same player, faction, planet or front at the same time, the first one to end leaves its part to the
  * other, which saves both.
  */
 public final class SaveGroup implements AutoCloseable {
@@ -76,6 +78,7 @@ public final class SaveGroup implements AutoCloseable {
     private final Map<String, Optional<SPlayer>> players = new LinkedHashMap<>();
     private final Set<SHouse> factions = new LinkedHashSet<>();
     private final Set<SPlanet> planets = new LinkedHashSet<>();
+    private final Set<SFront> fronts = new LinkedHashSet<>();
     private int depth = 1;
     private boolean isWriting = false;
 
@@ -157,6 +160,21 @@ public final class SaveGroup implements AutoCloseable {
         }
     }
 
+    /**
+     * Notes that the campaign on a front has changed. Call it only in an action, because fronts are not saved regularly.
+     *
+     * @param front the campaign
+     */
+    public static void addFront(SFront front) {
+        SaveGroup group = CURRENT.get();
+        if (group == null) {
+            throw new IllegalStateException("The change of a front needs an action");
+        }
+        synchronized (OPEN) {
+            group.fronts.add(front);
+        }
+    }
+
     void addPlayer(SPlayer player) {
         synchronized (OPEN) {
             players.put(toKey(player.getName()), Optional.of(player));
@@ -195,13 +213,15 @@ public final class SaveGroup implements AutoCloseable {
     private boolean sharesWith(SaveGroup other) {
         return players.keySet().stream().anyMatch(other.players::containsKey)
                      || factions.stream().anyMatch(other.factions::contains)
-                     || planets.stream().anyMatch(other.planets::contains);
+                     || planets.stream().anyMatch(other.planets::contains)
+                     || fronts.stream().anyMatch(other.fronts::contains);
     }
 
     private void takeOver(SaveGroup other) {
         players.putAll(other.players);
         factions.addAll(other.factions);
         planets.addAll(other.planets);
+        fronts.addAll(other.fronts);
     }
 
     private void writeAndForget() {
@@ -218,12 +238,16 @@ public final class SaveGroup implements AutoCloseable {
         Map<String, Optional<SPlayer>> savedPlayers;
         List<SHouse> savedFactions;
         List<SPlanet> savedPlanets;
+        List<SFront> savedFronts;
         synchronized (OPEN) {
             savedPlayers = new LinkedHashMap<>(players);
             savedFactions = List.copyOf(factions);
             savedPlanets = List.copyOf(planets);
+            savedFronts = List.copyOf(fronts);
         }
-        if (savedPlayers.isEmpty() && savedFactions.isEmpty() && savedPlanets.isEmpty()) {
+        boolean isEmpty = savedPlayers.isEmpty() && savedFactions.isEmpty() && savedPlanets.isEmpty()
+                                && savedFronts.isEmpty();
+        if (isEmpty) {
             return;
         }
 
@@ -246,6 +270,14 @@ public final class SaveGroup implements AutoCloseable {
         for (SPlanet planet : savedPlanets) {
             if (campaign.getData().getPlanet(planet.getId()) == planet) {
                 isComplete &= add(changes, planet.getName(), () -> FileChange.of(planet, CampaignMain.getPlanetFile(planet), () -> planet + System.lineSeparator()));
+            }
+        }
+        for (SFront front : savedFronts) {
+            Fronts all = campaign.getFronts();
+            String key = front.getFront().key();
+            // the next campaign on the same front has the same file
+            if (all.getCampaign(key) == front) {
+                isComplete &= add(changes, key, () -> FileChange.of(front, all.getFile(key), front::toText));
             }
         }
         if (isComplete) {

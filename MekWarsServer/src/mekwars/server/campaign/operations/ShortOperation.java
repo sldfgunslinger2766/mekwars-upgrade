@@ -51,6 +51,7 @@ import java.awt.Dimension;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TreeMap;
@@ -59,6 +60,7 @@ import java.util.Vector;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import jakarta.annotation.Nullable;
 import megamek.common.planetaryConditions.Atmosphere;
 import megamek.common.planetaryConditions.BlowingSand;
 import megamek.common.planetaryConditions.EMI;
@@ -87,6 +89,7 @@ import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.bot.BotPlayers;
+import mekwars.server.campaign.fronts.FrontReference;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.util.StringUtil;
 
@@ -225,9 +228,36 @@ public class ShortOperation implements Comparable<Object> {
     private int defenderConventionalMinefields = 0;
     private int defenderVibraMinefields = 0;
 
+    /** The battle on a front to which this operation belongs, or {@code null} */
+    private final FrontReference frontBattle;
+
     // CONSTRUCTOR
     public ShortOperation(String opName, SPlanet target, SPlayer initiator, SArmy attackingArmy,
           ArrayList<SArmy> possibleDefenders, int shortID, int longID, boolean fromReserve) {
+        this(opName, target, initiator, attackingArmy, possibleDefenders, shortID, longID, fromReserve, null, List.of());
+    }
+
+    /**
+     * Creates an operation for a battle on a front, for which nobody else can join or defend.
+     *
+     * @param opName        the name of the operation
+     * @param target        the planet, which only gives the place
+     * @param attacker      the player who attacks
+     * @param attackingArmy the army of this player
+     * @param shortID       the number of the operation
+     * @param frontBattle   the battle on the front
+     * @param terrains      the names of the terrains of the region, or an empty list for those of the planet
+     */
+    public ShortOperation(String opName, SPlanet target, SPlayer attacker, SArmy attackingArmy, int shortID,
+          FrontReference frontBattle, List<String> terrains) {
+        this(opName, target, attacker, attackingArmy, new ArrayList<>(), shortID, -1, true, frontBattle, terrains);
+    }
+
+    private ShortOperation(String opName, SPlanet target, SPlayer initiator, SArmy attackingArmy,
+          ArrayList<SArmy> possibleDefenders, int shortID, int longID, boolean fromReserve,
+          @Nullable FrontReference frontBattle, List<String> terrains) {
+
+        this.frontBattle = frontBattle;
 
         // save params
         targetWorld = target;
@@ -248,6 +278,7 @@ public class ShortOperation implements Comparable<Object> {
         BattleTerrain terrain = BattleTerrain.choose(targetWorld.getEnvironments(),
               CampaignMain.campaignMain.getOpsManager().getOperation(opName),
               CampaignMain.campaignMain.getBooleanConfig("UseStaticMaps"),
+              CampaignMain.campaignMain.getRandom()).inRegion(terrains, CampaignMain.campaignMain.getData(),
               CampaignMain.campaignMain.getRandom());
         playContinent = terrain.continent();
         playEnvironment = terrain.environment();
@@ -2923,6 +2954,11 @@ public class ShortOperation implements Comparable<Object> {
     public void setFinishingBV(int i) {
         finishingBV = i;
         modHeader += " / Finish BV: " + i;
+    }
+
+    /** @return the battle on a front to which this operation belongs, or {@code null} */
+    public @Nullable FrontReference getFrontBattle() {
+        return frontBattle;
     }
 
     public boolean isFromReserve() {

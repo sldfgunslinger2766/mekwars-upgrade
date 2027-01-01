@@ -38,6 +38,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import mekwars.common.campaign.fronts.FixedTrack.Condition;
 import mekwars.common.chaos.ForceAdvantage;
@@ -51,7 +52,10 @@ import org.w3c.dom.Node;
  */
 public final class FrontXml {
     /** Change this only if older versions of the program would misunderstand a new file. */
-    private static final String FORMAT_VERSION = "1";
+    static final String FORMAT_VERSION = "1";
+
+    /** Keys of fronts are names of files, too. */
+    private static final Pattern FRONT_KEY = Pattern.compile("[A-Za-z0-9_-]{1,60}");
 
     private FrontXml() {}
 
@@ -70,7 +74,9 @@ public final class FrontXml {
             String key = getAttribute(element, "key");
             String attacker = element.getAttribute("attacker");
             FrontTrack track = new FrontTrack(key, getName(element), getCost(element),
-                  attacker.isEmpty() ? null : find(FrontSide.class, attacker), "true".equals(element.getAttribute("once")));
+                  attacker.isEmpty() ? null : find(FrontSide.class, attacker), "true".equals(element.getAttribute("once")),
+                  "DEFENDER".equals(element.getAttribute("first")), getPercent(element, "percent"),
+                  getPercent(element, "opposingPercent"), element.getAttribute("operation").strip());
             if (tracks.put(key, track) != null) {
                 throw new IOException("Two tracks with the key " + key);
             }
@@ -90,6 +96,10 @@ public final class FrontXml {
      */
     public static Front readFront(byte[] file, Map<String, FrontTrack> tracks) throws IOException {
         Element root = parse(file, "front");
+        String key = getAttribute(root, "key");
+        if (!FRONT_KEY.matcher(key).matches()) {
+            throw new IOException("The key of a front can only have letters, digits, - and _: " + key);
+        }
         Element invader = getChild(root, "invader");
         Element defender = getChild(root, "defender");
         Map<String, FrontRegion> regions = new LinkedHashMap<>();
@@ -100,10 +110,11 @@ public final class FrontXml {
             }
         }
         try {
-            return new Front(getAttribute(root, "key"), getName(root), getName(invader), getName(defender),
+            return new Front(key, getName(root), getName(invader), getName(defender),
                   find(ForceAdvantage.class, getAttribute(invader, "advantage")),
                   find(ForceAdvantage.class, getAttribute(defender, "advantage")),
-                  getAttributes(root, "start", "region"), regions, tracks, root.getAttribute("drawTrack"));
+                  getAttributes(root, "start", "region"), regions, tracks, root.getAttribute("drawTrack"),
+                  root.getAttribute("operation").strip(), root.getAttribute("planet").strip());
         } catch (IllegalArgumentException ex) {
             throw new IOException(ex.getMessage(), ex);
         }
@@ -129,7 +140,7 @@ public final class FrontXml {
         }
     }
 
-    private static Element parse(byte[] file, String rootName) throws IOException {
+    static Element parse(byte[] file, String rootName) throws IOException {
         Element root = SafeXml.parse(file);
         if (!rootName.equals(root.getTagName()) || !FORMAT_VERSION.equals(root.getAttribute("version"))) {
             throw new IOException("Not a file with <" + rootName + " version=\"" + FORMAT_VERSION + "\">");
@@ -137,7 +148,7 @@ public final class FrontXml {
         return root;
     }
 
-    private static List<Element> getChildren(Element parent, String tag) {
+    static List<Element> getChildren(Element parent, String tag) {
         List<Element> children = new ArrayList<>();
         for (Node node = parent.getFirstChild(); node != null; node = node.getNextSibling()) {
             if ((node instanceof Element element) && tag.equals(element.getTagName())) {
@@ -147,7 +158,7 @@ public final class FrontXml {
         return children;
     }
 
-    private static Element getChild(Element parent, String tag) throws IOException {
+    static Element getChild(Element parent, String tag) throws IOException {
         List<Element> children = getChildren(parent, tag);
         if (children.size() != 1) {
             throw new IOException("<" + parent.getTagName() + "> needs one <" + tag + ">");
@@ -155,7 +166,7 @@ public final class FrontXml {
         return children.getFirst();
     }
 
-    private static List<String> getAttributes(Element parent, String tag, String attribute) throws IOException {
+    static List<String> getAttributes(Element parent, String tag, String attribute) throws IOException {
         List<String> values = new ArrayList<>();
         for (Element element : getChildren(parent, tag)) {
             values.add(getAttribute(element, attribute));
@@ -167,7 +178,7 @@ public final class FrontXml {
         return getAttribute(element, "name");
     }
 
-    private static String getAttribute(Element element, String attribute) throws IOException {
+    static String getAttribute(Element element, String attribute) throws IOException {
         String value = element.getAttribute(attribute).strip();
         if (value.isEmpty() || value.chars().anyMatch(Character::isISOControl)) {
             throw new IOException("<" + element.getTagName() + "> needs the attribute " + attribute);
@@ -183,7 +194,19 @@ public final class FrontXml {
         return Integer.parseInt(cost);
     }
 
-    private static <T extends Enum<T>> T find(Class<T> type, String name) throws IOException {
+    /** @return the number, or 0 if the attribute is missing and the setting of the server counts */
+    private static int getPercent(Element element, String attribute) throws IOException {
+        String percent = element.getAttribute(attribute).strip();
+        if (percent.isEmpty()) {
+            return 0;
+        }
+        if (!percent.matches("[1-9]\\d{0,2}")) {
+            throw new IOException("Not a percentage: " + percent);
+        }
+        return Integer.parseInt(percent);
+    }
+
+    static <T extends Enum<T>> T find(Class<T> type, String name) throws IOException {
         try {
             return Enum.valueOf(type, name);
         } catch (IllegalArgumentException ex) {

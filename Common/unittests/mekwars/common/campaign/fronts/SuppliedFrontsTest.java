@@ -91,7 +91,7 @@ class SuppliedFrontsTest {
     void theTracksHaveTheirCosts() throws IOException {
         Map<String, FrontTrack> tracks = readTracks();
 
-        assertEquals(new FrontTrack("Assault", "Assault", 500, null, false), tracks.get("Assault"));
+        assertEquals(new FrontTrack("Assault", "Assault", 500, null, false, false, 0, 0, ""), tracks.get("Assault"));
         assertEquals(FrontSide.INVADER, tracks.get("BloodyBasinPass").fixedAttacker());
         assertTrue(tracks.get("DezgraDemolition").isOnlyOnce());
     }
@@ -111,5 +111,34 @@ class SuppliedFrontsTest {
         Map<String, FrontTrack> tracks = readTracks();
 
         assertThrows(IOException.class, () -> FrontXml.readFront(broken, tracks));
+    }
+
+    /** What a file says counts more than the settings of the server. */
+    @Test
+    void aFileCanNameItsOwnOperationPlanetAndSizes() throws IOException {
+        FrontBattleRules rules = new FrontBattleRules("Front", "Tukayyid", false, 33, 100, 30, true);
+        Front supplied = read("ClanWolf");
+        FrontTrack recon = supplied.tracks().get("Recon");
+        assertEquals("Front", rules.getOperation(supplied, recon));
+        assertEquals("Tukayyid", rules.getPlanet(supplied));
+        assertEquals(33, rules.getPercent(recon));
+        assertEquals(FrontSide.INVADER, recon.getFirst(FrontSide.INVADER));
+
+        String tracks = Files.readString(FOLDER.resolve("tracks.xml")).replace("key=\"Recon\"",
+              "key=\"Recon\" first=\"DEFENDER\" percent=\"25\" opposingPercent=\"125\" operation=\"Scouting\"");
+        String file = Files.readString(FOLDER.resolve("ClanWolf.xml")).replace("key=\"ClanWolf\"",
+              "key=\"ClanWolf\" operation=\"Raid\" planet=\"Terra\"");
+        Front own = FrontXml.readFront(file.getBytes(StandardCharsets.UTF_8),
+              FrontXml.readTracks(tracks.getBytes(StandardCharsets.UTF_8)));
+
+        FrontTrack scouting = own.tracks().get("Recon");
+        assertEquals("Scouting", rules.getOperation(own, scouting));
+        assertEquals("Raid", rules.getOperation(own, own.tracks().get("Assault")));
+        assertEquals("Terra", rules.getPlanet(own));
+        assertEquals(25, rules.getPercent(scouting));
+        assertEquals(125, rules.getOpposingPercent(scouting));
+        assertEquals(FrontSide.DEFENDER, scouting.getFirst(FrontSide.INVADER));
+        assertThrows(IOException.class, () -> FrontXml.readTracks(tracks.replace("\"25\"", "\"0\"")
+                                                                        .getBytes(StandardCharsets.UTF_8)));
     }
 }

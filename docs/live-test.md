@@ -13,6 +13,7 @@ problems that only exist on Linux.
 4. Plays a battle on a dedicated host (`startDedicatedHost`), one on the host of a player, and one against a bot. The
    players walk on, stand still for a round and agree on a winner. The bot is undamaged and must refuse to give up, so
    the player does. The server has to book the result.
+   A fourth battle is for a front: both players say that they are ready, the dice decide, and both choose their army.
 5. Leaves another battle against a bot for good. The bot has to win and get a unit, and the player has to be free again.
 6. Closes the clients and checks that they saved the passwords encrypted.
 7. Takes the file of a unit away, and starts the server twice: without the file and with it. The player logs in and out

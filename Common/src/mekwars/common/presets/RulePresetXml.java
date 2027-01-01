@@ -34,7 +34,7 @@
 package mekwars.common.presets;
 
 import java.io.IOException;
-import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -43,12 +43,7 @@ import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.regex.Pattern;
 import javax.xml.parsers.ParserConfigurationException;
-import javax.xml.transform.OutputKeys;
-import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerException;
-import javax.xml.transform.TransformerFactory;
-import javax.xml.transform.dom.DOMSource;
-import javax.xml.transform.stream.StreamResult;
 
 import mekwars.common.util.SafeXml;
 import org.w3c.dom.Document;
@@ -101,11 +96,7 @@ public final class RulePresetXml {
             append(root, DESCRIPTION, preset.description());
             preset.values().forEach((setting, value) -> append(root, SETTING, value).setAttribute(NAME, setting));
 
-            Transformer transformer = TransformerFactory.newDefaultInstance().newTransformer();
-            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
-            StringWriter text = new StringWriter();
-            transformer.transform(new DOMSource(document), new StreamResult(text));
-            return text.toString();
+            return SafeXml.toText(document, StandardCharsets.UTF_8);
         } catch (ParserConfigurationException | TransformerException ex) {
             throw new RulePresetException(ex.getMessage(), ex);
         }

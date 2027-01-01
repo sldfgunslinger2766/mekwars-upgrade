@@ -163,7 +163,8 @@ public class ShortValidator {
     /** The army has units that must be repaired first, or that miss the next battle. */
     public static final int SFAIL_COMMON_UNITS_NOT_READY = 11;
 
-    // public static final int SFAIL_COMMON = 12;
+    /** Players cannot attack with the operation, because it is for battles on fronts. */
+    public static final int SFAIL_COMMON_ONLY_FOR_FRONTS = 12;
     // public static final int SFAIL_COMMON = 13;
     // public static final int SFAIL_COMMON = 14;
     // public static final int SFAIL_COMMON = 15;
@@ -958,6 +959,9 @@ public class ShortValidator {
         if (isSpaceForbidden) {
             failureReasons.add(SFAIL_COMMON_NO_SPACE_BATTLES);
         }
+        if (o.getBooleanValue("OnlyForFronts")) {
+            failureReasons.add(SFAIL_COMMON_ONLY_FOR_FRONTS);
+        }
 
         boolean solCanAttack = o.getBooleanValue("AllowSOLToUse");
         boolean nonConqCanAttack = o.getBooleanValue("AllowNonConqToUse");
@@ -1613,6 +1617,9 @@ public class ShortValidator {
 
             case SFAIL_COMMON_UNITS_NOT_READY:
                 return MESSAGES.getString("unitsNotReady");
+
+            case SFAIL_COMMON_ONLY_FOR_FRONTS:
+                return MESSAGES.getString("onlyForFronts");
 
             /*
              * ATTACK failure causes
