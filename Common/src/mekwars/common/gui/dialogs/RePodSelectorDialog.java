@@ -95,6 +95,7 @@ import megamek.logging.MMLogger;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.CMainFrame;
 import mekwars.common.gui.MekInfo;
+import mekwars.common.gui.SupportPrices;
 import mekwars.common.util.SpringLayoutHelper;
 import mekwars.common.util.UnitUtils;
 
@@ -466,6 +467,9 @@ public class RePodSelectorDialog extends JFrame
         String chassisMods = chassisList.get(UnitUtils.getMekSummaryFileName(mekSummary));
 
         java.util.StringTokenizer mods = new java.util.StringTokenizer(chassisMods, "$");
+        if (SupportPrices.areUsed(client)) {
+            return result + String.format(" %s SP", mods.nextToken());
+        }
         result += String.format(" %s", makeLength(mods.nextToken() + client.moneyOrFluMessage(true, true, -1), 5));
         result += String.format(" %s", makeLength(String.format("%scp", mods.nextToken()), 7));
         result += String.format(" %s", makeLength(mods.nextToken() + client.moneyOrFluMessage(false, true, -1), 5));

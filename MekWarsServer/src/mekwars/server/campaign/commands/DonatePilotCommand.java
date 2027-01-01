@@ -35,6 +35,7 @@ package mekwars.server.campaign.commands;
 
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.saves.SaveGroup;
 
@@ -97,7 +98,7 @@ public class DonatePilotCommand implements Command {
             return;
         }
         int mechdonateprize = 0;
-        if (Boolean.parseBoolean(house.getConfig("DonatingCostsBills"))) {
+        if (Boolean.parseBoolean(house.getConfig("DonatingCostsBills")) && !SupportEconomy.isEnabled()) {
             mechdonateprize = Integer.parseInt(house.getConfig("CostToBuyNewPilot")) / 2;
             int infToDonate = weightClass * 2;
             if ((p.getMoney() >= mechdonateprize) && (p.getInfluence() >= infToDonate)) {

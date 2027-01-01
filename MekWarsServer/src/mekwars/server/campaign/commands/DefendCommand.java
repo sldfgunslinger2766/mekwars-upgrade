@@ -213,7 +213,7 @@ public class DefendCommand implements Command {
         }
         // the player can have spent the points since the attack was announced
         if (!BattlePoints.canJoin(dp, o)) {
-            CampaignMain.campaignMain.toUser("AM:" + BattlePoints.getText("cannotJoin"), Username, true);
+            CampaignMain.campaignMain.toUser("AM:" + BattlePoints.getRefusal("cannotJoin"), Username, true);
             return;
         }
         // a bot or another player can take the defense at the same time

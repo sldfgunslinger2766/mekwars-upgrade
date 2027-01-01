@@ -107,6 +107,22 @@ class OperationThreadsTest {
     }
 
     @Test
+    void defendersSeeTheWarchestPointsOfABattle() {
+        campaign.set("CampaignSystem", "ChaosCampaign").set("ChaosBattleCost", 600).set("ChaosBothSidesPay", true);
+        Operation raid = new Operation("Raid", new DefaultOperation(), new Properties());
+        when(campaign.operations().getOperation("Raid")).thenReturn(raid);
+        when(hanse.getWarchestPoints()).thenReturn(700);
+        OpsChickenThread thread = new OpsChickenThread(hanse, 7, "Raid", "Attack!");
+
+        assertTrue(thread.generateAttackLinks().contains("This battle costs you 600 WP. You have 700 WP."));
+        assertEquals("CC|AT|7|-1|WP=600", thread.generateAttackDialogCall());
+
+        campaign.set("CampaignSystem", "Classic");
+        assertFalse(thread.generateAttackLinks().contains("WP"));
+        assertEquals("CC|AT|7|-1", thread.generateAttackDialogCall());
+    }
+
+    @Test
     void disconnectionNeedsTwoPlayers() {
         assertThrows(NullPointerException.class, () -> new OpsDisconnectionThread(1, "Theodore", null, 0));
         assertThrows(NullPointerException.class, () -> new OpsDisconnectionThread(1, "null", "Hanse", 0));

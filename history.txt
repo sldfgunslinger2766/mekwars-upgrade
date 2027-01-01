@@ -28,6 +28,39 @@ New MM 0.49
 + Pain Shunt works in battles. Before, MegaMek did not know the name that MekWars used, and the unit could not take part.
 + An ability that MegaMek does not know no longer keeps a unit out of a battle. The log names it.
 + The base skills of a faction (its new pilots) work at once, not only after a restart of the server.
++ Chaos Campaign: technicians, bays, parts, the black market, influence and reward points do not exist in campaigns
+  with support points. Their commands are refused with the reason, and all units are always maintained. Nobody gets
+  free units (welfare). Custom rules with Classic prices or repairs do not work with support points yet; the log warns
+  about it.
++ Chaos Campaign: units are bought, sold and reconfigured for SP, with the prices on the pages of the Chaos Campaign. Since the
+  price depends on the unit, buying a new or used unit first shows an offer, which stays the same until the player buys it
+  or the month ends. Units still need the components of the faction.
+  - Crews: players choose green, regular or veteran personnel and pay for it, as in the books, or the faction sends any
+    crew, which costs the price for its skill (ChaosCrewChoice, MercenaryCrewChoice). New settings for the skills:
+    Chaos/Mercenary...GreenSkills, RegularSkills and VeteranSkills. Infantry and ProtoMek pilots are always green unless
+    ...ExperiencedTroops is on. With AllowPersonalPilotQueues units come without pilots.
+  - Used units cost the price of a new one x UsedPurchaseCostMulti, but never less than they bring when they are sold.
+  - Scrapping is selling: intact and damaged units have their own percentages. ScrapsAllowed 0 forbids it; the limit for each
+    tick does not count. Giving a unit to the faction is free.
+  - Pilots for the own barracks are hired like crews, one at a time. The presets of the Chaos Campaign turn on
+    AllowPersonalPilotQueues.
+  - Without own barracks the successor of a dismissed pilot is hired and paid like a new crew, or free if
+    Chaos/MercenaryPaidReplacement is off.
+  - Units after the start of the campaign have no crew: salvaged ones, gifts, and those whose crew died. This counts for
+    all types of units. Players hire a crew with the menu of the unit or hirecrew, and an empty unit cannot fight. Bots
+    still get crews for free, and a unit that a player gives to another keeps its crew. Off: Chaos/MercenaryHiredCrews.
+  - Pilots always keep their wounds after a battle, and do not heal with time. healpilot heals one wound for SP, up to
+    Chaos/MercenaryHealWoundsPerMonth for each pilot and month. AllowPilotDamageToTransfer does not count.
+  - In a month without a battle, all pilots train for the price of those who did not fight.
+  - The client shows SP instead of CBills: prices for selling, healing and other configurations in the menus, and a price
+    list in the help. Whatever needs CBills, influence, reward points, technicians or parts is hidden. The list of pilots
+    shows their wounds, and heals them with the right mouse button.
+  - Players without enough WP can enter a battle on debt: their WP go below 0, and WP that they earn pay it off. Not for
+    two battles in a row; they can sell units and buy WP, or sit out, and then the next battle pays half. Debt never pays
+    for units, repairs or training. New settings "Debt" on the page of the Chaos Campaign (off in the preset Tukayyid).
+  - Defenders see what a battle costs in WP before they accept it, in the chat and in the window for the defense.
+  - Costs without a price in the books are free: removing players from the no-play list, and dismissing pilots. Defection
+    takes DefectionCBillLossPercent from the SP.
 + Chaos Campaign: players have support points (SP), and the training of pilots costs SP instead of experience, for gunnery,
   piloting and special abilities. The prices are on the pages of the Chaos Campaign (new: ChaosAbilityPrice,
   MercenaryAbilityPrice). "Players Level Pilots" must be on; an ability is for sale if its number for the unit type is above

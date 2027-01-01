@@ -63,8 +63,8 @@ class PersonnelPanelTest {
         model.setPilots(PersonnelPanel.createRows(queues.getAllPilots(), List.of()));
 
         assertEquals(2, model.getRowCount());
-        assertEquals(List.of("Ada", "Unassigned", "Mek", Unit.LIGHT, 3, 4, "Marksman, Dodge", 120), getRow(0));
-        assertEquals(List.of("Ben", "Unassigned", "Aero", Unit.HEAVY, 4, 5, "Weapon Specialist PPC", 0), getRow(1));
+        assertEquals(List.of("Ada", "Unassigned", "Mek", Unit.LIGHT, 3, 4, "Marksman, Dodge", 120, 0), getRow(0));
+        assertEquals(List.of("Ben", "Unassigned", "Aero", Unit.HEAVY, 4, 5, "Weapon Specialist PPC", 0, 0), getRow(1));
     }
 
     @Test
@@ -86,7 +86,7 @@ class PersonnelPanelTest {
         model.setPilots(PersonnelPanel.createRows(List.of(), List.of(piloted, vacant, vehicle)));
 
         assertEquals(1, model.getRowCount());
-        assertEquals(List.of("Cara", "Atlas AS7-D (#17)", "Mek", Unit.ASSAULT, 4, 5, "", 0), getRow(0));
+        assertEquals(List.of("Cara", "Atlas AS7-D (#17)", "Mek", Unit.ASSAULT, 4, 5, "", 0, 0), getRow(0));
     }
 
     private static CUnit createUnit(int id, int type, String pilotName) {
@@ -104,6 +104,16 @@ class PersonnelPanelTest {
         unit.setWeightClass(Unit.ASSAULT);
         unit.setPilot(new Pilot(pilotName, 4, 5));
         return unit;
+    }
+
+    @Test
+    void theCommandForHealingFindsThePilot() {
+        queues.fromString("2$" + LIGHT_MEK_PILOT + "$" + LIGHT_MEK_PILOT + "$0$1$" + LIGHT_MEK_PILOT + "$0$" + NO_PILOTS
+                                + NO_PILOTS);
+        List<String> places = PersonnelPanel.createRows(queues.getAllPilots(), List.of(createUnit(17, Unit.MEK, "Cara")))
+                                    .stream().map(PersonnelPanel.PilotRow::place).toList();
+
+        assertEquals(List.of("barracks#0#0#0", "barracks#0#0#1", "barracks#0#2#0", "unit#17"), places);
     }
 
     @Test

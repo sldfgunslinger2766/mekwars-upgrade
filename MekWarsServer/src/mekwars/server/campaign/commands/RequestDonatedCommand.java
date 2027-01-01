@@ -55,6 +55,7 @@ import mekwars.common.util.UnitUtils;
 import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.RepairShop;
+import mekwars.server.campaign.chaos.UnitTrade;
 import mekwars.server.campaign.pilot.SPilot;
 
 /**
@@ -100,6 +101,16 @@ public class RequestDonatedCommand implements Command {
 
         // get the weightclass
         String weightstring = command.nextToken().toUpperCase();
+        UnitTrade.Order order = null;
+        if (UnitTrade.isOrder(weightstring)) {
+            order = UnitTrade.findOrder(p, command);
+            if (order == null) {
+                return;
+            }
+            // check everything again, as if the player asked for the unit now
+            command = order.getRequest();
+            weightstring = command.nextToken();
+        }
         try {
             weightclass = Integer.parseInt(weightstring);
         } catch (Exception ex) {
@@ -185,6 +196,12 @@ public class RequestDonatedCommand implements Command {
             CampaignMain.campaignMain.toUser(result.toString(), Username, true);
             return;
         }// end if(has an unmaintained unit)
+
+        if (UnitTrade.isEnabled()) {
+            house.addUnit(u, false);// it stays in the bay until the player accepts the offer
+            UnitTrade.requestUsed(p, u, order);
+            return;
+        }
 
         // get money and inf costs.
         int unitCbills = Math.round(Float.parseFloat(house.getConfig("UsedPurchaseCostMulti")) *

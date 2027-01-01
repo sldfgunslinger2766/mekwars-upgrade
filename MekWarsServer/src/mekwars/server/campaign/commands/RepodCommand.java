@@ -65,6 +65,7 @@ import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SUnit;
+import mekwars.server.campaign.chaos.UnitTrade;
 import mekwars.server.campaign.pilot.SPilot;
 
 /*
@@ -345,6 +346,12 @@ public class RepodCommand implements Command {
 
                                             }
 
+                                            if (UnitTrade.isEnabled()) {
+                                                repodMoneyMod = UnitTrade.getReconfigurePrice(m, 100);
+                                                repodCompMod = 0;
+                                                repodFluMod = 0;
+                                            }
+
                                             result += Filename +
                                                             "#" +
                                                             repodMoneyMod +
@@ -476,7 +483,12 @@ public class RepodCommand implements Command {
             return;
         }
 
-        if (!global) {
+        boolean isPaidWithSupportPoints = UnitTrade.isEnabled();
+        if (isPaidWithSupportPoints) {
+            if (!UnitTrade.payReconfiguration(p, m, random ? h.getIntegerConfig("RepodRandomMod") : 100)) {
+                return;
+            }
+        } else if (!global) {
 
             String needPartsList = p.getUnitParts().canRepoUnit(m.getEntity(), cm.getEntity()).trim();
             if (CampaignMain.campaignMain.getBooleanConfig("UsePartsRepair") && (needPartsList.length() > 0)) {
@@ -590,7 +602,7 @@ public class RepodCommand implements Command {
         Entity entity = p.getUnit(unitid).getEntity();
 
         // Take the parts for it.
-        if (CampaignMain.campaignMain.getBooleanConfig("UsePartsRepair")) {
+        if (CampaignMain.campaignMain.getBooleanConfig("UsePartsRepair") && !isPaidWithSupportPoints) {
             p.getUnitParts().repoUnit(entity, cm.getEntity());
             CampaignMain.campaignMain.toUser("PL|RPPC|" + p.getUnitParts().toString("|"), Username, false);
         }
@@ -616,6 +628,9 @@ public class RepodCommand implements Command {
                                                " is now " +
                                                StringUtils.aOrAn(cm.getVerboseModelName(), true) +
                                                ".", Username, true);
+        if (isPaidWithSupportPoints) {
+            return;
+        }
         if (!global) {
             if (Boolean.parseBoolean(h.getConfig("RepodUsesComp"))) {
                 CampaignMain.campaignMain.toUser("AM:Repodding cost " +

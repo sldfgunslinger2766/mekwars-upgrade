@@ -51,6 +51,7 @@ package mekwars.server.campaign.commands;
 
 import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.chaos.PilotMarket;
 import mekwars.server.campaign.pilot.SPilot;
 
 /**
@@ -88,7 +89,12 @@ public class BuyPilotsFromHouseCommand implements Command {
             int weightClass = Integer.parseInt(command.nextToken());
             int numberOfPilots = 1;
 
-            if (command.hasMoreTokens()) {numberOfPilots = Integer.parseInt(command.nextToken());}
+            PilotMarket.Order order = null;
+            if (PilotMarket.isEnabled()) {
+                order = PilotMarket.findOrder(command);// one pilot at a time, with a price for each experience
+            } else if (command.hasMoreTokens()) {
+                numberOfPilots = Integer.parseInt(command.nextToken());
+            }
 
             if (p.getPersonalPilotQueue().getPilotQueue(unitType, weightClass).size() > 0
                       && !h.getBooleanConfig("AllowPlayerToBuyPilotsFromHouseWhenPoolIsFull")) {
@@ -108,6 +114,11 @@ public class BuyPilotsFromHouseCommand implements Command {
                             ", or less, pilots in your barracks.",
                       Username,
                       true);
+                return;
+            }
+
+            if (PilotMarket.isEnabled()) {
+                PilotMarket.hire(p, unitType, weightClass, order);
                 return;
             }
 

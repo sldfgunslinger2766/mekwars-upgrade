@@ -49,7 +49,13 @@
 
 package mekwars.server.campaign.commands;
 
+import java.util.List;
+import java.util.Optional;
+
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.chaos.PilotMarket;
+import mekwars.server.campaign.chaos.SupportEconomy;
+import mekwars.server.campaign.months.CampaignMonths;
 import mekwars.server.campaign.pilot.SPilot;
 
 
@@ -131,7 +137,13 @@ public class RetirePilotCommand implements Command {
 
             //check to see if the command was confirmed. used later.
             boolean commandConfirmed = false;
-            if (command.hasMoreElements()) {
+            boolean isReplacementPaid = PilotMarket.isReplacementPaid(p, m);
+            PilotMarket.Order order = null;
+            if (isReplacementPaid) {
+                // the offer for the successor replaces the question
+                order = PilotMarket.findOrder(command);
+                commandConfirmed = true;
+            } else if (command.hasMoreElements()) {
                 if (command.nextToken().equals("CONFIRM")) {commandConfirmed = true;}
             }
 
@@ -167,7 +179,7 @@ public class RetirePilotCommand implements Command {
 
                 //determine costs
                 int numLevelsNeeded = totalSkill - skillForFree;
-                int costPerLevelNeeded = CampaignMain.campaignMain.getIntegerConfig("CostPerLevelToRetireEarly");
+                int costPerLevelNeeded = SupportEconomy.getClassicPrice(CampaignMain.campaignMain.getIntegerConfig("CostPerLevelToRetireEarly"));
                 retirementCost = costPerLevelNeeded * numLevelsNeeded;
 
                 //check to see if early is allowed. if not, break out.
@@ -222,10 +234,23 @@ public class RetirePilotCommand implements Command {
              * can go about the actual retirement now.
              */
 
+            SPilot replacement = null;
+            if (isReplacementPaid) {
+                Optional<String> refusal = CampaignMonths.getRefusal("BUYPILOTSFROMHOUSE", List.of(), Username);
+                if (refusal.isPresent()) {
+                    CampaignMain.campaignMain.toUser(refusal.get(), Username, true);
+                    return;
+                }
+                replacement = PilotMarket.hireReplacement(p, m, order);
+                if (replacement == null) {
+                    return;
+                }
+            }
+
             // Figure out if the pilot is going to take his unit with him
             boolean retireMechToo = false;
             String unitName = m.getModelName();
-            if (!CampaignMain.campaignMain.getBooleanConfig("AllowPersonalPilotQueues") && (
+            if (!isReplacementPaid && !CampaignMain.campaignMain.getBooleanConfig("AllowPersonalPilotQueues") && (
                   CampaignMain.campaignMain.getIntegerConfig("RetiredPilotTakesMechChance") > 0)) {
                 if (CampaignMain.campaignMain.getRandomNumber(100) <=
                           CampaignMain.campaignMain.getIntegerConfig("RetiredPilotTakesMechChance")) {
@@ -267,7 +292,7 @@ public class RetirePilotCommand implements Command {
                 SPilot pilot = new SPilot("Vacant", 99, 99);
                 m.setPilot(pilot);
             } else {//add a new pilot from the queue
-                m.setPilot(p.getMyHouse().getNewPilot(m.getType()));
+                m.setPilot(isReplacementPaid ? replacement : p.getMyHouse().getNewPilot(m.getType()));
                 m.setExperience(0);
             }
 

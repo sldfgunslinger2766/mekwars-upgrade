@@ -68,7 +68,11 @@ import mekwars.common.util.UnitComponents;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.bot.BotPlayers;
+import mekwars.server.campaign.chaos.PilotCare;
+import mekwars.server.campaign.chaos.PilotMarket;
 import mekwars.server.campaign.chaos.PlayerPoints;
+import mekwars.server.campaign.chaos.SupportEconomy;
+import mekwars.server.campaign.chaos.UnitOffers;
 import mekwars.server.campaign.chaos.WarchestExchange;
 import mekwars.server.campaign.market.IBuyer;
 import mekwars.server.campaign.market.ISeller;
@@ -126,6 +130,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     private int experience = 0;
     private int influence = 0; //@salient - changed from 50 to 0, starting flu can be set in SO faction.
     private final PlayerPoints points = new PlayerPoints();
+    private final UnitOffers unitOffers = new UnitOffers();
     private int rewardPoints = 0; // number of rewards a player has. //@salient changed name to rewardPoints
     private int xpTillReward = 0; // counter until next RP injection triggered by XP gains, see XPRollOverCap in server options
     private int xpTillFlu = 0; // @ Salient , same as above. counter until next flu injection triggered by XP gains.
@@ -763,6 +768,9 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * @return the total amount of bays this player has
      */
     public int getTotalMekBays() {// return bay/support number
+        if (SupportEconomy.isEnabled()) {
+            return SupportEconomy.UNLIMITED_BAYS;
+        }
         int numBays = 0;// amount to return
 
         boolean usesXP = Boolean.parseBoolean(getMyHouse().getConfig("UseExperience"));
@@ -857,7 +865,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      */
     public void doMaintainance() {
 
-        if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
+        if (CampaignMain.campaignMain.isUsingAdvanceRepair() || SupportEconomy.isEnabled()) {
             return;
         }
         int increase = Integer.parseInt(getMyHouse().getConfig("MaintainanceIncrease"));
@@ -1734,6 +1742,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      */
     public boolean mayAcquireWelfareUnits() {
 
+        if (SupportEconomy.isEnabled()) {
+            // the books do not know units for free
+            return false;
+        }
+
         if ((getHangarBV() < getMyHouse().getIntegerConfig("WelfareTotalUnitBVCeiling"))
                   && (getMoney() < getMyHouse().getIntegerConfig("WelfareCeiling"))) {
             return true;
@@ -1886,7 +1899,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                              + " free mek tokens. Restock your forces before continuing.");
             }
 
-            if (restockCB != -1) {
+            if ((restockCB != -1) && !SupportEconomy.isEnabled()) {
                 addMoney(-getMoney()); // clear
                 addMoney(restockCB);
                 toSelf("AM: You have received " +
@@ -2318,6 +2331,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      */
     @Override
     public void addMoney(int i) {
+        SupportEconomy.checkMoney(this, i);
 
         // holder, amount to store.
         int moneyToSet = money + i;
@@ -2335,6 +2349,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         money = moneyToSet;
         CampaignMain.campaignMain.toUser("PL|SM|" + money, name, false);
         setSave();
+    }
+
+    /** @return the units that the faction offers to the player for support points */
+    public UnitOffers getUnitOffers() {
+        return unitOffers;
     }
 
     /** @return the support points and warchest points, with what their exchange has to remember */
@@ -2384,7 +2403,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     /**
-     * Gives warchest points to the player, or takes them away. Nobody can have less than 0. Without a campaign that uses
+     * Gives warchest points to the player, or takes them away. This never leads to debt. Without a campaign that uses
      * warchest points nothing happens.
      *
      * @param amount the warchest points, negative to take them away
@@ -2661,7 +2680,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         this.addExperience(rewardXP, false);
         this.addReward(rewardRP);
         this.addInfluence(rewardFLU);
-        this.addMoney(rewardCB);
+        this.addMoney(SupportEconomy.getClassicPrice(rewardCB));
         this.addMekToken(-rewardMT); // counts up to limit
 
     }
@@ -2730,6 +2749,9 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      */
     @Override
     public int getCurrentTechPayment() {
+        if (SupportEconomy.isEnabled()) {
+            return 0;
+        }
 
         // recalculate if -1
         if (currentTechPayment < 0) {
@@ -3478,7 +3500,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      */
     public void healAllPilots() {
         try {
-            if (!Boolean.parseBoolean(getMyHouse().getConfig("AllowPilotDamageToTransfer"))) {
+            if (!Boolean.parseBoolean(getMyHouse().getConfig("AllowPilotDamageToTransfer")) || PilotCare.isEnabled()) {
                 return;
             }
             long timeGone = System.currentTimeMillis() - lastOnline;// timeGone
@@ -3499,7 +3521,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * @param numberOfHeals the number of ticks
      */
     public void healAllPilots(int numberOfHeals) {
-        if (!Boolean.parseBoolean(getMyHouse().getConfig("AllowPilotDamageToTransfer"))) {
+        if (!Boolean.parseBoolean(getMyHouse().getConfig("AllowPilotDamageToTransfer")) || PilotCare.isEnabled()) {
             return;
         }
         int health = Integer.parseInt(getMyHouse().getConfig("PilotAmountHealedPerTick")) * numberOfHeals;
@@ -3549,7 +3571,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * MedTech heal faster. Nothing happens if the setting {@code AllowPilotDamageToTransfer} is off.
      */
     public void healPilots() {
-        if (!Boolean.parseBoolean(getMyHouse().getConfig("AllowPilotDamageToTransfer"))) {
+        if (!Boolean.parseBoolean(getMyHouse().getConfig("AllowPilotDamageToTransfer")) || PilotCare.isEnabled()) {
             return;
         }
         int health = Integer.parseInt(getMyHouse().getConfig("PilotAmountHealedPerTick"));
@@ -3663,7 +3685,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         }
 
         // normal techs
-        else {
+        else if (!SupportEconomy.isEnabled()) {
             s.append("Technicians (Idle/Total): " + getFreeBays() + "/" + getTotalMekBays() + "<br>");
             s.append("Paid Technicians: " +
                            getTechnicians() +
@@ -4286,7 +4308,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
              * but caused a null b/c fixAmmo() uses .myHouse(), which is null at
              * that point in the unstring.
              */
+            boolean hasTechnicians = !SupportEconomy.isEnabled();
             for (SUnit currU : units) {
+                if (!hasTechnicians && (currU.getStatus() == Unit.STATUS_UNMAINTAINED)) {
+                    currU.setStatus(Unit.STATUS_OK);
+                }
                 fixPilot(currU);
             }
         } catch (Exception ex) {
@@ -4308,13 +4334,17 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      *
      * @param unit
      */
-    private void fixPilot(SUnit unit) {
+    void fixPilot(SUnit unit) {
 
         if (!unit.hasVacantPilot()) {
             return;
         }
 
         if (Boolean.parseBoolean(getMyHouse().getConfig("AllowPersonalPilotQueues")) && unit.isSinglePilotUnit()) {
+            return;
+        }
+
+        if (PilotMarket.areCrewsHired(getName())) {
             return;
         }
 

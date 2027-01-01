@@ -44,12 +44,16 @@ public final class PlayerPoints {
     private static final String SAVE_PREFIX = "wc:";
     private static final String SAVE_SEPARATOR = ":";
     private static final int SAVED_VALUES = 7;
+    private static final int SAVED_VALUES_WITH_DEBT = 11;
     /** The player has not got the points of a new player yet. */
     private static final int NONE = -1;
+    /** The same for WP, which can also be negative. */
+    private static final int NO_WARCHEST = Integer.MIN_VALUE;
+    private static final String SAVED_NO_WARCHEST = "-";
     private static final String NO_PERIOD = "-";
 
     private int supportPoints = NONE;
-    private int warchestPoints = NONE;
+    private int warchestPoints = NO_WARCHEST;
     /** The number of lances or Stars at the first exchange, 0 before it. */
     private int forceSize = 0;
     /** The best modifier for technology with which the player ever exchanged, 0 before the first exchange. */
@@ -58,6 +62,12 @@ public final class PlayerPoints {
     private int exchangedInPeriod = 0;
     /** The WP that the player has paid for battles without a result yet. */
     private int battleDeposit = 0;
+    /** How many battles in a row the player has entered on debt. */
+    private int debtBattles = 0;
+    /** How often the player has sat out since they are in debt. */
+    private int debtSkips = 0;
+    /** The next battle pays less, because the player has sat out in debt. */
+    private boolean hasSkippedInDebt = false;
 
     /**
      * @param start the SP of a new player, for one who never had any
@@ -77,7 +87,7 @@ public final class PlayerPoints {
      * @return the WP
      */
     public synchronized int getWarchestPoints(int start) {
-        if (warchestPoints == NONE) {
+        if (warchestPoints == NO_WARCHEST) {
             warchestPoints = start;
         }
         return warchestPoints;
@@ -98,7 +108,7 @@ public final class PlayerPoints {
     }
 
     /**
-     * Changes the WP, but never to less than 0.
+     * Changes the WP. Taking them away never leads to debt or to more of it; only {@link #payForBattle} does.
      *
      * @param amount how many to add, negative to take them away
      * @param start  the WP of a new player
@@ -107,7 +117,11 @@ public final class PlayerPoints {
      */
     public synchronized int addWarchestPoints(int amount, int start) {
         int before = getWarchestPoints(start);
-        warchestPoints = add(before, amount);
+        int least = Math.min(before, 0);
+        warchestPoints = Math.clamp((long) before + amount, least, Integer.MAX_VALUE);
+        if (warchestPoints >= 0) {
+            debtSkips = 0;
+        }
         return warchestPoints - before;
     }
 
@@ -119,13 +133,16 @@ public final class PlayerPoints {
     /**
      * Takes WP for a battle and remembers them until it has a result.
      *
-     * @param cost  how many the battle costs
-     * @param start the WP of a new player
+     * @param cost   how many the battle costs
+     * @param start  the WP of a new player
+     * @param mayOwe {@code true} if the WP can go below 0
      *
-     * @return how many were really paid, never more than the player has
+     * @return how many were really paid, without debt never more than the player has
      */
-    synchronized int payForBattle(int cost, int start) {
-        int paid = -addWarchestPoints(-cost, start);
+    synchronized int payForBattle(int cost, int start, boolean mayOwe) {
+        int before = getWarchestPoints(start);
+        int paid = mayOwe ? cost : Math.clamp(before, 0, cost);
+        warchestPoints = Math.max(-Integer.MAX_VALUE, before - paid);
         battleDeposit += paid;
         return paid;
     }
@@ -147,6 +164,48 @@ public final class PlayerPoints {
     /** Forgets WP that were paid for a battle, because it has a result. */
     synchronized void spendBattleDeposit(int paid) {
         battleDeposit = Math.max(0, battleDeposit - paid);
+    }
+
+    /** @return how many battles in a row the player has entered on debt */
+    synchronized int getDebtBattles() {
+        return debtBattles;
+    }
+
+    /** @return how often the player has sat out since they are in debt */
+    synchronized int getDebtSkips() {
+        return debtSkips;
+    }
+
+    /**
+     * Counts a battle with a result, before its rewards are paid.
+     *
+     * @param hasCost {@code true} if the player has paid for it
+     *
+     * @return {@code true} if it pays less, because the player has sat out in debt before it
+     */
+    synchronized boolean endBattle(boolean hasCost) {
+        boolean isOnDebt = hasCost && (warchestPoints != NO_WARCHEST) && (warchestPoints < 0);
+        debtBattles = isOnDebt ? (debtBattles + 1) : 0;
+        boolean paysLess = hasSkippedInDebt;
+        hasSkippedInDebt = false;
+        return paysLess;
+    }
+
+    /**
+     * Notes that the player sits out. After that they can enter a battle on debt again.
+     *
+     * @param start the WP of a new player
+     *
+     * @return {@code true} if the player is in debt
+     */
+    synchronized boolean skipBattle(int start) {
+        debtBattles = 0;
+        if (getWarchestPoints(start) >= 0) {
+            return false;
+        }
+        debtSkips++;
+        hasSkippedInDebt = true;
+        return true;
     }
 
     private static int add(int points, int amount) {
@@ -191,14 +250,16 @@ public final class PlayerPoints {
 
     /** @return {@code true} if there is something to save; never in a Classic campaign */
     public synchronized boolean isUsed() {
-        return (supportPoints != NONE) || (warchestPoints != NONE);
+        return (supportPoints != NONE) || (warchestPoints != NO_WARCHEST);
     }
 
     /** @return the text for the file of the player */
     public synchronized String toSaveText() {
-        return SAVE_PREFIX + supportPoints + SAVE_SEPARATOR + warchestPoints + SAVE_SEPARATOR + forceSize + SAVE_SEPARATOR
+        String savedWarchest = (warchestPoints == NO_WARCHEST) ? SAVED_NO_WARCHEST : String.valueOf(warchestPoints);
+        return SAVE_PREFIX + supportPoints + SAVE_SEPARATOR + savedWarchest + SAVE_SEPARATOR + forceSize + SAVE_SEPARATOR
                      + bestTechnology + SAVE_SEPARATOR + period + SAVE_SEPARATOR + exchangedInPeriod
-                     + SAVE_SEPARATOR + battleDeposit;
+                     + SAVE_SEPARATOR + battleDeposit + SAVE_SEPARATOR + debtBattles + SAVE_SEPARATOR + debtSkips
+                     + SAVE_SEPARATOR + hasSkippedInDebt;
     }
 
     /**
@@ -222,18 +283,28 @@ public final class PlayerPoints {
                 throw new IllegalArgumentException("incomplete");
             }
             int savedSupportPoints = Integer.parseInt(values[1]);
-            int savedWarchestPoints = Integer.parseInt(values[2]);
+            boolean hasDebtValues = values.length >= SAVED_VALUES_WITH_DEBT;
+            int savedWarchestPoints = values[2].equals(SAVED_NO_WARCHEST) ? NO_WARCHEST : Integer.parseInt(values[2]);
+            if (!hasDebtValues && (savedWarchestPoints < 0)) {
+                // before there was debt, a negative number meant that the player had no WP yet
+                savedWarchestPoints = NO_WARCHEST;
+            }
+            int savedDebtBattles = hasDebtValues ? Integer.parseInt(values[8]) : 0;
+            int savedDebtSkips = hasDebtValues ? Integer.parseInt(values[9]) : 0;
             int savedForceSize = Integer.parseInt(values[3]);
             int savedTechnology = Integer.parseInt(values[4]);
             // players who were saved before battles cost WP have no such value
             int savedDeposit = (values.length > SAVED_VALUES) ? Integer.parseInt(values[SAVED_VALUES]) : 0;
             exchangedInPeriod = Integer.parseInt(values[6]);
             supportPoints = Math.max(NONE, savedSupportPoints);
-            warchestPoints = Math.max(NONE, savedWarchestPoints);
+            warchestPoints = savedWarchestPoints;
             forceSize = Math.max(0, savedForceSize);
             bestTechnology = Math.max(0, savedTechnology);
             period = values[5];
             battleDeposit = Math.max(0, savedDeposit);
+            debtBattles = Math.max(0, savedDebtBattles);
+            debtSkips = Math.max(0, savedDebtSkips);
+            hasSkippedInDebt = hasDebtValues && Boolean.parseBoolean(values[10]);
         } catch (IllegalArgumentException exception) {
             LOGGER.warn("The saved points \"{}\" are not valid. The player gets those of a new one. "
                               + "Correct them with grantsupportpoints and grantwarchestpoints.", text);

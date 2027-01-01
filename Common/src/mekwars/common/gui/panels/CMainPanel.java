@@ -56,6 +56,7 @@ import megamek.logging.MMLogger;
 import mekwars.common.BMEquipment;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.CMainFrame;
+import mekwars.common.gui.SupportPrices;
 
 /**
  * The top-level container panel for the MekWars client's main game window.
@@ -226,7 +227,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
 
         addPersonnelTab();
 
-        if (client.getConfig().isParam("BM_TAB_VISIBLE")) {
+        if (client.getConfig().isParam("BM_TAB_VISIBLE") && SupportPrices.isOffered(client, "BID")) {
             BMPanel = new CBMPanel(client);
             BMSelect = new CMainPanel.CSelectTabAction(BMPanel);
             tabText = client.getConfig().getParam("BM_TAB_NAME");
@@ -250,7 +251,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             }
         }
 
-        if (client.getConfig().isParam("BME_TAB_VISIBLE") &&
+        if (client.getConfig().isParam("BME_TAB_VISIBLE") && SupportPrices.isOffered(client, "BUYPARTS") &&
                   Boolean.parseBoolean(client.getServerConfigs("UsePartsBlackMarket"))) {
             BMETabbed = new JTabbedPane(SwingConstants.BOTTOM);
             BMETabbed.addTab(MESSAGES.getString("ammo"), new CBMPartsPanel(client, BMEquipment.PART_AMMO));
@@ -820,7 +821,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
 
         addPersonnelTab();
 
-        if (client.getConfig().isParam("BM_TAB_VISIBLE")) {
+        if (client.getConfig().isParam("BM_TAB_VISIBLE") && SupportPrices.isOffered(client, "BID")) {
             if (BMPanel == null) {
                 BMPanel = new CBMPanel(client);
                 BMSelect = new CMainPanel.CSelectTabAction(BMPanel);
@@ -847,7 +848,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             }
         }
 
-        if (client.getConfig().isParam("BME_TAB_VISIBLE") &&
+        if (client.getConfig().isParam("BME_TAB_VISIBLE") && SupportPrices.isOffered(client, "BUYPARTS") &&
                   Boolean.parseBoolean(client.getServerConfigs("UsePartsBlackMarket"))) {
             if (BMETabbed == null) {
                 BMETabbed = new JTabbedPane(SwingConstants.BOTTOM);

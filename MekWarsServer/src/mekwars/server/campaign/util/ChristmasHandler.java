@@ -50,6 +50,8 @@
 package mekwars.server.campaign.util;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.chaos.PilotMarket;
+import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.util.scheduler.EndChristmasJob;
 import mekwars.server.campaign.util.scheduler.StartChristmasJob;
 
@@ -375,6 +377,9 @@ public class ChristmasHandler {
         for (String s : unitList) {
             CampaignMain.campaignMain.toUser("AM:Under the tree, you find a " + s, p.getName(), true);
             mekwars.server.campaign.SUnit u = getUnit(s);
+            if (PilotMarket.areCrewsHired(p.getName())) {
+                u.setPilot(new SPilot("Vacant", 99, 99));
+            }
             p.addUnit(u, true);
         }
         setUserReceivedGifts(p);

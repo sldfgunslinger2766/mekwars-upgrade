@@ -80,6 +80,11 @@ public record TrainingState(boolean hasFought, boolean hasTrainedGunnery, boolea
         return hasTrainedGunnery || hasTrainedPiloting || hasTrainedAbility;
     }
 
+    /** @return the state after a month without a battle; the limit for training still counts until the next battle */
+    public TrainingState withoutBattle() {
+        return new TrainingState(false, hasTrainedGunnery, hasTrainedPiloting, hasTrainedAbility);
+    }
+
     /** @return the state after a step of gunnery */
     public TrainingState withGunnery() {
         return new TrainingState(hasFought, true, hasTrainedPiloting, hasTrainedAbility);

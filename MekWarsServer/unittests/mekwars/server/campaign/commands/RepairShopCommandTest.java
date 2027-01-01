@@ -114,6 +114,17 @@ class RepairShopCommandTest extends CommandTestBase {
     }
 
     @Test
+    void repairsInDebtCanBeForbidden() {
+        campaign.set("ChaosDebtRepairs", false);
+        when(hanse.getWarchestPoints()).thenReturn(-100);
+
+        send(command, "repair#5#100", hanse);
+
+        assertEquals(1, atlas.getArmor(Mek.LOC_HEAD));
+        assertMessage("after you have sat out");
+    }
+
+    @Test
     void aHigherPriceIsAskedAgain() {
         atlas.setInternal(1, Mek.LOC_LEFT_ARM);
 

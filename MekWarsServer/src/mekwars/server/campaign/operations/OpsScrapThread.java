@@ -50,6 +50,7 @@
 package mekwars.server.campaign.operations;
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.util.StringUtil;
 
 /**
@@ -208,7 +209,8 @@ public class OpsScrapThread extends Thread {
         } else if (currPlayer.getDutyStatus() < mekwars.server.campaign.SPlayer.STATUS_RESERVE) {
             return;
         }
-        if (!CampaignMain.campaignMain.getBooleanConfig("SelectableSalvage")) {
+        boolean isSalvageSold = CampaignMain.campaignMain.getBooleanConfig("SelectableSalvage");
+        if (!isSalvageSold || SupportEconomy.isEnabled()) {
             return;
         }
 

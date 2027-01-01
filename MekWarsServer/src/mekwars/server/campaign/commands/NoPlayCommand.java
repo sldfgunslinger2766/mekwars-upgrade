@@ -50,6 +50,7 @@
 package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.util.ExclusionList;
 
 /**
@@ -127,9 +128,9 @@ public class NoPlayCommand implements Command {
 
         // load relevant config variables
         int maxSize = CampaignMain.campaignMain.getIntegerConfig("NoPlayListSize");
-        int removeRPCost = CampaignMain.campaignMain.getIntegerConfig("NoPlayRPCost");
-        int removeFluCost = CampaignMain.campaignMain.getIntegerConfig("NoPlayInfluenceCost");
-        int removeMUCost = CampaignMain.campaignMain.getIntegerConfig("NoPlayMUCost");
+        int removeRPCost = SupportEconomy.getClassicPrice(CampaignMain.campaignMain.getIntegerConfig("NoPlayRPCost"));
+        int removeFluCost = SupportEconomy.getClassicPrice(CampaignMain.campaignMain.getIntegerConfig("NoPlayInfluenceCost"));
+        int removeMUCost = SupportEconomy.getClassicPrice(CampaignMain.campaignMain.getIntegerConfig("NoPlayMUCost"));
         boolean adminListCountsForCap = Boolean.parseBoolean(CampaignMain.campaignMain.getConfig(
               "NoPlaysFromAdminsCountForMax"));
 

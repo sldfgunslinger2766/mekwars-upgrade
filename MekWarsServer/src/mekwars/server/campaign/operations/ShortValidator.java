@@ -79,6 +79,7 @@ import mekwars.server.campaign.SinglePlayerFactions;
 import mekwars.server.campaign.bot.BotBattleGuests;
 import mekwars.server.campaign.bot.BotPlayerManager;
 import mekwars.server.campaign.chaos.BattlePoints;
+import mekwars.server.campaign.chaos.PilotMarket;
 import mekwars.server.campaign.operations.validation.I_SpreadValidator;
 import mekwars.server.campaign.operations.validation.PercentBVSpreadValidator;
 import mekwars.server.campaign.operations.validation.StandardBVSpreadValidator;
@@ -166,7 +167,8 @@ public class ShortValidator {
 
     /** The player does not have enough warchest points for the battle. */
     public static final int SFAIL_COMMON_WARCHEST = 12;
-    // public static final int SFAIL_COMMON = 13;
+    /** A unit has no crew. */
+    public static final int SFAIL_COMMON_NO_CREW = 13;
     // public static final int SFAIL_COMMON = 14;
     // public static final int SFAIL_COMMON = 15;
     // public static final int SFAIL_COMMON = 16;
@@ -1618,6 +1620,9 @@ public class ShortValidator {
             case SFAIL_COMMON_UNITS_NOT_READY:
                 return MESSAGES.getString("unitsNotReady");
 
+            case SFAIL_COMMON_NO_CREW:
+                return MESSAGES.getString("noCrew");
+
             /*
              * ATTACK failure causes
              */
@@ -1695,7 +1700,7 @@ public class ShortValidator {
                 return " the army is under the tonnage minimum for this type of attack";
 
             case SFAIL_COMMON_WARCHEST:
-                return BattlePoints.getText("tooFew");
+                return BattlePoints.getRefusal("tooFew");
 
             case SFAIL_ATTACK_MONEY:// "AttackerCostMoney", cost prop
                 return " you cannot afford the attack";
@@ -2145,9 +2150,14 @@ public class ShortValidator {
     }
 
     /** Checks the units of an army, for the attacker and the defender. */
-    private static void checkReadiness(java.util.ArrayList<Integer> failureReasons, SArmy army, Operation operation) {
+    static void checkReadiness(java.util.ArrayList<Integer> failureReasons, SArmy army, Operation operation) {
         if (RepairShop.getRefusal(army).isPresent()) {
             failureReasons.add(SFAIL_COMMON_UNITS_NOT_READY);
+        }
+        // a crew can have died while the player stayed active
+        boolean canBeEmpty = PilotMarket.areCrewsHired(army.getPlayerName());
+        if (canBeEmpty && army.getUnits().stream().anyMatch(Unit::hasVacantPilot)) {
+            failureReasons.add(SFAIL_COMMON_NO_CREW);
         }
         if (isInSpace(operation)) {
             for (Unit unit : army.getUnits()) {

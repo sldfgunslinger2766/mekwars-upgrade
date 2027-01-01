@@ -48,6 +48,7 @@ import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.SupportPrices;
 import mekwars.common.gui.panels.CUserListPanel;
 import mekwars.common.util.PluginJarLoader;
 
@@ -168,22 +169,25 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
                     if (cUserListPanel.isLoggedIn() && user.getStatus() != IClient.STATUS_LOGGED_OUT) {
                         JMenu sendMen = new JMenu(MESSAGES.getString("send"));
 
-                        item = new JMenuItem(String.format("Send %s", panelClient.moneyOrFluMessage(true,
-                              false,
-                              -2)));
-                        item.setActionCommand(String.format("MO|%s", userName));
-                        item.addActionListener(this);
-                        sendMen.add(item);
+                        boolean isUsingSupportPoints = SupportPrices.areUsed(panelClient);
+                        if (!isUsingSupportPoints) {
+                            item = new JMenuItem(String.format("Send %s", panelClient.moneyOrFluMessage(true,
+                                  false,
+                                  -2)));
+                            item.setActionCommand(String.format("MO|%s", userName));
+                            item.addActionListener(this);
+                            sendMen.add(item);
 
-                        item = new JMenuItem(String.format("Send %s", panelClient.getServerConfigs("RPLongName")));
-                        item.setActionCommand(String.format("MR|%s", userName));
-                        item.addActionListener(this);
-                        sendMen.add(item);
+                            item = new JMenuItem(String.format("Send %s", panelClient.getServerConfigs("RPLongName")));
+                            item.setActionCommand(String.format("MR|%s", userName));
+                            item.addActionListener(this);
+                            sendMen.add(item);
 
-                        item = new JMenuItem(String.format("Send %s", panelClient.getServerConfigs("FluLongName"))); //@salient
-                        item.setActionCommand(String.format("MI|%s", userName));
-                        item.addActionListener(this);
-                        sendMen.add(item);
+                            item = new JMenuItem(String.format("Send %s", panelClient.getServerConfigs("FluLongName"))); //@salient
+                            item.setActionCommand(String.format("MI|%s", userName));
+                            item.addActionListener(this);
+                            sendMen.add(item);
+                        }
 
                         item = new JMenuItem(MESSAGES.getString("sendUnit"));
                         item.setActionCommand(String.format("TU|%s", userName));
@@ -197,7 +201,8 @@ public class UserListPopupListener extends MouseAdapter implements ActionListene
                             sendMen.add(item);
                         }
 
-                        if (MathUtility.parseBoolean(panelClient.getServerConfigs("UseDirectSell"), false)) {
+                        if (!isUsingSupportPoints
+                                  && MathUtility.parseBoolean(panelClient.getServerConfigs("UseDirectSell"), false)) {
                             item = new JMenuItem(MESSAGES.getString("directSellUnit"));
                             item.setActionCommand(String.format("DSU|%s", userName));
                             item.addActionListener(this);
