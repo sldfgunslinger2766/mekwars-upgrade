@@ -36,19 +36,23 @@ package mekwars.common.campaign;
 /**
  * What the client knows about the campaign month of its player.
  *
- * @param number     the number of the month, or 0 if the server has sent none
- * @param isDowntime {@code true} if the player can repair and buy, {@code false} if they are ready for battle
- * @param canSitOut  {@code true} if the player can take a downtime without a battle
+ * @param number      the number of the month, or 0 if the server has sent none
+ * @param isDowntime  {@code true} if the player can repair and buy, {@code false} if they are ready for battle
+ * @param canSitOut   {@code true} if the player can take a downtime without a battle
+ * @param battlesLeft how many battles the player can still fight in this month
+ * @param isPause     {@code true} between two battles of the same month
  */
-public record PlayerMonthInfo(int number, boolean isDowntime, boolean canSitOut) {
+public record PlayerMonthInfo(int number, boolean isDowntime, boolean canSitOut, int battlesLeft,
+      boolean isPause) {
     /** The server does not use months, or has not sent the month yet. */
-    public static final PlayerMonthInfo UNKNOWN = new PlayerMonthInfo(0, false, false);
-    private static final int VALUES = 3;
+    public static final PlayerMonthInfo UNKNOWN = new PlayerMonthInfo(0, false, false, 0, false);
+    private static final int VALUES = 5;
 
     /**
      * Reads the message of the server.
      *
-     * @param text the number of the month, downtime and sitting out, separated by {@code #}
+     * @param text the number of the month, downtime, sitting out, battles left and pause, separated by
+     *             {@code #}
      *
      * @return the month, or {@link #UNKNOWN} if the text is not valid
      */
@@ -59,7 +63,7 @@ public record PlayerMonthInfo(int number, boolean isDowntime, boolean canSitOut)
         }
         try {
             return new PlayerMonthInfo(Integer.parseInt(values[0]), Boolean.parseBoolean(values[1]),
-                  Boolean.parseBoolean(values[2]));
+                  Boolean.parseBoolean(values[2]), Integer.parseInt(values[3]), Boolean.parseBoolean(values[4]));
         } catch (NumberFormatException exception) {
             return UNKNOWN;
         }

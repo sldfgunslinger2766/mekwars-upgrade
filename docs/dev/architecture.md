@@ -21,6 +21,12 @@ The client uses FlatLaf themes, set up in `common.gui.ClientTheme`. Do not use f
 
 To show the values of a unit, use `UnitDetails` (MegaMek's `EntityReadoutDialog`). MegaMek's `UnitDisplayPanel` stays empty outside a running game.
 
+### Pilot skills and abilities
+
+- `PilotAbility` (Common) lists the abilities of MegaMek with their IDs, options, unit types and choices. Settings, windows and server skills come from it: a new ability only needs an entry there. Abilities with `hasFlatBattleValue()` share the server class `MegaMekAbilitySkill`; the others have classes of their own.
+- The skills that only MekWars has (Astech, Trait, Gifted and so on) are not in that list, only in `PilotSkill`.
+- Gunnery/Laser, /Missile and /Ballistic have no option in MegaMek. `UnitUtils.createEntityPilot` sets the separate gunnery values of the crew, which MegaMek only uses with the game option `rpg_gunnery`.
+
 ### Pilots and crews
 
 - Pilots, crews and the prices of their training are MekWars' own code. Do not convert them into the `Person` of MekHQ, and do not take roles, skill levels or prices from `mekhq.campaign.personnel`. This is an exception to "Using MekHQ and MegaMekLab" above.

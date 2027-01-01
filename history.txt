@@ -4,6 +4,30 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ Pilots can have all special abilities that work in MegaMek, among them Jumping Jack, Range Master, Sniper and the Terrain
+  Masters: 41 new ones, next to the skills that MekWars had before. All are off. Give them a chance, or a price with
+  PlayersCanBuyPilotUpgrades, on the new page "Pilot Abilities" of the server and faction configuration
+  (chancefor<abbreviation>for<unit type>). The column "BV" is what an ability adds to the battle value, 0 by default.
+  - Pilots choose at random what Gunnery Specialization, Range Master, Environmental Specialist, Human TRO and
+    Sandblaster apply to. Sandblaster needs a weapon that hits in clusters.
+  - The game option pilot_advantages must be on, for Edge the option edge, and neural_interface_mode for implants.
++ Gunnery/Laser, Gunnery/Missile and Gunnery/Ballistic work in battles again, if the game option rpg_gunnery is on. MegaMek
+  no longer has pilot options for them, and a unit with such a pilot could not take part. Operators who leave rpg_gunnery
+  off should leave these skills off, too: they would add battle value without an effect.
++ Pain Shunt works in battles. Before, MegaMek did not know the name that MekWars used, and the unit could not take part.
++ An ability that MegaMek does not know no longer keeps a unit out of a battle. The log names it.
++ The base skills of a faction (its new pilots) work at once, not only after a restart of the server.
++ Chaos Campaign: players have support points (SP), and the training of pilots costs SP instead of experience, for gunnery,
+  piloting and special abilities. The prices are on the pages of the Chaos Campaign (new: ChaosAbilityPrice,
+  MercenaryAbilityPrice). "Players Level Pilots" must be on; an ability is for sale if its number for the unit type is above
+  0. Battles do not pay SP yet: give them with the new command grantsupportpoints#player#amount (Moderator menu).
+  Classic campaigns do not change.
++ Chaos Campaign: players have warchest points (WP), shown in the player panel. The button "Exchange..." there turns them into
+  SP, and back if the operator allows it (ChaosAllowSupportToWarchest). The rate depends on the number of lances
+  (ChaosUnitsPerFormation, 4 by default) and the technology of the units. ChaosWarchestPointsPerMonth is the limit: for each
+  campaign month of the player, or for each calendar month if UseCampaignMonths is off. With campaign months the exchange
+  is only possible in the downtime. Staff can give WP with grantwarchestpoints#player#amount. Battles do not pay WP yet.
++ Server Creation Wizard: the page for the server asks for the campaign system and for the WP and SP of a new player.
 + The window for training shows the price that the server charges, also for gunnery and piloting together and for gifted
   pilots.
 + Gifted pilots can buy training with the default settings. GiftedPercent is a number in percent (5 for 5% off); before,
@@ -83,6 +107,10 @@ New MM 0.49
   services are closed until the next downtime. "Allow Sitting Out" (AllowSittingOut) lets players take a downtime without a
   battle, once between two battles. New commands: CampaignMonth, AdvanceMonth and SitOut. After a battle all players go to reserve.
   Months do not depend on the campaign year. Battles without destruction take no time.
++ Several battles in a campaign month: "Battles per Month" (BattlesPerMonth, 1 by default, so nothing changes) is the number
+  of battles before the downtime. Between them there is a pause, in which players can only reload ammunition and repair armor;
+  they can fight again at once. The new command EndMonth, or the button "End month" in the player panel, begins the downtime
+  early without the battles that are left. With 0 no month has a battle, and players only advance.
 + Staff tools for campaign months: "Campaign Months..." in the moderator menu and in the menu of a player. Commands for
   moderators: ModAdvanceMonth, ModOpenDowntime and ModCampaignMonth (month and latest changes). Commands for administrators:
   AdminAdvanceMonthFaction, AdminAdvanceMonthAll and AdminSetMonth. Offline players get the months of their faction or of

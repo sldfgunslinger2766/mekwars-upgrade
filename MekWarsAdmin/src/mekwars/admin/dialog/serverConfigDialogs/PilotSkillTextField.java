@@ -35,9 +35,10 @@ package mekwars.admin.dialog.serverConfigDialogs;
 
 import java.awt.Dimension;
 import java.io.Serial;
-
 import javax.swing.JTextField;
 import javax.swing.text.Document;
+
+import mekwars.common.util.SpringLayoutHelper;
 
 /**
  * A small text field for a setting of pilot skills.
@@ -58,7 +59,7 @@ public class PilotSkillTextField extends JTextField {
 
     public PilotSkillTextField(int columns) {
         super(columns);
-        Dimension fieldSize = new Dimension(5, 10);
+        Dimension fieldSize = SpringLayoutHelper.getTextFieldSize(4);
         this.setMaximumSize(fieldSize);
         this.setPreferredSize(fieldSize);
     }

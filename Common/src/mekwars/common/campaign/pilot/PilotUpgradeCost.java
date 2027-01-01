@@ -32,22 +32,58 @@
  */
 package mekwars.common.campaign.pilot;
 
+import java.util.Optional;
 import java.util.function.UnaryOperator;
 
 import megamek.codeUtilities.MathUtility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
+import mekwars.common.chaos.ChaosRules;
+import mekwars.common.chaos.PilotTrainingRules;
 
 /**
- * Prices of the training that players buy for their pilots with experience, in a Classic campaign. Training for support
- * points has its prices in {@link mekwars.common.chaos.PilotTrainingRules}. The server charges and the client shows them, so both use
- * this class. Every method gets the settings of the server as a function from the name of a setting to its value.
+ * Prices of the training that players buy for their pilots: with experience in a Classic campaign, and with support points
+ * if {@link PilotTrainingRules} count. The server charges and the client shows them, so both use this class. Every method
+ * gets the settings of the server as a function from the name of a setting to its value.
  */
 public final class PilotUpgradeCost {
     private PilotUpgradeCost() {
     }
 
     /**
-     * Calculates the experience for the next better gunnery or piloting, before the discount for gifted pilots.
+     * Tells how players pay for the training of their pilots.
+     *
+     * @param settings the settings of the server
+     *
+     * @return {@code true} if training costs the player support points, {@code false} if it costs experience of the pilot
+     */
+    public static boolean isPaidWithSupportPoints(UnaryOperator<String> settings) {
+        return getTrainingRules(settings).isPresent();
+    }
+
+    private static Optional<PilotTrainingRules> getTrainingRules(UnaryOperator<String> settings) {
+        return new ChaosRules(settings).getTraining();
+    }
+
+    /**
+     * Calculates the price of a special ability, before the discount for gifted pilots.
+     *
+     * @param experience the price in experience from the settings; 0 or less if the ability is not for sale
+     * @param level      1 for a new ability, more for the next level of one that the pilot already has
+     * @param settings   the settings of the server
+     *
+     * @return the price in support points or experience, see {@link #isPaidWithSupportPoints}; 0 or less if the ability
+     *       cannot be bought
+     */
+    public static int forAbility(int experience, int level, UnaryOperator<String> settings) {
+        if (experience <= 0) {
+            return 0;
+        }
+        return getTrainingRules(settings).map(PilotTrainingRules::abilityPrice).orElse(experience) * level;
+    }
+
+    /**
+     * Calculates the price of the next better gunnery or piloting, before the discount for gifted pilots. It is in support
+     * points or experience, see {@link #isPaidWithSupportPoints}.
      *
      * @param pilot     the pilot, whose natural aptitudes count
      * @param gunnery   the present gunnery; not taken from the pilot, so that several steps can be added up
@@ -55,10 +91,20 @@ public final class PilotUpgradeCost {
      * @param isGunnery {@code true} to improve gunnery, {@code false} for piloting
      * @param settings  the settings of the server
      *
-     * @return the experience, 0 or less if the skill cannot be bought
+     * @return the price, 0 or less if the skill cannot be bought
      */
     public static int forSkill(Pilot pilot, int gunnery, int piloting, boolean isGunnery,
           UnaryOperator<String> settings) {
+        Optional<PilotTrainingRules> training = getTrainingRules(settings);
+        if (training.isPresent()) {
+            if ((isGunnery ? gunnery : piloting) < 1) {
+                return 0;
+            }
+            // nothing notes yet which pilots have fought, so nobody pays the price for idle ones
+            return isGunnery ? training.get().getGunneryPrice(gunnery, true)
+                         : training.get().getPilotingPrice(piloting, true);
+        }
+
         int totalSkill = gunnery + piloting;
         if (pilot.getSkills().has(PilotSkill.NaturalAptitudeGunnerySkillID)) {
             totalSkill++;

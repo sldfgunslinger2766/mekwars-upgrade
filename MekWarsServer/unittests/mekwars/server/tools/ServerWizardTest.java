@@ -58,6 +58,8 @@ import javax.swing.JSpinner;
 import javax.swing.JTextField;
 
 import mekwars.common.Unit;
+import mekwars.common.chaos.CampaignSystem;
+import mekwars.common.chaos.ChaosRules;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -117,7 +119,12 @@ class ServerWizardTest {
     }
 
     private String run(ServerWizard.Start start, ServerWizard.CustomUnits units) throws IOException {
-        return createWizard().run(SETTINGS, start, units, new ServerWizard.Progress() {
+        return run(SETTINGS, start, units);
+    }
+
+    private String run(ServerWizard.Settings settings, ServerWizard.Start start, ServerWizard.CustomUnits units)
+          throws IOException {
+        return createWizard().run(settings, start, units, new ServerWizard.Progress() {
             @Override
             public void start(String text) {
                 steps.add(text);
@@ -686,5 +693,35 @@ class ServerWizardTest {
             assertEquals(wrong, field.getText());
             assertEquals(3071, spinner.getValue());
         }
+    }
+
+    @Test
+    void economyIsWrittenWithThePointsOfANewPlayer() throws IOException {
+        assertEquals(CampaignSystem.CLASSIC, createWizard().readChaosRules().getSystem());
+        assertEquals(1000, createWizard().readChaosRules().getWarchestRules().startWarchestPoints());
+
+        run(new ServerWizard.Settings("My Server", 3001, 3002, 3050,
+              new ServerWizard.Economy(CampaignSystem.CHAOS_CAMPAIGN, 700, 30)), new ServerWizard.BlankSlate(), null);
+
+        ChaosRules rules = createWizard().readChaosRules();
+        assertEquals(CampaignSystem.CHAOS_CAMPAIGN, rules.getSystem());
+        assertEquals(700, rules.getWarchestRules().startWarchestPoints());
+        assertEquals(30, rules.getWarchestRules().startSupportPoints());
+        assertEquals(3000, rules.getMercenaryStartSupportPoints());
+    }
+
+    @Test
+    void oldServerKeepsItsEconomyIfItsSettingsAreKept() throws IOException {
+        Path old = Files.createDirectories(folder.resolve("old-economy"));
+        write(old.resolve("data/serverconfig.txt"), "SERVERNAME=Old\n");
+        write(old.resolve("data/campaignconfig.txt"), "CampaignSystem=ChaosCampaign\nChaosStartWarchestPoints=444\n");
+        write(old.resolve("campaign/factions/davion.dat"), "f");
+        ServerWizard.Settings classic = new ServerWizard.Settings("My Server", 3001, 3002, 3050,
+              new ServerWizard.Economy(CampaignSystem.CLASSIC, 0, 0));
+
+        run(classic, new ServerWizard.OldServer(old, true), null);
+
+        assertEquals(CampaignSystem.CHAOS_CAMPAIGN, createWizard().readChaosRules().getSystem());
+        assertEquals(444, createWizard().readChaosRules().getWarchestRules().startWarchestPoints());
     }
 }

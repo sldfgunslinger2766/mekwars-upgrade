@@ -77,6 +77,7 @@ import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.pilot.skills.AstechSkill;
 import mekwars.server.campaign.pilot.skills.EdgeSkill;
+import mekwars.server.campaign.pilot.skills.MegaMekAbilitySkill;
 import mekwars.server.campaign.pilot.skills.SPilotSkill;
 import mekwars.server.campaign.pilot.skills.TraitSkill;
 import mekwars.server.campaign.pilot.skills.WeaponSpecialistSkill;
@@ -322,6 +323,10 @@ public class SPilot extends Pilot {
             int dieRoll = CampaignMain.campaignMain.getRandomNumber(100) + 1;
             if (dieRoll < chanceToGainSkill) {
                 skillToAdd = SPilotSkills.getRandomSkill(this, unit.getType());
+                if ((skillToAdd != null) && !skillToAdd.choose(unit.getEntity(), this)) {
+                    // the unit has no weapon for this skill
+                    skillToAdd = null;
+                }
             }
         }
 
@@ -463,12 +468,7 @@ public class SPilot extends Pilot {
 
         if (skillToAdd != null) {
 
-            // special accommodation for WS and Trait
-            if (skillToAdd instanceof WeaponSpecialistSkill) {
-                ((WeaponSpecialistSkill) skillToAdd).assignWeapon(unit.getEntity(), this);
-            } else if (skillToAdd instanceof TraitSkill) {
-                ((TraitSkill) skillToAdd).assignTrait(this);
-            } else if (skillToAdd instanceof EdgeSkill) {
+            if (skillToAdd instanceof EdgeSkill) {
                 if (getSkills().has(PilotSkill.EdgeSkillID)) {
                     skillToAdd = (SPilotSkill) getSkills().getPilotSkill(PilotSkill.EdgeSkillID);
                     ((EdgeSkill) skillToAdd).setLevel(skillToAdd.getLevel() + 1);
@@ -589,6 +589,9 @@ public class SPilot extends Pilot {
         if (skill instanceof TraitSkill) {
             result.append(getTraitName());
         }
+        if ((skill instanceof MegaMekAbilitySkill abilitySkill) && abilitySkill.getAbility().hasChoice()) {
+            result.append(getAbilityChoice(skill.getId()));
+        }
         if (skill instanceof EdgeSkill edge) {
             result.append(edge.getTac());
             result.append(edge.getKO());
@@ -643,6 +646,10 @@ public class SPilot extends Pilot {
                     } else {
                         setTraitName(traitName);
                     }
+                }
+
+                if ((skill instanceof MegaMekAbilitySkill abilitySkill) && abilitySkill.getAbility().hasChoice()) {
+                    setAbilityChoice(skill.getId(), TokenReader.readString(stringTokenizer));
                 }
 
                 if (skill instanceof EdgeSkill) {

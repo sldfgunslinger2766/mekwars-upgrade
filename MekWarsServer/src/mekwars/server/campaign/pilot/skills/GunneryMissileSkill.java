@@ -53,13 +53,13 @@
  */
 package mekwars.server.campaign.pilot.skills;
 
+import megamek.common.battleValue.BVCalculator;
+import megamek.common.equipment.Mounted;
+import megamek.common.equipment.WeaponType;
+import megamek.common.units.Entity;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
-import megamek.common.units.Entity;
-import megamek.common.equipment.Mounted;
-import megamek.common.equipment.WeaponType;
-import megamek.common.battleValue.BVCalculator;
 import mekwars.server.campaign.CampaignMain;
 
 /**
@@ -81,7 +81,7 @@ public class GunneryMissileSkill extends SPilotSkill {
 
     @Override
     public void modifyPilot(Pilot pilot) {
-        pilot.addMegaMekOption(new MegaMekPilotOption("gunnery_missile", true));
+        pilot.addMegaMekOption(new MegaMekPilotOption(GUNNERY_MISSILE_OPTION, true));
         // pilot.setBvMod(pilot.getBVMod() + 0.02);
     }
 

@@ -68,6 +68,7 @@ public enum RulePresetGroup {
         for (String monthSwitch : List.of("UseCampaignMonths", "AllowSittingOut")) {
             settings.put(monthSwitch, ChaosValue.SWITCH::isValid);
         }
+        settings.put("BattlesPerMonth", ChaosValue.BATTLES_PER_MONTH::isValid);
         for (ChaosSetting setting : ChaosSetting.values()) {
             settings.put(setting.getKey(), setting.getValue()::isValid);
         }

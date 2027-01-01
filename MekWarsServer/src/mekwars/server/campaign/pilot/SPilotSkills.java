@@ -40,6 +40,7 @@ import java.util.StringTokenizer;
 import java.util.Vector;
 
 import megamek.logging.MMLogger;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.skills.*;
@@ -83,6 +84,13 @@ public class SPilotSkills {
         pilotSkills.put(PilotSkill.VDNIID, (new VDNI(PilotSkill.VDNIID)));
         pilotSkills.put(PilotSkill.BufferedVDNIID, (new BufferedVDNI(PilotSkill.BufferedVDNIID)));
         pilotSkills.put(PilotSkill.PainShuntID, (new PainShunt(PilotSkill.PainShuntID)));
+
+        // the other abilities of MegaMek need no rules of their own
+        for (PilotAbility ability : PilotAbility.values()) {
+            if (ability.hasFlatBattleValue()) {
+                pilotSkills.put(ability.getId(), new MegaMekAbilitySkill(ability));
+            }
+        }
     }
 
     public static SPilotSkill getRandomSkill(SPilot sPilot, int unitType) {

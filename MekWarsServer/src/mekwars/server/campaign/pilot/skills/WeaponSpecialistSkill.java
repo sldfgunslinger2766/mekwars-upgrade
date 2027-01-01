@@ -56,6 +56,7 @@ package mekwars.server.campaign.pilot.skills;
 import java.util.Enumeration;
 import java.util.Hashtable;
 
+import jakarta.annotation.Nullable;
 import megamek.common.battleValue.BVCalculator;
 import megamek.common.equipment.WeaponMounted;
 import megamek.common.units.Entity;
@@ -131,6 +132,14 @@ public class WeaponSpecialistSkill extends SPilotSkill {
             }
         }
         return (int) (unit.calculateBattleValue(false, true) * (effectedWeaponBV / sumWeaponBV) * (bvSkillDelta - 1));
+    }
+
+    @Override
+    public boolean choose(@Nullable Entity entity, Pilot pilot) {
+        if (entity != null) {
+            assignWeapon(entity, pilot);
+        }
+        return true;
     }
 
     public void assignWeapon(Entity entity, Pilot pilot) {

@@ -81,7 +81,7 @@ public class GunneryLaserSkill extends SPilotSkill {
 
     @Override
     public void modifyPilot(Pilot pilot) {
-        pilot.addMegaMekOption(new MegaMekPilotOption("gunnery_laser", true));
+        pilot.addMegaMekOption(new MegaMekPilotOption(GUNNERY_LASER_OPTION, true));
         // pilot.setBvMod(pilot.getBVMod() + 0.02);
     }
 

@@ -341,6 +341,42 @@ class SPlayerTest {
     }
 
     @Test
+    void supportPointsAreSavedAndMissingInOlderFiles() {
+        String classic = player.toSaveText();
+        assertEquals(0, player.addSupportPoints(50));
+        assertEquals(classic, player.toSaveText());
+
+        campaign.set("CampaignSystem", "ChaosCampaignMercenaries").set("MercenaryStartSupportPoints", 3000);
+        SPlayer older = new SPlayer();
+        older.fromString(classic);
+        assertEquals(3000, older.getSupportPoints());
+
+        assertEquals(-3000, older.addSupportPoints(-5000));
+        assertEquals(40, older.addSupportPoints(40));
+        SPlayer loaded = new SPlayer();
+        loaded.fromString(older.toSaveText());
+        assertEquals(40, loaded.getSupportPoints());
+        assertEquals(older.toSaveText(), loaded.toSaveText());
+        assertEquals(0, loaded.getWarchestPoints());
+    }
+
+    @Test
+    void newPlayerStartsWithTheWarchestPointsOfTheOperator() {
+        campaign.set("CampaignSystem", "ChaosCampaign").set("ChaosStartWarchestPoints", 700)
+              .set("ChaosStartSupportPoints", 30);
+        assertEquals(700, player.getWarchestPoints());
+        assertEquals(30, player.getSupportPoints());
+        assertEquals(-50, player.addWarchestPoints(-50));
+
+        SPlayer loaded = new SPlayer();
+        loaded.fromString(player.toSaveText());
+        // another start value does not change players who have points
+        campaign.set("ChaosStartWarchestPoints", 1);
+        assertEquals(650, loaded.getWarchestPoints());
+        assertEquals(30, loaded.getSupportPoints());
+    }
+
+    @Test
     void campaignMonthIsSavedAndMissingInOlderFiles() {
         player.getPlayerMonth().load("cm:14:false:true");
         String saved = player.toSaveText();
@@ -349,6 +385,11 @@ class SPlayerTest {
         assertEquals(14, loaded.getPlayerMonth().getNumber());
         assertEquals(false, loaded.getPlayerMonth().isDowntime());
         assertEquals(true, loaded.getPlayerMonth().hasSatOut());
+
+        player.getPlayerMonth().load("cm:14:false:false:0:1:0:2:1");
+        loaded.fromString(player.toSaveText());
+        assertEquals(true, loaded.getPlayerMonth().isPause());
+        assertEquals(2, loaded.getPlayerMonth().getBattlesLeft());
 
         SPlayer old = new SPlayer();
         old.fromString(saved.replaceFirst("&cm:14:false:true[-:0-9]*", ""));

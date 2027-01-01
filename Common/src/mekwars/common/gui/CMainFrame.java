@@ -53,6 +53,7 @@ import java.util.OptionalInt;
 import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import java.util.Vector;
+import java.util.function.UnaryOperator;
 import javax.swing.*;
 
 import jakarta.annotation.Nonnull;
@@ -70,6 +71,8 @@ import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.pilot.Pilot;
+import mekwars.common.campaign.pilot.PilotUpgradeCost;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.gui.dialogs.*;
 import mekwars.common.gui.dialogs.buildtableviewer.BuildTableViewer;
 import mekwars.common.gui.panels.CMainPanel;
@@ -3200,7 +3203,10 @@ How much do you wish to offer? (%s)
         int i = Integer.parseInt(client.getServerConfigs(String.format("chancefor%sfor%s", a, b)));
 
         if (i > 0) {
-            return String.format(" %s xp cost: %s", b, i);
+            UnaryOperator<String> settings = client::getServerConfigs;
+            return String.format(MESSAGES.getString(PilotUpgradeCost.isPaidWithSupportPoints(settings) ?
+                                                          "skillCostSupportPoints" :
+                                                          "skillCostExperience"), b, PilotUpgradeCost.forAbility(i, 1, settings));
         } else {
             return "";
         }
@@ -3235,6 +3241,25 @@ How much do you wish to offer? (%s)
             s = String.format("<tr><td>%s</td><td>%s</td><td>%s<br>%s</td></tr>", skill, fullName, shortName, s);
         }
         return s;
+    }
+
+    /**
+     * Builds the row of the pilot skills help table for an ability of MegaMek, with the description of MegaMek.
+     *
+     * @param ability the ability to describe
+     *
+     * @return the row, or an empty string if no pilot can gain the ability on this server
+     */
+    private String pilotSkillBlurbLine(PilotAbility ability) {
+        StringBuilder costs = new StringBuilder();
+        for (int unitType : ability.getUnitTypes()) {
+            costs.append(pilotSkillBVBlurbLine(ability.getAbbreviation(), Unit.getTypeClassDesc(unitType)));
+        }
+        if (costs.isEmpty()) {
+            return "";
+        }
+        return String.format("<tr><td>%s</td><td>%s</td><td>%s<br>%s</td></tr>", ability.getDisplayName(),
+              ability.getAbbreviation(), ability.getDescription().replace("\n", "<br>"), costs);
     }
 
     /**
@@ -3322,6 +3347,11 @@ How much do you wish to offer? (%s)
         result += pilotSkillBlurbLine("Clan Pilot Training",
               "CPT",
               "Pilot has a +1 penalty for physical attacks,<br>because clans do not train for dishonourable combat.");
+        for (PilotAbility ability : PilotAbility.sortedByName()) {
+            if (ability.hasFlatBattleValue()) {
+                result += pilotSkillBlurbLine(ability);
+            }
+        }
         result += "</table>";
 
         /*

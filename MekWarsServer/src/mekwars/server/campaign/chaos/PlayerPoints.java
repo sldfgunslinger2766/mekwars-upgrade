@@ -1,0 +1,198 @@
+/*
+ * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ *
+ * This file is part of MekWars.
+ *
+ * MekWars is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License (GPL),
+ * version 3 or (at your option) any later version,
+ * as published by the Free Software Foundation.
+ *
+ * MekWars is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * A copy of the GPL should have been included with this project;
+ * if not, see <https://www.gnu.org/licenses/>.
+ *
+ * NOTICE: The MegaMek organization is a non-profit group of volunteers
+ * creating free software for the BattleTech community.
+ *
+ * MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+ * of The Topps Company, Inc. All Rights Reserved.
+ *
+ * Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+ * InMediaRes Productions, LLC.
+ *
+ * MechWarrior Copyright Microsoft Corporation. MekWars was created under
+ * Microsoft's "Game Content Usage Rules"
+ * <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+ * affiliated with Microsoft.
+ */
+
+package mekwars.server.campaign.chaos;
+
+import megamek.logging.MMLogger;
+
+/**
+ * The warchest points (WP) and support points (SP) of one player, and what their exchange has to remember. It only keeps the
+ * numbers; {@link WarchestExchange} has the rules.
+ */
+public final class PlayerPoints {
+    private static final MMLogger LOGGER = MMLogger.create(PlayerPoints.class);
+    private static final String SAVE_PREFIX = "wc:";
+    private static final String SAVE_SEPARATOR = ":";
+    private static final int SAVED_VALUES = 7;
+    /** The player has not got the points of a new player yet. */
+    private static final int NONE = -1;
+    private static final String NO_PERIOD = "-";
+
+    private int supportPoints = NONE;
+    private int warchestPoints = NONE;
+    /** The number of lances or Stars at the first exchange, 0 before it. */
+    private int forceSize = 0;
+    /** The best modifier for technology with which the player ever exchanged, 0 before the first exchange. */
+    private int bestTechnology = 0;
+    private String period = NO_PERIOD;
+    private int exchangedInPeriod = 0;
+
+    /**
+     * @param start the SP of a new player, for one who never had any
+     *
+     * @return the SP
+     */
+    public synchronized int getSupportPoints(int start) {
+        if (supportPoints == NONE) {
+            supportPoints = start;
+        }
+        return supportPoints;
+    }
+
+    /**
+     * @param start the WP of a new player, for one who never had any
+     *
+     * @return the WP
+     */
+    public synchronized int getWarchestPoints(int start) {
+        if (warchestPoints == NONE) {
+            warchestPoints = start;
+        }
+        return warchestPoints;
+    }
+
+    /**
+     * Changes the SP, but never to less than 0.
+     *
+     * @param amount how many to add, negative to take them away
+     * @param start  the SP of a new player
+     *
+     * @return how many were really added
+     */
+    public synchronized int addSupportPoints(int amount, int start) {
+        int before = getSupportPoints(start);
+        supportPoints = add(before, amount);
+        return supportPoints - before;
+    }
+
+    /**
+     * Changes the WP, but never to less than 0.
+     *
+     * @param amount how many to add, negative to take them away
+     * @param start  the WP of a new player
+     *
+     * @return how many were really added
+     */
+    public synchronized int addWarchestPoints(int amount, int start) {
+        int before = getWarchestPoints(start);
+        warchestPoints = add(before, amount);
+        return warchestPoints - before;
+    }
+
+    private static int add(int points, int amount) {
+        return Math.clamp((long) points + amount, 0, Integer.MAX_VALUE);
+    }
+
+    /** @return the number of formations at the first exchange, or 0 before it */
+    synchronized int getForceSize() {
+        return forceSize;
+    }
+
+    /** @return the best modifier for technology with which the player ever exchanged, or 0 */
+    synchronized int getBestTechnology() {
+        return bestTechnology;
+    }
+
+    /**
+     * @param currentPeriod the present month
+     *
+     * @return how many WP the player has exchanged for SP in it
+     */
+    synchronized int getExchanged(String currentPeriod) {
+        return period.equals(currentPeriod) ? exchangedInPeriod : 0;
+    }
+
+    /**
+     * Notes an exchange.
+     *
+     * @param size          the number of formations, which never changes after the first exchange
+     * @param technology    the modifier for technology in percent
+     * @param currentPeriod the present month
+     * @param exchanged     the WP that count for the limit of the month
+     */
+    synchronized void noteExchange(int size, int technology, String currentPeriod, int exchanged) {
+        if (forceSize == 0) {
+            forceSize = size;
+        }
+        bestTechnology = Math.max(bestTechnology, technology);
+        exchangedInPeriod = getExchanged(currentPeriod) + exchanged;
+        period = currentPeriod;
+    }
+
+    /** @return {@code true} if there is something to save; never in a Classic campaign */
+    public synchronized boolean isUsed() {
+        return (supportPoints != NONE) || (warchestPoints != NONE);
+    }
+
+    /** @return the text for the file of the player */
+    public synchronized String toSaveText() {
+        return SAVE_PREFIX + supportPoints + SAVE_SEPARATOR + warchestPoints + SAVE_SEPARATOR + forceSize + SAVE_SEPARATOR
+                     + bestTechnology + SAVE_SEPARATOR + period + SAVE_SEPARATOR + exchangedInPeriod;
+    }
+
+    /**
+     * @param text a value from the file of the player
+     *
+     * @return {@code true} if it holds these points
+     */
+    public static boolean isSaveText(String text) {
+        return text.startsWith(SAVE_PREFIX);
+    }
+
+    /**
+     * Reads saved points. Damaged ones change nothing.
+     *
+     * @param text the result of {@link #toSaveText()}
+     */
+    public synchronized void load(String text) {
+        String[] values = text.split(SAVE_SEPARATOR);
+        try {
+            if (values.length < SAVED_VALUES) {
+                throw new IllegalArgumentException("incomplete");
+            }
+            int savedSupportPoints = Integer.parseInt(values[1]);
+            int savedWarchestPoints = Integer.parseInt(values[2]);
+            int savedForceSize = Integer.parseInt(values[3]);
+            int savedTechnology = Integer.parseInt(values[4]);
+            exchangedInPeriod = Integer.parseInt(values[6]);
+            supportPoints = Math.max(NONE, savedSupportPoints);
+            warchestPoints = Math.max(NONE, savedWarchestPoints);
+            forceSize = Math.max(0, savedForceSize);
+            bestTechnology = Math.max(0, savedTechnology);
+            period = values[5];
+        } catch (IllegalArgumentException exception) {
+            LOGGER.warn("The saved points \"{}\" are not valid. The player gets those of a new one. "
+                              + "Correct them with grantsupportpoints and grantwarchestpoints.", text);
+        }
+    }
+}

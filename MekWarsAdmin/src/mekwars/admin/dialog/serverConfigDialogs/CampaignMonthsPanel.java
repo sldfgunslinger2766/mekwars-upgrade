@@ -36,9 +36,12 @@ package mekwars.admin.dialog.serverConfigDialogs;
 import java.util.List;
 import java.util.ResourceBundle;
 import javax.swing.JCheckBox;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JTextField;
 
 import mekwars.common.VerticalLayout;
+import mekwars.common.chaos.ChaosValue;
 
 /**
  * The settings of the campaign months of the players.
@@ -46,6 +49,8 @@ import mekwars.common.VerticalLayout;
 public class CampaignMonthsPanel extends JPanel {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.CampaignMonthsPanel");
+
+    private static final String BATTLES = "BattlesPerMonth";
 
     /** Creates the pane. The dialog fills in the settings by the names of the fields. */
     public CampaignMonthsPanel() {
@@ -56,6 +61,23 @@ public class CampaignMonthsPanel extends JPanel {
             checkBox.setName(key);
             rows.add(checkBox);
         }
+        rows.add(createBattlesRow());
         add(rows);
+    }
+
+    /** The number is in a hidden text field, because the dialog knows only these. */
+    private static JPanel createBattlesRow() {
+        JTextField field = new JTextField();
+        field.setName(BATTLES);
+        field.setVisible(false);
+        SettingSpinner spinner = new SettingSpinner(ChaosValue.BATTLES_PER_MONTH, "1", field, "");
+        spinner.setToolTipText(MESSAGES.getString(BATTLES + ".toolTip"));
+        JLabel label = new JLabel(MESSAGES.getString(BATTLES + ".label"));
+        label.setToolTipText(spinner.getToolTipText());
+        JPanel row = new JPanel();
+        row.add(label);
+        row.add(spinner);
+        row.add(field);
+        return row;
     }
 }

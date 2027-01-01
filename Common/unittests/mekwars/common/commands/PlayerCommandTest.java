@@ -66,7 +66,7 @@ class PlayerCommandTest {
         command.execute("PL|RU|33");
         command.execute("PL|LA|2");
         command.execute("PL|SAD|data");
-        command.execute("PL|SCM|14#true#false");
+        command.execute("PL|SCM|14#true#false#0#false");
 
         verify(player).setExp(120);
         verify(player).setMoney(-5);
@@ -75,7 +75,7 @@ class PlayerCommandTest {
         verify(player).removeUnit(33);
         verify(player).playerLockArmy(2);
         verify(player).setArmyData("data");
-        verify(player).setCampaignMonth("14#true#false");
+        verify(player).setCampaignMonth("14#true#false#0#false");
         verify(client, atLeastOnce()).refreshGUI(IClient.REFRESH_HQ_PANEL);
     }
 

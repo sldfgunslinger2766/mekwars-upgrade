@@ -89,7 +89,7 @@ public class PilotSkillsCardPanel extends JPanel {
         JPanel battlearmorPilotSkillsSpring = new JPanel(new SpringLayout());
         JPanel aeroPilotSkillsSpring = new JPanel(new SpringLayout());
         JPanel bannedWSWeaponsSpring = new JPanel(new SpringLayout());
-        Dimension fieldSize = new Dimension(5, 10);
+        Dimension fieldSize = SpringLayoutHelper.getTextFieldSize(4);
 
         PilotSkillsModPanel psModPanel = new PilotSkillsModPanel(client);
 
@@ -1410,7 +1410,7 @@ public class PilotSkillsCardPanel extends JPanel {
         SpringLayoutHelper.setupSpringGrid(aeroPilotSkillsSpring, 2);
         SpringLayoutHelper.setupSpringGrid(mekPilotSkillsSpring, 2);
 
-        baseTextField = new PilotSkillTextField(50, new Dimension(50, 20));
+        baseTextField = new PilotSkillTextField(50, SpringLayoutHelper.getTextFieldSize(30));
         bannedWSWeaponsSpring.add(new JLabel(MESSAGES.getString("bannedWsWeapons"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(
               MESSAGES.getString("addWhatWeaponsYouDoNot.toolTip"));

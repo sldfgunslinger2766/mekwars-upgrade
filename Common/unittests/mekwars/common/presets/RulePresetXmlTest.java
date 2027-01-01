@@ -62,7 +62,8 @@ class RulePresetXmlTest {
 
     @Test
     void aPresetIsTheSameAfterWritingAndReading() throws RulePresetException {
-        Map<String, String> values = new HashMap<>(Map.of("UseCampaignMonths", "true", "AllowSittingOut", "false"));
+        Map<String, String> values = new HashMap<>(Map.of("UseCampaignMonths", "true", "AllowSittingOut", "false",
+              "BattlesPerMonth", "2"));
         for (ChaosSetting setting : ChaosSetting.values()) {
             values.put(setting.getKey(), setting.getDefaultValue());
         }
@@ -92,11 +93,11 @@ class RulePresetXmlTest {
 
     @Test
     void unknownSettingsAndWrongValuesAreReportedAndNotLoaded() throws RulePresetException {
-        RulePresetXml.Content content = read(START + setting("UseCampaignMonths", "yes")
+        RulePresetXml.Content content = read(START + setting("UseCampaignMonths", "yes") + setting("BattlesPerMonth", "11")
                                                   + setting("AdminPassword", "x") + setting("AllowSittingOut", "") + END);
 
         assertEquals(Map.of(), content.preset().values());
-        assertEquals(List.of("UseCampaignMonths", "AdminPassword", "AllowSittingOut"), content.ignored());
+        assertEquals(List.of("UseCampaignMonths", "BattlesPerMonth", "AdminPassword", "AllowSittingOut"), content.ignored());
     }
 
     @ParameterizedTest

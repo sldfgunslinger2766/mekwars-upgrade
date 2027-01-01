@@ -57,8 +57,11 @@ import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.PlayerMonthInfo;
 import mekwars.common.campaign.clientutils.IClientConfig;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.chaos.CampaignParts;
+import mekwars.common.chaos.ChaosRules;
 import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.MyHTMLEditorKit;
+import mekwars.common.gui.dialogs.WarchestExchangeDialog;
 import mekwars.common.gui.listeners.MMNetHyperLinkListener;
 import mekwars.common.util.UnitUtils;
 
@@ -108,6 +111,9 @@ public class CPlayerPanel extends JScrollPane {
     protected JLabel lblExp = new JLabel();
     protected JLabel lblRating = new JLabel();
     protected JLabel lblMoney = new JLabel();
+    private final JLabel lblSupportPoints = new JLabel();
+    private final JLabel lblWarchestPoints = new JLabel();
+    private final JButton btnExchange = new JButton(MESSAGES.getString("exchange"));
     protected JLabel lblInfluence = new JLabel();
     /** Shows either "Techs:" (simple) or "Bays:" (advance repairs) counts, depending on server mode. */
     protected JLabel lblMekBay = new JLabel();
@@ -154,6 +160,14 @@ public class CPlayerPanel extends JScrollPane {
         boolean isUsingMonths = Boolean.parseBoolean(client.getServerConfigs("UseCampaignMonths"));
         if (isUsingMonths) {
             height += MONTH_HEIGHT;
+        }
+        CampaignParts parts = new ChaosRules(client::getServerConfigs).getParts();
+        boolean isUsingSupportPoints = parts.usesSupportPoints();
+        if (parts.usesWarchestPoints()) {
+            height += lblStatus.getFontMetrics(lblStatus.getFont()).getHeight() + btnExchange.getPreferredSize().height;
+        }
+        if (isUsingSupportPoints) {
+            height += lblStatus.getFontMetrics(lblStatus.getFont()).getHeight();
         }
 
         setMinimumSize(new Dimension(0, 0));
@@ -218,6 +232,15 @@ public class CPlayerPanel extends JScrollPane {
         }
 
         InfoPanel.add(lblMoney);
+        if (isUsingSupportPoints) {
+            InfoPanel.add(lblSupportPoints);
+        }
+        if (parts.usesWarchestPoints()) {
+            btnExchange.setToolTipText(MESSAGES.getString("exchange.toolTip"));
+            btnExchange.addActionListener(event -> WarchestExchangeDialog.open(this, client));
+            InfoPanel.add(lblWarchestPoints);
+            InfoPanel.add(btnExchange);
+        }
         InfoPanel.add(lblInfluence);
         InfoPanel.add(lblMekBay);
         InfoPanel.add(lblTechs);
@@ -300,6 +323,10 @@ public class CPlayerPanel extends JScrollPane {
                   -player.getMoney()), NumberFormat.getInstance().format(player.getMoney())));
         }
 
+        lblWarchestPoints.setText(MessageFormat.format(MESSAGES.getString("warchestPoints"),
+              player.getWarchest().warchestPoints()));
+        lblSupportPoints.setText(MessageFormat.format(MESSAGES.getString("supportPoints"), player.getSupportPoints()));
+
         if (player.getInfluence() == 0) {
             lblInfluence.setText(String.format("%s: %s", client.moneyOrFluMessage(false, false, -2), player.getInfluence()));
         } else {
@@ -340,24 +367,47 @@ public class CPlayerPanel extends JScrollPane {
     private void showMonth() {
         PlayerMonthInfo month = player.getCampaignMonth();
         lblMonth.setVisible(month.isKnown());
-        btnMonth.setVisible(month.isDowntime() || month.canSitOut());
+        btnMonth.setVisible(month.isDowntime() || month.isPause() || month.canSitOut());
         String number = String.valueOf(month.number());
         String next = String.valueOf(month.number() + 1);
-        String key = month.isDowntime() ? "month.downtime" : "month.ready";
-        lblMonth.setText(MessageFormat.format(MESSAGES.getString(key), number));
-        String buttonKey = month.isDowntime() ? "month.advance" : "month.sitOut";
+        lblMonth.setText(MessageFormat.format(MESSAGES.getString(getStateKey(month)), number, month.battlesLeft()));
+        String buttonKey = getButtonKey(month);
         btnMonth.setText(MessageFormat.format(MESSAGES.getString(buttonKey), next));
         btnMonth.setToolTipText(MESSAGES.getString(buttonKey + ".toolTip"));
     }
 
-    /** Asks the player, because neither step can be undone, and tells the server. */
+    private static String getStateKey(PlayerMonthInfo month) {
+        if (month.isDowntime()) {
+            return "month.downtime";
+        } else if (month.isPause()) {
+            return "month.pause";
+        }
+        return (month.battlesLeft() > 1) ? "month.readyBattles" : "month.ready";
+    }
+
+    /** @return the key of the texts for the step that is possible now */
+    private static String getButtonKey(PlayerMonthInfo month) {
+        if (month.isDowntime()) {
+            return "month.advance";
+        }
+        return month.isPause() ? "month.end" : "month.sitOut";
+    }
+
+    private static String getCommand(PlayerMonthInfo month) {
+        if (month.isDowntime()) {
+            return "c advancemonth";
+        }
+        return month.isPause() ? "c endmonth" : "c sitout";
+    }
+
+    /** Asks the player, because none of these steps can be undone, and tells the server. */
     private void changeMonth() {
-        boolean isDowntime = player.getCampaignMonth().isDowntime();
-        String key = isDowntime ? "month.advance" : "month.sitOut";
+        PlayerMonthInfo month = player.getCampaignMonth();
+        String key = getButtonKey(month);
         int answer = JOptionPane.showConfirmDialog(this, MESSAGES.getString(key + ".question"),
               MESSAGES.getString("month.title"), JOptionPane.YES_NO_OPTION);
         if (answer == JOptionPane.YES_OPTION) {
-            client.sendChat(IClient.CAMPAIGN_PREFIX + (isDowntime ? "c advancemonth" : "c sitout"));
+            client.sendChat(IClient.CAMPAIGN_PREFIX + getCommand(month));
         }
     }
 

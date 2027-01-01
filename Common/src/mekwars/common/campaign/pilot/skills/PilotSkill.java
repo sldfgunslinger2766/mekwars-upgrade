@@ -43,6 +43,13 @@ package mekwars.common.campaign.pilot.skills;
  */
 public class PilotSkill implements IPilotSkill {
 
+    /** Marks a pilot with Gunnery/Laser. MegaMek has no such option, see {@code UnitUtils.createEntityPilot}. */
+    public static final String GUNNERY_LASER_OPTION = "gunnery_laser";
+    /** Marks a pilot with Gunnery/Missile, like {@link #GUNNERY_LASER_OPTION}. */
+    public static final String GUNNERY_MISSILE_OPTION = "gunnery_missile";
+    /** Marks a pilot with Gunnery/Ballistic, like {@link #GUNNERY_LASER_OPTION}. */
+    public static final String GUNNERY_BALLISTIC_OPTION = "gunnery_ballistic";
+
     /** Stable numeric IDs for each known skill, used to identify a skill independent of its display name. */
     public final static int DodgeManeuverSkillID = 1;
     public final static int AsTechSkillID = 2;
@@ -125,29 +132,17 @@ public class PilotSkill implements IPilotSkill {
      * @return the matching {@code *SkillID} constant, or {@code -1} if {@code skill} has no MekWars equivalent
      */
     public static int getMMSkillID(String skill) {
-        int skillID = -1;
-
         return switch (skill) {
-            case "dodge_maneuver" -> PilotSkill.DodgeManeuverSkillID;
-            case "maneuvering_ace" -> PilotSkill.ManeuveringAceSkillID;
-            case "melee_specialist" -> PilotSkill.MeleeSpecialistSkillID;
-            case "pain_resistance" -> PilotSkill.PainResistanceSkillID;
-            case "tactical_genius" -> PilotSkill.TacticalGeniusSkillID;
-            case "weapon_specialist" -> PilotSkill.WeaponSpecialistSkillID;
-            case "gunnery_laser" -> PilotSkill.GunneryLaserSkillID;
-            case "gunnery_missile" -> PilotSkill.GunneryMissileSkillID;
-            case "gunnery_ballistic" -> PilotSkill.GunneryBallisticSkillID;
-            case "iron_man" -> PilotSkill.IronManSkillID;
-            case "ei_implant" -> PilotSkill.EnhancedInterfaceID;
-            case "clan_pilot_training" -> PilotSkill.ClanPilotTrainingID;
-            case "edge" -> PilotSkill.EdgeSkillID;
-            case "vdni" -> PilotSkill.VDNIID;
-            case "bvdni" -> PilotSkill.BufferedVDNIID;
+            // names that MegaMek no longer has
+            case GUNNERY_LASER_OPTION -> PilotSkill.GunneryLaserSkillID;
+            case GUNNERY_MISSILE_OPTION -> PilotSkill.GunneryMissileSkillID;
+            case GUNNERY_BALLISTIC_OPTION -> PilotSkill.GunneryBallisticSkillID;
             case "pain_shunt" -> PilotSkill.PainShuntID;
-            default -> skillID;
+            default -> {
+                PilotAbility ability = PilotAbility.fromOptionName(skill);
+                yield (ability == null) ? -1 : ability.getId();
+            }
         };
-
-
     }
 
     /**

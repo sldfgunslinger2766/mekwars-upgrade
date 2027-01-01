@@ -112,6 +112,9 @@ public class CPlayer extends Player {
     private int Exp;
     /** Player's currency balance (C-Bills / Money Units). */
     private int Money;
+    /** Support points (SP); always 0 in a Classic campaign. */
+    private int supportPoints;
+    private WarchestInfo warchest = WarchestInfo.NONE;
     /** Total hangar bay capacity owned by the player. */
     private int Bays;
     /** Hangar bays not currently occupied by a unit. */
@@ -736,6 +739,26 @@ public class CPlayer extends Player {
     /** @return the player's currency (C-Bill/MU) balance */
     public int getMoney() {
         return Money;
+    }
+
+    /** @return the warchest points and what they can be exchanged for */
+    public WarchestInfo getWarchest() {
+        return warchest;
+    }
+
+    /** @param text the message of the server, see {@link WarchestInfo#parse} */
+    public void setWarchest(String text) {
+        warchest = WarchestInfo.parse(text);
+    }
+
+    /** @return the support points, which pay for training in a Chaos Campaign */
+    public int getSupportPoints() {
+        return supportPoints;
+    }
+
+    /** @param supportPoints the new support points */
+    public void setSupportPoints(int supportPoints) {
+        this.supportPoints = supportPoints;
     }
 
     /** @param money new currency balance */

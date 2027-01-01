@@ -53,6 +53,7 @@ import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.campaign.pilot.PilotUpgradeCost;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.util.SpringLayoutHelper;
 
@@ -85,6 +86,8 @@ public class PromotePilotDialog extends javax.swing.JFrame
     private final static String okayCommand = "Ok";
     /** Action command string for the "Close" cancel button. */
     private final static String cancelCommand = "Close";
+    /** The height of the list of skills from which on it scrolls. */
+    private static final int MAX_HEIGHT = 450;
     // store the client backlink for other things to use
     private final IClient client;
     /** The player's in-campaign unit whose pilot is being promoted or demoted. */
@@ -150,13 +153,23 @@ public class PromotePilotDialog extends javax.swing.JFrame
         // CREATE THE PANELS
         SpringLayoutHelper.setupSpringGrid(MasterPanel, 4);
 
+        // There can be more abilities than fit on the screen
+        javax.swing.JScrollPane scrollPane = new javax.swing.JScrollPane(MasterPanel);
+        scrollPane.setBorder(null);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        java.awt.Dimension size = scrollPane.getPreferredSize();
+        if (size.height > MAX_HEIGHT) {
+            int scrollBarWidth = scrollPane.getVerticalScrollBar().getPreferredSize().width;
+            scrollPane.setPreferredSize(new java.awt.Dimension(size.width + scrollBarWidth, MAX_HEIGHT));
+        }
+
         // Set the user's options
         Object[] options = { okayButton, cancelButton };
 
         // Create the pane containing the buttons
         // STOCK DIALOUG AND PANE
         // private JDialog dialog;
-        javax.swing.JOptionPane pane = new javax.swing.JOptionPane(MasterPanel,
+        javax.swing.JOptionPane pane = new javax.swing.JOptionPane(scrollPane,
               javax.swing.JOptionPane.PLAIN_MESSAGE,
               javax.swing.JOptionPane.OK_CANCEL_OPTION,
               null,
@@ -214,18 +227,23 @@ public class PromotePilotDialog extends javax.swing.JFrame
     private void loadPanel() {
 
         pilot = playerUnit.getPilot();
+        boolean isPaidWithSupportPoints = PilotUpgradeCost.isPaidWithSupportPoints(client::getServerConfigs);
 
-        java.awt.Dimension dim = new java.awt.Dimension(30, 10);
+        java.awt.Dimension dim = SpringLayoutHelper.getTextFieldSize(5);
 
-        MasterPanel.add(new javax.swing.JLabel("Current Exp", javax.swing.SwingConstants.TRAILING));
+        MasterPanel.add(new javax.swing.JLabel(MESSAGES.getString(isPaidWithSupportPoints ? "currentSp" : "currentExp"), javax.swing.SwingConstants.TRAILING));
         currentExp.setEditable(false);
-        currentExp.setText(Integer.toString(pilot.getExperience()));
+        currentExp.setText(Integer.toString(isPaidWithSupportPoints ?
+                                                  client.getPlayer().getSupportPoints() :
+                                                  pilot.getExperience()));
         currentExp.setMinimumSize(dim);
         currentExp.setPreferredSize(dim);
         currentExp.setMaximumSize(dim);
         MasterPanel.add(currentExp);
 
-        MasterPanel.add(new javax.swing.JLabel("Exp Cost", javax.swing.SwingConstants.TRAILING));
+        String costKey = demoting ? "Gained" : "Cost";
+        MasterPanel.add(new javax.swing.JLabel(MESSAGES.getString((isPaidWithSupportPoints ? "sp" : "exp") + costKey),
+              javax.swing.SwingConstants.TRAILING));
         expCost.setEditable(false);
         expCost.setMinimumSize(dim);
         expCost.setPreferredSize(dim);
@@ -718,6 +736,32 @@ public class PromotePilotDialog extends javax.swing.JFrame
 
             }
         }
+
+        addAbilities();
+    }
+
+    /** Adds a checkbox for each ability that only MegaMek has rules for and that the pilot can buy or sell. */
+    private void addAbilities() {
+        for (PilotAbility ability : PilotAbility.sortedByName()) {
+            if (ability.hasFlatBattleValue() && isOffered(ability)) {
+                javax.swing.JCheckBox checkBox = new javax.swing.JCheckBox(ability.getDisplayName());
+                checkBox.setName(ability.getChanceSetting(playerUnit.getType()));
+                checkBox.setToolTipText("<html>" + ability.getDescription().replace("\n", "<br>") + "</html>");
+                // with a scaled screen the longest names need a little more than they ask for
+                java.awt.Dimension size = checkBox.getPreferredSize();
+                checkBox.setPreferredSize(new java.awt.Dimension(size.width + 8, size.height));
+                checkBox.addActionListener(this);
+                MasterPanel.add(checkBox);
+            }
+        }
+    }
+
+    /** @return {@code true} if the pilot can buy the ability or, when {@link #demoting}, sell it */
+    private boolean isOffered(PilotAbility ability) {
+        int unitType = playerUnit.getType();
+        return ability.getUnitTypes().contains(unitType)
+                     && (Integer.parseInt(client.getServerConfigs(ability.getChanceSetting(unitType))) > 0)
+                     && (demoting == pilot.getSkills().has(ability.getId()));
     }
 
     /**
@@ -801,14 +845,17 @@ public class PromotePilotDialog extends javax.swing.JFrame
                 pilotCost = PilotUpgradeCost.forSkill(pilot, gunnery, pilot.getPiloting(), false,
                       client::getServerConfigs);
             } else {
-                pilotCost = Integer.parseInt(client.getServerConfigs(checkBox.getName()));
+                int level = 1;
                 if (checkBox.getName().startsWith("chanceforATfor")
                           && pilot.getSkills().has(PilotSkill.AsTechSkillID)) {
-                    pilotCost *= pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel() + 2;
+                    level = pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel() + (demoting ? 1 : 2);
                 } else if (checkBox.getName().startsWith("chanceforEDfor")
                                  && pilot.getSkills().has(PilotSkill.EdgeSkillID)) {
-                    pilotCost *= pilot.getSkills().getPilotSkill(PilotSkill.EdgeSkillID).getLevel() + 1;
+                    level = pilot.getSkills().getPilotSkill(PilotSkill.EdgeSkillID).getLevel() + (demoting ? 0 : 1);
                 }
+                // Astech has no levels without the advanced repair
+                pilotCost = PilotUpgradeCost.forAbility(Integer.parseInt(client.getServerConfigs(checkBox.getName())),
+                      Math.max(1, level), client::getServerConfigs);
             }
 
             if (demoting) {

@@ -81,7 +81,7 @@ public class GunneryBallisticSkill extends SPilotSkill {
 
     @Override
     public void modifyPilot(Pilot pilot) {
-        pilot.addMegaMekOption(new MegaMekPilotOption("gunnery_ballistic", true));
+        pilot.addMegaMekOption(new MegaMekPilotOption(GUNNERY_BALLISTIC_OPTION, true));
         // pilot.setBvMod(pilot.getBVMod() + 0.02);
     }
 

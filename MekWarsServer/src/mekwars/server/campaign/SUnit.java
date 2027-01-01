@@ -67,6 +67,7 @@ import mekwars.common.CampaignData;
 import mekwars.common.MegaMekPilotOption;
 import mekwars.common.Unit;
 import mekwars.common.campaign.operations.Operation;
+import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.campaign.targetsystems.TargetSystem;
 import mekwars.common.campaign.targetsystems.TargetTypeOutOfBoundsException;
@@ -76,8 +77,8 @@ import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.pilot.SPilotSkills;
+import mekwars.server.campaign.pilot.skills.MegaMekAbilitySkill;
 import mekwars.server.campaign.pilot.skills.SPilotSkill;
-import mekwars.server.campaign.pilot.skills.TraitSkill;
 import mekwars.server.campaign.pilot.skills.WeaponSpecialistSkill;
 import mekwars.server.campaign.util.SerializedMessage;
 import mekwars.server.util.QuirkHandler;
@@ -620,7 +621,15 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
             while (skillList.hasMoreTokens()) {
                 String skill = skillList.nextToken();
 
-                if (skill.toLowerCase().startsWith("weapon_specialist")) {
+                // options with a choice come as "name value"
+                String optionName = skill.split(" ", 2)[0];
+                PilotAbility ability = PilotAbility.fromOptionName(optionName);
+
+                if ((ability != null) && ability.hasChoice()) {
+                    pilot.addMegaMekOption(new MegaMekPilotOption(ability.getOptionName(), true));
+                    pilot.getSkills().add(SPilotSkills.getPilotSkill(ability.getId()));
+                    pilot.setAbilityChoice(ability.getId(), skill.substring(optionName.length()).trim());
+                } else if (skill.toLowerCase().startsWith("weapon_specialist")) {
                     pilot.addMegaMekOption(new MegaMekPilotOption("weapon_specialist", true));
                     pilot.getSkills().add(SPilotSkills.getPilotSkill(PilotSkill.WeaponSpecialistSkillID));
                     pilot.setWeapon(skill.substring("weapon_specialist".length()).trim());
@@ -716,9 +725,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
                 } else {pSkill = SPilotSkills.getPilotSkill(skill);}
 
                 if (pSkill != null) {
-                    if (pSkill instanceof TraitSkill) {
-                        ((TraitSkill) pSkill).assignTrait(pilot);
-                    }
+                    pSkill.choose(cm.getEntity(), pilot);
                     pSkill.addToPilot(pilot);
                     pSkill.modifyPilot(pilot);
                 }
@@ -1403,6 +1410,12 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
                     skill.modifyPilot(p);
                     break;
                 }
+            }
+        }
+
+        for (PilotSkill skill : p.getSkills().getPilotSkills()) {
+            if ((skill instanceof MegaMekAbilitySkill abilitySkill) && abilitySkill.needsChoice(p)) {
+                abilitySkill.choose(getEntity(), p);
             }
         }
 

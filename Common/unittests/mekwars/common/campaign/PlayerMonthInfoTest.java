@@ -45,14 +45,14 @@ import org.junit.jupiter.params.provider.ValueSource;
 class PlayerMonthInfoTest {
     @Test
     void messageOfTheServerIsRead() {
-        PlayerMonthInfo month = PlayerMonthInfo.parse("14#true#false");
+        PlayerMonthInfo month = PlayerMonthInfo.parse("14#false#false#2#true");
 
-        assertEquals(new PlayerMonthInfo(14, true, false), month);
+        assertEquals(new PlayerMonthInfo(14, false, false, 2, true), month);
         assertTrue(month.isKnown());
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "", "14", "14#true", "x#true#false" })
+    @ValueSource(strings = { "", "14", "14#true", "14#true#false", "x#true#false#0#false", "14#true#false#x#false" })
     void incompleteMessageIsUnknown(String text) {
         assertFalse(PlayerMonthInfo.parse(text).isKnown());
     }

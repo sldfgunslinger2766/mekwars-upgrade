@@ -29,6 +29,7 @@
     <setting name="NamedPilotEdgeLevels">60:2, 120:5, 200:8, 300:12, 420:17, 560:22, 720:29, 900:36, 1100:44</setting>
     <setting name="MercenaryGunneryPrices">1000, 800, 400, 200, 100, 50</setting>
     <setting name="MercenaryPilotingPrices">750, 500, 200, 100, 50, 25</setting>
+    <setting name="MercenaryAbilityPrice">200</setting>
     <setting name="MercenaryIdleTrainingFactor">2</setting>
     <setting name="MercenaryTrainingBetweenContracts">true</setting>
     <setting name="MercenaryFreeAdvances">2</setting>

@@ -39,8 +39,10 @@ import megamek.logging.MMLogger;
  * The campaign month of one player. Months are the abstract time between the battles of this player: they have nothing
  * to do with the calendar or the year of the campaign, and every player has their own.
  * <p>
- * A month begins ready for battle. The battle opens the downtime, in which the player repairs, buys and trains, and the
- * player ends the downtime by advancing to the next month. New players start in the downtime of month 1.
+ * A month begins ready for battle. The last battle of the month opens the downtime, in which the player repairs, buys and
+ * trains, and the player ends the downtime by advancing to the next month. After any other battle there is only a pause,
+ * which ends by itself with the next battle. A month without battles is a downtime from the start. New players start in
+ * the downtime of month 1.
  */
 public final class PlayerMonth {
     private static final MMLogger LOGGER = MMLogger.create(PlayerMonth.class);
@@ -48,11 +50,15 @@ public final class PlayerMonth {
     private static final String SAVE_SEPARATOR = ":";
     private static final int SAVED_VALUES = 4;
     private static final int SAVED_VALUES_WITH_GROUPS = 7;
+    private static final int SAVED_VALUES_WITH_BATTLES = 9;
     private static final int UNKNOWN = -1;
 
     private int number = 1;
     private boolean isDowntime = true;
     private boolean hasSatOut = false;
+    /** How many battles are left in this month; always 0 in the downtime, and never 0 outside of it. */
+    private int battlesLeft = 0;
+    private int battlesFought = 0;
     /** How many months for everyone and for the faction this player has received; see {@link MonthGrants}. */
     private int receivedForEveryone = UNKNOWN;
     private int factionId = UNKNOWN;
@@ -79,36 +85,88 @@ public final class PlayerMonth {
         return hasSatOut;
     }
 
-    /** Begins the downtime after a battle. */
-    synchronized void openDowntime() {
-        isDowntime = true;
-        hasSatOut = false;
+    /**
+     * @return how many battles the player can still fight in this month, 0 during the downtime
+     */
+    public synchronized int getBattlesLeft() {
+        return battlesLeft;
     }
 
     /**
-     * Ends the downtime and begins the next month.
-     *
-     * @return {@code false} if there was no downtime, and nothing changed
+     * @return {@code true} between two battles of the same month
      */
-    synchronized boolean advance() {
-        if (!isDowntime) {
+    public synchronized boolean isPause() {
+        return !isDowntime && (battlesFought > 0);
+    }
+
+    private void beginDowntime() {
+        isDowntime = true;
+        battlesLeft = 0;
+    }
+
+    /**
+     * Counts a battle. The last one of the month begins the downtime.
+     *
+     * @param battlesPerMonth how many battles a month has now. If that is less than at the start of this month, the lower
+     *                        number counts
+     *
+     * @return {@code true} if the downtime has begun, {@code false} if there is only a pause
+     */
+    synchronized boolean endBattle(int battlesPerMonth) {
+        hasSatOut = false;
+        battlesFought++;
+        battlesLeft = Math.min(battlesLeft - 1, battlesPerMonth - battlesFought);
+        if (battlesLeft <= 0) {
+            beginDowntime();
+        }
+        return isDowntime;
+    }
+
+    /**
+     * Begins the downtime during a pause. The battles that are left are lost.
+     *
+     * @return {@code false} if there is no pause, and nothing changed
+     */
+    synchronized boolean endEarly() {
+        if (!isPause()) {
             return false;
         }
-        isDowntime = false;
-        number++;
+        beginDowntime();
         return true;
     }
 
     /**
-     * Begins a downtime without a battle, which is possible once between two battles.
+     * Ends the downtime and begins the next month. If it has no battles, it is a downtime, too.
+     *
+     * @param battles how many battles the next month has
+     *
+     * @return {@code false} if there was no downtime, and nothing changed
+     */
+    synchronized boolean advance(int battles) {
+        if (!isDowntime) {
+            return false;
+        }
+        isDowntime = battles <= 0;
+        number++;
+        beginBattles(battles);
+        return true;
+    }
+
+    private void beginBattles(int battles) {
+        battlesFought = 0;
+        battlesLeft = isDowntime ? 0 : Math.max(1, battles);
+    }
+
+    /**
+     * Begins a downtime without a battle, which is possible once between two battles, but not during a pause.
      *
      * @return {@code false} if this is not possible now, and nothing changed
      */
     synchronized boolean sitOut() {
-        if (isDowntime || hasSatOut) {
+        if (isDowntime || hasSatOut || isPause()) {
             return false;
         }
-        isDowntime = true;
+        beginDowntime();
         hasSatOut = true;
         return true;
     }
@@ -122,15 +180,20 @@ public final class PlayerMonth {
         if (isDowntime) {
             return false;
         }
-        isDowntime = true;
+        beginDowntime();
         return true;
     }
 
     /**
-     * @param months how many months pass, without a change between downtime and ready
+     * Lets months pass. A player in the downtime stays there. One who is ready or in a pause has all battles of the new
+     * month, and at least one: they may be in a battle right now.
+     *
+     * @param months  how many months pass
+     * @param battles how many battles the new month has
      */
-    synchronized void add(int months) {
+    synchronized void add(int months, int battles) {
         number += months;
+        beginBattles(battles);
     }
 
     /**
@@ -142,15 +205,16 @@ public final class PlayerMonth {
 
     /**
      * Adds the months for the groups of the player that they have not received yet. Without earlier numbers, or in a
-     * new faction, the player only remembers the present ones.
+     * new faction, the player only remembers the present ones. The battles change as in {@link #add(int, int)}.
      *
      * @param forEveryone      all months for everyone so far
      * @param currentFactionId the faction of the player
      * @param forFaction       all months for this faction so far
+     * @param battles          how many battles the new month has
      *
      * @return how many months were added
      */
-    synchronized int receive(int forEveryone, int currentFactionId, int forFaction) {
+    synchronized int receive(int forEveryone, int currentFactionId, int forFaction, int battles) {
         int added = 0;
         if (receivedForEveryone != UNKNOWN) {
             added += Math.max(0, forEveryone - receivedForEveryone);
@@ -161,7 +225,9 @@ public final class PlayerMonth {
         receivedForEveryone = forEveryone;
         factionId = currentFactionId;
         receivedForFaction = forFaction;
-        number += added;
+        if (added > 0) {
+            add(added, battles);
+        }
         return added;
     }
 
@@ -170,7 +236,8 @@ public final class PlayerMonth {
      */
     public synchronized String toSaveText() {
         return SAVE_PREFIX + number + SAVE_SEPARATOR + isDowntime + SAVE_SEPARATOR + hasSatOut + SAVE_SEPARATOR
-                     + receivedForEveryone + SAVE_SEPARATOR + factionId + SAVE_SEPARATOR + receivedForFaction;
+                     + receivedForEveryone + SAVE_SEPARATOR + factionId + SAVE_SEPARATOR + receivedForFaction
+                     + SAVE_SEPARATOR + battlesLeft + SAVE_SEPARATOR + battlesFought;
     }
 
     /**
@@ -183,7 +250,7 @@ public final class PlayerMonth {
     }
 
     /**
-     * Reads a saved month. A damaged one changes nothing.
+     * Reads a saved month. A damaged one changes nothing. In older files a month that is ready has one battle left.
      *
      * @param text the result of {@link #toSaveText()}
      */
@@ -194,6 +261,16 @@ public final class PlayerMonth {
             if ((values.length < SAVED_VALUES) || (savedNumber < 1)) {
                 throw new IllegalArgumentException("incomplete or impossible");
             }
+            boolean isSavedDowntime = Boolean.parseBoolean(values[2]);
+            int savedBattlesLeft = isSavedDowntime ? 0 : 1;
+            int savedBattlesFought = 0;
+            if (values.length >= SAVED_VALUES_WITH_BATTLES) {
+                savedBattlesLeft = Integer.parseInt(values[7]);
+                savedBattlesFought = Integer.parseInt(values[8]);
+            }
+            if (isSavedDowntime ? (savedBattlesLeft != 0) : (savedBattlesLeft < 1)) {
+                throw new IllegalArgumentException("impossible number of battles");
+            }
             if (values.length >= SAVED_VALUES_WITH_GROUPS) {
                 int savedForEveryone = Integer.parseInt(values[4]);
                 int savedFactionId = Integer.parseInt(values[5]);
@@ -202,7 +279,9 @@ public final class PlayerMonth {
                 factionId = savedFactionId;
             }
             number = savedNumber;
-            isDowntime = Boolean.parseBoolean(values[2]);
+            isDowntime = isSavedDowntime;
+            battlesLeft = savedBattlesLeft;
+            battlesFought = savedBattlesFought;
             hasSatOut = Boolean.parseBoolean(values[3]);
         } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException exception) {
             LOGGER.warn("The saved campaign month \"{}\" is not valid. The player starts again in month {}.", text,

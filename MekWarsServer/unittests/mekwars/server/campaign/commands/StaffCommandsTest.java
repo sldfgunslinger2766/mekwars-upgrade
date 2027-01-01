@@ -84,7 +84,9 @@ import mekwars.server.campaign.commands.mod.BanIPCommand;
 import mekwars.server.campaign.commands.mod.GrantInfluenceCommand;
 import mekwars.server.campaign.commands.mod.GrantMoneyCommand;
 import mekwars.server.campaign.commands.mod.GrantRewardCommand;
+import mekwars.server.campaign.commands.mod.GrantSupportPointsCommand;
 import mekwars.server.campaign.commands.mod.GrantTechsCommand;
+import mekwars.server.campaign.commands.mod.GrantWarchestPointsCommand;
 import mekwars.server.campaign.commands.mod.KickCommand;
 import mekwars.server.campaign.commands.mod.ModDeactivateCommand;
 import mekwars.server.campaign.commands.mod.UnBanCommand;
@@ -149,6 +151,23 @@ class StaffCommandsTest extends CommandTestBase {
         verify(theodore).addMoney(50);
         verify(theodore).addInfluence(-5);
         verify(theodore).setReward(1007);
+    }
+
+    @Test
+    void supportPointsAreOnlyGrantedInACampaignThatUsesThem() {
+        send(new GrantSupportPointsCommand(), "Theodore#50", hanse);
+        verify(theodore, never()).addSupportPoints(50);
+
+        campaign.set("CampaignSystem", "ChaosCampaign");
+        send(new GrantSupportPointsCommand(), "Theodore#x", hanse);
+        send(new GrantSupportPointsCommand(), "Theodore#50", hanse);
+        verify(theodore).addSupportPoints(50);
+
+        send(new GrantWarchestPointsCommand(), "Theodore#-5", hanse);
+        verify(theodore).addWarchestPoints(-5);
+        campaign.set("CampaignSystem", "ChaosCampaignMercenaries");
+        send(new GrantWarchestPointsCommand(), "Theodore#7", hanse);
+        verify(theodore, never()).addWarchestPoints(7);
     }
 
     @Test
