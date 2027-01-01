@@ -1258,6 +1258,7 @@ public final class CampaignMain implements Serializable {
 
             CampaignMonths.receiveGroupMonths(toLogin);
             CampaignMonths.sendMonth(toLogin);
+            toLogin.sendSupportPoints();
             SinglePlayerFactions.onLogin(toLogin);
 
             // Send him the Tick Counter
@@ -1578,6 +1579,7 @@ public final class CampaignMain implements Serializable {
         commands.put("GRANTEXP", new GrantEXPCommand());
         commands.put("GRANTINFLUENCE", new GrantInfluenceCommand());
         commands.put("GRANTMONEY", new GrantMoneyCommand());
+        commands.put("GRANTSUPPORTPOINTS", new GrantSupportPointsCommand());
         commands.put("GRANTREWARD", new GrantRewardCommand());
         commands.put("GRANTTECHPOINTS", new GrantTechPointsCommand());
         commands.put("GRANTTECHS", new GrantTechsCommand());

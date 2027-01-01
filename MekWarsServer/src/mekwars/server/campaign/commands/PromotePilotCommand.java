@@ -220,7 +220,7 @@ public class PromotePilotCommand implements Command {
                                                          ps.getAbbreviation() +
                                                          "for" +
                                                          Unit.getTypeClassDesc(unit.getType()));
-                    cost *= ps.getLevel() + 2;
+                    cost = PilotUpgradeCost.forAbility(cost, ps.getLevel() + 2, settings);
                 } else if (ps.getId() == PilotSkill.EdgeSkillID) {
                     ps = (SPilotSkill) pilot.getSkills().getPilotSkill(PilotSkill.EdgeSkillID);
                     if (ps.getLevel() >= player.getMyHouse().getIntegerConfig("MaxEdgeChanges")) {
@@ -233,7 +233,7 @@ public class PromotePilotCommand implements Command {
                                                          ps.getAbbreviation() +
                                                          "for" +
                                                          Unit.getTypeClassDesc(unit.getType()));
-                    cost *= ps.getLevel() + 1;
+                    cost = PilotUpgradeCost.forAbility(cost, ps.getLevel() + 1, settings);
                 } else {
                     CampaignMain.campaignMain.toUser("AM:Your pilot already has that skill!", Username);
                     return;
@@ -244,6 +244,7 @@ public class PromotePilotCommand implements Command {
                                                      ps.getAbbreviation() +
                                                      "for" +
                                                      Unit.getTypeClassDesc(unit.getType()));
+                cost = PilotUpgradeCost.forAbility(cost, 1, settings);
             }
 
         }
@@ -255,7 +256,14 @@ public class PromotePilotCommand implements Command {
             return;
         }
 
-        if (pilot.getExperience() < cost) {
+        boolean isPaidWithSupportPoints = PilotUpgradeCost.isPaidWithSupportPoints(settings);
+        if (isPaidWithSupportPoints && (player.getSupportPoints() < cost)) {
+            CampaignMain.campaignMain.toUser("AM:You need " + cost + " SP to train " + pilot.getName() + ", but have "
+                                                   + player.getSupportPoints() + ".", Username);
+            return;
+        }
+
+        if (!isPaidWithSupportPoints && (pilot.getExperience() < cost)) {
             CampaignMain.campaignMain.toUser("AM:" +
                                                    pilot.getName() +
                                                    " does not have enough experience to purchase that skill",
@@ -283,7 +291,11 @@ public class PromotePilotCommand implements Command {
             }
         }
 
-        pilot.setExperience(pilot.getExperience() - cost);
+        if (isPaidWithSupportPoints) {
+            player.addSupportPoints(-cost);
+        } else {
+            pilot.setExperience(pilot.getExperience() - cost);
+        }
 
         unit.setPilot(pilot);
         player.setSave();
@@ -294,7 +306,7 @@ public class PromotePilotCommand implements Command {
                                                pilot.getName() +
                                                " for " +
                                                cost +
-                                               " exp.", Username);
+                                               (isPaidWithSupportPoints ? " SP." : " exp."), Username);
         CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(), Username, false);
         //start code section 2 of 2 - Baruk Khazad! 20150929
         // correct the BV of any army which contains the unit

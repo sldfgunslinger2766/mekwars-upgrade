@@ -167,8 +167,8 @@ public final class ChaosRules {
     /** @return the training of pilots in the Chaos Campaign */
     public PilotTrainingRules getWarchestTraining() {
         return new PilotTrainingRules(getNumbers(ChaosSetting.CHAOS_GUNNERY_PRICES),
-              getNumbers(ChaosSetting.CHAOS_PILOTING_PRICES), getNumber(ChaosSetting.CHAOS_IDLE_TRAINING_FACTOR), false, 0,
-              0);
+              getNumbers(ChaosSetting.CHAOS_PILOTING_PRICES), getNumber(ChaosSetting.CHAOS_ABILITY_PRICE),
+              getNumber(ChaosSetting.CHAOS_IDLE_TRAINING_FACTOR), false, 0, 0);
     }
 
     /** @return limits, pay and prices of the mercenaries */
@@ -199,7 +199,8 @@ public final class ChaosRules {
     /** @return the rules for {@link MercenaryPilots#ALL_PILOTS} */
     public PilotTrainingRules getMercenaryTraining() {
         return new PilotTrainingRules(getNumbers(ChaosSetting.MERCENARY_GUNNERY_PRICES),
-              getNumbers(ChaosSetting.MERCENARY_PILOTING_PRICES), getNumber(ChaosSetting.MERCENARY_IDLE_TRAINING_FACTOR),
+              getNumbers(ChaosSetting.MERCENARY_PILOTING_PRICES), getNumber(ChaosSetting.MERCENARY_ABILITY_PRICE),
+              getNumber(ChaosSetting.MERCENARY_IDLE_TRAINING_FACTOR),
               getSwitch(ChaosSetting.MERCENARY_TRAINING_BETWEEN_CONTRACTS),
               getNumber(ChaosSetting.MERCENARY_FREE_ADVANCES), getNumber(ChaosSetting.MERCENARY_BATTLE_VALUE_PER_ADVANCE));
     }

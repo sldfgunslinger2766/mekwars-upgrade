@@ -36,7 +36,10 @@ package mekwars.server.campaign.commands;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -301,5 +304,59 @@ class PilotTrainingCommandsTest extends CommandTestBase {
         // abilities keep the price of the server
         promote(DODGE);
         assertEquals(1000 - 50 - 40 - 20, pilot.getExperience());
+    }
+
+    private void useSupportPoints(int balance) {
+        campaign.set("CampaignSystem", "ChaosCampaign").set("ChaosGunneryPrices", "200").set("ChaosPilotingPrices", "150")
+              .set("ChaosAbilityPrice", 100);
+        when(hanse.getSupportPoints()).thenReturn(balance);
+    }
+
+    @Test
+    void chaosCampaignTakesSupportPointsForSkillsAndAbilities() {
+        useSupportPoints(1000);
+
+        promote("gunnery");
+        promote("piloting");
+        promote(DODGE);
+
+        assertEquals(3, pilot.getGunnery());
+        verify(hanse).addSupportPoints(-200);
+        verify(hanse).addSupportPoints(-150);
+        verify(hanse).addSupportPoints(-100);
+        assertEquals(1000, pilot.getExperience());
+    }
+
+    @Test
+    void trainingIsRefusedWithoutEnoughSupportPoints() {
+        useSupportPoints(199);
+
+        promote("gunnery");
+
+        assertMessage("You need 200 SP");
+        assertEquals(4, pilot.getGunnery());
+        verify(hanse, never()).addSupportPoints(anyInt());
+    }
+
+    @Test
+    void abilityThatIsNotForSaleCostsNoSupportPoints() {
+        useSupportPoints(1000);
+        campaign.set("chanceforDMforMek", 0);
+
+        promote(DODGE);
+
+        assertMessage("can not purchase that skill");
+        verify(hanse, never()).addSupportPoints(anyInt());
+    }
+
+    @Test
+    void soldAbilityGivesSupportPoints() {
+        useSupportPoints(1000);
+        promote(DODGE);
+
+        demote(DODGE);
+
+        verify(hanse).addSupportPoints(50);
+        assertEquals(1000, pilot.getExperience());
     }
 }

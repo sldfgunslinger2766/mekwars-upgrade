@@ -44,19 +44,22 @@ import java.util.List;
  *
  * @param gunneryPrices          the SP for one step of gunnery
  * @param pilotingPrices         the SP for one step of piloting
+ * @param abilityPrice           the SP for a special ability, or for its next level; 0 if they are not for sale
  * @param idleFactor             how many times as much a pilot costs who did not fight
  * @param onlyBetweenContracts   {@code true} if pilots train only between two contracts, {@code false} after each battle
  * @param freeAdvances           up to this difference in advances, the weaker side gets nothing
  * @param battleValuePerAdvance  the BV that the weaker side gets for each further advance of the stronger one
  */
-public record PilotTrainingRules(List<Integer> gunneryPrices, List<Integer> pilotingPrices, int idleFactor,
-                                 boolean onlyBetweenContracts, int freeAdvances, int battleValuePerAdvance) {
+public record PilotTrainingRules(List<Integer> gunneryPrices, List<Integer> pilotingPrices, int abilityPrice,
+                                 int idleFactor, boolean onlyBetweenContracts, int freeAdvances,
+                                 int battleValuePerAdvance) {
     /** Refuses numbers with which the rules make no sense, and copies the lists. */
     public PilotTrainingRules {
         gunneryPrices = List.copyOf(gunneryPrices);
         pilotingPrices = List.copyOf(pilotingPrices);
         boolean isPriceMissing = gunneryPrices.isEmpty() || pilotingPrices.isEmpty();
-        boolean isNegative = (freeAdvances < 0) || (battleValuePerAdvance < 0) || isAnyNegative(gunneryPrices)
+        boolean isNegative = (freeAdvances < 0) || (battleValuePerAdvance < 0) || (abilityPrice < 0)
+                                   || isAnyNegative(gunneryPrices)
                                    || isAnyNegative(pilotingPrices);
         if (isPriceMissing || isNegative || (idleFactor < 1)) {
             throw new IllegalArgumentException("Impossible rules for training");

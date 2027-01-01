@@ -227,18 +227,22 @@ public class PromotePilotDialog extends javax.swing.JFrame
     private void loadPanel() {
 
         pilot = playerUnit.getPilot();
+        boolean isPaidWithSupportPoints = PilotUpgradeCost.isPaidWithSupportPoints(client::getServerConfigs);
 
         java.awt.Dimension dim = SpringLayoutHelper.getTextFieldSize(5);
 
-        MasterPanel.add(new javax.swing.JLabel(MESSAGES.getString("currentExp"), javax.swing.SwingConstants.TRAILING));
+        MasterPanel.add(new javax.swing.JLabel(MESSAGES.getString(isPaidWithSupportPoints ? "currentSp" : "currentExp"), javax.swing.SwingConstants.TRAILING));
         currentExp.setEditable(false);
-        currentExp.setText(Integer.toString(pilot.getExperience()));
+        currentExp.setText(Integer.toString(isPaidWithSupportPoints ?
+                                                  client.getPlayer().getSupportPoints() :
+                                                  pilot.getExperience()));
         currentExp.setMinimumSize(dim);
         currentExp.setPreferredSize(dim);
         currentExp.setMaximumSize(dim);
         MasterPanel.add(currentExp);
 
-        MasterPanel.add(new javax.swing.JLabel(MESSAGES.getString(demoting ? "expGained" : "expCost"),
+        String costKey = demoting ? "Gained" : "Cost";
+        MasterPanel.add(new javax.swing.JLabel(MESSAGES.getString((isPaidWithSupportPoints ? "sp" : "exp") + costKey),
               javax.swing.SwingConstants.TRAILING));
         expCost.setEditable(false);
         expCost.setMinimumSize(dim);
@@ -841,14 +845,17 @@ public class PromotePilotDialog extends javax.swing.JFrame
                 pilotCost = PilotUpgradeCost.forSkill(pilot, gunnery, pilot.getPiloting(), false,
                       playerUnit.getEntity(), client::getServerConfigs);
             } else {
-                pilotCost = Integer.parseInt(client.getServerConfigs(checkBox.getName()));
+                int level = 1;
                 if (checkBox.getName().startsWith("chanceforATfor")
                           && pilot.getSkills().has(PilotSkill.AsTechSkillID)) {
-                    pilotCost *= pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel() + 2;
+                    level = pilot.getSkills().getPilotSkill(PilotSkill.AsTechSkillID).getLevel() + (demoting ? 1 : 2);
                 } else if (checkBox.getName().startsWith("chanceforEDfor")
                                  && pilot.getSkills().has(PilotSkill.EdgeSkillID)) {
-                    pilotCost *= pilot.getSkills().getPilotSkill(PilotSkill.EdgeSkillID).getLevel() + 1;
+                    level = pilot.getSkills().getPilotSkill(PilotSkill.EdgeSkillID).getLevel() + (demoting ? 0 : 1);
                 }
+                // Astech has no levels without the advanced repair
+                pilotCost = PilotUpgradeCost.forAbility(Integer.parseInt(client.getServerConfigs(checkBox.getName())),
+                      Math.max(1, level), client::getServerConfigs);
             }
 
             if (demoting) {

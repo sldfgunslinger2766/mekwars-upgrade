@@ -17,6 +17,11 @@ New MM 0.49
 + Pain Shunt works in battles. Before, MegaMek did not know the name that MekWars used, and the unit could not take part.
 + An ability that MegaMek does not know no longer keeps a unit out of a battle. The log names it.
 + The base skills of a faction (its new pilots) work at once, not only after a restart of the server.
++ Chaos Campaign: players have support points (SP), and the training of pilots costs SP instead of experience, for gunnery,
+  piloting and special abilities. The prices are on the pages of the Chaos Campaign (new: ChaosAbilityPrice,
+  MercenaryAbilityPrice). "Players Level Pilots" must be on; an ability is for sale if its number for the unit type is above
+  0. Battles do not pay SP yet: give them with the new command grantsupportpoints#player#amount (Moderator menu).
+  Classic campaigns do not change.
 + "Use MekHQ Skill Costs" (UseMekHQSkillCosts, off by default) lets gunnery and piloting cost as much experience as in MekHQ.
 + The window for training shows the price that the server charges, also for gunnery and piloting together and for gifted
   pilots.

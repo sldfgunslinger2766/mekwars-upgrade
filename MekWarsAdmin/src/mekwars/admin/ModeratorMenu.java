@@ -62,6 +62,7 @@ import megamek.client.ui.dialogs.UnitLoadingDialog;
 import mekwars.admin.dialog.CampaignMonthsDialog;
 import mekwars.common.UnitFactory;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.chaos.ChaosRules;
 import mekwars.common.gui.dialogs.PlanetNameDialog;
 import mekwars.common.gui.dialogs.PlayerNameDialog;
 
@@ -86,6 +87,7 @@ public class ModeratorMenu extends JMenu {
     JMenuItem jMenuModGrantInfluence = new JMenuItem();
     JMenuItem jMenuModGrantMoney = new JMenuItem();
     JMenuItem jMenuModGrantReward = new JMenuItem();
+    JMenuItem jMenuModGrantSupportPoints = new JMenuItem();
     JMenuItem jMenuModListCommands = new JMenuItem();
     JMenuItem jMenuModListMultiPlayerGroups = new JMenuItem();
     JMenuItem jMenuModTerminate = new JMenuItem();
@@ -135,6 +137,9 @@ public class ModeratorMenu extends JMenu {
 
         jMenuModGrantMoney.setText(String.format("Grant %s", client.moneyOrFluMessage(true, true, -1)));
         jMenuModGrantMoney.addActionListener(e -> jMenuModGrantMoney_actionPerformed(e, null));
+
+        jMenuModGrantSupportPoints.setText(MESSAGES.getString("grantSupportPoints"));
+        jMenuModGrantSupportPoints.addActionListener(event -> grantSupportPoints());
 
         jMenuModGrantReward.setText(MESSAGES.getString("grantReward"));
         jMenuModGrantReward.addActionListener(e -> jMenuModGrantReward_actionPerformed(e, null));
@@ -211,6 +216,10 @@ public class ModeratorMenu extends JMenu {
         }
         if (userLevel >= mwclient.getData().getAccessLevel("GrantMoney")) {
             subMenu.add(jMenuModGrantMoney);
+        }
+        boolean isUsingSupportPoints = new ChaosRules(mwclient::getServerConfigs).getParts().usesSupportPoints();
+        if (isUsingSupportPoints && (userLevel >= mwclient.getData().getAccessLevel("GrantSupportPoints"))) {
+            subMenu.add(jMenuModGrantSupportPoints);
         }
         if (userLevel >= mwclient.getData().getAccessLevel("GrantReward")) {
             subMenu.add(jMenuModGrantReward);
@@ -376,6 +385,21 @@ public class ModeratorMenu extends JMenu {
         }
 
         mwclient.sendChat(String.format("%sc grantinfluence#%s#%s", IClient.CAMPAIGN_PREFIX, name, exp));
+    }
+
+    private void grantSupportPoints() {
+        PlayerNameDialog playerDialog = new PlayerNameDialog(mwclient, MESSAGES.getString("choosePlayer"),
+              PlayerNameDialog.ANY_PLAYER);
+        playerDialog.setVisible(true);
+        String name = playerDialog.getPlayerName();
+        playerDialog.dispose();
+        if ((name == null) || name.isEmpty()) {
+            return;
+        }
+        String amount = JOptionPane.showInputDialog(mwclient.getMainFrame(), MESSAGES.getString("supportPointsAmount"));
+        if ((amount != null) && !amount.isBlank()) {
+            mwclient.sendChat(String.format("%sc grantsupportpoints#%s#%s", IClient.CAMPAIGN_PREFIX, name, amount.trim()));
+        }
     }
 
     public void jMenuModGrantMoney_actionPerformed(ActionEvent e, String player) {

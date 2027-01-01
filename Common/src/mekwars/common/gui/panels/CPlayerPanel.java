@@ -57,6 +57,7 @@ import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.PlayerMonthInfo;
 import mekwars.common.campaign.clientutils.IClientConfig;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.chaos.ChaosRules;
 import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.MyHTMLEditorKit;
 import mekwars.common.gui.listeners.MMNetHyperLinkListener;
@@ -108,6 +109,7 @@ public class CPlayerPanel extends JScrollPane {
     protected JLabel lblExp = new JLabel();
     protected JLabel lblRating = new JLabel();
     protected JLabel lblMoney = new JLabel();
+    private final JLabel lblSupportPoints = new JLabel();
     protected JLabel lblInfluence = new JLabel();
     /** Shows either "Techs:" (simple) or "Bays:" (advance repairs) counts, depending on server mode. */
     protected JLabel lblMekBay = new JLabel();
@@ -154,6 +156,10 @@ public class CPlayerPanel extends JScrollPane {
         boolean isUsingMonths = Boolean.parseBoolean(client.getServerConfigs("UseCampaignMonths"));
         if (isUsingMonths) {
             height += MONTH_HEIGHT;
+        }
+        boolean isUsingSupportPoints = new ChaosRules(client::getServerConfigs).getParts().usesSupportPoints();
+        if (isUsingSupportPoints) {
+            height += lblStatus.getFontMetrics(lblStatus.getFont()).getHeight();
         }
 
         setMinimumSize(new Dimension(0, 0));
@@ -218,6 +224,9 @@ public class CPlayerPanel extends JScrollPane {
         }
 
         InfoPanel.add(lblMoney);
+        if (isUsingSupportPoints) {
+            InfoPanel.add(lblSupportPoints);
+        }
         InfoPanel.add(lblInfluence);
         InfoPanel.add(lblMekBay);
         InfoPanel.add(lblTechs);
@@ -299,6 +308,8 @@ public class CPlayerPanel extends JScrollPane {
                   false,
                   -player.getMoney()), NumberFormat.getInstance().format(player.getMoney())));
         }
+
+        lblSupportPoints.setText(MessageFormat.format(MESSAGES.getString("supportPoints"), player.getSupportPoints()));
 
         if (player.getInfluence() == 0) {
             lblInfluence.setText(String.format("%s: %s", client.moneyOrFluMessage(false, false, -2), player.getInfluence()));

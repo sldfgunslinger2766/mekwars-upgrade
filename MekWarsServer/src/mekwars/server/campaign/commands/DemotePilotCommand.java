@@ -45,7 +45,10 @@
 
 package mekwars.server.campaign.commands;
 
+import java.util.function.UnaryOperator;
+
 import mekwars.common.Unit;
+import mekwars.common.campaign.pilot.PilotUpgradeCost;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
@@ -112,6 +115,7 @@ public class DemotePilotCommand implements Command {
         }
 
         pilot = (SPilot) unit.getPilot();
+        UnaryOperator<String> settings = player.getMyHouse()::getConfig;
 
         if (skill.trim().length() < 1) {
             CampaignMain.campaignMain.toUser("AM:A skill needs to be provided", Username, true);
@@ -151,7 +155,7 @@ public class DemotePilotCommand implements Command {
                                                      ps.getAbbreviation() +
                                                      "for" +
                                                      Unit.getTypeClassDesc(unit.getType()));
-                cost *= ps.getLevel() + 1;
+                cost = PilotUpgradeCost.forAbility((int) cost, ps.getLevel() + 1, settings);
             } else if (ps.getId() == PilotSkill.EdgeSkillID) {
                 ps = (SPilotSkill) pilot.getSkills().getPilotSkill(PilotSkill.EdgeSkillID);
                 cost = player.getMyHouse()
@@ -159,7 +163,7 @@ public class DemotePilotCommand implements Command {
                                                      ps.getAbbreviation() +
                                                      "for" +
                                                      Unit.getTypeClassDesc(unit.getType()));
-                cost *= ps.getLevel();
+                cost = PilotUpgradeCost.forAbility((int) cost, ps.getLevel(), settings);
             } else {
                 CampaignMain.campaignMain.toUser("AM:Your pilot already has that skill!", Username);
                 return;
@@ -170,6 +174,7 @@ public class DemotePilotCommand implements Command {
                                                  ps.getAbbreviation() +
                                                  "for" +
                                                  Unit.getTypeClassDesc(unit.getType()));
+            cost = PilotUpgradeCost.forAbility((int) cost, 1, settings);
         }
 
         cost *= player.getMyHouse().getDoubleConfig("PilotUpgradeSellBackPercent");
@@ -191,7 +196,12 @@ public class DemotePilotCommand implements Command {
             (ps).removeFromPilot(pilot);
         }
 
-        pilot.setExperience(pilot.getExperience() + (int) cost);
+        boolean isPaidWithSupportPoints = PilotUpgradeCost.isPaidWithSupportPoints(settings);
+        if (isPaidWithSupportPoints) {
+            player.addSupportPoints((int) cost);
+        } else {
+            pilot.setExperience(pilot.getExperience() + (int) cost);
+        }
 
         unit.setPilot(pilot);
         player.setSave();
@@ -202,7 +212,7 @@ public class DemotePilotCommand implements Command {
                                                pilot.getName() +
                                                " for " +
                                                (int) cost +
-                                               " exp.", Username);
+                                               (isPaidWithSupportPoints ? " SP." : " exp."), Username);
         CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(), Username, false);
 
         // correct the BV of any army which contains the unit

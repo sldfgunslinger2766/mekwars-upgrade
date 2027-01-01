@@ -12,6 +12,7 @@
     <setting name="ChaosSupportPointsPerCBill">13</setting>
     <setting name="ChaosGunneryPrices">200</setting>
     <setting name="ChaosPilotingPrices">150</setting>
+    <setting name="ChaosAbilityPrice">100</setting>
     <setting name="ChaosIdleTrainingFactor">3</setting>
     <setting name="ChaosRepairArmorPercent">100</setting>
     <setting name="ChaosRepairStructurePercent">200</setting>

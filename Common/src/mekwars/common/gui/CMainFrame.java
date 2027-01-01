@@ -53,6 +53,7 @@ import java.util.OptionalInt;
 import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import java.util.Vector;
+import java.util.function.UnaryOperator;
 import javax.swing.*;
 
 import jakarta.annotation.Nonnull;
@@ -70,6 +71,7 @@ import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.pilot.Pilot;
+import mekwars.common.campaign.pilot.PilotUpgradeCost;
 import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.gui.dialogs.*;
 import mekwars.common.gui.dialogs.buildtableviewer.BuildTableViewer;
@@ -3201,7 +3203,10 @@ How much do you wish to offer? (%s)
         int i = Integer.parseInt(client.getServerConfigs(String.format("chancefor%sfor%s", a, b)));
 
         if (i > 0) {
-            return String.format(" %s xp cost: %s", b, i);
+            UnaryOperator<String> settings = client::getServerConfigs;
+            return String.format(MESSAGES.getString(PilotUpgradeCost.isPaidWithSupportPoints(settings) ?
+                                                          "skillCostSupportPoints" :
+                                                          "skillCostExperience"), b, PilotUpgradeCost.forAbility(i, 1, settings));
         } else {
             return "";
         }

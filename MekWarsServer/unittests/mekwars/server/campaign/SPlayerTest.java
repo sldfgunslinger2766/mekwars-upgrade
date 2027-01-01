@@ -341,6 +341,25 @@ class SPlayerTest {
     }
 
     @Test
+    void supportPointsAreSavedAndMissingInOlderFiles() {
+        String classic = player.toSaveText();
+        assertEquals(0, player.addSupportPoints(50));
+        assertEquals(classic, player.toSaveText());
+
+        campaign.set("CampaignSystem", "ChaosCampaignMercenaries").set("MercenaryStartSupportPoints", 3000);
+        SPlayer older = new SPlayer();
+        older.fromString(classic);
+        assertEquals(3000, older.getSupportPoints());
+
+        assertEquals(-3000, older.addSupportPoints(-5000));
+        assertEquals(40, older.addSupportPoints(40));
+        SPlayer loaded = new SPlayer();
+        loaded.fromString(older.toSaveText());
+        assertEquals(40, loaded.getSupportPoints());
+        assertEquals(older.toSaveText(), loaded.toSaveText());
+    }
+
+    @Test
     void campaignMonthIsSavedAndMissingInOlderFiles() {
         player.getPlayerMonth().load("cm:14:false:true");
         String saved = player.toSaveText();

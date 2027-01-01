@@ -50,6 +50,7 @@ import javax.swing.SwingConstants;
 
 import mekwars.common.Unit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.pilot.PilotUpgradeCost;
 import mekwars.common.campaign.pilot.skills.PilotAbility;
 
 /**
@@ -73,6 +74,7 @@ public class PilotSkillChancesPanel extends JPanel {
     private static final int HEIGHT = 430;
 
     private final boolean areAbilitiesForSale;
+    private final boolean isPaidWithSupportPoints;
 
     /**
      * @param client gives the settings of the server. If players buy abilities there, the numbers are prices.
@@ -80,6 +82,7 @@ public class PilotSkillChancesPanel extends JPanel {
     public PilotSkillChancesPanel(IClient client) {
         super(new GridBagLayout());
         areAbilitiesForSale = Boolean.parseBoolean(client.getServerConfigs("PlayersCanBuyPilotUpgrades"));
+        isPaidWithSupportPoints = PilotUpgradeCost.isPaidWithSupportPoints(client::getServerConfigs);
 
         List<JComponent[]> rows = new ArrayList<>();
         for (PilotAbility ability : PilotAbility.sortedByName()) {
@@ -115,9 +118,16 @@ public class PilotSkillChancesPanel extends JPanel {
         add(scrollPane, constraints);
     }
 
+    private String chooseKey(String chance, String experience, String supportPoints) {
+        if (!areAbilitiesForSale) {
+            return chance;
+        }
+        return isPaidWithSupportPoints ? supportPoints : experience;
+    }
+
     private JComponent[] createHeader() {
         JComponent[] header = new JComponent[COLUMNS];
-        header[0] = new JLabel(MESSAGES.getString(areAbilitiesForSale ? "abilityPrice" : "abilityChance"));
+        header[0] = new JLabel(MESSAGES.getString(chooseKey("abilityChance", "abilityPrice", "abilityForSale")));
         for (int i = 0; i < UNIT_TYPES.size(); i++) {
             header[i + 1] = new JLabel(MESSAGES.getString(UNIT_TYPE_KEYS.get(i)), SwingConstants.CENTER);
         }
@@ -132,7 +142,7 @@ public class PilotSkillChancesPanel extends JPanel {
         row[0] = new JLabel(ability.getDisplayName() + " (" + ability.getAbbreviation() + ")");
         row[0].setToolTipText("<html>" + description + "</html>");
 
-        String hint = MESSAGES.getString(areAbilitiesForSale ? "price.toolTip" : "chance.toolTip");
+        String hint = MESSAGES.getString(chooseKey("chance.toolTip", "price.toolTip", "forSale.toolTip"));
         for (int i = 0; i < UNIT_TYPES.size(); i++) {
             if (ability.getUnitTypes().contains(UNIT_TYPES.get(i))) {
                 row[i + 1] = createField(ability.getChanceSetting(UNIT_TYPES.get(i)), hint, ability, description);

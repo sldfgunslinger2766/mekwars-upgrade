@@ -33,6 +33,8 @@
 package mekwars.common.campaign.pilot;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -60,6 +62,21 @@ class PilotUpgradeCostTest {
         assertEquals(400, cost(3, 5, false));
         // never free
         assertEquals(200, cost(8, 8, true));
+    }
+
+    @Test
+    void chaosCampaignHasPricesInSupportPoints() {
+        assertFalse(PilotUpgradeCost.isPaidWithSupportPoints(settings::get));
+        assertEquals(40, PilotUpgradeCost.forAbility(20, 2, settings::get));
+
+        settings.putAll(Map.of("CampaignSystem", "ChaosCampaign", "ChaosGunneryPrices", "200", "ChaosPilotingPrices",
+              "150", "ChaosAbilityPrice", "100"));
+        assertTrue(PilotUpgradeCost.isPaidWithSupportPoints(settings::get));
+        assertEquals(200, cost(4, 5, true));
+        assertEquals(150, cost(4, 5, false));
+        assertEquals(0, cost(0, 5, true));
+        assertEquals(200, PilotUpgradeCost.forAbility(20, 2, settings::get));
+        assertEquals(0, PilotUpgradeCost.forAbility(0, 1, settings::get));
     }
 
     @Test
