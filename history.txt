@@ -4,6 +4,8 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ The result of a battle only counts if it comes from one of its players or from the host that they have joined. Before,
+  every dedicated host could report the result of any battle.
 + Server Creation Wizard: the new choice "Sandbox for single player factions" makes a server without the known factions and
   planets. Every player founds a faction and gets a planet with factories. Free planets with random warehouses and production
   (10 by default) belong to nobody and can be conquered. The operator can choose the number of free planets, and the

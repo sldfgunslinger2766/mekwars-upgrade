@@ -987,8 +987,22 @@ public class MWServ {
     public void sendBattleRole(String playerName) {
         for (MMGame game : games.values()) {
             if (game.getCurrentPlayers().stream().anyMatch(playerName::equalsIgnoreCase)) {
-                clientSend(BattleAccess.getRole(playerName, game.getHostName()).toMessage(), game.getHostName());
+                BattleRole role = BattleAccess.getRole(playerName, game.getHostName());
+                noteBattleHost(role, game.getHostName());
+                clientSend(role.toMessage(), game.getHostName());
             }
+        }
+    }
+
+    /** Lets a host report the result of an operation, because one of its fighters is there. */
+    private void noteBattleHost(BattleRole role, String hostName) {
+        if (role.role() != BattleRole.Role.FIGHTER) {
+            return;
+        }
+        SPlayer player = campaign.getPlayer(role.playerName());
+        ShortOperation operation = (player == null) ? null : campaign.getOpsManager().getShortOpForPlayer(player);
+        if (operation != null) {
+            operation.addBattleHost(hostName);
         }
     }
 
@@ -1049,6 +1063,7 @@ public class MWServ {
                 MMGame toUpdate = games.get(hostName);
                 if (toUpdate != null) {
                     BattleRole role = BattleAccess.getRole(name, hostName);
+                    noteBattleHost(role, hostName);
                     clientSend(role.toMessage(), toUpdate.getHostName());
                     if (role.role() == BattleRole.Role.NONE) {
                         clientSend("PM|SERVER|" + BattleAccess.getRefusal(), name);
