@@ -51,9 +51,12 @@ import java.awt.Dimension;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.Locale;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.Vector;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import megamek.common.planetaryConditions.Atmosphere;
@@ -119,6 +122,8 @@ public class ShortOperation implements Comparable<Object> {
     private final PlanetEnvironment playEnvironment;
     private final StringBuilder cityBuilder = new StringBuilder();
     private final TreeSet<String> cancellingPlayers = new TreeSet<>();
+    /** The names, in lower case, of the hosts that fighters of this operation have joined. Several threads use it. */
+    private final Set<String> battleHosts = ConcurrentHashMap.newKeySet();
     /*
      * For the time being, we're only allowing 1 v 1 games. This will change in
      * the future, and MOST of the code is already multiplayer friendly.
@@ -2686,6 +2691,26 @@ public class ShortOperation implements Comparable<Object> {
         }
 
         return defendString;
+    }
+
+    /**
+     * Notes that a fighter of this operation has joined a host, which may then report the result.
+     *
+     * @param hostName the name of the host
+     */
+    public void addBattleHost(String hostName) {
+        battleHosts.add(hostName.toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * The answer stays {@code true} after all fighters have left the host, because the report can come later.
+     *
+     * @param hostName the name of a host
+     *
+     * @return {@code true} if a fighter of this operation has joined the host
+     */
+    public boolean isBattleHost(String hostName) {
+        return battleHosts.contains(hostName.toLowerCase(Locale.ROOT));
     }
 
     /**

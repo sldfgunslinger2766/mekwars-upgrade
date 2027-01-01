@@ -945,8 +945,8 @@ public final class CampaignMain implements Serializable {
 
     /**
      * Processes the report of a finished battle and resolves its operation. Reports are ignored if they do not belong
-     * to a running operation, or if their sender is neither a dedicated host nor a player of this battle. The battle of
-     * a bot player only accepts the report of its own host.
+     * to a running operation, or if their sender is neither a player of this battle nor a host that one of them has
+     * joined. The battle of a bot player only accepts the report of its own host.
      *
      * @param s the report: the winner and the units, separated by {@code #}
      * @param Username the name of the user or host that sent the report
@@ -1007,9 +1007,9 @@ public final class CampaignMain implements Serializable {
 
         SPlayer authenticatedReporter = this.getPlayer(Username);
         if (!shortOpForPlayer.isBotBattle()
-              && !Username.startsWith("[Dedicated]")
+              && !shortOpForPlayer.isBattleHost(Username)
               && ((authenticatedReporter == null) || !shortOpForPlayer.hasPlayer(authenticatedReporter))) {
-            LOGGER.warn("Ignored battle report because sender {} is not a participant.", Username);
+            LOGGER.warn("Ignored battle report because sender {} is neither a participant nor the host.", Username);
             return;
         }
 

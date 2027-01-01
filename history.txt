@@ -4,6 +4,8 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ The result of a battle only counts if it comes from one of its players or from the host that they have joined. Before,
+  every dedicated host could report the result of any battle.
 + Single player factions (AllowSinglePlayerFactions) work again. The owner can leave, but nobody else can defect to the
   faction. ForcedDefect still moves any player into it or out of it. The faction is dissolved when its last player defects,
   unenrolls or is deleted, and its planets are free again; the player is told before confirming a defection. After a
