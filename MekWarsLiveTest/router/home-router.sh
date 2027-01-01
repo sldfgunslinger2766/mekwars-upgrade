@@ -1,6 +1,7 @@
 #!/bin/bash
 # Makes a home network, a router with UPnP and an "internet" on one Linux computer, for the live test. They are network
 # namespaces, which cannot reach the real network or each other except through this router. See docs/live-test.md.
+# They have no name service either, so the computer cannot look up its own name. MekWars has to work with that, too.
 #
 #   start            makes the networks and starts the router (miniupnpd, which many home routers use)
 #   check            opens and closes a port and tries it from outside
@@ -162,5 +163,5 @@ case "$command" in
     outside) inside mw-internet "$@" ;;
     rules) rules ;;
     address) echo "$PUBLIC_ADDRESS" ;;
-    *) sed -n '2,13p' "$0"; exit 2 ;;
+    *) sed -n '2,14p' "$0"; exit 2 ;;
 esac

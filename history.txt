@@ -9,6 +9,8 @@ New MM 0.49
   hosts: UPNP in data/mwconfig.txt. Clients: "Open Port in Router" in the settings. See docs/NetworkSecurity.txt.
 + With UPNP on, the server gives players in its own network and players in the internet the right address of battles on
   computers in its network.
++ Players can sign on to a server whose computer cannot look up its own name. Before, nobody could ("Temporary failure in
+  name resolution" in the log). This concerned some Linux computers.
 + Pilots can have all special abilities that work in MegaMek, among them Jumping Jack, Range Master, Sniper and the Terrain
   Masters: 41 new ones, next to the skills that MekWars had before. All are off. Give them a chance, or a price with
   PlayersCanBuyPilotUpgrades, on the new page "Pilot Abilities" of the server and faction configuration
