@@ -114,6 +114,10 @@ class ChaosRulesTest {
           "REPUTATION_ESCAPE_SHARE | 1.1 | false", "REPUTATION_ESCAPE_SHARE | NaN | false",
           "CHAOS_TECHNOLOGY_LIMITS | 1,2,3,4 | true", "CHAOS_TECHNOLOGY_LIMITS | 1,2,3 | false",
           "CHAOS_GUNNERY_PRICES | 1,,3 | false", "CHAOS_ALLOW_SUPPORT_TO_WARCHEST | yes | false",
+          "CONTRACT_SALVAGE_STEPS | 10, -, Exchange | true", "CONTRACT_SALVAGE_STEPS | -, - | false",
+          "CONTRACT_SALVAGE_STEPS | Exchange:5 | false", "CONTRACT_BASE_PAY_STEPS | Exchange | false",
+          "CONTRACT_SUPPORT_STEPS | Straight:5, Battle:10 | true", "CONTRACT_SUPPORT_STEPS | 5 | false",
+          "CONTRACT_SUPPORT_STEPS | Battle: | false", "CONTRACT_COMMAND_STEPS | House,, House | false",
           "NAMED_PILOT_EDGE_LEVELS | 10:1, 20:2 | true", "NAMED_PILOT_EDGE_LEVELS | 20:1, 10:2 | false",
           "NAMED_PILOT_EDGE_LEVELS | 10 | false", "NAMED_PILOT_EDGE_LEVELS | 10:-1 | false" })
     void valuesAreChecked(ChaosSetting setting, String value, boolean isValid) {

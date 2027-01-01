@@ -38,6 +38,7 @@ import java.util.Map;
 import java.util.function.UnaryOperator;
 
 import megamek.logging.MMLogger;
+import mekwars.common.chaos.ContractRules.Term;
 import mekwars.common.chaos.NamedPilotRules.Field;
 import mekwars.common.chaos.NamedPilotRules.Level;
 
@@ -122,6 +123,32 @@ public final class ChaosRules {
               getDecimal(ChaosSetting.REPUTATION_ESCAPE_SHARE), getNumber(ChaosSetting.REPUTATION_DEBT_MONTHS),
               getNumber(ChaosSetting.REPUTATION_PIRACY_INCOME), getNumber(ChaosSetting.REPUTATION_BUILDINGS_PER_BATTLE),
               getNumber(ChaosSetting.REPUTATION_BUILDINGS_LOSS), secondRank, thirdRank);
+    }
+
+    /** @return the prices of repairs and ammunition in the Chaos Campaign */
+    public RepairRules getWarchestRepairs() {
+        return new RepairRules(getNumber(ChaosSetting.CHAOS_REPAIR_ARMOR_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_STRUCTURE_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_CRIPPLED_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_DESTROYED_PERCENT), getSwitch(ChaosSetting.CHAOS_REPAIR_ARMOR_ADDED), getNumber(ChaosSetting.CHAOS_REPAIR_CLAN_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_VEHICLE_PERCENT), getNumber(ChaosSetting.CHAOS_REPAIR_BATTLE_ARMOR_PERCENT), getDecimal(ChaosSetting.CHAOS_REPAIR_SUIT_PRICE), getNumber(ChaosSetting.CHAOS_REPAIR_PROTO_MEK_PERCENT), getSwitch(ChaosSetting.CHAOS_REARM_PER_TON), getNumber(ChaosSetting.CHAOS_REARM_INTRODUCTORY), getNumber(ChaosSetting.CHAOS_REARM_STANDARD), getNumber(ChaosSetting.CHAOS_REARM_ADVANCED));
+    }
+
+    /** @return the prices of repairs and ammunition for mercenaries */
+    public RepairRules getMercenaryRepairs() {
+        return new RepairRules(getNumber(ChaosSetting.MERCENARY_REPAIR_ARMOR_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_STRUCTURE_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_CRIPPLED_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_DESTROYED_PERCENT), getSwitch(ChaosSetting.MERCENARY_REPAIR_ARMOR_ADDED), getNumber(ChaosSetting.MERCENARY_REPAIR_CLAN_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_VEHICLE_PERCENT), getNumber(ChaosSetting.MERCENARY_REPAIR_BATTLE_ARMOR_PERCENT), getDecimal(ChaosSetting.MERCENARY_REPAIR_SUIT_PRICE), getNumber(ChaosSetting.MERCENARY_REPAIR_PROTO_MEK_PERCENT), getSwitch(ChaosSetting.MERCENARY_REARM_PER_TON), getNumber(ChaosSetting.MERCENARY_REARM_INTRODUCTORY), getNumber(ChaosSetting.MERCENARY_REARM_STANDARD), getNumber(ChaosSetting.MERCENARY_REARM_ADVANCED));
+    }
+
+    /** @return the terms of contracts and how they are negotiated */
+    public ContractRules getContractRules() {
+        return new ContractRules(getNumber(ChaosSetting.NEGOTIATION_REPUTATION_PER_SCALE),
+              getNumber(ChaosSetting.NEGOTIATION_STEPS_PER_SCALE), getNumber(ChaosSetting.NEGOTIATION_SACRIFICED_STEPS),
+              getNumber(ChaosSetting.NEGOTIATION_SACRIFICES), getNumber(ChaosSetting.CONTRACT_EXCHANGE_PERCENT),
+              Map.of(Term.BASE_PAY, getList(ChaosSetting.CONTRACT_BASE_PAY_STEPS),
+                    Term.COMMAND, getList(ChaosSetting.CONTRACT_COMMAND_STEPS),
+                    Term.SALVAGE, getList(ChaosSetting.CONTRACT_SALVAGE_STEPS),
+                    Term.SUPPORT, getList(ChaosSetting.CONTRACT_SUPPORT_STEPS),
+                    Term.TRANSPORT, getList(ChaosSetting.CONTRACT_TRANSPORT_STEPS)));
+    }
+
+    private List<String> getList(ChaosSetting setting) {
+        return ChaosValue.split(getText(setting));
     }
 
     private String getText(ChaosSetting setting) {

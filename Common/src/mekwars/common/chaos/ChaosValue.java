@@ -61,13 +61,18 @@ public record ChaosValue(Kind kind, double least, double most, int fewest, int l
         /** Whole numbers, separated by commas. */
         NUMBERS,
         /** Support points and handicap with a colon between them, such as {@code 300:12, 700:28}. */
-        LEVELS
+        LEVELS,
+        /** The steps of a contract term, separated by commas. A minus sign is a step that cannot be chosen. */
+        TERMS
     }
 
     /** {@code true} or {@code false}. */
     public static final ChaosValue SWITCH = new ChaosValue(Kind.SWITCH, 0, 0, 0, 0, List.of());
     /** The levels of a named pilot; each one needs more points than the one before. */
     public static final ChaosValue LEVELS = new ChaosValue(Kind.LEVELS, 0, 0, 0, 0, List.of());
+
+    /** A step of a contract term that cannot be chosen. */
+    static final String NOT_POSSIBLE = "-";
 
     private static final Pattern WHOLE_NUMBER = Pattern.compile("-?[0-9]{1,9}");
     private static final Pattern DECIMAL_NUMBER = Pattern.compile("-?[0-9]{1,9}(\\.[0-9]{1,9})?");
@@ -82,6 +87,14 @@ public record ChaosValue(Kind kind, double least, double most, int fewest, int l
 
     static ChaosValue numbers(int fewest, int longest, int least, int most) {
         return new ChaosValue(Kind.NUMBERS, least, most, fewest, longest, List.of());
+    }
+
+    /**
+     * @param words the possible words; one that ends with a colon needs a number after it, and an empty one stands for a
+     *              number alone
+     */
+    static ChaosValue terms(String... words) {
+        return new ChaosValue(Kind.TERMS, 0, 1000, 1, 30, List.of(words));
     }
 
     static ChaosValue choice(String... choices) {
@@ -104,6 +117,7 @@ public record ChaosValue(Kind kind, double least, double most, int fewest, int l
             case DECIMAL -> DECIMAL_NUMBER.matcher(text).matches() && isInRange(text);
             case NUMBERS -> areNumbers(split(text));
             case LEVELS -> areLevels(split(text));
+            case TERMS -> areTerms(split(text));
         };
     }
 
@@ -116,6 +130,22 @@ public record ChaosValue(Kind kind, double least, double most, int fewest, int l
         boolean isCountAllowed = (numbers.size() >= fewest) && (numbers.size() <= longest);
         return isCountAllowed
                      && numbers.stream().allMatch(number -> WHOLE_NUMBER.matcher(number).matches() && isInRange(number));
+    }
+
+    private boolean areTerms(List<String> terms) {
+        boolean isCountAllowed = (terms.size() >= fewest) && (terms.size() <= longest);
+        boolean isAnyPossible = terms.stream().anyMatch(term -> !NOT_POSSIBLE.equals(term));
+        return isCountAllowed && isAnyPossible
+                     && terms.stream().allMatch(term -> NOT_POSSIBLE.equals(term) || isTerm(term));
+    }
+
+    private boolean isTerm(String term) {
+        int numberStart = term.indexOf(':') + 1;
+        String number = term.substring(numberStart);
+        boolean isNumber = WHOLE_NUMBER.matcher(number).matches() && isInRange(number);
+        // a word alone has no colon; otherwise the part before the number, which may be empty, is the word
+        return isNumber ? choices.contains(term.substring(0, numberStart))
+                     : (!term.isEmpty() && !term.endsWith(":") && choices.contains(term));
     }
 
     private static boolean areLevels(List<String> levels) {

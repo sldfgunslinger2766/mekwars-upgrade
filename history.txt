@@ -22,7 +22,7 @@ New MM 0.49
 + On servers for single player factions, planets of nobody keep their warehouses after a restart.
 + A new campaign only gets the planet Solaris VII if the training faction has no planet in planets.xml.
 + Rule presets: the new page "Rule Presets" of the server configuration saves a group of settings under a name and loads it
-  again, so far those of the campaign months. Loading first shows what would change, and only fills in the window: the
+  again: the campaign months and the Chaos Campaign. Loading first shows what would change, and only fills in the window: the
   server gets the changes with OK. The files are in data/rulepresets of the client and can be passed on to others.
 + Single player factions (AllowSinglePlayerFactions) work again. The owner can leave, but nobody else can defect to the
   faction. ForcedDefect still moves any player into it or out of it. The faction is dissolved when its last player defects,

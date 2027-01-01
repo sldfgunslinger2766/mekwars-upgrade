@@ -39,6 +39,7 @@ import java.awt.FlowLayout;
 import java.util.List;
 import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
@@ -73,13 +74,18 @@ public class ChaosCampaignPanel extends JPanel {
     public ChaosCampaignPanel(List<List<Section>> columns) {
         super(new BorderLayout());
         add(new JLabel(MESSAGES.getString("inDevelopment")), BorderLayout.NORTH);
-        JPanel content = new JPanel(new FlowLayout(FlowLayout.LEADING, 8, 8));
+        // only panels: the dialog does not look for fields in other containers
+        JPanel content = new JPanel();
+        content.setLayout(new BoxLayout(content, BoxLayout.LINE_AXIS));
         for (List<Section> sections : columns) {
             JPanel column = new JPanel(new VerticalLayout());
             sections.forEach(section -> column.add(createSection(section)));
+            column.setAlignmentY(TOP_ALIGNMENT);
             content.add(column);
         }
-        add(content, BorderLayout.CENTER);
+        JPanel corner = new JPanel(new FlowLayout(FlowLayout.LEADING));
+        corner.add(content);
+        add(corner, BorderLayout.CENTER);
     }
 
     private static JPanel createSection(Section section) {
@@ -112,8 +118,12 @@ public class ChaosCampaignPanel extends JPanel {
             choices.setRenderer(new ChoiceRenderer());
             return choices;
         }
-        boolean isList = (kind == Kind.NUMBERS) || (kind == Kind.LEVELS);
-        JTextField field = new JTextField(isList ? 18 : 7);
+        int columns = switch (kind) {
+            case NUMBERS, LEVELS -> 18;
+            case TERMS -> 40;
+            default -> 7;
+        };
+        JTextField field = new JTextField(columns);
         field.getDocument().addDocumentListener(new Check(field, setting));
         return field;
     }
