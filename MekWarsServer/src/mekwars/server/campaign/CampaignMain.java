@@ -546,6 +546,17 @@ public final class CampaignMain implements Serializable {
         opsManager = new OperationManager();
     }
 
+    /** @return the parts of a command after its name, in the same way in which the commands read them */
+    private static List<String> getArguments(String text) {
+        List<String> parts = new ArrayList<>();
+        StringTokenizer tokenizer = new StringTokenizer(text, "#");
+        tokenizer.nextToken();
+        while (tokenizer.hasMoreTokens()) {
+            parts.add(tokenizer.nextToken());
+        }
+        return parts;
+    }
+
     /**
      * Carries out a command that a user sent. Users who are not logged in to the campaign can only use a few commands.
      * If a command fails, the user gets a message with its syntax.
@@ -603,7 +614,7 @@ public final class CampaignMain implements Serializable {
                     }
                 }
 
-                Optional<String> refusal = CampaignMonths.getRefusal(task, Username);
+                Optional<String> refusal = CampaignMonths.getRefusal(task, getArguments(text), Username);
                 if (refusal.isPresent()) {
                     toUser(refusal.get(), Username, true);
                     return;
@@ -1550,6 +1561,7 @@ public final class CampaignMain implements Serializable {
         commands.put("EMPLOYEEHOUSEMAIL", new EmployeeHouseMailCommand());
         //
         commands.put("ENDCHRISTMAS", new EndChristmasCommand());
+        commands.put("ENDMONTH", new EndMonthCommand());
         commands.put("ENROLL", new EnrollCommand());
         // Double EXU
         commands.put("EXCHANGEUNIT", new ExchangeUnitCommand());

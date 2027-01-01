@@ -44,6 +44,7 @@ import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 
 import mekwars.common.chaos.ChaosSetting;
+import mekwars.common.chaos.ChaosValue;
 import mekwars.common.chaos.ChaosValue.Kind;
 
 /**
@@ -64,12 +65,22 @@ class SettingSpinner extends Box {
      * @param unit    the unit behind the number; a decimal share is shown in percent if this is the percent sign
      */
     SettingSpinner(ChaosSetting setting, JTextField field, String unit) {
+        this(setting.getValue(), setting.getDefaultValue(), field, unit);
+    }
+
+    /**
+     * @param value        the possible values of the setting, which must be a number
+     * @param defaultValue the number that is shown until the field has one
+     * @param field        the text field with its value
+     * @param unit         the unit behind the number; a decimal share is shown in percent if this is the percent sign
+     */
+    SettingSpinner(ChaosValue value, String defaultValue, JTextField field, String unit) {
         super(BoxLayout.LINE_AXIS);
-        isDecimal = setting.getValue().kind() == Kind.DECIMAL;
+        isDecimal = value.kind() == Kind.DECIMAL;
         factor = (isDecimal && "%".equals(unit)) ? 100 : 1;
-        double start = Double.parseDouble(setting.getDefaultValue()) * factor;
-        double least = setting.getValue().least() * factor;
-        double most = setting.getValue().most() * factor;
+        double start = Double.parseDouble(defaultValue) * factor;
+        double least = value.least() * factor;
+        double most = value.most() * factor;
         if (isDecimal) {
             spinner = new JSpinner(new SpinnerNumberModel(start, least, most, (factor == 1) ? 0.5 : 1));
             spinner.setEditor(new JSpinner.NumberEditor(spinner, "0.####"));

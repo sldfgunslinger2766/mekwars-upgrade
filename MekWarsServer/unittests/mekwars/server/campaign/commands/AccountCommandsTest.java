@@ -56,6 +56,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import mekwars.common.SubFaction;
 import mekwars.server.MWChatServer.MWChatClient;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.commands.leader.DemotePlayerCommand;
 import mekwars.server.campaign.commands.leader.PromotePlayerCommand;
 import mekwars.server.campaign.months.PlayerMonth;
@@ -223,6 +224,16 @@ class AccountCommandsTest extends CommandTestBase {
         campaign.main().fromUser("c Sell#5", "Melissa");
         verify(activate).process(any(), eq("Melissa"));
         verify(sell, times(1)).process(any(), eq("Melissa"));
+
+        // between two battles the arguments decide
+        melissa.getPlayerMonth().load("cm:2:false:false:0:1:0:1:1");
+        when(melissa.getDutyStatus()).thenReturn(SPlayer.STATUS_RESERVE);
+        Command repair = mock(Command.class);
+        campaign.main().getServerCommands().put("REPAIRUNIT", repair);
+        campaign.main().fromUser("c repairunit#5#1#15#true#0", "Melissa");
+        verify(repair, never()).process(any(), anyString());
+        campaign.main().fromUser("c repairunit#5#1#13#true#0", "Melissa");
+        verify(repair).process(any(), eq("Melissa"));
     }
 
     @Test

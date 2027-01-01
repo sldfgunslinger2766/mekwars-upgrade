@@ -1526,6 +1526,7 @@ public class DefaultServerOptions {
         // Campaign months: own time for each player, with a downtime between two battles
         defaults.setProperty("UseCampaignMonths", "false");
         defaults.setProperty("AllowSittingOut", "true");
+        defaults.setProperty("BattlesPerMonth", "1");
         for (ChaosSetting setting : ChaosSetting.values()) {
             defaults.setProperty(setting.getKey(), setting.getDefaultValue());
         }

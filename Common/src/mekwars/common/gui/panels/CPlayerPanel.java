@@ -367,24 +367,47 @@ public class CPlayerPanel extends JScrollPane {
     private void showMonth() {
         PlayerMonthInfo month = player.getCampaignMonth();
         lblMonth.setVisible(month.isKnown());
-        btnMonth.setVisible(month.isDowntime() || month.canSitOut());
+        btnMonth.setVisible(month.isDowntime() || month.isPause() || month.canSitOut());
         String number = String.valueOf(month.number());
         String next = String.valueOf(month.number() + 1);
-        String key = month.isDowntime() ? "month.downtime" : "month.ready";
-        lblMonth.setText(MessageFormat.format(MESSAGES.getString(key), number));
-        String buttonKey = month.isDowntime() ? "month.advance" : "month.sitOut";
+        lblMonth.setText(MessageFormat.format(MESSAGES.getString(getStateKey(month)), number, month.battlesLeft()));
+        String buttonKey = getButtonKey(month);
         btnMonth.setText(MessageFormat.format(MESSAGES.getString(buttonKey), next));
         btnMonth.setToolTipText(MESSAGES.getString(buttonKey + ".toolTip"));
     }
 
-    /** Asks the player, because neither step can be undone, and tells the server. */
+    private static String getStateKey(PlayerMonthInfo month) {
+        if (month.isDowntime()) {
+            return "month.downtime";
+        } else if (month.isPause()) {
+            return "month.pause";
+        }
+        return (month.battlesLeft() > 1) ? "month.readyBattles" : "month.ready";
+    }
+
+    /** @return the key of the texts for the step that is possible now */
+    private static String getButtonKey(PlayerMonthInfo month) {
+        if (month.isDowntime()) {
+            return "month.advance";
+        }
+        return month.isPause() ? "month.end" : "month.sitOut";
+    }
+
+    private static String getCommand(PlayerMonthInfo month) {
+        if (month.isDowntime()) {
+            return "c advancemonth";
+        }
+        return month.isPause() ? "c endmonth" : "c sitout";
+    }
+
+    /** Asks the player, because none of these steps can be undone, and tells the server. */
     private void changeMonth() {
-        boolean isDowntime = player.getCampaignMonth().isDowntime();
-        String key = isDowntime ? "month.advance" : "month.sitOut";
+        PlayerMonthInfo month = player.getCampaignMonth();
+        String key = getButtonKey(month);
         int answer = JOptionPane.showConfirmDialog(this, MESSAGES.getString(key + ".question"),
               MESSAGES.getString("month.title"), JOptionPane.YES_NO_OPTION);
         if (answer == JOptionPane.YES_OPTION) {
-            client.sendChat(IClient.CAMPAIGN_PREFIX + (isDowntime ? "c advancemonth" : "c sitout"));
+            client.sendChat(IClient.CAMPAIGN_PREFIX + getCommand(month));
         }
     }
 

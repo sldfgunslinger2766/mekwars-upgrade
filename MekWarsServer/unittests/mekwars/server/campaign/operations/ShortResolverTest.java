@@ -430,6 +430,23 @@ class ShortResolverTest {
     }
 
     @Test
+    void firstOfTwoBattlesIsFollowedByAPauseInReserve() {
+        useMonths();
+        campaign.set("BattlesPerMonth", 2);
+        for (SPlayer player : List.of(hanse, romano)) {
+            player.getPlayerMonth().load("cm:3:false:false:0:1:0:2:0");
+        }
+
+        resolve("Hanse", unit(1, "Hanse", SURVIVED), unit(2, "Romano", SURVIVED));
+
+        for (SPlayer player : List.of(hanse, romano)) {
+            assertTrue(player.getPlayerMonth().isPause());
+            assertEquals(1, player.getPlayerMonth().getBattlesLeft());
+            verify(player).setFighting(false, true);
+        }
+    }
+
+    @Test
     void battleWithoutDestructionTakesNoTime() {
         useMonths();
         set("NoDestructionMode", true);

@@ -220,10 +220,12 @@ class ServerConfigurationDialogTest {
         }
         when(client.getServerConfigs("UseCampaignMonths")).thenReturn("false");
         when(client.getServerConfigs("AllowSittingOut")).thenReturn("false");
+        when(client.getServerConfigs("BattlesPerMonth")).thenReturn("2");
         dialog.findAndPopulateTextAndCheckBoxes(pages);
         for (ChaosSetting setting : ChaosSetting.values()) {
             assertEquals(setting.getDefaultValue(), ServerConfigurationDialog.getFieldValue(pages, setting.getKey()));
         }
+        assertEquals("2", ServerConfigurationDialog.getFieldValue(pages, "BattlesPerMonth"));
         dialog.findAndSaveConfigs(pages);
         verify(client, never()).sendChat(anyString());
 

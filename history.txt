@@ -95,6 +95,10 @@ New MM 0.49
   services are closed until the next downtime. "Allow Sitting Out" (AllowSittingOut) lets players take a downtime without a
   battle, once between two battles. New commands: CampaignMonth, AdvanceMonth and SitOut. After a battle all players go to reserve.
   Months do not depend on the campaign year. Battles without destruction take no time.
++ Several battles in a campaign month: "Battles per Month" (BattlesPerMonth, 1 by default, so nothing changes) is the number
+  of battles before the downtime. Between them there is a pause, in which players can only reload ammunition and repair armor;
+  they can fight again at once. The new command EndMonth, or the button "End month" in the player panel, begins the downtime
+  early without the battles that are left. With 0 no month has a battle, and players only advance.
 + Staff tools for campaign months: "Campaign Months..." in the moderator menu and in the menu of a player. Commands for
   moderators: ModAdvanceMonth, ModOpenDowntime and ModCampaignMonth (month and latest changes). Commands for administrators:
   AdminAdvanceMonthFaction, AdminAdvanceMonthAll and AdminSetMonth. Offline players get the months of their faction or of
