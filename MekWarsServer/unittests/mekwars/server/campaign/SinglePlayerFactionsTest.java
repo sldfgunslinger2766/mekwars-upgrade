@@ -131,6 +131,12 @@ class SinglePlayerFactionsTest {
             Files.deleteIfExists(file);
             Files.deleteIfExists(Path.of(file.toString().replace(".dat", ".bak")));
         }
+        // a second planet of a faction has a number after its name
+        try (Stream<Path> planets = Files.list(PLANET_FILE.getParent())) {
+            for (Path file : planets.filter(path -> path.getFileName().toString().startsWith("test legion")).toList()) {
+                Files.delete(file);
+            }
+        }
         for (String folder : List.of(BuildTable.STANDARD, BuildTable.REWARD)) {
             try (Stream<Path> tables = Files.list(TABLES.resolve(folder))) {
                 for (Path table : tables.filter(file -> file.getFileName().toString().startsWith(NAME)).toList()) {
