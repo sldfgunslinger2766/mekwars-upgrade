@@ -224,6 +224,23 @@ class FrontBattlesTest {
     }
 
     @Test
+    void whoHasNoSuitableArmyCanMakeOne() {
+        makeBothReady();
+        assertFalse(getMessages().contains("None of your armies"), getMessages());
+        Vector<SArmy> armies = focht.getArmies();
+        SArmy small = armies.removeFirst();
+
+        battles.chooseArmy(ulric, 1);
+        assertTrue(getMessages().contains("None of your armies is possible"), getMessages());
+
+        armies.add(small);
+        campaign.messages().clear();
+        battles.showArmies(focht);
+        assertTrue(getMessages().contains("frontarmy#1"), getMessages());
+        assertFalse(getMessages().contains("None of your armies"), getMessages());
+    }
+
+    @Test
     void anArmyThatTheOperationDoesNotAllowIsRefused() {
         makeBothReady();
         when(launcher.findProblem(any(), eq("Front"), eq(true))).thenReturn(Optional.of("AM:Damaged"));

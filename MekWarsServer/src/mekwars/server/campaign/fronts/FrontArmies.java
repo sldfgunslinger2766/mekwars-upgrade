@@ -32,6 +32,10 @@
  */
 package mekwars.server.campaign.fronts;
 
+import java.util.Optional;
+
+import megamek.common.equipment.WeaponType;
+import megamek.common.units.Entity;
 import mekwars.common.Unit;
 import mekwars.common.campaign.fronts.Front;
 import mekwars.common.campaign.fronts.FrontBattle;
@@ -73,6 +77,32 @@ final class FrontArmies {
         }
         // what the army is worth in addition, for example for C3 and semi-guided ammunition
         return new Price(main + Math.max(0, army.getBV() - battleValue), support);
+    }
+
+    /**
+     * Looks for units that the operator does not want in battles on fronts.
+     *
+     * @param army  an army
+     * @param rules the rules for battles
+     *
+     * @return the key of the message for the player, or nothing if the army can have all of its units
+     */
+    static Optional<String> findForbidden(SArmy army, FrontBattleRules rules) {
+        for (Unit member : army.getUnits()) {
+            SUnit unit = (SUnit) member;
+            if (!rules.hasAerospace() && (unit.getType() == Unit.AERO)) {
+                return Optional.of("noAerospace");
+            }
+            if (!rules.hasArtillery() && hasArtillery(unit.getEntity())) {
+                return Optional.of("noArtillery");
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** Artillery cannons do not count: they only fire at what is on the map. */
+    private static boolean hasArtillery(Entity entity) {
+        return entity.getWeaponList().stream().anyMatch(weapon -> weapon.getType().hasFlag(WeaponType.F_ARTILLERY));
     }
 
     /**

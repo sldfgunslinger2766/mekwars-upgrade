@@ -133,6 +133,10 @@ public final class FrontOrders {
             text.append(getText("detailsCost", campaign.getCampaign().getHighestCost(state)));
         }
         tell(userName, text.toString());
+        SPlayer player = CampaignMain.campaignMain.getPlayer(userName);
+        if (player != null) {
+            FrontRegions.describe(campaign, player).ifPresent(choice -> tell(userName, choice));
+        }
     }
 
     private static String describeSides(FrontSave save) {
@@ -198,8 +202,8 @@ public final class FrontOrders {
     }
 
     /**
-     * Shows a player who logs in their battle, and tells a member of the staff if files of the fronts have problems, because nobody is online when the
-     * server reads them.
+     * Shows a player who logs in their battle and what they can choose, and tells a member of the staff if files of the
+     * fronts have problems, because nobody is online when the server reads them.
      *
      * @param player a player who logs in
      */
@@ -208,6 +212,7 @@ public final class FrontOrders {
             return;
         }
         getFronts().getBattles().onLogin(player);
+        getFronts().getRegions().onLogin(player);
         int level = CampaignMain.campaignMain.getServer().getUserLevel(player.getName());
         if ((level >= IAuthenticator.MODERATOR) && !getFronts().getProblems().isEmpty()) {
             tell(player.getName(), getText("problems") + String.join("", getFronts().getProblems()));
@@ -245,6 +250,7 @@ public final class FrontOrders {
         }
         announce(staff, getText("started", front.name(), describeSides(campaign.get().getSave()),
               describePlace(campaign.get())));
+        getFronts().getRegions().offer(campaign.get());
     }
 
     private static @Nullable FrontParty findParty(String staff, String name) {
@@ -294,7 +300,7 @@ public final class FrontOrders {
               describeEnd(campaign.getSave())));
     }
 
-    private static @Nullable SFront findCampaign(String userName, String key) {
+    static @Nullable SFront findCampaign(String userName, String key) {
         SFront campaign = getFronts().getCampaign(key);
         if (campaign == null) {
             tell(userName, getText(getFronts().isLocked(key) ? "standsStill" : "noCampaign", key));

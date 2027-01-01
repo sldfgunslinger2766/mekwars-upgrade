@@ -35,6 +35,7 @@ package mekwars.common.campaign.fronts;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -58,12 +59,18 @@ import mekwars.common.chaos.ForceRules;
  * @param state    how the campaign stands
  * @param battles  the battles that have no result yet, each player at most in one
  * @param lastBattle the number of the latest battle
+ * @param choice     how the choice of the next region stands; {@link FrontChoice#NONE} while there is nothing to choose
  */
 public record FrontSave(String front, FrontParty invader, FrontParty defender, FrontRules rules, String size,
-                        ForceRules forces, FrontState state, List<FrontBattle> battles, int lastBattle) {
+                        ForceRules forces, FrontState state, List<FrontBattle> battles, int lastBattle,
+                        FrontChoice choice) {
     /** Refuses a campaign that nobody could go on with. */
     public FrontSave {
         battles = List.copyOf(battles);
+        choice = state.choices().isEmpty() ? FrontChoice.NONE : choice;
+        if (!state.choices().containsAll(choice.votes().values())) {
+            throw new IllegalArgumentException("Votes for a region that cannot be chosen on the front " + front);
+        }
         Set<Integer> fighting = new HashSet<>();
         Set<Integer> numbers = new HashSet<>();
         for (FrontBattle battle : battles) {
@@ -101,7 +108,7 @@ public record FrontSave(String front, FrontParty invader, FrontParty defender, F
      * @return the same campaign in the new state
      */
     public FrontSave withState(FrontState next) {
-        return new FrontSave(front, invader, defender, rules, size, forces, next, battles, lastBattle);
+        return new FrontSave(front, invader, defender, rules, size, forces, next, battles, lastBattle, choice);
     }
 
     /**
@@ -113,11 +120,11 @@ public record FrontSave(String front, FrontParty invader, FrontParty defender, F
      */
     public FrontSave withName(FrontParty party) {
         return new FrontSave(front, invader.isSame(party) ? party : invader, defender.isSame(party) ? party : defender,
-              rules, size, forces, state, battles, lastBattle);
+              rules, size, forces, state, battles, lastBattle, choice);
     }
 
     private FrontSave withBattles(FrontState next, List<FrontBattle> nextBattles) {
-        return new FrontSave(front, invader, defender, rules, size, forces, next, nextBattles, lastBattle);
+        return new FrontSave(front, invader, defender, rules, size, forces, next, nextBattles, lastBattle, choice);
     }
 
     /**
@@ -141,7 +148,25 @@ public record FrontSave(String front, FrontParty invader, FrontParty defender, F
         List<FrontBattle> nextBattles = new ArrayList<>(battles);
         nextBattles.add(new FrontBattle(number, invading, opposing, state.region(), state.regionsDone(), track.key(),
               attacker, Stage.FORCES, now));
-        return new FrontSave(front, invader, defender, rules, size, forces, state, nextBattles, number);
+        return new FrontSave(front, invader, defender, rules, size, forces, state, nextBattles, number, choice);
+    }
+
+    /**
+     * Notes the vote of a player for the next region.
+     *
+     * @param player the permanent number of the player
+     * @param region the key of the region
+     *
+     * @return the campaign with this vote
+     *
+     * @throws IllegalArgumentException if the invader cannot choose this region now
+     */
+    public FrontSave withVote(int player, String region) {
+        if (!state.choices().contains(region)) {
+            throw new IllegalArgumentException("Not a possible region: " + region);
+        }
+        return new FrontSave(front, invader, defender, rules, size, forces, state, battles, lastBattle,
+              choice.withVote(player, region));
     }
 
     /**
@@ -184,10 +209,11 @@ public record FrontSave(String front, FrontParty invader, FrontParty defender, F
      * @param course the rules of this campaign
      * @param number the number of the battle
      * @param winner the winner, or {@code null} if nobody has won
+     * @param now    the present time in milliseconds
      *
      * @return the next state of the campaign; the same one if the battle no longer exists
      */
-    public FrontSave finishBattle(FrontCampaign course, int number, @Nullable FrontSide winner) {
+    public FrontSave finishBattle(FrontCampaign course, int number, @Nullable FrontSide winner, long now) {
         Optional<FrontBattle> finished = findBattle(number);
         if (finished.isEmpty()) {
             return this;
@@ -195,7 +221,10 @@ public record FrontSave(String front, FrontParty invader, FrontParty defender, F
         FrontBattle battle = finished.get();
         FrontState next = battle.isCounting(state) ? course.finishBattle(state, battle.track(), winner) : state;
         List<FrontBattle> left = battles.stream().filter(other -> other.number() != number).toList();
-        return withBattles(next, left).withoutObsolete();
+        boolean isNewChoice = state.choices().isEmpty() && !next.choices().isEmpty();
+        FrontChoice nextChoice = isNewChoice ? new FrontChoice(battle.invader(), now, Map.of()) : choice;
+        return new FrontSave(front, invader, defender, rules, size, forces, next, left, lastBattle, nextChoice)
+                     .withoutObsolete();
     }
 
     /**

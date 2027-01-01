@@ -1593,6 +1593,7 @@ public final class CampaignMain implements Serializable {
         commands.put("FRONTARMY", new FrontArmyCommand());
         commands.put("FRONTCHALLENGE", new FrontChallengeCommand());
         commands.put("FRONTREADY", new FrontReadyCommand());
+        commands.put("FRONTREGION", new FrontRegionCommand());
         commands.put("FORCEUPDATE", new ForceUpdateCommand());
         commands.put("GAMES", new GamesCommand());
         commands.put("GETCOMPONENTCONVERSION", new GetComponentConversionCommand());
@@ -1658,6 +1659,7 @@ public final class CampaignMain implements Serializable {
         //
         commands.put("MODADVANCEMONTH", new ModAdvanceMonthCommand());
         commands.put("MODCAMPAIGNMONTH", new ModCampaignMonthCommand());
+        commands.put("MODFRONTREGION", new ModFrontRegionCommand());
         commands.put("MODFRONTS", new ModFrontsCommand());
         commands.put("MODOPENDOWNTIME", new ModOpenDowntimeCommand());
         commands.put("MODDEACTIVATE", new ModDeactivateCommand());
@@ -2450,6 +2452,7 @@ public final class CampaignMain implements Serializable {
 
         try (SaveGroup group = SaveGroup.begin()) {
             fronts.getBattles().checkTime();
+            fronts.getRegions().checkTime();
         } catch (RuntimeException ex) {
             LOGGER.error(ex, "Unable to check the battles on fronts");
         }

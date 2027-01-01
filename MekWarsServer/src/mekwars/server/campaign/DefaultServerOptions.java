@@ -595,10 +595,10 @@ public class DefaultServerOptions {
         defaults.setProperty("SOLAssaultAero", "0");
 
         // artillery defaults
-        defaults.setProperty("AssaultArtilleryFile", "ArrowIV.blk");
-        defaults.setProperty("HeavyArtilleryFile", "LongTom.blk");
-        defaults.setProperty("MediumArtilleryFile", "Sniper.blk");
-        defaults.setProperty("LightArtilleryFile", "Thumper.blk");
+        defaults.setProperty("AssaultArtilleryFile", "Chaparral.blk");
+        defaults.setProperty("HeavyArtilleryFile", "Mobile Long Tom LT-MOB-25.blk");
+        defaults.setProperty("MediumArtilleryFile", "Marksman Artillery Vehicle.blk");
+        defaults.setProperty("LightArtilleryFile", "Thumper Artillery Vehicle.blk");
         defaults.setProperty("MaxAssaultArtillery", "0");
         defaults.setProperty("MaxHeavyArtillery", "1");
         defaults.setProperty("MaxMediumArtillery", "2");

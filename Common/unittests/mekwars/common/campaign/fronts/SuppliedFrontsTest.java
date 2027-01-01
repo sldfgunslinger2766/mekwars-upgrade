@@ -116,7 +116,7 @@ class SuppliedFrontsTest {
     /** What a file says counts more than the settings of the server. */
     @Test
     void aFileCanNameItsOwnOperationPlanetAndSizes() throws IOException {
-        FrontBattleRules rules = new FrontBattleRules("Front", "Tukayyid", false, 33, 100, 30, true);
+        FrontBattleRules rules = new FrontBattleRules("Front", "Tukayyid", false, 33, 100, 30, true, false, false);
         Front supplied = read("ClanWolf");
         FrontTrack recon = supplied.tracks().get("Recon");
         assertEquals("Front", rules.getOperation(supplied, recon));

@@ -35,6 +35,10 @@
     <setting name="FrontOpposingPercent">100</setting>
     <setting name="FrontArmyMinutes">30</setting>
     <setting name="FrontLateLoses">true</setting>
+    <setting name="FrontAerospace">false</setting>
+    <setting name="FrontArtillery">false</setting>
+    <setting name="FrontRegionChoice">Winner</setting>
+    <setting name="FrontRegionHours">24</setting>
     <setting name="ChaosGunneryPrices">200</setting>
     <setting name="ChaosPilotingPrices">150</setting>
     <setting name="ChaosTrainingLimit">OneStep</setting>

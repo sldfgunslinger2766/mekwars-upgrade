@@ -36,6 +36,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -83,6 +84,13 @@ public final class FrontSaveXml {
                   battle.invader(), "defender", battle.defender(), "region", battle.region(), "regionsDone",
                   battle.regionsDone(), "track", battle.track(), "attacker", battle.attacker(), "stage", battle.stage(),
                   "since", battle.since())));
+            if (!save.state().choices().isEmpty()) {
+                FrontChoice choice = save.choice();
+                Element element = append(root, "regionChoice");
+                set(element, Map.of("winner", choice.winner(), "since", choice.since()));
+                choice.votes().forEach((player, region) -> set(append(element, "vote"), Map.of("player", player, "region",
+                      region)));
+            }
             return SafeXml.toText(document, StandardCharsets.US_ASCII) + System.lineSeparator();
         } catch (ParserConfigurationException | TransformerException ex) {
             throw new IllegalStateException("Unable to write the front " + save.front(), ex);
@@ -136,6 +144,7 @@ public final class FrontSaveXml {
         Element rules = FrontXml.getChild(root, "rules");
         Element forces = FrontXml.getChild(root, "forces");
         try {
+            FrontState state = readState(FrontXml.getChild(root, "state"));
             return new FrontSave(FrontXml.getAttribute(root, "front"), readParty(root, "invader"),
                   readParty(root, "defender"),
                   new FrontRules(getNumber(rules, "winsPerRegion"), getNumber(rules, "regionLimit"),
@@ -144,11 +153,20 @@ public final class FrontSaveXml {
                   new ForceRules(getNumber(forces, "budget"), getNumber(forces, "pilotSteps"),
                         getNumber(forces, "freeSupport"), getNumber(forces, "budgetPerPoint"),
                         getNumber(forces, "battlePerPoint"), getSwitch(forces, "isOnlyForSupport")),
-                  readState(FrontXml.getChild(root, "state")), readBattles(FrontXml.getChild(root, "battles")),
-                  getNumber(FrontXml.getChild(root, "battles"), "last"));
+                  state, readBattles(FrontXml.getChild(root, "battles")),
+                  getNumber(FrontXml.getChild(root, "battles"), "last"),
+                  state.choices().isEmpty() ? FrontChoice.NONE : readChoice(FrontXml.getChild(root, "regionChoice")));
         } catch (IllegalArgumentException ex) {
             throw new IOException(ex.getMessage(), ex);
         }
+    }
+
+    private static FrontChoice readChoice(Element element) throws IOException {
+        Map<Integer, String> votes = new HashMap<>();
+        for (Element vote : FrontXml.getChildren(element, "vote")) {
+            votes.put(getNumber(vote, "player"), FrontXml.getAttribute(vote, "region"));
+        }
+        return new FrontChoice(getNumber(element, "winner"), Long.parseLong(FrontXml.getAttribute(element, "since")), votes);
     }
 
     private static List<FrontBattle> readBattles(Element parent) throws IOException {

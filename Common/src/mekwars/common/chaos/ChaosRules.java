@@ -35,6 +35,7 @@ package mekwars.common.chaos;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
@@ -42,6 +43,7 @@ import java.util.function.UnaryOperator;
 import jakarta.annotation.Nullable;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.fronts.FrontBattleRules;
+import mekwars.common.campaign.fronts.FrontChoiceRules;
 import mekwars.common.campaign.fronts.FrontRules;
 import mekwars.common.chaos.CampaignParts.PilotRules;
 import mekwars.common.chaos.CampaignParts.PriceSource;
@@ -264,7 +266,15 @@ public final class ChaosRules {
         return new FrontBattleRules(getText(ChaosSetting.FRONT_OPERATION), getText(ChaosSetting.FRONT_PLANET),
               "Challenge".equals(getText(ChaosSetting.FRONT_PAIRING)), getNumber(ChaosSetting.FRONT_FORCE_PERCENT),
               getNumber(ChaosSetting.FRONT_OPPOSING_PERCENT), getNumber(ChaosSetting.FRONT_ARMY_MINUTES),
-              getSwitch(ChaosSetting.FRONT_LATE_LOSES));
+              getSwitch(ChaosSetting.FRONT_LATE_LOSES), getSwitch(ChaosSetting.FRONT_AEROSPACE),
+              getSwitch(ChaosSetting.FRONT_ARTILLERY));
+    }
+
+    /** @return who chooses the next region of a front, and how long */
+    public FrontChoiceRules getFrontChoiceRules() {
+        return new FrontChoiceRules(
+              FrontChoiceRules.Mode.valueOf(getText(ChaosSetting.FRONT_REGION_CHOICE).toUpperCase(Locale.ROOT)),
+              getNumber(ChaosSetting.FRONT_REGION_HOURS));
     }
 
     /** @return the training of pilots in the Chaos Campaign */

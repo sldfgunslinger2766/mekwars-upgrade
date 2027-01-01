@@ -38,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import mekwars.common.campaign.fronts.FrontParty.Kind;
@@ -61,7 +62,8 @@ class FrontSaveXmlTest {
         front = SuppliedFrontsTest.read("ClanWolf");
         campaign = new FrontCampaign(front, RULES);
         save = new FrontSave(front.key(), new FrontParty(Kind.PLAYER, 7, "Jürgen <\"&>"),
-              new FrontParty(Kind.BOT, -3, "ComStar"), RULES, "Star", FORCES, campaign.begin(), List.of(), 0);
+              new FrontParty(Kind.BOT, -3, "ComStar"), RULES, "Star", FORCES, campaign.begin(), List.of(), 0,
+              FrontChoice.NONE);
     }
 
     private void win(FrontSide side) {
@@ -98,6 +100,22 @@ class FrontSaveXmlTest {
               () -> FrontSaveXml.read(FrontSaveXml.write(save).replace("last=\"2\"", "last=\"1\"")));
     }
 
+    @Test
+    void votesAreTheSameAfterReading() throws IOException {
+        win(FrontSide.INVADER);
+        save = save.startBattle(campaign, 7, 9, () -> 2, 3).finishBattle(campaign, 1, FrontSide.INVADER, 1_800_000_000_000L);
+        assertEquals(new FrontChoice(7, 1_800_000_000_000L, Map.of()), save.choice());
+        save = save.withVote(8, "GolijaPalisades").withVote(7, "PozoristuMountains");
+
+        String text = FrontSaveXml.write(save);
+
+        assertEquals(save, FrontSaveXml.read(text));
+        assertThrows(IllegalArgumentException.class, () -> save.withVote(9, "NewPannonianPlains"));
+        assertThrows(IOException.class, () -> FrontSaveXml.read(text.replace("player=\"8\" region=\"GolijaPalisades\"",
+              "player=\"8\" region=\"Atlantis\"")));
+        assertEquals(FrontChoice.NONE, save.withState(campaign.choose(save.state(), "GolijaPalisades")).choice());
+    }
+
     /** The server writes its files in the character set of the computer. */
     @Test
     void theFileHasOnlyAsciiCharacters() {
@@ -125,7 +143,8 @@ class FrontSaveXmlTest {
         FrontParty other = new FrontParty(Kind.PLAYER, 7, "Another name");
 
         assertThrows(IllegalArgumentException.class,
-              () -> new FrontSave(front.key(), save.invader(), other, RULES, "Star", FORCES, save.state(), List.of(), 0));
+              () -> new FrontSave(front.key(), save.invader(), other, RULES, "Star", FORCES, save.state(), List.of(), 0,
+                    FrontChoice.NONE));
     }
 
     @Test

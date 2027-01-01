@@ -42,9 +42,11 @@ package mekwars.common.campaign.fronts;
  * @param opposingPercent the size of the other side in percent of the first one
  * @param armyMinutes     how long a player can choose an army; 0 for no limit
  * @param isLateLosing    {@code true} if a player who takes longer loses, {@code false} if the battle is cancelled
+ * @param hasAerospace    whether armies can have aerospace units
+ * @param hasArtillery    whether armies can have units with artillery weapons
  */
 public record FrontBattleRules(String operation, String planet, boolean isChallenge, int percent, int opposingPercent,
-                               int armyMinutes, boolean isLateLosing) {
+                               int armyMinutes, boolean isLateLosing, boolean hasAerospace, boolean hasArtillery) {
     /**
      * @param front a front
      * @param track one of its tracks

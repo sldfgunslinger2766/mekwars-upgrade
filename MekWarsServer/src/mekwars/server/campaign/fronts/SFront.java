@@ -40,6 +40,7 @@ import mekwars.common.campaign.fronts.Front;
 import mekwars.common.campaign.fronts.FrontBattle;
 import mekwars.common.campaign.fronts.FrontBattle.Stage;
 import mekwars.common.campaign.fronts.FrontCampaign;
+import mekwars.common.campaign.fronts.FrontChoice;
 import mekwars.common.campaign.fronts.FrontParty;
 import mekwars.common.campaign.fronts.FrontSave;
 import mekwars.common.campaign.fronts.FrontSaveXml;
@@ -104,6 +105,25 @@ public final class SFront {
     }
 
     /**
+     * Notes the vote of a player for the next region.
+     *
+     * @param player the permanent number of the player
+     * @param region the key of the region
+     *
+     * @throws IllegalArgumentException if the invader cannot choose this region now
+     */
+    void vote(int player, String region) {
+        change(current -> current.withVote(player, region));
+    }
+
+    /** Changes when the present choice began, in milliseconds since 1970. */
+    void setChoiceSince(long time) {
+        change(current -> new FrontSave(current.front(), current.invader(), current.defender(), current.rules(),
+              current.size(), current.forces(), current.state(), current.battles(), current.lastBattle(),
+              new FrontChoice(current.choice().winner(), time, current.choice().votes())));
+    }
+
+    /**
      * Rolls the track and the attacker for two players who are ready.
      *
      * @param invader  the permanent number of the player who fights for the invader
@@ -151,7 +171,7 @@ public final class SFront {
      * @param winner the winner, or {@code null} if nobody has won
      */
     public void finishBattle(int number, @Nullable FrontSide winner) {
-        change(current -> current.finishBattle(campaign, number, winner));
+        change(current -> current.finishBattle(campaign, number, winner, System.currentTimeMillis()));
     }
 
     /**

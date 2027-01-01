@@ -149,7 +149,11 @@ final class PlayerCommands implements Runnable {
             case "campaign" -> client.sendChat(IClient.CAMPAIGN_PREFIX + "c " + argument);
             case "army" -> createArmy();
             case "state" -> logState();
-            case "host" -> client.startHost(false, true, false);
+            case "host" -> {
+                // or the battle begins without an opponent who joins a little later
+                battlePlayer.setReady(false);
+                client.startHost(false, true, false);
+            }
             case "stophost" -> client.stopHost();
             case "hosts" -> log.add("HOSTS " + client.getServers().keySet());
             case "join" -> {

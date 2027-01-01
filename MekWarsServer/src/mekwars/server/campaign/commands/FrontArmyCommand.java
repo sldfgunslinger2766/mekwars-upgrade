@@ -37,21 +37,30 @@ import java.util.StringTokenizer;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.fronts.FrontBattles;
 import mekwars.server.campaign.fronts.FrontCommand;
 
-/** A player chooses an army for a battle on a front: {@code /c frontarmy#Army Number} */
+/**
+ * A player chooses an army for a battle on a front: {@code /c frontarmy#Army Number}. Without a number, it shows which armies
+ * are possible.
+ */
 public class FrontArmyCommand extends FrontCommand {
     /** Creates the command with its usual access level. */
     public FrontArmyCommand() {
-        super(IAuthenticator.NONE, "frontarmy", "Army Number");
+        super(IAuthenticator.NONE, "frontarmy", "[Army Number]");
     }
 
     @Override
     protected void execute(StringTokenizer arguments, String userName) {
-        int army = Integer.parseInt(arguments.nextToken().trim());
         SPlayer player = CampaignMain.campaignMain.getPlayer(userName);
-        if (player != null) {
-            CampaignMain.campaignMain.getFronts().getBattles().chooseArmy(player, army);
+        if (player == null) {
+            return;
+        }
+        FrontBattles battles = CampaignMain.campaignMain.getFronts().getBattles();
+        if (arguments.hasMoreTokens()) {
+            battles.chooseArmy(player, Integer.parseInt(arguments.nextToken().trim()));
+        } else {
+            battles.showArmies(player);
         }
     }
 }

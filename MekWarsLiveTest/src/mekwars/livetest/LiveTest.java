@@ -186,7 +186,8 @@ public final class LiveTest {
         append(folder("server").resolve("data/campaignconfig.txt"), "ImmunityTime=0", "MinActiveTime=0",
               // the first units are drawn by lot and can need more technicians than a new player has
               "MaxNegativeBaysForActivation=-1",
-              "UseFronts=true",
+              // the units are drawn by lot, and the army of the second player must not be too large for the first one
+              "UseFronts=true", "FrontOpposingPercent=999",
               "BotDefenseEnabled=true", "BotDefenseDelay=20", "BotOnlyOperations=BotStrike", "BotHostMode=Process",
               "BotHostJoinTimeout=" + SECONDS_TO_RETURN, "DisconnectionAddUnitsDestroyed=0", "DisconnectionAddUnitsSalvage=1");
         String operation = String.join("\n", "MinAttackerBV=0", "MaxAttackerBV=50000", "MaxBVDifference=50000",
@@ -460,7 +461,10 @@ public final class LiveTest {
             waitForState(client, "status=" + STATUS_RESERVE);
         }
         attacker.send("stophost");
-        ask(attacker, "front#" + FRONT, "Victories here|Decided regions");
+        // the winner of the battle chooses where the campaign goes on
+        ask(defender, "frontregion#" + FRONT + "#GolijaPalisades", "You cannot choose the next region");
+        ask(attacker, "front#" + FRONT, "frontregion#" + FRONT + "#PozoristuMountains");
+        ask(attacker, "frontregion#" + FRONT + "#GolijaPalisades", "The next region is Golija Palisades");
         try (Stream<Path> files = Files.list(folder("server").resolve("campaign/fronts"))) {
             if (files.findAny().isEmpty()) {
                 throw new IOException("The server has not saved the front");

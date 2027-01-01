@@ -50,6 +50,7 @@ import jakarta.annotation.Nullable;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.fronts.Front;
 import mekwars.common.campaign.fronts.FrontCampaign;
+import mekwars.common.campaign.fronts.FrontChoice;
 import mekwars.common.campaign.fronts.FrontParty;
 import mekwars.common.campaign.fronts.FrontSave;
 import mekwars.common.campaign.fronts.FrontSaveXml;
@@ -84,6 +85,8 @@ public final class Fronts {
     private final List<String> problems = new ArrayList<>();
 
     private final FrontBattles battles = new FrontBattles(this, new FrontLauncher());
+
+    private final FrontRegions regions = new FrontRegions(this);
 
     private Fronts(Path folder) {
         this.folder = folder;
@@ -240,6 +243,11 @@ public final class Fronts {
         return battles;
     }
 
+    /** @return what lets the invaders choose the next regions */
+    public FrontRegions getRegions() {
+        return regions;
+    }
+
     /** @return what is wrong with the files, for the staff */
     public List<String> getProblems() {
         return List.copyOf(problems);
@@ -273,7 +281,8 @@ public final class Fronts {
             }
             FrontCampaign course = new FrontCampaign(front, rules.getFrontRules());
             created = new SFront(front, new FrontSave(front.key(), invader, defender, course.rules(),
-                  rules.getForceSizeName(), rules.getForceRules(), course.begin(), List.of(), 0));
+                  rules.getForceSizeName(), rules.getForceRules(), course.begin(), List.of(), 0,
+                  new FrontChoice(0, System.currentTimeMillis(), Map.of())));
             campaigns.put(front.key(), created);
         }
         try (SaveGroup group = SaveGroup.begin()) {

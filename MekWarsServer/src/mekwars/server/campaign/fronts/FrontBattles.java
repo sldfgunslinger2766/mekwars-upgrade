@@ -51,6 +51,7 @@ import mekwars.common.campaign.fronts.FrontParty;
 import mekwars.common.campaign.fronts.FrontParty.Kind;
 import mekwars.common.campaign.fronts.FrontSave;
 import mekwars.common.campaign.fronts.FrontSide;
+import mekwars.common.campaign.fronts.FrontState;
 import mekwars.common.campaign.fronts.FrontTrack;
 import mekwars.common.chaos.ForceRules.Limit;
 import mekwars.common.chaos.ForceRules.Price;
@@ -124,7 +125,7 @@ public final class FrontBattles {
     }
 
     /** @return the side for which the player can fight, or {@code null} */
-    private static @Nullable FrontSide findSide(FrontSave save, SPlayer player) {
+    static @Nullable FrontSide findSide(FrontSave save, SPlayer player) {
         for (FrontSide side : FrontSide.values()) {
             FrontParty party = save.getParty(side);
             boolean isMember = switch (party.kind()) {
@@ -341,10 +342,16 @@ public final class FrontBattles {
         }
         int minutes = getRules().armyMinutes();
         StringBuilder text = new StringBuilder(getText("chooseArmy", describe(limit)));
+        boolean hasArmy = false;
         for (SArmy army : List.copyOf(player.getArmies())) {
             Price price = getPrice(place, side, army);
-            text.append(getText(place.save().forces().isAllowed(price, limit) ? "army" : "armyTooLarge", army.getID(),
-                  army.getName(), price.total()));
+            String key = place.save().forces().isAllowed(price, limit) ? "army" : "armyTooLarge";
+            key = FrontArmies.findForbidden(army, getRules()).isPresent() ? "armyForbidden" : key;
+            hasArmy |= "army".equals(key);
+            text.append(getText(key, army.getID(), army.getName(), price.total()));
+        }
+        if (!hasArmy) {
+            text.append(getText("noSuitableArmy"));
         }
         if (minutes > 0) {
             text.append(getText("armyTime", minutes));
@@ -428,6 +435,10 @@ public final class FrontBattles {
         if (!place.save().forces().isAllowed(price, limit)) {
             return Optional.of(getText("tooLarge", armyId, price.total(), describe(limit)));
         }
+        Optional<String> forbidden = FrontArmies.findForbidden(army, rules);
+        if (forbidden.isPresent()) {
+            return Optional.of(getText(forbidden.get(), armyId));
+        }
         // the operator can have changed the files since the dice were rolled
         Optional<String> problem = launcher.findProblem(place.front(), rules);
         return problem.isPresent() ? problem : launcher.findProblem(army,
@@ -495,6 +506,7 @@ public final class FrontBattles {
     }
 
     private void finish(SFront campaign, FrontBattle battle, @Nullable FrontSide winner) {
+        FrontState campaignStateBefore = campaign.getSave().state();
         List<FrontBattle> before = campaign.getSave().battles();
         campaign.finishBattle(battle.number(), winner);
         FrontSave after = campaign.getSave();
@@ -509,6 +521,9 @@ public final class FrontBattles {
         String result = (winner == null) ? getText("noWinner") : getText("battleWon", after.getParty(winner).name());
         CampaignMain.campaignMain.doSendToAllOnlinePlayers(getText("battleResult", campaign.getFront().name(), result,
               FrontOrders.describePlace(campaign)), true);
+        if (battle.isCounting(campaignStateBefore)) {
+            fronts.getRegions().offer(campaign);
+        }
     }
 
     private synchronized void forget(FrontReference reference) {
@@ -580,6 +595,20 @@ public final class FrontBattles {
             finish(place.campaign(), place.battle(), late.getOpponent());
         } else {
             place.campaign().cancelBattle(place.battle().number());
+        }
+    }
+
+    /**
+     * Shows a player the armies for the battle again, for example after they have changed them.
+     *
+     * @param player the player
+     */
+    public void showArmies(SPlayer player) {
+        boolean isPreparing = findBattle(player).filter(place -> place.battle().stage() == Stage.FORCES).isPresent();
+        if (isPreparing) {
+            onLogin(player);
+        } else {
+            tell(player, getText("noArmyNeeded"));
         }
     }
 

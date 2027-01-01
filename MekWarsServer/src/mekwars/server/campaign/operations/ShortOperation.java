@@ -704,8 +704,10 @@ public class ShortOperation implements Comparable<Object> {
              * of players. If so, check the group modifiers and boundaries and
              * then assign the tubes.
              */
-            boolean attackerArty = operation.getBooleanValue("AttackerReceivesAutoArtillery");
-            boolean defenderArty = operation.getBooleanValue("DefenderReceivesAutoArtillery");
+            boolean isArtilleryAllowed = (frontBattle == null)
+                                               || CampaignMain.campaignMain.getBooleanConfig("FrontArtillery");
+            boolean attackerArty = isArtilleryAllowed && operation.getBooleanValue("AttackerReceivesAutoArtillery");
+            boolean defenderArty = isArtilleryAllowed && operation.getBooleanValue("DefenderReceivesAutoArtillery");
 
             // if we're going to be adding arty to someone, total the BVs in use
             int totalBV = 0;

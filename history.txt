@@ -152,12 +152,20 @@ New MM 0.49
     have to copy data/operations/short/Front.txt. OnlyForFronts is a new setting of operations.
   - FrontForcePercent and FrontOpposingPercent: the size of the armies. FrontArmyMinutes and FrontLateLoses: how long players
     can take to choose one, and what happens then.
+  - FrontAerospace and FrontArtillery (both off): whether armies can have aerospace units and artillery weapons.
+  - FrontRegionChoice: the winner of the last region (default), the leaders or a vote of the faction choose the next region
+    (FrontRegion). After FrontRegionHours (24) the votes or the dice decide. The staff can always choose (ModFrontRegion).
   - Settings for campaigns that begin later: FrontWinsPerRegion, FrontRegionLimit, FrontHasMomentum, FrontMomentumChance and
     FrontBalancedChance.
   - Commands: Front (how the campaigns stand), ModFronts (all fronts, and problems with their files), AdminStartFront and
     AdminEndFront. A side is a faction, or a player with "player:" before the name.
   - Campaigns are saved in campaign/fronts. If such a file cannot be read, and its backup neither, the front stands still
     until the operator has corrected it.
++ Corrected the units of the free artillery that operations can give (AttackerReceivesAutoArtillery). The files of the
+  defaults did not exist, so players got the error unit. Now they are vehicles with Thumper, Sniper, Long Tom and Arrow IV.
+  Servers that have saved their settings keep the old names: change LightArtilleryFile, MediumArtilleryFile,
+  HeavyArtilleryFile and AssaultArtilleryFile to Thumper Artillery Vehicle.blk, Marksman Artillery Vehicle.blk,
+  Mobile Long Tom LT-MOB-25.blk and Chaparral.blk.
 + Staff tools for campaign months: "Campaign Months..." in the moderator menu and in the menu of a player. Commands for
   moderators: ModAdvanceMonth, ModOpenDowntime and ModCampaignMonth (month and latest changes). Commands for administrators:
   AdminAdvanceMonthFaction, AdminAdvanceMonthAll and AdminSetMonth. Offline players get the months of their faction or of

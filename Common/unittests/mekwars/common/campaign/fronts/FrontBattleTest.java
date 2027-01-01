@@ -59,7 +59,8 @@ class FrontBattleTest {
         campaign = new FrontCampaign(front, FrontRules.STANDARD);
         save = new FrontSave(front.key(), new FrontParty(Kind.FACTION, 1, "Clan Wolf"),
               new FrontParty(Kind.FACTION, 2, "ComStar"), campaign.rules(), "Star",
-              new ForceRules(40_000, 1, 12, 500, 165, true), campaign.begin(), List.of(), 0);
+              new ForceRules(40_000, 1, 12, 500, 165, true), campaign.begin(), List.of(), 0,
+              FrontChoice.NONE);
     }
 
     private void start(int invader, int defender, int die) {
@@ -97,7 +98,7 @@ class FrontBattleTest {
         start(13, 23, 1);
         save = save.withStage(1, Stage.RUNNING, 200).withStage(2, Stage.RUNNING, 200);
 
-        save = save.finishBattle(campaign, 1, FrontSide.INVADER);
+        save = save.finishBattle(campaign, 1, FrontSide.INVADER, 200);
 
         assertEquals(List.of(2), save.battles().stream().map(FrontBattle::number).toList());
         FrontState decided = save.state();
@@ -105,7 +106,7 @@ class FrontBattleTest {
 
         save = save.withState(campaign.choose(decided, "GolijaPalisades"));
         FrontState before = save.state();
-        save = save.finishBattle(campaign, 2, FrontSide.DEFENDER);
+        save = save.finishBattle(campaign, 2, FrontSide.DEFENDER, 200);
         assertEquals(before, save.state(), "The battle was for another region");
         assertEquals(List.of(), save.battles());
     }
@@ -118,7 +119,7 @@ class FrontBattleTest {
               Set.of("NewPannonianPlains"), Set.of(), Set.of(), Set.of(), FrontState.Outcome.RUNNING);
         save = save.withStage(1, Stage.RUNNING, 200).withState(later);
 
-        assertEquals(later, save.finishBattle(campaign, 1, FrontSide.INVADER).state());
+        assertEquals(later, save.finishBattle(campaign, 1, FrontSide.INVADER, 200).state());
     }
 
     @Test
@@ -126,7 +127,7 @@ class FrontBattleTest {
         start(11, 21, 1);
         start(12, 22, 1);
 
-        save = save.finishBattle(campaign, 1, null);
+        save = save.finishBattle(campaign, 1, null, 200);
 
         assertEquals(1, save.battles().size());
         assertEquals(1, save.state().battles());
@@ -135,9 +136,9 @@ class FrontBattleTest {
     @Test
     void aResultCountsOnlyOnce() {
         start(11, 21, 1);
-        save = save.finishBattle(campaign, 1, null);
+        save = save.finishBattle(campaign, 1, null, 200);
 
-        assertSame(save, save.finishBattle(campaign, 1, FrontSide.DEFENDER));
+        assertSame(save, save.finishBattle(campaign, 1, FrontSide.DEFENDER, 200));
     }
 
     @Test
@@ -175,7 +176,7 @@ class FrontBattleTest {
     void aTrackThatTheFrontNoLongerHasIsMissing() {
         save = new FrontSave(save.front(), save.invader(), save.defender(), save.rules(), save.size(), save.forces(),
               save.state(), List.of(new FrontBattle(1, 11, 21, "NewPannonianPlains", 0, "Gone", FrontSide.INVADER,
-              Stage.FORCES, 0)), 1);
+              Stage.FORCES, 0)), 1, FrontChoice.NONE);
 
         assertEquals(Set.of("Gone"), save.findMissing(front));
     }
