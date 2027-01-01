@@ -61,6 +61,10 @@ package mekwars.server.campaign.commands.helpers;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Hires technicians, or leases bays on servers with advanced repairs, and then requests a used unit. Links in the chat
+ * use it, so that players need only one click.
+ */
 public class HireAndRequestUsedHelper implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = 0;

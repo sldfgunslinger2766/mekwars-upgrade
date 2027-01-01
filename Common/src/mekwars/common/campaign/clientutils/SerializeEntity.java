@@ -169,7 +169,7 @@ public class SerializeEntity {
                     if (useRepairs) {
                         result.append(UnitUtils.unitBattleDamage(entity, true)).append("*");
                     }
-                    result.append(UnitUtils.getEntityFileName(entity));
+                    result.append(UnitUtils.getReportName(entity));
                 }
                 case Tank ignored -> {
                     result.append(entity.isRepairable()).append("*");
@@ -178,13 +178,13 @@ public class SerializeEntity {
                     if (useRepairs) {
                         result.append(UnitUtils.unitBattleDamage(entity, true)).append("*");
                     }
-                    result.append(UnitUtils.getEntityFileName(entity));
+                    result.append(UnitUtils.getReportName(entity));
                 }
                 case Aero ignored -> {
                     result.append(entity.isRepairable()).append("*");
                     result.append(entity.isImmobile()).append("*");
                     result.append(entity.getCrew().isDead()).append("*");
-                    result.append(UnitUtils.getEntityFileName(entity));
+                    result.append(UnitUtils.getReportName(entity));
                 }
                 case MekWarrior mekWarrior -> {
                     result.append("MW*");

@@ -39,7 +39,9 @@ import java.io.File;
 import java.util.EnumSet;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.Set;
 import java.util.Vector;
+import java.util.concurrent.ConcurrentHashMap;
 
 import megamek.common.CriticalSlot;
 import megamek.common.battleArmor.BattleArmor;
@@ -89,6 +91,10 @@ import mekwars.server.util.QuirkHandler;
 
 public final class SUnit extends Unit implements Comparable<SUnit> {
     private final static MMLogger LOGGER = MMLogger.create(SUnit.class);
+    /** The model of the unit that stands for one that could not be loaded, see {@link UnitUtils#createOMG()}. */
+    private static final String ERROR_MODEL = "OMG-UR-FD";
+    /** The unit files that could not be loaded and are already in the log. */
+    private static final Set<String> REPORTED_FILES = ConcurrentHashMap.newKeySet();
 
     // VARIABLES
     private Integer BV = 0;
@@ -99,6 +105,21 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
 
     private Entity unitEntity = null;
     private int lastCombatPilot = -1;
+
+    /**
+     * What the saved text of a unit had that could not be loaded, so that nothing is lost until its file is back.
+     * {@code null} for all other units.
+     */
+    private SavedDetails savedDetails = null;
+
+    /**
+     * The parts of a saved unit that the unit which stands for it does not have.
+     *
+     * @param producer    who built it
+     * @param weightClass its weight class
+     * @param equipment   the unread rest of the text after the ID; empty if there is none
+     */
+    private record SavedDetails(String producer, int weightClass, String equipment) {}
 
     // CONSTRUCTOR
 
@@ -237,6 +258,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         }
 
         Entity ent = null;
+        Exception failure = null;
 
         if (new File("./data/mekfiles").exists()) {
             try {
@@ -257,7 +279,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
                     ent = new MekFileParser(ms.getSourceFile(), ms.getEntryName()).getEntity();
                 }
             } catch (Exception exep) {
-                ent = null;
+                failure = exep;
             }
 
         }
@@ -287,7 +309,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
                      * missing unit. Either way, need to set up and return a
                      * failsafe unit.
                      */
-                    LOGGER.error("Error loading: " + Filename);
+                    reportMissingFile(Filename, failure);
 
                     try {
                         ent = UnitUtils.createOMG();// new MekFileParser(new
@@ -306,6 +328,20 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         }
         return ent;
     }// end loadMech
+
+    /** Logs a unit file that could not be loaded, but only once, because many units can have the same file. */
+    private static void reportMissingFile(String fileName, Exception failure) {
+        if (!REPORTED_FILES.add(fileName)) {
+            return;
+        }
+        String message = "Cannot load the unit file {}. An error unit stands for its units until the file is back in " +
+                               "data/mekfiles and the server starts again. Their saved details are kept.";
+        if (failure == null) {
+            LOGGER.error(message, fileName);
+        } else {
+            LOGGER.error(failure, message, fileName);
+        }
+    }
 
     /**
      * Method which determines whether or not a given unit may be sold on the black market. Any "false" return prevents
@@ -713,44 +749,79 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
     }
 
     /**
-     * @return the Serialized Version of this entity
+     * Writes the unit as a message to the client, and calculates its battle value again for this. The fields are read by
+     * their order, so it must not change.
+     *
+     * @return the text
      */
-    public String toString(boolean toPlayer) {
+    public String toClientText() {
+        setBV(0);
+        getBV();
 
         SerializedMessage msg = new SerializedMessage("$");
-        // Recalculate the unit's bv. There is a reason we are sending new data
-        // to the player
-        if (toPlayer) {
-            setBV(0);
-            getBV();
+        appendIdentity(msg, getProducer());
+        msg.append(((SPilot) getPilot()).toClientText("#"));
+        List<MegaMekPilotOption> pilotOptions = getPilot().getMegaMekOptions();
+        msg.append(pilotOptions.size());
+        for (MegaMekPilotOption pilotOption : pilotOptions) {
+            msg.append(pilotOption.getMegaMekName());
+            msg.append(pilotOption.isValue());
+        }
+        msg.append(getType());
+        msg.append(getBV());
+        msg.append(getWeightClass());
+        msg.append(getId());
+        if (isErrorUnit()) {
+            return msg.getMessage();
         }
 
+        appendEquipment(msg);
+        msg.append(getPilotIsReparing());
+        appendHistory(msg);
+        return msg.getMessage();
+    }
+
+    /**
+     * Writes the unit for a saved file, which {@link #fromString(String)} reads. The fields are read by their order, so it
+     * must not change. A unit whose file could not be loaded keeps the details that it was read with.
+     *
+     * @return the text
+     */
+    public String toSaveText() {
+        SerializedMessage msg = new SerializedMessage("$");
+        boolean hasSavedDetails = isErrorUnit() && (savedDetails != null);
+        appendIdentity(msg, hasSavedDetails ? savedDetails.producer() : getProducer());
+        msg.append(((SPilot) getPilot()).toSaveText("#"));
+        msg.append(hasSavedDetails ? savedDetails.weightClass() : getWeightClass());
+        msg.append(getId());
+        if (hasSavedDetails) {
+            return msg.getMessage() + savedDetails.equipment();
+        }
+        if (isErrorUnit()) {
+            return msg.getMessage();
+        }
+
+        appendEquipment(msg);
+        msg.append(getLastCombatPilot());
+        appendHistory(msg);
+        return msg.getMessage();
+    }
+
+    /** The unit stands for one that could not be loaded, and has no equipment. */
+    private boolean isErrorUnit() {
+        return ERROR_MODEL.equals(getModelName());
+    }
+
+    private void appendIdentity(SerializedMessage msg, String producer) {
         msg.append("CM");
         msg.append(getUnitFilename());
         msg.append(getPosId());
         msg.append(getStatus());
-        msg.append(getProducer());
-        msg.append(((SPilot) getPilot()).toFileFormat("#", toPlayer));
-        if (toPlayer) {
-            java.util.LinkedList<MegaMekPilotOption> mmoptions = getPilot().getMegaMekOptions();
-            msg.append(mmoptions.size());
-            java.util.Iterator<MegaMekPilotOption> i = mmoptions.iterator();
-            while (i.hasNext()) {
-                MegaMekPilotOption mmo = i.next();
-                msg.append(mmo.getMegaMekName());
-                msg.append(mmo.isValue());
-            }
-            msg.append(getType());
-            msg.append(getBV());
-        }
-        msg.append(getWeightClass());
-        msg.append(getId());
+        msg.append(producer);
+    }
 
-        // error units don't need the rest of this data sent.
-        if (getModelName().equals("OMG-UR-FD")) {
-            return msg.getMessage();
-        }
-
+    /** Adds the settings of the equipment and the damage. */
+    private void appendEquipment(SerializedMessage msg) {
         if (getEntity() instanceof Mek) {
             unitEntity = getEntity();
             msg.append(((Mek) unitEntity).isAutoEject());
@@ -817,21 +888,26 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         } else {
             msg.append("%%-%%-%%-");
         }
+    }
 
-        if (toPlayer) {
-            msg.append(getPilotIsReparing());
-        }
-        if (!toPlayer) {
-            msg.append(getLastCombatPilot());
-        }
-
+    private void appendHistory(SerializedMessage msg) {
         msg.append(getCurrentRepairCost());
         msg.append(getLifeTimeRepairCost());
         msg.append(this.isChristmasUnit());
         //@salient
         msg.append(QuirkHandler.getInstance().returnQuirkSave(this));
+    }
 
-        return msg.getMessage();
+    /**
+     * @param toPlayer {@code true} for the message to the client, {@code false} for the saved text
+     *
+     * @return the text
+     *
+     * @deprecated use {@link #toClientText()} or {@link #toSaveText()}
+     */
+    @Deprecated(since = "0.8.0", forRemoval = true)
+    public String toString(boolean toPlayer) {
+        return toPlayer ? toClientText() : toSaveText();
     }
 
     /**
@@ -851,11 +927,13 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
 
             setPosId(TokenReader.readInt(ST));
             int newstate = TokenReader.readInt(ST);// status read-in
-            setProducer(TokenReader.readString(ST));
+            String savedProducer = TokenReader.readString(ST);
+            setProducer(savedProducer);
             SPilot p = new SPilot();
             p.fromFileFormat(TokenReader.readString(ST), "#");
 
-            setWeightClass(TokenReader.readInt(ST));
+            int savedWeightClass = TokenReader.readInt(ST);
+            setWeightClass(savedWeightClass);
 
             setId(TokenReader.readInt(ST));
             if (CampaignMain.campaignMain.getCurrentUnitID() <= getId()) {
@@ -885,8 +963,13 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
             init();
             this.setPilot(p);
 
-            // if its an OMG unit it won't have Ammo
-            if (getModelName().equals("OMG-UR-FD")) {
+            if (isErrorUnit()) {
+                savedDetails = new SavedDetails(savedProducer, savedWeightClass, readRest(ST));
+                return s;
+            }
+
+            if (!ST.hasMoreTokens()) {
+                useDefaultDetails();
                 return s;
             }
 
@@ -918,6 +1001,11 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
                                .getOptions()
                                .booleanOption("tacops_hotload")) {
                         hotloaded = false;
+                    }
+
+                    // MegaMek can change a unit, so that it has fewer ammo bins than when it was saved
+                    if (count >= e.size()) {
+                        continue;
                     }
 
                     AmmoMounted mWeapon = e.get(count);
@@ -1001,6 +1089,26 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
             // the unit should still be good return what did get set
             return s;
         }
+    }
+
+    /** Reads what is left of the text of a unit, without the separator before it. */
+    private static String readRest(java.util.StringTokenizer tokenizer) {
+        if (!tokenizer.hasMoreTokens()) {
+            return "";
+        }
+        String rest = tokenizer.nextToken("");
+        return rest.startsWith("$") ? rest.substring(1) : rest;
+    }
+
+    /**
+     * Completes a unit whose saved text ends after the ID. Older versions shortened the text of units whose file was
+     * missing, and saved all of them as light units. The rest keeps the values of a new unit.
+     */
+    private void useDefaultDetails() {
+        setWeightClass(Unit.getEntityWeight(unitEntity));
+        targetSystem.setEntity(unitEntity);
+        setSupportUnit(isSupportUnit());
+        QuirkHandler.getInstance().setQuirks(this);
     }
 
     /**
@@ -1261,7 +1369,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         }
 
         // any time the pilot changes set the unit commander flag to false.
-        // TODO (Warchest): one pilot stands for the whole crew. Needs real crews, see PilotPersonnel.
+        // TODO (Warchest): one pilot stands for the whole crew, see PilotPersonnel.
         Crew mPilot = new Crew(CrewType.SINGLE,
               p.getName(),
               1,
@@ -1323,7 +1431,7 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         }
         getC3Type(unitEntity);
 
-        if (getModelName().equals("OMG-UR-FD")) {
+        if (isErrorUnit()) {
             setProducer("Error loading unit. Tried to build from " + getUnitFilename());
             setWeightClass(Unit.LIGHT);
         }
@@ -1564,12 +1672,11 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         return CampaignMain.campaignMain.getSupportUnits().contains(getUnitFilename().toLowerCase());
     }
 
-    public void reportStateToPlayer(SPlayer player) {
-        CampaignMain.campaignMain.toUser("PL|UU|" + getId() + "|" + toString(true), player.getName(), false);
-    }
-
+    /**
+     * @return {@code true} if this stands for a unit whose file could not be loaded
+     */
     public boolean isOMGUnit() {
-        return getModelName().equals("OMG-UR-FD");
+        return isErrorUnit();
     }
 
     public boolean canBeCapturedInOperation(Operation o) {

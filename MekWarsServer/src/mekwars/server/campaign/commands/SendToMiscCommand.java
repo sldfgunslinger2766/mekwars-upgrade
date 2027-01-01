@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sends text from a dedicated host to a player, whose client shows it in the tab for other messages.
+ */
 public class SendToMiscCommand implements Command {
 
     int accessLevel = 200;

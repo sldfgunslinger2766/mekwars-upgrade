@@ -56,6 +56,9 @@ import mekwars.server.campaign.CampaignMain;
 
 
 // comand /c AdminSetHouseTechLevel#House#TechLevel
+/**
+ * Sets the technology level of a faction.
+ */
 public class AdminSetHouseTechLevelCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

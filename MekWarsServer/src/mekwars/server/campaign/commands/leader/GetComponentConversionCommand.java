@@ -51,6 +51,10 @@ package mekwars.server.campaign.commands.leader;
 import mekwars.common.util.ComponentToCritsConverter;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sends the client of a leader the rules by which the faction converts components into spare parts. Staff can ask for
+ * those of any faction.
+ */
 public class GetComponentConversionCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = CampaignMain.campaignMain.getIntegerConfig("factionLeaderLevel");

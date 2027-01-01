@@ -54,6 +54,11 @@ import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.pilot.SPilot;
 
+/**
+ * Buys a new unit from a factory of the player's faction. This costs money, influence and components of the faction.
+ * The player can name a planet and a factory, or leave the choice to the server, which then also builds without a factory
+ * if the settings allow it. Players who have lost almost everything get a free unit instead.
+ */
 public class RequestCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(RequestCommand.class);
 
@@ -335,7 +340,10 @@ public class RequestCommand implements Command {
                 }
             }
         }
-        if (planet == null || factory == null) {
+        if ((factory == null) && p.getMyHouse().canBuildWithoutFactory(type_id, weightclass)) {
+            factory = p.getMyHouse().createWithoutFactory(weightclass);
+        }
+        if (factory == null) {
             CampaignMain.campaignMain.toUser("AM:No " +
                                                    p.getMyHouse().getName() +
                                                    " factory is available to fill your order at this time (Click on icon in House Status to use captured factories).",
@@ -468,10 +476,8 @@ public class RequestCommand implements Command {
                                     Unit.getWeightClassDesc(weightclass) +
                                     "#" +
                                     type_id +
-                                    "#" +
-                                    planet.getName() +
-                                    "#" +
-                                    factory.getName() +
+                                    (factory.isWithoutFactory() ? ""
+                                           : ("#" + planet.getName() + "#" + factory.getName())) +
                                     "\">Click here to purchase both the unit and the needed support.</a>");
 
                 CampaignMain.campaignMain.toUser(toSend.toString(), Username, true);
@@ -545,20 +551,14 @@ public class RequestCommand implements Command {
             LOGGER.info(p.getName() +
                                    " bought the following " +
                                    results.toString() +
-                                   " from " +
-                                   factory.getName() +
-                                   " on " +
-                                   planet.getName());
+                                   factory.getOrigin());
             CampaignMain.campaignMain.toUser(result, Username, true);
             CampaignMain.campaignMain.doSendHouseMail(playerHouse,
                   "NOTE",
                   p.getName() +
                         " bought the following " +
                         results.toString() +
-                        " from " +
-                        factory.getName() +
-                        " on " +
-                        planet.getName() +
+                        factory.getOrigin() +
                         "!");
 
             // send update to all players

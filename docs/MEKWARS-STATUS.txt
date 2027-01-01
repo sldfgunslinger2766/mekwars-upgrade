@@ -1,0 +1,203 @@
+MEKWARS UPGRADE: THE ONE STATUS FILE
+Updated 2026-12-29, afternoon. Copy for the repository: notes on open security points are left out.
+
+This file replaces all other status files (list in section 8). If they differ, this one counts. Check it against git first.
+All work is coordinated in ONE Claude session. The other sessions stay open so that the user can ask questions about
+the project each was opened for. They answer there, but start no builds, commits, pushes or status files unless the user asks
+them directly. Results that matter are added to this file.
+
+To continue, open Claude Code in C:\mekwars-upgrade\mekwars and type:
+    Read C:\mekwars-upgrade\MEKWARS-STATUS.txt and continue
+
+
+1. NOW
+======
+  Done                    #41 (Repair-Costs) and #42 (Client-Freeze) were merged on 2026-12-29.
+  Waiting for the user    The questions in section 4, first those on Battle-Host-Security and Gifted.
+  Paused by the user      The bot battle bug (section 5).
+  Running                 Nothing.
+  Other sessions          All six have replied (2026-12-29): nothing unfinished or running in any of them.
+
+
+2. BRANCHES
+===========
+main is 50a3890 (#41 and #42 merged). The six open branches are on GitHub and need the new main before their pull request.
+No folder has uncommitted changes.
+
+  Branch                    Folder             Last      Tests   Tried live    Pull request
+  Repair-Costs              mekwars-fixes      2d53c7e   2,378   no record     #41, MERGED
+  Client-Freeze             mekwars-freeze     5413b71   2,369   yes           #42, MERGED
+  MekHQ-Pilots              mekwars-pilots     31a6592   2,406   no            no
+  MegaMek-Pilot-Abilities   mekwars            c8cd804   2,572   no            no
+  Battle-Host-Security      mekwars-bot-fix    f6c9e2a   2,414   partly        no
+  Bots (contains the above) mekwars-bots       5a00523   2,455   yes           no
+  Warchest                  mekwars-warchest   0933c21   2,430   no            no
+  Network-Upgrade           mekwars-network    3eafa56   2,396   partly        no
+
+  2,406 is the full run on 085a23a; the commit after it only adds two documents.
+  CodeQL-Errors-before is only on this computer and has the same files as the merged CodeQL-Errors.
+  mekwars-build is the folder of the merged branch Add-Sentry (4.5 GB). The user wants to keep it for now.
+
+  Collisions in the code (nearly all pairs also collide in history.txt, which is quickly solved)
+    Bots + Network-Upgrade                    BotBattleSettings, BotBattleSettingsTest, MWClient, MWDedHost,
+                                              BotHostManagerTest
+    MegaMek-Pilot-Abilities + MekHQ-Pilots    PromotePilotDialog, PilotSkillsModPanel.properties, PromotePilotCommand, SPilot
+    MegaMek-Pilot-Abilities + Repair-Costs    AdvancedRepairDialog, BulkRepairDialog, CampaignMain
+    Battle-Host-Security + Network-Upgrade    MWClient, MWDedHost
+    Bots + Warchest                           AcceptAttackFromReserveCommand, ReserveAttackCommandsTest
+
+
+3. ORDER OF WORK (PROPOSED, NOT YET APPROVED)
+=============================================
+For each branch: merge main into it, run all tests, open the pull request if the user agrees. The user merges.
+
+  1. Repair-Costs              user merges #41. Afterwards repairs and technicians cost more: operators check their prices
+                               (CostPointStandard, RegTechRepairCost, VetTechRepairCost, RegTechHireCost,
+                               RewardPointsForReg, RewardPointsForVet).
+  2. Client-Freeze             update if needed, user merges #42.
+  3. MekHQ-Pilots              drop the Gifted correction (085a23a) if question 1 is confirmed. Look at the training window
+                               and the settings page (PilotUpgradesCostCBills, CBillsPerPilotExp, UseMekHQSkillCosts).
+  4. MegaMek-Pilot-Abilities   solve the collisions with 1 and 3. Hand test: give some abilities a chance and a price, buy
+                               and sell one, restart the server, look at the pilot in a battle.
+  5. Bot battle bug            when the user lifts the pause; on an own branch.
+  6. Battle-Host-Security      after the additions of the user. Update the server and all hosts together.
+  7. Bots                      server, hosts and clients all need the new version.
+  8. Warchest                  hand test first, possible at any time: two clients, one battle, downtime, next month, and
+                               the staff window.
+  9. Network-Upgrade           last, only when the user says so. Old clients cannot connect afterwards.
+
+  Then new work, one at a time: safe saves; the new save format; Warchest phase 1 (WP and SP). No new features before that.
+  Safe saves and phase 1 of the YAML plan are partly the same work (write a second file, then exchange): do it once.
+  The YAML plan also covers world data (planets, terrain, factions) and the small .dat files. It has no approval and no
+  start date.
+
+
+4. QUESTIONS FOR THE USER
+=========================
+Needed soon
+  1. Confirm: remove Gifted (MegaMek-Pilot-Abilities does), and drop its correction from MekHQ-Pilots?
+     The user asked on 2026-12-28 to remove all options that only MekWars has and the retired skills.
+     Gifted was in the list of such skills that the user had just been shown. Dropping the correction was not discussed.
+     Answer:
+  2. Convert old pilots with removed skills?
+     Answer: no. Typed by the user on 2026-12-28, 22:23, in the session about pilot abilities, right after a remark about
+     saved pilots with the removed skills: "There are no saved pilots that need to be saved". It is about these skills
+     only, not about player saves in general.
+  3. Approve the order in section 3?
+     Answer:
+  4. What is still to be added to Battle-Host-Security? What is built is finished and tested.
+     Answer:
+  5. Test Warchest by hand now, on a separate install?
+     Answer:
+
+Before the save format and Warchest phase 1
+  6. Are the campaign months of Warchest THE system of time?                      Recommended: yes.
+     The user wanted to look up how Chaos Campaign / Warchest tracks time.
+     Answer:
+  7. Player saves: XML or YAML?     Recommended: the structure of MekHQ as YAML, only MegaMek's block per unit as XML.
+     Answer:
+  8. Start safe saves after the pilot branches are merged? Two ways to lose a player's data were found by reading.
+     Recommended: yes.
+     Answer:
+
+Later
+  9. Export a player's force to MekHQ?                                            Recommended: export only, never back.
+     Answer:
+ 10. YAML: convert old files at the first start after a backup, or by a command?  Suggested: at the first start.
+     Answer:
+ 11. YAML: should the .txt settings and operations follow later?
+     Answer:
+ 12. Warchest: does a series of battles bind both players?                        Suggested: only the one who starts it.
+     Answer:
+ 13. Warchest: does the book win where the website differs?                       Assumed: yes.
+     Answer:
+ 14. Should canon history keep running on the map after the start?                Recommended: not for ownership.
+     Answer:
+ 15. Delete CodeQL-Errors-before?
+     Answer:
+ 16. The three uncommitted workflow files (section 7): keep or delete?
+     Answer:
+ 17. Infantry factories: on the worlds of every faction, or only on certain ones such as capitals?
+     Answer:
+ 18. Work on the missing unit types of factories (section 5), and when?           Suggested: after the open branches.
+     Answer:
+
+
+5. KNOWN BUGS, NOT CORRECTED
+============================
+  Leaving a bot battle for good (paused by the user)
+    The server fails to book the victory of the bot and tries again every second; the player stays in the attack.
+    NullPointerException in ShortResolver.assembleSalvageStrings (line 2293 in main): no text for the new owner of a
+    captured unit in unitStrings. Called from BotPlayerManager.letBotWin. Seen live with the server code of main; Bots has
+    the same lines. Log: bot-leave-test\before-freeze-test\unified_log.log
+    To do: a test that fails, the missing text, no endless repetition after an error, then a live try.
+  Unit types
+    Unit.getEntityType (Common, line 286) counts everything it does not know as Infantry, such as buildings.
+  Player saves
+    A crash during a save can leave an empty file; a partly readable file is overwritten. Found by reading, not reproduced.
+  Factories (found by reading the code and data, not tried on a server; nothing started)
+    - Infantry: the 3025 template and the installed server have no infantry factory, because no infantry unit file names a
+      factory world. With ProduceComponentsWithNoFactory off (default), factions get no infantry components.
+    - VTOLs are only in the build tables with --vtols. Naval units and conventional or fixed-wing support fighters are never
+      in the tables of the template; support vehicles hardly.
+    - Small Craft, DropShips and larger ships count as heavy Aero factories, which then only build fighters (known, see
+      history.txt).
+    - UnitFactory, type numbers: BUILD_VTOL (32) is unused and would be read as other types; Aero (33) with any other type
+      becomes Mek; a BUILD_ALL factory that is saved to XML comes back as Mek.
+    Suggested by that session: infantry factories, then VTOL, naval and conventional fighters, then the type numbers, then
+    DropShips and larger, which need decisions about the rules of the game.
+  Bots
+    A player who is losing to a bot can ask a friend to attack and so avoid all losses. See docs\bot-players.md on Bots.
+
+
+6. DECISIONS ALREADY MADE BY THE USER
+=====================================
+  - Bots: Princess and Caspar instead of "War Bot"; they respect MegaMek's victory conditions.
+  - Network-Upgrade: own branch; new clients are distributed by hand; passwords are encrypted too.
+  - Pilots: remove options that only MekWars has and retired skills; add all abilities that MegaMek has implemented.
+  Reported by the session "MekHQ pilot and crew types":
+  - Overall goal: reuse as much MekHQ code as possible, pilots first. Player saves come as close to MekHQ's Campaign as
+    possible, but with a different system of time, to be determined later (question 6).
+  - Pilots: one pilot per crew for now; flagged in the code, because this must change for Warchest.
+  - Pilots: spending C-Bills on pilots must be available as an option, also for Warchest. Built on MekHQ-Pilots, off by
+    default.
+  - Warchest: Campaign Operations first, Hot Spots later. Every price is a setting; healing 30 SP by default. Presets in XML
+    for now. Battlefield support: groundwork early, only for Hot Spots.
+  - Warchest, choices of the server operator (reported by the Warchest session): armor before structure in repairs, both
+    players pay the track cost, conversion of SP to WP. The user gave no defaults; "on" is only assumed.
+  - YAML: as much as possible, but only a plan so far. Do not start it unasked.
+
+
+7. RULES, AND THINGS TO TAKE CARE OF
+====================================
+  - Commit, push and open pull requests only when the user asks. The user merges.
+  - Never run "gradlew clean" in C:\mekwars-upgrade\mekwars: it deletes the installed campaign.
+  - That folder is on MegaMek-Pilot-Abilities. Until it is back on main, start the server only with runServerNoBuild.
+  - One Gradle run at a time in all folders.
+  - Hand tests use a separate install (-PmekwarsInstallDir=<folder>), never the campaign.
+  - Delete test folders only after their links are removed: bot-leave-test and network-test link into the installed programs.
+  - Disk: 16 GB free. The backup and the last copy of the campaign (28 December) are on the same disk as the originals:
+    copy both to another drive.
+  - In no branch, ignored by git: .github\workflows\dependency-scan.yml, nightly-ci.yml, qa-test-build.yml (24 December).
+    Copies are in the backup, folder "workflows".
+
+
+8. OTHER FILES IN C:\mekwars-upgrade
+====================================
+  Replaced by this file, kept for their details
+    NEXT-SESSION-2026-12-29.txt, START-HERE-2026-12-29.txt, START-HERE-after-restart.txt
+    STATUS-MekHQ-session-2026-12-29.txt, STATUS-pilot-abilities-session-2026-12-29.txt
+    mekwars-yaml-status-2026-12-29.txt, mekwars-warchest-status-2026-12-29.txt
+    MEKWARS-REFERENCE-2026-12-29.txt     still useful: overview of the plans, how to restore the backup
+  Plans, still valid
+    mekwars-warchest-plan, mekwars-warchest-books, mekwars-calendar-plan, mekwars-campaign-save-plan, mekwars-yaml-plan
+    (read it with section 5 of mekwars-yaml-status), mekwars-network-security-plan (do not publish), operation-start-up
+  Reference
+    mekwars-bots-summary-2026-12-28, special-pilot-abilities-summary, formation-abilities-summary,
+    mekhq-mekwars-map-comparison, hidden-units-summary, mekwars-sentry-recommendation, mekwars-work-summary-2026-12-28
+  Finished
+    canon-map-generator-plan, mekwars-gm-tools-plan, mekwars-fix-action-plan, mekwars-fix-backup-plan, mekwars-handoff,
+    mekwars-test-plan, mekwars-test-progress
+  Folders
+    progress-backup-2026-12-29, test-logs-2026-12-29, server-backup-2026-12-28 (copy of the campaign)
+    bot-leave-test, bot-victory-test, network-test (test programs and logs), mekwars-fix-drafts

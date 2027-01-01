@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Cancels all operations that are neither finished nor reporting their result.
+ */
 public class AdminTerminateAllCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

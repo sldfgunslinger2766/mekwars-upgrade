@@ -36,12 +36,8 @@ package mekwars.server.campaign.commands;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -252,56 +248,6 @@ class PilotTrainingCommandsTest extends CommandTestBase {
         demote("Astech");
         assertFalse(pilot.getSkills().has(PilotSkill.AsTechSkillID));
         assertEquals(1000 - 10 - 20 + 10 + 5, pilot.getExperience());
-    }
-
-    @Test
-    void trainingCanCostCBills() {
-        campaign.set("PilotUpgradesCostCBills", true).set("CBillsPerPilotExp", 2.5);
-        pilot.setExperience(0);
-
-        promote("gunnery");
-        promote(DODGE);
-
-        assertEquals(3, pilot.getGunnery());
-        assertTrue(pilot.getSkills().has(PilotSkill.DodgeManeuverSkillID));
-        assertEquals(0, pilot.getExperience());
-        verify(hanse).addMoney(-250);
-        verify(hanse).addMoney(-50);
-    }
-
-    @Test
-    void trainingIsRefusedWithoutEnoughCBills() {
-        // Hanse has 1000
-        campaign.set("PilotUpgradesCostCBills", true).set("CBillsPerPilotExp", 10.01);
-
-        promote("gunnery");
-
-        assertMessage("to train Cara");
-        assertEquals(4, pilot.getGunnery());
-        assertEquals(1000, pilot.getExperience());
-        verify(hanse, never()).addMoney(anyInt());
-    }
-
-    @Test
-    void trainingWithoutAPriceIsRefused() {
-        campaign.set("PilotUpgradesCostCBills", true).set("CBillsPerPilotExp", 0);
-
-        promote("gunnery");
-
-        assertMessage("can not purchase that skill");
-        assertEquals(4, pilot.getGunnery());
-    }
-
-    @Test
-    void soldSkillNeverGivesCBills() {
-        campaign.set("PilotUpgradesCostCBills", true);
-        promote(DODGE);
-        clearInvocations(hanse);
-
-        demote(DODGE);
-
-        assertEquals(1010, pilot.getExperience());
-        verify(hanse, never()).addMoney(anyInt());
     }
 
     @Test

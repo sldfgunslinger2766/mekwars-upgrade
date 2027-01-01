@@ -155,12 +155,6 @@ public class PilotsPanel extends JPanel {
         baseTextField.setName("PilotUpgradeSellBackPercent");
         pilotOptionsSpring1.add(baseTextField);
 
-        baseTextField = new JTextField(5);
-        pilotOptionsSpring1.add(new JLabel(MESSAGES.getString("cBillsPerPilotExp"), SwingConstants.TRAILING));
-        baseTextField.setToolTipText(MESSAGES.getString("cBillsPerPilotExp.toolTip"));
-        baseTextField.setName(PilotUpgradeCost.CBILLS_PER_EXPERIENCE);
-        pilotOptionsSpring1.add(baseTextField);
-
         // PilotSpring2 - 8 elements
         baseTextField = new JTextField(5);
         pilotOptionsSpring2.add(new JLabel(MESSAGES.getString("totalSkillToRetire"), SwingConstants.TRAILING));
@@ -349,11 +343,6 @@ public class PilotsPanel extends JPanel {
         baseCheckBox.setToolTipText(
               MESSAGES.getString("ifCheckedAsWellAsPlayers.toolTip"));
         baseCheckBox.setName("PlayersCanSellPilotUpgrades");
-        pilotCBoxGrid.add(baseCheckBox);
-
-        baseCheckBox = new JCheckBox(MESSAGES.getString("trainingCostsCBills"));
-        baseCheckBox.setToolTipText(MESSAGES.getString("trainingCostsCBills.toolTip"));
-        baseCheckBox.setName(PilotUpgradeCost.PAY_WITH_CBILLS);
         pilotCBoxGrid.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox(MESSAGES.getString("useMekHqSkillCosts"));

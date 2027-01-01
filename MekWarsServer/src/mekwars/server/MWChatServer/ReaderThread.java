@@ -60,8 +60,9 @@
  */
 
 package mekwars.server.MWChatServer;
-import mekwars.server.MWChatServer.commands.ICommands;
 import megamek.logging.MMLogger;
+import mekwars.server.MWChatServer.commands.ICommands;
+import mekwars.server.util.ConnectionLimits;
 
 /**
  * Constantly reads from the BufferedReader. Notifies the MWChatServerLocal via the incomingMessage() method
@@ -69,7 +70,7 @@ import megamek.logging.MMLogger;
 public class ReaderThread extends Thread {
     private static final MMLogger LOGGER = MMLogger.create(ReaderThread.class);
     protected IConnectionListener _connectionListener;
-    protected java.io.BufferedReader _in;
+    protected LimitedLineReader _in;
     protected java.io.InputStream _inputStream;
     protected boolean _keepGoing = true;
     protected ConnectionHandler _connectionHandler;
@@ -80,10 +81,18 @@ public class ReaderThread extends Thread {
         _connectionListener = listener;
         _inputStream = in;
         try {
-            _in = new java.io.BufferedReader(new java.io.InputStreamReader(in, "UTF8"));
+            _in = new LimitedLineReader(new java.io.InputStreamReader(in, "UTF8"),
+                  ConnectionLimits.LINE_LENGTH_BEFORE_SIGN_ON);
         } catch (Exception e) {
             LOGGER.error(e, "");
         }
+    }
+
+    /**
+     * @param maximumLength the characters that a message of this client may have from now on
+     */
+    void setMaximumLineLength(int maximumLength) {
+        _in.setMaximumLength(maximumLength);
     }
 
     @Override
@@ -105,6 +114,11 @@ public class ReaderThread extends Thread {
 
                 //Socket is closed let it die.
                 if (_in.readLine() == null) {pleaseStop();}
+            } catch (javax.net.ssl.SSLException ex) {
+                // Programs that search the internet for open ports cause this too, so it is not an error of the server
+                pleaseStop();
+                LOGGER.info("No encrypted connection with {}: {}. The client is too old, or does not trust the certificate.",
+                      _connectionHandler._client.getHost(), ex.getMessage());
             } catch (java.net.SocketException se) {
                 pleaseStop();
                 //MWLogger.errLog(_connectionHandler._client._userId+" Disconnected. Socket exception.");

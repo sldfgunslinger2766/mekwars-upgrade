@@ -44,6 +44,8 @@
 
 package mekwars.admin.dialog;
 
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
@@ -53,15 +55,27 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.stream.Stream;
 import javax.swing.*;
 
 import megamek.logging.MMLogger;
 import mekwars.admin.dialog.serverConfigDialogs.*;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.chaos.ChaosSetting.Section;
+import mekwars.common.gui.panels.RulePresetSelector;
+import mekwars.common.presets.RulePresetFolder;
+import mekwars.common.presets.RulePresetGroup;
 import org.jdatepicker.DateModel;
 import org.jdatepicker.JDatePicker;
 
+/**
+ * Window in which administrators change the settings of the campaign. Each tab is a panel of the package
+ * {@code serverConfigDialogs}. The name of a control is the name of its setting.
+ */
 public final class ServerConfigurationDialog implements ActionListener {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.ServerConfigurationDialog");
@@ -142,6 +156,7 @@ public final class ServerConfigurationDialog implements ActionListener {
         ArtilleryPanel artilleryPanel = new ArtilleryPanel();
         TechnologyResearchPanel technologyResearchPanel = new TechnologyResearchPanel(client); // Technology Reseach Panel
         BotPlayerPanel botPlayerPanel = new BotPlayerPanel();
+        CampaignMonthsPanel campaignMonthsPanel = new CampaignMonthsPanel();
         BattleValuePanel battleValuePanel = new BattleValuePanel();// mekwars BV adjustments
         SinglePlayerFactionPanel singlePlayerFactionPanel = new SinglePlayerFactionPanel(); // Single Player Faction Configs
         DisconnectionPanel disconnectionPanel = new DisconnectionPanel();
@@ -177,6 +192,18 @@ public final class ServerConfigurationDialog implements ActionListener {
         ConfigPane.addTab(MESSAGES.getString("blackMarket"), null, blackMarketPanel, MESSAGES.getString("blackMarketAccessControls"));
         ConfigPane.addTab(MESSAGES.getString("botPlayer"), null, botPlayerPanel, MESSAGES.getString("botsThatDefendTheirFaction"));
         ConfigPane.addTab(MESSAGES.getString("bvOptions"), null, battleValuePanel, MESSAGES.getString("battleValue"));
+        ConfigPane.addTab(MESSAGES.getString("campaignMonths"), null, campaignMonthsPanel, MESSAGES.getString("campaignMonths.toolTip"));
+        ConfigPane.addTab(MESSAGES.getString("chaosCampaign"), null, new ChaosCampaignPanel(List.of(
+              List.of(Section.GENERAL, Section.CUSTOM, Section.WARCHEST),
+              List.of(Section.WARCHEST_TRAINING, Section.WARCHEST_REPAIR), List.of(Section.WARCHEST_PRICES))),
+              MESSAGES.getString("chaosCampaign.toolTip"));
+        ConfigPane.addTab(MESSAGES.getString("chaosMercenaries"), null, new ChaosCampaignPanel(List.of(
+              List.of(Section.MERCENARY_CURRENCY, Section.FORCE_LIMITS, Section.CONTRACT_PAY),
+              List.of(Section.NAMED_PILOTS, Section.MERCENARY_TRAINING), List.of(Section.REPUTATION))),
+              MESSAGES.getString("chaosMercenaries.toolTip"));
+        ConfigPane.addTab(MESSAGES.getString("chaosContracts"), null, new ChaosCampaignPanel(List.of(
+              List.of(Section.CONTRACTS), List.of(Section.MERCENARY_REPAIR), List.of(Section.MERCENARY_PRICES))),
+              MESSAGES.getString("chaosContracts.toolTip"));
         ConfigPane.addTab(MESSAGES.getString("christmasUnits"), null, christmasPanel, MESSAGES.getString("merryChristmas"));
         ConfigPane.addTab(MESSAGES.getString("combat"), null, combatPanel, MESSAGES.getString("combat"));
         ConfigPane.addTab(MESSAGES.getString("defection"), null, defectionPanel, MESSAGES.getString("defectionConfiguration"));
@@ -216,6 +243,14 @@ public final class ServerConfigurationDialog implements ActionListener {
         ConfigPane.addTab(MESSAGES.getString("unitLimits"), null, unitLimitsPanel, MESSAGES.getString("limitsToUnitOwnershipBasedOn"));
         ConfigPane.addTab(MESSAGES.getString("unitResearch"), null, unitResearchPanel, MESSAGES.getString("unitResearchConfiguration"));
         ConfigPane.addTab(MESSAGES.getString("units"), null, unitsPanel, MESSAGES.getString("consolidatedUnitInformation"));
+        List<JPanel> settingPanels = Stream.of(ConfigPane.getComponents())
+                                           .filter(JPanel.class::isInstance)
+                                           .map(JPanel.class::cast)
+                                           .toList();
+        // not one of the setting panels, because its controls are no settings
+        ConfigPane.addTab(MESSAGES.getString("rulePresets"), null, createRulePresetSelector(),
+              MESSAGES.getString("rulePresets.toolTip"));
+
         // Create the panel that will hold the entire UI
         JPanel mainConfigPanel = new JPanel();
 
@@ -232,11 +267,7 @@ public final class ServerConfigurationDialog implements ActionListener {
         // load any changes someone else might have made.
         client.getServerConfigData();
 
-        for (int pos = ConfigPane.getComponentCount() - 1; pos >= 0; pos--) {
-            JPanel panel = (JPanel) ConfigPane.getComponent(pos);
-            findAndPopulateTextAndCheckBoxes(panel);
-
-        }
+        settingPanels.forEach(this::findAndPopulateTextAndCheckBoxes);
 
         // Show the dialog and get the user's input
         dialog.setLocationRelativeTo(client.getMainFrame());
@@ -246,10 +277,7 @@ public final class ServerConfigurationDialog implements ActionListener {
 
         if (pane.getValue() == okayButton) {
 
-            for (int pos = ConfigPane.getComponentCount() - 1; pos >= 0; pos--) {
-                JPanel panel = (JPanel) ConfigPane.getComponent(pos);
-                findAndSaveConfigs(panel);
-            }
+            settingPanels.forEach(this::findAndSaveConfigs);
             client.sendChat(IClient.CAMPAIGN_PREFIX + "c AdminSaveServerConfigs");
             client.sendChat(IClient.CAMPAIGN_PREFIX + "c CampaignConfig");
 
@@ -258,6 +286,66 @@ public final class ServerConfigurationDialog implements ActionListener {
         } else {
             dialog.dispose();
         }
+    }
+
+    /**
+     * The presets only fill in the fields of this window. The server gets the changes with the OK button, like those that
+     * the operator types.
+     */
+    private RulePresetSelector createRulePresetSelector() {
+        return new RulePresetSelector(new RulePresetFolder(RulePresetFolder.DEFAULT_PATH),
+              RulePresetGroup.CHAOS_CAMPAIGN,
+              setting -> getFieldValue(ConfigPane, setting),
+              values -> setFieldValues(ConfigPane, values));
+    }
+
+    /**
+     * Reads a setting from its text field, checkbox or choice.
+     *
+     * @param container the container with the fields, also in containers within it
+     * @param setting   the name of the setting
+     *
+     * @return the value in the field, or {@code null} if there is no such field
+     */
+    static String getFieldValue(Container container, String setting) {
+        return findField(container, setting).map(field -> switch (field) {
+            case JCheckBox checkBox -> Boolean.toString(checkBox.isSelected());
+            case JComboBox<?> comboBox -> String.valueOf(comboBox.getSelectedItem());
+            default -> ((JTextField) field).getText().strip();
+        }).orElse(null);
+    }
+
+    /**
+     * Fills settings into their text fields, checkboxes and choices. Settings without a field are left out.
+     *
+     * @param container the container with the fields, also in containers within it
+     * @param values    the values by the names of the settings
+     */
+    static void setFieldValues(Container container, Map<String, String> values) {
+        values.forEach((setting, value) -> findField(container, setting).ifPresent(field -> {
+            switch (field) {
+                case JCheckBox checkBox -> checkBox.setSelected(Boolean.parseBoolean(value));
+                case JComboBox<?> comboBox -> comboBox.setSelectedItem(value);
+                default -> ((JTextField) field).setText(value);
+            }
+        }));
+    }
+
+    private static Optional<Component> findField(Container container, String setting) {
+        for (Component component : container.getComponents()) {
+            boolean isField = (component instanceof JCheckBox) || (component instanceof JTextField)
+                                    || (component instanceof JComboBox<?>);
+            if (isField && setting.equals(component.getName())) {
+                return Optional.of(component);
+            }
+            if (component instanceof Container nested) {
+                Optional<Component> field = findField(nested, setting);
+                if (field.isPresent()) {
+                    return field;
+                }
+            }
+        }
+        return Optional.empty();
     }
 
     /**
@@ -297,6 +385,8 @@ public final class ServerConfigurationDialog implements ActionListener {
                 } catch (Exception ex) {
                     textBox.setText("N/A");
                 }
+            } else if ((field instanceof JComboBox<?> comboBox) && (comboBox.getName() != null)) {
+                comboBox.setSelectedItem(client.getServerConfigs(comboBox.getName()));
             } else if (field instanceof JCheckBox) {
                 JCheckBox checkBox = (JCheckBox) field;
 
@@ -398,6 +488,13 @@ public final class ServerConfigurationDialog implements ActionListener {
                                           "#" +
                                           value +
                                           "#CONFIRM");
+                }
+            } else if ((field instanceof JComboBox<?> comboBox) && (comboBox.getName() != null)) {
+                key = comboBox.getName();
+                value = String.valueOf(comboBox.getSelectedItem());
+                if (!client.getServerConfigs(key).equals(value)) {
+                    client.sendChat(IClient.CAMPAIGN_PREFIX + "c AdminChangeServerConfig#" + key + "#" + value
+                                          + "#CONFIRM");
                 }
             } else if (field instanceof JCheckBox) {
                 JCheckBox checkBox = (JCheckBox) field;

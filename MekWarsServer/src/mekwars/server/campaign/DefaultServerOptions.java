@@ -50,6 +50,9 @@
  */
 package mekwars.server.campaign;
 import megamek.logging.MMLogger;
+import mekwars.common.BuildingWithoutFactory;
+import mekwars.common.Unit;
+import mekwars.common.chaos.ChaosSetting;
 
 /**
  * @author Torren Oct 22, 2004 Loads the default settings for the server config If any configs are added please add them
@@ -343,6 +346,10 @@ public class DefaultServerOptions {
         defaults.setProperty("AssaultAeroRP", "4");
 
         defaults.setProperty("ProduceComponentsWithNoFactory", "false");
+        defaults.setProperty(BuildingWithoutFactory.ALL_TYPES, "false");
+        for (int unitType = 0; unitType < Unit.TOTAL_TYPES; unitType++) {
+            defaults.setProperty(BuildingWithoutFactory.getSetting(unitType), "false");
+        }
 
         defaults.setProperty("UseMek", "true");
         defaults.setProperty("UseVehicle", "true");
@@ -1090,6 +1097,9 @@ public class DefaultServerOptions {
         defaults.setProperty("DonateUnitsUponUnenrollment", "false");
 
         // Show Op name to the Defender.
+        defaults.setProperty("AllowObservers", "true");
+        // How many new maps each player may ask for in a battle
+        defaults.setProperty("MapRegenerationsPerPlayer", "1");
         defaults.setProperty("AllowGameMasterTools", "false");
         defaults.setProperty("GameMasterMinLevel", "100");
         defaults.setProperty("DisplayOperationName", "false");
@@ -1184,6 +1194,15 @@ public class DefaultServerOptions {
         defaults.setProperty("BaseCommonBuildTableShares", "100");
         defaults.setProperty("BaseFactoryComponents", "1000");
         defaults.setProperty("StartingPlanetBays", "20");
+        defaults.setProperty("NewFactionsGetNewPlanets", "false");
+        // hours; 0 = at once, -1 = never
+        defaults.setProperty("ReplacementPlanetDelay", "24");
+        // percent of a first planet
+        defaults.setProperty("ReplacementPlanetSize", "50");
+        // hours; 0 = off
+        defaults.setProperty("NewFactionProtection", "72");
+        defaults.setProperty("ReplacementPlanetProtection", "24");
+        defaults.setProperty("ProtectionEndsWithAttack", "true");
 
         // Buying Factory options
         defaults.setProperty("NewFactoryBaseCost", "100");
@@ -1268,8 +1287,6 @@ public class DefaultServerOptions {
         defaults.setProperty("MaxPilotUpgrades", "-1");
         defaults.setProperty("PilotUpgradeSellBackPercent", ".5");
         defaults.setProperty("UseMekHQSkillCosts", "false");
-        defaults.setProperty("PilotUpgradesCostCBills", "false");
-        defaults.setProperty("CBillsPerPilotExp", "1");
 
         // Max Units by Weight Category
         defaults.setProperty("MaxHangarLightMek", "-1");
@@ -1457,7 +1474,9 @@ public class DefaultServerOptions {
         defaults.setProperty("BotUnitTypes", "Mek$Vehicle");
         defaults.setProperty("BotGunnery", "4");
         defaults.setProperty("BotPiloting", "5");
+        defaults.setProperty("BotType", "Princess");
         defaults.setProperty("BotBehavior", "DEFAULT");
+        defaults.setProperty("BotMinimumRounds", "0");
         defaults.setProperty("BotHiddenUnits", "false");
         defaults.setProperty("BotHiddenUnitsPercent", "50");
         defaults.setProperty("BotPayPercent", "50");
@@ -1496,6 +1515,12 @@ public class DefaultServerOptions {
         defaults.setProperty("FluXPRollOverCap", "0");
         defaults.setProperty("FluToRefreshFactory", "0");
         //defaults.setProperty("FluToRepod", "0");
+        // Campaign months: own time for each player, with a downtime between two battles
+        defaults.setProperty("UseCampaignMonths", "false");
+        defaults.setProperty("AllowSittingOut", "true");
+        for (ChaosSetting setting : ChaosSetting.values()) {
+            defaults.setProperty(setting.getKey(), setting.getDefaultValue());
+        }
         //---Mini Campaigns---
         defaults.setProperty("Enable_MiniCampaign", "false");
         //if BV of players hangar reaches this state, initiate 'restock'
@@ -1551,9 +1576,6 @@ public class DefaultServerOptions {
         //Discord Integration
         defaults.setProperty("DiscordWebHookAddress", "");
         defaults.setProperty("DiscordEnable", "false");
-
-        // New OpsManager - use at your own risk!
-        defaults.setProperty("UseNewOpManager", "false");
     }
 
     /**

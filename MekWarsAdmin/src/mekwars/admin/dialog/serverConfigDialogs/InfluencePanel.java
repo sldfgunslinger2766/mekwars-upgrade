@@ -61,6 +61,9 @@ import javax.swing.SwingConstants;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.SpringLayoutHelper;
 
+/**
+ * The part of the server settings for influence: how players earn it, and what they can use it for.
+ */
 public class InfluencePanel extends JPanel {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.serverConfigDialogs.InfluencePanel");

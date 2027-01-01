@@ -50,13 +50,13 @@ public class ReplaceFileDiff extends FileDiff {
     public String remoteFileOffset_;
     public Version version_;
 
-    private final long expectedCrc;
+    private final String expectedChecksum;
     private boolean tempFileUpToDate_ = false;
 
     public ReplaceFileDiff(FileInfo fileInfo, Version version) {
         localFileOffset_ = fileInfo.getLocalOffset();
         remoteFileOffset_ = fileInfo.getRemoteOffset();
-        expectedCrc = fileInfo.getCRC32();
+        expectedChecksum = fileInfo.getChecksum();
         version_ = version;
     }
 
@@ -74,7 +74,7 @@ public class ReplaceFileDiff extends FileDiff {
         } catch (URISyntaxException ex) {
             throw new IOException("Not a valid file name: " + remoteFileOffset_, ex);
         }
-        if (IOUtil.getCRC32(Files.newInputStream(stagedFile)) != expectedCrc) {
+        if (!IOUtil.getSha256(stagedFile).equals(expectedChecksum)) {
             Files.delete(stagedFile);
             throw new IOException("The download of " + remoteFileOffset_ + " is damaged");
         }

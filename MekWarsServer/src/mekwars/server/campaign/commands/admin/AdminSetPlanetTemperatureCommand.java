@@ -50,8 +50,12 @@
 package mekwars.server.campaign.commands.admin;
 
 
-import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.commands.Answers;
 
+/**
+ * Obsolete command that once set the temperature of a planet. It only refers to {@code SetAdvancedPlanetTerrain},
+ * because each terrain of a planet now has its own conditions.
+ */
 public class AdminSetPlanetTemperatureCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
@@ -69,9 +73,7 @@ public class AdminSetPlanetTemperatureCommand implements mekwars.server.campaign
     @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
-        CampaignMain.campaignMain.toUser("AM: This command is deprecated, please use SetPlanetAdvancedTerrain",
-              Username,
-              true);
+        Answers.send(Username, "planet.obsolete");
         return;
 
     }

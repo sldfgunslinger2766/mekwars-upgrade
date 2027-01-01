@@ -51,6 +51,10 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Stores the version of the client with which the sender is connected. The first argument, the name of the player, is
+ * ignored: clients send their own name, and nobody may change the version of others.
+ */
 public class SetClientVersionCommand implements Command {
 
     String syntax = "";
@@ -58,7 +62,8 @@ public class SetClientVersionCommand implements Command {
     @Override
     public void process(java.util.StringTokenizer command, String Username) {
 
-        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(command.nextToken());
+        command.nextToken();
+        mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(Username);
         if (p != null) {
             String version = command.nextToken();
             p.setPlayerClientVersion(version);

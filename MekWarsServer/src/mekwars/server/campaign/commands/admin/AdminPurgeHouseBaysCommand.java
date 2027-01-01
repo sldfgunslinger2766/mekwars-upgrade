@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Removes units from the bays of a faction: all of them, or those of a type and weight class.
+ */
 public class AdminPurgeHouseBaysCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

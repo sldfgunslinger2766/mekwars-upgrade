@@ -57,6 +57,9 @@ import megamek.common.units.Entity;
 import mekwars.common.util.MunitionUtils;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Changes the kind and amount of ammunition of a unit, by the location of the ammunition.
+ */
 public class SetUnitAmmoCommand implements Command {
 
     int accessLevel = 0;
@@ -132,6 +135,7 @@ public class SetUnitAmmoCommand implements Command {
         if (mWeapon.isHotLoaded() != hotloaded) {
             mWeapon.setHotLoad(hotloaded);
             unit.setEntity(en);
+            p.setSave();
             String result = at.getName() + "(" + en.getLocationAbbr(mWeapon.getLocation()) + ")";
             if (hotloaded) {
                 result += " hot-loaded.";
@@ -139,7 +143,7 @@ public class SetUnitAmmoCommand implements Command {
                 result += " safties engaged.";
             }
             CampaignMain.campaignMain.toUser(result, Username);
-            CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toString(true),
+            CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(),
                   Username,
                   false);
         }
@@ -160,10 +164,11 @@ public class SetUnitAmmoCommand implements Command {
             mWeapon.setShotsLeft(0);
 
             unit.setEntity(en);
+            p.setSave();
 
             // Don't have to set BV to 0 and recalculate in this class -
-            // unit.toString(true) does it for us.
-            CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toString(true),
+            // unit.toClientText() does it for us.
+            CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(),
                   Username,
                   false);
             p.checkAndUpdateArmies(unit);
@@ -287,8 +292,9 @@ public class SetUnitAmmoCommand implements Command {
                 mWeapon.changeAmmoType(at);
                 mWeapon.setShotsLeft(newAmmoAmount);
                 unit.setEntity(en);
+                p.setSave();
                 p.checkAndUpdateArmies(unit);
-                CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toString(true),
+                CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(),
                       Username,
                       false);
 
@@ -359,8 +365,9 @@ public class SetUnitAmmoCommand implements Command {
 
         mWeapon.changeAmmoType(at);
         unit.setEntity(en);
+        p.setSave();
         p.checkAndUpdateArmies(unit);
-        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toString(true), Username, false);
+        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(), Username, false);
 
         CampaignMain.campaignMain.toUser("AM:Ammo set for " + unit.getModelName() + " (#" + unit.getId() + ").",
               Username,

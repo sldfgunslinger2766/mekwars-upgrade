@@ -58,6 +58,7 @@ import mekwars.server.MWChatServer.MWChatClient;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.commands.leader.DemotePlayerCommand;
 import mekwars.server.campaign.commands.leader.PromotePlayerCommand;
+import mekwars.server.campaign.months.PlayerMonth;
 import mekwars.server.campaign.votes.Vote;
 import mekwars.server.campaign.votes.VoteManager;
 import mekwars.server.util.MWPasswd;
@@ -196,6 +197,32 @@ class AccountCommandsTest extends CommandTestBase {
         }
 
         verify(login, times(3)).process(any(), eq("Melissa"));
+    }
+
+    @Test
+    void campaignMonthDecidesWhichCommandsAreCarriedOut() throws Exception {
+        campaign.set("UseCampaignMonths", true);
+        when(campaign.server().getClient("Melissa")).thenReturn(mock(MWChatClient.class));
+        doReturn(true).when(campaign.main()).isLoggedIn("Melissa");
+        when(melissa.getPlayerMonth()).thenReturn(new PlayerMonth());
+        Command activate = mock(Command.class);
+        Command sell = mock(Command.class);
+        Field commands = CampaignMain.class.getDeclaredField("commands");
+        commands.setAccessible(true);
+        commands.set(campaign.main(), new Hashtable<>(Map.of("ACTIVATE", activate, "SELL", sell,
+              "ADVANCEMONTH", new AdvanceMonthCommand())));
+
+        campaign.main().fromUser("c activate", "Melissa");
+        campaign.main().fromUser("c sell#5", "Melissa");
+        verify(activate, never()).process(any(), anyString());
+        verify(sell).process(any(), eq("Melissa"));
+        assertMessage("You cannot fight during your downtime");
+
+        campaign.main().fromUser("c advancemonth", "Melissa");
+        campaign.main().fromUser("c activate", "Melissa");
+        campaign.main().fromUser("c Sell#5", "Melissa");
+        verify(activate).process(any(), eq("Melissa"));
+        verify(sell, times(1)).process(any(), eq("Melissa"));
     }
 
     @Test

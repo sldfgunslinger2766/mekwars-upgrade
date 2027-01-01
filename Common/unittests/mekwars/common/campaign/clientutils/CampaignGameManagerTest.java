@@ -45,9 +45,13 @@ import megamek.common.Player;
 import megamek.common.game.Game;
 import megamek.common.units.BipedMek;
 import megamek.common.units.Entity;
+import mekwars.common.campaign.operations.BattleRole;
 import mekwars.common.campaign.operations.GameMasterPermission;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Tests who can be the game master of a battle. */
 class CampaignGameManagerTest {
@@ -162,5 +166,58 @@ class CampaignGameManagerTest {
         referee.setGameMaster(true);
         permit("Referee", false);
         assertFalse(referee.isGameMaster());
+    }
+
+    @ParameterizedTest
+    @CsvSource(nullValues = "-", value = {
+          "/reset, command.gameMaster", "/KICK 1, command.gameMaster", "/load battle, command.forbidden",
+          "/localload battle, command.forbidden", "/save ../../battle, command.fileName",
+          "/localsave C:\\battle folder, command.fileName", "/save battle_1.sav, -", "/save, -", "/defeat, -",
+          "/victory, -", "Hello /reset, -" })
+    void fightersRunHarmlessCommands(String text, String refusal) {
+        manager.setBattleRole(new BattleRole("Attacker", BattleRole.Role.FIGHTER, "secret"));
+
+        assertEquals(refusal, manager.findCommandRefusal(attacker, text));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "/roll", "/who", "/help", "/reset", "/victory", "/gm", "/unknown", "/" })
+    void observersRunNoCommands(String text) {
+        manager.setBattleRole(new BattleRole("Referee", BattleRole.Role.OBSERVER, "secret"));
+
+        assertEquals("command.observer", manager.findCommandRefusal(referee, text));
+        assertNull(manager.findCommandRefusal(referee, "Good luck"));
+    }
+
+    @Test
+    void observerWithPermissionBecomesGameMasterAndRunsCommands() {
+        manager.setBattleRole(new BattleRole("Referee", BattleRole.Role.OBSERVER, "secret"));
+        permit("Referee", true);
+        assertNull(manager.findCommandRefusal(referee, "/gm"));
+        assertEquals("command.observer", manager.findCommandRefusal(referee, "/roll"));
+
+        manager.startGameMasterVote(referee);
+
+        assertNull(manager.findCommandRefusal(referee, "/kick 1"));
+        assertEquals("command.forbidden", manager.findCommandRefusal(referee, "/load battle"));
+    }
+
+    @Test
+    void onlyAnnouncedPlayersMayJoin() {
+        assertFalse(manager.mayJoin("Attacker", "secret"));
+        manager.setBattleRole(new BattleRole("attacker", BattleRole.Role.FIGHTER, "secret"));
+        assertTrue(manager.mayJoin("Attacker", "secret"));
+        assertFalse(manager.mayJoin("Attacker", "guess"));
+        assertFalse(manager.mayJoin("Attacker", ""));
+        assertFalse(manager.isObserver(attacker));
+        manager.setBattleRole(new BattleRole("Attacker", BattleRole.Role.NONE, "secret"));
+        assertFalse(manager.mayJoin("Attacker", "secret"));
+    }
+
+    @Test
+    void botsAreNoObservers() {
+        attacker.setBot(true);
+        assertFalse(manager.isObserver(attacker));
+        assertNull(manager.findCommandRefusal(attacker, "/defeat"));
     }
 }

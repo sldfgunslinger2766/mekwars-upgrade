@@ -67,6 +67,10 @@ import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.SpringLayoutHelper;
 
+/**
+ * Window in which a subfaction is created or changed: its access level, what players need to join it, and which units
+ * they can buy.
+ */
 public final class SubFactionConfigurationDialog implements ActionListener {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.SubFactionConfigurationDialog");

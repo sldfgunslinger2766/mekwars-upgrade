@@ -72,8 +72,13 @@ import mekwars.common.UnitFactory;
 import mekwars.common.util.Position;
 import mekwars.common.util.TokenReader;
 import mekwars.server.campaign.data.TimeUpdatePlanet;
+import mekwars.server.campaign.saves.SaveGroup;
 import mekwars.server.campaign.util.SerializedMessage;
 
+/**
+ * A planet as the server sees it: with its owner, the influence of the factions, and its factories. It saves itself as
+ * text.
+ */
 public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparable<Object> {
     private static final MMLogger LOGGER = MMLogger.create(SPlanet.class);
 
@@ -233,15 +238,6 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
         this.setConquestPoints(TokenReader.readInt(stringTokenizer));
 
         updateInfluences();
-
-        if (singleFaction) {
-            if (isNullOwner()) {
-                this.setConquestPoints(100);
-                this.setBaysProvided(0);
-                SHouse house = CampaignMain.campaignMain.getHouseById(-1);
-                this.getInfluence().moveInfluence(house, house, 100, 100);
-            }
-        }
 
         setOwner(null, checkOwner(), false);
 
@@ -633,6 +629,7 @@ public class SPlanet extends TimeUpdatePlanet implements Serializable, Comparabl
         int influenceGain = getInfluence().moveInfluence(winner, loser, amount, this.getConquestPoints());
         // dont bother with updates if land has not changed hands.
         if (influenceGain > 0) {
+            SaveGroup.addPlanet(this);
             this.updated();
 
             SHouse oldOwner = owner;

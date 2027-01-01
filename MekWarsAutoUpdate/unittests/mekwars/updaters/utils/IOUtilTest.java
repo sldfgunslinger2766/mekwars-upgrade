@@ -37,7 +37,6 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -53,8 +52,10 @@ class IOUtilTest {
     private Path folder;
 
     @Test
-    void theChecksumIsTheStandardCrc32() throws IOException {
-        assertEquals(0xCBF43926L, IOUtil.getCRC32(new ByteArrayInputStream("123456789".getBytes())));
+    void theChecksumIsTheStandardSha256() throws IOException {
+        Path file = Files.writeString(folder.resolve("abc.txt"), "abc");
+
+        assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", IOUtil.getSha256(file));
     }
 
     @Test

@@ -54,6 +54,10 @@ import mekwars.common.Planet;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.util.PlanetNameComparator;
 
+/**
+ * Lists the planets on which a faction has influence. With {@code own}, these are only the planets that it owns; with a
+ * second faction, only those on which that faction has influence too.
+ */
 public class ISStatusCommand implements Command {
 
     int accessLevel = 0;

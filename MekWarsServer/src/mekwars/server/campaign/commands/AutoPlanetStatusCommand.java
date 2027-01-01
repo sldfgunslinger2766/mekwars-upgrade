@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands;
 import mekwars.common.Planet;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sends the client the data of all planets.
+ */
 public class AutoPlanetStatusCommand implements Command {
 
     String syntax = "";

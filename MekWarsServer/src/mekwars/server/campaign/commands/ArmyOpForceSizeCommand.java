@@ -52,6 +52,10 @@ package mekwars.server.campaign.commands;
 import mekwars.common.Army;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sets the operational force size of an army: how many units its opponents are expected to have. The battle value of a
+ * larger army is shown for this case. It needs the setting {@code UseOperationsRule}.
+ */
 public class ArmyOpForceSizeCommand implements Command {
 
     int accessLevel = 0;
@@ -107,6 +111,7 @@ public class ArmyOpForceSizeCommand implements Command {
 
                         //check to make sure that the proposed limit doesnt hit the buffer
                         army.setOpForceSize(limit);
+                        p.setSave();
 
                         if (limit == -1) {
                             CampaignMain.campaignMain.toUser("AM:Army #" + armyid + "'s op force size disabled.",

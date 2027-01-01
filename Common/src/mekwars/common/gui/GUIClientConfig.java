@@ -50,6 +50,8 @@ import javax.swing.JOptionPane;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.clientutils.ClientProperties;
 import mekwars.common.campaign.clientutils.IClientConfig;
+import mekwars.common.campaign.clientutils.protocol.ServerConnections;
+import mekwars.common.util.PasswordProtection;
 
 /**
  * Concrete {@link IClientConfig} implementation for the MekWars GUI client. Owns the client's persisted key/value
@@ -73,6 +75,7 @@ public class GUIClientConfig implements IClientConfig, Serializable {
      */
     @Serial
     private static final long serialVersionUID = 415432969624634387L;
+    private static final PasswordProtection PASSWORDS = new PasswordProtection();
     private final Properties config; // config. player values.
     private TreeMap<String, ImageIcon> images; // treemap with images
 
@@ -132,6 +135,7 @@ public class GUIClientConfig implements IClientConfig, Serializable {
         }
 
         // check for a serverdata.dat
+        boolean hasServerData = false;
         try {
             File configfile = new File("serverdata.dat");
 
@@ -140,12 +144,16 @@ public class GUIClientConfig implements IClientConfig, Serializable {
                 config.load(fis);
                 fis.close();
 
-                if (configfile.delete()) {
-                    saveConfig();
-                }
+                hasServerData = configfile.delete();
             }
         } catch (Exception ex) {
             LOGGER.error(ex, "File exists but something else happened. {}", ex.getLocalizedMessage());
+        }
+
+        boolean hasPlainPassword = PASSWORDS.decrypt(config);
+        boolean hasCertificate = ServerConnections.importCertificate(config);
+        if (hasServerData || hasPlainPassword || hasCertificate) {
+            saveConfig();
         }
 
         // if a -d arg was passed, set dedicated to true
@@ -614,7 +622,7 @@ public class GUIClientConfig implements IClientConfig, Serializable {
 
             java.io.FileOutputStream fos = new java.io.FileOutputStream(CONFIG_BACKUP_FILE);
             java.io.PrintStream ps = new java.io.PrintStream(fos);
-            config.store(ps, "client Config Backup");
+            PASSWORDS.store(config, ps, "client Config Backup");
             fos.close();
             ps.close();
         } catch (Exception ex) {
@@ -624,7 +632,7 @@ public class GUIClientConfig implements IClientConfig, Serializable {
         try {
             java.io.FileOutputStream fos = new java.io.FileOutputStream(CONFIG_FILE);
             java.io.PrintStream ps = new java.io.PrintStream(fos);
-            config.store(ps, "client Config");
+            PASSWORDS.store(config, ps, "client Config");
             fos.close();
             ps.close();
         } catch (Exception ex) {

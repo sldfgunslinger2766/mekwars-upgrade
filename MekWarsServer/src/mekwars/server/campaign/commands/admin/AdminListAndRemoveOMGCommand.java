@@ -49,11 +49,20 @@
 
 package mekwars.server.campaign.commands.admin;
 
+import java.util.ResourceBundle;
+
 import mekwars.common.House;
 import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Finds units named OMG-UR-FD among the light Meks of all factions, and removes them. The server uses this unit in
+ * place of units that it could not load. They would come back with all their details if their files were restored, so
+ * the answer says that they are gone for good.
+ */
 public class AdminListAndRemoveOMGCommand implements mekwars.server.campaign.commands.Command {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.server.campaign.commands.admin.messages");
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "";
@@ -96,7 +105,9 @@ public class AdminListAndRemoveOMGCommand implements mekwars.server.campaign.com
                                                            faction.getName() +
                                                            " bays. Should have been a " +
                                                            currU.getUnitFilename() +
-                                                           ".", Username, true);
+                                                           ". " + MESSAGES.getString("removeOmg.gone"),
+                          Username,
+                          true);
                     faction.getHangar(Unit.MEK).elementAt(Unit.LIGHT).removeElement(currU);
                     CampaignMain.campaignMain.doSendToAllOnlinePlayers(faction,
                           "HS|" + faction.getHSUnitRemovalString(currU),

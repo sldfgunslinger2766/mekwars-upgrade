@@ -51,7 +51,11 @@ package mekwars.server.campaign.commands.admin;
 
 
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.commands.Answers;
 
+/**
+ * Starts the thread that does the repairs again, if it has ended.
+ */
 public class RestartRepairThreadCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
@@ -74,15 +78,18 @@ public class RestartRepairThreadCommand implements mekwars.server.campaign.comma
             return;
         }
 
-        if (CampaignMain.campaignMain.getRTT().getState() != java.lang.Thread.State.TERMINATED) {return;}
-
-
-        // start advanced Repair
-        if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
-            CampaignMain.campaignMain.restartRTT();
+        // this also starts the thread if there has been none yet
+        if (!CampaignMain.campaignMain.isUsingAdvanceRepair()) {
+            Answers.send(Username, "repair.notInUse");
+            return;
         }
+        if (CampaignMain.campaignMain.getRTT().getState() != Thread.State.TERMINATED) {
+            Answers.send(Username, "repair.running");
+            return;
+        }
+        CampaignMain.campaignMain.restartRTT();
 
-        CampaignMain.campaignMain.doSendModMail("NOTE", Username + " has restared the repair thread");
+        CampaignMain.campaignMain.doSendModMail("NOTE", Username + " has restarted the repair thread");
 
     }
 

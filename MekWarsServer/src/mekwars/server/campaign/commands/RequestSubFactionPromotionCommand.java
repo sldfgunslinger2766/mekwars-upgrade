@@ -51,6 +51,10 @@ package mekwars.server.campaign.commands;
 import mekwars.common.SubFaction;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Asks for a promotion to a subfaction. If the player qualifies, the leaders of the faction get a message with a link
+ * that grants it.
+ */
 public class RequestSubFactionPromotionCommand implements Command {
 
     int accessLevel = 0;

@@ -42,8 +42,10 @@ import megamek.logging.MMLogger;
 import mekwars.common.campaign.operations.ModifyingOperation;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SinglePlayerFactions;
 import mekwars.server.campaign.operations.newopmanager.AbstractOperationManager;
 import mekwars.server.campaign.operations.newopmanager.I_OperationManager;
+import mekwars.server.campaign.saves.SaveGroup;
 
 /**
  * OperationManager stores all of a server's running Operations. A single manager instance is created in CampaignMain on
@@ -322,7 +324,8 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
             if (so.getStatus() == ShortOperation.STATUS_IN_PROGRESS &&
                       (termCode != TERM_TERM_COMMAND) &&
                       (termCode != TERM_NO_REMAINING_PLAYERS) &&
-                      (termCode != TERM_BOT_HOST_ENDED)) {
+                      (termCode != TERM_BOT_HOST_ENDED) &&
+                      (termCode != TERM_LEFT_BOT)) {
                 return;
             }
         }
@@ -353,6 +356,10 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
 
             case TERM_BOT_HOST_ENDED:
                 message += " because the battle with the bot did not take place";
+                break;
+
+            case TERM_LEFT_BOT:
+                message += " because you defend against another player. The battle with the bot has no result, and your units are undamaged. You can close its window";
                 break;
         }
 
@@ -449,9 +456,11 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
 
         /*
          * Players from in-progress games ought be returned to their previous status. AFR
-         * players should go reserve, standard game players should be made Active.
+         * players should go reserve, standard game players should be made Active. If the report failed, they are
+         * still fighting, too.
          */
-        if (so.getStatus() == ShortOperation.STATUS_IN_PROGRESS) {
+        if ((so.getStatus() == ShortOperation.STATUS_IN_PROGRESS)
+                  || (so.getStatus() == ShortOperation.STATUS_REPORTING)) {
 
             for (String currN : so.getAllPlayerNames()) {
 
@@ -638,8 +647,10 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
      */
     @Override
     public void resolveShortAttack(Operation operation, ShortOperation shortOperation, String report) {
-        synchronized (this.shortResolver) {
-            this.shortResolver.resolveShortAttack(operation, shortOperation, report);
+        try (SaveGroup group = SaveGroup.begin()) {
+            synchronized (this.shortResolver) {
+                this.shortResolver.resolveShortAttack(operation, shortOperation, report);
+            }
         }
     }
 
@@ -654,8 +665,10 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
     @Override
     public void resolveShortAttack(Operation operation, ShortOperation shortOperation, String winnerName,
           String loserName) {
-        synchronized (this.shortResolver) {
-            this.shortResolver.resolveShortAttack(operation, shortOperation, winnerName, loserName);
+        try (SaveGroup group = SaveGroup.begin()) {
+            synchronized (this.shortResolver) {
+                this.shortResolver.resolveShortAttack(operation, shortOperation, winnerName, loserName);
+            }
         }
     }
 
@@ -700,6 +713,7 @@ public class OperationManager extends AbstractOperationManager implements I_Oper
 
         //tell the attacker that his attack has begun
         CampaignMain.campaignMain.toUser(toSend, ap.getName(), true);
+        SinglePlayerFactions.onAttack(ap.getHouseFightingFor(), so.getTargetWorld());
 
         CampaignMain.campaignMain.getBotPlayerManager().onAttack(so);
     }

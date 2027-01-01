@@ -88,12 +88,9 @@ public final class VickreyAuction implements IAuction {
         int unitType;
         int unitWeightClass;
         mekwars.server.campaign.SUnit u;
-        if (listing.getSellerName().toLowerCase().startsWith("faction_") ||
-                  (CampaignMain.campaignMain.getHouseFromPartialString(listing.getSellerName()) != null)) {
+        if (Market.findFaction(listing.getSellerName()) != null) {
             // It's coming from a house
-            String sellingFaction = listing.getSellerName().replace("Faction_", "");
-            u = CampaignMain.campaignMain.getHouseFromPartialString(sellingFaction)
-                      .getUnit(listing.getListedUnitID());
+            u = Market.findFaction(listing.getSellerName()).getUnit(listing.getListedUnitID());
         } else {
             // It's coming from a player
             u = CampaignMain.campaignMain.getPlayer(listing.getSellerName()).getUnit(listing.getListedUnitID());
@@ -110,8 +107,7 @@ public final class VickreyAuction implements IAuction {
             MarketBid currBid = i.next();
             IBuyer potentialWinner = CampaignMain.campaignMain.getPlayer(currBid.getBidderName());
             if (potentialWinner == null) {
-                potentialWinner = CampaignMain.campaignMain.getHouseFromPartialString(currBid.getBidderName(),
-                      null);
+                potentialWinner = Market.findFaction(currBid.getBidderName());
             }
 
             //if we get a null buyer (someone unenrolled?), continue to next.
@@ -161,12 +157,9 @@ public final class VickreyAuction implements IAuction {
                 mekwars.server.campaign.SHouse sellingFaction;
                 //SUnit u;
                 String sellerName = listing.getSellerName();
-                if (sellerName.toLowerCase().startsWith("faction_") ||
-                          (CampaignMain.campaignMain.getHouseFromPartialString(sellerName) != null)) {
+                if (Market.findFaction(sellerName) != null) {
                     // Coming from a house bay
-                    sellingFaction = CampaignMain.campaignMain.getHouseFromPartialString(sellerName.replace(
-                          "Faction_",
-                          ""));
+                    sellingFaction = Market.findFaction(sellerName);
                     u = sellingFaction.getUnit(listing.getListedUnitID());
                 } else {
                     // Coming from a player
@@ -225,8 +218,7 @@ public final class VickreyAuction implements IAuction {
             //inform the 2nd place bidder, if we can find him, and he's human
             IBuyer potentialWinner = CampaignMain.campaignMain.getPlayer(nextBid.getBidderName());
             if (potentialWinner == null) {
-                potentialWinner = CampaignMain.campaignMain.getHouseFromPartialString(nextBid.getBidderName(),
-                      null);
+                potentialWinner = Market.findFaction(nextBid.getBidderName());
             }
             if (potentialWinner != null && potentialWinner.isHuman() && !hiddenBM) {
                 CampaignMain.campaignMain.toUser("You didn't get the  " +
@@ -263,7 +255,7 @@ public final class VickreyAuction implements IAuction {
             //inform the losers, if we can find them and they're human
             IBuyer loser = CampaignMain.campaignMain.getPlayer(losingBid.getBidderName());
             if (loser == null) {
-                loser = CampaignMain.campaignMain.getHouseFromPartialString(losingBid.getBidderName(), null);
+                loser = Market.findFaction(losingBid.getBidderName());
             }
             if (loser != null && loser.isHuman() && !hiddenBM) {
                 CampaignMain.campaignMain.toUser("You didn't get the  " +

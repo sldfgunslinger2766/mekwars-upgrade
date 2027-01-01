@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Checks whether an army may start an operation of a type, and shows the reasons if not.
+ */
 public class CheckArmyEligibilityCommand implements Command {
 
 

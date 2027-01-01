@@ -59,6 +59,9 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 
+/**
+ * A contract between a mercenary and an employer: payment, duration, type, and how much of it is fulfilled.
+ */
 public class ContractInfo implements Serializable {
 
     public static final int CONTRACT_EXP = 0;
@@ -132,6 +135,27 @@ public class ContractInfo implements Serializable {
 
     public String getOfferingPlayerName() {
         return _offeringPlayer;
+    }
+
+    /**
+     * @param name the new name of the player who offered the contract
+     */
+    public void setOfferingPlayerName(String name) {
+        _offeringPlayer = name.toLowerCase();
+    }
+
+    /**
+     * @param name the new name of the mercenary
+     */
+    public void setPlayerName(String name) {
+        _playerName = name;
+    }
+
+    /**
+     * @return the name of the employing faction, also if it does not exist anymore
+     */
+    public String getEmployingFactionName() {
+        return _contractingHouse;
     }
 
     //Code from the Wiz

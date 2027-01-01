@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands.mod;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Adds a comment to the log of the staff.
+ */
 public class ModLogCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;

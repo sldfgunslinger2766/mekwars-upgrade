@@ -51,6 +51,9 @@ import mekwars.common.campaign.targetsystems.TargetTypeNotImplementedException;
 import mekwars.common.campaign.targetsystems.TargetTypeOutOfBoundsException;
 import mekwars.common.util.SpringLayoutHelper;
 
+/**
+ * Window in which administrators choose the targeting systems that are banned on the server.
+ */
 public class BannedTargetingDialog implements ActionListener {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.BannedTargetingDialog");

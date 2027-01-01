@@ -55,6 +55,9 @@ import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
 // AdminGrantComponents#Faction#Type#WeightClass#Components
+/**
+ * Sets the components of one faction or of all factions to their maximum, to a number, or to zero.
+ */
 public class AdminResetFactionComponentsCommand implements mekwars.server.campaign.commands.Command {
 
     final int actionFill = 0;

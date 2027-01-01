@@ -50,6 +50,9 @@
 package mekwars.server.campaign;
 
 
+/**
+ * A faction whose planets cannot be conquered.
+ */
 public class NonConqHouse extends SHouse {
 
     /**

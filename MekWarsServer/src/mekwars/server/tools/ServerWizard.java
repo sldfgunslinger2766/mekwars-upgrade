@@ -41,6 +41,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.function.UnaryOperator;
@@ -88,6 +89,18 @@ final class ServerWizard {
     private static final String BUILD_TABLES = "buildtables";
     private static final String CAMPAIGN_CONFIG = "campaignconfig.txt";
     private static final String SERVER_CONFIG = "serverconfig.txt";
+    private static final String CONQUEST = "operations/short/Conquest.txt";
+    /**
+     * Wins land from players in a battle, and from nobody without one. A free planet has 100 points, and the first planet
+     * of a faction has 1000.
+     */
+    private static final String CONQUEST_OPERATION = """
+          MinAttackerBV=0
+          MaxAttackerBV=20000
+          AttackerBaseConquestAmount=50
+          AttackerAllowAgainstUnclaimedLand=true
+          AttackerCostMoney=50
+          """;
     private static final String WORK_FOLDER = "wizard-work";
     /** Holds the unpacked files of an old server for the time of the work. */
     private static final String OLD_FILES = "old-server";
@@ -129,7 +142,7 @@ final class ServerWizard {
     }
 
     /** What the new campaign starts with. */
-    sealed interface Start permits Generated, OldServer, BlankSlate {}
+    sealed interface Start permits Generated, OldServer, BlankSlate, Sandbox {}
 
     /**
      * A campaign with generated data. What is {@code null} is not generated; the server keeps the file that it has.
@@ -165,9 +178,10 @@ final class ServerWizard {
      * How to make the factories.
      *
      * @param allYears     {@code true} to use units that are introduced after the game year too
+     * @param infantry     where to put factories for infantry
      * @param removeOthers {@code true} to remove the factories that are on the map already
      */
-    record Factories(boolean allYears, boolean removeOthers) {}
+    record Factories(boolean allYears, InfantryWorlds.Choice infantry, boolean removeOthers) {}
 
     /**
      * The campaign of an older server.
@@ -180,6 +194,30 @@ final class ServerWizard {
 
     /** A campaign with the training faction and its planet, and nothing else. */
     record BlankSlate() implements Start {}
+
+    /**
+     * A campaign in which every player founds a faction and gets a planet for it. It has nothing of the known universe.
+     *
+     * @param replacementDelay the hours until a player without planets gets a new one, or -1 for never
+     * @param protection       the hours for which nobody can attack a new faction, or 0
+     * @param planets          the number of free planets that players can conquer
+     * @param mostResources    the most that such a planet has, in percent of the first planet of a new faction
+     * @param warehouses       the warehouses of the first planet of a new faction
+     * @param factories        the numbers of factories on this planet by their settings, see {@link #getFactorySetting};
+     *                         settings that are missing keep their values
+     */
+    record Sandbox(int replacementDelay, int protection, int planets, int mostResources, int warehouses,
+          Map<String, Integer> factories) implements Start {}
+
+    /**
+     * @param weight the weight class
+     * @param type   the type of unit
+     *
+     * @return the setting with the number of factories of this kind that a new faction gets
+     */
+    static String getFactorySetting(int weight, int type) {
+        return "Starting" + Unit.getWeightClassDesc(weight) + Unit.getTypeClassDesc(type) + "Factory";
+    }
 
     /**
      * Unit files that MegaMek does not have.
@@ -408,6 +446,7 @@ final class ServerWizard {
                 case Generated generated -> generate(generated, settings.year(), progress);
                 case OldServer old -> finalSettings = importServer(old, settings, progress);
                 case BlankSlate blankSlate -> makeBlankSlate(settings.year(), progress);
+                case Sandbox sandbox -> makeSandbox(sandbox, settings.year(), progress);
             }
             startStep(progress, "wizard.progress.install");
             writeSettings(finalSettings);
@@ -442,6 +481,9 @@ final class ServerWizard {
 
     private void generate(Generated options, int year, Progress progress) throws IOException {
         stage(CAMPAIGN_CONFIG);
+        SettingsFile config = SettingsFile.read(data.resolve(CAMPAIGN_CONFIG));
+        config.set("AllowSinglePlayerFactions", "false");
+        config.write(data.resolve(CAMPAIGN_CONFIG));
         if (options.factions() != null) {
             startStep(progress, (options.planets() == null) ? "wizard.progress.factions" : "wizard.progress.map");
             if (options.planets() == null) {
@@ -563,7 +605,7 @@ final class ServerWizard {
         Path input = data.resolve("planets-without-factories.xml");
         Files.move(planets, input);
         addReport(FactoryCreatorMain.create(new FactoryCreatorMain.Options(year, units, data.resolve(FACTIONS), input,
-              planets, options.allYears(), options.removeOthers())), year);
+              planets, options.allYears(), options.infantry(), options.removeOthers())), year);
         results.add(MapGenerator.PLANETS);
         results.add(FactoryCreatorMain.REPORT);
     }
@@ -572,16 +614,56 @@ final class ServerWizard {
         startStep(progress, "wizard.progress.blank");
         stage(CAMPAIGN_CONFIG);
         String trainingFaction = readTrainingFaction();
+        writeEmptyCampaign(new PlanetWriter(Map.of(), new MapReport())
+                                 .write(List.of(), List.of(), Map.of(), List.of(), trainingFaction));
+        addLine("wizard.report.blank", trainingFaction, CanonSystemReader.TRAINING_WORLD);
+        generateAllTables(year, progress);
+    }
+
+    private void makeSandbox(Sandbox options, int year, Progress progress) throws IOException {
+        startStep(progress, "wizard.progress.sandbox");
+        stage(CAMPAIGN_CONFIG);
+        String trainingFaction = FactionGeneratorMessages.get("wizard.sandbox.trainingFaction");
+        SettingsFile config = SettingsFile.read(data.resolve(CAMPAIGN_CONFIG));
+        config.set("NewbieHouseName", trainingFaction);
+        config.set("AllowSinglePlayerFactions", "true");
+        // otherwise the first players would get the free planets
+        config.set("NewFactionsGetNewPlanets", "true");
+        config.set("ReplacementPlanetDelay", String.valueOf(options.replacementDelay()));
+        config.set("NewFactionProtection", String.valueOf(options.protection()));
+        config.set("StartingPlanetBays", String.valueOf(options.warehouses()));
+        options.factories().forEach((setting, number) -> config.set(setting, String.valueOf(number)));
+        config.write(data.resolve(CAMPAIGN_CONFIG));
+
+        String trainingWorld = FactionGeneratorMessages.get("wizard.sandbox.trainingWorld");
+        writeEmptyCampaign(PlanetWriter.writeSandbox(
+              SandboxMap.create(options.planets(), options.mostResources(), options.warehouses(),
+                    new Random()), trainingFaction,
+              trainingWorld));
+        addLine("wizard.report.sandbox", trainingFaction, trainingWorld, options.planets());
+
+        // the supplied operations win no land
+        if (Files.notExists(serverData.resolve(CONQUEST))) {
+            Files.createDirectories(data.resolve(CONQUEST).getParent());
+            write(CONQUEST, CONQUEST_OPERATION);
+            results.add(CONQUEST);
+            addLine("wizard.report.conquest", serverData.resolve(CONQUEST));
+        }
+        generateAllTables(year, progress);
+    }
+
+    /** Writes a campaign without factions, and with only the basic terrains and climates. */
+    private void writeEmptyCampaign(String planets) throws IOException {
         // the server adds the training faction to every new campaign
         write(FACTIONS, FactionGenerator.toXml(List.of()));
-        write(MapGenerator.PLANETS, new PlanetWriter(Map.of(), new MapReport())
-              .write(List.of(), List.of(), Map.of(), List.of(), trainingFaction));
+        write(MapGenerator.PLANETS, planets);
         write(MapGenerator.TERRAINS, XmlText.replaceGenerated(read(MapGenerator.TERRAINS), "</MEGAMEKNETTERRAINDATA>",
               ""));
         write(MapGenerator.CLIMATES, XmlText.replaceGenerated(read(MapGenerator.CLIMATES), "</DOCUMENT>", ""));
         results.addAll(List.of(FACTIONS, MapGenerator.PLANETS, MapGenerator.TERRAINS, MapGenerator.CLIMATES));
-        addLine("wizard.report.blank", trainingFaction, CanonSystemReader.TRAINING_WORLD);
+    }
 
+    private void generateAllTables(int year, Progress progress) throws IOException {
         // new players get their first units from the Common tables
         startStep(progress, "wizard.progress.tables");
         generateTables(new Tables(ALL_TYPES, false, UnitSource.ANY_QUALITY, UnitSource.BEST_QUALITY), year);

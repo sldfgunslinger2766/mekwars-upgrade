@@ -69,7 +69,7 @@ class BotBattleTest {
     void resultIsReportedEvenIfThePlayerDoesNotLeaveIt() {
         Game game = new Game();
         Runnable reportSender = mock(Runnable.class);
-        BotBattle battle = new BotBattle(mock(BotBattleSettings.class), folder, game, reportSender);
+        BotBattle battle = new BotBattle(mock(BotBattleSettings.class), List.of(), game, reportSender);
         game.setPhase(GamePhase.MOVEMENT);
         battle.reportIfNecessary();
         verify(reportSender, never()).run();
@@ -84,7 +84,7 @@ class BotBattleTest {
     void resultIsNotReportedTwice() {
         Game game = new Game();
         Runnable reportSender = mock(Runnable.class);
-        BotBattle battle = new BotBattle(mock(BotBattleSettings.class), folder, game, reportSender);
+        BotBattle battle = new BotBattle(mock(BotBattleSettings.class), List.of(), game, reportSender);
         game.setPhase(GamePhase.VICTORY);
 
         game.processGameEvent(new GameVictoryEvent(this, game));

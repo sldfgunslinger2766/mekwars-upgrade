@@ -52,6 +52,10 @@ package mekwars.server.campaign.commands.mod;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Ends the contract of a mercenary. Half of the payment goes back to the player who offered it, or to the faction if
+ * there is no such player.
+ */
 public class TerminateContractCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;
@@ -76,6 +80,10 @@ public class TerminateContractCommand implements mekwars.server.campaign.command
 
         //forcibly cancel a mercenary contract, returning escrow funds to hiring faction.
         mekwars.server.campaign.SPlayer p = CampaignMain.campaignMain.getPlayer(command.nextToken());
+        if (p == null) {
+            CampaignMain.campaignMain.toUser("AM:Couldn't find a player with that name.", Username, true);
+            return;
+        }
         mekwars.server.campaign.SHouse faction = p.getMyHouse();
 
         if (!faction.isMercHouse()) {
@@ -95,35 +103,29 @@ public class TerminateContractCommand implements mekwars.server.campaign.command
         }
 
         //contract exists. terminate and return monies.
-        int payment = contract.getPayment();
-        mekwars.server.campaign.SHouse employer = contract.getEmployingHouse();
-        int refund = (int) (payment * .5);
-
+        String employerName = contract.getEmployingFactionName();
+        int refund = mercFaction.endContractWithRefund(p);
         mekwars.server.campaign.SPlayer contractingPlayer = contract.getOfferingPlayer();
         if (contractingPlayer != null) {
-            contractingPlayer.addMoney(refund);
             CampaignMain.campaignMain.toUser(Username +
-                                                   " abrogated your contract with "
-                                                   +
+                                                   " abrogated your contract with " +
                                                    p.getName() +
-                                                   ". Funds returned from escrow ("
-                                                   +
+                                                   ". Funds returned from escrow (" +
                                                    CampaignMain.campaignMain.moneyOrFluMessage(true,
                                                          true,
                                                          refund,
                                                          true) +
                                                    ").", contractingPlayer.getName(), true);
-        } else {contract.getEmployingHouse().setMoney(employer.getMoney() + refund);}
+        }
 
-        mercFaction.endContract(p);
         CampaignMain.campaignMain.toUser(Username +
                                                " abrogated your contract with " +
-                                               contract.getEmployingHouse().getName() +
+                                               employerName +
                                                ".", p.getName(), true);
         CampaignMain.campaignMain.toUser("You revoked " +
                                                p.getName() +
                                                "'s contract with " +
-                                               contract.getEmployingHouse().getName() +
+                                               employerName +
                                                ".", Username, true);
 
     }//end process()

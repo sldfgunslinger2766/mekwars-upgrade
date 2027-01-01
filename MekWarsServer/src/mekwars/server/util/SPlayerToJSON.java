@@ -39,6 +39,9 @@ import megamek.logging.MMLogger;
 
 //@salient - util class saves SPlayer as simple json file
 //			 for use with discord bot
+/**
+ * Writes the data of a player to a JSON file in {@code data/discord/players}, for a Discord bot.
+ */
 public class SPlayerToJSON {
     private static final MMLogger LOGGER = MMLogger.create(SPlayerToJSON.class);
     private static final ObjectMapper MAPPER = new ObjectMapper();

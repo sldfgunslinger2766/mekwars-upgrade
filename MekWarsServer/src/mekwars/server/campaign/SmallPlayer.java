@@ -60,6 +60,9 @@ package mekwars.server.campaign;
 
 import java.util.Objects;
 
+/**
+ * The few data of a player that stay in memory while the player is offline, for rankings and the size of factions.
+ */
 public final class SmallPlayer implements Comparable<Object> {
 
     //VARIABLES

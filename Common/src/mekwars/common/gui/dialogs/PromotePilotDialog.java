@@ -93,7 +93,7 @@ public class PromotePilotDialog extends javax.swing.JFrame
     private final boolean demoting;
     /** Panel holding the exp labels and one checkbox per purchasable/sellable skill, laid out in a spring grid. */
     private final javax.swing.JPanel MasterPanel = new javax.swing.JPanel(new javax.swing.SpringLayout());
-    /** Read-only field displaying the pilot's experience, or the player's CBills if training costs CBills. */
+    /** Read-only field displaying the pilot's current experience point total. */
     private final javax.swing.JTextField currentExp = new javax.swing.JTextField();
     /** Read-only field displaying the running cost of the currently checked skill upgrades/sell-backs. */
     private final javax.swing.JTextField expCost = new javax.swing.JTextField();
@@ -217,21 +217,15 @@ public class PromotePilotDialog extends javax.swing.JFrame
 
         java.awt.Dimension dim = new java.awt.Dimension(30, 10);
 
-        boolean isPaidWithCBills = isPaidWithCBills();
-        String currency = isPaidWithCBills ? client.moneyOrFluMessage(true, true, -1) : MESSAGES.getString("exp");
-        MasterPanel.add(new javax.swing.JLabel(String.format(MESSAGES.getString("current.format"), currency),
-              javax.swing.SwingConstants.TRAILING));
+        MasterPanel.add(new javax.swing.JLabel("Current Exp", javax.swing.SwingConstants.TRAILING));
         currentExp.setEditable(false);
-        currentExp.setText(Integer.toString(isPaidWithCBills ?
-                                                  client.getPlayer().getMoney() :
-                                                  pilot.getExperience()));
+        currentExp.setText(Integer.toString(pilot.getExperience()));
         currentExp.setMinimumSize(dim);
         currentExp.setPreferredSize(dim);
         currentExp.setMaximumSize(dim);
         MasterPanel.add(currentExp);
 
-        MasterPanel.add(new javax.swing.JLabel(String.format(MESSAGES.getString("cost.format"), currency),
-              javax.swing.SwingConstants.TRAILING));
+        MasterPanel.add(new javax.swing.JLabel("Exp Cost", javax.swing.SwingConstants.TRAILING));
         expCost.setEditable(false);
         expCost.setMinimumSize(dim);
         expCost.setPreferredSize(dim);
@@ -785,7 +779,7 @@ public class PromotePilotDialog extends javax.swing.JFrame
      * Recomputes the total price of every currently-checked skill checkbox and writes it into {@link #expCost}, with
      * the same prices that the server charges (see {@link PilotUpgradeCost}). Astech and Edge costs scale with the
      * pilot's current level in that skill. When {@link #demoting}, every individual cost is scaled down by the
-     * server's {@code PilotUpgradeSellBackPercent}, and is always experience.
+     * server's {@code PilotUpgradeSellBackPercent}.
      */
     private void calculateExpCost() {
 
@@ -823,19 +817,11 @@ public class PromotePilotDialog extends javax.swing.JFrame
                                                          "PilotUpgradeSellBackPercent")));
             } else {
                 pilotCost = PilotUpgradeCost.withDiscount(pilot, pilotCost, client::getServerConfigs);
-                if (isPaidWithCBills()) {
-                    pilotCost = PilotUpgradeCost.toCBills(pilotCost, client::getServerConfigs);
-                }
             }
             cost += pilotCost;
         }
 
         expCost.setText(Integer.toString(cost));
-    }
-
-    /** Sold skills always give experience, so only buying can cost CBills. */
-    private boolean isPaidWithCBills() {
-        return !demoting && PilotUpgradeCost.isPaidWithCBills(client::getServerConfigs);
     }
 
     /**

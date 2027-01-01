@@ -49,6 +49,10 @@ import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 
+/**
+ * A repair or salvage job on a unit: one part, one location of armor, or the whole unit. It knows how long the work
+ * takes, and what the result is.
+ */
 public class Repair {
     private static final MMLogger LOGGER = MMLogger.create(Repair.class);
 
@@ -150,7 +154,7 @@ public class Repair {
         startTime = System.currentTimeMillis();
         endTime = startTime + (repairTime * 1000L);
         this.salvage = salvage;
-        //CampaignMain.cm.toUser("PL|UU|"+unitID+"|"+unit.toString(true),Username,false);
+        //CampaignMain.cm.toUser("PL|UU|"+unitID+"|"+unit.toClientText(),Username,false);
     }
 
     public boolean finishRepair() {
@@ -354,7 +358,7 @@ public class Repair {
                     }
 
                     CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|"
-                                                           + mek.toString(true), Username, false);
+                                                           + mek.toClientText(), Username, false);
                     player.checkAndUpdateArmies(mek);
                 }
                 CampaignMain.campaignMain.toUser("FSM|Your " + unit.getShortNameRaw()
@@ -779,7 +783,7 @@ public class Repair {
                             location += 7;
                         }
                         mek.setEntity(unit);
-                        CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + mek.toString(true),
+                        CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + mek.toClientText(),
                               Username,
                               false);
                         player.checkAndUpdateArmies(mek);
@@ -802,7 +806,7 @@ public class Repair {
                 }
 
                 mek.setEntity(unit);
-                CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + mek.toString(true), Username, false);
+                CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + mek.toClientText(), Username, false);
                 player.checkAndUpdateArmies(mek);
                 //end Failure
             } else {
@@ -1126,7 +1130,7 @@ public class Repair {
                 player.addTotalTechs(techType, -1);
             }
             mek.setEntity(unit);
-            CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + mek.toString(true), Username, false);
+            CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + mek.toClientText(), Username, false);
             player.setSave();
             player.checkAndUpdateArmies(mek);
             return true;
@@ -1135,7 +1139,7 @@ public class Repair {
             LOGGER.error(ex, "");
             if ((mek != null) && (player != null)) {
                 mek.setEntity(unit);
-                CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + mek.toString(true), Username, false);
+                CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + mek.toClientText(), Username, false);
                 player.setSave();
                 player.checkAndUpdateArmies(mek);
             }

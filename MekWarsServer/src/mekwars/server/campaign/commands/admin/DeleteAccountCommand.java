@@ -50,7 +50,12 @@
 package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SinglePlayerFactions;
+import mekwars.server.campaign.saves.PlayerFiles;
 
+/**
+ * Deletes the account of a player. The units of the player can be scrapped with it.
+ */
 public class DeleteAccountCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
@@ -98,11 +103,11 @@ public class DeleteAccountCommand implements mekwars.server.campaign.commands.Co
         }
 
         //non-null player, delete the account
-        p.getMyHouse().removePlayer(p, !scrapUnits);
+        mekwars.server.campaign.SHouse faction = p.getMyHouse();
+        faction.removePlayer(p, !scrapUnits);
 
         //delete the pfile
-        java.io.File fp = new java.io.File("./campaign/players/" + p.getName().toLowerCase() + ".dat");
-        if (fp.exists()) {fp.delete();}
+        PlayerFiles.delete(p.getName());
 
         CampaignMain.campaignMain.toUser("You deleted " + p.getName() + "'s account.", Username, true);
         CampaignMain.campaignMain.toUser(Username + " deleted your account.", p.getName(), true);
@@ -113,6 +118,8 @@ public class DeleteAccountCommand implements mekwars.server.campaign.commands.Co
                   .getClient(mekwars.server.MWChatServer.MWChatServer.clientKey(p.getName())) != null) {
             CampaignMain.campaignMain.getServer().killClient(p.getName(), Username);
         }
+
+        SinglePlayerFactions.dissolveIfEmpty(faction, p.getName());
 
     }//end process()
 

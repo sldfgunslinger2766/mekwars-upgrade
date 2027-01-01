@@ -67,6 +67,9 @@ import javax.swing.JProgressBar;
 import javax.swing.JSeparator;
 import javax.swing.SwingConstants;
 
+/**
+ * The window with a picture and a progress bar that the updater and the client show while they start.
+ */
 public class SplashWindow {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.updaters.SplashWindow");
 

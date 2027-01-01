@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.market.MarketListing;
 
+/**
+ * Withdraws a bid in an auction of the black market.
+ */
 public class RecallBidCommand implements Command {
 
     int accessLevel = 0;

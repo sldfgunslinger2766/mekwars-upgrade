@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Creates an army for a player from the units of a MUL file in {@code data/armies}.
+ */
 public class CreateArmyFromMulCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
@@ -120,7 +123,7 @@ public class CreateArmyFromMulCommand implements mekwars.server.campaign.command
         army.getBV();
         army.setOpForceSize(army.getAmountOfUnits());
 
-        CampaignMain.campaignMain.toUser("PL|SAD|" + army.toString(true, "%"), p.getName(), false);
+        CampaignMain.campaignMain.toUser("PL|SAD|" + army.toClientText("%"), p.getName(), false);
         CampaignMain.campaignMain.toUser("army created: " + armyname, p.getName(), true);
         CampaignMain.campaignMain.doSendModMail("NOTE", Username + " has created an army from file " + filename);
 

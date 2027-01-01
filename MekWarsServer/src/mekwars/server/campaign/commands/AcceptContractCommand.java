@@ -51,6 +51,10 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Lets a mercenary accept the contract that another player offered. The contract only starts if the employer can still
+ * pay for it.
+ */
 public class AcceptContractCommand implements Command {
 
     int accessLevel = 0;

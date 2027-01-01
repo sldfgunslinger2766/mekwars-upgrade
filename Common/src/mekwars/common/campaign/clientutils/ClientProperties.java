@@ -51,7 +51,7 @@ public class ClientProperties extends Properties {
     private static final long serialVersionUID = 1L;
 
     /** The spelling in use for each setting, by simplified name. */
-    private final Map<String, String> spellings = new HashMap<>();
+    private Map<String, String> spellings = new HashMap<>();
 
     @Override
     public synchronized Object put(Object key, Object value) {
@@ -63,6 +63,14 @@ public class ClientProperties extends Properties {
     @Override
     public synchronized String getProperty(String key) {
         return super.getProperty(spellings.getOrDefault(simplify(key), key));
+    }
+
+    /** The copy has spellings of its own, so that changes of one do not affect the other. */
+    @Override
+    public synchronized Object clone() {
+        ClientProperties copy = (ClientProperties) super.clone();
+        copy.spellings = new HashMap<>(spellings);
+        return copy;
     }
 
     private static String simplify(String name) {

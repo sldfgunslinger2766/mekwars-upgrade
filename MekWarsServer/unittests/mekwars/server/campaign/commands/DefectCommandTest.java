@@ -39,6 +39,7 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -49,13 +50,16 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 
 import megamek.common.units.Entity;
 import mekwars.common.CampaignData;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
+import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
+import mekwars.server.campaign.SinglePlayerFactions;
 import mekwars.server.campaign.market.Market;
 import mekwars.server.campaign.operations.ShortOperation;
 import mekwars.server.util.MWPasswd;
@@ -181,5 +185,67 @@ class DefectCommandTest extends CommandTestBase {
         verify(hanse, never()).setMyHouse(any());
         verify(hanse, never()).addMoney(anyInt());
         assertEquals(1, hanse.getUnits().size());
+    }
+
+    @Test
+    void confirmationKeepsTheShortNameOfANewFaction() {
+        campaign.set("AllowSinglePlayerFactions", true);
+
+        defect("Test Legion#newfaction#TL");
+
+        assertMessage("you will lose 250 XP");
+        assertMessage("defect#Test Legion#CONFIRM#TL");
+    }
+
+    @Test
+    void playerFoundsAFaction() {
+        campaign.set("AllowSinglePlayerFactions", true);
+        SHouse legion = house("Test Legion");
+        when(legion.isSinglePlayerFaction()).thenReturn(true);
+        when(legion.getPlanets()).thenReturn(new ConcurrentHashMap<>());
+        when(legion.getLogo()).thenReturn("");
+        SPlanet planet = mock(SPlanet.class);
+        when(planet.getNameAsColoredLink()).thenReturn("Test Legion Prime");
+        legion.getPlanets().put("Test Legion Prime", planet);
+        when(legion.getProtectedUntil()).thenReturn(System.currentTimeMillis() + 3_600_000);
+        try (MockedStatic<SinglePlayerFactions> factions = mockStatic(SinglePlayerFactions.class, CALLS_REAL_METHODS)) {
+            factions.when(() -> SinglePlayerFactions.found("Test Legion", "TL")).thenReturn(legion);
+
+            defect("Test|Legion#CONFIRM#TL");
+            assertMessage("names of a faction can only have");
+            verify(hanse, never()).setMyHouse(any());
+
+            defect("Test Legion#CONFIRM#TL");
+        }
+
+        assertMessage("Nobody can attack your planets for 1 hours");
+        verify(legion).addLeader("Hanse");
+        verify(hanse).setMyHouse(legion);
+    }
+
+    @Test
+    void nobodyJoinsTheFactionOfAnotherPlayer() {
+        when(kurita.isSinglePlayerFaction()).thenReturn(true);
+
+        defect("Kurita#CONFIRM");
+
+        assertMessage("may not defect to the Kurita faction");
+        verify(hanse, never()).setMyHouse(any());
+    }
+
+    @Test
+    void factionOfOnePlayerEndsWithTheDefection() {
+        try (MockedStatic<SinglePlayerFactions> factions = mockStatic(SinglePlayerFactions.class)) {
+            factions.when(() -> SinglePlayerFactions.isLastPlayer(davion, "Hanse")).thenReturn(true);
+            factions.when(() -> SinglePlayerFactions.dissolveIfEmpty(davion, "Hanse")).thenReturn(true);
+
+            defect("Kurita");
+            assertMessage("You are the last player of Davion");
+            factions.verify(() -> SinglePlayerFactions.dissolveIfEmpty(any(), anyString()), never());
+
+            defect("Kurita#CONFIRM");
+            assertMessage("Davion was dissolved");
+        }
+        verify(hanse).setMyHouse(kurita);
     }
 }

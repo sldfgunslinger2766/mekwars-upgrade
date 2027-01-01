@@ -33,9 +33,15 @@
 
 package mekwars.server.campaign.commands.admin;
 
+import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.saves.SavedFile;
 
+/**
+ * Renames a planet, including its saved file.
+ */
 public class AdminRenamePlanetCommand implements mekwars.server.campaign.commands.Command {
+    private static final MMLogger LOGGER = MMLogger.create(AdminRenamePlanetCommand.class);
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
     String syntax = "PlanetID#OldName#NewName";
@@ -81,8 +87,12 @@ public class AdminRenamePlanetCommand implements mekwars.server.campaign.command
         }
 
         p.setName(newName);
-        java.io.File fp = new java.io.File("./campaign/planets/" + oldName.toLowerCase().trim() + ".dat");
-        if (fp.exists()) {fp.delete();}
+        try {
+            SavedFile.delete(java.nio.file.Path.of("campaign", "planets",
+                  oldName.toLowerCase().trim() + SavedFile.ENDING));
+        } catch (java.io.IOException ex) {
+            LOGGER.error(ex, "Unable to delete the file of a planet");
+        }
         CampaignMain.campaignMain.savePlanetData();
 
         CampaignMain.campaignMain.updateHousePlanetUpdate();

@@ -34,6 +34,7 @@
 package mekwars.server.campaign.commands;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -57,6 +58,8 @@ import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.commands.leader.PurchaseFactoryCommand;
 import mekwars.server.campaign.commands.leader.ResearchTechLevelCommand;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Tests what players buy with influence and reward points, and what leaders buy for their faction. */
 class InfluenceAndFactoryCommandsTest extends CommandTestBase {
@@ -114,8 +117,30 @@ class InfluenceAndFactoryCommandsTest extends CommandTestBase {
         verify(hanse, never()).addMoney(anyInt());
     }
 
-    /** Buys a heavy factory. Its build table only has to exist, so the test makes an empty one if there is none. */
+    @ParameterizedTest
+    @ValueSource(strings = { "Achernar*Heavy*Kurita", "Achernar|1", "Achernar~", "Achernar$", "<b>Achernar", "A>B" })
+    void nameOfAFactoryCannotDamageThePlanet(String name) throws IOException {
+        buyFactory(name, Unit.VEHICLE);
+
+        assertTrue(factories.isEmpty());
+        assertMessage("name");
+        verify(hanse, never()).addMoney(anyInt());
+        verify(hanse, never()).addInfluence(anyInt());
+    }
+
+    @Test
+    void nameOfAFactoryMayHaveParentheses() throws IOException {
+        buyFactory("Defiance Industries (Heavy Vehicle)", Unit.VEHICLE);
+
+        assertEquals("Defiance Industries (Heavy Vehicle)", factories.getFirst().getName());
+    }
+
     private void buyFactory(int type) throws IOException {
+        buyFactory("Achernar", type);
+    }
+
+    /** Buys a heavy factory. Its build table only has to exist, so the test makes an empty one if there is none. */
+    private void buyFactory(String name, int type) throws IOException {
         SPlanet planet = planet();
         when(planet.isOwner(anyInt())).thenReturn(true);
         campaign.set("NewFactoryBaseCost", 100).set("NewFactoryCostModifierHeavy", 2)
@@ -128,7 +153,7 @@ class InfluenceAndFactoryCommandsTest extends CommandTestBase {
             Files.createFile(table);
         }
         try {
-            send(new PurchaseFactoryCommand(), "Achernar#" + type + "#" + Unit.HEAVY + "#Galax", hanse);
+            send(new PurchaseFactoryCommand(), name + "#" + type + "#" + Unit.HEAVY + "#Galax", hanse);
         } finally {
             if (created) {
                 Files.delete(table);

@@ -33,8 +33,6 @@
 package mekwars.common.campaign.pilot;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -96,20 +94,5 @@ class PilotUpgradeCostTest {
 
         assertEquals(percent, PilotUpgradeCost.getGiftedPercent(settings::get), 0.001);
         assertEquals(price, PilotUpgradeCost.withDiscount(pilot, 200, settings::get));
-    }
-
-    @Test
-    void partsOfACBillAreRoundedUp() {
-        settings.put(PilotUpgradeCost.CBILLS_PER_EXPERIENCE, "0.03");
-
-        assertEquals(1, PilotUpgradeCost.toCBills(10, settings::get));
-        assertEquals(3, PilotUpgradeCost.toCBills(100, settings::get));
-    }
-
-    @Test
-    void cBillsHaveToBeSwitchedOn() {
-        assertFalse(PilotUpgradeCost.isPaidWithCBills(settings::get));
-        settings.put(PilotUpgradeCost.PAY_WITH_CBILLS, "true");
-        assertTrue(PilotUpgradeCost.isPaidWithCBills(settings::get));
     }
 }

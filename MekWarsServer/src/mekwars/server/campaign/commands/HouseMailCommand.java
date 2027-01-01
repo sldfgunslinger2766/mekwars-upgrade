@@ -51,6 +51,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sends a message to all players of the player's own faction.
+ */
 public class HouseMailCommand implements Command {
 
     int accessLevel = 0;

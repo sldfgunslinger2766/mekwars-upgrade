@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands;
 import mekwars.common.Army;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sets how many units more than an army its opponents may have. It needs the setting {@code AllowLimiters}.
+ */
 public class ArmyUpperLimiterCommand implements Command {
 
     int accessLevel = 0;
@@ -115,6 +118,7 @@ public class ArmyUpperLimiterCommand implements Command {
                         }
 
                         army.setUpperLimiter(limit);
+                        p.setSave();
 
                         if (limit == -1) {
                             CampaignMain.campaignMain.toUser("AM:Army #" + armyid + "'s upper limit disabled.",

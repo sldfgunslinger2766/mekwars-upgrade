@@ -60,6 +60,7 @@ public class BotPlayerPanel extends JPanel {
         left.add(createGroup("general.title",
               createCheckBox("BotDefenseEnabled"),
               createTextFields("BotPlayersPerFaction")));
+        left.add(createGroup("bots.title", createTextFields("BotType", "BotBehavior", "BotMinimumRounds")));
         left.add(createGroup("when.title",
               createCheckBox("BotDefendsAfterTimeout"),
               createTextFields("BotDefenseDelay"),
@@ -75,7 +76,7 @@ public class BotPlayerPanel extends JPanel {
         JPanel right = new JPanel(new VerticalLayout());
         right.add(createGroup("force.title",
               createTextFields("BotForceBVPercent", "BotForceBVTolerance", "BotUnitTypes", "BotGunnery",
-                    "BotPiloting", "BotBehavior"),
+                    "BotPiloting"),
               createCheckBox("BotHiddenUnits"),
               createTextFields("BotHiddenUnitsPercent")));
         right.add(createGroup("rewards.title",

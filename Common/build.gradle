@@ -5,6 +5,7 @@ plugins {
 apply from: "${rootDir}/gradle/java-module.gradle"
 
 dependencies {
+    implementation project(':MekWarsConnection')
     implementation "org.megamek:megamek"
     implementation 'com.thoughtworks.xstream:xstream:1.4.21'
     implementation 'org.apache.logging.log4j:log4j-api:2.25.5'
@@ -21,5 +22,6 @@ def templates = file("${rootDir}/MekWars")
 test {
     inputs.files(new File(templates, 'server-dist/sentry.properties'),
             new File(templates, 'client-dist/sentry.properties')).withPropertyName('sentrySettings')
+    inputs.dir(new File(templates, 'client-dist/data/rulepresets')).withPropertyName('rulePresets')
     systemProperty 'mekwars.templates', templates
 }

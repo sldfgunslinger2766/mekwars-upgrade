@@ -60,7 +60,7 @@ public class VersionManifest {
     private static final Set<String> UNLISTED_FOLDERS =
           Set.of("logs", "servers", "campaign", "mmconf", "savegames", "runtime", "update-tmp");
     private static final Set<String> UNLISTED_FILES =
-          Set.of("Thumbs.db", "mwconfig.txt", "mwconfig.txt.bak", "files.txt", "Manifest.txt", "units.cache");
+          Set.of("Thumbs.db", "mwconfig.txt", "mwconfig.txt.bak", "known-servers.txt", "files.txt", "Manifest.txt", "units.cache");
 
     public static String separator = "*";
     protected List<FileInfo> fileList_ = new ArrayList<>();
@@ -119,8 +119,8 @@ public class VersionManifest {
         List<String> lines = new ArrayList<>();
         for (Path file : files) {
             String name = root.relativize(file).toString().replace('\\', '/');
-            long crc32 = IOUtil.getCRC32(Files.newInputStream(file));
-            lines.add(String.join(separator, name, name, String.valueOf(crc32), String.valueOf(Files.size(file))));
+            String checksum = IOUtil.getSha256(file);
+            lines.add(String.join(separator, name, name, checksum, String.valueOf(Files.size(file))));
         }
         // Basic folders that should be cleaned up regularly.
         for (String folder : List.of("data/mekfiles", "data/images", "data/boards", "lib")) {
@@ -176,7 +176,7 @@ public class VersionManifest {
         try {
             // comparing the size first saves reading most of the changed files
             boolean isOtherSize = (expected.getSize() > 0) && (Files.size(path) != expected.getSize());
-            return !isOtherSize && (IOUtil.getCRC32(Files.newInputStream(path)) == expected.getCRC32());
+            return !isOtherSize && IOUtil.getSha256(path).equals(expected.getChecksum());
         } catch (NoSuchFileException ex) {
             return false;
         }

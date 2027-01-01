@@ -53,6 +53,9 @@ import mekwars.common.Unit;
 import mekwars.common.util.StringUtils;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sells a unit directly to another player, without the black market.
+ */
 public class DirectSellUnitCommand implements Command {
 
     int accessLevel = 2;
@@ -136,6 +139,10 @@ public class DirectSellUnitCommand implements Command {
         mekwars.server.campaign.SUnit m = pSeller.getUnit(unitid);
         if (m == null) {
             CampaignMain.campaignMain.toUser("AM:Could not find a unit with ID#" + unitid + ".", Username, true);
+            return;
+        }
+
+        if (Answers.refuseMissingFile(m, Username)) {
             return;
         }
 

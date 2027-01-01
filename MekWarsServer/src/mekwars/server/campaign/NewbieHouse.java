@@ -52,6 +52,10 @@ package mekwars.server.campaign;
 import mekwars.common.Unit;
 
 
+/**
+ * The training faction, in which new players start. It gives them random units and lets them exchange these for new
+ * ones a limited number of times. Its planets cannot be conquered.
+ */
 public class NewbieHouse extends NonConqHouse {
 
     /**
@@ -234,7 +238,7 @@ public class NewbieHouse extends NonConqHouse {
         p.stripOfAllUnits(false);
         if (CampaignMain.campaignMain.getBooleanConfig("AllowPersonalPilotQueues")) {
             p.getPersonalPilotQueue().flushQueue();
-            CampaignMain.campaignMain.toUser("PL|PPQ|" + p.getPersonalPilotQueue().toString(true), p.getName(), false);
+            CampaignMain.campaignMain.toUser("PL|PPQ|" + p.getPersonalPilotQueue().toClientText(), p.getName(), false);
         }
 
         getNewSOLUnits(p, houseName);
@@ -244,7 +248,7 @@ public class NewbieHouse extends NonConqHouse {
          * refrain if this is a defection (forceReset), in which case the status
          * will be completely reset during login to newHouse.
          */
-        if (!forceReset) {CampaignMain.campaignMain.toUser("PS|" + p.toString(true), p.getName(), false);}
+        if (!forceReset) {CampaignMain.campaignMain.toUser("PS|" + p.toClientText(), p.getName(), false);}
 
         //inform him of the positive outcome
         return toSend;

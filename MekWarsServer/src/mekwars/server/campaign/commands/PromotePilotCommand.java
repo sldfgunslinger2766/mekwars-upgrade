@@ -57,6 +57,9 @@ import mekwars.server.campaign.pilot.skills.SPilotSkill;
 import mekwars.server.campaign.pilot.skills.TraitSkill;
 import mekwars.server.campaign.pilot.skills.WeaponSpecialistSkill;
 
+/**
+ * Buys a new skill for a pilot, or a better level of a skill, with the experience of the pilot.
+ */
 public class PromotePilotCommand implements Command {
 
     int accessLevel = 0;
@@ -248,26 +251,13 @@ public class PromotePilotCommand implements Command {
         }
 
         cost = PilotUpgradeCost.withDiscount(pilot, cost, settings);
-        boolean isPaidWithCBills = PilotUpgradeCost.isPaidWithCBills(settings);
-        if (isPaidWithCBills) {
-            cost = PilotUpgradeCost.toCBills(cost, settings);
-        }
 
         if (cost <= 0) {
             CampaignMain.campaignMain.toUser("AM:" + pilot.getName() + " can not purchase that skill", Username);
             return;
         }
 
-        if (isPaidWithCBills && (player.getMoney() < cost)) {
-            CampaignMain.campaignMain.toUser("AM:You need " +
-                                                   CampaignMain.campaignMain.moneyOrFluMessage(true, true, cost) +
-                                                   " to train " +
-                                                   pilot.getName() +
-                                                   ".", Username);
-            return;
-        }
-
-        if (!isPaidWithCBills && (pilot.getExperience() < cost)) {
+        if (pilot.getExperience() < cost) {
             CampaignMain.campaignMain.toUser("AM:" +
                                                    pilot.getName() +
                                                    " does not have enough experience to purchase that skill",
@@ -295,30 +285,25 @@ public class PromotePilotCommand implements Command {
             }
         }
 
-        if (isPaidWithCBills) {
-            player.addMoney(-cost);
-        } else {
-            pilot.setExperience(pilot.getExperience() - cost);
-        }
+        pilot.setExperience(pilot.getExperience() - cost);
 
         unit.setPilot(pilot);
+        player.setSave();
 
         CampaignMain.campaignMain.toUser("AM:Skill " +
                                                skill +
                                                " purchased for pilot " +
                                                pilot.getName() +
                                                " for " +
-                                               (isPaidWithCBills ?
-                                                      CampaignMain.campaignMain.moneyOrFluMessage(true, true, cost) :
-                                                      cost + " exp") +
-                                               ".", Username);
-        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toString(true), Username, false);
+                                               cost +
+                                               " exp.", Username);
+        CampaignMain.campaignMain.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(), Username, false);
         //start code section 2 of 2 - Baruk Khazad! 20150929
         // correct the BV of any army which contains the unit
         for (mekwars.server.campaign.SArmy currA : player.getArmies()) {
             if (currA.isUnitInArmy(unit)) {
                 currA.setBV(0);
-                CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toString(true, "%"), player.getName(), false);
+                CampaignMain.campaignMain.toUser("PL|SAD|" + currA.toClientText("%"), player.getName(), false);
                 CampaignMain.campaignMain.getOpsManager().checkOperations(currA, true);
             }
         }

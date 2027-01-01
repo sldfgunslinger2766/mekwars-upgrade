@@ -51,6 +51,10 @@ package mekwars.server.campaign.commands.leader;
 import mekwars.common.util.ComponentToCritsConverter;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sets how many spare parts of a kind the faction makes from its components, and from which type and weight class.
+ * Staff can do this for any faction.
+ */
 public class SetComponentConversionCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = CampaignMain.campaignMain.getIntegerConfig("factionLeaderLevel");

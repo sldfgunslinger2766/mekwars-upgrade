@@ -838,6 +838,24 @@ public class UnitUtils {
     }
 
     /**
+     * Returns the name of a skill level in the settings of the server, as in {@code RegTechRepairCost} or
+     * {@code RewardPointsForVet}. It is not the name that players read, see {@link #techDescription(int)}.
+     *
+     * @param tech one of {@link #TECH_GREEN}, {@link #TECH_REG}, {@link #TECH_VET} or {@link #TECH_ELITE}
+     *
+     * @return the name in the settings, or an empty string if no settings exist for {@code tech}
+     */
+    public static String techConfigName(int tech) {
+        return switch (tech) {
+            case TECH_GREEN -> "Green";
+            case TECH_REG -> "Reg";
+            case TECH_VET -> "Vet";
+            case TECH_ELITE -> "Elite";
+            default -> "";
+        };
+    }
+
+    /**
      * Looks up the localized display name for one of this class's {@code TECH_*} skill-tier constants.
      *
      * @param tech one of {@link #TECH_GREEN}, {@link #TECH_REG}, {@link #TECH_VET}, {@link #TECH_ELITE},
@@ -2190,6 +2208,19 @@ public class UnitUtils {
     }
 
     /**
+     * Checks if a critical slot belongs to a piece of equipment. The slots of systems, such as shoulders, engine and
+     * sensors, have no equipment, and stand in the same locations.
+     *
+     * @param slot  the critical slot, or {@code null} for an empty one
+     * @param mount the equipment
+     *
+     * @return {@code true} if the equipment is in this slot
+     */
+    private static boolean isSlotOf(CriticalSlot slot, Mounted<?> mount) {
+        return (slot != null) && mount.equals(slot.getMount());
+    }
+
+    /**
      * Determines whether a piece of equipment is destroyed beyond repair, versus merely damaged and repairable.
      * A slot flagged "missing" is always destroyed. Otherwise, since a single item of equipment can occupy
      * multiple critical slots (and, if split, span two locations), this counts how many of the mount's own slots
@@ -2224,7 +2255,7 @@ public class UnitUtils {
             int numberOfSlots = unit.getNumberOfCriticalSlots(location);
             for (int slot = 0; slot < numberOfSlots; slot++) {
                 CriticalSlot crit = unit.getCritical(location, slot);
-                if ((crit != null) && crit.getMount().equals(criticalSlot.getMount())) {
+                if (isSlotOf(crit, mount)) {
                     totalCrits++;
                     if (crit.isDamaged()) {
                         damagedCrits++;
@@ -2236,7 +2267,7 @@ public class UnitUtils {
             numberOfSlots = unit.getNumberOfCriticalSlots(location);
             for (int slot = 0; slot < numberOfSlots; slot++) {
                 CriticalSlot crit = unit.getCritical(location, slot);
-                if ((crit != null) && crit.getMount().equals(criticalSlot.getMount())) {
+                if (isSlotOf(crit, mount)) {
                     totalCrits++;
                     if (crit.isDamaged()) {
                         damagedCrits++;
@@ -2250,7 +2281,7 @@ public class UnitUtils {
             int numberOfSlots = unit.getNumberOfCriticalSlots(mount.getLocation());
             for (int slot = 0; slot < numberOfSlots; slot++) {
                 CriticalSlot crit = unit.getCritical(mount.getLocation(), slot);
-                if ((crit != null) && crit.getMount().equals(criticalSlot.getMount())) {
+                if (isSlotOf(crit, mount)) {
                     totalCrits++;
                     if (crit.isDamaged()) {
                         damagedCrits++;
@@ -2306,7 +2337,7 @@ public class UnitUtils {
                 int numberOfSlots = unit.getNumberOfCriticalSlots(location);
                 for (int pos = 0; pos < numberOfSlots; pos++) {
                     CriticalSlot crit = unit.getCritical(location, pos);
-                    if ((crit != null) && crit.getMount().equals(mount)) {
+                    if (isSlotOf(crit, mount)) {
                         if (crit.isDamaged()) {
                             damagedCrits++;
                         }
@@ -2317,7 +2348,7 @@ public class UnitUtils {
                 numberOfSlots = unit.getNumberOfCriticalSlots(location);
                 for (int pos = 0; pos < numberOfSlots; pos++) {
                     CriticalSlot crit = unit.getCritical(location, pos);
-                    if ((crit != null) && crit.getMount().equals(mount)) {
+                    if (isSlotOf(crit, mount)) {
                         if (crit.isDamaged()) {
                             damagedCrits++;
                         }
@@ -2329,7 +2360,7 @@ public class UnitUtils {
                     int numberOfSlots = unit.getNumberOfCriticalSlots(mount.getLocation());
                     for (int pos = 0; pos < numberOfSlots; pos++) {
                         CriticalSlot crit = unit.getCritical(mount.getLocation(), pos);
-                        if ((crit != null) && crit.getMount().equals(mount)) {
+                        if (isSlotOf(crit, mount)) {
                             if (crit.isDamaged()) {
                                 damagedCrits++;
                             }
@@ -2787,12 +2818,36 @@ public class UnitUtils {
      * @return the matching cache entry name, or an empty string if no match is found
      */
     public static String getEntityFileName(Entity entity) {
+        return getEntityFileName(entity, MekSummaryCache.getInstance());
+    }
+
+    /**
+     * Names a unit for the report of a battle. The report must not wait for MegaMek's list of units: MegaMek drops the
+     * list when a battle begins, reading it again can take minutes, and dropping it while somebody waits for it makes
+     * them wait forever.
+     *
+     * @param entity a unit in a battle
+     *
+     * @return the unit file, or the name of the unit if the list is not there. The campaign server finds units by both.
+     */
+    public static String getReportName(Entity entity) {
+        // dropping the list does not empty this object
+        MekSummaryCache units = MekSummaryCache.getInstance();
+        String name = units.isInitialized() ? getEntityFileName(entity, units) : entity.getShortNameRaw();
+        if ((name == null) || name.isBlank()) {
+            name = String.format("%s %s", entity.getChassis(), entity.getModel()).strip();
+        }
+        // these characters separate the parts of a report
+        return name.replaceAll("[*#|]", "");
+    }
+
+    private static String getEntityFileName(Entity entity, MekSummaryCache cache) {
         String unitFile = "";
 
-        MekSummary mekSummary = MekSummaryCache.getInstance().getMek(entity.getShortNameRaw());
+        MekSummary mekSummary = cache.getMek(entity.getShortNameRaw());
 
         if (mekSummary == null) {
-            MekSummary[] units = MekSummaryCache.getInstance().getAllMeks();
+            MekSummary[] units = cache.getAllMeks();
             for (MekSummary unit : units) {
                 if (unit.getModel().trim().equalsIgnoreCase(entity.getModel().trim()) &&
                           unit.getChassis().trim().equalsIgnoreCase(entity.getChassis().trim())) {
@@ -2926,7 +2981,7 @@ public class UnitUtils {
      * @return a MegaMek {@link Crew} representing the unit's pilot
      */
     public static Crew createEntityPilot(Unit mek) {
-        // TODO (Warchest): one pilot stands for the whole crew. Needs real crews, see PilotPersonnel.
+        // TODO (Warchest): one pilot stands for the whole crew, see PilotPersonnel.
         // get and set the options
         Crew pilot;
 

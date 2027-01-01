@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.market.MarketListing;
 
+/**
+ * Takes a unit of the player off the black market. This is no longer possible once somebody has bid on it.
+ */
 public class RecallCommand implements Command {
 
     int accessLevel = 0;

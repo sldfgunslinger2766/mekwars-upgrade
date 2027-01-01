@@ -49,7 +49,7 @@ class ClientCommandFactoryTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "APE", "ARD", "BM", "BT", "CC", "CH", "CS", "DMML", "FSM", "GMEP", "GMP", "GO", "HS",
-                             "HUL", "KI", "LPU", "NU", "OP", "PE", "PF", "PI", "PL", "PM", "PS", "RBP", "RG", "RUD",
+                             "BSR", "HUL", "KI", "LPU", "NU", "OP", "PE", "PF", "PI", "PL", "PM", "PS", "RBP", "RG", "RUD",
                              "SAS", "SBT", "SL", "SM", "SP", "SSC", "UC", "UG", "US" })
     void everyTokenHasAHandler(String token) {
         assertNotNull(ClientCommandFactory.create(token, client));

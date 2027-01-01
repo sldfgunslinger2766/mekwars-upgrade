@@ -64,6 +64,7 @@ import java.io.IOException;
 
 import megamek.logging.MMLogger;
 import mekwars.common.threads.ThreadManager;
+import mekwars.server.util.SocketCloser;
 
 /**
  * The keeper of the Socket on the server side. Spawns a thread for reading from the socket.
@@ -100,6 +101,7 @@ public class ConnectionHandler extends AbstractConnectionHandler {
 
         _client = client;
         _socket = socket;
+        SocketCloser.limitClosingTime(socket);
         // _socket.setKeepAlive(true);
 
         // _socket.setTcpNoDelay(true);
@@ -160,6 +162,15 @@ public class ConnectionHandler extends AbstractConnectionHandler {
 
     }// end init()
 
+    /**
+     * Lets the client send longer messages after it has signed on.
+     *
+     * @param maximumLength the characters that a message may have
+     */
+    void setMaximumLineLength(int maximumLength) {
+        _reader.setMaximumLineLength(maximumLength);
+    }
+
     @Override
     public void queueMessage(String message) {
         if (_writer != null) {
@@ -202,13 +213,9 @@ public class ConnectionHandler extends AbstractConnectionHandler {
 
             // _dispatcher.removeHandler(this);
 
-            try {
-                _socket.close();
-            } catch (java.io.IOException e) {
-                LOGGER.error("connection shutdown due to error");
-                LOGGER.error(e, "");
-            }
+            SocketCloser.close(_socket);
         }
+        _client.connectionClosed();
 
         super.shutdown(notify);
     }// end shutdown()

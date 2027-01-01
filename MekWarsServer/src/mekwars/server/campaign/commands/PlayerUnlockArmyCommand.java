@@ -35,6 +35,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Unlocks an army that the player had locked against changes by mistake.
+ */
 public class PlayerUnlockArmyCommand implements Command {
     int accessLevel = 0;
     String syntax = "";
@@ -72,6 +75,7 @@ public class PlayerUnlockArmyCommand implements Command {
             return;
         }
         army.setPlayerLock(aid, false);
+        p.setSave();
         CampaignMain.campaignMain.toUser("AM:Army " + army.getID() + " unlocked.", Username, true);
     }
 

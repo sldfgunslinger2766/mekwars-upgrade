@@ -34,6 +34,7 @@
 package mekwars.server.campaign.operations;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.AdditionalMatchers.gt;
 import static org.mockito.AdditionalMatchers.lt;
@@ -72,6 +73,7 @@ import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.TestCampaign;
+import mekwars.server.campaign.months.PlayerMonth;
 import mekwars.server.campaign.pilot.SPilot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -414,6 +416,52 @@ class ShortResolverTest {
     }
 
     @Test
+    void battleOpensTheDowntimeOfBothPlayers() {
+        useMonths();
+
+        resolve("Hanse", unit(1, "Hanse", SURVIVED), unit(2, "Romano", SURVIVED));
+
+        for (SPlayer player : List.of(hanse, romano)) {
+            assertTrue(player.getPlayerMonth().isDowntime());
+            verify(player).setFighting(false, true);
+            verify(player, never()).setFighting(false);
+            verify(player, never()).setActive(false);
+        }
+    }
+
+    @Test
+    void battleWithoutDestructionTakesNoTime() {
+        useMonths();
+        set("NoDestructionMode", true);
+
+        resolve("Hanse", unit(1, "Hanse", SURVIVED), unit(2, "Romano", SURVIVED));
+
+        assertFalse(hanse.getPlayerMonth().isDowntime());
+        verify(hanse).setFighting(false);
+    }
+
+    @Test
+    void disconnectionOpensTheDowntimeOfBothPlayers() {
+        useMonths();
+
+        new ShortResolver().resolveShortAttack(operation, battle, "Hanse", "Romano");
+
+        assertTrue(hanse.getPlayerMonth().isDowntime());
+        assertTrue(romano.getPlayerMonth().isDowntime());
+        verify(hanse).setFighting(false, true);
+    }
+
+    /** Turns on campaign months; both players are ready for battle. */
+    private void useMonths() {
+        campaign.set("UseCampaignMonths", true).set("ForcedDeactivation", true);
+        for (SPlayer player : List.of(hanse, romano)) {
+            PlayerMonth month = new PlayerMonth();
+            month.load("cm:3:false:false");
+            when(player.getPlayerMonth()).thenReturn(month);
+        }
+    }
+
+    @Test
     void playerWhoDisconnectsGetsLessPay() {
         campaign.set("DisconnectionPayPercentage", 50);
         set("BaseAttackerPayCBills", 100);
@@ -423,6 +471,29 @@ class ShortResolverTest {
 
         verify(hanse).addMoney(100);
         verify(romano).addMoney(50);
+        verify(battle).changeStatus(ShortOperation.STATUS_FINISHED);
+    }
+
+    /** The server resolves all battles with the same resolver, so it must not mix them up. */
+    @Test
+    void unitOfAMissingPlayerDoesNotGoToTheWinnerOfThePreviousBattle() {
+        campaign.set("DisconnectionAddUnitsDestroyed", 0).set("DisconnectionAddUnitsSalvage", 1);
+        roll(0);
+        SUnit lost = unit(2);
+        when(romano.getUnit(2)).thenReturn(lost);
+        when(defenders.getUnits()).thenReturn(new Vector<>(List.of(lost)));
+        SPlayer victor = campaign.mockPlayer("Victor", davion);
+        ShortOperation previous = mock(ShortOperation.class);
+        when(previous.getStatus()).thenReturn(ShortOperation.STATUS_FINISHED);
+        when(previous.getWinners()).thenReturn(new TreeMap<>(Map.of("victor", victor)));
+        ShortResolver resolver = new ShortResolver();
+        resolver.resolveShortAttack(operation, previous, "");
+
+        resolver.resolveShortAttack(operation, battle, "Hanse", "Romano");
+
+        verify(victor, never()).addUnit(any(SUnit.class), anyBoolean());
+        verify(romano).removeUnit(2, false);
+        verify(hanse).addUnit(lost, true);
         verify(battle).changeStatus(ShortOperation.STATUS_FINISHED);
     }
 

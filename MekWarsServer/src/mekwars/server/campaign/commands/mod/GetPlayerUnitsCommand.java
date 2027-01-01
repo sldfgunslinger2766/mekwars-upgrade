@@ -53,6 +53,9 @@ import megamek.common.units.Infantry;
 import mekwars.common.Unit;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Sends the client a list of a player's units, from which a moderator chooses one for another command.
+ */
 public class GetPlayerUnitsCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.MODERATOR;

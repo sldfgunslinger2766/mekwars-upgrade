@@ -59,6 +59,10 @@ import mekwars.common.Terrain;
 import mekwars.server.campaign.CampaignMain;
 
 
+/**
+ * Adds a terrain to a planet, with its advanced terrain and the chance that a battle takes place there. The terrain can
+ * also be a static map.
+ */
 public class AdminCreateTerrainCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(AdminCreateTerrainCommand.class);
 

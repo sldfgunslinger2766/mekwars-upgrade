@@ -66,11 +66,15 @@ import javax.swing.*;
 import javax.swing.border.EtchedBorder;
 
 import megamek.logging.MMLogger;
+import mekwars.common.BuildingWithoutFactory;
 import mekwars.common.Unit;
 import mekwars.common.VerticalLayout;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.SpringLayoutHelper;
 
+/**
+ * Window in which administrators change the settings of one faction, which take precedence over those of the server.
+ */
 public final class FactionConfigurationDialog implements ActionListener {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.FactionConfigurationDialog");
@@ -3660,6 +3664,7 @@ public final class FactionConfigurationDialog implements ActionListener {
         baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedPersonalProductionMultipliersWill.toolTip"));
         baseCheckBox.setName("ShowOutputMultiplierOnTick");
         prodCBoxSpring.add(baseCheckBox);
+        addBoxesWithoutFactory(prodCBoxSpring);
 
 
         //lay out the springs
@@ -3667,7 +3672,7 @@ public final class FactionConfigurationDialog implements ActionListener {
         SpringLayoutHelper.setupSpringGrid(salesSpringPanel, 4, 2);
         SpringLayoutHelper.setupSpringGrid(apSpringPanel, 5, 2);
         SpringLayoutHelper.setupSpringGrid(prodMiscPanel, 2);
-        SpringLayoutHelper.setupSpringGrid(prodCBoxSpring, 1, 4);
+        SpringLayoutHelper.setupSpringGrid(prodCBoxSpring, 4);
 
         //finalize the layout
         JPanel prodGrid = new JPanel(new GridLayout(3, 2));
@@ -4570,6 +4575,24 @@ public final class FactionConfigurationDialog implements ActionListener {
         } else if (command.equals(cancelCommand)) {
             pane.setValue(cancelButton);
             dialog.dispose();
+        }
+    }
+
+    /** Adds the check boxes that let factions build units without a factory: one for all types, and one for each. */
+    private static void addBoxesWithoutFactory(JPanel panel) {
+        String toolTip = MESSAGES.getString("buildWithoutFactory.toolTip");
+        JCheckBox allTypes = new JCheckBox();
+        allTypes.setName(BuildingWithoutFactory.ALL_TYPES);
+        allTypes.setToolTipText(MESSAGES.getString("buildAllWithoutFactory.toolTip"));
+        panel.add(new JLabel(MESSAGES.getString("buildAllWithoutFactory"), SwingConstants.TRAILING));
+        panel.add(allTypes);
+        for (int unitType = 0; unitType < Unit.TOTAL_TYPES; unitType++) {
+            JCheckBox checkBox = new JCheckBox();
+            checkBox.setName(BuildingWithoutFactory.getSetting(unitType));
+            checkBox.setToolTipText(toolTip);
+            String label = MESSAGES.getString("buildWithoutFactory").formatted(Unit.getTypeClassDesc(unitType));
+            panel.add(new JLabel(label, SwingConstants.TRAILING));
+            panel.add(checkBox);
         }
     }
 }

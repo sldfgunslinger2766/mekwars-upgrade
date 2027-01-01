@@ -237,29 +237,43 @@ public class Army {
     }
 
     /**
-     * Serializes this army to a single delimited line of text for transmission over the wire protocol (the
-     * server sends army data to clients this way). Fields are appended in a fixed order: id; (if
-     * {@code toClient}) BV and lock state; name (or a single space if blank); lower/upper limiters; unit count
-     * followed by each unit's id; C3 network entry count followed by each (slaveId, masterId) pair; op-force
-     * size; commander count followed by each commander id; player-lock flag; disabled flag. Every value,
-     * including the very last one, is followed by a trailing {@code delimiter}. There is no corresponding
-     * "fromString" method on this base class - decoding is implemented by the client/server subclasses
-     * ({@code CArmy}/{@code SArmy}), so this format must stay in sync with their parsers.
+     * Writes the army as a message to the client, which also shows the battle value and whether the army is locked. The
+     * fields are read by their order ({@code CArmy}), so it must not change. Each field ends with the delimiter.
      *
-     * @param toClient whether to include the client-relevant BV and lock-state fields.
-     * @param delimiter the field separator to use (e.g. a control character reserved by the protocol).
-     * @return the encoded line, NOT terminated by a newline.
+     * @param delimiter the text between the fields
+     *
+     * @return the text, without a line break
      */
-    public String toString(boolean toClient, String delimiter) {
+    public String toClientText(String delimiter) {
         StringBuilder result = new StringBuilder();
         result.append(getID());
         result.append(delimiter);
-        if (toClient) {
-            result.append(getBV());
-            result.append(delimiter);
-            result.append(isLocked());
-            result.append(delimiter);
-        }
+        result.append(getBV());
+        result.append(delimiter);
+        result.append(isLocked());
+        result.append(delimiter);
+        appendContents(result, delimiter);
+        return result.toString();
+    }
+
+    /**
+     * Writes the army for the file of its player. The fields are read by their order ({@code SArmy}), so it must not
+     * change. Each field ends with the delimiter.
+     *
+     * @param delimiter the text between the fields
+     *
+     * @return the text, without a line break
+     */
+    public String toSaveText(String delimiter) {
+        StringBuilder result = new StringBuilder();
+        result.append(getID());
+        result.append(delimiter);
+        appendContents(result, delimiter);
+        return result.toString();
+    }
+
+    /** Adds what the client and the file both need. */
+    private void appendContents(StringBuilder result, String delimiter) {
         if (!getName().isEmpty()) {
             result.append(getName());
         } else {
@@ -298,7 +312,19 @@ public class Army {
         result.append(delimiter);
         result.append(armyDisabled);
         result.append(delimiter);
-        return result.toString();
+    }
+
+    /**
+     * @param toClient  {@code true} for the message to the client, {@code false} for the saved text
+     * @param delimiter the text between the fields
+     *
+     * @return the text
+     *
+     * @deprecated use {@link #toClientText(String)} or {@link #toSaveText(String)}
+     */
+    @Deprecated(since = "0.8.0", forRemoval = true)
+    public String toString(boolean toClient, String delimiter) {
+        return toClient ? toClientText(delimiter) : toSaveText(delimiter);
     }
 
     /**

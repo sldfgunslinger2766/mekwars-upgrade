@@ -75,10 +75,6 @@ READ, WITHOUT A TEST
     MWServ.clientLogin, and "kill" is also used to end the connection of banned players, who would then stay out for
     two hours after the end of a short ban.
 
-52. Automatic battles                                                   campaign/autoresolve
-    BattleResolver rolls 1 to 5 instead of 1 to 6, adds the modifiers of all weapons, and stops at the first weapon out
-    of range. The feature looks unfinished; it has no tests. Left alone on purpose.
-
 66. Smaller observations in Common; check the intention first           Common/src/mekwars/common
     a) (corrected)
     b) CCampaign.decodeCommand has a case "stringTokenizer", probably a wrong renaming of "ST". The server sends no
@@ -110,4 +106,3 @@ READ, WITHOUT A TEST
     j) (corrected)
     k) (corrected)
     l) (corrected)
-

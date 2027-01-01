@@ -68,13 +68,30 @@ import mekwars.server.campaign.SPlayer;
 public class RepairTrackingThread extends Thread {
     private static final MMLogger LOGGER = MMLogger.create(RepairTrackingThread.class);
 
-    private final Vector<Repair> repairList = new Vector<>(1, 1);
+    private final Vector<Repair> repairList;
     private final long repairTime;
 
 
     public RepairTrackingThread(long Time) {
+        this(Time, new Vector<>(1, 1));
+    }
+
+    private RepairTrackingThread(long time, Vector<Repair> repairs) {
         super("Repair Tracking Thread");
-        repairTime = Time;
+        repairTime = time;
+        repairList = repairs;
+    }
+
+    /**
+     * Makes a thread that goes on with the repairs of this one, which must have ended. Both use the same list, so that
+     * no repair is lost that a player orders at this moment.
+     *
+     * @param time the time between two checks of the repairs, in milliseconds
+     *
+     * @return the new thread, which is not started yet
+     */
+    public RepairTrackingThread createSuccessor(long time) {
+        return new RepairTrackingThread(time, repairList);
     }
 
     public static Repair Repair(SPlayer player, int unitID, boolean armor, int location, int slot, int techType,
@@ -347,7 +364,7 @@ public class RepairTrackingThread extends Thread {
                     repairOrder.stopRepair();
                     getRepairList().removeElement(repairOrder);
                     unit.setEntity(repairOrder.getUnit());
-                    CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toString(true),
+                    CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toClientText(),
                           player.getName(),
                           false);
                     return;
@@ -379,7 +396,7 @@ public class RepairTrackingThread extends Thread {
         try {
             mekwars.server.campaign.SUnit unit = player.getUnit(unitID);
             unit.setPilotIsRepairing(false);
-            CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toString(true),
+            CampaignMain.campaignMain.toUser("PL|UU|" + unitID + "|" + unit.toClientText(),
                   player.getName(),
                   false);
         } catch (Exception ex) {}

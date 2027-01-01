@@ -58,9 +58,9 @@ import mekwars.common.campaign.pilot.skills.PilotSkill;
  * 20 KB, against thousands of pilots in a campaign. It has no MekHQ {@code Campaign}, so methods that need one (such as
  * {@code awardXP} and {@code writeToXML}) cannot be used.</p>
  */
-// TODO (Warchest): MekWars has one pilot for the whole crew of a unit. The Warchest conversion needs real crews, with a
-//  role of MekHQ for each seat (driver, gunner, vessel crew and so on). This class and all places that use
-//  CrewType.SINGLE for a pilot (UnitUtils.createEntityPilot, SUnit.setPilot) have to change then.
+// TODO (Warchest): one pilot stands for the whole crew of a unit, which is enough for the rules of the Chaos Campaign.
+//  Every crew needs a fixed type, and a unit may only take crews of its type. Only units with several pilots (such as tripods
+//  and QuadVees) need more than one entry; UnitUtils.createEntityPilot and SUnit.setPilot have to change for them.
 public final class PilotPersonnel {
     private static boolean areFactionsLoaded = false;
 

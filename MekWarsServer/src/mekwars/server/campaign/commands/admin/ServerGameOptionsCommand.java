@@ -57,6 +57,9 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Stores the MegaMek game options that the client of an administrator sends, for the battles of the campaign.
+ */
 public class ServerGameOptionsCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

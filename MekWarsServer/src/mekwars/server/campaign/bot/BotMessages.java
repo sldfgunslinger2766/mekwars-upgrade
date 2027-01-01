@@ -39,7 +39,7 @@ import java.util.ResourceBundle;
 /**
  * What players read about bot players, from {@code messages.properties} in this package.
  */
-final class BotMessages {
+public final class BotMessages {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.server.campaign.bot.messages");
 
     private BotMessages() {}
@@ -50,7 +50,7 @@ final class BotMessages {
      *
      * @return the text
      */
-    static String get(String key, Object... arguments) {
+    public static String get(String key, Object... arguments) {
         return MessageFormat.format(MESSAGES.getString(key), arguments);
     }
 }

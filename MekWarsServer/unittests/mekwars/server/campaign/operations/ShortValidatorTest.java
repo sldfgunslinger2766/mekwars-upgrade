@@ -325,6 +325,20 @@ class ShortValidatorTest {
     }
 
     @Test
+    void newSinglePlayerFactionCannotBeAttacked() {
+        SHouse owner = mock(SHouse.class);
+        when(owner.isSinglePlayerFaction()).thenReturn(true);
+        when(owner.getProtectedUntil()).thenReturn(System.currentTimeMillis() + 60_000);
+        SPlanet planet = planet(100);
+        when(planet.getOwner()).thenReturn(owner);
+
+        assertEquals(List.of(SFAIL_ATTACK_PROTECTED), range("", planet));
+
+        when(owner.getProtectedUntil()).thenReturn(System.currentTimeMillis() - 1);
+        assertEquals(List.of(), range("", planet));
+    }
+
+    @Test
     void operationCanChooseItsPlanets() {
         SPlanet plain = planet(100);
         SPlanet special = planet(100);

@@ -52,6 +52,9 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.common.Influences;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Creates the training faction, named by the setting {@code NewbieHouseName}, and its planet Solaris VII.
+ */
 public class AdminCreateSolarisCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

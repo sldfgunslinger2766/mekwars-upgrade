@@ -52,6 +52,9 @@ import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.util.StringUtil;
 
+/**
+ * Gives a player some time after a battle to scrap salvaged units for money. The total payment has a limit.
+ */
 public class OpsScrapThread extends Thread {
     private static final MMLogger LOGGER = MMLogger.create(OpsScrapThread.class);
 
@@ -122,7 +125,7 @@ public class OpsScrapThread extends Thread {
             }
 
             currU.setScrappableFor(-1);
-            CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toString(true),
+            CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toClientText(),
                   playerName,
                   false);
         }
@@ -184,7 +187,7 @@ public class OpsScrapThread extends Thread {
             }
             currU.setScrappableFor(maxScrapValue);
             salvagedUnits.put(currID, toReplace.get(currID));
-            CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toString(true),
+            CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toClientText(),
                   playerName,
                   false);
         }
@@ -220,7 +223,7 @@ public class OpsScrapThread extends Thread {
             }
 
             currU.setScrappableFor(salvagedUnits.get(currID));
-            CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toString(true),
+            CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toClientText(),
                   playerName,
                   false);
         }
@@ -269,7 +272,7 @@ public class OpsScrapThread extends Thread {
             currU.setScrappableFor(-1);
 
             if (shouldGetText) {
-                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toString(true),
+                CampaignMain.campaignMain.toUser("PL|UU|" + currU.getId() + "|" + currU.toClientText(),
                       playerName,
                       false);
                 scrappablesRemaining = true;

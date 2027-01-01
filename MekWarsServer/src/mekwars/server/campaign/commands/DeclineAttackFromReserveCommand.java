@@ -49,6 +49,9 @@ package mekwars.server.campaign.commands;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.ReserveProposal;
 
+/**
+ * Refuses an attack that another player proposed while both are in reserve.
+ */
 public class DeclineAttackFromReserveCommand implements Command {
 
     int accessLevel = 2;

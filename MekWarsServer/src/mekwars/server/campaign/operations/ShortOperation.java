@@ -51,9 +51,12 @@ import java.awt.Dimension;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.Locale;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.Vector;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import megamek.common.planetaryConditions.Atmosphere;
@@ -78,19 +81,21 @@ import mekwars.common.util.StringUtils;
 import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.AutoArmy;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.PlayerLogo;
 import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SPlanet;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
-import mekwars.server.campaign.autoresolve.BattleResolver;
 import mekwars.server.campaign.bot.BotPlayers;
-import mekwars.server.campaign.operations.resolvers.NewShortResolver;
-import mekwars.server.campaign.operations.resolvers.ShortOpPlayers;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.util.StringUtil;
 
 // IMPORTS
 
+/**
+ * One battle of the campaign, from the attack to the payment. It holds the players, their armies, the planet and the
+ * status, and sends the players and the host what they need to play it in MegaMek.
+ */
 public class ShortOperation implements Comparable<Object> {
     private static final MMLogger LOGGER = MMLogger.create(ShortOperation.class);
     // IVARS
@@ -117,6 +122,8 @@ public class ShortOperation implements Comparable<Object> {
     private final PlanetEnvironment playEnvironment;
     private final StringBuilder cityBuilder = new StringBuilder();
     private final TreeSet<String> cancellingPlayers = new TreeSet<>();
+    /** The names, in lower case, of the hosts that fighters of this operation have joined. Several threads use it. */
+    private final Set<String> battleHosts = ConcurrentHashMap.newKeySet();
     /*
      * For the time being, we're only allowing 1 v 1 games. This will change in
      * the future, and MOST of the code is already multiplayer friendly.
@@ -211,7 +218,6 @@ public class ShortOperation implements Comparable<Object> {
     private int playersReported = 0;
     private String bots;
     private String botTeams;
-    private NewShortResolver resolver;
 
 
     /** Whether somebody has already taken the defense, so that a player and a bot cannot both do it */
@@ -333,34 +339,6 @@ public class ShortOperation implements Comparable<Object> {
 
     }
 
-    private void submitPlayerList() {
-        ShortOpPlayers sop = new ShortOpPlayers();
-        java.util.HashMap<Integer, java.util.Vector<SPlayer>> teams = new java.util.HashMap<>();
-
-        for (String pName : getAllPlayerNames()) {
-            SPlayer p = CampaignMain.campaignMain.getPlayer(pName);
-            int teamID = p.getTeamNumber();
-
-            if (teams.containsKey(teamID)) {
-                teams.get(teamID).add(p);
-            } else {
-                java.util.Vector<SPlayer> v = new java.util.Vector<>();
-                v.add(p);
-                teams.put(teamID, v);
-            }
-        }
-
-        // Now, add the teams to sop
-        for (int teamID : teams.keySet()) {
-            sop.addTeam(teamID, teams.get(teamID));
-        }
-
-        resolver = new NewShortResolver(shortID, targetWorld, this, sop);
-
-
-        sop.reportTeams();
-    }
-
     /**
      * Method which removes an attacker, and all of his armies, from a ShortOperation.
      */
@@ -388,6 +366,11 @@ public class ShortOperation implements Comparable<Object> {
      */
     public boolean claimDefense() {
         return isDefenseClaimed.compareAndSet(false, true);
+    }
+
+    /** Lets others defend, because the player who took the defense cannot. */
+    public void releaseDefense() {
+        isDefenseClaimed.set(false);
     }
 
     /**
@@ -556,14 +539,6 @@ public class ShortOperation implements Comparable<Object> {
                               currP);
                     }
                 }
-                return;
-            }
-
-            //Should the battle be auto resolved?
-            if (operation.getBooleanValue("AutoResolveBattle")) {
-                currentStatus = STATUS_IN_PROGRESS;
-                switchPlayerStatusToFighting();
-                BattleResolver.getInstance().resolve(this);
                 return;
             }
 
@@ -1222,8 +1197,6 @@ public class ShortOperation implements Comparable<Object> {
              */
             currentStatus = STATUS_IN_PROGRESS;
             switchPlayerStatusToFighting();
-            // Build player list and submit to NewShortResolver
-            submitPlayerList();
 
             /*
              * Send GameOptions to the player.
@@ -1458,39 +1431,7 @@ public class ShortOperation implements Comparable<Object> {
                 gameOptions.append("|exclusive_db_deployment|false");
             }
 
-            // Check if this operation is using victory conditions. If so then
-            // Send the pertinent data.
-            if (((operation.getIntValue("NumberOfVictoryConditions") > 0) &&
-                       (operation.getBooleanValue("UseDestroyEnemyBV"))) ||
-                      operation.getBooleanValue("UseBVRatioPercent") ||
-                      operation.getBooleanValue("UseUnitCommander") ||
-                      operation.getBooleanValue("UseGameTurnLimit") ||
-                      operation.getBooleanValue("UseKillCount")) {
-                gameOptions.append("|check_victory|true");
-                gameOptions.append("|achieve_conditions|");
-                gameOptions.append(operation.getValue("NumberOfVictoryConditions"));
-                gameOptions.append("|use_bv_destroyed|");
-                gameOptions.append(operation.getValue("UseDestroyEnemyBV"));
-                gameOptions.append("|bv_destroyed_percent|");
-                gameOptions.append(operation.getValue("DestroyEnemyBV"));
-                gameOptions.append("|use_bv_ratio|");
-                gameOptions.append(operation.getValue("UseBVRatioPercent"));
-                gameOptions.append("|bv_ratio_percent|");
-                gameOptions.append(operation.getValue("BVRatioPercent"));
-                gameOptions.append("|commander_killed|");
-                gameOptions.append(operation.getValue("UseUnitCommander"));
-                gameOptions.append("|use_game_turn_limit|");
-                gameOptions.append(operation.getValue("UseGameTurnLimit"));
-                gameOptions.append("|game_turn_limit|");
-                gameOptions.append(operation.getValue("GameTurnLimit"));
-                gameOptions.append("|use_kill_count|");
-                gameOptions.append(operation.getValue("UseKillCount"));
-                gameOptions.append("|game_kill_count|");
-                gameOptions.append(operation.getValue("KillCount"));
-            } else {
-                gameOptions.append(
-                      "|check_victory|true|use_bv_destroyed|false|use_bv_ratio|false|use_game_turn_limit|false|use_kill_count|false");
-            }
+            gameOptions.append(VictoryOptions.get(operation, isBotBattle()));
 
             // if you're using bots then turn off exclusive db deployment.
             if (operation.getBooleanValue("BotControlsAll") || operation.getBooleanValue("BotsAllOnSameTeam")) {
@@ -1611,7 +1552,10 @@ public class ShortOperation implements Comparable<Object> {
                 // send options
                 CampaignMain.campaignMain.toUser(gameOptions.toString(), currN, false);
                 CampaignMain.campaignMain.getServer().sendHiddenUnitsLimit(currN);
+                CampaignMain.campaignMain.getServer().sendBotSurrenderRule(currN);
+                CampaignMain.campaignMain.getServer().sendMapAllowance(currN);
                 CampaignMain.campaignMain.getServer().sendGameMasterPermission(currN);
+                CampaignMain.campaignMain.getServer().sendBattleRole(currN);
 
                 // send terrain
                 if (aTerrain != null) {
@@ -1823,8 +1767,8 @@ public class ShortOperation implements Comparable<Object> {
         mekwars.server.campaign.SPlayer firstDefPlayer = CampaignMain.campaignMain.getPlayer(firstDefendName);
 
         // Players logo stores House logo as default if they don't have one.
-        String attackLogo = "<img height=\"150\" width=\"150\" src =\"" + firstAttPlayer.getMyLogo() + "\">";
-        String defendLogo = "<img height=\"150\" width=\"150\" src =\"" + firstDefPlayer.getMyLogo() + "\">";
+        String attackLogo = PlayerLogo.toHtml(firstAttPlayer);
+        String defendLogo = PlayerLogo.toHtml(firstDefPlayer);
 
         // save the logo string ...
         String logos = attackLogo + " vs " + defendLogo + "<br>";
@@ -2750,6 +2694,26 @@ public class ShortOperation implements Comparable<Object> {
     }
 
     /**
+     * Notes that a fighter of this operation has joined a host, which may then report the result.
+     *
+     * @param hostName the name of the host
+     */
+    public void addBattleHost(String hostName) {
+        battleHosts.add(hostName.toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * The answer stays {@code true} after all fighters have left the host, because the report can come later.
+     *
+     * @param hostName the name of a host
+     *
+     * @return {@code true} if a fighter of this operation has joined the host
+     */
+    public boolean isBattleHost(String hostName) {
+        return battleHosts.contains(hostName.toLowerCase(Locale.ROOT));
+    }
+
+    /**
      * Method which loops through the player collection looking for a given SPlayer.
      */
     public boolean hasPlayer(mekwars.server.campaign.SPlayer p) {
@@ -3402,7 +3366,7 @@ public class ShortOperation implements Comparable<Object> {
                 units.addAll(preCapturedUnits);
             }
             for (mekwars.server.campaign.SUnit unit : units) {
-                returnString.append(unit.toString(true));
+                returnString.append(unit.toClientText());
                 returnString.append("|");
             }
         } else if (unitsStolenBeforeFight) {
@@ -3410,7 +3374,7 @@ public class ShortOperation implements Comparable<Object> {
             preCapturedUnits.addAll(getPreOperationUnits(o));
 
             for (mekwars.server.campaign.SUnit unit : preCapturedUnits) {
-                returnString.append(unit.toString(true));
+                returnString.append(unit.toClientText());
                 returnString.append("|");
             }
 

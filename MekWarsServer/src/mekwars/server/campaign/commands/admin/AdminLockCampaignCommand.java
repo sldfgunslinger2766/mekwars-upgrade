@@ -50,6 +50,10 @@ package mekwars.server.campaign.commands.admin;
 import mekwars.common.House;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Locks the campaign: all active players return to reserve, and nobody can activate until {@code AdminUnlockCampaign}
+ * ends the lock.
+ */
 public class AdminLockCampaignCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

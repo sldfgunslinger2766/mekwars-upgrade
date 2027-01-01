@@ -52,6 +52,9 @@ import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 
 // AdminLockPlanet#Planet#factory#true/false
+/**
+ * Locks a factory by giving it a very long refresh time, or unlocks it again.
+ */
 public class AdminLockFactoryCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(AdminLockFactoryCommand.class);
 

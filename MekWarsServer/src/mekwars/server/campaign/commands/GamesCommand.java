@@ -49,6 +49,9 @@ package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Lists the battles that are running and those that have ended, for all factions or only for one.
+ */
 public class GamesCommand implements Command {
 
     int accessLevel = 0;

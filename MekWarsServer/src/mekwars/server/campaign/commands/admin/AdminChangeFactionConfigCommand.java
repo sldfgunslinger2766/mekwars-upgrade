@@ -55,6 +55,10 @@ package mekwars.server.campaign.commands.admin;
 
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Changes one setting of a faction on the running server. It does not report this to the staff, because the
+ * configuration window sends many of these commands.
+ */
 public class AdminChangeFactionConfigCommand implements mekwars.server.campaign.commands.Command {
 
     int accessLevel = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;

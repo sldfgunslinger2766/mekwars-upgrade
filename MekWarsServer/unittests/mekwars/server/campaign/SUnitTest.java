@@ -50,15 +50,18 @@ import java.util.Random;
 import java.util.Vector;
 
 import megamek.client.Client;
+import megamek.common.equipment.EquipmentType;
 import megamek.common.game.Game;
 import megamek.common.units.BipedMek;
 import megamek.common.units.Entity;
+import megamek.common.units.Mek;
 import megamek.common.units.Tank;
 import mekwars.common.CampaignData;
 import mekwars.common.Unit;
 import mekwars.common.campaign.operations.DefaultOperation;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.common.campaign.targetsystems.TargetSystem;
+import mekwars.common.util.UnitUtils;
 import mekwars.server.campaign.pilot.SPilot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -98,7 +101,7 @@ class SUnitTest {
         unit.setChristmasUnit(true);
         unit.getPilot().setExperience(33);
         ((SPilot) unit.getPilot()).setPilotId(9);
-        String text = unit.toString(false);
+        String text = unit.toSaveText();
 
         SUnit loaded = load(text);
 
@@ -117,7 +120,7 @@ class SUnitTest {
         assertEquals(60, loaded.getLifeTimeRepairCost());
         assertTrue(loaded.isChristmasUnit());
         assertEquals(unit, loaded);
-        assertEquals(text, loaded.toString(false));
+        assertEquals(text, loaded.toSaveText());
         assertEquals(18, campaign.main().getCurrentUnitID(), "the next new unit gets a free number");
     }
 
@@ -214,11 +217,11 @@ class SUnitTest {
     void bannedTargetingSystemIsNotInstalled() {
         campaign.main().getData().getBannedTargetingSystems().add(TargetSystem.TS_TYPE_LONG);
         SUnit unit = unit(17, createMek());
-        String text = unit.toString(false);
+        String text = unit.toSaveText();
 
         unit.setTargetSystem(TargetSystem.TS_TYPE_LONG);
 
-        assertEquals(text, unit.toString(false));
+        assertEquals(text, unit.toSaveText());
     }
 
     private static Entity createMek() {
@@ -264,15 +267,100 @@ class SUnitTest {
     void wrongWeightClassesOfSavedUnitsAreCorrected() {
         SUnit present = unit(17, createMek());
         present.setWeightClass(Unit.HEAVY);
-        assertEquals(Unit.HEAVY, load(present.toString(false)).getWeightClass(), "other units keep their class");
+        assertEquals(Unit.HEAVY, load(present.toSaveText()).getWeightClass(), "other units keep their class");
         present.setChristmasUnit(true);
-        assertEquals(Unit.MEDIUM, load(present.toString(false)).getWeightClass());
+        assertEquals(Unit.MEDIUM, load(present.toSaveText()).getWeightClass());
 
         Entity superHeavy = createMek();
         superHeavy.setWeight(150);
         SUnit unit = unit(18, superHeavy);
         unit.setWeightClass(Unit.LIGHT);
-        assertEquals(Unit.ASSAULT, load(unit.toString(false), superHeavy).getWeightClass());
+        assertEquals(Unit.ASSAULT, load(unit.toSaveText(), superHeavy).getWeightClass());
+    }
+
+    @Test
+    void unitWithoutItsFileKeepsItsDetails() throws Exception {
+        SUnit unit = unit(17, createMekWithAmmo(2));
+        unit.setWeightClass(Unit.ASSAULT);
+        unit.setProducer("Built by Davion");
+        ((SPilot) unit.getPilot()).setPilotId(9);
+        unit.getEntity().getAmmo().getFirst().setShotsLeft(3);
+        unit.setTargetSystem(TargetSystem.TS_TYPE_LONG);
+        unit.setLastCombatPilot(4);
+        unit.setRepairCosts(5, 60);
+        String text = unit.toSaveText();
+
+        SUnit missing = load(text, UnitUtils.createOMG());
+
+        assertTrue(missing.isOMGUnit());
+        assertEquals(Unit.LIGHT, missing.getWeightClass(), "the error unit is a light Mek for the players");
+        assertTrue(missing.getProducer().contains("Test.mtf"));
+        assertEquals(text, missing.toSaveText());
+        assertEquals(text, load(missing.toSaveText(), UnitUtils.createOMG()).toSaveText(), "after several starts");
+
+        SUnit restored = load(missing.toSaveText(), createMekWithAmmo(2));
+        assertEquals(text, restored.toSaveText());
+        assertEquals(Unit.ASSAULT, restored.getWeightClass());
+        assertEquals("Built by Davion", restored.getProducer());
+        assertEquals(3, restored.getEntity().getAmmo().getFirst().getUsableShotsLeft());
+        assertEquals(TargetSystem.TS_TYPE_LONG, restored.getTargetSystem().getCurrentType());
+        assertEquals(4, restored.getLastCombatPilot());
+        assertEquals(60, restored.getLifeTimeRepairCost());
+    }
+
+    @Test
+    void newPilotOfUnitWithoutItsFileIsSaved() throws Exception {
+        SUnit unit = unit(17, createMekWithAmmo(1));
+        unit.setRepairCosts(5, 60);
+        SUnit missing = load(unit.toSaveText(), UnitUtils.createOMG());
+
+        missing.setPilot(new SPilot("Melissa", 2, 2));
+
+        SUnit restored = load(missing.toSaveText(), createMekWithAmmo(1));
+        assertEquals("Melissa", restored.getPilot().getName());
+        assertEquals(60, restored.getLifeTimeRepairCost());
+    }
+
+    @Test
+    void unitShortenedByAnOlderVersionIsLikeNew() {
+        String shortened = load(unit(17, UnitUtils.createOMG()).toSaveText(), UnitUtils.createOMG()).toSaveText();
+
+        SUnit restored = load(shortened);
+
+        assertEquals("TST-1", restored.getModelName());
+        assertEquals(Unit.MEDIUM, restored.getWeightClass());
+        assertEquals(-1, restored.getLastCombatPilot());
+        assertEquals(0, restored.getCurrentRepairCost());
+        assertEquals(0, restored.getLifeTimeRepairCost());
+        assertEquals(TargetSystem.TS_TYPE_STANDARD, restored.getTargetSystem().getCurrentType());
+        assertEquals(restored.toSaveText(), load(restored.toSaveText()).toSaveText());
+    }
+
+    @Test
+    void unitWithFewerAmmoBinsKeepsTheRest() throws Exception {
+        SUnit unit = unit(17, createMekWithAmmo(3));
+        unit.getEntity().getAmmo().getFirst().setShotsLeft(3);
+        unit.setTargetSystem(TargetSystem.TS_TYPE_LONG);
+        unit.setLastCombatPilot(4);
+        unit.setRepairCosts(5, 60);
+
+        SUnit loaded = load(unit.toSaveText(), createMekWithAmmo(1));
+
+        assertEquals(1, loaded.getEntity().getAmmo().size());
+        assertEquals(3, loaded.getEntity().getAmmo().getFirst().getUsableShotsLeft());
+        assertEquals(TargetSystem.TS_TYPE_LONG, loaded.getTargetSystem().getCurrentType());
+        assertEquals(4, loaded.getLastCombatPilot());
+        assertEquals(5, loaded.getCurrentRepairCost());
+        assertEquals(60, loaded.getLifeTimeRepairCost());
+    }
+
+    private static Entity createMekWithAmmo(int bins) throws Exception {
+        EquipmentType.initializeTypes();
+        Entity mek = createMek();
+        for (int bin = 0; bin < bins; bin++) {
+            mek.addEquipment(EquipmentType.get("IS Ammo AC/5"), Mek.LOC_LEFT_TORSO);
+        }
+        return mek;
     }
 
     private static SUnit load(String text) {

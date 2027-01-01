@@ -50,6 +50,9 @@ import mekwars.common.VerticalLayout;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.flags.PlayerFlags;
 
+/**
+ * Window in which administrators edit the flags that players can have, and which of them are set by default.
+ */
 public class DefaultPlayerFlagListDialog extends JDialog implements ActionListener {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.playerFlags.DefaultPlayerFlagListDialog");

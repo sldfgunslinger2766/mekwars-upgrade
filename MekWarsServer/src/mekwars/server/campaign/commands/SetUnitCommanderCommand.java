@@ -178,7 +178,7 @@ public class SetUnitCommanderCommand implements Command {
                   Username);
             army.removeCommander(m.getId());
         }
-        CampaignMain.campaignMain.toUser("PL|SAD|" + army.toString(true, "%"), Username, false);
+        CampaignMain.campaignMain.toUser("PL|SAD|" + army.toClientText("%"), Username, false);
         CampaignMain.campaignMain.getOpsManager().checkOperations(army, true);
 
     }// end process()

@@ -72,6 +72,10 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.util.SpringLayoutHelper;
 import mekwars.common.util.UnitUtils;
 
+/**
+ * Window in which administrators set prices for equipment: cost and production of weapons, other equipment and
+ * ammunition on the black market, or the cost of a shot of ammunition.
+ */
 public final class ComponentDisplayDialog extends JDialog implements ActionListener {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.admin.dialog.ComponentDisplayDialog");

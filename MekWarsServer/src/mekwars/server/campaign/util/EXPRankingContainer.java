@@ -49,6 +49,9 @@
 
 package mekwars.server.campaign.util;
 
+/**
+ * Sorts players by their experience, for the ranking.
+ */
 public class EXPRankingContainer implements Comparable<Object> {
 
     mekwars.server.campaign.SmallPlayer player;

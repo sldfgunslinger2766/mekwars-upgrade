@@ -40,16 +40,13 @@ import mekhq.campaign.personnel.skills.SkillType;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 
 /**
- * Prices of the training that players buy for their pilots. The server charges and the client shows them, so both use
+ * Prices of the training that players buy for their pilots with experience, in a Classic campaign. Training for support
+ * points has its prices in {@link mekwars.common.chaos.PilotTrainingRules}. The server charges and the client shows them, so both use
  * this class. Every method gets the settings of the server as a function from the name of a setting to its value.
  */
 public final class PilotUpgradeCost {
     /** Setting: gunnery and piloting cost what MekHQ asks for them, not what BaseRollToLevel gives. */
     public static final String USE_MEKHQ_COSTS = "UseMekHQSkillCosts";
-    /** Setting: the player pays with CBills, not with the experience of the pilot. */
-    public static final String PAY_WITH_CBILLS = "PilotUpgradesCostCBills";
-    /** Setting: the CBills for each point of experience that the training would cost. */
-    public static final String CBILLS_PER_EXPERIENCE = "CBillsPerPilotExp";
 
     private PilotUpgradeCost() {
     }
@@ -118,28 +115,5 @@ public final class PilotUpgradeCost {
             percent *= 100;
         }
         return Math.clamp(percent, 0, 100);
-    }
-
-    /**
-     * Tells whether players pay for training with CBills.
-     *
-     * @param settings the settings of the server
-     *
-     * @return {@code true} for CBills, {@code false} for the experience of the pilot
-     */
-    public static boolean isPaidWithCBills(UnaryOperator<String> settings) {
-        return Boolean.parseBoolean(settings.apply(PAY_WITH_CBILLS));
-    }
-
-    /**
-     * Converts a price in experience to CBills. Parts of a CBill are rounded up, so that no training is free.
-     *
-     * @param experience the price in experience
-     * @param settings   the settings of the server
-     *
-     * @return the price in CBills, 0 or less if the server has set no price
-     */
-    public static int toCBills(int experience, UnaryOperator<String> settings) {
-        return (int) Math.ceil(experience * Double.parseDouble(settings.apply(CBILLS_PER_EXPERIENCE)));
     }
 }

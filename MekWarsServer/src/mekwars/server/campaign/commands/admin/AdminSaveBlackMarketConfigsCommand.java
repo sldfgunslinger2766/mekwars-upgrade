@@ -57,6 +57,9 @@ import megamek.logging.MMLogger;
 import mekwars.common.Equipment;
 import mekwars.server.campaign.CampaignMain;
 
+/**
+ * Saves the costs and the production of all parts of the black market to {@code data/blackmarketsettings.dat}.
+ */
 public class AdminSaveBlackMarketConfigsCommand implements mekwars.server.campaign.commands.Command {
     private static final MMLogger LOGGER = MMLogger.create(AdminSaveBlackMarketConfigsCommand.class);
 
