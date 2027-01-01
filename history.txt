@@ -29,8 +29,8 @@ New MM 0.49
 + An ability that MegaMek does not know no longer keeps a unit out of a battle. The log names it.
 + The base skills of a faction (its new pilots) work at once, not only after a restart of the server.
 + Chaos Campaign: technicians, bays, parts, the black market, influence and reward points do not exist in campaigns with
-  support points. Their commands are refused with the reason, and all units are always maintained. Players get free units
-  (welfare) only with fewer SP than WelfareCeiling and too few WP for a battle. Custom rules with Classic prices or repairs
+  support points. Their commands are refused with the reason, and all units are always maintained. Nobody gets free
+  units (welfare). Custom rules with Classic prices or repairs
   do not work with support points yet; the log warns about it.
 + Chaos Campaign: units are bought, sold and reconfigured for SP, with the prices on the pages of the Chaos Campaign. Since the
   price depends on the unit, buying a new or used unit first shows an offer, which stays the same until the player buys it
@@ -46,6 +46,9 @@ New MM 0.49
     AllowPersonalPilotQueues.
   - Without own barracks the successor of a dismissed pilot is hired and paid like a new crew, or free if
     Chaos/MercenaryPaidReplacement is off.
+  - Units after the start of the campaign have no crew: salvaged ones, gifts, and those whose crew died. This counts for
+    all types of units. Players hire a crew with the menu of the unit or hirecrew, and an empty unit cannot fight. Bots
+    still get crews for free, and a unit that a player gives to another keeps its crew. Off: Chaos/MercenaryHiredCrews.
   - Pilots always keep their wounds after a battle, and do not heal with time. healpilot heals one wound for SP, up to
     Chaos/MercenaryHealWoundsPerMonth for each pilot and month. AllowPilotDamageToTransfer does not count.
   - In a month without a battle, all pilots train for the price of those who did not fight.

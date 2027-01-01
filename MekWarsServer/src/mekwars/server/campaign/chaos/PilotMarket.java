@@ -43,14 +43,17 @@ import java.util.StringTokenizer;
 
 import jakarta.annotation.Nullable;
 import mekwars.common.Unit;
+import mekwars.common.chaos.ChaosRules;
 import mekwars.common.chaos.CrewRules.Skills;
 import mekwars.common.chaos.PriceRules.Crew;
 import mekwars.common.chaos.PriceRules.Experience;
 import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
+import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.chaos.UnitOffers.PilotOffer;
 import mekwars.server.campaign.pilot.SPilot;
 
@@ -146,6 +149,57 @@ public final class PilotMarket {
     }
 
     /**
+     * Tells if a unit stays empty until its player hires a crew. Otherwise the faction sends one for free.
+     *
+     * @param playerName the name of the owner
+     *
+     * @return {@code true} if only the force at the start of the campaign has crews; never for bots, who cannot hire
+     */
+    public static boolean areCrewsHired(String playerName) {
+        return isEnabled() && !BotPlayers.isBot(playerName)
+                     && new ChaosRules(CampaignMain.campaignMain::getConfig).getCrewRules().orElseThrow().isEveryCrewHired();
+    }
+
+    /**
+     * Hires the crew of an empty unit, or shows the prices.
+     *
+     * @param player the player
+     * @param unit   a unit of the player
+     * @param order  what the player accepts, or {@code null} to ask for the prices
+     */
+    public static void hireCrew(SPlayer player, SUnit unit, @Nullable Order order) {
+        if (!isEnabled()) {
+            tell(player, "closed");
+            return;
+        }
+        if (!unit.hasVacantPilot()) {
+            tell(player, "occupied", unit.getModelName());
+            return;
+        }
+        SPilot crew = find(player, createVacancy(unit, "hirecrew"), order);
+        if (crew == null) {
+            return;
+        }
+        unit.setPilot(crew);
+        unit.setExperience(0);
+        player.setSave();
+        CampaignMain campaign = CampaignMain.campaignMain;
+        campaign.toUser("PL|UU|" + unit.getId() + "|" + unit.toClientText(), player.getName(), false);
+        for (SArmy army : player.getArmies()) {
+            if (army.getUnit(unit.getId()) != null) {
+                army.setBV(0);
+                campaign.toUser("PL|SAD|" + army.toClientText("%"), player.getName(), false);
+                campaign.getOpsManager().checkOperations(army, true);
+            }
+        }
+    }
+
+    private static Vacancy createVacancy(SUnit unit, String command) {
+        return new Vacancy(UnitAssessment.getCrew(unit.getEntity()), UnitAssessment.countTroopers(unit.getEntity()),
+              unit.getType(), command + SEPARATOR + unit.getId());
+    }
+
+    /**
      * @param player a player
      * @param unit   a unit of the player
      *
@@ -170,9 +224,7 @@ public final class PilotMarket {
      */
     @Nullable
     public static SPilot hireReplacement(SPlayer player, SUnit unit, @Nullable Order order) {
-        Vacancy vacancy = new Vacancy(UnitAssessment.getCrew(unit.getEntity()),
-              UnitAssessment.countTroopers(unit.getEntity()), unit.getType(), "retirepilot" + SEPARATOR + unit.getId());
-        return find(player, vacancy, order);
+        return find(player, createVacancy(unit, "retirepilot"), order);
     }
 
     @Nullable

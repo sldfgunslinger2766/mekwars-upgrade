@@ -84,7 +84,7 @@ class CrewRulesTest {
     @Test
     void classicCampaignsHaveNone() {
         assertEquals(Optional.empty(), ChaosRulesTest.rules(Map.of("CampaignSystem", "Classic")).getCrewRules());
-        assertThrows(IllegalArgumentException.class, () -> new CrewRules(true, Map.of(), false, true));
+        assertThrows(IllegalArgumentException.class, () -> new CrewRules(true, Map.of(), false, true, true));
     }
 
     @ParameterizedTest(name = "{0} with {1}/{2} is {3}")

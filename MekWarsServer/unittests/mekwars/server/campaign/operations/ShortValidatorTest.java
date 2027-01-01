@@ -241,6 +241,21 @@ class ShortValidatorTest {
     }
 
     @Test
+    void unitsWithoutACrewCannotFight() {
+        campaign.set("CampaignSystem", "ChaosCampaign");
+        SArmy army = army("mek mek");
+        when(((SUnit) army.getUnits().getFirst()).hasVacantPilot()).thenReturn(true);
+        ArrayList<Integer> failures = new ArrayList<>();
+        ShortValidator.checkReadiness(failures, army, operation("Defender", "Defend", ""));
+        assertTrue(failures.contains(ShortValidator.SFAIL_COMMON_NO_CREW));
+
+        failures.clear();
+        campaign.set("CampaignSystem", "Classic");
+        ShortValidator.checkReadiness(failures, army, operation("Defender", "Defend", ""));
+        assertFalse(failures.contains(ShortValidator.SFAIL_COMMON_NO_CREW));
+    }
+
+    @Test
     void newPlayersNeedPermission() {
         when(house.isNewbieHouse()).thenReturn(true);
 

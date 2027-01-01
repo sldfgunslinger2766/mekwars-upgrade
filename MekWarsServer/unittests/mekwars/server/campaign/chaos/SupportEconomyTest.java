@@ -57,7 +57,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** Tests what support points change in the economy, and that nothing changes without them. */
@@ -119,16 +118,12 @@ class SupportEconomyTest {
         assertTrue(player.getCurrentTechPayment() > 0);
     }
 
-    @ParameterizedTest(name = "{0} WP, {1} SP, units of {2} BV: {3}")
-    @CsvSource({ "199, 29, 2999, true", "200, 29, 2999, false", "199, 30, 2999, false", "199, 29, 3000, false" })
-    void onlyPlayersWithoutPointsGetFreeUnits(int warchestPoints, int supportPoints, int battleValue, boolean isPoor) {
-        player.addWarchestPoints(warchestPoints - player.getWarchestPoints());
-        player.addSupportPoints(supportPoints - player.getSupportPoints());
-        SUnit unit = mock(SUnit.class);
-        when(unit.getBVForMatch()).thenReturn(battleValue);
-        player.getUnits().add(unit);
+    @Test
+    void nobodyGetsFreeUnits() {
+        player.addWarchestPoints(-player.getWarchestPoints());
+        player.addSupportPoints(-player.getSupportPoints());
 
-        assertEquals(isPoor, player.mayAcquireWelfareUnits());
+        assertFalse(player.mayAcquireWelfareUnits());
     }
 
     @Test

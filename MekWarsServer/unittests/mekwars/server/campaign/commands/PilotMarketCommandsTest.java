@@ -46,18 +46,23 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import megamek.common.units.Tank;
 import mekwars.common.Unit;
 import mekwars.common.chaos.TrainingState;
 import mekwars.server.campaign.PilotQueues;
 import mekwars.server.campaign.SPersonalPilotQueues;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
+import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.chaos.PilotCare;
+import mekwars.server.campaign.chaos.PilotMarket;
 import mekwars.server.campaign.chaos.PilotTraining;
 import mekwars.server.campaign.chaos.UnitOffers;
+import mekwars.server.campaign.months.CampaignMonths;
 import mekwars.server.campaign.months.PlayerMonth;
 import mekwars.server.campaign.pilot.SPilot;
 import org.junit.jupiter.api.BeforeEach;
@@ -196,6 +201,60 @@ class PilotMarketCommandsTest extends CommandTestBase {
 
         assertEquals("Bea", unit.getPilot().getName());
         assertEquals(1000, supportPoints);
+    }
+
+    @Test
+    void emptyUnitsNeedAHiredCrew() {
+        unit.setPilot(new SPilot("Vacant", 99, 99));
+        when(unit.hasVacantPilot()).thenAnswer(call -> unit.getPilot().getName().equals("Vacant"));
+        send(new HireCrewCommand(), "5", hanse);
+        assertTrue(unit.hasVacantPilot());
+
+        accept(new HireCrewCommand(), "VETERAN");
+        assertEquals("Ann", unit.getPilot().getName());
+        assertEquals(700, supportPoints);
+        assertMessage("PL|UU|5|");
+
+        send(new HireCrewCommand(), "5#hire#GREEN#100", hanse);
+        assertMessage("already has a crew");
+        send(new HireCrewCommand(), "6", hanse);
+        assertMessage("You do not have this unit");
+        assertEquals(700, supportPoints);
+    }
+
+    @Test
+    void aVehicleGetsItsWholeCrew() {
+        campaign.set("ChaosHireVehicleCrew", 60);
+        when(unit.getType()).thenReturn(Unit.VEHICLE);
+        when(unit.getEntity()).thenReturn(new Tank());
+        when(unit.hasVacantPilot()).thenReturn(true);
+
+        send(new HireCrewCommand(), "5", hanse);
+
+        assertMessage("hirecrew#5#hire#GREEN#60\"");
+    }
+
+    @Test
+    void crewsAreOnlyHiredInTheDowntime() {
+        campaign.set("UseCampaignMonths", true).set("AllowSittingOut", false);
+        PlayerMonth month = new PlayerMonth();
+        month.load("cm:3:false:false:0:0:0:1:0:STANDARD");
+        when(hanse.getPlayerMonth()).thenReturn(month);
+
+        assertTrue(CampaignMonths.getRefusal("HIRECREW", List.of("5"), "Hanse").isPresent());
+    }
+
+    @Test
+    void botsAndOtherCampaignsGetCrewsForFree() {
+        assertTrue(PilotMarket.areCrewsHired("Hanse"));
+        assertFalse(PilotMarket.areCrewsHired(BotPlayers.NAME_PREFIX + "1"));
+
+        campaign.set("ChaosHiredCrews", false);
+        assertFalse(PilotMarket.areCrewsHired("Hanse"));
+        campaign.set("CampaignSystem", "Classic").set("ChaosHiredCrews", true);
+        assertFalse(PilotMarket.areCrewsHired("Hanse"));
+        send(new HireCrewCommand(), "5", hanse);
+        assertMessage("Nobody can be hired for SP");
     }
 
     @Test

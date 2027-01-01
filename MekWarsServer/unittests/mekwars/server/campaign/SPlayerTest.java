@@ -544,4 +544,17 @@ class SPlayerTest {
         loaded.fromString(saved.toSaveText());
         return loaded;
     }
+
+    @Test
+    void emptyUnitsStayEmptyIfCrewsAreHired() {
+        SUnit vehicle = mock(SUnit.class);
+        when(vehicle.hasVacantPilot()).thenReturn(true);
+        campaign.set("CampaignSystem", "ChaosCampaign");
+        player.fixPilot(vehicle);
+        verify(vehicle, never()).setPilot(any());
+
+        campaign.set("ChaosHiredCrews", false);
+        player.fixPilot(vehicle);
+        verify(vehicle).setPilot(any());
+    }
 }

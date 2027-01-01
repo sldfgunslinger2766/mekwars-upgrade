@@ -1609,6 +1609,7 @@ public final class CampaignMain implements Serializable {
         commands.put("GRANTTECHS", new GrantTechsCommand());
         commands.put("HARDTERMINATE", new HardTerminateCommand());
         commands.put("HEALPILOT", new HealPilotCommand());
+        commands.put("HIRECREW", new HireCrewCommand());
         commands.put("HIREANDMAINTAIN", new HireAndMaintainHelper());
         commands.put("HIREANDREQUESTNEW", new HireAndRequestNewHelper());
         commands.put("HIREANDREQUESTUSED", new HireAndRequestUsedHelper());

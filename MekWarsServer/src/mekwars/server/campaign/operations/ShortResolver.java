@@ -76,6 +76,7 @@ import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.bot.BotSettings;
 import mekwars.server.campaign.chaos.BattlePoints;
 import mekwars.server.campaign.chaos.PilotCare;
+import mekwars.server.campaign.chaos.PilotMarket;
 import mekwars.server.campaign.chaos.PilotTraining;
 import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.chaos.WarchestExchange;
@@ -4434,6 +4435,9 @@ public class ShortResolver {
             if (isPilotChangeable && personalQueues) {
                 SPilot pilot = new SPilot("Vacant", 99, 99);
                 unit.setPilot(pilot);
+            } else if (PilotMarket.areCrewsHired(owner.getName())) {
+                unit.setPilot(new SPilot("Vacant", 99, 99));
+                toReturn += " The unit has no crew until you hire one.";
             } else {
 
                 /*

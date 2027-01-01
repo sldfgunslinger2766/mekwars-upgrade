@@ -69,6 +69,7 @@ import mekwars.common.util.UnitUtils;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.chaos.PilotCare;
+import mekwars.server.campaign.chaos.PilotMarket;
 import mekwars.server.campaign.chaos.PlayerPoints;
 import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.chaos.UnitOffers;
@@ -1742,8 +1743,8 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     public boolean mayAcquireWelfareUnits() {
 
         if (SupportEconomy.isEnabled()) {
-            return (getHangarBV() < getMyHouse().getIntegerConfig("WelfareTotalUnitBVCeiling"))
-                         && SupportEconomy.isPoor(this);
+            // the books do not know units for free
+            return false;
         }
 
         if ((getHangarBV() < getMyHouse().getIntegerConfig("WelfareTotalUnitBVCeiling"))
@@ -4333,13 +4334,17 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      *
      * @param unit
      */
-    private void fixPilot(SUnit unit) {
+    void fixPilot(SUnit unit) {
 
         if (!unit.hasVacantPilot()) {
             return;
         }
 
         if (Boolean.parseBoolean(getMyHouse().getConfig("AllowPersonalPilotQueues")) && unit.isSinglePilotUnit()) {
+            return;
+        }
+
+        if (PilotMarket.areCrewsHired(getName())) {
             return;
         }
 

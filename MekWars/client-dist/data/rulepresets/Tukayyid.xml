@@ -91,6 +91,7 @@
     <setting name="ChaosRegularSkills">4, 5</setting>
     <setting name="ChaosVeteranSkills">3, 4</setting>
     <setting name="ChaosExperiencedTroops">false</setting>
+    <setting name="ChaosHiredCrews">true</setting>
     <setting name="ChaosPaidReplacement">true</setting>
     <setting name="ChaosPersonnelClanPercent">100</setting>
     <setting name="ChaosHealPilot">30</setting>

@@ -43,6 +43,7 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
@@ -340,6 +341,24 @@ class ShortResolverTest {
         // the repair costs 1500 / 150 BV and 15% more for a unit of an enemy
         verify(hanse).addMoney(100 - 12);
         assertTrue(messageTo("romano").contains("Hanse recovered your Mek 2"), messageTo("romano"));
+    }
+
+    @ParameterizedTest(name = "{0}, crews are hired: {1}, empty: {2}")
+    @CsvSource({ "ChaosCampaign, true, true", "ChaosCampaign, false, false", "Classic, true, false" })
+    void aSalvagedUnitHasNoCrew(String system, boolean areHired, boolean isEmpty) {
+        roll(49);
+        campaign.set("CampaignSystem", system).set("ChaosHiredCrews", areHired).set("AllowPersonalPilotQueues", false);
+        for (SPlayer player : List.of(hanse, romano)) {
+            when(player.getUnits()).thenReturn(new Vector<>());
+            when(player.getPoints()).thenReturn(new PlayerPoints());
+        }
+        SUnit salvaged = romano.getUnit(2);
+
+        resolve("Hanse", unit(1, "Hanse", SURVIVED), unit(2, "Romano", SALVAGE));
+
+        verify(hanse).addUnit(salvaged, true);
+        verify(salvaged, times(isEmpty ? 1 : 0)).setPilot(argThat(pilot -> "Vacant".equals(pilot.getName())));
+        assertEquals(isEmpty, messageTo("hanse").contains("The unit has no crew until you hire one."));
     }
 
     @Test

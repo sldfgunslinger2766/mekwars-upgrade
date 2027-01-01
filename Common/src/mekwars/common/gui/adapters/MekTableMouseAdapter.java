@@ -1653,6 +1653,13 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                     // below) the personal pilot-queue exchange/assign feature.
                     JMenu pilotMenu = new JMenu(MESSAGES.getString("pilot"));
                     popup.add(pilotMenu);
+                    if (cm.hasVacantPilot() && prices.hasPrices()) {
+                        menuItem = new JMenuItem(MESSAGES.getString("hireCrew"));
+                        menuItem.setActionCommand(String.format("HCR|%s", cm.getId()));
+                        menuItem.addActionListener(this);
+                        pilotMenu.add(menuItem);
+                    }
+
                     // Cannot Retire or rename Vacant pilots.
                     if (!cm.hasVacantPilot()) {
                         int wounds = cm.getPilot().getHits();
@@ -2980,6 +2987,8 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
             // the server answers with its price and a link for selling
             case "SSP" -> chqPanel.getClient()
                                 .sendChat(String.format("%sc scrap#%s", IClient.CAMPAIGN_PREFIX, stringTokenizer.nextToken()));
+            case "HCR" -> chqPanel.getClient()
+                                .sendChat(String.format("%sc hirecrew#%s", IClient.CAMPAIGN_PREFIX, stringTokenizer.nextToken()));
             case "HSP" -> chqPanel.getClient()
                                 .sendChat(String.format("%sc healpilot#unit#%s#%s", IClient.CAMPAIGN_PREFIX,
                                       stringTokenizer.nextToken(), stringTokenizer.nextToken()));

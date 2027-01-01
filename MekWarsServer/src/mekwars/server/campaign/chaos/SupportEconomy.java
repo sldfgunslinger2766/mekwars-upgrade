@@ -56,9 +56,6 @@ public final class SupportEconomy {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.server.campaign.chaos.SupportEconomy");
 
-    /** What an operation has instead of a value if that of the server counts. */
-    private static final int AS_SERVER = -1;
-
     /** Stands for the bays of a player, who does not need any. It is small enough to calculate with. */
     public static final int UNLIMITED_BAYS = 100_000;
 
@@ -86,28 +83,6 @@ public final class SupportEconomy {
             return Optional.empty();
         }
         return Optional.of("AM:" + getText("refused." + reason.get()));
-    }
-
-    /**
-     * Checks if a player has too little for a new start. Everybody has 0 CBills in this economy, so they cannot decide it. The
-     * size of the force is checked by {@link SPlayer#mayAcquireWelfareUnits()}.
-     *
-     * @param player the player
-     *
-     * @return {@code true} if the player has fewer SP than the setting {@code WelfareCeiling}, and not enough warchest points
-     *       for a battle
-     */
-    public static boolean isPoor(SPlayer player) {
-        if (player.getSupportPoints() >= player.getMyHouse().getIntegerConfig("WelfareCeiling")) {
-            return false;
-        }
-        ChaosRules rules = getRules();
-        if (!rules.getParts().usesWarchestPoints()) {
-            return true;
-        }
-        // no operation replaces the values of the server here
-        int battleCost = rules.getBattleRules(name -> AS_SERVER).getCost(true);
-        return player.getWarchestPoints() < battleCost;
     }
 
     /**
