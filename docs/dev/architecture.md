@@ -21,6 +21,13 @@ The client uses FlatLaf themes, set up in `common.gui.ClientTheme`. Do not use f
 
 To show the values of a unit, use `UnitDetails` (MegaMek's `EntityReadoutDialog`). MegaMek's `UnitDisplayPanel` stays empty outside a running game.
 
+### Pilots and crews
+
+- Pilots, crews and the prices of their training are MekWars' own code. Do not convert them into the `Person` of MekHQ, and do not take roles, skill levels or prices from `mekhq.campaign.personnel`. This is an exception to "Using MekHQ and MegaMekLab" above.
+- Planned for the Chaos Campaign: one crew entry for each unit, with a fixed type that is set when the crew is hired. A unit takes only crews of its type. Only units with several pilots (such as tripods and QuadVees) need more than one entry.
+- One pilot stands for the whole crew of a unit. The places that change for Warchest are marked `TODO (Warchest)`.
+- `PilotUpgradeCost` has the prices of pilot training, for the server and the client.
+
 ### Shared vs. server domain types
 
 Base types are in `mekwars.common` (`House`, `Planet`, `Unit`, `Army`, `Player`). Server subclasses are prefixed `S` (`SHouse`, `SPlanet`, `SUnit`, `SArmy`, `SPlayer`) in `mekwars.server.campaign`; client counterparts are prefixed `C` (`CPlayer`, `CUnit`, ...) in `mekwars.common.campaign`. "House" and "faction" mean the same thing.

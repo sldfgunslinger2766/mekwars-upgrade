@@ -1369,6 +1369,8 @@ public final class SUnit extends Unit implements Comparable<SUnit> {
         }
 
         // any time the pilot changes set the unit commander flag to false.
+        // TODO (Warchest): one pilot stands for the whole crew. Every crew needs a fixed type, and a unit may only take
+        //  crews of its type. Only units with several pilots (such as tripods and QuadVees) need more than one entry.
         Crew mPilot = new Crew(CrewType.SINGLE,
               p.getName(),
               1,

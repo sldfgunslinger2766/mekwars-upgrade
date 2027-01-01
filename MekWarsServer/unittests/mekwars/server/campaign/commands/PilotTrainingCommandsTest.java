@@ -249,4 +249,14 @@ class PilotTrainingCommandsTest extends CommandTestBase {
         assertFalse(pilot.getSkills().has(PilotSkill.AsTechSkillID));
         assertEquals(1000 - 10 - 20 + 10 + 5, pilot.getExperience());
     }
+
+    @Test
+    void giftedPilotsHaveADiscountWithTheDefaultSettings() {
+        pilot.getSkills().add(new PilotSkill(PilotSkill.GiftedID, "Gifted", -1));
+
+        promote("gunnery");
+
+        assertEquals(3, pilot.getGunnery());
+        assertEquals(1000 - 95, pilot.getExperience());
+    }
 }
