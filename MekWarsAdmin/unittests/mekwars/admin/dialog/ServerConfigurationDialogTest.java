@@ -34,6 +34,8 @@
 package mekwars.admin.dialog;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
@@ -43,6 +45,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Field;
+import java.util.List;
+import java.util.Map;
 import javax.swing.JCheckBox;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
@@ -50,7 +54,11 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 
+import mekwars.admin.dialog.serverConfigDialogs.CampaignMonthsPanel;
+import mekwars.admin.dialog.serverConfigDialogs.ChaosCampaignPanel;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.chaos.ChaosSetting;
+import mekwars.common.presets.RulePresetGroup;
 import org.jdatepicker.JDatePicker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -161,5 +169,51 @@ class ServerConfigurationDialogTest {
         dialog.findAndSaveConfigs(panel);
 
         verify(client).sendChat(change("Date", "2026-03-09"));
+    }
+
+    @Test
+    void valuesOfAPresetFillInTheFieldsAndAreSentLikeTypedOnes() {
+        add(new JTextField(), "Text", "12");
+        add(new JCheckBox(), "Box", "true");
+        dialog.findAndPopulateTextAndCheckBoxes(panel);
+        assertEquals("12", ServerConfigurationDialog.getFieldValue(panel, "Text"));
+        assertEquals("true", ServerConfigurationDialog.getFieldValue(panel, "Box"));
+        assertNull(ServerConfigurationDialog.getFieldValue(panel, "Other"));
+
+        ServerConfigurationDialog.setFieldValues(panel, Map.of("Text", "13", "Box", "false", "Other", "1"));
+        verify(client, never()).sendChat(anyString());
+        dialog.findAndSaveConfigs(panel);
+
+        verify(client).sendChat(change("Text", "13"));
+        verify(client).sendChat(change("Box", "false"));
+        verify(client, times(2)).sendChat(anyString());
+    }
+
+    @Test
+    void everySettingOfThePresetsHasAFieldThatTakesItsDefault() {
+        JPanel pages = new JPanel();
+        pages.add(new CampaignMonthsPanel());
+        pages.add(new ChaosCampaignPanel(List.of(List.of(ChaosSetting.Section.values()))));
+        for (String setting : RulePresetGroup.CHAOS_CAMPAIGN.getSettings()) {
+            assertNotNull(ServerConfigurationDialog.getFieldValue(pages, setting), setting);
+        }
+
+        for (ChaosSetting setting : ChaosSetting.values()) {
+            when(client.getServerConfigs(setting.getKey())).thenReturn(setting.getDefaultValue());
+        }
+        when(client.getServerConfigs("UseCampaignMonths")).thenReturn("false");
+        when(client.getServerConfigs("AllowSittingOut")).thenReturn("false");
+        dialog.findAndPopulateTextAndCheckBoxes(pages);
+        for (ChaosSetting setting : ChaosSetting.values()) {
+            assertEquals(setting.getDefaultValue(), ServerConfigurationDialog.getFieldValue(pages, setting.getKey()));
+        }
+        dialog.findAndSaveConfigs(pages);
+        verify(client, never()).sendChat(anyString());
+
+        ServerConfigurationDialog.setFieldValues(pages, Map.of("CampaignSystem", "ChaosCampaign"));
+        dialog.findAndSaveConfigs(pages);
+
+        verify(client).sendChat(change("CampaignSystem", "ChaosCampaign"));
+        verify(client, times(1)).sendChat(anyString());
     }
 }
