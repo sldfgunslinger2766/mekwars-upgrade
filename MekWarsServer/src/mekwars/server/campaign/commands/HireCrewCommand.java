@@ -56,7 +56,7 @@ public class HireCrewCommand implements Command {
         try {
             unitId = Integer.parseInt(command.nextToken().trim());
         } catch (RuntimeException ex) {
-            Answers.send(userName, "repairShop.syntax", getSyntax());
+            Answers.send(userName, "hireCrew.syntax", getSyntax());
             return;
         }
         SPlayer player = campaign.getPlayer(userName);

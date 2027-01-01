@@ -63,7 +63,7 @@ public class HealPilotCommand implements Command {
             pilot = findPilot(player, command);
             highestPrice = command.hasMoreTokens() ? Integer.parseInt(command.nextToken().trim()) : -1;
         } catch (RuntimeException ex) {
-            Answers.send(userName, "repairShop.syntax", getSyntax());
+            Answers.send(userName, "healPilot.syntax", getSyntax());
             return;
         }
         if (pilot == null) {

@@ -223,6 +223,14 @@ class PilotMarketCommandsTest extends CommandTestBase {
     }
 
     @Test
+    void wrongSyntaxNamesTheRightCommand() {
+        send(new HireCrewCommand(), "Atlas", hanse);
+        assertMessage("/c hirecrew#");
+        send(new HealPilotCommand(), "unit#Cara", hanse);
+        assertMessage("/c healpilot#");
+    }
+
+    @Test
     void aVehicleGetsItsWholeCrew() {
         campaign.set("ChaosHireVehicleCrew", 60);
         when(unit.getType()).thenReturn(Unit.VEHICLE);
