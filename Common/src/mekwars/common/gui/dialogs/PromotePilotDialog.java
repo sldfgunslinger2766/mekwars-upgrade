@@ -227,7 +227,7 @@ public class PromotePilotDialog extends javax.swing.JFrame
 
         pilot = playerUnit.getPilot();
 
-        java.awt.Dimension dim = new java.awt.Dimension(30, 10);
+        java.awt.Dimension dim = SpringLayoutHelper.getTextFieldSize(5);
 
         MasterPanel.add(new javax.swing.JLabel("Current Exp", javax.swing.SwingConstants.TRAILING));
         currentExp.setEditable(false);

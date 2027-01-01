@@ -710,7 +710,7 @@ public final class FactionConfigurationDialog implements ActionListener {
         JPanel battlearmorPilotSkillsSpring = new JPanel(new SpringLayout());
         JPanel aeroPilotSkillsSpring = new JPanel(new SpringLayout());
         JPanel bannedWSWeaponsSpring = new JPanel(new SpringLayout());
-        Dimension fieldSize = new Dimension(5, 10);
+        Dimension fieldSize = SpringLayoutHelper.getTextFieldSize(4);
 
         JPanel mainSpring = new JPanel(new SpringLayout());
 
