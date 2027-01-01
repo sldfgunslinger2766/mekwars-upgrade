@@ -36,6 +36,7 @@ package mekwars.admin.dialog.serverConfigDialogs;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.FlowLayout;
+import java.text.MessageFormat;
 import java.util.List;
 import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
@@ -49,8 +50,6 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.SpringLayout;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 
 import mekwars.common.VerticalLayout;
 import mekwars.common.chaos.ChaosSetting;
@@ -89,67 +88,86 @@ public class ChaosCampaignPanel extends JPanel {
     }
 
     private static JPanel createSection(Section section) {
-        JPanel panel = new JPanel(new SpringLayout());
+        JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createTitledBorder(MESSAGES.getString(section.name())));
+        JPanel grid = new JPanel(new SpringLayout());
+        SettingTable table = createTable(section);
+        // the dialog reads and fills the settings here; the visible controls change these fields
+        JPanel fields = new JPanel();
+        fields.setVisible(false);
         int rows = 0;
         for (ChaosSetting setting : ChaosSetting.values()) {
             if (setting.getSection() == section) {
-                JComponent field = createField(setting);
-                field.setName(setting.getKey());
-                field.setToolTipText(MESSAGES.getString(setting.getKey() + ".toolTip"));
-                JLabel label = new JLabel(MESSAGES.getString(setting.getKey() + ".label"));
-                label.setLabelFor(field);
-                label.setToolTipText(field.getToolTipText());
-                panel.add(label);
-                panel.add(field);
-                rows++;
+                Kind kind = setting.getValue().kind();
+                if ((kind == Kind.NUMBERS) || (kind == Kind.LEVELS) || (kind == Kind.TERMS)) {
+                    table.addSetting(setting, createHiddenField(setting, fields));
+                } else {
+                    addRow(grid, setting, createControl(setting, fields));
+                    rows++;
+                }
             }
         }
-        SpringLayoutHelper.setupSpringGrid(panel, rows, 2);
+        SpringLayoutHelper.setupSpringGrid(grid, rows, 2);
+        panel.add(grid, BorderLayout.NORTH);
+        if (table != null) {
+            panel.add(table, BorderLayout.CENTER);
+        }
+        panel.add(fields, BorderLayout.SOUTH);
         return panel;
     }
 
-    private static JComponent createField(ChaosSetting setting) {
-        Kind kind = setting.getValue().kind();
-        if (kind == Kind.SWITCH) {
-            return new JCheckBox();
-        } else if (kind == Kind.CHOICE) {
-            JComboBox<String> choices = new JComboBox<>(setting.getValue().choices().toArray(new String[0]));
-            choices.setRenderer(new ChoiceRenderer());
-            return choices;
-        }
-        int columns = switch (kind) {
-            case NUMBERS, LEVELS -> 18;
-            case TERMS -> 40;
-            default -> 7;
-        };
-        JTextField field = new JTextField(columns);
-        field.getDocument().addDocumentListener(new Check(field, setting));
+    private static void addRow(JPanel grid, ChaosSetting setting, JComponent control) {
+        control.setToolTipText(MESSAGES.getString(setting.getKey() + ".toolTip"));
+        JLabel label = new JLabel(MESSAGES.getString(setting.getKey() + ".label"));
+        label.setLabelFor(control);
+        label.setToolTipText(control.getToolTipText());
+        grid.add(label);
+        grid.add(control);
+    }
+
+    private static JTextField createHiddenField(ChaosSetting setting, JPanel fields) {
+        JTextField field = new JTextField();
+        field.setName(setting.getKey());
+        fields.add(field);
         return field;
     }
 
-    /** Marks a field while its text is not a possible value. */
-    private record Check(JTextField field, ChaosSetting setting) implements DocumentListener {
-        private void check() {
-            boolean isValid = setting.getValue().isValid(field.getText().strip());
-            // FlatLaf draws the field with a red outline
-            field.putClientProperty("JComponent.outline", isValid ? null : "error");
+    private static JComponent createControl(ChaosSetting setting, JPanel fields) {
+        Kind kind = setting.getValue().kind();
+        if (kind == Kind.SWITCH) {
+            JCheckBox checkBox = new JCheckBox();
+            checkBox.setName(setting.getKey());
+            return checkBox;
+        } else if (kind == Kind.CHOICE) {
+            JComboBox<String> choices = new JComboBox<>(setting.getValue().choices().toArray(new String[0]));
+            choices.setRenderer(new ChoiceRenderer());
+            choices.setName(setting.getKey());
+            return choices;
         }
+        return new SettingSpinner(setting, createHiddenField(setting, fields),
+              MESSAGES.getString(setting.getKey() + ".unit"));
+    }
 
-        @Override
-        public void insertUpdate(DocumentEvent event) {
-            check();
+    /** The price of the last row also counts for all worse skills. */
+    private static String getSkillStep(int row, int rows) {
+        if (rows == 1) {
+            return MESSAGES.getString("everyStep");
         }
+        String key = (row == (rows - 1)) ? "lastSkillStep" : "skillStep";
+        return MessageFormat.format(MESSAGES.getString(key), row + 1, row);
+    }
 
-        @Override
-        public void removeUpdate(DocumentEvent event) {
-            check();
-        }
-
-        @Override
-        public void changedUpdate(DocumentEvent event) {
-            check();
-        }
+    /** @return the table for the lists of a section, or {@code null} if it has none */
+    private static SettingTable createTable(Section section) {
+        return switch (section) {
+            case WARCHEST -> new SettingTable((row, rows) -> "FDCBA".substring(row, row + 1), MESSAGES.getString("rating"), false);
+            case WARCHEST_TRAINING, MERCENARY_TRAINING -> new SettingTable(
+                  ChaosCampaignPanel::getSkillStep,
+                  MESSAGES.getString("skill"), true);
+            case NAMED_PILOTS -> new SettingTable((row, rows) -> Integer.toString(row + 1), MESSAGES.getString("improvement"), true);
+            case CONTRACTS -> new SettingTable((row, rows) -> Integer.toString(row + 1), MESSAGES.getString("step"), true);
+            default -> null;
+        };
     }
 
     /** Shows the name of a choice instead of the text that is saved. */
