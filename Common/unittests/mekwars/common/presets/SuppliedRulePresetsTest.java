@@ -42,8 +42,16 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 
+import mekwars.common.chaos.PriceRules;
+import mekwars.common.chaos.PriceRules.Crew;
+import mekwars.common.chaos.PriceRules.Experience;
+import mekwars.common.chaos.PriceRules.Ware;
 import mekwars.common.chaos.RepairRules.AmmoLevel;
+import mekwars.common.chaos.RepairRules.Condition;
+import mekwars.common.chaos.RepairRules.DamagedUnit;
+import mekwars.common.chaos.RepairRules.UnitKind;
 import mekwars.common.chaos.RepairWait;
 import mekwars.common.chaos.CampaignParts;
 import mekwars.common.chaos.CampaignSystem;
@@ -151,5 +159,25 @@ class SuppliedRulePresetsTest {
         assertEquals(RepairWait.NONE, operations.getWarchestRepairs().repairWait());
         assertTrue(tukayyid.isNewUnitWaiting());
         assertFalse(operations.isNewUnitWaiting());
+    }
+
+    /** Battle of Tukayyid, p. 16, with the errata 4.0: the Clans pay the same as ComStar. */
+    @Test
+    void tukayyidHasTheFlatPricesOfTheBook() throws IOException {
+        ChaosRules tukayyid = getRules("Tukayyid");
+        PriceRules prices = tukayyid.getWarchestPrices();
+
+        for (boolean isClan : List.of(true, false)) {
+            Ware unit = new Ware(UnitKind.MEK, 50, 0, 1500, isClan, !isClan);
+            assertEquals(1000, prices.getBuyingPrice(unit));
+            assertEquals(250, prices.getSellingPrice(unit, true));
+            assertEquals(0, prices.getSellingPrice(unit, false));
+            assertEquals(13, prices.getReconfigurePrice(50, isClan));
+            assertEquals(OptionalInt.of(100), prices.getHiringPrice(Crew.MEK_PILOT, 0, Experience.REGULAR, isClan));
+            assertEquals(OptionalInt.of(100), prices.getHiringPrice(Crew.MEK_PILOT, 0, Experience.VETERAN, isClan));
+            assertEquals(30, prices.getHealingPrice(Crew.MEK_PILOT, 1, isClan));
+            DamagedUnit damaged = new DamagedUnit(UnitKind.MEK, 50, 0, isClan, true, Condition.DAMAGED);
+            assertEquals(150, tukayyid.getWarchestRepairs().getRepairPrice(damaged));
+        }
     }
 }
