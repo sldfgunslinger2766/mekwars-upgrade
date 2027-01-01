@@ -132,6 +132,7 @@ public class PlayerCommand extends Command {
             case "SI" -> player.setInfluence(TokenReader.readInt(stringTokenizer));
             case "SR" -> player.setRating(TokenReader.readDouble(stringTokenizer));
             case "SRP" -> player.setRewardPoints(TokenReader.readInt(stringTokenizer));
+            case "SWP" -> player.setWarchest(TokenReader.readString(stringTokenizer));
             case "SSP" -> player.setSupportPoints(TokenReader.readInt(stringTokenizer));
             case "SH" -> player.setHouse(TokenReader.readString(stringTokenizer));
             case "ST" -> player.setTechnicians(TokenReader.readInt(stringTokenizer));

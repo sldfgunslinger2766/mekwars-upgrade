@@ -57,9 +57,11 @@ import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.PlayerMonthInfo;
 import mekwars.common.campaign.clientutils.IClientConfig;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.chaos.CampaignParts;
 import mekwars.common.chaos.ChaosRules;
 import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.MyHTMLEditorKit;
+import mekwars.common.gui.dialogs.WarchestExchangeDialog;
 import mekwars.common.gui.listeners.MMNetHyperLinkListener;
 import mekwars.common.util.UnitUtils;
 
@@ -110,6 +112,8 @@ public class CPlayerPanel extends JScrollPane {
     protected JLabel lblRating = new JLabel();
     protected JLabel lblMoney = new JLabel();
     private final JLabel lblSupportPoints = new JLabel();
+    private final JLabel lblWarchestPoints = new JLabel();
+    private final JButton btnExchange = new JButton(MESSAGES.getString("exchange"));
     protected JLabel lblInfluence = new JLabel();
     /** Shows either "Techs:" (simple) or "Bays:" (advance repairs) counts, depending on server mode. */
     protected JLabel lblMekBay = new JLabel();
@@ -157,7 +161,11 @@ public class CPlayerPanel extends JScrollPane {
         if (isUsingMonths) {
             height += MONTH_HEIGHT;
         }
-        boolean isUsingSupportPoints = new ChaosRules(client::getServerConfigs).getParts().usesSupportPoints();
+        CampaignParts parts = new ChaosRules(client::getServerConfigs).getParts();
+        boolean isUsingSupportPoints = parts.usesSupportPoints();
+        if (parts.usesWarchestPoints()) {
+            height += lblStatus.getFontMetrics(lblStatus.getFont()).getHeight() + btnExchange.getPreferredSize().height;
+        }
         if (isUsingSupportPoints) {
             height += lblStatus.getFontMetrics(lblStatus.getFont()).getHeight();
         }
@@ -226,6 +234,12 @@ public class CPlayerPanel extends JScrollPane {
         InfoPanel.add(lblMoney);
         if (isUsingSupportPoints) {
             InfoPanel.add(lblSupportPoints);
+        }
+        if (parts.usesWarchestPoints()) {
+            btnExchange.setToolTipText(MESSAGES.getString("exchange.toolTip"));
+            btnExchange.addActionListener(event -> WarchestExchangeDialog.open(this, client));
+            InfoPanel.add(lblWarchestPoints);
+            InfoPanel.add(btnExchange);
         }
         InfoPanel.add(lblInfluence);
         InfoPanel.add(lblMekBay);
@@ -309,6 +323,8 @@ public class CPlayerPanel extends JScrollPane {
                   -player.getMoney()), NumberFormat.getInstance().format(player.getMoney())));
         }
 
+        lblWarchestPoints.setText(MessageFormat.format(MESSAGES.getString("warchestPoints"),
+              player.getWarchest().warchestPoints()));
         lblSupportPoints.setText(MessageFormat.format(MESSAGES.getString("supportPoints"), player.getSupportPoints()));
 
         if (player.getInfluence() == 0) {

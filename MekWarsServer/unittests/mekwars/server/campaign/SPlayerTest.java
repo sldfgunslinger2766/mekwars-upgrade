@@ -357,6 +357,23 @@ class SPlayerTest {
         loaded.fromString(older.toSaveText());
         assertEquals(40, loaded.getSupportPoints());
         assertEquals(older.toSaveText(), loaded.toSaveText());
+        assertEquals(0, loaded.getWarchestPoints());
+    }
+
+    @Test
+    void newPlayerStartsWithTheWarchestPointsOfTheOperator() {
+        campaign.set("CampaignSystem", "ChaosCampaign").set("ChaosStartWarchestPoints", 700)
+              .set("ChaosStartSupportPoints", 30);
+        assertEquals(700, player.getWarchestPoints());
+        assertEquals(30, player.getSupportPoints());
+        assertEquals(-50, player.addWarchestPoints(-50));
+
+        SPlayer loaded = new SPlayer();
+        loaded.fromString(player.toSaveText());
+        // another start value does not change players who have points
+        campaign.set("ChaosStartWarchestPoints", 1);
+        assertEquals(650, loaded.getWarchestPoints());
+        assertEquals(30, loaded.getSupportPoints());
     }
 
     @Test

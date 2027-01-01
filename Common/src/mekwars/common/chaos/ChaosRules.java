@@ -136,6 +136,11 @@ public final class ChaosRules {
                                : ChaosSetting.MERCENARY_START_SUPPORT_POINTS);
     }
 
+    /** @return the SP of a new player of the mercenaries, whatever the system of the campaign is */
+    public int getMercenaryStartSupportPoints() {
+        return getNumber(ChaosSetting.MERCENARY_START_SUPPORT_POINTS);
+    }
+
     /** @return the prices for units and personnel in the Chaos Campaign */
     public PriceRules getWarchestPrices() {
         Buying buying = new Buying(0, getNumber(ChaosSetting.CHAOS_BUY_INTRODUCTORY_PERCENT), getNumber(ChaosSetting.CHAOS_BUY_STANDARD_PERCENT), getNumber(ChaosSetting.CHAOS_BUY_VEHICLE_PERCENT), getDecimal(ChaosSetting.CHAOS_BUY_SUIT_PRICE), getNumber(ChaosSetting.CHAOS_BUY_PROTO_MEK_PERCENT), getNumber(ChaosSetting.CHAOS_BUY_CLAN_PERCENT));
@@ -160,6 +165,7 @@ public final class ChaosRules {
     public WarchestRules getWarchestRules() {
         return new WarchestRules(getNumber(ChaosSetting.CHAOS_START_WARCHEST_POINTS),
               getNumber(ChaosSetting.CHAOS_START_SUPPORT_POINTS), getNumber(ChaosSetting.CHAOS_WARCHEST_POINTS_PER_MONTH),
+              getNumber(ChaosSetting.CHAOS_UNITS_PER_FORMATION),
               getSwitch(ChaosSetting.CHAOS_ALLOW_SUPPORT_TO_WARCHEST), getNumbers(ChaosSetting.CHAOS_TECHNOLOGY_LIMITS),
               getNumbers(ChaosSetting.CHAOS_TECHNOLOGY_MODIFIERS));
     }

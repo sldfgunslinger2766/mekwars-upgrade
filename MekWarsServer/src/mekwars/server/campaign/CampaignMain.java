@@ -97,6 +97,7 @@ import mekwars.server.campaign.market.Market;
 import mekwars.server.campaign.market.PartsMarket;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
+import mekwars.server.campaign.chaos.WarchestExchange;
 import mekwars.server.campaign.months.CampaignMonths;
 import mekwars.server.campaign.operations.GameMasterTools;
 import mekwars.server.campaign.operations.OperationManager;
@@ -1259,6 +1260,7 @@ public final class CampaignMain implements Serializable {
             CampaignMonths.receiveGroupMonths(toLogin);
             CampaignMonths.sendMonth(toLogin);
             toLogin.sendSupportPoints();
+            WarchestExchange.send(toLogin);
             SinglePlayerFactions.onLogin(toLogin);
 
             // Send him the Tick Counter
@@ -1580,6 +1582,8 @@ public final class CampaignMain implements Serializable {
         commands.put("GRANTINFLUENCE", new GrantInfluenceCommand());
         commands.put("GRANTMONEY", new GrantMoneyCommand());
         commands.put("GRANTSUPPORTPOINTS", new GrantSupportPointsCommand());
+        commands.put("GRANTWARCHESTPOINTS", new GrantWarchestPointsCommand());
+        commands.put("EXCHANGEPOINTS", new ExchangePointsCommand());
         commands.put("GRANTREWARD", new GrantRewardCommand());
         commands.put("GRANTTECHPOINTS", new GrantTechPointsCommand());
         commands.put("GRANTTECHS", new GrantTechsCommand());

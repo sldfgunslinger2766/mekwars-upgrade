@@ -22,6 +22,12 @@ New MM 0.49
   MercenaryAbilityPrice). "Players Level Pilots" must be on; an ability is for sale if its number for the unit type is above
   0. Battles do not pay SP yet: give them with the new command grantsupportpoints#player#amount (Moderator menu).
   Classic campaigns do not change.
++ Chaos Campaign: players have warchest points (WP), shown in the player panel. The button "Exchange..." there turns them into
+  SP, and back if the operator allows it (ChaosAllowSupportToWarchest). The rate depends on the number of lances
+  (ChaosUnitsPerFormation, 4 by default) and the technology of the units. ChaosWarchestPointsPerMonth is the limit: for each
+  campaign month of the player, or for each calendar month if UseCampaignMonths is off. With campaign months the exchange
+  is only possible in the downtime. Staff can give WP with grantwarchestpoints#player#amount. Battles do not pay WP yet.
++ Server Creation Wizard: the page for the server asks for the campaign system and for the WP and SP of a new player.
 + "Use MekHQ Skill Costs" (UseMekHQSkillCosts, off by default) lets gunnery and piloting cost as much experience as in MekHQ.
 + The window for training shows the price that the server charges, also for gunnery and piloting together and for gifted
   pilots.

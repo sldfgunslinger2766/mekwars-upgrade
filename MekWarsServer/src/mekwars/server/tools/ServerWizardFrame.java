@@ -62,6 +62,7 @@ import java.util.stream.IntStream;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.ButtonGroup;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
@@ -70,6 +71,7 @@ import javax.swing.JFileChooser;
 import javax.swing.JFormattedTextField;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
@@ -88,6 +90,8 @@ import jakarta.annotation.Nullable;
 import megamek.common.preference.PreferenceManager;
 import megamek.logging.MMLogger;
 import mekwars.common.Unit;
+import mekwars.common.chaos.CampaignSystem;
+import mekwars.common.chaos.ChaosRules;
 
 /**
  * The window of the server creation wizard. It asks for the settings of a new server page by page, and shows what
@@ -100,6 +104,7 @@ class ServerWizardFrame extends JFrame {
     private static final int NEAR_DISTANCE = 800;
     private static final int MOST_WORLDS = 100;
     private static final int MOST_HOURS = 8760;
+    private static final int MOST_POINTS = 1_000_000;
     /** The server has no more names for factories of the same kind. */
     private static final int MOST_FACTORIES = 24;
 
@@ -124,6 +129,14 @@ class ServerWizardFrame extends JFrame {
     private final JSpinner dataPortSpinner = createSpinner(1, 1, LAST_PORT);
     private final JSpinner yearSpinner = createSpinner(ServerWizard.DEFAULT_YEAR, ServerWizard.FIRST_YEAR,
           ServerWizard.LAST_YEAR);
+
+    /** The systems that the operator can choose; "Custom" only if the server has it already. */
+    private final JComboBox<CampaignSystem> systemComboBox = new JComboBox<>(
+          new CampaignSystem[] { CampaignSystem.CLASSIC, CampaignSystem.CHAOS_CAMPAIGN, CampaignSystem.MERCENARIES });
+    private final JSpinner warchestPointsSpinner = createSpinner(0, 0, MOST_POINTS);
+    private final JSpinner supportPointsSpinner = createSpinner(0, 0, MOST_POINTS);
+    /** The rules of the server before the wizard changes them, for the first values of the fields. */
+    private final ChaosRules chaosRules;
 
     private final JRadioButton generateButton = new JRadioButton(FactionGeneratorMessages.get("wizard.start.generate"),
           true);
@@ -204,6 +217,7 @@ class ServerWizardFrame extends JFrame {
         serverPortSpinner.setValue(settings.serverPort());
         dataPortSpinner.setValue(settings.dataPort());
         yearSpinner.setValue(settings.year());
+        chaosRules = wizard.readChaosRules();
 
         pages.add(createServerPage(), Page.SERVER.name());
         pages.add(createStartPage(), Page.START.name());
@@ -250,7 +264,51 @@ class ServerWizardFrame extends JFrame {
         addRow(form, 2, "wizard.server.port", serverPortSpinner);
         addRow(form, 3, "wizard.server.dataPort", dataPortSpinner);
         addRow(form, 4, "window.year", yearSpinner);
+        addRow(form, 5, "wizard.server.system", systemComboBox);
+        addRow(form, 6, "wizard.server.warchestPoints", warchestPointsSpinner);
+        addRow(form, 7, "wizard.server.supportPoints", supportPointsSpinner);
+        addWide(form, 8, createText("wizard.server.system.text"));
+
+        systemComboBox.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected,
+                  boolean hasFocus) {
+                return super.getListCellRendererComponent(list, ((CampaignSystem) value).getDisplayName(), index,
+                      isSelected, hasFocus);
+            }
+        });
+        if (chaosRules.getSystem() == CampaignSystem.CUSTOM) {
+            systemComboBox.addItem(CampaignSystem.CUSTOM);
+        }
+        systemComboBox.setSelectedItem(chaosRules.getSystem());
+        systemComboBox.addActionListener(event -> showStartPoints());
+        showStartPoints();
         return toTop(form);
+    }
+
+    private CampaignSystem getCampaignSystem() {
+        return (CampaignSystem) systemComboBox.getSelectedItem();
+    }
+
+    /** Shows the points of a new player for the chosen system, and only enables those that it has. */
+    private void showStartPoints() {
+        boolean isChaosCampaign = getCampaignSystem() == CampaignSystem.CHAOS_CAMPAIGN;
+        boolean isMercenaries = getCampaignSystem() == CampaignSystem.MERCENARIES;
+        int supportPoints = isMercenaries ? chaosRules.getMercenaryStartSupportPoints() : 0;
+        if (isChaosCampaign) {
+            supportPoints = chaosRules.getWarchestRules().startSupportPoints();
+        }
+        warchestPointsSpinner.setValue(isChaosCampaign ? chaosRules.getWarchestRules().startWarchestPoints() : 0);
+        supportPointsSpinner.setValue(supportPoints);
+        warchestPointsSpinner.setEnabled(isChaosCampaign);
+        supportPointsSpinner.setEnabled(isChaosCampaign || isMercenaries);
+    }
+
+    /** @return the choice of the operator, or {@code null} to leave the settings for a system of their own alone */
+    private @Nullable ServerWizard.Economy getEconomy() {
+        return (getCampaignSystem() == CampaignSystem.CUSTOM) ? null
+              : new ServerWizard.Economy(getCampaignSystem(), (Integer) warchestPointsSpinner.getValue(),
+                    (Integer) supportPointsSpinner.getValue());
     }
 
     private JComponent createStartPage() {
@@ -479,7 +537,8 @@ class ServerWizardFrame extends JFrame {
         }
         switch (page) {
             case SERVER -> {
-                String problem = findSpinnerProblem(serverPortSpinner, dataPortSpinner, yearSpinner);
+                String problem = findSpinnerProblem(serverPortSpinner, dataPortSpinner, yearSpinner,
+                      warchestPointsSpinner, supportPointsSpinner);
                 if (problem == null) {
                     problem = getSettings().findProblem();
                 }
@@ -518,7 +577,7 @@ class ServerWizardFrame extends JFrame {
 
     private ServerWizard.Settings getSettings() {
         return new ServerWizard.Settings(nameField.getText().trim(), (Integer) serverPortSpinner.getValue(),
-              (Integer) dataPortSpinner.getValue(), (Integer) yearSpinner.getValue());
+              (Integer) dataPortSpinner.getValue(), (Integer) yearSpinner.getValue(), getEconomy());
     }
 
     /**
@@ -665,6 +724,12 @@ class ServerWizardFrame extends JFrame {
         lines.addFirst(FactionGeneratorMessages.get("wizard.report.settings", settings.name(),
               String.valueOf(settings.serverPort()), String.valueOf(settings.dataPort()),
               String.valueOf(settings.year())) + "\n");
+        if (settings.economy() != null) {
+            ServerWizard.Economy economy = settings.economy();
+            lines.add(1, FactionGeneratorMessages.get("wizard.summary.system." + economy.system().getKey(),
+                  economy.system().getDisplayName(), String.valueOf(economy.warchestPoints()),
+                  String.valueOf(economy.supportPoints())) + "\n");
+        }
         for (String warning : wizard.findWarnings(settings, start, units)) {
             lines.add("\n" + warning);
         }

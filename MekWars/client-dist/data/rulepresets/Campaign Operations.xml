@@ -6,6 +6,7 @@
     <setting name="ChaosStartWarchestPoints">1000</setting>
     <setting name="ChaosStartSupportPoints">0</setting>
     <setting name="ChaosWarchestPointsPerMonth">100</setting>
+    <setting name="ChaosUnitsPerFormation">4</setting>
     <setting name="ChaosAllowSupportToWarchest">true</setting>
     <setting name="ChaosTechnologyLimits">15, 45, 65, 85</setting>
     <setting name="ChaosTechnologyModifiers">50, 100, 125, 150, 200</setting>

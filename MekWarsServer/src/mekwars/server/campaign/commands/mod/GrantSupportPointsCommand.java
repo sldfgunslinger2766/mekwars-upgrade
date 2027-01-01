@@ -33,74 +33,28 @@
 
 package mekwars.server.campaign.commands.mod;
 
-import java.text.MessageFormat;
-import java.util.ResourceBundle;
-import java.util.StringTokenizer;
-
-import mekwars.common.chaos.ChaosRules;
-import mekwars.server.MWChatServer.auth.IAuthenticator;
-import mekwars.server.campaign.CampaignMain;
+import mekwars.common.chaos.CampaignParts;
 import mekwars.server.campaign.SPlayer;
-import mekwars.server.campaign.commands.Command;
 
 /** Gives a player support points, or takes them away with a negative number. */
-public class GrantSupportPointsCommand implements Command {
-    private static final ResourceBundle MESSAGES =
-          ResourceBundle.getBundle("mekwars.server.campaign.commands.mod.GrantSupportPointsCommand");
-
-    private int accessLevel = IAuthenticator.MODERATOR;
-
-    @Override
-    public void process(StringTokenizer command, String userName) {
-        CampaignMain campaign = CampaignMain.campaignMain;
-        int userLevel = campaign.getServer().getUserLevel(userName);
-        if (userLevel < accessLevel) {
-            tell(userName, "noAccess", userLevel, accessLevel);
-            return;
-        }
-        if (!new ChaosRules(campaign::getConfig).getParts().usesSupportPoints()) {
-            tell(userName, "notUsed");
-            return;
-        }
-
-        String playerName;
-        int amount;
-        try {
-            playerName = command.nextToken();
-            amount = Integer.parseInt(command.nextToken().trim());
-        } catch (RuntimeException ex) {
-            tell(userName, "syntax", getSyntax());
-            return;
-        }
-        SPlayer player = campaign.getPlayer(playerName);
-        if (player == null) {
-            tell(userName, "unknownPlayer", playerName);
-            return;
-        }
-
-        int given = player.addSupportPoints(amount);
-        tell(player.getName(), "received", given, userName, player.getSupportPoints());
-        tell(userName, "granted", given, player.getName(), player.getSupportPoints());
-        campaign.doSendModMail("NOTE", MessageFormat.format(MESSAGES.getString("note"), userName, given,
-              player.getName()));
-    }
-
-    private static void tell(String userName, String key, Object... arguments) {
-        CampaignMain.campaignMain.toUser("AM:" + MessageFormat.format(MESSAGES.getString(key), arguments), userName, true);
+public class GrantSupportPointsCommand extends GrantPointsCommand {
+    /** Creates the command. */
+    public GrantSupportPointsCommand() {
+        super("grantsupportpoints", "SP");
     }
 
     @Override
-    public int getExecutionLevel() {
-        return accessLevel;
+    boolean isUsed(CampaignParts parts) {
+        return parts.usesSupportPoints();
     }
 
     @Override
-    public void setExecutionLevel(int level) {
-        accessLevel = level;
+    int add(SPlayer player, int amount) {
+        return player.addSupportPoints(amount);
     }
 
     @Override
-    public String getSyntax() {
-        return "Player Name#Amount";
+    int getBalance(SPlayer player) {
+        return player.getSupportPoints();
     }
 }

@@ -48,6 +48,7 @@ public enum ChaosSetting {
     CHAOS_START_WARCHEST_POINTS("ChaosStartWarchestPoints", Section.WARCHEST, ChaosValue.number(0, 1_000_000), "1000"),
     CHAOS_START_SUPPORT_POINTS("ChaosStartSupportPoints", Section.WARCHEST, ChaosValue.number(0, 1_000_000), "0"),
     CHAOS_WARCHEST_POINTS_PER_MONTH("ChaosWarchestPointsPerMonth", Section.WARCHEST, ChaosValue.number(0, 1_000_000), "100"),
+    CHAOS_UNITS_PER_FORMATION("ChaosUnitsPerFormation", Section.WARCHEST, ChaosValue.number(1, 12), "4"),
     CHAOS_ALLOW_SUPPORT_TO_WARCHEST("ChaosAllowSupportToWarchest", Section.WARCHEST, ChaosValue.SWITCH, "true"),
     CHAOS_TECHNOLOGY_LIMITS("ChaosTechnologyLimits", Section.WARCHEST, ChaosValue.numbers(4, 4, 0, 100), "15, 45, 65, 85"),
     CHAOS_TECHNOLOGY_MODIFIERS("ChaosTechnologyModifiers", Section.WARCHEST, ChaosValue.numbers(5, 5, 1, 10_000), "50, 100, 125, 150, 200"),

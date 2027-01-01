@@ -38,7 +38,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -52,6 +54,9 @@ import megamek.common.loaders.MekSummary;
 import megamek.common.loaders.MekSummaryCache;
 import megamek.logging.MMLogger;
 import mekwars.common.Unit;
+import mekwars.common.chaos.CampaignSystem;
+import mekwars.common.chaos.ChaosRules;
+import mekwars.common.chaos.ChaosSetting;
 import mekwars.common.util.UnitFileNames;
 
 /**
@@ -115,8 +120,14 @@ final class ServerWizard {
      * @param serverPort the port for the connections of the players
      * @param dataPort   the port from which the clients get the map and other data
      * @param year       the game year
+     * @param economy    the rules and money of the campaign, or {@code null} to keep those that the server has
      */
-    record Settings(String name, int serverPort, int dataPort, int year) {
+    record Settings(String name, int serverPort, int dataPort, int year, @Nullable Economy economy) {
+
+        /** The same without a choice of the economy. */
+        Settings(String name, int serverPort, int dataPort, int year) {
+            this(name, serverPort, dataPort, year, null);
+        }
 
         /** @return what is wrong with these settings, or {@code null} if they can be used */
         @Nullable String findProblem() {
@@ -138,6 +149,28 @@ final class ServerWizard {
 
         private static boolean isPort(int number) {
             return (number > 0) && (number <= LAST_PORT);
+        }
+    }
+
+    /**
+     * The rules and money of a campaign.
+     *
+     * @param system         the system
+     * @param warchestPoints the warchest points of a new player, which only the Chaos Campaign has
+     * @param supportPoints  the support points of a new player, which Classic does not have
+     */
+    record Economy(CampaignSystem system, int warchestPoints, int supportPoints) {
+        /** @return the settings of the server for this, with their values */
+        Map<String, String> getSettings() {
+            Map<String, String> settings = new LinkedHashMap<>();
+            settings.put(ChaosSetting.CAMPAIGN_SYSTEM.getKey(), system.getKey());
+            if (system == CampaignSystem.CHAOS_CAMPAIGN) {
+                settings.put(ChaosSetting.CHAOS_START_WARCHEST_POINTS.getKey(), String.valueOf(warchestPoints));
+                settings.put(ChaosSetting.CHAOS_START_SUPPORT_POINTS.getKey(), String.valueOf(supportPoints));
+            } else if (system == CampaignSystem.MERCENARIES) {
+                settings.put(ChaosSetting.MERCENARY_START_SUPPORT_POINTS.getKey(), String.valueOf(supportPoints));
+            }
+            return settings;
         }
     }
 
@@ -187,7 +220,8 @@ final class ServerWizard {
      * The campaign of an older server.
      *
      * @param folder       the folder of that server
-     * @param keepSettings {@code true} to use its name, ports and year where it has them, {@code false} for those of
+     * @param keepSettings {@code true} to use its name, ports and year where it has them and to keep its
+     *                     campaign system and first points, {@code false} for those of
      *                     the wizard
      */
     record OldServer(Path folder, boolean keepSettings) implements Start {}
@@ -359,6 +393,25 @@ final class ServerWizard {
               orElse(serverConfig.getNumber("SERVERPORT", 1, LAST_PORT), defaults.serverPort()),
               orElse(serverConfig.getNumber("DATAPORT", 1, LAST_PORT), defaults.dataPort()),
               orElse(campaignConfig.getNumber("CampaignYear", FIRST_YEAR, LAST_YEAR), defaults.year()));
+    }
+
+    /**
+     * Reads the rules for money that the server has now.
+     *
+     * @return the rules, with defaults for what is missing
+     *
+     * @throws IOException if the file cannot be read
+     */
+    ChaosRules readChaosRules() throws IOException {
+        SettingsFile campaignConfig = SettingsFile.read(serverData.resolve(CAMPAIGN_CONFIG));
+        Map<String, String> defaults = new HashMap<>();
+        for (ChaosSetting setting : ChaosSetting.values()) {
+            defaults.put(setting.getKey(), setting.getDefaultValue());
+        }
+        return new ChaosRules(key -> {
+            String value = campaignConfig.get(key);
+            return (value == null) ? defaults.get(key) : value;
+        });
     }
 
     private static int orElse(@Nullable Integer number, int other) {
@@ -797,6 +850,9 @@ final class ServerWizard {
         SettingsFile campaignConfig = SettingsFile.read(data.resolve(CAMPAIGN_CONFIG));
         campaignConfig.set("ServerName", settings.name());
         campaignConfig.set("CampaignYear", String.valueOf(settings.year()));
+        if (settings.economy() != null) {
+            settings.economy().getSettings().forEach(campaignConfig::set);
+        }
         campaignConfig.write(data.resolve(CAMPAIGN_CONFIG));
         addLine("wizard.report.settings", settings.name(), String.valueOf(settings.serverPort()),
               String.valueOf(settings.dataPort()), String.valueOf(settings.year()));

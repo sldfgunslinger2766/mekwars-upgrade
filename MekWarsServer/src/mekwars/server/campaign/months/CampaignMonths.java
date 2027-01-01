@@ -42,6 +42,7 @@ import java.util.Set;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotPlayers;
+import mekwars.server.campaign.chaos.WarchestExchange;
 
 /**
  * The rules of campaign months: when a player may fight, and when they may repair, buy and train. Without the setting
@@ -200,6 +201,8 @@ public final class CampaignMonths {
             PlayerMonth month = player.getPlayerMonth();
             CampaignMain.campaignMain.toUser("PL|SCM|" + month.getNumber() + "#" + month.isDowntime() + "#"
                                                    + canSitOut(month), player.getName(), false);
+            // a new month has a new limit
+            WarchestExchange.send(player);
         }
     }
 

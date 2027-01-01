@@ -41,11 +41,13 @@ import java.util.List;
  * @param startWarchestPoints    the warchest points (WP) of a new player
  * @param startSupportPoints     the support points (SP) of a new player
  * @param warchestPointsPerMonth how many WP a player can exchange for SP in a month
+ * @param unitsPerFormation      the units of a lance, Star or Level II; their number decides how many SP a WP gives
  * @param allowsSupportToWarchest {@code true} if players can also exchange SP for WP
  * @param technologyLimits       the highest share of advanced units in percent for each equipment rating except the last
  * @param technologyModifiers    the modifier of each equipment rating in percent, one more than the limits
  */
 public record WarchestRules(int startWarchestPoints, int startSupportPoints, int warchestPointsPerMonth,
+                            int unitsPerFormation,
                             boolean allowsSupportToWarchest, List<Integer> technologyLimits,
                             List<Integer> technologyModifiers) {
 

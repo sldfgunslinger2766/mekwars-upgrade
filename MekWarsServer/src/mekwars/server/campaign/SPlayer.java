@@ -73,6 +73,8 @@ import mekwars.server.campaign.market.ISeller;
 import mekwars.server.campaign.mercenaries.ContractInfo;
 import mekwars.server.campaign.mercenaries.MercHouse;
 import mekwars.server.campaign.months.PlayerMonth;
+import mekwars.server.campaign.chaos.PlayerPoints;
+import mekwars.server.campaign.chaos.WarchestExchange;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.saves.MissingFactionException;
 import mekwars.server.campaign.saves.PlayerFiles;
@@ -113,8 +115,6 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     public volatile int leechCount = 0;
     /** The start of the permanent number in the saved text */
     public static final String ID_PREFIX = "ID";
-    /** The start of the saved support points. */
-    private static final String SUPPORT_POINTS_PREFIX = "SP";
     /** The permanent number, or 0 if the player has none yet */
     private int playerId = 0;
     boolean isLoading = false; // Player was getting saved multiple times
@@ -125,8 +125,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     private int money = 0;
     private int experience = 0;
     private int influence = 0; //@salient - changed from 50 to 0, starting flu can be set in SO faction.
-    /** Support points, or a negative number as long as the player has not got those of a new player. */
-    private int supportPoints = -1;
+    private final PlayerPoints points = new PlayerPoints();
     private int rewardPoints = 0; // number of rewards a player has. //@salient changed name to rewardPoints
     private int xpTillReward = 0; // counter until next RP injection triggered by XP gains, see XPRollOverCap in server options
     private int xpTillFlu = 0; // @ Salient , same as above. counter until next flu injection triggered by XP gains.
@@ -2338,19 +2337,19 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         setSave();
     }
 
+    /** @return the support points and warchest points, with what their exchange has to remember */
+    public PlayerPoints getPoints() {
+        return points;
+    }
+
     /**
      * Gives the support points of the player. A player who never had any gets those of a new player first.
      *
      * @return the support points, 0 if the campaign does not use them
      */
     public int getSupportPoints() {
-        if (!isUsingSupportPoints()) {
-            return 0;
-        }
-        if (supportPoints < 0) {
-            supportPoints = getChaosRules().getStartSupportPoints();
-        }
-        return supportPoints;
+        ChaosRules rules = getChaosRules();
+        return rules.getParts().usesSupportPoints() ? points.getSupportPoints(rules.getStartSupportPoints()) : 0;
     }
 
     /**
@@ -2362,29 +2361,56 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * @return how many the player really got or lost
      */
     public int addSupportPoints(int amount) {
-        if (!isUsingSupportPoints()) {
+        ChaosRules rules = getChaosRules();
+        if (!rules.getParts().usesSupportPoints()) {
             return 0;
         }
-        int before = getSupportPoints();
-        supportPoints = Math.clamp((long) before + amount, 0, Integer.MAX_VALUE);
+        int added = points.addSupportPoints(amount, rules.getStartSupportPoints());
         sendSupportPoints();
         setSave();
-        return supportPoints - before;
+        return added;
+    }
+
+    /**
+     * Gives the warchest points of the player. A player who never had any gets those of a new player first.
+     *
+     * @return the warchest points, 0 if the campaign does not use them
+     */
+    public int getWarchestPoints() {
+        ChaosRules rules = getChaosRules();
+        return rules.getParts().usesWarchestPoints() ?
+                     points.getWarchestPoints(rules.getWarchestRules().startWarchestPoints()) :
+                     0;
+    }
+
+    /**
+     * Gives warchest points to the player, or takes them away. Nobody can have less than 0. Without a campaign that uses
+     * warchest points nothing happens.
+     *
+     * @param amount the warchest points, negative to take them away
+     *
+     * @return how many the player really got or lost
+     */
+    public int addWarchestPoints(int amount) {
+        ChaosRules rules = getChaosRules();
+        if (!rules.getParts().usesWarchestPoints()) {
+            return 0;
+        }
+        int added = points.addWarchestPoints(amount, rules.getWarchestRules().startWarchestPoints());
+        WarchestExchange.send(this);
+        setSave();
+        return added;
     }
 
     /** Sends the support points to the client of the player, for the display there, if the campaign uses them. */
     public void sendSupportPoints() {
-        if (isUsingSupportPoints()) {
+        if (getChaosRules().getParts().usesSupportPoints()) {
             CampaignMain.campaignMain.toUser("PL|SSP|" + getSupportPoints(), name, false);
         }
     }
 
     private static ChaosRules getChaosRules() {
         return new ChaosRules(CampaignMain.campaignMain::getConfig);
-    }
-
-    private static boolean isUsingSupportPoints() {
-        return getChaosRules().getParts().usesSupportPoints();
     }
 
     /**
@@ -2556,6 +2582,12 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         SerializedMessage result = new SerializedMessage("&");
         result.append(phaseMC);
         result.append(playerMonth.toSaveText());
+        // these give a new player the first points
+        getSupportPoints();
+        getWarchestPoints();
+        if (points.isUsed()) {
+            result.append(points.toSaveText());
+        }
         return result.toString();
     }
 
@@ -2569,6 +2601,8 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             String value = st.nextToken();
             if (PlayerMonth.isSaveText(value)) {
                 playerMonth.load(value);
+            } else if (PlayerPoints.isSaveText(value)) {
+                points.load(value);
             }
         }
     }
@@ -3997,10 +4031,6 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                             CampaignMain.campaignMain.getDefaultPlayerFlags().export());
         result.append(saveDiscordInfo()); //@salient adding new field to save
         result.append(ID_PREFIX + playerId);
-        getSupportPoints(); // gives a new player the first ones
-        if (supportPoints >= 0) {
-            result.append(SUPPORT_POINTS_PREFIX + supportPoints);
-        }
         return result.getMessage();
     }
 
@@ -4232,10 +4262,6 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                 String idText = TokenReader.readString(ST);
                 if (idText.startsWith(ID_PREFIX)) {
                     playerId = Integer.parseInt(idText.substring(ID_PREFIX.length()));
-                }
-                String pointsText = ST.hasMoreTokens() ? TokenReader.readString(ST) : "";
-                if (pointsText.startsWith(SUPPORT_POINTS_PREFIX)) {
-                    supportPoints = Integer.parseInt(pointsText.substring(SUPPORT_POINTS_PREFIX.length()));
                 }
                 if (CampaignMain.campaignMain.getBooleanConfig("Enable_BotPlayerInfo")) {
                     loadDiscordInfo(discordData);
