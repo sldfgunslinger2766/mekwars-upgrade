@@ -135,6 +135,9 @@ class ChaosCampaignPanelTest {
           "CONTRACTS | CONTRACT_SUPPORT_STEPS | 14 | 4 | Straight | Straight:100",
           "CONTRACTS | CONTRACT_SUPPORT_STEPS | 14 | 5 | 90 | Battle:90",
           "CONTRACTS | CONTRACT_TRANSPORT_STEPS | 10 | 6 | 120 | -, 120",
+          "TRACK_COUNTS | CONTRACT_TRACKS_INVASION | 10 | 3 | 7 | 7",
+          "TRACK_MONTHS | CONTRACT_MONTHS_SHORT_2 | 5 | 2 | 1-1-0 | 1-1-0",
+          "TRACK_MONTHS | CONTRACT_MONTHS_LONG_1 | 5 | 4 | 1-0-0-0-0-0 | 1-0-0-0-0-0",
           "WARCHEST | CHAOS_TECHNOLOGY_MODIFIERS | 4 | 2 | 300 | 300" })
     void aCellChangesItsEntry(Section section, ChaosSetting setting, int row, int column, String entered, String end) {
         ChaosCampaignPanel panel = createPanel(section);

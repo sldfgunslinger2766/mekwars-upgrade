@@ -33,6 +33,7 @@
 
 package mekwars.common.chaos;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -295,6 +296,26 @@ public final class ChaosRules {
                     Term.SALVAGE, getList(ChaosSetting.CONTRACT_SALVAGE_STEPS),
                     Term.SUPPORT, getList(ChaosSetting.CONTRACT_SUPPORT_STEPS),
                     Term.TRANSPORT, getList(ChaosSetting.CONTRACT_TRANSPORT_STEPS)));
+    }
+
+    /** @return how many tracks a contract has, and in which months */
+    public TrackRules getTrackRules() {
+        List<Integer> raid = getNumbers(ChaosSetting.CONTRACT_TRACKS_RAID);
+        List<Integer> garrison = getNumbers(ChaosSetting.CONTRACT_TRACKS_GARRISON);
+        return new TrackRules(Map.of(ContractType.RAID, raid, ContractType.EXPEDITION, raid,
+              ContractType.GARRISON, garrison, ContractType.RETAINER, garrison,
+              ContractType.INVASION, getNumbers(ChaosSetting.CONTRACT_TRACKS_INVASION)),
+              getNumber(ChaosSetting.MIN_BATTLES_PER_CONTRACT), getNumber(ChaosSetting.CONTRACT_SHORT_MONTHS),
+              getMonths(ChaosSetting.CONTRACT_MONTHS_SHORT_1, ChaosSetting.CONTRACT_MONTHS_SHORT_2,
+                    ChaosSetting.CONTRACT_MONTHS_SHORT_3),
+              getMonths(ChaosSetting.CONTRACT_MONTHS_LONG_1, ChaosSetting.CONTRACT_MONTHS_LONG_2,
+                    ChaosSetting.CONTRACT_MONTHS_LONG_3, ChaosSetting.CONTRACT_MONTHS_LONG_4,
+                    ChaosSetting.CONTRACT_MONTHS_LONG_5, ChaosSetting.CONTRACT_MONTHS_LONG_6));
+    }
+
+    private List<List<List<Integer>>> getMonths(ChaosSetting... columns) {
+        return Arrays.stream(columns).map(column -> getList(column).stream().map(ChaosValue::splitMonths).toList())
+                     .toList();
     }
 
     private List<String> getList(ChaosSetting setting) {

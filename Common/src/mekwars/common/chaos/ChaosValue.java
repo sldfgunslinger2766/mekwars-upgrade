@@ -34,6 +34,7 @@
 package mekwars.common.chaos;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -46,8 +47,10 @@ import java.util.regex.Pattern;
  * @param fewest  the least count, for lists of numbers
  * @param longest the highest count, for lists of numbers
  * @param choices the possible texts, for a choice
+ * @param months  the number of months in each entry, for months of tracks
  */
-public record ChaosValue(Kind kind, double least, double most, int fewest, int longest, List<String> choices) {
+public record ChaosValue(Kind kind, double least, double most, int fewest, int longest, List<String> choices,
+                         int months) {
     /** The kinds of values. */
     public enum Kind {
         /** {@code true} or {@code false}. */
@@ -63,7 +66,9 @@ public record ChaosValue(Kind kind, double least, double most, int fewest, int l
         /** Support points and handicap with a colon between them, such as {@code 300:12, 700:28}. */
         LEVELS,
         /** The steps of a contract term, separated by commas. A minus sign is a step that cannot be chosen. */
-        TERMS
+        TERMS,
+        /** The tracks in each month of a contract for each result of 1D6, such as {@code 0-1-1, 1-0-1}. */
+        MONTHS
     }
 
     /** {@code true} or {@code false}. */
@@ -78,7 +83,12 @@ public record ChaosValue(Kind kind, double least, double most, int fewest, int l
     static final String NOT_POSSIBLE = "-";
 
     private static final Pattern WHOLE_NUMBER = Pattern.compile("-?[0-9]{1,9}");
+    private static final Pattern TRACKS_IN_MONTHS = Pattern.compile("[0-9](-[0-9])*");
     private static final Pattern DECIMAL_NUMBER = Pattern.compile("-?[0-9]{1,9}(\\.[0-9]{1,9})?");
+
+    private ChaosValue(Kind kind, double least, double most, int fewest, int longest, List<String> choices) {
+        this(kind, least, most, fewest, longest, choices, 0);
+    }
 
     static ChaosValue number(int least, int most) {
         return new ChaosValue(Kind.NUMBER, least, most, 1, 1, List.of());
@@ -98,6 +108,14 @@ public record ChaosValue(Kind kind, double least, double most, int fewest, int l
      */
     static ChaosValue terms(String... words) {
         return new ChaosValue(Kind.TERMS, 0, 1000, 1, 30, List.of(words));
+    }
+
+    /**
+     * @param months the number of months in each entry
+     * @param tracks the number of tracks that they have together
+     */
+    static ChaosValue months(int months, int tracks) {
+        return new ChaosValue(Kind.MONTHS, tracks, tracks, 6, 6, List.of(), months);
     }
 
     static ChaosValue choice(String... choices) {
@@ -121,6 +139,7 @@ public record ChaosValue(Kind kind, double least, double most, int fewest, int l
             case NUMBERS -> areNumbers(split(text));
             case LEVELS -> areLevels(split(text));
             case TERMS -> areTerms(split(text));
+            case MONTHS -> areMonths(split(text));
         };
     }
 
@@ -149,6 +168,24 @@ public record ChaosValue(Kind kind, double least, double most, int fewest, int l
         // a word alone has no colon; otherwise the part before the number, which may be empty, is the word
         return isNumber ? choices.contains(term.substring(0, numberStart))
                      : (!term.isEmpty() && !term.endsWith(":") && choices.contains(term));
+    }
+
+    private boolean areMonths(List<String> entries) {
+        return (entries.size() == fewest) && entries.stream().allMatch(this::isMonths);
+    }
+
+    private boolean isMonths(String entry) {
+        if (!TRACKS_IN_MONTHS.matcher(entry).matches()) {
+            return false;
+        }
+        List<Integer> tracks = splitMonths(entry);
+        int sum = tracks.stream().mapToInt(Integer::intValue).sum();
+        return (tracks.size() == months) && (sum >= least) && (sum <= most);
+    }
+
+    /** @return the tracks in each month, from a valid entry such as {@code 0-1-1} */
+    static List<Integer> splitMonths(String entry) {
+        return Arrays.stream(entry.split("-")).map(Integer::valueOf).toList();
     }
 
     private static boolean areLevels(List<String> levels) {
