@@ -580,9 +580,6 @@ public class ShortOperation implements Comparable<Object> {
                 int pos = getRandomDeployment(operation);
                 attackerEdge = playerEdge[pos];
                 defenderEdge = playerEdgeReverse[pos];
-                if (pos >= Buildings.NORTHWEST_DEEP) {
-                    gameOptions.append("|deep_deployment|true");
-                }
             }
 
             // a bot cannot agree with the player on who deploys where
