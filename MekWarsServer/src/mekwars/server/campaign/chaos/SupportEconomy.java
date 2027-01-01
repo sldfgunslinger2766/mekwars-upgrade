@@ -141,6 +141,28 @@ public final class SupportEconomy {
         return player.getWarchestPoints() < battleCost;
     }
 
+    /**
+     * @param price a price in the currencies of MekWars that the rules of the books do not know
+     *
+     * @return the price, or 0 if players pay with SP: then this is free
+     */
+    public static int getClassicPrice(int price) {
+        return isEnabled() ? 0 : price;
+    }
+
+    /**
+     * Writes an error if something still moves CBills although players pay with SP, because this must be a mistake in MekWars.
+     *
+     * @param player the player
+     * @param amount the CBills
+     */
+    public static void checkMoney(SPlayer player, int amount) {
+        if ((amount != 0) && isEnabled()) {
+            LOGGER.error(new IllegalStateException("CBills in a campaign with support points"),
+                  "{} gets {} CBills, which do not exist in this campaign. Please report this.", player.getName(), amount);
+        }
+    }
+
     /** Warns the operator about a mixture of rules that cannot work: prices in CBills, which nobody has. */
     public static void warnAboutClassicPrices() {
         CampaignParts parts = getRules().getParts();

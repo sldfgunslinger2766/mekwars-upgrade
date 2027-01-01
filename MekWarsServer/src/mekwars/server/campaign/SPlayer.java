@@ -70,6 +70,7 @@ import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.chaos.PlayerPoints;
 import mekwars.server.campaign.chaos.SupportEconomy;
+import mekwars.server.campaign.chaos.UnitOffers;
 import mekwars.server.campaign.chaos.WarchestExchange;
 import mekwars.server.campaign.market.IBuyer;
 import mekwars.server.campaign.market.ISeller;
@@ -127,6 +128,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     private int experience = 0;
     private int influence = 0; //@salient - changed from 50 to 0, starting flu can be set in SO faction.
     private final PlayerPoints points = new PlayerPoints();
+    private final UnitOffers unitOffers = new UnitOffers();
     private int rewardPoints = 0; // number of rewards a player has. //@salient changed name to rewardPoints
     private int xpTillReward = 0; // counter until next RP injection triggered by XP gains, see XPRollOverCap in server options
     private int xpTillFlu = 0; // @ Salient , same as above. counter until next flu injection triggered by XP gains.
@@ -1895,7 +1897,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                              + " free mek tokens. Restock your forces before continuing.");
             }
 
-            if (restockCB != -1) {
+            if ((restockCB != -1) && !SupportEconomy.isEnabled()) {
                 addMoney(-getMoney()); // clear
                 addMoney(restockCB);
                 toSelf("AM: You have received " +
@@ -2327,6 +2329,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      */
     @Override
     public void addMoney(int i) {
+        SupportEconomy.checkMoney(this, i);
 
         // holder, amount to store.
         int moneyToSet = money + i;
@@ -2344,6 +2347,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         money = moneyToSet;
         CampaignMain.campaignMain.toUser("PL|SM|" + money, name, false);
         setSave();
+    }
+
+    /** @return the units that the faction offers to the player for support points */
+    public UnitOffers getUnitOffers() {
+        return unitOffers;
     }
 
     /** @return the support points and warchest points, with what their exchange has to remember */
@@ -2670,7 +2678,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         this.addExperience(rewardXP, false);
         this.addReward(rewardRP);
         this.addInfluence(rewardFLU);
-        this.addMoney(rewardCB);
+        this.addMoney(SupportEconomy.getClassicPrice(rewardCB));
         this.addMekToken(-rewardMT); // counts up to limit
 
     }

@@ -85,6 +85,11 @@
     <setting name="ChaosHireGreenPercent">100</setting>
     <setting name="ChaosHireRegularPercent">200</setting>
     <setting name="ChaosHireVeteranPercent">300</setting>
+    <setting name="ChaosCrewChoice">Player</setting>
+    <setting name="ChaosGreenSkills">5, 6</setting>
+    <setting name="ChaosRegularSkills">4, 5</setting>
+    <setting name="ChaosVeteranSkills">3, 4</setting>
+    <setting name="ChaosExperiencedTroops">false</setting>
     <setting name="ChaosPersonnelClanPercent">200</setting>
     <setting name="ChaosHealPilot">30</setting>
     <setting name="ChaosHealVehicleCrew">60</setting>

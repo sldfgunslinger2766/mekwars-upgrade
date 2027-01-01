@@ -102,6 +102,30 @@ public final class ChaosRules {
         };
     }
 
+    /** @return which personnel players can hire, or empty if the rules of MekWars count */
+    public Optional<CrewRules> getCrewRules() {
+        return switch (getParts().prices()) {
+            case CLASSIC -> Optional.empty();
+            case CHAOS_CAMPAIGN -> Optional.of(createCrewRules(ChaosSetting.CHAOS_CREW_CHOICE, ChaosSetting.CHAOS_GREEN_SKILLS,
+                  ChaosSetting.CHAOS_REGULAR_SKILLS, ChaosSetting.CHAOS_VETERAN_SKILLS,
+                  ChaosSetting.CHAOS_EXPERIENCED_TROOPS));
+            case MERCENARIES -> Optional.of(createCrewRules(ChaosSetting.MERCENARY_CREW_CHOICE,
+                  ChaosSetting.MERCENARY_GREEN_SKILLS, ChaosSetting.MERCENARY_REGULAR_SKILLS,
+                  ChaosSetting.MERCENARY_VETERAN_SKILLS, ChaosSetting.MERCENARY_EXPERIENCED_TROOPS));
+        };
+    }
+
+    private CrewRules createCrewRules(ChaosSetting choice, ChaosSetting green, ChaosSetting regular, ChaosSetting veteran,
+          ChaosSetting experiencedTroops) {
+        boolean isChosenByPlayer = getText(choice).equals(choice.getValue().choices().getFirst());
+        return new CrewRules(isChosenByPlayer, Map.of(Experience.GREEN, getSkills(green), Experience.REGULAR,
+              getSkills(regular), Experience.VETERAN, getSkills(veteran)), getSwitch(experiencedTroops));
+    }
+
+    private CrewRules.Skills getSkills(ChaosSetting setting) {
+        return new CrewRules.Skills(getNumbers(setting).getFirst(), getNumbers(setting).getLast());
+    }
+
     /** @return the prices for repairs and ammunition, or empty if those of MekWars count */
     public Optional<RepairRules> getRepairs() {
         return switch (getParts().repairs()) {

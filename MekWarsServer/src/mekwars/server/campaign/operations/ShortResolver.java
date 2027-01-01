@@ -76,6 +76,7 @@ import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.bot.BotSettings;
 import mekwars.server.campaign.chaos.BattlePoints;
 import mekwars.server.campaign.chaos.PilotTraining;
+import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.chaos.WarchestExchange;
 import mekwars.server.campaign.months.CampaignMonths;
 import mekwars.server.campaign.pilot.SPilot;
@@ -1398,8 +1399,8 @@ public class ShortResolver {
                 earnedFlu = botSettings.scaleInfluence(earnedFlu);
                 earnedXP = botSettings.scaleExperience(earnedXP);
             }
-            if (BattlePoints.isEnabled()) {
-                // warchest points replace these currencies; experience is none
+            if (BattlePoints.isEnabled() || SupportEconomy.isEnabled()) {
+                // warchest points and support points replace these currencies; experience is none
                 earnedMoney = 0;
                 earnedRP = 0;
                 earnedFlu = 0;

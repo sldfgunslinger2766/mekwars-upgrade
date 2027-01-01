@@ -76,10 +76,10 @@ public final class BattlePoints {
      * @param operation the operation
      * @param name      the name of a cost in CBills, influence or reward points
      *
-     * @return this cost, or 0 if the campaign uses WP instead
+     * @return this cost, or 0 if the campaign uses WP or SP instead
      */
     public static int getClassicCost(Operation operation, String name) {
-        return isEnabled() ? 0 : operation.getIntValue(name);
+        return isEnabled() ? 0 : SupportEconomy.getClassicPrice(operation.getIntValue(name));
     }
 
     /** @return the WP for taking part, 0 for battles without effects and in campaigns without WP */

@@ -50,6 +50,7 @@
 package mekwars.server.campaign.commands;
 
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.pilot.SPilot;
 
 
@@ -167,7 +168,7 @@ public class RetirePilotCommand implements Command {
 
                 //determine costs
                 int numLevelsNeeded = totalSkill - skillForFree;
-                int costPerLevelNeeded = CampaignMain.campaignMain.getIntegerConfig("CostPerLevelToRetireEarly");
+                int costPerLevelNeeded = SupportEconomy.getClassicPrice(CampaignMain.campaignMain.getIntegerConfig("CostPerLevelToRetireEarly"));
                 retirementCost = costPerLevelNeeded * numLevelsNeeded;
 
                 //check to see if early is allowed. if not, break out.

@@ -109,6 +109,11 @@
     <setting name="MercenaryHireGreenPercent">100</setting>
     <setting name="MercenaryHireRegularPercent">100</setting>
     <setting name="MercenaryHireVeteranPercent">-1</setting>
+    <setting name="MercenaryCrewChoice">Player</setting>
+    <setting name="MercenaryGreenSkills">5, 6</setting>
+    <setting name="MercenaryRegularSkills">4, 5</setting>
+    <setting name="MercenaryVeteranSkills">3, 4</setting>
+    <setting name="MercenaryExperiencedTroops">true</setting>
     <setting name="MercenaryPersonnelClanPercent">100</setting>
     <setting name="MercenaryHealPilot">30</setting>
     <setting name="MercenaryHealVehicleCrew">30</setting>
