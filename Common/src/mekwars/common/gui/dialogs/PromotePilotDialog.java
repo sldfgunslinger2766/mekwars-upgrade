@@ -794,12 +794,12 @@ public class PromotePilotDialog extends javax.swing.JFrame
             int pilotCost;
             if (checkBox.getName().equalsIgnoreCase("gunnery")) {
                 pilotCost = PilotUpgradeCost.forSkill(pilot, gunnery, pilot.getPiloting(), true,
-                      playerUnit.getEntity(), client::getServerConfigs);
+                      client::getServerConfigs);
                 // the server trains gunnery first, which can make piloting more expensive
                 gunnery--;
             } else if (checkBox.getName().equalsIgnoreCase("piloting")) {
                 pilotCost = PilotUpgradeCost.forSkill(pilot, gunnery, pilot.getPiloting(), false,
-                      playerUnit.getEntity(), client::getServerConfigs);
+                      client::getServerConfigs);
             } else {
                 pilotCost = Integer.parseInt(client.getServerConfigs(checkBox.getName()));
                 if (checkBox.getName().startsWith("chanceforATfor")

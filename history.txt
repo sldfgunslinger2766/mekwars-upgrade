@@ -4,7 +4,6 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
-+ "Use MekHQ Skill Costs" (UseMekHQSkillCosts, off by default) lets gunnery and piloting cost as much experience as in MekHQ.
 + The window for training shows the price that the server charges, also for gunnery and piloting together and for gifted
   pilots.
 + Gifted pilots can buy training with the default settings. GiftedPercent is a number in percent (5 for 5% off); before,

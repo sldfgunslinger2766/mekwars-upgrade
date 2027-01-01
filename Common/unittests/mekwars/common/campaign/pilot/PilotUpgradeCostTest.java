@@ -37,7 +37,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.HashMap;
 import java.util.Map;
 
-import megamek.common.units.BipedMek;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -50,7 +49,7 @@ class PilotUpgradeCostTest {
     private final Pilot pilot = new Pilot("Cara", 4, 5);
 
     private int cost(int gunnery, int piloting, boolean isGunnery) {
-        return PilotUpgradeCost.forSkill(pilot, gunnery, piloting, isGunnery, new BipedMek(), settings::get);
+        return PilotUpgradeCost.forSkill(pilot, gunnery, piloting, isGunnery, settings::get);
     }
 
     @Test
@@ -67,15 +66,6 @@ class PilotUpgradeCostTest {
         pilot.getSkills().add(new PilotSkill(PilotSkill.NaturalAptitudeGunnerySkillID, "Natural Aptitude", -1));
 
         assertEquals(200, cost(3, 5, true));
-    }
-
-    @ParameterizedTest
-    @CsvSource({ "8, 10", "4, 50", "1, 80" })
-    void mekHqPriceDependsOnOneSkill(int value, int price) {
-        settings.put(PilotUpgradeCost.USE_MEKHQ_COSTS, "true");
-
-        assertEquals(price, cost(value, 5, true));
-        assertEquals(price, cost(4, value, false));
     }
 
     @Test
