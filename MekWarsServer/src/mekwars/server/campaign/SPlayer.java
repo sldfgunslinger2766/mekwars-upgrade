@@ -69,6 +69,7 @@ import mekwars.common.util.UnitUtils;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.chaos.PlayerPoints;
+import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.chaos.WarchestExchange;
 import mekwars.server.campaign.market.IBuyer;
 import mekwars.server.campaign.market.ISeller;
@@ -763,6 +764,9 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * @return the total amount of bays this player has
      */
     public int getTotalMekBays() {// return bay/support number
+        if (SupportEconomy.isEnabled()) {
+            return SupportEconomy.UNLIMITED_BAYS;
+        }
         int numBays = 0;// amount to return
 
         boolean usesXP = Boolean.parseBoolean(getMyHouse().getConfig("UseExperience"));
@@ -857,7 +861,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      */
     public void doMaintainance() {
 
-        if (CampaignMain.campaignMain.isUsingAdvanceRepair()) {
+        if (CampaignMain.campaignMain.isUsingAdvanceRepair() || SupportEconomy.isEnabled()) {
             return;
         }
         int increase = Integer.parseInt(getMyHouse().getConfig("MaintainanceIncrease"));
@@ -1733,6 +1737,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * @author Jason Tighe aka Torren
      */
     public boolean mayAcquireWelfareUnits() {
+
+        if (SupportEconomy.isEnabled()) {
+            return (getHangarBV() < getMyHouse().getIntegerConfig("WelfareTotalUnitBVCeiling"))
+                         && SupportEconomy.isPoor(this);
+        }
 
         if ((getHangarBV() < getMyHouse().getIntegerConfig("WelfareTotalUnitBVCeiling"))
                   && (getMoney() < getMyHouse().getIntegerConfig("WelfareCeiling"))) {
@@ -2730,6 +2739,9 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      */
     @Override
     public int getCurrentTechPayment() {
+        if (SupportEconomy.isEnabled()) {
+            return 0;
+        }
 
         // recalculate if -1
         if (currentTechPayment < 0) {
@@ -3663,7 +3675,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         }
 
         // normal techs
-        else {
+        else if (!SupportEconomy.isEnabled()) {
             s.append("Technicians (Idle/Total): " + getFreeBays() + "/" + getTotalMekBays() + "<br>");
             s.append("Paid Technicians: " +
                            getTechnicians() +
@@ -4286,7 +4298,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
              * but caused a null b/c fixAmmo() uses .myHouse(), which is null at
              * that point in the unstring.
              */
+            boolean hasTechnicians = !SupportEconomy.isEnabled();
             for (SUnit currU : units) {
+                if (!hasTechnicians && (currU.getStatus() == Unit.STATUS_UNMAINTAINED)) {
+                    currU.setStatus(Unit.STATUS_OK);
+                }
                 fixPilot(currU);
             }
         } catch (Exception ex) {
