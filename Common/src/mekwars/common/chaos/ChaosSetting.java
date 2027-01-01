@@ -58,6 +58,12 @@ public enum ChaosSetting {
     CHAOS_FORCE_SIZE("ChaosForceSize", Section.WARCHEST_RATES, ChaosValue.choice("Star", "Binary", "Trinary"), "Star"),
     CHAOS_CLAN_EXCHANGE_RATES("ChaosClanExchangeRates", Section.WARCHEST_RATES, ChaosValue.numbers(3, 3, 1, 10_000), "5, 10, 15"),
     CHAOS_OTHER_EXCHANGE_RATES("ChaosOtherExchangeRates", Section.WARCHEST_RATES, ChaosValue.numbers(3, 3, 1, 10_000), "10, 20, 30"),
+    CHAOS_FORCE_BUDGETS("ChaosForceBudgets", Section.WARCHEST_FORCE, ChaosValue.numbers(3, 3, 1, 10_000_000), "40000, 80000, 120000"),
+    CHAOS_FREE_SUPPORT("ChaosFreeSupport", Section.WARCHEST_FORCE, ChaosValue.numbers(3, 3, 0, 1000), "12, 24, 36"),
+    CHAOS_PILOT_DISCOUNT_STEPS("ChaosPilotDiscountSteps", Section.WARCHEST_FORCE, ChaosValue.number(0, 8), "1"),
+    CHAOS_SUPPORT_BUDGET_VALUE("ChaosSupportBudgetValue", Section.WARCHEST_FORCE, ChaosValue.number(0, 100_000), "500"),
+    CHAOS_SUPPORT_BATTLE_VALUE("ChaosSupportBattleValue", Section.WARCHEST_FORCE, ChaosValue.number(0, 100_000), "165"),
+    CHAOS_SUPPORT_UNITS_ONLY("ChaosSupportUnitsOnly", Section.WARCHEST_FORCE, ChaosValue.SWITCH, "true"),
     CHAOS_GUNNERY_PRICES("ChaosGunneryPrices", Section.WARCHEST_TRAINING, ChaosValue.numbers(1, 8, 0, 1_000_000), "200"),
     CHAOS_PILOTING_PRICES("ChaosPilotingPrices", Section.WARCHEST_TRAINING, ChaosValue.numbers(1, 8, 0, 1_000_000), "150"),
     CHAOS_IDLE_TRAINING_FACTOR("ChaosIdleTrainingFactor", Section.WARCHEST_TRAINING, ChaosValue.number(1, 100), "3"),
@@ -369,6 +375,8 @@ public enum ChaosSetting {
         WARCHEST(Part.CURRENCY),
         /** A rate for exchanging WP and SP that does not depend on the units of the player. */
         WARCHEST_RATES(Part.CURRENCY),
+        /** The size of forces that are bought by BV, and the advantages of the sides. */
+        WARCHEST_FORCE(Part.FORCE_LIMITS),
         /** Training of pilots in the Chaos Campaign. */
         WARCHEST_TRAINING(Part.PILOTS),
         /** Buying, selling, hiring and healing in the Chaos Campaign. */

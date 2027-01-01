@@ -215,7 +215,7 @@ public final class ChaosRules {
     /** @return the exchange of the currencies of the Chaos Campaign */
     public WarchestRules getWarchestRules() {
         boolean hasFixedRate = getSwitch(ChaosSetting.CHAOS_FIXED_EXCHANGE_RATE);
-        int size = ChaosSetting.CHAOS_FORCE_SIZE.getValue().choices().indexOf(getText(ChaosSetting.CHAOS_FORCE_SIZE));
+        int size = getForceSize();
         return new WarchestRules(getNumber(ChaosSetting.CHAOS_START_WARCHEST_POINTS),
               getNumber(ChaosSetting.CHAOS_START_SUPPORT_POINTS), getNumber(ChaosSetting.CHAOS_WARCHEST_POINTS_PER_MONTH),
               getNumber(ChaosSetting.CHAOS_UNITS_PER_FORMATION),
@@ -224,6 +224,20 @@ public final class ChaosRules {
               hasFixedRate ? getNumbers(ChaosSetting.CHAOS_CLAN_EXCHANGE_RATES).get(size) : 0,
               hasFixedRate ? getNumbers(ChaosSetting.CHAOS_OTHER_EXCHANGE_RATES).get(size) : 0,
               getSwitch(ChaosSetting.CHAOS_SUPPORT_POINTS_EXPIRE));
+    }
+
+    /** @return the row of the size that the operator has chosen, in all lists with a value for each size */
+    private int getForceSize() {
+        return ChaosSetting.CHAOS_FORCE_SIZE.getValue().choices().indexOf(getText(ChaosSetting.CHAOS_FORCE_SIZE));
+    }
+
+    /** @return how large forces are that are bought by BV in the Chaos Campaign */
+    public ForceRules getForceRules() {
+        int size = getForceSize();
+        return new ForceRules(getNumbers(ChaosSetting.CHAOS_FORCE_BUDGETS).get(size),
+              getNumber(ChaosSetting.CHAOS_PILOT_DISCOUNT_STEPS), getNumbers(ChaosSetting.CHAOS_FREE_SUPPORT).get(size),
+              getNumber(ChaosSetting.CHAOS_SUPPORT_BUDGET_VALUE), getNumber(ChaosSetting.CHAOS_SUPPORT_BATTLE_VALUE),
+              getSwitch(ChaosSetting.CHAOS_SUPPORT_UNITS_ONLY));
     }
 
     /** @return the training of pilots in the Chaos Campaign */

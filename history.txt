@@ -139,6 +139,9 @@ New MM 0.49
   - ChaosSupportPointsExpire: the SP that are left at a battle turn back into WP.
   The preset Tukayyid uses all of them and has no limit for the exchange per month. Campaign Operations now allows one step
   for each skill between two battles.
++ Chaos Campaign: settings for forces that are bought by BV, in the sizes Star, Binary and Trinary (ChaosForceBudgets), with an
+  advantage for the Clans, whose pilots cost less (ChaosPilotDiscountSteps), and one for ComStar, which can have a larger
+  force (ChaosFreeSupport, ChaosSupportBudgetValue, ChaosSupportBattleValue, ChaosSupportUnitsOnly). Nothing uses them yet.
 + Staff tools for campaign months: "Campaign Months..." in the moderator menu and in the menu of a player. Commands for
   moderators: ModAdvanceMonth, ModOpenDowntime and ModCampaignMonth (month and latest changes). Commands for administrators:
   AdminAdvanceMonthFaction, AdminAdvanceMonthAll and AdminSetMonth. Offline players get the months of their faction or of
