@@ -45,6 +45,24 @@ import java.util.Optional;
 public enum ChaosSetting {
     CAMPAIGN_SYSTEM("CampaignSystem", Section.GENERAL, ChaosValue.choice("Classic", "ChaosCampaign", "ChaosCampaignMercenaries", "Custom"), "Classic"),
     ALLOW_SUPPORT_POINT_TRANSFER("AllowSupportPointTransfer", Section.GENERAL, ChaosValue.SWITCH, "false"),
+    START_FORCE("StartForce", Section.START_FORCE, ChaosValue.SWITCH, "true"),
+    START_FORCE_SKILL_COUNTED("StartForceSkillCounted", Section.START_FORCE, ChaosValue.SWITCH, "false"),
+    START_FORCE_UNITS("StartForceUnits", Section.START_FORCE, ChaosValue.numbers(2, 2, -1, 1000), "12, 15"),
+    START_FORCE_BATTLE_VALUE("StartForceBattleValue", Section.START_FORCE, ChaosValue.numbers(2, 2, -1, 10_000_000), "-1, -1"),
+    START_FORCE_TONNAGE("StartForceTonnage", Section.START_FORCE, ChaosValue.numbers(2, 2, -1, 1_000_000), "-1, -1"),
+    START_FORCE_SAME_VARIANT("StartForceSameVariant", Section.START_FORCE, ChaosValue.numbers(2, 2, -1, 1000), "-1, -1"),
+    START_FORCE_SAME_CHASSIS("StartForceSameChassis", Section.START_FORCE, ChaosValue.numbers(2, 2, -1, 1000), "-1, -1"),
+    START_FORCE_OTHER_TABLES("StartForceOtherTables", Section.START_FORCE, ChaosValue.numbers(2, 2, -1, 1000), "0, 0"),
+    START_FORCE_GUNNERY("StartForceGunnery", Section.START_FORCE_UNIT, ChaosValue.numbers(2, 2, 0, 8), "3, 3"),
+    START_FORCE_PILOTING("StartForcePiloting", Section.START_FORCE_UNIT, ChaosValue.numbers(2, 2, 0, 8), "4, 4"),
+    START_FORCE_UNIT_BATTLE_VALUE("StartForceUnitBattleValue", Section.START_FORCE_UNIT, ChaosValue.numbers(2, 2, -1, 1_000_000), "-1, -1"),
+    START_FORCE_UNIT_TONNAGE("StartForceUnitTonnage", Section.START_FORCE_UNIT, ChaosValue.numbers(2, 2, -1, 1_000_000), "-1, -1"),
+    START_FORCE_MOST_OTHERS("StartForceMostInnerSphere", Section.START_FORCE_WEIGHT, ChaosValue.numbers(4, 4, -1, 1000), "-1, -1, -1, -1"),
+    START_FORCE_MOST_CLAN("StartForceMostClan", Section.START_FORCE_WEIGHT, ChaosValue.numbers(4, 4, -1, 1000), "-1, -1, -1, -1"),
+    START_FORCE_LEAST_OTHERS("StartForceLeastInnerSphere", Section.START_FORCE_WEIGHT, ChaosValue.numbers(4, 4, 0, 1000), "0, 0, 0, 0"),
+    START_FORCE_LEAST_CLAN("StartForceLeastClan", Section.START_FORCE_WEIGHT, ChaosValue.numbers(4, 4, 0, 1000), "0, 0, 0, 0"),
+    START_FORCE_TYPES_OTHERS("StartForceTypesInnerSphere", Section.START_FORCE_TYPE, ChaosValue.numbers(6, 6, -1, 1000), "-1, -1, -1, -1, -1, -1"),
+    START_FORCE_TYPES_CLAN("StartForceTypesClan", Section.START_FORCE_TYPE, ChaosValue.numbers(6, 6, -1, 1000), "-1, -1, -1, -1, -1, -1"),
     CHAOS_START_WARCHEST_POINTS("ChaosStartWarchestPoints", Section.WARCHEST, ChaosValue.number(0, 1_000_000), "1000"),
     CHAOS_START_SUPPORT_POINTS("ChaosStartSupportPoints", Section.WARCHEST, ChaosValue.number(0, 1_000_000), "0"),
     CHAOS_WARCHEST_POINTS_PER_MONTH("ChaosWarchestPointsPerMonth", Section.WARCHEST, ChaosValue.number(0, 1_000_000), "100"),
@@ -412,6 +430,14 @@ public enum ChaosSetting {
         GENERAL(null),
         /** Which rules {@link CampaignSystem#CUSTOM} uses. */
         CUSTOM(null),
+        /** The size of the force with which a player begins, for all systems. */
+        START_FORCE(null),
+        /** The units and pilots of this force. */
+        START_FORCE_UNIT(null),
+        /** How many units of each weight class it can and must have. */
+        START_FORCE_WEIGHT(null),
+        /** How many units of each type it can have. */
+        START_FORCE_TYPE(null),
         /** Currencies of the Chaos Campaign. */
         WARCHEST(Part.CURRENCY),
         /** A rate for exchanging WP and SP that does not depend on the units of the player. */

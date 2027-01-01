@@ -48,6 +48,7 @@ import megamek.common.CriticalSlot;
 import megamek.common.OffBoardDirection;
 import megamek.logging.MMLogger;
 import mekwars.common.House;
+import mekwars.common.chaos.StartForceState;
 import mekwars.common.Player;
 import mekwars.common.SubFaction;
 import mekwars.common.Unit;
@@ -109,6 +110,7 @@ public class CPlayer extends Player {
     private String myLogo = "";
     /** The month of the player, sent apart from the other data; read by the player panel. */
     private volatile PlayerMonthInfo campaignMonth = PlayerMonthInfo.UNKNOWN;
+    private volatile StartForceState startForce = StartForceState.CLOSED;
     /** Player's total Experience points. */
     private int Exp;
     /** Player's currency balance (C-Bills / Money Units). */
@@ -1821,5 +1823,17 @@ public class CPlayer extends Player {
      */
     public void setCampaignMonth(String text) {
         campaignMonth = PlayerMonthInfo.parse(text);
+    }
+
+    /** @return whether the player still chooses the force for the start of the Chaos Campaign */
+    public StartForceState getStartForce() {
+        return startForce;
+    }
+
+    /**
+     * @param text the state from the server, see {@link StartForceState#toText()}
+     */
+    public void setStartForce(String text) {
+        startForce = StartForceState.parse(text);
     }
 }

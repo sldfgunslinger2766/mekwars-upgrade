@@ -55,6 +55,7 @@ import javax.swing.JTextField;
 import javax.swing.SpringLayout;
 
 import mekwars.common.VerticalLayout;
+import mekwars.common.Unit;
 import mekwars.common.chaos.CampaignSystem;
 import mekwars.common.chaos.ChaosSetting;
 import mekwars.common.chaos.ChaosSetting.Section;
@@ -201,6 +202,12 @@ public class ChaosCampaignPanel extends JPanel {
     /** @return the table for the lists of a section, or {@code null} if it has none */
     private static SettingTable createTable(Section section) {
         return switch (section) {
+            case START_FORCE, START_FORCE_UNIT -> new SettingTable(
+                  (row, rows) -> MESSAGES.getString((row == 0) ? "innerSphere" : "clan"), MESSAGES.getString("side"), false);
+            case START_FORCE_WEIGHT -> new SettingTable((row, rows) -> Unit.getWeightClassDesc(row),
+                  MESSAGES.getString("weightClass"), false);
+            case START_FORCE_TYPE -> new SettingTable((row, rows) -> Unit.getTypeClassDesc(row),
+                  MESSAGES.getString("unitType"), false);
             case WARCHEST -> new SettingTable((row, rows) -> "FDCBA".substring(row, row + 1), MESSAGES.getString("rating"), false);
             case WARCHEST_RATES, WARCHEST_FORCE -> new SettingTable(
                   (row, rows) -> MESSAGES.getString("choice." + ChaosSetting.CHAOS_FORCE_SIZE.getValue().choices().get(row)),

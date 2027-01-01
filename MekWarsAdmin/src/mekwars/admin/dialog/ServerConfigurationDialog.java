@@ -197,6 +197,9 @@ public final class ServerConfigurationDialog implements ActionListener {
               List.of(Section.GENERAL, Section.CUSTOM, Section.WARCHEST, Section.WARCHEST_RATES),
               List.of(Section.WARCHEST_TRAINING, Section.WARCHEST_REPAIR, Section.WARCHEST_DEBT), List.of(Section.WARCHEST_BATTLES, Section.WARCHEST_PRICES, Section.WARCHEST_FORCE))),
               MESSAGES.getString("chaosCampaign.toolTip"));
+        ConfigPane.addTab(MESSAGES.getString("chaosStartForce"), null, new ChaosCampaignPanel(List.of(
+              List.of(Section.START_FORCE, Section.START_FORCE_UNIT, Section.START_FORCE_WEIGHT, Section.START_FORCE_TYPE))),
+              MESSAGES.getString("chaosStartForce.toolTip"));
         ConfigPane.addTab(MESSAGES.getString("chaosMercenaries"), null, new ChaosCampaignPanel(List.of(
               List.of(Section.MERCENARY_CURRENCY, Section.FORCE_LIMITS, Section.CONTRACT_PAY),
               List.of(Section.NAMED_PILOTS, Section.MERCENARY_TRAINING), List.of(Section.REPUTATION))),

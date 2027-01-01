@@ -62,6 +62,7 @@ import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.chaos.ChaosRules;
+import mekwars.common.chaos.StartForceState;
 import mekwars.common.flags.PlayerFlags;
 import mekwars.common.util.TokenReader;
 import mekwars.common.util.UnitComponents;
@@ -130,6 +131,9 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     private int experience = 0;
     private int influence = 0; //@salient - changed from 50 to 0, starting flu can be set in SO faction.
     private final PlayerPoints points = new PlayerPoints();
+    private static final String START_FORCE_PREFIX = "sf:";
+    /** Whether the player still chooses the force for the start of the campaign. */
+    private volatile StartForceState startForce = StartForceState.CLOSED;
     private final UnitOffers unitOffers = new UnitOffers();
     private int rewardPoints = 0; // number of rewards a player has. //@salient changed name to rewardPoints
     private int xpTillReward = 0; // counter until next RP injection triggered by XP gains, see XPRollOverCap in server options
@@ -2607,6 +2611,9 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         if (points.isUsed()) {
             result.append(points.toSaveText());
         }
+        if (startForce.isOpen()) {
+            result.append(START_FORCE_PREFIX + startForce.toText());
+        }
         return result.toString();
     }
 
@@ -2622,8 +2629,32 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                 playerMonth.load(value);
             } else if (PlayerPoints.isSaveText(value)) {
                 points.load(value);
+            } else if (value.startsWith(START_FORCE_PREFIX)) {
+                loadStartForce(value.substring(START_FORCE_PREFIX.length()));
             }
         }
+    }
+
+    private void loadStartForce(String text) {
+        try {
+            startForce = StartForceState.parse(text);
+        } catch (IllegalArgumentException exception) {
+            LOGGER.warn("The start force \"{}\" of {} is not valid, so the player cannot change it. Use adminresetstartforce.",
+                  text, name);
+        }
+    }
+
+    /** @return whether the player still chooses the force for the start of the campaign */
+    public StartForceState getStartForce() {
+        return startForce;
+    }
+
+    /**
+     * @param state whether the player still chooses the force for the start of the campaign
+     */
+    public void setStartForce(StartForceState state) {
+        startForce = state;
+        setSave();
     }
 
     /**

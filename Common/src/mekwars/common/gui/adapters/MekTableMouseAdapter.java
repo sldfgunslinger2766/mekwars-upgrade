@@ -1546,9 +1546,12 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                         numItems++;
                     }
                     //@Salient for SOL free build
-                    if (chqPanel.getPlayer().getHouse()
-                              .equalsIgnoreCase(chqPanel.getClient().getServerConfigs("NewbieHouseName")) &&
-                              MathUtility.parseBoolean(chqPanel.getClient().getServerConfigs("Sol_FreeBuild"), false)) {
+                    boolean isTraining = chqPanel.getPlayer().getHouse()
+                                               .equalsIgnoreCase(chqPanel.getClient().getServerConfigs("NewbieHouseName"));
+                    boolean isFreeUnit = isTraining
+                                               && MathUtility.parseBoolean(
+                          chqPanel.getClient().getServerConfigs("Sol_FreeBuild"), false);
+                    if (isFreeUnit || chqPanel.getPlayer().getStartForce().isOpen()) {
                         menuItem = new JMenuItem(MESSAGES.getString("deleteUnit"));
                         menuItem.setActionCommand(String.format("DL|%s", cm.getId()));
                         menuItem.addActionListener(this);

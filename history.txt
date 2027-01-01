@@ -58,6 +58,15 @@ New MM 0.49
   - Players without enough WP can enter a battle on debt: their WP go below 0, and WP that they earn pay it off. Not for
     two battles in a row; they can sell units and buy WP, or sit out, and then the next battle pays half. Debt never pays
     for units, repairs or training. New settings "Debt" on the page of the Chaos Campaign (off in the preset Tukayyid).
+  - Players choose the force with which they begin. When they leave the training faction, their units, the pilots in their
+    barracks and their points go, and they get the points of a new player. Then "Choose Start Force" in the headquarters
+    shows the build tables of their faction; units are free and come with crews, until the player clicks "Force Is Ready".
+    Before that, nobody can fight or trade. New tab "Chaos Campaign: Start Force", with separate limits for the Inner
+    Sphere and the Clans: units, BV, tons, same variant or chassis, units of other factions, skills, weight classes and
+    types. StartForce false keeps the old way. The presets of Hinterlands and Draconis Reach begin with a veteran
+    command: 6000 SP and Reputation 5. Staff: adminresetstartforce#<player> starts the choice again.
++ Free Build: the limit for the same unit also works if the pilots have different skills, and two players who take units at
+  the same time no longer disturb each other.
   - Defenders see what a battle costs in WP before they accept it, in the chat and in the window for the defense.
   - Costs without a price in the books are free: removing players from the no-play list, and dismissing pilots. Defection
     takes DefectionCBillLossPercent from the SP.

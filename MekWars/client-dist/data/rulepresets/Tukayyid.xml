@@ -3,6 +3,24 @@
     <description>The prices of the Battle of Tukayyid: ammunition by the ton, and repaired or bought units miss the next battle. Warchest points have a fixed rate for the Clans and for ComStar, without a limit per month, and support points expire with each battle. Choose the size of the forces yourself. The book has no prices for DropShips and larger ships. Its regions, and that units are only bought as replacements, are not in here. The values for mercenaries stay as they are.</description>
     <setting name="AllowPersonalPilotQueues">true</setting>
     <setting name="CampaignSystem">ChaosCampaign</setting>
+    <setting name="StartForce">true</setting>
+    <setting name="StartForceSkillCounted">false</setting>
+    <setting name="StartForceUnits">-1, -1</setting>
+    <setting name="StartForceBattleValue">40000, 40000</setting>
+    <setting name="StartForceTonnage">-1, -1</setting>
+    <setting name="StartForceSameVariant">-1, -1</setting>
+    <setting name="StartForceSameChassis">-1, -1</setting>
+    <setting name="StartForceOtherTables">0, 0</setting>
+    <setting name="StartForceGunnery">4, 3</setting>
+    <setting name="StartForcePiloting">5, 4</setting>
+    <setting name="StartForceUnitBattleValue">-1, -1</setting>
+    <setting name="StartForceUnitTonnage">-1, -1</setting>
+    <setting name="StartForceMostInnerSphere">-1, -1, -1, -1</setting>
+    <setting name="StartForceMostClan">-1, -1, -1, -1</setting>
+    <setting name="StartForceLeastInnerSphere">0, 0, 0, 0</setting>
+    <setting name="StartForceLeastClan">0, 0, 0, 0</setting>
+    <setting name="StartForceTypesInnerSphere">-1, -1, -1, -1, -1, -1</setting>
+    <setting name="StartForceTypesClan">-1, -1, -1, -1, -1, -1</setting>
     <setting name="AllowSupportPointTransfer">false</setting>
     <setting name="ChaosStartWarchestPoints">1000</setting>
     <setting name="ChaosStartSupportPoints">0</setting>

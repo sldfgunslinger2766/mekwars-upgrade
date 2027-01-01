@@ -117,6 +117,35 @@ public final class ChaosRules {
         };
     }
 
+    /** @return {@code true} if players choose their force when they join a faction; never in a Classic campaign */
+    public boolean hasStartForce() {
+        return getParts().usesSupportPoints() && getSwitch(ChaosSetting.START_FORCE);
+    }
+
+    /**
+     * @param isClan {@code true} for the players of a Clan
+     *
+     * @return the limits for the force with which a player begins the campaign
+     */
+    public StartForceRules getStartForceRules(boolean isClan) {
+        // the lists for both sides begin with the value of the Inner Sphere
+        ToIntFunction<ChaosSetting> side = setting -> getNumbers(setting).get(isClan ? 1 : 0);
+        StartForceRules.Size size = new StartForceRules.Size(side.applyAsInt(ChaosSetting.START_FORCE_UNITS),
+              side.applyAsInt(ChaosSetting.START_FORCE_BATTLE_VALUE), side.applyAsInt(ChaosSetting.START_FORCE_TONNAGE),
+              side.applyAsInt(ChaosSetting.START_FORCE_UNIT_BATTLE_VALUE),
+              side.applyAsInt(ChaosSetting.START_FORCE_UNIT_TONNAGE));
+        StartForceRules.Choice choice = new StartForceRules.Choice(side.applyAsInt(ChaosSetting.START_FORCE_SAME_VARIANT),
+              side.applyAsInt(ChaosSetting.START_FORCE_SAME_CHASSIS),
+              side.applyAsInt(ChaosSetting.START_FORCE_OTHER_TABLES));
+        CrewRules.Skills skills = new CrewRules.Skills(side.applyAsInt(ChaosSetting.START_FORCE_GUNNERY),
+              side.applyAsInt(ChaosSetting.START_FORCE_PILOTING));
+        return new StartForceRules(size, choice,
+              getNumbers(isClan ? ChaosSetting.START_FORCE_MOST_CLAN : ChaosSetting.START_FORCE_MOST_OTHERS),
+              getNumbers(isClan ? ChaosSetting.START_FORCE_LEAST_CLAN : ChaosSetting.START_FORCE_LEAST_OTHERS),
+              getNumbers(isClan ? ChaosSetting.START_FORCE_TYPES_CLAN : ChaosSetting.START_FORCE_TYPES_OTHERS),
+              skills, getSwitch(ChaosSetting.START_FORCE_SKILL_COUNTED));
+    }
+
     private CrewRules createCrewRules(ChaosSetting choice, ChaosSetting green, ChaosSetting regular, ChaosSetting veteran,
           ChaosSetting experiencedTroops, ChaosSetting paidReplacement, ChaosSetting hiredCrews) {
         boolean isChosenByPlayer = getText(choice).equals(choice.getValue().choices().getFirst());

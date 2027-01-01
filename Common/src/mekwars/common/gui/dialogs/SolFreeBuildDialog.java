@@ -49,6 +49,7 @@
 
 package mekwars.common.gui.dialogs;
 
+import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.event.ItemEvent;
@@ -61,6 +62,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Serial;
+import java.text.MessageFormat;
 import java.util.ResourceBundle;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -74,9 +76,13 @@ import megamek.logging.MMLogger;
 import mekwars.common.House;
 import mekwars.common.Unit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.chaos.ChaosRules;
+import mekwars.common.chaos.CrewRules;
+import mekwars.common.chaos.StartForceRules;
 import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.TableSorter;
 import mekwars.common.gui.UnitDetails;
+import mekwars.common.gui.panels.StartForcePanel;
 import mekwars.common.util.BuildTableFile;
 import mekwars.common.util.BuildTableLine;
 import mekwars.common.util.SpringLayoutHelper;
@@ -112,6 +118,8 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
     private final TreeMap<Object, TableUnit> currentUnits;
     /** Back-link to the campaign client, used to read server configs, send build commands, and access the player. */
     private final IClient client;
+    /** {@code true} if the player chooses the force for the start of the Chaos Campaign, not single free units. */
+    private final boolean isStartForce;
     /** Sortable table listing the units available for construction from the currently selected build table. */
     private final JTable generalTable = new JTable();
     /** Re-requests the build table data from the server (see {@link #refreshButton_ActionPerformed()}). */
@@ -147,6 +155,7 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
         super("Free Unit Browser");
 
         this.client = client;
+        isStartForce = client.getPlayer().getStartForce().isOpen();
         currentUnits = new TreeMap<>();
         JScrollPane generalScrollPane = new JScrollPane();
 
@@ -179,6 +188,19 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
                   this.client.getServerConfigs("FreeBuild_PostDefection").equalsIgnoreCase("true")) {
             factionNames.clear();
             factionNames.add(this.client.getPlayer().getHouse().trim());
+        }
+
+        if (isStartForce) {
+            setTitle(MESSAGES.getString("startForce.title"));
+            factionNames.clear();
+            factionNames.add(this.client.getPlayer().getHouse().strip());
+            StartForceRules rules = new ChaosRules(this.client::getServerConfigs)
+                                          .getStartForceRules(this.client.getPlayer().getMyHouse().isClan());
+            if (rules.choice().otherTables() != 0) {
+                factionNames.add("Common");
+                this.client.getData().getAllHouses().stream().filter(house -> house.getId() > -1)
+                      .forEach(house -> factionNames.add(house.getName()));
+            }
         }
 
         String[] factionArray = factionNames.toArray(new String[0]);
@@ -221,6 +243,10 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
         weightClassCombo.setSelectedIndex(0);
         unitTypeCombo.setSelectedIndex(0);
         factionCombo.setSelectedItem(0);
+        if (isStartForce) {
+            factionCombo.setSelectedItem(client.getPlayer().getHouse().strip());
+            factionSort = factionCombo.getSelectedIndex();
+        }
 
 
         // add listeners to the combo boxes
@@ -302,6 +328,15 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
         percentageLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         percentageLabel.setAlignmentY(Component.CENTER_ALIGNMENT);
         percentageLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
+        if (isStartForce) {
+            CrewRules.Skills skills = new ChaosRules(client::getServerConfigs)
+                                            .getStartForceRules(client.getPlayer().getMyHouse().isClan())
+                                            .skills();
+            percentageLabel.setText(MessageFormat.format(MESSAGES.getString("startForce.crew"), skills.gunnery(),
+                  skills.piloting()));
+            createButton.setText(MESSAGES.getString("startForce.add"));
+            createButton.setMnemonic(KeyEvent.VK_A);
+        }
 
         // add combo boxes scrollPane and percentage info to the box panel
         boxPanel.add(comboPanel);
@@ -320,6 +355,9 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
 
         // add the box to the main panel
         getContentPane().add(boxPanel);
+        if (isStartForce) {
+            getContentPane().add(new StartForcePanel(client, this::dispose), BorderLayout.EAST);
+        }
 
         // load the default tables/units
         loadTables();
@@ -340,7 +378,7 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
         pack();
         setLocationRelativeTo(client.getMainFrame());
 
-        this.setSize(720, 575);
+        this.setSize(isStartForce ? 1100 : 720, 575);
         setResizable(false);
 
         super.setVisible(show);
@@ -820,7 +858,7 @@ public class SolFreeBuildDialog extends JFrame implements ItemListener {
             Object factionComboSelectedItem = factionCombo.getSelectedItem();
 
             if ((factionComboSelectedItem instanceof String selectedFaction) &&
-                      (client.getServerConfigs("Sol_FreeBuild_UseAll").equalsIgnoreCase("true") ||
+                      (isStartForce || client.getServerConfigs("Sol_FreeBuild_UseAll").equalsIgnoreCase("true") ||
                              client.getServerConfigs("FreeBuild_PostDefection")
                                    .equalsIgnoreCase("true"))) //may not need this, command will always check house table if
             // postdefection is enabled.

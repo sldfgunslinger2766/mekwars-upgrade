@@ -55,6 +55,7 @@ import java.util.ResourceBundle;
 
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SinglePlayerFactions;
+import mekwars.server.campaign.chaos.StartForce;
 
 /**
  * Moves a player to another faction, whatever the rules for defections are. This is the only way to put a second player
@@ -123,6 +124,9 @@ public class ForcedDefectCommand implements mekwars.server.campaign.commands.Com
         p.getMyHouse().removePlayer(p, false);
         p.setMyHouse(h);
         p.setSubFaction(h.getZeroLevelSubFaction());
+        if (oldFaction.isNewbieHouse() && !h.isNewbieHouse()) {
+            StartForce.begin(p);
+        }
         if (h.isSinglePlayerFaction() && !h.hasLeaders()) {
             // the faction belongs to this player now
             h.addLeader(p.getName());

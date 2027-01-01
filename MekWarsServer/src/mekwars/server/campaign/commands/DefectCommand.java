@@ -43,6 +43,7 @@ import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SinglePlayerFactions;
+import mekwars.server.campaign.chaos.StartForce;
 import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.util.HouseRankingHelpContainer;
 import mekwars.server.util.MWPasswd;
@@ -276,7 +277,9 @@ public class DefectCommand implements Command {
             /*
              * If leaving SOL and the player's units are to be reset, announce.
              */
-            boolean solToBeReset = campaignMainPlayer.getMyHouse().isNewbieHouse() &&
+            // in the Chaos Campaign, players choose new units after this
+            boolean isCampaignStart = oldHouse.isNewbieHouse() && StartForce.isEnabled();
+            boolean solToBeReset = !isCampaignStart && campaignMainPlayer.getMyHouse().isNewbieHouse() &&
                                          CampaignMain.campaignMain.getBooleanConfig("ReplaceUnitsLeavingSOL");
             boolean replaceWithFaction = campaignMainPlayer.getMyHouse().isNewbieHouse() &&
                                                CampaignMain.campaignMain.getBooleanConfig("FactionUnitsLeavingSOL");
@@ -429,6 +432,9 @@ public class DefectCommand implements Command {
              * If the command is confirmed, move on and do the move.
              */
             if (!commandConfirmed) {
+                if (isCampaignStart) {
+                    CampaignMain.campaignMain.toUser("AM:" + getText("faction.newForce"), Username, true);
+                }
                 if (SinglePlayerFactions.isLastPlayer(oldHouse, Username)) {
                     CampaignMain.campaignMain.toUser("AM:" + getText("faction.willBeDissolved", oldHouse.getName()),
                           Username,
@@ -671,6 +677,9 @@ public class DefectCommand implements Command {
             campaignMainPlayer.getMyHouse().removePlayer(campaignMainPlayer, false);
             campaignMainPlayer.setMyHouse(newHouse);
             campaignMainPlayer.setSubFaction(newHouse.getZeroLevelSubFaction());
+            if (isCampaignStart) {
+                StartForce.begin(campaignMainPlayer);
+            }
             // CampaignMain.cm.forceSavePlayer(campaignMainPlayer);
 
             // send the various messages

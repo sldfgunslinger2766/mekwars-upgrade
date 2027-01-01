@@ -53,7 +53,10 @@ package mekwars.server.campaign.commands;
 
 //import mekwars.common.campaign.pilot.Pilot;
 
+import megamek.codeUtilities.MathUtility;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SUnit;
+import mekwars.server.campaign.chaos.StartForce;
 
 /**
  * @author Salient for the SolFreeBuild option. This will allow SOL players to remove units they created from their
@@ -78,6 +81,16 @@ public class SolDeleteUnitCommand implements Command {
                                                    ". Required: " +
                                                    accessLevel +
                                                    ".", Username, true);
+            return;
+        }
+
+        if (StartForce.isOpen(p)) {
+            SUnit returned = command.hasMoreTokens() ? p.getUnit(MathUtility.parseInt(command.nextToken().strip(), -1)) : null;
+            if (returned == null) {
+                Answers.send(Username, "startForce.syntax", "soldeleteunit#" + syntax);
+            } else {
+                StartForce.removeUnit(p, returned);
+            }
             return;
         }
 
