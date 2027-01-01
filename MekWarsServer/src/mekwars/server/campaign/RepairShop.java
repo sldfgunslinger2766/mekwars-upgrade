@@ -51,6 +51,7 @@ import mekwars.common.util.unitdamage.LocationDamageHandler;
 import mekwars.common.util.unitdamage.RepairOffer;
 import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.common.util.unitdamage.UnitRestorer;
+import mekwars.server.campaign.chaos.BattlePoints;
 import mekwars.server.campaign.months.CampaignMonths;
 
 /**
@@ -130,6 +131,10 @@ public final class RepairShop {
      */
     public static void order(SPlayer player, SUnit unit, Service service, int highestPrice) {
         if (!isPossible(player, unit)) {
+            return;
+        }
+        if ((service != Service.REARM) && BattlePoints.isRepairForbidden(player)) {
+            tell(player, "debt");
             return;
         }
         Entity entity = unit.getEntity();

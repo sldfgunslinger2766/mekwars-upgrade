@@ -1700,7 +1700,7 @@ public class ShortValidator {
                 return " the army is under the tonnage minimum for this type of attack";
 
             case SFAIL_COMMON_WARCHEST:
-                return BattlePoints.getText("tooFew");
+                return BattlePoints.getRefusal("tooFew");
 
             case SFAIL_ATTACK_MONEY:// "AttackerCostMoney", cost prop
                 return " you cannot afford the attack";

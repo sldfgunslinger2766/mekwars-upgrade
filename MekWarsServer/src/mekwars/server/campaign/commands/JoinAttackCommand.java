@@ -176,7 +176,7 @@ public class JoinAttackCommand implements Command {
 
         Operation operation = manager.getOperation(o.getName());
         if (!BattlePoints.canAttack(jp, operation)) {
-            CampaignMain.campaignMain.toUser("AM:" + BattlePoints.getText("cannotJoin"), Username, true);
+            CampaignMain.campaignMain.toUser("AM:" + BattlePoints.getRefusal("cannotJoin"), Username, true);
             return;
         }
 

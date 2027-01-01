@@ -157,6 +157,7 @@ class BattleCommandsTest extends CommandTestBase {
 
     @Test
     void defenderNeedsAndPaysWarchestPoints() {
+        campaign.set("ChaosAllowDebt", false);
         campaign.set("CampaignSystem", "ChaosCampaign");
         invite();
         when(raid.getIntValue("DefenderCostWarchest")).thenReturn(300);
@@ -372,6 +373,7 @@ class BattleCommandsTest extends CommandTestBase {
 
     @Test
     void alliesPayWarchestPointsLikeTheAttacker() {
+        campaign.set("ChaosAllowDebt", false);
         campaign.set("CampaignSystem", "ChaosCampaign");
         army(melissa);
         when(operations.getShortOpForPlayer(hanse)).thenReturn(attack);

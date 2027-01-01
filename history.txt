@@ -55,6 +55,9 @@ New MM 0.49
   - The client shows SP instead of CBills: prices for selling, healing and other configurations in the menus, and a price
     list in the help. Whatever needs CBills, influence, reward points, technicians or parts is hidden. The list of pilots
     shows their wounds, and heals them with the right mouse button.
+  - Players without enough WP can enter a battle on debt: their WP go below 0, and WP that they earn pay it off. Not for
+    two battles in a row; they can sell units and buy WP, or sit out, and then the next battle pays half. Debt never pays
+    for units, repairs or training. New settings "Debt" on the page of the Chaos Campaign (off in the preset Tukayyid).
   - Defenders see what a battle costs in WP before they accept it, in the chat and in the window for the defense.
   - Costs without a price in the books are free: removing players from the no-play list, and dismissing pilots. Defection
     takes DefectionCBillLossPercent from the SP.

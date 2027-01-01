@@ -354,8 +354,12 @@ public final class UnitTrade {
      */
     public static boolean sell(SPlayer player, SUnit unit, boolean isConfirmed) {
         boolean isIntact = !UnitAssessment.isDamaged(unit.getEntity());
-        int price = CrewTerms.find(player).prices().getSellingPrice(getWare(unit), isIntact);
         String name = getName(unit);
+        if (BattlePoints.isSaleForbidden(player, !isIntact)) {
+            tell(player, "sell.debt", name);
+            return false;
+        }
+        int price = CrewTerms.find(player).prices().getSellingPrice(getWare(unit), isIntact);
         if (!isConfirmed) {
             tell(player, isIntact ? "sell.offer" : "sell.offerDamaged", name, price,
                   String.join(SEPARATOR, "scrap", String.valueOf(unit.getId()), "CONFIRM"));

@@ -68,6 +68,13 @@ public enum ChaosSetting {
     CHAOS_KEEP_PERCENT("ChaosKeepPercent", Section.WARCHEST_BATTLES, ChaosValue.number(1, 100), "50"),
     CHAOS_BUILDINGS_REWARD("ChaosBuildingsReward", Section.WARCHEST_BATTLES, ChaosValue.number(0, 1_000_000), "100"),
     CHAOS_BOT_REWARD_PERCENT("ChaosBotRewardPercent", Section.WARCHEST_BATTLES, ChaosValue.number(0, 1000), "100"),
+    CHAOS_ALLOW_DEBT("ChaosAllowDebt", Section.WARCHEST_DEBT, ChaosValue.SWITCH, "true"),
+    CHAOS_DEBT_BATTLES("ChaosDebtBattles", Section.WARCHEST_DEBT, ChaosValue.number(1, 100), "1"),
+    CHAOS_DEBT_SELL_DAMAGED("ChaosDebtSellDamaged", Section.WARCHEST_DEBT, ChaosValue.SWITCH, "true"),
+    CHAOS_DEBT_REPAIRS("ChaosDebtRepairs", Section.WARCHEST_DEBT, ChaosValue.SWITCH, "true"),
+    CHAOS_DEBT_SKIP_PERCENT("ChaosDebtSkipPercent", Section.WARCHEST_DEBT, ChaosValue.number(0, 100), "50"),
+    CHAOS_DEBT_SKIP_ONLY("ChaosDebtSkipOnly", Section.WARCHEST_DEBT, ChaosValue.SWITCH, "false"),
+    CHAOS_DEBT_SKIP_ONCE("ChaosDebtSkipOnce", Section.WARCHEST_DEBT, ChaosValue.SWITCH, "false"),
     CHAOS_FORCE_BUDGETS("ChaosForceBudgets", Section.WARCHEST_FORCE, ChaosValue.numbers(3, 3, 1, 10_000_000), "40000, 80000, 120000"),
     CHAOS_FREE_SUPPORT("ChaosFreeSupport", Section.WARCHEST_FORCE, ChaosValue.numbers(3, 3, 0, 1000), "12, 24, 36"),
     CHAOS_PILOT_DISCOUNT_STEPS("ChaosPilotDiscountSteps", Section.WARCHEST_FORCE, ChaosValue.number(0, 8), "1"),
@@ -411,6 +418,8 @@ public enum ChaosSetting {
         WARCHEST_RATES(Part.CURRENCY),
         /** What battles cost and pay in WP. */
         WARCHEST_BATTLES(Part.CURRENCY),
+        /** What players without enough WP for a battle can do. */
+        WARCHEST_DEBT(Part.CURRENCY),
         /** The size of forces that are bought by BV, and the advantages of the sides. */
         WARCHEST_FORCE(Part.FORCE_LIMITS),
         /** Training of pilots in the Chaos Campaign. */

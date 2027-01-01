@@ -27,6 +27,13 @@
     <setting name="ChaosKeepPercent">50</setting>
     <setting name="ChaosBuildingsReward">0</setting>
     <setting name="ChaosBotRewardPercent">100</setting>
+    <setting name="ChaosAllowDebt">false</setting>
+    <setting name="ChaosDebtBattles">1</setting>
+    <setting name="ChaosDebtSellDamaged">true</setting>
+    <setting name="ChaosDebtRepairs">true</setting>
+    <setting name="ChaosDebtSkipPercent">50</setting>
+    <setting name="ChaosDebtSkipOnly">false</setting>
+    <setting name="ChaosDebtSkipOnce">false</setting>
     <setting name="ChaosForceBudgets">40000, 80000, 120000</setting>
     <setting name="ChaosFreeSupport">12, 24, 36</setting>
     <setting name="ChaosPilotDiscountSteps">1</setting>

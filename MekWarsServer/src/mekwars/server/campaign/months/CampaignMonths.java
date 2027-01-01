@@ -48,6 +48,7 @@ import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.RepairShop;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotPlayers;
+import mekwars.server.campaign.chaos.BattlePoints;
 import mekwars.server.campaign.chaos.PilotTraining;
 import mekwars.server.campaign.chaos.WarchestExchange;
 
@@ -151,7 +152,7 @@ public final class CampaignMonths {
             return Optional.empty();
         }
         if (!month.isPause()) {
-            return Optional.of(getText(canSitOut(month) ? "noServiceSitOut" : "noService"));
+            return Optional.of(getText(canSitOut(player) ? "noServiceSitOut" : "noService"));
         }
         if (player.getDutyStatus() != SPlayer.STATUS_RESERVE) {
             return Optional.of(getText("noServiceOnDuty"));
@@ -243,7 +244,7 @@ public final class CampaignMonths {
         } else if (month.isDowntime()) {
             tell(player, getText("alreadyDowntime", next(month)));
         } else if (!month.isPause()) {
-            tell(player, getText(canSitOut(month) ? "noBattleYetSitOut" : "noBattleYet"));
+            tell(player, getText(canSitOut(player) ? "noBattleYetSitOut" : "noBattleYet"));
         } else if (player.getDutyStatus() != SPlayer.STATUS_RESERVE) {
             tell(player, getText("endEarlyOnDuty"));
         } else if (month.endEarly()) {
@@ -271,7 +272,10 @@ public final class CampaignMonths {
             tell(player, getText("sitOutForbidden"));
         } else if (player.getDutyStatus() != SPlayer.STATUS_RESERVE) {
             tell(player, getText("sitOutOnDuty"));
+        } else if (!month.isDowntime() && BattlePoints.getSkipRefusal(player).isPresent()) {
+            tell(player, "AM:" + BattlePoints.getSkipRefusal(player).get());
         } else if (month.sitOut()) {
+            BattlePoints.noteSkip(player);
             PilotTraining.noteIdleMonth(player);
             RepairShop.endWaits(player);
             player.setSave();
@@ -298,7 +302,7 @@ public final class CampaignMonths {
         if (month.isDowntime()) {
             tell(player, getText("statusDowntime", number, next(month)));
         } else {
-            String key = month.isPause() ? "pause" : (canSitOut(month) ? "statusReadySitOut" : "statusReady");
+            String key = month.isPause() ? "pause" : (canSitOut(player) ? "statusReadySitOut" : "statusReady");
             tell(player, getText(key, number, String.valueOf(month.getBattlesLeft()), getPauseServices(month), ""));
         }
     }
@@ -331,7 +335,7 @@ public final class CampaignMonths {
         if (isEnabled()) {
             PlayerMonth month = player.getPlayerMonth();
             CampaignMain.campaignMain.toUser("PL|SCM|" + month.getNumber() + "#" + month.isDowntime() + "#"
-                                                   + canSitOut(month) + "#" + month.getBattlesLeft() + "#"
+                                                   + canSitOut(player) + "#" + month.getBattlesLeft() + "#"
                                                    + month.isPause() + "#" + month.getRepairTime(), player.getName(), false);
             // a new month has a new limit
             WarchestExchange.send(player);
@@ -348,11 +352,13 @@ public final class CampaignMonths {
         return MessageFormat.format(MESSAGES.getString(key), (Object[]) arguments);
     }
 
-    private static boolean canSitOut(PlayerMonth month) {
+    private static boolean canSitOut(SPlayer player) {
+        PlayerMonth month = player.getPlayerMonth();
         return !month.isDowntime()
                      && !month.isPause()
                      && !month.hasSatOut()
-                     && CampaignMain.campaignMain.getBooleanConfig("AllowSittingOut");
+                     && CampaignMain.campaignMain.getBooleanConfig("AllowSittingOut")
+                     && BattlePoints.getSkipRefusal(player).isEmpty();
     }
 
     private static String next(PlayerMonth month) {

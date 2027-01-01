@@ -2403,7 +2403,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     }
 
     /**
-     * Gives warchest points to the player, or takes them away. Nobody can have less than 0. Without a campaign that uses
+     * Gives warchest points to the player, or takes them away. This never leads to debt. Without a campaign that uses
      * warchest points nothing happens.
      *
      * @param amount the warchest points, negative to take them away

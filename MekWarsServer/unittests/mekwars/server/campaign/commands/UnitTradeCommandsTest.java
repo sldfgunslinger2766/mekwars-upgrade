@@ -297,6 +297,20 @@ class UnitTradeCommandsTest extends CommandTestBase {
         assertEquals(5000, supportPoints);
     }
 
+    @Test
+    void damagedUnitsCannotBeSoldInDebt() {
+        sellable();
+        campaign.set("ChaosDebtSellDamaged", false);
+        when(hanse.getWarchestPoints()).thenReturn(-100);
+        atlas.setArmor(1, Mek.LOC_HEAD);
+
+        send(new ScrapCommand(), "5#CONFIRM", hanse);
+
+        assertEquals(5000, supportPoints);
+        verify(hanse, never()).removeUnit(anyInt(), anyBoolean());
+        assertMessage("can only sell undamaged units");
+    }
+
     private void sellable() {
         when(hanse.getUnit(UNIT)).thenReturn(unit);
         setPilot(new SPilot("Cara", 4, 5));

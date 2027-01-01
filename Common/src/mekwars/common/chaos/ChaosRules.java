@@ -254,6 +254,14 @@ public final class ChaosRules {
               getSwitch(ChaosSetting.CHAOS_SUPPORT_POINTS_EXPIRE));
     }
 
+    /** @return what players without enough WP for a battle can do */
+    public DebtRules getDebtRules() {
+        return new DebtRules(getSwitch(ChaosSetting.CHAOS_ALLOW_DEBT), getNumber(ChaosSetting.CHAOS_DEBT_BATTLES),
+              getSwitch(ChaosSetting.CHAOS_DEBT_SELL_DAMAGED), getSwitch(ChaosSetting.CHAOS_DEBT_REPAIRS),
+              getNumber(ChaosSetting.CHAOS_DEBT_SKIP_PERCENT), getSwitch(ChaosSetting.CHAOS_DEBT_SKIP_ONLY),
+              getSwitch(ChaosSetting.CHAOS_DEBT_SKIP_ONCE));
+    }
+
     /**
      * @param operation gives the value of an operation for a name; a negative one means that of the server
      *
