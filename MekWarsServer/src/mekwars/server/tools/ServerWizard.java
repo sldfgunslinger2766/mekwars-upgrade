@@ -60,6 +60,7 @@ import mekwars.common.chaos.ChaosRules;
 import mekwars.common.chaos.ChaosSetting;
 import mekwars.common.util.RouterPorts;
 import mekwars.common.util.UnitFileNames;
+import mekwars.server.util.FirstAdministrator;
 import mekwars.server.util.HomeNetwork;
 
 /**
@@ -302,6 +303,7 @@ final class ServerWizard {
     /** The names of the imported unit files. */
     private Set<String> newUnits = Set.of();
     private final StringBuilder report = new StringBuilder();
+    private @Nullable FirstAdministrator administrator;
     /** The files and folders in {@code data} that are ready to replace those of the server. */
     private final Set<String> results = new HashSet<>();
     /** The files of old units with the files in which MegaMek has them now. */
@@ -431,6 +433,15 @@ final class ServerWizard {
     }
 
     /**
+     * Names the player who becomes the administrator when they register. Call this before {@link #run}.
+     *
+     * @param administrator the administrator, or {@code null} if an old server brings its own
+     */
+    void setAdministrator(@Nullable FirstAdministrator administrator) {
+        this.administrator = administrator;
+    }
+
+    /**
      * Reads the rules for money that the server has now.
      *
      * @return the rules, with defaults for what is missing
@@ -538,6 +549,11 @@ final class ServerWizard {
             }
             startStep(progress, "wizard.progress.install");
             writeSettings(finalSettings);
+            if (administrator != null) {
+                administrator.write(data);
+                results.add(FirstAdministrator.FILE);
+                addLine("wizard.report.administrator", administrator.name());
+            }
             Files.writeString(data.resolve(REPORT), getReport(), StandardCharsets.UTF_8);
             results.add(REPORT);
             Path backup = install();

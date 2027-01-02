@@ -1443,7 +1443,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
      * re-resolves the target editor pane by parsing the channel id out of the pane's {@code name} (set in the
      * constructor via {@code setName(Integer.toString(CHANNEL_*))}) and selects all of its text.</li>
      * <li>Right-click on the {@link #chatField}: shows the cut/copy/paste/delete/select-all context menu built by
-     * {@link #getClipboard()}.</li>
+     * {@code getClipboard()}.</li>
      * <li>Right-click directly on {@link #CommTPane} (the tab strip) while the error-log tab or (in multi-PM mode)
      * a dynamic mail tab is selected: shows a single "Close" menu item that removes that tab from the pane.</li>
      * </ul>

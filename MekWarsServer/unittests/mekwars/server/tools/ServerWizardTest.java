@@ -61,6 +61,7 @@ import javax.swing.JTextField;
 import mekwars.common.Unit;
 import mekwars.common.chaos.CampaignSystem;
 import mekwars.common.chaos.ChaosRules;
+import mekwars.server.util.FirstAdministrator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -287,6 +288,28 @@ class ServerWizardTest {
         assertEquals("My Server", campaignConfig.get("ServerName"));
         assertEquals("3050", campaignConfig.get("CampaignYear"));
         assertEquals(SETTINGS, createWizard().readSettings());
+    }
+
+    @Test
+    void namesTheAdministrator() throws IOException {
+        ServerWizard wizard = createWizard();
+        wizard.setAdministrator(FirstAdministrator.create("Hanse", "secret"));
+
+        String report = wizard.run(SETTINGS, new ServerWizard.BlankSlate(), null, new ServerWizard.Progress() {
+            @Override
+            public void start(String text) {
+                steps.add(text);
+            }
+
+            @Override
+            public boolean isCancelled() {
+                return false;
+            }
+        });
+
+        assertTrue(FirstAdministrator.read(data).hasPassword("secret"));
+        assertTrue(report.contains("Administrator: Hanse"), report);
+        assertFalse(report.contains("secret"), report);
     }
 
     @Test

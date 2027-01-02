@@ -48,8 +48,12 @@
  */
 
 package mekwars.server.campaign.commands;
+import java.nio.file.Path;
+import java.util.ResourceBundle;
+
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.util.FirstAdministrator;
 import mekwars.server.util.MWPasswd;
 
 
@@ -60,8 +64,11 @@ import mekwars.server.util.MWPasswd;
  */
 public class RegisterCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(RegisterCommand.class);
-    private static final int SHORTEST_PASSWORD = 4;
-    private static final int LONGEST_PASSWORD = 10;
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.server.campaign.commands.messages");
+    private static final int SHORTEST_PASSWORD = FirstAdministrator.SHORTEST_PASSWORD;
+    private static final int LONGEST_PASSWORD = FirstAdministrator.LONGEST_PASSWORD;
+    private static final Path DATA = Path.of("data");
 
     int accessLevel = 0;
     String syntax = "";
@@ -131,14 +138,28 @@ public class RegisterCommand implements Command {
                 return;
             }
 
+            // the operator has named the first administrator in the server creation wizard
+            FirstAdministrator administrator = FirstAdministrator.read(DATA);
+            boolean isFirstAdministrator = (administrator != null) && administrator.hasName(regname);
+            if (isFirstAdministrator && !administrator.hasPassword(pw)) {
+                LOGGER.info("Wrong password for the name of the first administrator: {}", regname);
+                CampaignMain.campaignMain.toUser("AM:" + MESSAGES.getString("register.administrator.password"), Username);
+                return;
+            }
+
             //change userlevel
             int level = -1;
-            if (CampaignMain.campaignMain.getServer().isAdmin(Username)) {
+            if (isFirstAdministrator || CampaignMain.campaignMain.getServer().isAdmin(Username)) {
                 MWPasswd.writeRecord(regname, mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN, pw);
                 level = mekwars.server.MWChatServer.auth.IAuthenticator.ADMIN;
             } else {
                 MWPasswd.writeRecord(regname, mekwars.server.MWChatServer.auth.IAuthenticator.REGISTERED, pw);
                 level = mekwars.server.MWChatServer.auth.IAuthenticator.REGISTERED;
+            }
+
+            if (isFirstAdministrator) {
+                // the player is saved with the new password already
+                FirstAdministrator.delete(DATA);
             }
 
             //send the userlevel change to all players
@@ -155,6 +176,9 @@ public class RegisterCommand implements Command {
 
             //acknowledge registration
             CampaignMain.campaignMain.toUser("AM:\"" + regname + "\" successfully registered.", Username);
+            if (isFirstAdministrator) {
+                CampaignMain.campaignMain.toUser("AM:" + MESSAGES.getString("register.administrator.done"), Username);
+            }
             LOGGER.info("New nickname registered: " + regname);
             CampaignMain.campaignMain.doSendModMail("NOTE",
                   "New nickname registered: " + regname + " by: " + Username);

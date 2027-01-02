@@ -38,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -78,6 +79,7 @@ class CPlayerPanelTest {
         when(client.getPlayer()).thenReturn(player);
         when(client.moneyOrFluMessage(anyBoolean(), anyBoolean(), anyInt())).thenReturn("5 CB");
         when(player.getName()).thenReturn("Player");
+        when(player.getMyLogo()).thenReturn("");
         when(player.getMoney()).thenReturn(42);
         when(player.getWarchest()).thenReturn(new WarchestInfo(7, 0, 0, 0));
         when(player.getSupportPoints()).thenReturn(9);
@@ -156,7 +158,18 @@ class CPlayerPanelTest {
     }
 
     @Test
+    void classicCampaignHasExperienceNextToTheMoney() {
+        when(client.getServerConfigs("CampaignSystem")).thenReturn("Classic");
+        when(player.getExp()).thenReturn(777);
+        when(client.getConfig().isParam(anyString())).thenReturn(true);
+        List<String> values = getValues(createPanel());
+        assertFalse(values.contains("\u2013"), "Reputation does not exist: " + values);
+        assertEquals(values.indexOf("777") + 1, values.indexOf("42"), values.toString());
+    }
+
+    @Test
     void reputationHasAnEmptyBoxThatCanBeHidden() {
+        when(client.getServerConfigs("CampaignSystem")).thenReturn("ChaosCampaign");
         CPlayerPanel panel = createPanel();
         assertFalse(getValues(panel).contains("\u2013"));
 

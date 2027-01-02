@@ -56,14 +56,15 @@ import megamek.codeUtilities.MathUtility;
 import mekwars.common.I18N.I18NMessages;
 import mekwars.common.VerticalLayout;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.chaos.ChaosRules;
 import mekwars.common.gui.ClientTheme;
-import mekwars.common.gui.ToolTipTime;
 import mekwars.common.gui.ScrollingPages;
 import mekwars.common.gui.StatusColors;
-import mekwars.common.gui.models.Renderer;
+import mekwars.common.gui.ToolTipTime;
 import mekwars.common.gui.WindowColor;
 import mekwars.common.gui.WindowStyle;
 import mekwars.common.gui.models.DamageScars;
+import mekwars.common.gui.models.Renderer;
 import mekwars.common.util.SpringLayoutHelper;
 
 /**
@@ -626,7 +627,9 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         playerLowerCBoxesPanel.add(damageScarsBox);
         playerLowerCBoxesPanel.add(pilotPortraitBox);
         playerLowerCBoxesPanel.add(showExperienceBox);
-        playerLowerCBoxesPanel.add(showReputationBox);
+        if (new ChaosRules(this.client::getServerConfigs).getParts().usesSupportPoints()) {
+            playerLowerCBoxesPanel.add(showReputationBox);
+        }
         playerLowerCBoxesPanel.add(showRatingBox);
         playerLowerCBoxesPanel.add(autoScrollBox);
         playerLowerCBoxesPanel.add(muteBox);

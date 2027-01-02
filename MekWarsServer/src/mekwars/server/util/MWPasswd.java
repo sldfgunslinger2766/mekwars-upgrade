@@ -227,6 +227,20 @@ public class MWPasswd implements ICommands {
         player.setPassword(mwPasswdRecord);
     }
 
+    /**
+     * @param password a password as the player typed it
+     *
+     * @return the form in which passwords are saved
+     */
+    static String hash(String password) {
+        return hashPbkdf2Password(password);
+    }
+
+    /** @return {@code true} if {@link #hash} made this hash from this password */
+    static boolean matches(String password, String hash) {
+        return verifyPbkdf2Password(password, hash);
+    }
+
     private static String hashPbkdf2Password(String password) {
         byte[] salt = new byte[16];
         RANDOM.nextBytes(salt);

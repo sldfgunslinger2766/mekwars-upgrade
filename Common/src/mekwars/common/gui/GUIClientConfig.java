@@ -51,8 +51,8 @@ import megamek.logging.MMLogger;
 import mekwars.common.campaign.clientutils.ClientProperties;
 import mekwars.common.campaign.clientutils.IClientConfig;
 import mekwars.common.campaign.clientutils.protocol.ServerConnections;
-import mekwars.common.util.PasswordProtection;
 import mekwars.common.gui.models.Renderer;
+import mekwars.common.util.PasswordProtection;
 
 /**
  * Concrete {@link IClientConfig} implementation for the MekWars GUI client. Owns the client's persisted key/value

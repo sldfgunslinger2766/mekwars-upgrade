@@ -173,12 +173,18 @@ public class CPlayerPanel extends JPanel {
     private void addTiles() {
         CampaignParts parts = new ChaosRules(client::getServerConfigs).getParts();
         boolean isUsingSupportPoints = parts.usesSupportPoints();
-        tiles.add(experienceTile);
         reputationTile.setValue(MESSAGES.getString("unknownValue"));
         reputationTile.setToolTipText(MESSAGES.getString("reputation.toolTip"));
-        tiles.add(reputationTile);
-        addTile(ratingTile, !isServerSetting("HideELO"));
-        tiles.add(pointsGap);
+        if (isUsingSupportPoints) {
+            tiles.add(experienceTile);
+            tiles.add(reputationTile);
+            addTile(ratingTile, !isServerSetting("HideELO"));
+            tiles.add(pointsGap);
+        } else {
+            // a classic campaign has no reputation, and its experience belongs to the other values
+            addTile(ratingTile, !isServerSetting("HideELO"));
+            tiles.add(experienceTile);
+        }
         addTile(moneyTile, !isUsingSupportPoints);
         addTile(influenceTile, !isUsingSupportPoints);
         addTile(warchestPointsTile, parts.usesWarchestPoints());

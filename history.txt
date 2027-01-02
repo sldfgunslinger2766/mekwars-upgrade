@@ -4,6 +4,10 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
++ The server creation wizard asks for the name and password of the administrator. This player is an administrator as soon as they
+  register, and nobody else can register the name. Only administrators can use adminpassword. A server that is set up without the
+  wizard and has no administrator: stop it, change ADMINPASSWORD#200 to ADMINPASSWORD#2 in data/commands/commands.dat (the first
+  start writes this file), start it, register, and enter /c adminpassword#level#NAME#200. Then set the level back to 200.
 + The client has a new look, close to that of MekHQ. Players choose between "Console" (steel, cyan, blue or violet) and
   "Classic" with the themes as before, and can switch on status colors for color blind players, all in the configuration.
   - The values of the player are in a bar at the top, and the tabs are above their content. Chat and player list can be

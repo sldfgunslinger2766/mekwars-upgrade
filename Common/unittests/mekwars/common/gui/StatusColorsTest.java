@@ -41,9 +41,9 @@ import java.util.HashSet;
 import java.util.Set;
 
 import mekwars.common.gui.StatusColors.Meaning;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.junit.jupiter.api.Test;
 
 /** Tests the colors for the states of units and players. */
 class StatusColorsTest {
