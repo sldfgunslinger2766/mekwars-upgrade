@@ -53,11 +53,13 @@ import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableColumnModel;
 
+import megamek.codeUtilities.MathUtility;
 import megamek.common.units.Entity;
 import mekwars.common.Unit;
 import mekwars.common.campaign.CPersonalPilotQueues.QueuedPilot;
 import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.CUnit;
+import mekwars.common.campaign.PlayerContractInfo;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.chaos.PriceRules.Crew;
@@ -207,7 +209,7 @@ public class PersonnelPanel extends JPanel {
                 return;
             }
             JPopupMenu menu = new JPopupMenu();
-            JMenuItem item = new JMenuItem(prices.getHealingText(Crew.MEK_PILOT, wounds));
+            JMenuItem item = new JMenuItem(prices.getHealingText(Crew.MEK_PILOT, wounds, selected.unitId()));
             // without a price: the queue can have changed, so the server names the pilot first
             item.addActionListener(action -> client.sendChat(
                   IClient.CAMPAIGN_PREFIX + "c healpilot#" + selected.place()));
@@ -225,7 +227,14 @@ public class PersonnelPanel extends JPanel {
      * @param assignedTo  the unit of the pilot, as the player sees it
      * @param place       where the command for healing finds the pilot
      */
-    record PilotRow(Pilot pilot, int unitType, int weightClass, String assignedTo, String place) {}
+    record PilotRow(Pilot pilot, int unitType, int weightClass, String assignedTo, String place) {
+        /** @return the number of the unit, or {@link PlayerContractInfo#NO_UNIT} for a pilot in the barracks */
+        private int unitId() {
+            String prefix = "unit#";
+            return place.startsWith(prefix) ? MathUtility.parseInt(place.substring(prefix.length()), PlayerContractInfo.NO_UNIT)
+                         : PlayerContractInfo.NO_UNIT;
+        }
+    }
 
     /** The columns of the table, in their order. */
     enum Column {

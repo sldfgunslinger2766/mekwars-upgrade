@@ -73,6 +73,7 @@ import mekwars.server.campaign.BuildTable;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SArmy;
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.bot.BotSettings;
 import mekwars.server.campaign.chaos.BattlePoints;
@@ -81,6 +82,9 @@ import mekwars.server.campaign.chaos.PilotMarket;
 import mekwars.server.campaign.chaos.PilotTraining;
 import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.chaos.WarchestExchange;
+import mekwars.server.campaign.contracts.ContractPay;
+import mekwars.server.campaign.contracts.ContractSalvage;
+import mekwars.server.campaign.contracts.Contracts;
 import mekwars.server.campaign.months.CampaignMonths;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.util.ELORanking;
@@ -127,6 +131,8 @@ public class ShortResolver {
 
     /** The BV of all units that were lost or damaged so badly that they are salvage, by the ID of the unit. */
     private final java.util.Map<Integer, Integer> victimBVs = new java.util.HashMap<>();
+    /** The units that the employer of a winner takes, and what the winner gets for them. */
+    private final java.util.Map<Integer, EmployerSalvage> employerSalvage = new java.util.HashMap<>();
 
     java.util.TreeMap<Integer, SPilot> pilots;
 
@@ -409,6 +415,7 @@ public class ShortResolver {
          */
         assemblePaymentStrings(o, so, null);
         payWarchestPoints(o, so, null);
+        payContracts(so, null);
 
         processCapturedUnits(so);
 
@@ -757,6 +764,7 @@ public class ShortResolver {
                                 "Put together the payment strings, and pay the players");
         assemblePaymentStrings(o, so, loser);
         payWarchestPoints(o, so, loser);
+        payContracts(so, loser);
 
         LOGGER.debug("Autoreporting debug [" + so.getShortID() + "]:" + "Process Captured units");
         processCapturedUnits(so);
@@ -1610,7 +1618,10 @@ public class ShortResolver {
                 // set the player's payString
                 payStrings.put(currName, toSave.toString());
             } else {// no money, XP, Flu or RP so set a "no pay" message
-                payStrings.put(currName, BattlePoints.isEnabled() ? buildingReport :
+                // others tell the player what this battle pays
+                boolean isPaidElsewhere = BattlePoints.isEnabled()
+                                                || (!nonDestructionMode && Contracts.appliesTo(currP));
+                payStrings.put(currName, isPaidElsewhere ? buildingReport :
                                                (buildingReport +
                                                       "You received no pay (money, experience, etc.) for this game."));
             }
@@ -1720,6 +1731,7 @@ public class ShortResolver {
             salvagableUnits.clear();
         }
 
+        giveSalvageToEmployers(o, so);
         rememberVictimBVs();
 
         //@Salient likely spot for BattleToJSON
@@ -1880,7 +1892,7 @@ public class ShortResolver {
              * from the queue and send a recovery message to the original owner.
              * Also check to see if the pilot survived.
              */
-            if (winnerAlwaysSalvagesOwn && so.getWinners().containsKey(oldOwnerName)) {
+            if ((winnerAlwaysSalvagesOwn && so.getWinners().containsKey(oldOwnerName)) || keepsOwnUnits(oldOwnerName, so)) {
 
                 String toOwner = " You recovered your " + currU.getModelName() + ". ";
                 String toOthers = oldOwner.getColoredName() + " recovered his " + currU.getModelName() + ". ";
@@ -2413,6 +2425,16 @@ public class ShortResolver {
             String toOwner = "Your " + currU.getModelName() + " was utterly destroyed " + append;
             String toOthers = oldOwner.getColoredName() + "'s " + currU.getModelName() + " was utterly destroyed. ";
 
+            EmployerSalvage claimed = employerSalvage.get(currU.getId());
+            String toWinner = toOthers;
+            if (claimed != null) {
+                String winnerName = claimed.winner().getColoredName();
+                toOwner = Contracts.getText("salvage.owner", winnerName, oldOwner.getColoredName(), currU.getModelName()) + append;
+                toOthers = Contracts.getText("salvage.others", winnerName, oldOwner.getColoredName(), currU.getModelName());
+                toWinner = Contracts.getText("salvage.winner", winnerName, oldOwner.getColoredName(), currU.getModelName(),
+                      claimed.supportPoints());
+            }
+
             // we know the unit is obliterated. how about the pilot?
             Object[] pilotinformation = setupPilotStringForUnit(currEntity, currU, so.getTargetWorld());
 
@@ -2458,10 +2480,11 @@ public class ShortResolver {
                 if (currName.equals(oldOwnerName)) {
                     toSet = toOwner + pilotinformation[1];// set the "owner"
                 } else {
+                    boolean isPaid = (claimed != null) && currName.equalsIgnoreCase(claimed.winner().getName());
+                    String toPlayer = isPaid ? toWinner : toOthers;
+                    toSet = toPlayer + pilotinformation[3];
                     if ((captor != null) && currName.equals(captor.getName().toLowerCase())) {
-                        toSet = toOthers + pilotinformation[2];
-                    } else {
-                        toSet = toOthers + pilotinformation[3];
+                        toSet = toPlayer + pilotinformation[2];
                     }
                 }
 
@@ -2477,6 +2500,53 @@ public class ShortResolver {
 
         }// end foreach(destroyed unit)
     }// end this.assembleSalvageStrings()
+
+    private record EmployerSalvage(SPlayer winner, int supportPoints) {}
+
+    /**
+     * Takes the units that go to the employer of a winner from the salvage, and pays the winner. These units leave the
+     * campaign. Owners who always salvage their own units by the operation keep them.
+     */
+    private void giveSalvageToEmployers(Operation o, ShortOperation so) {
+        employerSalvage.clear();
+        if (nonDestructionMode || drawGame || !Contracts.isEnabled()) {
+            return;
+        }
+        boolean isKeptByAttackers = o.getBooleanValue("AttackerAlwaysSalvagesOwnUnits");
+        boolean isKeptByDefenders = o.getBooleanValue("DefenderAlwaysSalvagesOwnUnits");
+        for (Integer id : new java.util.ArrayList<>(salvagableUnits.keySet())) {
+            String ownerName = salvagableUnits.get(id).getOwnerName().toLowerCase();
+            boolean isKept = so.getWinners().containsKey(ownerName)
+                                   || (isKeptByAttackers && so.getAttackers().containsKey(ownerName))
+                                   || (isKeptByDefenders && so.getDefenders().containsKey(ownerName));
+            SPlayer winner = isKept ? null : selectRandomWinner();
+            if ((winner == null) || (ContractSalvage.getClaim(winner) != ContractSalvage.Claim.EMPLOYER)) {
+                continue;
+            }
+            SUnit unit = CampaignMain.campaignMain.getPlayer(ownerName).getUnit(id);
+            employerSalvage.put(id, new EmployerSalvage(winner, ContractSalvage.pay(winner, unit)));
+            destroyedUnits.put(id, salvagableUnits.remove(id));
+        }
+    }
+
+    /**
+     * @return {@code true} if the rules of contracts give an owner their unit back: to winners and after a draw, and to
+     *       losers if the winner may not take salvage
+     */
+    private boolean keepsOwnUnits(String ownerName, ShortOperation so) {
+        if (!Contracts.isEnabled()) {
+            return false;
+        }
+        if (drawGame || so.getWinners().containsKey(ownerName)) {
+            return ContractSalvage.getClaim(allPlayers.get(ownerName)) != ContractSalvage.Claim.OPERATION;
+        }
+        for (SPlayer winner : so.getWinners().values()) {
+            if ((winner != null) && (ContractSalvage.getClaim(winner) == ContractSalvage.Claim.NONE)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /** The BV of an army at the beginning of a battle, and of its units that were destroyed or are salvage. */
     private record BattleValues(int start, int losses) {
@@ -2531,6 +2601,29 @@ public class ShortResolver {
             String text = BattlePoints.reward(player, so, o, getOutcome(entry.getKey(), so),
                   isDisconnected ? disconnectionPercent : 100);
             payStrings.merge(entry.getKey(), text, (pay, points) -> pay + "<br>" + points);
+        }
+    }
+
+    /**
+     * Pays the players who fight under a contract. Battles without effects do not count.
+     *
+     * @param disconnector the player who was away too long, or {@code null}
+     */
+    private void payContracts(ShortOperation so, SPlayer disconnector) {
+        if (nonDestructionMode || !Contracts.isEnabled()) {
+            return;
+        }
+        int disconnectionPercent = Math.clamp(
+              CampaignMain.campaignMain.getIntegerConfig("DisconnectionPayPercentage"), 0, 100);
+        for (java.util.Map.Entry<String, SPlayer> entry : allPlayers.entrySet()) {
+            SPlayer player = entry.getValue();
+            if (player == null) {
+                continue;
+            }
+            boolean isDisconnected = (disconnector != null)
+                                           && disconnector.getName().equalsIgnoreCase(player.getName());
+            ContractPay.reward(player, so, getOutcome(entry.getKey(), so), isDisconnected ? disconnectionPercent : 100)
+                  .ifPresent(text -> payStrings.merge(entry.getKey(), text, (pay, points) -> pay + "<br>" + points));
         }
     }
 

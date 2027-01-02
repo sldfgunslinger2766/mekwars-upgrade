@@ -53,6 +53,7 @@ import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.bot.BotPlayers;
+import mekwars.server.campaign.contracts.Contracts;
 import mekwars.server.campaign.months.CampaignMonths;
 import mekwars.server.campaign.months.DowntimeActivity;
 
@@ -103,6 +104,7 @@ public final class StartForce {
             player.getPersonalPilotQueue().flushQueue();
         }
         player.getPoints().reset();
+        player.setContract(null);
         player.setStartForce(StartForceState.open());
         tell(player, "begin");
     }
@@ -199,6 +201,7 @@ public final class StartForce {
         }
         player.setStartForce(StartForceState.CLOSED);
         send(player);
+        Contracts.send(player);
         tell(player, "ready", force.size());
     }
 

@@ -45,6 +45,7 @@ import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
+import mekwars.server.campaign.contracts.ContractSupport;
 import mekwars.server.campaign.pilot.SPilot;
 
 /**
@@ -126,7 +127,8 @@ public final class PilotCare {
             return;
         }
 
-        int price = prices.getHealingPrice(getCrew(pilot, unit), 1, terms.isClan());
+        int price = ContractSupport.getHealingPrice(player, unit,
+              prices.getHealingPrice(getCrew(pilot, unit), 1, terms.isClan()));
         if (price > highestPrice) {
             tell(player, "offer", pilot.getName(), pilot.getHits(), price,
                   String.join("#", "healpilot", "pilot", String.valueOf(pilot.getPilotId()), String.valueOf(price)));
@@ -137,6 +139,9 @@ public final class PilotCare {
         }
         UnitTrade.pay(player, price);
         pilot.healWound(period);
+        if (unit != null) {
+            ContractSupport.noteService(player, unit);
+        }
         player.setSave();
         update(player, unit);
         tell(player, "healed", pilot.getName(), price, pilot.getHits(), player.getSupportPoints());

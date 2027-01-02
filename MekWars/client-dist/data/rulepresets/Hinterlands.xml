@@ -88,6 +88,17 @@
     <setting name="ContractSupportSteps">Straight:0, Straight:20, Straight:40, Straight:60, Straight:80, Straight:100, Battle:10, Battle:20, Battle:30, Battle:40, Battle:50, Battle:75, Battle:100</setting>
     <setting name="ContractTransportSteps">-, -, -, -, 0, 25, 50, 75, 100</setting>
     <setting name="ContractExchangePercent">25</setting>
+    <setting name="UseContracts">true</setting>
+    <setting name="SimpleContractBasePay">100</setting>
+    <setting name="SimpleContractTransport">100</setting>
+    <setting name="SimpleContractSupport">100</setting>
+    <setting name="SimpleContractSalvage">50</setting>
+    <setting name="ContractBotPayPercent">100</setting>
+    <setting name="ContractCoversHealing">true</setting>
+    <setting name="MissionsBetweenContracts">false</setting>
+    <setting name="BattlesWithoutContract">1</setting>
+    <setting name="MissionPayPercent">50</setting>
+    <setting name="MissionSalvage">false</setting>
     <setting name="ContractTracksRaid">1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3</setting>
     <setting name="ContractTracksGarrison">0, 0, 0, 1, 1, 2, 2, 3, 4, 4, 5</setting>
     <setting name="ContractTracksInvasion">2, 2, 2, 2, 3, 3, 4, 4, 5, 5, 6</setting>

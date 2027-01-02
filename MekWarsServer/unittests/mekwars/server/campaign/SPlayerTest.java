@@ -52,7 +52,12 @@ import java.util.List;
 
 import mekwars.common.SubFaction;
 import mekwars.common.Unit;
+import mekwars.common.chaos.ContractTerms;
+import mekwars.common.chaos.ContractType;
 import mekwars.common.flags.PlayerFlags;
+import mekwars.server.campaign.contracts.ContractSupport;
+import mekwars.server.campaign.contracts.PlayerContract;
+import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.util.MWPasswdRecord;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -374,6 +379,71 @@ class SPlayerTest {
         campaign.set("ChaosStartWarchestPoints", 1);
         assertEquals(650, loaded.getWarchestPoints());
         assertEquals(30, loaded.getSupportPoints());
+    }
+
+    @Test
+    void theClientLearnsOnlyThePresentMonth() {
+        campaign.set("UseCampaignMonths", true).set("UseContracts", true).set("CampaignSystem", "ChaosCampaignMercenaries");
+        ContractTerms terms = new ContractTerms(ContractType.RAID, 1, 500, 500, 0, 500, 250, 750, 100, 50);
+        player.setContract(PlayerContract.sign(3, terms, List.of(1, 7), List.of(9)));
+        player.changeContract(PlayerContract::withNextMonth);
+        int messages = campaign.messages().size();
+        player.changeContract(contract -> contract);
+        assertEquals(messages, campaign.messages().size());
+        player.setContract(null);
+
+        List<String> sent = campaign.messages().stream().filter(text -> text.contains("PL|SCT|"))
+                                  .map(text -> text.substring(text.indexOf("PL|"))).toList();
+        assertEquals(List.of("PL|SCT|SIGNED#0#2#0#0#100#9", "PL|SCT|RUNNING#1#2#1#0#100#9",
+              "PL|SCT|NONE#0#0#0#0#0#"), sent);
+    }
+
+    @Test
+    void onlyUnitsThatArriveDamagedAreNotCovered() {
+        ContractTerms terms = new ContractTerms(ContractType.RAID, 1, 500, 500, 0, 500, 250, 750, 100, 50);
+        player.setContract(PlayerContract.sign(3, terms, List.of(1), List.of()));
+        SUnit sound = mock(SUnit.class);
+        when(sound.getId()).thenReturn(41);
+        SUnit damaged = mock(SUnit.class);
+        when(damaged.getId()).thenReturn(42);
+        SPilot wounded = mock(SPilot.class);
+        when(wounded.getHits()).thenReturn(1);
+        when(damaged.getPilot()).thenReturn(wounded);
+
+        ContractSupport.noteArrival(player, sound);
+        ContractSupport.noteArrival(player, damaged);
+
+        assertTrue(player.getContract().orElseThrow().isCovered(41));
+        assertFalse(player.getContract().orElseThrow().isCovered(42));
+    }
+
+    @Test
+    void contractIsOnlyInTheFileOfTheServer() {
+        String withoutContract = player.toSaveText();
+        String client = player.toClientText();
+        ContractTerms terms = new ContractTerms(ContractType.RAID, 1, 500, 500, 0, 500, 250, 750, 100, 50);
+        player.setContract(PlayerContract.sign(3, terms, List.of(0, 1, 2), List.of(7)));
+        player.changeContract(PlayerContract::withNextMonth);
+
+        SPlayer loaded = new SPlayer();
+        loaded.fromString(player.toSaveText());
+        assertEquals(player.getContract(), loaded.getContract());
+        assertEquals(1, loaded.getContract().orElseThrow().month());
+        assertEquals(client, player.toClientText());
+
+        SPlayer older = new SPlayer();
+        older.fromString(withoutContract);
+        assertTrue(older.getContract().isEmpty());
+        older.changeContract(PlayerContract::withNextMonth);
+        assertTrue(older.getContract().isEmpty());
+
+        SPlayer damaged = new SPlayer();
+        damaged.fromString(player.toSaveText().replace("ct:1:RAID", "ct:9:RAID"));
+        assertTrue(damaged.getContract().isEmpty());
+        assertEquals("Hanse", damaged.getName());
+
+        player.setContract(null);
+        assertEquals(withoutContract, player.toSaveText());
     }
 
     @Test

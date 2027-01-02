@@ -41,9 +41,11 @@ import static org.mockito.Mockito.when;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 import megamek.common.units.BipedMek;
 import megamek.common.units.Mek;
+import mekwars.common.campaign.PlayerContractInfo;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.chaos.ChaosSetting;
 import mekwars.common.chaos.PriceRules.Crew;
@@ -98,6 +100,20 @@ class SupportPricesTest {
         SupportPrices prices = new SupportPrices(settings::get, false);
         assertEquals("Heal a wound for 40 SP (has 3)", prices.getHealingText(Crew.MEK_PILOT, 3));
         assertEquals(80, new SupportPrices(settings::get, true).getHealingPrice(Crew.MEK_PILOT));
+    }
+
+    @Test
+    void aContractCanPayForHealing() {
+        settings.put("ChaosHealPilot", "40");
+        PlayerContractInfo contract = new PlayerContractInfo(PlayerContractInfo.State.RUNNING, 1, 3, 1, 0, 50, Set.of(7));
+
+        SupportPrices prices = new SupportPrices(settings::get, false, contract);
+        assertEquals("Heal a wound for 20 SP (has 3)", prices.getHealingText(Crew.MEK_PILOT, 3, 5));
+        assertEquals(40, prices.getHealingPrice(Crew.MEK_PILOT, 7));
+        assertEquals(20, prices.getHealingPrice(Crew.MEK_PILOT, PlayerContractInfo.NO_UNIT));
+
+        settings.put("ContractCoversHealing", "false");
+        assertEquals(40, new SupportPrices(settings::get, false, contract).getHealingPrice(Crew.MEK_PILOT, 5));
     }
 
     @Test

@@ -348,6 +348,41 @@ public final class ChaosRules {
               getNumber(ChaosSetting.MERCENARY_BASE_PAY), getNumber(ChaosSetting.MERCENARY_TRAVEL_PRICE));
     }
 
+    /** @return {@code true} if players sign contracts, and battles pay by their terms */
+    public boolean usesContracts() {
+        return getParts().hasContracts() && getSwitch(ChaosSetting.USE_CONTRACTS);
+    }
+
+    /** @return the terms of the simple contract (Hot Spots: Draconis Reach, p. 25), which nobody negotiates */
+    public ContractTerms getSimpleContract() {
+        int scale = 1;
+        MercenaryRules rules = getMercenaryRules();
+        int ownShare = 100 - getNumber(ChaosSetting.SIMPLE_CONTRACT_TRANSPORT);
+        int travel = Math.toIntExact(Math.ceilDiv((long) rules.getTravelPrice(scale) * ownShare, 100L));
+        return new ContractTerms(ContractType.RAID, scale,
+              rules.getBasePay(scale, getNumber(ChaosSetting.SIMPLE_CONTRACT_BASE_PAY)), rules.getMaintenance(scale), travel,
+              rules.getCombatPay(TrackResult.SUCCESSFUL, scale), rules.getCombatPay(TrackResult.UNSUCCESSFUL, scale),
+              rules.getCombatPay(TrackResult.ALL_OBJECTIVES, scale), getNumber(ChaosSetting.SIMPLE_CONTRACT_SUPPORT),
+              getNumber(ChaosSetting.SIMPLE_CONTRACT_SALVAGE));
+    }
+
+    /** @return {@code true} if the support of a contract also pays for the healing of pilots */
+    public boolean isHealingCovered() {
+        return getSwitch(ChaosSetting.CONTRACT_COVERS_HEALING);
+    }
+
+    /** @return how much of the combat pay of a contract a battle against a bot pays, in percent */
+    public int getContractBotPercent() {
+        return getNumber(ChaosSetting.CONTRACT_BOT_PAY_PERCENT);
+    }
+
+    /** @return the battles of players without a contract, or empty if only contracts have battles, as in the books */
+    public Optional<MissionRules> getMissions() {
+        return getSwitch(ChaosSetting.MISSIONS_BETWEEN_CONTRACTS) ? Optional.of(new MissionRules(
+              getNumber(ChaosSetting.BATTLES_WITHOUT_CONTRACT), getNumber(ChaosSetting.MISSION_PAY_PERCENT),
+              getSwitch(ChaosSetting.MISSION_SALVAGE))) : Optional.empty();
+    }
+
     /** @return which pilots of the mercenaries improve */
     public MercenaryPilots getMercenaryPilots() {
         return MercenaryPilots.find(getText(ChaosSetting.MERCENARY_PILOTS)).orElseThrow();

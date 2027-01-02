@@ -330,8 +330,14 @@ public final class UnitTrade {
         return Math.max(Math.round(prices.getBuyingPrice(ware) * factor), prices.getSellingPrice(ware, true));
     }
 
-    /** Describes a unit as if it had no damage: the rules reduce the price of a damaged one on their own. */
-    private static Ware getWare(SUnit unit) {
+    /**
+     * Describes a unit as if it had no damage: the rules reduce the price of a damaged one on their own.
+     *
+     * @param unit a unit
+     *
+     * @return what decides its price
+     */
+    public static Ware getWare(SUnit unit) {
         Entity entity = unit.getEntity();
         if (UnitAssessment.isDamaged(entity)) {
             Entity intact = SUnit.loadMech(unit.getUnitFilename());

@@ -40,6 +40,7 @@ import java.util.function.UnaryOperator;
 
 import megamek.common.units.Entity;
 import mekwars.common.House;
+import mekwars.common.campaign.PlayerContractInfo;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.chaos.ChaosRules;
 import mekwars.common.chaos.ClosedCommands;
@@ -58,16 +59,28 @@ public final class SupportPrices {
     private final boolean isEnabled;
     private final Optional<PriceRules> prices;
     private final boolean isClan;
+    /** The contract that pays for healing, or one that does not. */
+    private final PlayerContractInfo healingContract;
 
     /**
      * @param settings gives the value of a server setting by its name
      * @param isClan   {@code true} if the faction of the player belongs to the Clans
      */
     SupportPrices(UnaryOperator<String> settings, boolean isClan) {
+        this(settings, isClan, PlayerContractInfo.UNKNOWN);
+    }
+
+    /**
+     * @param settings gives the value of a server setting by its name
+     * @param isClan   {@code true} if the faction of the player belongs to the Clans
+     * @param contract the contract of the player
+     */
+    SupportPrices(UnaryOperator<String> settings, boolean isClan, PlayerContractInfo contract) {
         ChaosRules rules = new ChaosRules(settings);
         isEnabled = rules.getParts().usesSupportPoints();
         prices = isEnabled ? rules.getPrices() : Optional.empty();
         this.isClan = isClan;
+        healingContract = rules.isHealingCovered() ? contract : PlayerContractInfo.UNKNOWN;
     }
 
     /**
@@ -77,7 +90,8 @@ public final class SupportPrices {
      */
     public static SupportPrices find(IClient client) {
         House house = client.getPlayer().getMyHouse();
-        return new SupportPrices(client::getServerConfigs, (house != null) && house.isClan());
+        return new SupportPrices(client::getServerConfigs, (house != null) && house.isClan(),
+              client.getPlayer().getContract());
     }
 
     /**
@@ -133,6 +147,27 @@ public final class SupportPrices {
      */
     public String getHealingText(Crew crew, int wounds) {
         return getText("heal", getHealingPrice(crew), wounds);
+    }
+
+    /**
+     * @param crew   the kind of personnel
+     * @param unitId the number of the unit, or {@link PlayerContractInfo#NO_UNIT} for a pilot in the barracks
+     *
+     * @return the SP that the player pays for healing one wound; a contract can pay for it
+     */
+    public int getHealingPrice(Crew crew, int unitId) {
+        return healingContract.getPrice(unitId, getHealingPrice(crew));
+    }
+
+    /**
+     * @param crew   the kind of personnel
+     * @param wounds the wounds of the pilot
+     * @param unitId the number of the unit, or {@link PlayerContractInfo#NO_UNIT} for a pilot in the barracks
+     *
+     * @return the text of the menu for healing one wound
+     */
+    public String getHealingText(Crew crew, int wounds, int unitId) {
+        return getText("heal", getHealingPrice(crew, unitId), wounds);
     }
 
     /** @return the prices for the help, as HTML */

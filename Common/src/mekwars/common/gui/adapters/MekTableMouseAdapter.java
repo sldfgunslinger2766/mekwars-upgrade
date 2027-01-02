@@ -1668,9 +1668,9 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                         int wounds = cm.getPilot().getHits();
                         if (prices.hasPrices() && (wounds > 0)) {
                             Crew crew = UnitAssessment.getCrew(cm.getEntity());
-                            menuItem = new JMenuItem(prices.getHealingText(crew, wounds));
+                            menuItem = new JMenuItem(prices.getHealingText(crew, wounds, cm.getId()));
                             menuItem.setActionCommand(String.format("HSP|%s|%s", cm.getId(),
-                                  prices.getHealingPrice(crew)));
+                                  prices.getHealingPrice(crew, cm.getId())));
                             menuItem.addActionListener(this);
                             pilotMenu.add(menuItem);
                         }
@@ -3160,12 +3160,13 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
     private void addRepairShopItem(JMenu shop, CUnit unit, String service, OptionalInt price,
           boolean isWaiting) {
         if (price.isPresent()) {
-            String text = MessageFormat.format(MESSAGES.getString("repairShop." + service), price.getAsInt());
+            int ownPrice = chqPanel.getClient().getPlayer().getContract().getPrice(unit.getId(), price.getAsInt());
+            String text = MessageFormat.format(MESSAGES.getString("repairShop." + service), ownPrice);
             if (isWaiting) {
                 text += MESSAGES.getString("repairShop.waits");
             }
             JMenuItem item = new JMenuItem(text);
-            item.setActionCommand(String.format("RSH|%s|%s|%s", service, unit.getId(), price.getAsInt()));
+            item.setActionCommand(String.format("RSH|%s|%s|%s", service, unit.getId(), ownPrice));
             item.addActionListener(this);
             shop.add(item);
         }

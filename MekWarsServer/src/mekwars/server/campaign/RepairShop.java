@@ -52,6 +52,7 @@ import mekwars.common.util.unitdamage.RepairOffer;
 import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.common.util.unitdamage.UnitRestorer;
 import mekwars.server.campaign.chaos.BattlePoints;
+import mekwars.server.campaign.contracts.ContractSupport;
 import mekwars.server.campaign.months.CampaignMonths;
 
 /**
@@ -146,7 +147,7 @@ public final class RepairShop {
             return;
         }
 
-        int price = offered.getAsInt();
+        int price = ContractSupport.getPrice(player, unit, offered.getAsInt());
         if (price > highestPrice) {
             String command = String.join("#", "repairshop", service.key, String.valueOf(unit.getId()),
                   String.valueOf(price));
@@ -169,6 +170,7 @@ public final class RepairShop {
         if (price > 0) {
             player.addSupportPoints(-price);
         }
+        ContractSupport.noteService(player, unit);
         if (service.isWaiting(offer)) {
             beginWait(unit);
         }

@@ -49,7 +49,7 @@ import java.util.stream.Stream;
 import megamek.logging.MMLogger;
 
 /** The history of all changes of campaign months, so that the staff can see what happened. */
-final class MonthHistory {
+public final class MonthHistory {
     static final Path FILE = Path.of("campaign", "months-history.txt");
     private static final MMLogger LOGGER = MMLogger.create(MonthHistory.class);
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -66,7 +66,7 @@ final class MonthHistory {
      * @param playerName whose month has changed
      * @param text       what happened
      */
-    static void add(String playerName, String text) {
+    public static void add(String playerName, String text) {
         write(playerName, text);
     }
 

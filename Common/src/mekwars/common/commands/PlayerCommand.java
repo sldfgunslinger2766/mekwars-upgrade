@@ -124,6 +124,7 @@ public class PlayerCommand extends Command {
             case "HD" -> player.setHangarData(TokenReader.readString(stringTokenizer));
             case "RU" -> player.removeUnit(TokenReader.readInt(stringTokenizer));
             case "SCM" -> player.setCampaignMonth(TokenReader.readString(stringTokenizer));
+            case "SCT" -> player.setContract(TokenReader.readString(stringTokenizer));
             case "SSF" -> {
                 boolean wasOpen = player.getStartForce().isOpen();
                 player.setStartForce(TokenReader.readString(stringTokenizer));
