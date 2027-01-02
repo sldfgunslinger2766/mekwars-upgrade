@@ -48,7 +48,6 @@ import mekwars.common.campaign.fronts.FrontBattle;
 import mekwars.common.campaign.fronts.FrontBattle.Stage;
 import mekwars.common.campaign.fronts.FrontBattleRules;
 import mekwars.common.campaign.fronts.FrontParty;
-import mekwars.common.campaign.fronts.FrontParty.Kind;
 import mekwars.common.campaign.fronts.FrontSave;
 import mekwars.common.campaign.fronts.FrontSide;
 import mekwars.common.campaign.fronts.FrontState;
