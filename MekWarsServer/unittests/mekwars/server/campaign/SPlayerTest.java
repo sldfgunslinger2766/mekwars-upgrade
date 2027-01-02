@@ -55,7 +55,9 @@ import mekwars.common.Unit;
 import mekwars.common.chaos.ContractTerms;
 import mekwars.common.chaos.ContractType;
 import mekwars.common.flags.PlayerFlags;
+import mekwars.server.campaign.contracts.ContractSupport;
 import mekwars.server.campaign.contracts.PlayerContract;
+import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.util.MWPasswdRecord;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -377,6 +379,25 @@ class SPlayerTest {
         campaign.set("ChaosStartWarchestPoints", 1);
         assertEquals(650, loaded.getWarchestPoints());
         assertEquals(30, loaded.getSupportPoints());
+    }
+
+    @Test
+    void onlyUnitsThatArriveDamagedAreNotCovered() {
+        ContractTerms terms = new ContractTerms(ContractType.RAID, 1, 500, 500, 0, 500, 250, 750, 100, 50);
+        player.setContract(PlayerContract.sign(3, terms, List.of(1), List.of()));
+        SUnit sound = mock(SUnit.class);
+        when(sound.getId()).thenReturn(41);
+        SUnit damaged = mock(SUnit.class);
+        when(damaged.getId()).thenReturn(42);
+        SPilot wounded = mock(SPilot.class);
+        when(wounded.getHits()).thenReturn(1);
+        when(damaged.getPilot()).thenReturn(wounded);
+
+        ContractSupport.noteArrival(player, sound);
+        ContractSupport.noteArrival(player, damaged);
+
+        assertTrue(player.getContract().orElseThrow().isCovered(41));
+        assertFalse(player.getContract().orElseThrow().isCovered(42));
     }
 
     @Test

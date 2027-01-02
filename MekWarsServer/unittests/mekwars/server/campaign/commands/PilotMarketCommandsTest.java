@@ -47,11 +47,15 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import megamek.common.units.Tank;
 import mekwars.common.Unit;
+import mekwars.common.chaos.ContractTerms;
+import mekwars.common.chaos.ContractType;
 import mekwars.common.chaos.TrainingState;
 import mekwars.server.campaign.PilotQueues;
 import mekwars.server.campaign.SPersonalPilotQueues;
@@ -62,6 +66,7 @@ import mekwars.server.campaign.chaos.PilotCare;
 import mekwars.server.campaign.chaos.PilotMarket;
 import mekwars.server.campaign.chaos.PilotTraining;
 import mekwars.server.campaign.chaos.UnitOffers;
+import mekwars.server.campaign.contracts.PlayerContract;
 import mekwars.server.campaign.months.CampaignMonths;
 import mekwars.server.campaign.months.PlayerMonth;
 import mekwars.server.campaign.pilot.SPilot;
@@ -279,6 +284,25 @@ class PilotMarketCommandsTest extends CommandTestBase {
         assertMessage("cannot be healed again in this month");
         assertEquals(2, cara.getHits());
         assertEquals(970, supportPoints);
+    }
+
+    @ParameterizedTest(name = "covered: {0}, wounded before the contract: {1}")
+    @CsvSource({ "true, false, 1000", "true, true, 970", "false, false, 970" })
+    void contractsPayForHealing(boolean isCovered, boolean isOldWound, int pointsLeft) {
+        campaign.set("CampaignSystem", "ChaosCampaignMercenaries").set("UseCampaignMonths", true)
+              .set("UseContracts", true).set("ContractCoversHealing", isCovered);
+        ContractTerms terms = new ContractTerms(ContractType.RAID, 1, 500, 500, 0, 500, 250, 750, 100, 50);
+        PlayerContract contract = PlayerContract.sign(1, terms, List.of(1), isOldWound ? Set.of(UNIT) : Set.of())
+                                        .withNextMonth();
+        when(hanse.getContract()).thenReturn(Optional.of(contract));
+        when(hanse.getPlayerMonth()).thenReturn(new PlayerMonth());
+        cara.setHits(1);
+
+        send(new HealPilotCommand(), "unit#5#30", hanse);
+
+        assertEquals(0, cara.getHits());
+        assertEquals(pointsLeft, supportPoints);
+        verify(hanse, times(isOldWound ? 1 : 0)).changeContract(any());
     }
 
     @Test

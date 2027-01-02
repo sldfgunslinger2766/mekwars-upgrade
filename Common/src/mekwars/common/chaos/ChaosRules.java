@@ -366,6 +366,11 @@ public final class ChaosRules {
               getNumber(ChaosSetting.SIMPLE_CONTRACT_SALVAGE));
     }
 
+    /** @return {@code true} if the support of a contract also pays for the healing of pilots */
+    public boolean isHealingCovered() {
+        return getSwitch(ChaosSetting.CONTRACT_COVERS_HEALING);
+    }
+
     /** @return how much of the combat pay of a contract a battle against a bot pays, in percent */
     public int getContractBotPercent() {
         return getNumber(ChaosSetting.CONTRACT_BOT_PAY_PERCENT);

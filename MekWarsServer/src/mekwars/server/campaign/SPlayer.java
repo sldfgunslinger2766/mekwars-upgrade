@@ -79,6 +79,7 @@ import mekwars.server.campaign.chaos.PlayerPoints;
 import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.chaos.UnitOffers;
 import mekwars.server.campaign.chaos.WarchestExchange;
+import mekwars.server.campaign.contracts.ContractSupport;
 import mekwars.server.campaign.contracts.PlayerContract;
 import mekwars.server.campaign.market.IBuyer;
 import mekwars.server.campaign.market.ISeller;
@@ -2501,6 +2502,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         synchronized (units) {
             units.add(sUnit);
         }
+        ContractSupport.noteArrival(this, sUnit);
 
         /*
          * Send PL|HD. client-side reading of HD adds units to the hangar

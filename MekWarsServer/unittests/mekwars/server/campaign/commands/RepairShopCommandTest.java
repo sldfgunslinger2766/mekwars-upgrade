@@ -36,10 +36,12 @@ package mekwars.server.campaign.commands;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -48,6 +50,9 @@ import static org.mockito.Mockito.when;
 import java.nio.file.Path;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.UnaryOperator;
 
 import megamek.common.equipment.AmmoType;
 import megamek.common.equipment.EquipmentType;
@@ -55,11 +60,14 @@ import megamek.common.loaders.MekFileParser;
 import megamek.common.units.Entity;
 import megamek.common.units.Mek;
 import mekwars.common.Unit;
+import mekwars.common.chaos.ContractTerms;
+import mekwars.common.chaos.ContractType;
 import mekwars.common.chaos.RepairTime;
 import mekwars.server.campaign.RepairShop;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.chaos.PlayerPoints;
+import mekwars.server.campaign.contracts.PlayerContract;
 import mekwars.server.campaign.months.CampaignMonths;
 import mekwars.server.campaign.months.PlayerMonth;
 import org.junit.jupiter.api.BeforeAll;
@@ -111,6 +119,64 @@ class RepairShopCommandTest extends CommandTestBase {
         verify(hanse).addSupportPoints(-100);
         verify(hanse).checkAndUpdateArmies(unit);
         assertMessage("PL|UU|5|text");
+    }
+
+    /** Signs a contract whose employer pays for a part of the repairs. Mercenaries pay 50 SP for the armor. */
+    private AtomicReference<PlayerContract> sign(int supportPercent, Integer... damagedUnits) {
+        campaign.set("CampaignSystem", "ChaosCampaignMercenaries").set("UseCampaignMonths", true)
+              .set("UseContracts", true);
+        ContractTerms terms = new ContractTerms(ContractType.RAID, 1, 500, 500, 0, 500, 250, 750, supportPercent, 50);
+        AtomicReference<PlayerContract> contract =
+              new AtomicReference<>(PlayerContract.sign(1, terms, List.of(1, 1), List.of(damagedUnits)));
+        when(hanse.getPlayerMonth()).thenReturn(new PlayerMonth());
+        when(hanse.getContract()).thenAnswer(call -> Optional.of(contract.get()));
+        doAnswer(call -> {
+            UnaryOperator<PlayerContract> change = call.getArgument(0);
+            contract.updateAndGet(change);
+            return null;
+        }).when(hanse).changeContract(any());
+        return contract;
+    }
+
+    @Test
+    void theEmployerPaysFromTheFirstMonthOn() {
+        AtomicReference<PlayerContract> contract = sign(100);
+        send(command, "repair#5", hanse);
+        assertMessage("repairshop#repair#5#50");
+
+        contract.updateAndGet(PlayerContract::withNextMonth);
+        send(command, "repair#5", hanse);
+        assertMessage("repairshop#repair#5#0");
+        send(command, "repair#5#0", hanse);
+
+        assertEquals(9, atlas.getArmor(Mek.LOC_HEAD));
+        verify(hanse, never()).addSupportPoints(anyInt());
+    }
+
+    @Test
+    void theEmployerCanPayOnlyAPart() {
+        sign(75).updateAndGet(PlayerContract::withNextMonth);
+
+        send(command, "repair#5#100", hanse);
+
+        verify(hanse).addSupportPoints(-13);
+    }
+
+    @Test
+    void oldDamageIsPaidByThePlayerUntilItIsRepaired() {
+        AtomicReference<PlayerContract> contract = sign(100, UNIT);
+        contract.updateAndGet(PlayerContract::withNextMonth);
+        atlas.setInternal(1, Mek.LOC_LEFT_ARM);
+
+        send(command, "armor#5#100", hanse);
+        verify(hanse).addSupportPoints(-50);
+        assertFalse(contract.get().isCovered(UNIT));
+        send(command, "repair#5#500", hanse);
+        assertTrue(contract.get().isCovered(UNIT));
+
+        atlas.setArmor(1, Mek.LOC_HEAD);
+        send(command, "repair#5", hanse);
+        assertMessage("repairshop#repair#5#0");
     }
 
     @Test

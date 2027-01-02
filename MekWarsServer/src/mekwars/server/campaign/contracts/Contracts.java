@@ -46,7 +46,6 @@ import mekwars.common.chaos.ChaosRules;
 import mekwars.common.chaos.ContractTerms;
 import mekwars.common.chaos.MissionRules;
 import mekwars.common.chaos.TrackRules;
-import mekwars.common.util.unitdamage.UnitAssessment;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
@@ -253,7 +252,7 @@ public final class Contracts {
         int count = tracks.getTrackCount(terms.type(), rollDie() + rollDie());
         List<Integer> schedule = tracks.rollMonths(count, tracks.getLength(terms.type()), Contracts::rollDie);
         List<Integer> damagedUnits = List.copyOf(player.getUnits()).stream()
-                                           .filter(unit -> UnitAssessment.isDamaged(unit.getEntity()))
+                                           .filter(ContractSupport::isDamaged)
                                            .map(SUnit::getId).toList();
         player.setContract(PlayerContract.sign(player.getMyHouse().getId(), terms, schedule, damagedUnits));
         MonthHistory.add(player.getName(), getText("historySigned"));
