@@ -484,6 +484,8 @@ New MM 0.49
   - Players pay for every unit they salvage, not only for the first one. This makes salvage more expensive.
   - KillBonusXPforBV uses the BV of the destroyed unit, not that of the unit that destroyed it.
   - LoserFlags that are only for defenders are set.
+  - WinnerFlags and LoserFlags work as the operation editor writes them. Before, they stopped the result of the battle
+    halfway. The server now keeps and saves these flags, so that other operations can require them.
   - Artillery of the losers off the map can be overrun (ArtilleryOffBoardOverRun). Before, this never happened.
   - Units are never lost if the chance for it is 0 (EnginedUnitsScrappedChance and those for units that fled or were pushed
     off the map).
