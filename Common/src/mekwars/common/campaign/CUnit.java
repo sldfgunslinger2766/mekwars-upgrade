@@ -782,7 +782,9 @@ public class CUnit extends Unit {
      *
      * @param armyText extra caption text describing the unit's army context, appended if non-empty
      * @return an HTML-formatted description string wrapped in {@code <html><body>...</body></html>}
+     * @deprecated the headquarters builds its tooltips with {@code mekwars.common.gui.models.UnitToolTip}
      */
+    @Deprecated(since = "0.8.0", forRemoval = true)
     public String getDisplayInfo(String armyText) {
         String targetInfo;
 
@@ -876,6 +878,11 @@ public class CUnit extends Unit {
 
         targetInfo += "</body></html>";
         return (targetInfo);
+    }
+
+    /** @return the money for this unit if the player scraps it, or a number that is not positive if that is not possible */
+    public int getScrappableFor() {
+        return scrappableFor;
     }
 
     /**

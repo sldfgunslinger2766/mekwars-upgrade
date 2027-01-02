@@ -36,10 +36,15 @@ package mekwars.common.util;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.io.File;
+import java.util.List;
 
 import megamek.common.TechConstants;
+import megamek.common.equipment.AmmoMounted;
+import megamek.common.equipment.AmmoType;
 import megamek.common.equipment.EquipmentType;
 import megamek.common.loaders.MekFileParser;
 import megamek.common.units.Entity;
@@ -95,5 +100,21 @@ class UnitUtilsTest {
         assertTrue(UnitUtils.hasISDamage(atlas));
         assertTrue(UnitUtils.hasCriticalDamage(atlas));
         assertFalse(UnitUtils.isRepairing(atlas));
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "0, 10, 10, true", "0, 10, 9, false", "0, 10, 0, false", "40, 10, 40, true", "40, 10, 10, false" })
+    void binIsFullWithAllItsShots(int ownCount, int normalCount, int shotsLeft, boolean isFull) {
+        AmmoType type = mock(AmmoType.class);
+        when(type.getShots()).thenReturn(normalCount);
+        AmmoMounted bin = mock(AmmoMounted.class);
+        when(bin.getType()).thenReturn(type);
+        when(bin.getOriginalShots()).thenReturn(ownCount);
+        when(bin.getUsableShotsLeft()).thenReturn(shotsLeft);
+        Entity unit = mock(Entity.class);
+        when(unit.getAmmo()).thenReturn(List.of(bin));
+
+        assertEquals(isFull, UnitUtils.hasAllAmmo(unit));
+        assertEquals(!isFull && (shotsLeft > 0), UnitUtils.hasLowAmmo(unit));
     }
 }

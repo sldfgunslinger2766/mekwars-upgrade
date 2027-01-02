@@ -37,6 +37,7 @@ package mekwars.common.gui;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Image;
@@ -112,6 +113,7 @@ public class MekInfo extends JPanel {
     private JLabel lblImage = new JLabel();
     /** Width in pixels used for laying out/centering the background hex tile and status-icon columns. */
     private int cellWidth = 86;
+    private static final int PICTURE_HEIGHT = 74;
 
     /**
      * Creates new general-purpose MekInfo.
@@ -687,6 +689,22 @@ public class MekInfo extends JPanel {
         lblName.setText(text);
     }
 
+    /**
+     * Draws only the picture of the unit, with its status icons, in the middle of this panel.
+     *
+     * @param graphics what to draw on
+     * @param top      the space above the picture
+     * @param scale    the size of the picture, where 1 is the normal size
+     */
+    protected void paintPicture(Graphics2D graphics, int top, double scale) {
+        Graphics2D picture = (Graphics2D) graphics.create();
+        lblImage.setSize(cellWidth, PICTURE_HEIGHT);
+        picture.translate((getWidth() - (cellWidth * scale)) / 2, top);
+        picture.scale(scale, scale);
+        lblImage.paint(picture);
+        picture.dispose();
+    }
+
     /** @return the {@link Image} currently backing the unit icon label. */
     public Image getEmbeddedImage() {
         return ((ImageIcon) lblImage.getIcon()).getImage();
@@ -733,7 +751,7 @@ public class MekInfo extends JPanel {
 
     /** Scales the given image to the current cell size and sets it as the unit icon label's image. */
     public void setImage(Image img) {
-        lblImage.setIcon(new ImageIcon(img.getScaledInstance(cellWidth, 74, Image.SCALE_DEFAULT)));
+        lblImage.setIcon(new ImageIcon(img.getScaledInstance(cellWidth, PICTURE_HEIGHT, Image.SCALE_DEFAULT)));
     }
 
     /**

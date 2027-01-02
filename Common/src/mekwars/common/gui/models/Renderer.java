@@ -33,68 +33,88 @@
 
 package mekwars.common.gui.models;
 
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Image;
+import java.awt.Polygon;
+import java.awt.RenderingHints;
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.Enumeration;
+import java.text.MessageFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.ResourceBundle;
-import java.util.StringTokenizer;
 import javax.swing.JTable;
+import javax.swing.UIManager;
+import javax.swing.plaf.basic.BasicGraphicsUtils;
 import javax.swing.table.TableCellRenderer;
 
-import megamek.codeUtilities.MathUtility;
+import jakarta.annotation.Nullable;
 import megamek.common.units.Entity;
-import megamek.logging.MMLogger;
+import megamek.common.units.Infantry;
 import mekwars.common.Unit;
 import mekwars.common.campaign.CArmy;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.campaign.pilot.Pilot;
 import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.MekInfo;
-import mekwars.common.util.unitdamage.UnitAssessment;
+import mekwars.common.gui.StatusColors;
+import mekwars.common.gui.StatusColors.Meaning;
+import mekwars.common.gui.ToolTipTime;
+import mekwars.common.gui.WindowParts;
+import mekwars.common.gui.panels.CHQPanel;
+import mekwars.common.util.UnitUtils;
 
 /**
- * Cell renderer for the HQ hangar/army grid backed by {@link MekTableModel}. Extends
- * {@link MekInfo} (a component capable of showing a unit's portrait image and rich tooltip) rather
- * than the more common {@link javax.swing.table.DefaultTableCellRenderer}, and renders itself
- * directly as the returned component.
- * <p>
- * Per cell, this renderer:
- * <ul>
- *   <li>for column 0 on an army row, hides the unit image and shows the army's skill summary as a
- *       tooltip, highlighting locked armies in yellow;</li>
- *   <li>for column 0 on a hangar row, shades the cell a pale purple "hangar header" color;</li>
- *   <li>for unit cells, builds an extensive HTML tooltip (C3 network role, tech cost when
- *       non-faction units cost more, tech base, and — when the "EXPANDED_UNIT_TOOLTIP" config is
- *       enabled — weight/armor/movement/heat stats, weapon list, and quirks), and picks a
- *       background color reflecting the unit's state: green for units for sale, orange for
- *       unmaintained units, purple for locked units, and otherwise (when the client is not using
- *       icon-based status indicators) a cascade of checks for vacant pilot, in-repair, queued
- *       repair orders, critical damage, armor damage, and missing ammo, each with its own color;
- *       failing all of those, cells fall back to a weight-class-based background gradient chosen
- *       by the "HQ_COLOR_SCHEME" config ("tan", "grey", or the default "classic" palette).</li>
- * </ul>
- * <p>
- * Note: the weight-class gradient switch (tan/grey/classic) appears twice in
- * {@link #getTableCellRendererComponent}: once inside the "not using status icons" branch and once
- * in the parallel branch used when status icons ARE enabled. The two copies are effectively
- * identical, which is a maintenance duplication worth consolidating in a future cleanup pass.
+ * Draws one unit of the headquarters as a small or large box: the picture with the camouflage, the name and Battle Value,
+ * the skills of the pilot, the {@link UnitState} as symbol, word and color, and the {@link DamageLevel} as a gauge. The
+ * corners have the weight class and the role in the army. The tooltip
+ * has the details of the unit. In column 0 it only has the tooltip of the army or hangar; {@link UnitTable} draws the
+ * heading.
  */
 public class Renderer extends MekInfo implements TableCellRenderer, Serializable {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.models.Renderer");
-    private static final MMLogger LOGGER = MMLogger.create(Renderer.class);
     @Serial
     private static final long serialVersionUID = -300922977373422309L;
 
     /** The model being rendered; used to resolve which {@link CArmy}/unit occupies each cell. */
     private final MekTableModel mekTableModel;
-    /** Scratch field holding the last computed flat hangar-slot index (see the hangar branch of
-     *  {@link #getTableCellRendererComponent}); not read elsewhere in this class beyond that use. */
-    int mekNum;
 
-    /** Base neutral-gray background color used as the anchor for weight-class color gradients. */
-    Color dcolor = new Color(220, 220, 220);
+    /** The setting for boxes that also have the name of the pilot. */
+    public static final String LARGE_BOXES_SETTING = "LARGE_UNIT_BOXES";
+    /** The setting for the gauge with the damage of the unit. */
+    public static final String GAUGE_SETTING = "SHOW_DAMAGE_GAUGE";
+    private static final Dimension SMALL_BOX = new Dimension(166, 54);
+    private static final Dimension LARGE_BOX = new Dimension(122, 112);
+    private static final int SMALL_PICTURE_TOP = -3;
+    private static final double SMALL_PICTURE_SCALE = 0.82;
+    /** The width of the left part of a small box, with the gauge and the picture. */
+    private static final int SMALL_PICTURE_WIDTH = 82;
+    /** From the letter for the weight to the signs for C3 and commander */
+    private static final int ROLES_DISTANCE = 11;
+    private static final int PICTURE_TOP = 0;
+    private static final double PICTURE_SCALE = 0.88;
+    private static final int AMMO_SIGN_WIDTH = 14;
+    private static final int GAUGE_STEP_WIDTH = 6;
+    private static final int GAUGE_STEP_GAP = 2;
+    private static final int TEXT_MARGIN = 4;
+    private static final int LINE_HEIGHT = 16;
+    private static final int ARC = 10;
+    private static final float[] DASHES = { 4, 4 };
+
+    private @Nullable CUnit unit;
+    private @Nullable CArmy army;
+    private boolean isFreePlace;
+    private final boolean isLarge;
+    private final boolean isGaugeVisible;
+    private final boolean isScarsVisible;
 
     /**
      * @param mekTableModel the model this renderer will draw cells for
@@ -103,485 +123,295 @@ public class Renderer extends MekInfo implements TableCellRenderer, Serializable
     public Renderer(MekTableModel mekTableModel, IClient client) {
         super(client);
         this.mekTableModel = mekTableModel;
+        isLarge = Boolean.parseBoolean(client.getConfigParam(LARGE_BOXES_SETTING));
+        isGaugeVisible = Boolean.parseBoolean(client.getConfigParam(GAUGE_SETTING));
+        isScarsVisible = Boolean.parseBoolean(client.getConfigParam(DamageScars.SETTING));
     }
 
-    /**
-     * Renders one HQ grid cell. See the class-level Javadoc for the full color/tooltip decision
-     * logic; this method resolves the owning army via {@link MekTableModel#getArmyAt(int)} and the
-     * cell's unit (if any) via {@link MekTableModel#getMekAt(int, int)}, then applies tooltip text
-     * and background color accordingly.
-     * <p>
-     * Possible bug: in the hangar branch (reached when {@code armyAt == null}, i.e. this cell is
-     * past all army rows), {@code mekNum} is computed as
-     * {@code (row - mekTableModel.getRowsForArmies()) * mekTableModel.getColumnCount() - 1 + column}
-     * — using the model's full {@code getColumnCount()} (which includes the leading army/label
-     * column). This differs from the equivalent hangar-index calculation in
-     * {@link MekTableModel#getMekAt(int, int)}, which instead multiplies by
-     * {@code getColumnCount() - 1}. Because the two formulas disagree by a factor tied to
-     * {@code getColumnCount()}, the "blank out text past the last real hangar slot" check that
-     * relies on {@code mekNum} here can diverge from the row/column mapping the model itself uses,
-     * potentially blanking the wrong cells as the hangar grows across multiple rows.
-     */
+    /** @return the size of the box of one unit, which the player can choose */
+    Dimension getBoxSize() {
+        return isLarge ? LARGE_BOX : SMALL_BOX;
+    }
+
+    /** Prepares the box of one unit. */
     @Override
     public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus,
           int row, int column) {
         prepareCell(row, column);
-        ClientTheme.setStatusBackground(this, getBackground());
         return this;
     }
 
-    /** Sets the picture, text, tooltip and background of one cell. The colors are those for a light theme. */
+    /** Sets the unit, picture and tooltip of one cell. */
     private void prepareCell(int row, int column) {
-        Component component = this;
-        mekTableModel.chqPanel.setOpaque(true);
-        setText(mekTableModel.getValueAt(row, column));
-        mekTableModel.chqPanel.setToolTipText(null);
-        component.setBackground(dcolor);
-        String scheme = mekTableModel.chqPanel.getClient().getConfig().getParam("HQ_COLOR_SCHEME").toLowerCase();
+        // the table asks the cell for its tooltip, not the panel around it
+        setToolTipText(null);
+        unit = null;
         CArmy armyAt = mekTableModel.getArmyAt(row);
-
-        if (armyAt != null) {
-            // Army label column: show the army's skill summary as a tooltip instead of a unit
-            // image, and flag locked armies with a yellow-ish highlight.
-            if (column == 0) {
-                setImageVisible(false);
-                mekTableModel.chqPanel.setToolTipText(armyAt.getSkillInfoForDisplay());
-
-                if (armyAt.isLocked()) {
-                    component.setBackground(new Color(235, 225, 5));
-                }
-
-                return;
-            }
-        } else if (column == 0) {
-            // Hangar Color (pale purple)
-            component.setBackground(new Color(dcolor.getRed() - 33, dcolor.getBlue() - 33, dcolor.getGreen() - 7));
+        army = armyAt;
+        isFreePlace = mekTableModel.isFreePlace(row, column);
+        if (column == 0) {
+            setToolTipText((armyAt == null) ? MESSAGES.getString("hangar.tooltip") : armyAt.getSkillInfoForDisplay());
             return;
         }
         CUnit cm = mekTableModel.getMekAt(row, column);
         if (cm != null) {
-            int inNumberOfArmies = mekTableModel.chqPanel.getPlayer().getAmountOfTimesUnitExistsInArmies(cm.getId());
-            // C3Text accumulates the HTML tooltip body for this unit cell: C3 network role first,
-            // then (depending on config) tech-cost info, tech base, targeting system, support-unit
-            // flag, and the optional "expanded" block (general stats/weapons/quirks) appended below.
-            StringBuilder C3Text = new StringBuilder();
-            String description;
-
-            if (cm.getC3Level() > 0) {
-
-                if (cm.getC3Level() == Unit.C3_SLAVE) {
-                    C3Text.append("C3 Slave");
-                } else if (cm.getC3Level() == Unit.C3_MASTER) {
-                    C3Text.append("C3 Master");
-                } else if (cm.getC3Level() == Unit.C3M_MASTER) {
-                    C3Text.append("C3 Dual Master");
-                } else if (cm.getC3Level() == Unit.C3_IMPROVED) {
-                    C3Text.append("C3 Improved");
-                }
-
-                if ((armyAt != null) && (armyAt.getC3Network().get(cm.getId())) != null) {
-                    Integer master = armyAt.getC3Network().get(cm.getId());
-                    if (cm.getC3Level() == Unit.C3_IMPROVED) {
-                        C3Text.append(" linked to #").append(master);
-                    } else {
-                        C3Text.append(" to #").append(master);
-                    }
-                }
-
-                if ((armyAt != null) && cm.hasBeenC3LinkedTo(armyAt)) {
-                    if (cm.getC3Level() == Unit.C3_IMPROVED) {
-                        C3Text.append(" master for");
-                    } else {
-                        C3Text.append(" for");
-                    }
-
-                    Enumeration<Integer> c3Key = armyAt.getC3Network().keys();
-                    Enumeration<Integer> c3Unit = armyAt.getC3Network().elements();
-                    while (c3Key.hasMoreElements()) {
-                        Integer slave = c3Key.nextElement();
-                        Integer master = c3Unit.nextElement();
-                        if (master == cm.getId()) {
-                            C3Text.append(" #").append(slave.intValue());
-                        }
-                    }
-
-                }
-            }
-            // When the player's house charges extra techs for units outside their faction, the
-            // tooltip switches from showing raw C3 text to showing a "Techs required" line — the
-            // C3 text built above is preserved as a prefix (via techCostString) only if it was
-            // non-empty, then C3Text is entirely replaced with this new content.
-            if (mekTableModel.chqPanel.getClient().getPlayer().getMyHouse().getNonFactionUnitsCostMore()) {
-                String techCostString = "";
-
-                if (cm.getC3Level() > 0) {
-                    techCostString = String.format("%s<br>", C3Text);
-                }
-
-                String techAmount = String.format("TechsFor%s%s", Unit.getWeightClassDesc(cm.getWeightClass()), Unit.getTypeClassDesc(
-                      cm.getType()));
-                int numTechs = (int) (MathUtility.parseInt(mekTableModel.chqPanel.getClient()
-                                                                 .getServerConfigs(techAmount), 0) *
-                                            (mekTableModel.chqPanel.getClient().getPlayer()
-                                                   .getMyHouse()
-                                                   .houseSupportsUnit(cm.getUnitFilename()) ?
-                                                   1 :
-                                                   MathUtility.parseFloat(mekTableModel.chqPanel.getClient()
-                                                                                .getServerConfigs(
-                                                                                      "NonFactionUnitsIncreasedTechs"),
-                                                         0.0f)));
-
-                techCostString += String.format("Techs required: %s", numTechs);
-                C3Text.setLength(0);
-                C3Text.append(techCostString);
-            }
-            if (MathUtility.parseBoolean(mekTableModel.chqPanel.getClient().getConfigParam("ShowUnitTechBase"),
-                  false)) {
-                if (mekTableModel.chqPanel.getClient().getPlayer().getMyHouse().getNonFactionUnitsCostMore()) {
-                    C3Text.append("<br>");
-                }
-
-                if (cm.getEntity().isClan()) {
-                    C3Text.append("Tech Base: Clan<br>");
-                } else {
-                    C3Text.append("Tech Base: IS<br>");
-                }
-            }
-            C3Text.append("Targeting: ").append(cm.getTargetSystemTypeDesc()).append("<br>");
-            if (cm.isSupportUnit()) {
-                C3Text.append("[Support]<br>");
-            }
-            if (cm.isWaiting()) {
-                C3Text.append(MESSAGES.getString("waiting")).append("<br>");
-            }
-
-            //@salient EXPANDEDUNITTOOLTIP
-            // When enabled, appends a much richer tooltip section: a purple "[General]" block
-            // (weight, armor, movement including MASC/jump, heat capacity, arm-flip capability),
-            // a blue "[Weapons]" block listing each weapon and its mounting location, and
-            // (if quirks are enabled server-side) a teal "[Quirks]" block listing the unit's quirks.
-            if (MathUtility.parseBoolean(mekTableModel.chqPanel.getClient().getConfig().getParam(
-                  "EXPANDED_UNIT_TOOLTIP"), false)) {
-                C3Text.append(getTooltipFont("purple"));
-                C3Text.append("<b>[General]</b><br>");
-                C3Text.append(String.format("Weight: %s Tons (%s)<br>", cm.getEntity().getWeight(), cm.getEntity()
-                                                                                       .getWeightClassName()));
-                C3Text.append(String.format("Armor: %s Tons (%s Pts)<br>", cm.getEntity().getArmorWeight(), cm.getEntity()
-                                                                                           .getTotalArmor()));
-                int walk = cm.getEntity().getWalkMP();
-                int run = cm.getEntity().getRunMPWithoutMASC();
-                int jump = cm.getEntity().getJumpMP();
-                int masc = cm.getEntity().getRunMP();
-                C3Text.append(String.format("Movement: %s/%s", walk, run));
-
-                if (cm.getEntity().getMASC() != null) {
-                    C3Text.append("(").append(masc).append(")");
-                }
-
-                if (jump != 0) {
-                    C3Text.append("/").append(jump).append("<br>");
-                } else {
-                    C3Text.append("<br>");
-                }
-
-                C3Text.append("Heat Capacity: ").append(cm.getEntity().getHeatCapacity()).append("<br>");
-
-                if (cm.getEntity().canFlipArms()) {
-                    C3Text.append("Arms Flip: ").append(getTooltipFont("green")).append("YES</font><br>");
-                } else {
-                    C3Text.append("Arms Flip: ").append(getTooltipFont("red")).append("NO</font><br>");
-                }
-
-                C3Text.append("</font>");
-                //End General (purple)
-
-                C3Text.append(getTooltipFont("blue"));
-                C3Text.append("<b>[Weapons]</b><br>");
-                cm.getEntity().getWeaponList().forEach(weapon -> {
-                    C3Text.append(weapon.getName()).append(" (");
-
-                    if (weapon.isRearMounted()) {
-                        C3Text.append(cm.getEntity().getLocationAbbr(weapon.getLocation())).append(") (R)<br>");
-                    } else {
-                        C3Text.append(cm.getEntity().getLocationAbbr(weapon.getLocation())).append(")<br>");
-                    }
-                });
-                C3Text.append("</font>");
-                //End Weapons (blue)
-
-                //Quirks...
-                if (MathUtility.parseBoolean(mekTableModel.chqPanel.getClient().getServerConfigs("EnableQuirks"),
-                      false)) {
-                    C3Text.append(getTooltipFont("teal"));
-                    C3Text.append("<b>[Quirks]</b><br>");
-
-                    StringTokenizer stringTokenizer = new StringTokenizer(cm.getHtmlQuirksList(), "*");
-
-                    while (stringTokenizer.hasMoreTokens()) {
-                        C3Text.append(mekwars.common.util.TokenReader.readString(stringTokenizer));
-                    }
-
-                    //C3Text.append(cm.quirkCheck());
-                    C3Text.append("</font>");
-                    //End Quirks (teal)
-                }
-            }
-
-            // If you have a unit in more then one army, list all the
-            // armies it is in.
-            if (inNumberOfArmies > 1) {
-                String armiesText = "";
-
-                if (cm.getC3Level() > 0) {
-                    armiesText = String.format("%s<br>", C3Text);
-                }
-
-                armiesText += String.format("In armies %s", mekTableModel.chqPanel.getPlayer().getArmiesUnitIsIn(cm.getId()));
-                description = cm.getDisplayInfo(armiesText);
-            } else {
-                description = cm.getDisplayInfo(C3Text.toString());
-            }
-
-            mekTableModel.chqPanel.setToolTipText(description);
+            unit = cm;
             setUnit(cm, armyAt);
-            setImageVisible(true);
+        }
+    }
 
-            // Background color priority, highest first: for-sale (green) > unmaintained (orange) >
-            // locked (purple). If none apply and the client is NOT using icon-based status
-            // indicators, a further cascade checks vacant pilot / in-repair / queued repair orders /
-            // critical damage / armor damage / missing ammo, each with a distinct color, before
-            // falling back to the weight-class gradient (tan/grey/classic scheme). If the client IS
-            // using icon-based status indicators, those per-condition checks are skipped entirely
-            // (presumably because an icon elsewhere already conveys them) and cells go straight to
-            // the "in multiple armies" highlight / weight-class gradient fallback below.
-            if (cm.getStatus() == mekwars.common.Unit.STATUS_FOR_SALE) {
-                // a mild green for units that are on sale
-                component.setBackground(new java.awt.Color(50, 170, 35));
-            } else if (cm.getStatus() == mekwars.common.Unit.STATUS_UNMAINTAINED) {
-                // a nice rusty orange for unmaintained units
-                component.setBackground(new java.awt.Color(190, 150, 55));
-            } else if (mekTableModel.chqPanel.isUseUnitLocking() && cm.isLocked()) { //@Salient - mini campaign lock
-                component.setBackground(new java.awt.Color(128, 0, 128)); //purple, i think.
-            } else if (!mekTableModel.chqPanel.getClient().getConfig().isUsingStatusIcons()) {
-                if (cm.getPilot().getName().equals("Vacant")) {
-                    // RFE 1545928 -Color for pilotless units
-                    component.setBackground(new java.awt.Color(160, 190, 115));
-                } else if (mekTableModel.chqPanel.useAdvanceRepairs() &&
-                                 mekwars.common.util.UnitUtils.isRepairing(cm.getEntity())) {
-                    component.setBackground(new java.awt.Color(0, 255, 127));
-                } else if (mekTableModel.chqPanel.useAdvanceRepairs() &&
-                                 (mekTableModel.chqPanel.getClient().getRMT() != null) &&
-                                 mekTableModel.chqPanel.getClient().getRMT().hasQueuedOrders(cm.getId())) {
-                    component.setBackground(new java.awt.Color(75, 0, 130));
-                } else if (mekTableModel.chqPanel.isKeepingDamage() &&
-                                 isStructureDamaged(cm.getEntity())) {
-                    component.setBackground(java.awt.Color.red);
-                } else if (mekTableModel.chqPanel.isKeepingDamage() &&
-                                 UnitAssessment.isDamaged(cm.getEntity())) {
-                    component.setBackground(new java.awt.Color(238, 238, 0));
-                } else if (mekTableModel.chqPanel.isKeepingDamage() &&
-                                 !mekwars.common.util.UnitUtils.hasAllAmmo(cm.getEntity())) {
-                    component.setBackground(new java.awt.Color(255, 128, 255));
-                } else if ((armyAt == null) && (inNumberOfArmies > 0)) {
-                    if (scheme.equals("classic")) {
-                        component.setBackground(new java.awt.Color(65, 170, 55));// dark
-                        // green
-                    } else {
-                        // all non-classic sets (light blue)
-                        component.setBackground(new java.awt.Color(dcolor.getRed() - 43,
-                              dcolor.getBlue() - 33,
-                              dcolor.getGreen() - 4));
-                    }
-                } else {
+    /** Adds the damage to the picture of the unit; infantry has none that could be seen. */
+    @Override
+    public void setImage(Image picture) {
+        Entity entity = (isScarsVisible && (unit != null)) ? unit.getEntity() : null;
+        boolean hasScars = (entity != null) && !(entity instanceof Infantry);
+        super.setImage(hasScars ? DamageScars.draw(picture, DamageLevel.find(entity), unit.getId()) : picture);
+    }
 
-                    // TAN SET. Tan gradients.
-                    if (scheme.equals("tan")) {
-                        switch (cm.getWeightClass()) {
-                            case Unit.LIGHT:
-                                component.setBackground(new Color(dcolor.getRed() - 10,
-                                      dcolor.getBlue() - 10,
-                                      dcolor.getGreen() - 30));
-                                break;
-                            case Unit.MEDIUM:
-                                component.setBackground(new Color(dcolor.getRed() - 30,
-                                      dcolor.getBlue() - 30,
-                                      dcolor.getGreen() - 50));
-                                break;
-                            case Unit.HEAVY:
-                                component.setBackground(new Color(dcolor.getRed() - 55,
-                                      dcolor.getBlue() - 55,
-                                      dcolor.getGreen() - 75));
-                                break;
-                            case Unit.ASSAULT:
-                                component.setBackground(new Color(dcolor.getRed() - 75,
-                                      dcolor.getBlue() - 75,
-                                      dcolor.getGreen() - 95));
-                                break;
+    /** The tooltip of a unit is built only when the window needs it, because that takes longer than to draw the unit. */
+    @Override
+    public String getToolTipText() {
+        if (unit == null) {
+            return super.getToolTipText();
+        }
+        // a battle changes the time
+        ToolTipTime.apply(mekTableModel.chqPanel.getClient().getConfig());
+        return new UnitToolTip(mekTableModel.chqPanel, unit, army).build();
+    }
 
-                        }// end Tan Switch
-                    }
+    /** Draws the box, or the place for another unit. */
+    @Override
+    public void paint(Graphics graphics) {
+        Graphics2D box = (Graphics2D) graphics.create();
+        box.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        if (unit != null) {
+            paintUnit(box, unit);
+        } else if (isFreePlace) {
+            box.setColor(UIManager.getColor("Component.borderColor"));
+            box.setStroke(new BasicStroke(1, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10, DASHES, 0));
+            paintFrame(box);
+            box.setFont(getSmallFont());
+            box.setColor(WindowParts.getMutedColor());
+            paintCentered(box, MESSAGES.getString("emptyPlace"), "", getHeight() / 2);
+        }
+        box.dispose();
+    }
 
-                    // GREY SET. Grey gradients.
-                    else if (scheme.equals("grey")) {
-                        switch (cm.getWeightClass()) {
-                            case Unit.LIGHT:
-                                component.setBackground(dcolor);
-                                break;
-                            case Unit.MEDIUM:
-                                component.setBackground(new Color(dcolor.getRed() - 17,
-                                      dcolor.getBlue() - 17,
-                                      dcolor.getGreen() - 17));
-                                break;
-                            case Unit.HEAVY:
-                                component.setBackground(new Color(dcolor.getRed() - 40,
-                                      dcolor.getBlue() - 40,
-                                      dcolor.getGreen() - 40));
-                                break;
-                            case Unit.ASSAULT:
-                                component.setBackground(new Color(dcolor.getRed() - 65,
-                                      dcolor.getBlue() - 65,
-                                      dcolor.getGreen() - 65));
-                                break;
-
-                        }// end Grey Switch
-                    } else {// CLASSIC COLORS. White/Tan/Blue/Purple.
-                        switch (cm.getWeightClass()) {
-                            case Unit.LIGHT:
-                                component.setBackground(dcolor);
-                                break;
-                            case Unit.MEDIUM:
-                                component.setBackground(new Color(dcolor.getRed() - 30,
-                                      dcolor.getBlue() - 30,
-                                      dcolor.getGreen() - 50));
-                                break;
-                            case Unit.HEAVY:
-                                component.setBackground(new Color(dcolor.getRed() - 65,
-                                      dcolor.getBlue() - 65,
-                                      dcolor.getGreen() - 25));
-                                break;
-                            case Unit.ASSAULT:
-                                component.setBackground(new Color(dcolor.getRed() - 45,
-                                      dcolor.getBlue() - 93,
-                                      dcolor.getGreen() - 45));
-                                break;
-
-                        }// end Classic Switch
-                    }
-                }// end else (should fill by weight)
-            } else if ((armyAt == null) && (inNumberOfArmies > 0)) {
-                if (scheme.equals("classic")) {
-                    component.setBackground(new Color(65, 170, 55));// dark
-                    // green
-                } else {
-                    // all non-classic sets (light blue)
-                    component.setBackground(new Color(dcolor.getRed() - 43,
-                          dcolor.getBlue() - 33,
-                          dcolor.getGreen() - 4));
-                }
-            } else {
-
-                // TAN SET. Tan gradients.
-                if (scheme.equals("tan")) {
-                    switch (cm.getWeightClass()) {
-                        case Unit.LIGHT:
-                            component.setBackground(new Color(dcolor.getRed() - 10,
-                                  dcolor.getBlue() - 10,
-                                  dcolor.getGreen() - 30));
-                            break;
-                        case Unit.MEDIUM:
-                            component.setBackground(new Color(dcolor.getRed() - 30,
-                                  dcolor.getBlue() - 30,
-                                  dcolor.getGreen() - 50));
-                            break;
-                        case Unit.HEAVY:
-                            component.setBackground(new Color(dcolor.getRed() - 55,
-                                  dcolor.getBlue() - 55,
-                                  dcolor.getGreen() - 75));
-                            break;
-                        case Unit.ASSAULT:
-                            component.setBackground(new Color(dcolor.getRed() - 75,
-                                  dcolor.getBlue() - 75,
-                                  dcolor.getGreen() - 95));
-                            break;
-                    }// end Tan Switch
-                }
-
-                // GREY SET. Grey gradients.
-                else if (scheme.equals("grey")) {
-                    switch (cm.getWeightClass()) {
-                        case Unit.LIGHT:
-                            component.setBackground(dcolor);
-                            break;
-                        case Unit.MEDIUM:
-                            component.setBackground(new Color(dcolor.getRed() - 17,
-                                  dcolor.getBlue() - 17,
-                                  dcolor.getGreen() - 17));
-                            break;
-                        case Unit.HEAVY:
-                            component.setBackground(new Color(dcolor.getRed() - 40,
-                                  dcolor.getBlue() - 40,
-                                  dcolor.getGreen() - 40));
-                            break;
-                        case Unit.ASSAULT:
-                            component.setBackground(new Color(dcolor.getRed() - 65,
-                                  dcolor.getBlue() - 65,
-                                  dcolor.getGreen() - 65));
-                            break;
-
-                    }// end Grey Switch
-                } else {// CLASSIC COLORS. White/Tan/Blue/Purple.
-                    switch (cm.getWeightClass()) {
-                        case Unit.LIGHT:
-                            component.setBackground(dcolor);
-                            break;
-                        case Unit.MEDIUM:
-                            component.setBackground(new Color(dcolor.getRed() - 30,
-                                  dcolor.getBlue() - 30,
-                                  dcolor.getGreen() - 50));
-                            break;
-                        case Unit.HEAVY:
-                            component.setBackground(new Color(dcolor.getRed() - 65,
-                                  dcolor.getBlue() - 65,
-                                  dcolor.getGreen() - 25));
-                            break;
-                        case Unit.ASSAULT:
-                            component.setBackground(new Color(dcolor.getRed() - 45,
-                                  dcolor.getBlue() - 93,
-                                  dcolor.getGreen() - 45));
-                            break;
-
-                    }// end Classic Switch
-                }
-            }// end else(should fill by weight)
+    private void paintUnit(Graphics2D box, CUnit unit) {
+        Color background = UIManager.getColor("TableHeader.background");
+        box.setColor(background);
+        if (WindowParts.isConsole()) {
+            box.fillRect(0, 0, getWidth(), getHeight());
         } else {
-            // cm == null: this cell is in the hangar section but has no unit assigned to it (either
-            // an empty trailing slot, or the "Free Bays"/"Idle Techs" summary cell already rendered
-            // as text by MekTableModel.getValueAt). Blank out any leftover text once we're past the
-            // last slot that could plausibly hold a hangar unit or the free-bays summary.
-            // See the class-level Javadoc note: this mekNum formula uses getColumnCount() (not
-            // getColumnCount() - 1 as MekTableModel.getMekAt/getRowsForHangar do), so it does not
-            // necessarily line up with the model's own hangar-slot numbering.
-            setImageVisible(false);
-            mekNum = (((row - mekTableModel.getRowsForArmies()) * mekTableModel.getColumnCount()) - 1) + column;
-            int freebays = mekTableModel.chqPanel.getPlayer().getFreeBays();
+            box.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            box.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, ARC, ARC);
+        }
 
-            if (freebays < 0) {
-                freebays = 0;
-            }
+        CHQPanel headquarters = mekTableModel.chqPanel;
+        UnitState state = UnitState.find(unit, headquarters, army == null);
+        boolean isUrgent = (state.getMeaning() == Meaning.WARNING) || (state.getMeaning() == Meaning.DANGER);
+        Color color = StatusColors.parse(headquarters.getClient().getConfigParam(StatusColors.SETTING))
+                            .getColor(state.getMeaning(), background);
+        box.setColor(isUrgent ? color : UIManager.getColor("Component.borderColor"));
+        paintFrame(box);
+        paintUnitPicture(box);
+        if (isGaugeShown()) {
+            paintGauge(box, DamageLevel.find(unit.getEntity()), background);
+        }
 
-            if (mekNum > (freebays + mekTableModel.chqPanel.getPlayer().getHangar().size())) {
-                setText("");
+        if (isAmmoMissing(unit)) {
+            paintAmmoSign(box, background);
+        }
+
+        Font small = getSmallFont();
+        box.setFont(small.deriveFont(Font.BOLD));
+        box.setColor(WindowParts.getMutedColor());
+        int top = box.getFontMetrics().getAscent() + 2;
+        BasicGraphicsUtils.drawString(this, box, getWeightLetter(unit), getLetterStart(), top);
+        // a unit without a problem needs no text
+        String stateText = (state == UnitState.READY) ? "" : state.getText(headquarters.getPlayer().getArmiesUnitIsIn(unit.getId()).strip(), !isLarge);
+        Font stateFont = isUrgent ? small.deriveFont(Font.BOLD) : small;
+        if (isLarge) {
+            paintLargeBox(box, unit, stateText, stateFont, color);
+        } else {
+            paintSmallBox(box, unit, stateText, stateFont, color);
+        }
+    }
+
+    private void paintLargeBox(Graphics2D box, CUnit unit, String stateText, Font stateFont, Color stateColor) {
+        int top = box.getFontMetrics().getAscent() + 2;
+        for (String role : getRoles(unit, "")) {
+            float roleWidth = BasicGraphicsUtils.getStringWidth(this, box.getFontMetrics(), role);
+            BasicGraphicsUtils.drawString(this, box, role, getWidth() - roleWidth - TEXT_MARGIN, top);
+            top += LINE_HEIGHT - 3;
+        }
+
+        int line = getHeight() - 7;
+        box.setFont(stateFont);
+        box.setColor(stateColor);
+        paintCentered(box, stateText, "", line);
+        box.setFont(getSmallFont());
+        box.setColor(ClientTheme.getTextColor());
+        if (unit.hasVacantPilot()) {
+            paintCentered(box, MESSAGES.getString("noPilot"), "", line - LINE_HEIGHT);
+        } else {
+            paintCentered(box, unit.getPilot().getName(), "  " + getSkills(unit), line - LINE_HEIGHT);
+        }
+        box.setFont(UIManager.getFont("Label.font").deriveFont(Font.BOLD));
+        box.setColor(WindowParts.getAccentColor());
+        paintCentered(box, unit.getModelName(), "  " + getBattleValue(unit), line - (2 * LINE_HEIGHT));
+    }
+
+    /** Draws the unit first, because the letter and the signs are above it. */
+    private void paintUnitPicture(Graphics2D box) {
+        if (isLarge) {
+            paintPicture(box, PICTURE_TOP, PICTURE_SCALE);
+            return;
+        }
+        // the picture is drawn in the middle of the box, so move it into the left part
+        Graphics2D left = (Graphics2D) box.create();
+        left.clipRect(1, 1, SMALL_PICTURE_WIDTH, getHeight() - 2);
+        left.translate((SMALL_PICTURE_WIDTH + (2 * GAUGE_STEP_WIDTH) - getWidth()) / 2, 0);
+        paintPicture(left, SMALL_PICTURE_TOP, SMALL_PICTURE_SCALE);
+        left.dispose();
+    }
+
+    /** The name of the pilot is only in the tooltip, so that many units fit into the window. */
+    private void paintSmallBox(Graphics2D box, CUnit unit, String stateText, Font stateFont, Color stateColor) {
+        int textStart = SMALL_PICTURE_WIDTH + 2;
+        int line = LINE_HEIGHT - 1;
+        int space = getWidth() - textStart - TEXT_MARGIN;
+        // next to the letter for the weight
+        BasicGraphicsUtils.drawString(this, box, String.join(" ", getRoles(unit, ".short")),
+              getLetterStart() + ROLES_DISTANCE, box.getFontMetrics().getAscent() + 2);
+        box.setFont(UIManager.getFont("Label.font").deriveFont(Font.BOLD));
+        box.setColor(WindowParts.getAccentColor());
+        int nameSpace = isAmmoMissing(unit) ? (space - AMMO_SIGN_WIDTH - 2) : space;
+        paintShortened(box, unit.getModelName(), textStart, line, nameSpace);
+
+        box.setFont(getSmallFont());
+        box.setColor(ClientTheme.getTextColor());
+        String skills = unit.hasVacantPilot() ? "" : ("  " + getSkills(unit));
+        BasicGraphicsUtils.drawString(this, box, getBattleValue(unit) + skills, textStart, line + LINE_HEIGHT);
+        box.setFont(stateFont);
+        box.setColor(stateColor);
+        paintShortened(box, stateText, textStart, line + (2 * LINE_HEIGHT), space);
+    }
+
+    private void paintShortened(Graphics2D box, String text, int x, int y, int space) {
+        BasicGraphicsUtils.drawString(this, box,
+              BasicGraphicsUtils.getClippedString(this, box.getFontMetrics(), text, space), x, y);
+    }
+
+    private boolean isGaugeShown() {
+        return isGaugeVisible && mekTableModel.chqPanel.isKeepingDamage();
+    }
+
+    /** @return where the letter for the weight starts: to the right of the gauge, if there is one */
+    private int getLetterStart() {
+        return isGaugeShown() ? (TEXT_MARGIN + GAUGE_STEP_WIDTH + 4) : (TEXT_MARGIN + 1);
+    }
+
+    /** Draws the damage as steps at the left: an undamaged unit has all steps, a destroyed one has none. */
+    private void paintGauge(Graphics2D box, DamageLevel damage, Color background) {
+        Color color = StatusColors.parse(mekTableModel.chqPanel.getClient().getConfigParam(StatusColors.SETTING))
+                            .getColor(damage.getMeaning(), background);
+        boolean isEmpty = damage.getFullSteps() == 0;
+        int bottom = isLarge ? 56 : (getHeight() - TEXT_MARGIN);
+        int stepHeight = ((bottom - TEXT_MARGIN + GAUGE_STEP_GAP) / DamageLevel.STEPS) - GAUGE_STEP_GAP;
+        for (int step = 0; step < DamageLevel.STEPS; step++) {
+            int y = bottom - stepHeight - (step * (stepHeight + GAUGE_STEP_GAP));
+            boolean isFull = step < damage.getFullSteps();
+            box.setColor((isFull || isEmpty) ? color : UIManager.getColor("Component.borderColor"));
+            if (isFull) {
+                box.fillRect(TEXT_MARGIN, y, GAUGE_STEP_WIDTH, stepHeight);
+            } else {
+                box.drawRect(TEXT_MARGIN, y, GAUGE_STEP_WIDTH - 1, stepHeight - 1);
             }
         }
     }
 
-    private static String getTooltipFont(String color) {
-        return String.format("<font color=\"%s\">", ClientTheme.readableHtml(color, "ToolTip.background"));
+    /** Ammunition only counts on servers where units keep their damage. Elsewhere, all bins are full in each battle. */
+    private boolean isAmmoMissing(CUnit unit) {
+        return mekTableModel.chqPanel.isKeepingDamage() && (unit.getEntity() != null)
+                     && !UnitUtils.hasAllAmmo(unit.getEntity());
     }
 
-    /** Technicians list damaged structure with the armor. In the Repair Shop it has the price of components. */
-    private boolean isStructureDamaged(Entity entity) {
-        return mekTableModel.chqPanel.getClient().isUsingRepairShop() ? UnitAssessment.isStructureDamaged(entity)
-                     : mekwars.common.util.UnitUtils.hasCriticalDamage(entity);
+    /** Draws three cartridges, of which one is missing: the unit would go into battle without full ammunition bins. */
+    private void paintAmmoSign(Graphics2D box, Color background) {
+        box.setColor(StatusColors.parse(mekTableModel.chqPanel.getClient().getConfigParam(StatusColors.SETTING))
+                           .getColor(Meaning.WARNING, background));
+        int left = getWidth() - TEXT_MARGIN - AMMO_SIGN_WIDTH;
+        int top = isLarge ? 44 : 4;
+        for (int cartridge = 0; cartridge < 3; cartridge++) {
+            int x = left + (cartridge * 5);
+            Polygon outline = new Polygon(new int[] { x, x, x + 1, x + 2, x + 3, x + 3 },
+                  new int[] { top + 11, top + 3, top, top, top + 3, top + 11 }, 6);
+            if (cartridge < 2) {
+                box.fillPolygon(outline);
+            }
+            box.drawPolygon(outline);
+        }
+    }
+
+    /** @return the value of the unit with its name, such as "BV 1,299" */
+    private static String getBattleValue(CUnit unit) {
+        return MessageFormat.format(MESSAGES.getString("battleValue"), unit.getBVForMatch());
+    }
+
+    private void paintFrame(Graphics2D box) {
+        if (WindowParts.isConsole()) {
+            box.drawRect(0, 0, getWidth() - 1, getHeight() - 1);
+        } else {
+            box.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, ARC, ARC);
+        }
+    }
+
+    /** Draws a line of text. If it is too long, the first part is shortened and the end stays. */
+    private void paintCentered(Graphics2D box, String text, String end, int y) {
+        FontMetrics metrics = box.getFontMetrics();
+        int space = getWidth() - (2 * TEXT_MARGIN) - (int) Math.ceil(BasicGraphicsUtils.getStringWidth(this, metrics, end));
+        String line = BasicGraphicsUtils.getClippedString(this, metrics, text, space) + end;
+        float width = BasicGraphicsUtils.getStringWidth(this, metrics, line);
+        BasicGraphicsUtils.drawString(this, box, line, (getWidth() - width) / 2, y);
+    }
+
+    private static Font getSmallFont() {
+        Font font = UIManager.getFont("Label.font");
+        return font.deriveFont((float) (font.getSize() - 1));
+    }
+
+    private String getSkills(CUnit unit) {
+        Pilot pilot = unit.getPilot();
+        boolean isGunneryOnly = (unit.getEntity() instanceof Infantry infantry) && !infantry.canMakeAntiMekAttacks();
+        return pilot.getGunnery() + (isGunneryOnly ? "" : ("/" + pilot.getPiloting())) +
+                     "*".repeat(mekTableModel.getSkillCount(unit));
+    }
+
+    private static String getWeightLetter(CUnit unit) {
+        return switch (unit.getWeightClass()) {
+            case Unit.LIGHT -> MESSAGES.getString("weight.light");
+            case Unit.MEDIUM -> MESSAGES.getString("weight.medium");
+            case Unit.HEAVY -> MESSAGES.getString("weight.heavy");
+            case Unit.ASSAULT -> MESSAGES.getString("weight.assault");
+            default -> "";
+        };
+    }
+
+    /** @param keyEnd the end of the keys of the texts, for long or short ones */
+    private List<String> getRoles(CUnit unit, String keyEnd) {
+        List<String> roles = new ArrayList<>();
+        if (army == null) {
+            return roles;
+        }
+        if (unit.hasBeenC3LinkedTo(army)) {
+            roles.add(MESSAGES.getString("c3Master" + keyEnd));
+        } else if (army.getC3Network().get(unit.getId()) != null) {
+            roles.add(MESSAGES.getString("c3Linked" + keyEnd));
+        }
+        if (army.isCommander(unit.getId())) {
+            roles.add(MESSAGES.getString("commander" + keyEnd));
+        }
+        return roles;
     }
 }

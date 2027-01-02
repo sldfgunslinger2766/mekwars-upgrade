@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2004 Helge Richter (McWizard)
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -52,6 +52,7 @@ import mekwars.common.campaign.clientutils.ClientProperties;
 import mekwars.common.campaign.clientutils.IClientConfig;
 import mekwars.common.campaign.clientutils.protocol.ServerConnections;
 import mekwars.common.util.PasswordProtection;
+import mekwars.common.gui.models.Renderer;
 
 /**
  * Concrete {@link IClientConfig} implementation for the MekWars GUI client. Owns the client's persisted key/value
@@ -203,6 +204,10 @@ public class GUIClientConfig implements IClientConfig, Serializable {
         defaults.setProperty("TIMEOUT", "180");
         // GUI properties
         defaults.setProperty("LOOK_AND_FEEL", ClientTheme.DEFAULT_THEME); // class name of the FlatLaf theme
+        defaults.setProperty(WindowStyle.SETTING, WindowStyle.CONSOLE.getSettingValue());
+        defaults.setProperty(WindowColor.SETTING, WindowColor.STEEL.getSettingValue());
+        defaults.setProperty("SHOW_CHAT", "YES");
+        defaults.setProperty("SHOW_PLAYER_LIST", "YES");
         defaults.setProperty("TIMESTAMP", "YES");
         // dedicated properties
         defaults.setProperty("DEDICATED", "NO");
@@ -212,7 +217,14 @@ public class GUIClientConfig implements IClientConfig, Serializable {
         defaults.setProperty("PLAYER_PANEL", "YES"); // visible player panel
         defaults.setProperty("PLAYER_PANEL_HEIGHT", "130"); // player panel height
         // (excluding logo height)
-        defaults.setProperty("LOGO", "NO"); // logo visible
+        defaults.setProperty("LOGO", "YES"); // logo visible
+        defaults.setProperty("LOGO_BACKGROUND", "NO");
+        defaults.setProperty("SHOW_EXPERIENCE", "YES");
+        defaults.setProperty("SHOW_REPUTATION", "YES");
+        defaults.setProperty(ToolTipTime.SETTING, String.valueOf(ToolTipTime.DEFAULT_SECONDS));
+        defaults.setProperty("SHOW_DAMAGE_SCARS", "true");
+        defaults.setProperty("SHOW_PILOT_PORTRAIT", "YES");
+        defaults.setProperty("SHOW_RATING", "YES");
         defaults.setProperty("POP_UP_ON_ATTACK", "YES"); // pop up dialog on attack
         defaults.setProperty("POP_UP_ON_MESSAGE", "NO"); // pop up dialog on popup
         // message
@@ -220,8 +232,9 @@ public class GUIClientConfig implements IClientConfig, Serializable {
         defaults.setProperty("UNIT_CAMO", "Flame.jpg"); // camouflage for units
         // in hangar bay
         defaults.setProperty("UNIT_HEX", "NO"); // hexes for units in hangar bay
-        defaults.setProperty("HQ_COLOR_SCHEME", "grey");// colors for unit
-        // backgrounds in HQ
+        defaults.setProperty(Renderer.LARGE_BOXES_SETTING, "false");
+        defaults.setProperty(Renderer.GAUGE_SETTING, "true");
+        defaults.setProperty(StatusColors.SETTING, StatusColors.STANDARD.getSettingValue());
         defaults.setProperty("UNIT_AMOUNT", "10"); // hexes for units in hangar
         // bay
         // UserList properties
@@ -284,11 +297,11 @@ public class GUIClientConfig implements IClientConfig, Serializable {
         defaults.setProperty("SOUNDSFROMSYSMESSAGES", "NO");
         // tab properties
         defaults.setProperty("HQTABVISIBLE", "YES");
-        defaults.setProperty("HQTABNAME", "Headquarters");
+        defaults.setProperty("HQTABNAME", "TO&E");
         defaults.setProperty("HQINTOPROW", "YES");
         defaults.setProperty("HQMNEMONIC", "Q");
         defaults.setProperty("PERSONNELTABVISIBLE", "YES");
-        defaults.setProperty("PERSONNELTABNAME", "Personel");
+        defaults.setProperty("PERSONNELTABNAME", "Personnel");
         defaults.setProperty("PERSONNELINTOPROW", "YES");
         defaults.setProperty("PERSONNELMNEMONIC", "N");
         defaults.setProperty("RULESTABVISIBLE", "YES"); //@Salient
@@ -316,29 +329,34 @@ public class GUIClientConfig implements IClientConfig, Serializable {
         defaults.setProperty("MAPTABNAME", "Map");
         defaults.setProperty("MAPINTOPROW", "NO");
         defaults.setProperty("MAPMNEMONIC", "A");
-        defaults.setProperty("PANELDIVIDER", "200");
         defaults.setProperty("PLAYERPANELDIVIDER", "-1");
-        defaults.setProperty("VERTICALDIVIDER", "800");
         defaults.setProperty("MAINCHANNELTABNAME", "Main Channel");
         defaults.setProperty("MAINCHANNELMNEMONIC", "M");
+        defaults.setProperty("MAINCHANNELINTOPROW", "NO");
         defaults.setProperty("HOUSEMAILVISIBLE", "YES");
         defaults.setProperty("HOUSEMAILTABNAME", "Faction Channel");
         defaults.setProperty("HOUSEMAILMNEMONIC", "H");
+        defaults.setProperty("HOUSEMAILINTOPROW", "NO");
         defaults.setProperty("PRIVATEMAILVISIBLE", "YES");
         defaults.setProperty("PRIVATEMAILTABNAME", "Private Channel");
         defaults.setProperty("PRIVATEMAILMNEMONIC", "P");
+        defaults.setProperty("PRIVATEMAILINTOPROW", "NO");
         defaults.setProperty("PERSONALLOGVISIBLE", "YES");
         defaults.setProperty("PERSONALLOGTABNAME", "Personal Log");
         defaults.setProperty("PERSONALLOGMNEMONIC", "L");
+        defaults.setProperty("PERSONALLOGINTOPROW", "NO");
         defaults.setProperty("SYSTEMLOGVISIBLE", "NO");
         defaults.setProperty("SYSTEMLOGTABNAME", "System Log");
         defaults.setProperty("SYSTEMLOGMNEMONIC", "Y");
+        defaults.setProperty("SYSTEMLOGINTOPROW", "NO");
         defaults.setProperty("MISCELLANEOUSVISIBLE", "YES");
         defaults.setProperty("MISCELLANEOUSTABNAME", "Miscellaneous");
         defaults.setProperty("MISCELLANEOUSMNEMONIC", "A");
+        defaults.setProperty("MISCELLANEOUSINTOPROW", "NO");
         defaults.setProperty("RPGVISIBLE", "NO");
         defaults.setProperty("RPGTABNAME", "RP Channel");
         defaults.setProperty("RPGMNEMONIC", "R");
+        defaults.setProperty("RPGINTOPROW", "NO");
         defaults.setProperty("F1BIND", "mystatus");
         defaults.setProperty("F2BIND", "");
         defaults.setProperty("F3BIND", "");

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -33,311 +33,169 @@
 
 package mekwars.common.gui;
 
+import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.io.Serial;
-import java.util.StringTokenizer;
-import javax.swing.ImageIcon;
+import java.text.MessageFormat;
+import java.util.ResourceBundle;
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.JLabel;
 import javax.swing.JList;
+import javax.swing.JPanel;
 import javax.swing.ListCellRenderer;
-import javax.swing.ListModel;
-import javax.swing.ListSelectionModel;
+import javax.swing.UIManager;
 
-import megamek.logging.MMLogger;
+import jakarta.annotation.Nullable;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.StatusColors.Meaning;
 import mekwars.common.gui.models.CUserListModel;
 
 /**
- * A {@link ListCellRenderer} used to draw each row of the online/user list (see {@code CUserListPanel}/
- * {@code CUserListModel}). For each visible {@link CUser}, this renderer builds up a label that reflects: user
- * level (via a leading marker character and, for higher levels, a different marker), invisibility (an "(I)"
- * marker, shown to viewers with sufficient privilege to see invisible users), mute state relative to the viewing
- * player (public/private/faction ignore lists), no-play/admin-exclude status, bold/color/logged-in status, and a
- * status icon (logged out/reserve/active/fighting) drawn from images cached in the client config. This renderer is
- * intentionally reused across all list cells (the standard {@link ListCellRenderer} pattern) rather than one
- * instance per row.
+ * Draws the users of the list beside the main window: the name, the faction and what the player is doing. Players who
+ * look for a game stand out. A mark before the name shows the staff, and one behind it users that the player has muted or
+ * does not want to play with. While the player is not logged in, the list has only the names.
  */
-public class UserListCellRenderer extends javax.swing.JLabel implements ListCellRenderer<CUser> {
-    private static final MMLogger LOGGER = MMLogger.create(UserListCellRenderer.class);
+public class UserListCellRenderer extends JPanel implements ListCellRenderer<CUser> {
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.UserListCellRenderer");
 
-    /**
-     * Serialization version identifier for this {@link javax.swing.JLabel}.
-     */
     @Serial
     private static final long serialVersionUID = 4400213401819469963L;
-    /** The client used to read config/display preferences and to resolve the viewing player's own data. */
+
+    private static final String ACTIVE_SYMBOL = "\u25CF ";
+    private static final int LEVEL_MODERATOR = 30;
+    private static final int LEVEL_ADMIN = 100;
+    private static final int LEVEL_OWNER = 200;
+
     private final IClient client;
-    /** The list model this renderer belongs to; used to look up the {@link CUser} for a given row index. */
-    private final CUserListModel Owner;
-    /** Whether the user list currently being rendered represents logged-in users (vs. a logged-out/offline list). */
-    private boolean LoggedIn = false;
-    /** Cached copy of the "USER_LIST_BOLD" config preference (bold names for active/reserve users). */
-    private boolean TextBold;
-    /** Cached copy of the "USER_LIST_COLOR" config preference (color names by the user's chosen color). */
-    private boolean TextColor;
-    /** Cached copy of the "USER_LIST_IMAGE" config preference (show status icons). */
-    private boolean TextImage;
-    /** Cached status icon shown for logged-out users. */
-    private ImageIcon LogoutImage;
-    /** Cached status icon shown for users in reserve status. */
-    private ImageIcon ReserveImage;
-    /** Cached status icon shown for active users. */
-    private ImageIcon ActiveImage;
-    /** Cached status icon shown for users currently in a game/battle. */
-    private ImageIcon FightImage;
+    private final CUserListModel model;
+    private final JLabel nameLabel = new JLabel();
+    private final JLabel factionLabel = new JLabel();
+    private final JLabel stateLabel = new JLabel();
+    private boolean isLoggedIn = false;
+    private boolean hasBoldNames;
+    private boolean hasFactionColors;
+    private boolean hasSymbols;
 
-    /**
-     * Creates a renderer bound to the given list model, caching the current display preferences and status icons
-     * from the client config at construction time. Note these cached values are not automatically kept in sync
-     * with later config changes; see {@link #refreshParams()}.
-     *
-     * @param towner the list model this renderer will render cells for
-     */
-    public UserListCellRenderer(CUserListModel towner) {
-        Owner = towner;
-        client = towner.getClient();
-        TextBold = client.getConfig().isParam("USER_LIST_BOLD");
-        TextColor = client.getConfig().isParam("USER_LIST_COLOR");
-        TextImage = client.getConfig().isParam("USER_LIST_IMAGE");
-        LogoutImage = client.getConfig().getImage("LOGOUT");
-        ReserveImage = client.getConfig().getImage("RESERVE");
-        ActiveImage = client.getConfig().getImage("ACTIVE");
-        FightImage = client.getConfig().getImage("FIGHT");
-        setOpaque(true);
+    /** @param model the users of the list */
+    public UserListCellRenderer(CUserListModel model) {
+        this.model = model;
+        client = model.getClient();
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        setBorder(BorderFactory.createEmptyBorder(4, 8, 5, 4));
+        for (JLabel label : new JLabel[] { nameLabel, factionLabel, stateLabel }) {
+            // the whole width, as drawn text can be wider than Swing expects
+            label.setMaximumSize(new Dimension(Short.MAX_VALUE, Short.MAX_VALUE));
+            // user names must not become HTML
+            label.putClientProperty("html.disable", true);
+            add(label);
+        }
+        refreshParams();
     }
 
-    /**
-     * Sets whether this renderer should treat rows as belonging to the logged-in user list (affects bolding,
-     * status icons, and tooltip verbosity in {@link #getListCellRendererComponent}).
-     */
+    /** @param loggedIn {@code true} if the player is logged in and sees more than the names of the users */
     public void setLoggedIn(boolean loggedIn) {
-        LoggedIn = loggedIn;
+        isLoggedIn = loggedIn;
     }
 
-    /**
-     * Re-reads the display preference flags and status icons from the client config. Must be called explicitly
-     * after a relevant config change (e.g. the user toggles "bold names" in options) since the constructor only
-     * caches these values once.
-     */
+    /** Reads the settings of the player for this list again. */
     public void refreshParams() {
-        TextBold = client.getConfig().isParam("USER_LIST_BOLD");
-        TextColor = client.getConfig().isParam("USER_LIST_COLOR");
-        TextImage = client.getConfig().isParam("USER_LIST_IMAGE");
-        LogoutImage = client.getConfig().getImage("LOGOUT");
-        ReserveImage = client.getConfig().getImage("RESERVE");
-        ActiveImage = client.getConfig().getImage("ACTIVE");
-        FightImage = client.getConfig().getImage("FIGHT");
+        hasBoldNames = client.getConfig().isParam("USER_LIST_BOLD");
+        hasFactionColors = client.getConfig().isParam("USER_LIST_COLOR");
+        hasSymbols = client.getConfig().isParam("USER_LIST_IMAGE");
     }
 
-    /**
-     * Return a component that has been configured to display the specified value. That component's <code>paint</code>
-     * method is then called to "render" the cell.  If it is necessary to compute the dimensions of a list because the
-     * list cells do not have a fixed size, this method is called to generate a component on which
-     * <code>getPreferredSize</code> can be invoked.
-     * <p>
-     * MekWars-specific behavior: looks up the {@link CUser} for {@code index} via the owning {@link CUserListModel}
-     * (ignoring the {@code value} parameter), then builds up this label's text/color/font/icon/tooltip based on:
-     * <ul>
-     *   <li>User level tiers, each with a distinct leading marker: {@code < 30} no marker, {@code [30,100)} "^",
-     *   {@code [100,200)} "*", {@code >= 200} "@" - followed by an "(I) " marker if the user is invisible (and thus
-     *   only visible to viewers with sufficient privilege to begin with).</li>
-     *   <li>Mute status relative to the viewing player: checks the public, private, and (if same house) faction
-     *   ignore lists and appends "[muted+++]"-style suffixes (one "+" per extra list matched beyond the first) -
-     *   this lookup re-tokenizes the ignore-list config strings on every single row render, which is noted in the
-     *   source as "sickeningly inefficient" and a candidate for rewrite. Also note the ignore-list config keys read
-     *   here ({@code IGNORE_PUBLIC}, {@code IGNORE_PRIVATE}, {@code IGNORE_HOUSE}) use underscores, while
-     *   {@link GUIClientConfig}'s defaults define them without underscores ({@code IGNOREPUBLIC}, etc.) - this
-     *   mismatch means the underscored lookups here likely never find the persisted values.</li>
-     *   <li>No-play/admin-exclude status: appends "[np]" if the viewing player has this user on their admin- or
-     *   player-exclude list.</li>
-     *   <li>Logged-in vs. logged-out rendering: logged-out users are always shown in plain (non-bold) font with no
-     *   status icon; logged-in users are bold/plain per the {@code TextBold} preference and get a status icon
-     *   (logout/reserve/active/fighting) per the {@code TextImage} preference.</li>
-     * </ul>
-     * Note: if the model has no user at {@code index} (e.g. a stale/out-of-range index), this method returns
-     * {@code null} rather than a component - which is unusual for a {@link ListCellRenderer} (callers such as
-     * {@link JList}'s UI delegate generally expect a non-null component) and could cause a
-     * {@link NullPointerException} downstream if triggered.
-     *
-     * @param list         The JList we're painting.
-     * @param value        The value returned by list.getModel().getElementAt(index).
-     * @param index        The cells index.
-     * @param isSelected   True if the specified cell was selected.
-     * @param cellHasFocus True if the specified cell has the focus.
-     *
-     * @return A component whose paint() method will render the specified value; {@code null} if there is no
-     *       corresponding {@link CUser} at {@code index}.
-     *
-     * @see JList
-     * @see ListSelectionModel
-     * @see ListModel
-     */
     @Override
-    public Component getListCellRendererComponent(JList<? extends CUser> list, CUser value, int index,
+    public Component getListCellRendererComponent(JList<? extends CUser> list, @Nullable CUser value, int index,
           boolean isSelected, boolean cellHasFocus) {
-        //have to make this renderer faster
-        int userLevel;
-        int status;
-
-        CUser user = Owner.getUser(index);
-
+        CUser user = model.getUser(index);
         if (user == null) {
-            return null;
+            user = value;
+        }
+        if (user == null) {
+            nameLabel.setText(" ");
+            factionLabel.setVisible(false);
+            stateLabel.setVisible(false);
+            return this;
         }
 
-        userLevel = user.getUserLevel();
-        String invisFlag = " ";
+        Color background = isSelected ? list.getSelectionBackground() : UIManager.getColor("Panel.background");
+        setBackground(background);
+        boolean isInCampaign = isLoggedIn && (user.getStatus() != IClient.STATUS_LOGGED_OUT);
+        boolean isActive = isInCampaign && (user.getStatus() == IClient.STATUS_ACTIVE);
+        Color muted = ClientTheme.readable(WindowParts.getMutedColor(), background);
+        Color active = StatusColors.parse(client.getConfigParam(StatusColors.SETTING))
+                             .getColor(Meaning.GOOD, background);
+        Font font = UIManager.getFont("Label.font");
+        Font small = font.deriveFont((float) (font.getSize() - 1));
 
-        //if you can see them, and they are invis, then your level is >= to theres
-        if (user.isInvisible()) {
-            invisFlag = "(I) ";
-        }
+        nameLabel.setText(getNameText(user));
+        nameLabel.setFont(font.deriveFont((isInCampaign && hasBoldNames) ? Font.BOLD : Font.PLAIN));
+        nameLabel.setForeground(isActive ? active : ClientTheme.readable(ClientTheme.getTextColor(), background));
 
-        if (userLevel < 30) {
-            setText(user.getName());
-        }
+        factionLabel.setVisible(isInCampaign && !user.getHouse().isBlank());
+        factionLabel.setText(user.getHouse());
+        factionLabel.setFont(small);
+        factionLabel.setForeground(hasFactionColors ? ClientTheme.readable(user.getRGBColor(), background) : muted);
 
-        if (userLevel >= 30 && userLevel < 100) {
-            setText(String.format("^%s%s", invisFlag, user.getName()));
-        }
+        stateLabel.setVisible(isLoggedIn);
+        stateLabel.setText(((isActive && hasSymbols) ? ACTIVE_SYMBOL : "") + getStateText(user.getStatus()));
+        stateLabel.setFont(small);
+        stateLabel.setForeground(isActive ? active : muted);
 
-        if (userLevel >= 100 && userLevel < 200) {
-            setText(String.format("*%s%s", invisFlag, user.getName()));
-        }
-
-        if (userLevel >= 200) {
-            setText(String.format("@%s%s", invisFlag, user.getName()));
-        }
-
-        //check users No-Play status
-        boolean isOnNoPlay = false;
-
-        if (client.getPlayer().getAdminExcludes().contains(user.getName().toLowerCase())) {
-            isOnNoPlay = true;
-        } else if (client.getPlayer().getPlayerExcludes().contains(user.getName().toLowerCase())) {
-            isOnNoPlay = true;
-        }
-
-        //append mute/unmuted status. this is sickeningly inefficient when the whole
-        //list is being processed and should be rewritten eventually.
-        String searchString = user.getName().trim();
-        int isMuted = 0;
-
-        if (userLevel < 100) {
-            String ignoreList = client.getConfig().getParam("IGNORE_PUBLIC");
-            StringTokenizer it = new StringTokenizer(ignoreList, ",");
-
-            while (it.hasMoreTokens()) {
-                String currString = it.nextToken().trim();
-                if (currString.equalsIgnoreCase(searchString)) {
-                    isMuted++;
-                }
-            }
-
-            //search PrivateMessageCommand mute as well
-            ignoreList = client.getConfig().getParam("IGNORE_PRIVATE");
-            it = new StringTokenizer(ignoreList, ",");
-            while (it.hasMoreTokens()) {
-                String currString = it.nextToken().trim();
-                if (currString.equalsIgnoreCase(searchString)) {
-                    isMuted++;
-                }
-            }
-
-
-            //and the faction ...
-            if (user.getHouse().equals(client.getPlayer().getHouse())) {
-                ignoreList = client.getConfig().getParam("IGNORE_HOUSE");
-                it = new StringTokenizer(ignoreList, ",");
-                while (it.hasMoreTokens()) {
-                    String currString = it.nextToken();
-                    if (currString.equalsIgnoreCase(searchString)) {
-                        isMuted++;
-                    }
-                }
-            }
-        }
-        StringBuilder muteUps = new StringBuilder();
-        muteUps.repeat("+", Math.max(0, isMuted - 1));
-
-        if (isMuted > 0 && isOnNoPlay) {
-            setText(String.format("%s [muted%s, np]", getText(), muteUps));
-        } else if (isMuted > 0) {
-            setText(String.format("%s [muted%s]", getText(), muteUps));
-        } else if (isOnNoPlay) {
-            setText(String.format("%s [np]", getText()));
-        }
-
-
-        if (isSelected) {
-            setForeground(list.getSelectionForeground());
-            setBackground(list.getSelectionBackground());
-        } else {
-            setBackground(list.getBackground());
-            if (TextColor && LoggedIn) {
-                setForeground(ClientTheme.readable(user.getRGBColor(), list.getBackground()));
-            } else {
-                setForeground(list.getForeground());
-            }
-        }
-
-        if (LoggedIn) {
-            status = user.getStatus();
-            if (status == IClient.STATUS_LOGGED_OUT) {
-
-                //logged-out users are never bold
-                setFont(getFont().deriveFont(java.awt.Font.PLAIN));
-                if (TextImage) {
-                    try {
-                        setIcon(LogoutImage);
-                    } catch (Exception ex) {
-                        LOGGER.error(ex, "Unable to set Logged Out icon: {}", ex.getLocalizedMessage());
-                    }
-                }
-            } else {
-                if (TextBold) {
-                    setFont(getFont().deriveFont(Font.BOLD));
-                } else {
-                    setFont(getFont().deriveFont(Font.PLAIN));
-                }
-
-                if (TextImage) {
-                    if (status == IClient.STATUS_RESERVE) {
-                        try {
-                            setIcon(ReserveImage);
-                        } catch (Exception ex) {
-                            LOGGER.error(ex, "Unable to set Reserve Icon: {}", ex.getLocalizedMessage());
-                        }
-                    }
-                    if (status == IClient.STATUS_ACTIVE) {
-                        try {
-                            setIcon(ActiveImage);
-                        } catch (Exception ex) {
-                            LOGGER.error(ex, "Unable to set Active Icon: {}", ex.getLocalizedMessage());
-                        }
-                    }
-                    if (status == IClient.STATUS_FIGHTING) {
-                        try {
-                            setIcon(FightImage);
-                        } catch (Exception ex) {
-                            LOGGER.error(ex, "Unable to set Fighting Icon: {}", ex.getLocalizedMessage());
-                        }
-                    }
-                } else {
-                    setIcon(null);
-                }
-            }
-            setIconTextGap(7);
-            setToolTipText(user.getInfo(client.getConfig().isParam("NO_IMG_IN_CHAT")));
-        } else {
-
-            //logged-out users don't see bold names OR icons
-            setFont(getFont().deriveFont(java.awt.Font.PLAIN));
-            setIcon(null);
-
-            setToolTipText(user.getShortInfo());
-        }
+        setToolTipText(isLoggedIn ? user.getInfo(client.getConfig().isParam("NO_IMG_IN_CHAT")) : user.getShortInfo());
         return this;
+    }
+
+    private String getStateText(int status) {
+        boolean isClassic = Boolean.parseBoolean(client.getServerConfigs(IClient.CLASSIC_STATES_SETTING));
+        return MESSAGES.getString(switch (status) {
+            case IClient.STATUS_RESERVE -> isClassic ? "state.reserve.classic" : "state.reserve";
+            case IClient.STATUS_ACTIVE -> isClassic ? "state.active.classic" : "state.active";
+            case IClient.STATUS_FIGHTING -> "state.fighting";
+            default -> "state.loggedOut";
+        });
+    }
+
+    private String getNameText(CUser user) {
+        int level = user.getUserLevel();
+        String name = user.getName();
+        if (level >= LEVEL_MODERATOR) {
+            String hidden = user.isInvisible() ? MESSAGES.getString("name.hidden") : "";
+            String key = (level >= LEVEL_OWNER) ? "name.owner" :
+                               ((level >= LEVEL_ADMIN) ? "name.admin" : "name.moderator");
+            name = MessageFormat.format(MESSAGES.getString(key), hidden + ' ' + name);
+        }
+
+        String lowerCaseName = user.getName().toLowerCase();
+        boolean isNotPlayed = client.getPlayer().getAdminExcludes().contains(lowerCaseName) ||
+                                    client.getPlayer().getPlayerExcludes().contains(lowerCaseName);
+        int mutes = (level < LEVEL_ADMIN) ? countMutes(user) : 0;
+        if ((mutes == 0) && !isNotPlayed) {
+            return name;
+        }
+        String key = (mutes == 0) ? "name.noPlay" : (isNotPlayed ? "name.mutedNoPlay" : "name.muted");
+        return name + ' ' + MessageFormat.format(MESSAGES.getString(key), "+".repeat(Math.max(0, mutes - 1)));
+    }
+
+    /** @return in how many kinds of chat the player has muted a user */
+    private int countMutes(CUser user) {
+        int mutes = countNames("IGNORE_PUBLIC", user) + countNames("IGNORE_PRIVATE", user);
+        boolean isOfSameFaction = user.getHouse().equals(client.getPlayer().getHouse());
+        return isOfSameFaction ? (mutes + countNames("IGNORE_HOUSE", user)) : mutes;
+    }
+
+    private int countNames(String setting, CUser user) {
+        int count = 0;
+        for (String name : client.getConfig().getParam(setting).split(",")) {
+            if (name.strip().equalsIgnoreCase(user.getName().strip())) {
+                count++;
+            }
+        }
+        return count;
     }
 }

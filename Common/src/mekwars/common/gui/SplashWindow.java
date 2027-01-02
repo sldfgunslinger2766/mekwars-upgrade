@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -51,21 +51,21 @@
 package mekwars.common.gui;
 
 import java.awt.BorderLayout;
-import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Image;
 import java.io.File;
+import java.text.MessageFormat;
+import java.util.List;
 import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
-import javax.swing.JSeparator;
 import javax.swing.SwingConstants;
 
+import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.threads.AnimationThread;
 
 /**
@@ -81,6 +81,11 @@ import mekwars.common.threads.AnimationThread;
  */
 public class SplashWindow {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.SplashWindow");
+
+    private static final int IMAGE_SIZE = 330;
+    private static final int CONTENT_WIDTH = 410;
+    private static final int PROGRESS_HEIGHT = 6;
+    private static final int GAP = 10;
 
     /** Status code: client is starting up. */
     public final int STATUS_INITIALIZING = 0;
@@ -112,82 +117,74 @@ public class SplashWindow {
     private volatile int loadedUnitFiles;
 
     /**
-     * Builds and displays the splash window: loads and scales the splash image (preferring a JPG over a GIF if
-     * both/either exists at the hardcoded {@code data/images/} paths), lays out the image, a separator, and a
-     * status label in a bordered panel alongside a progress bar, centers the window on screen, makes it visible,
-     * and starts a background {@link AnimationThread} to animate it.
+     * Shows the splash window in the middle of the screen, and starts a background {@link AnimationThread} that updates
+     * the status text and the progress bar.
      */
     public SplashWindow() {
-
         continueAnimating = true;
         currentStatus = STATUS_INITIALIZING;
+        progressBar = new JProgressBar(0, 9);
+        // the second line keeps room for the statuses that have two lines, because the window is not packed again
+        versionLabel = new JLabel(MESSAGES.getString("initializing"), SwingConstants.CENTER);
 
         splashWindow = new JFrame();
         splashWindow.setUndecorated(true);
-
-        progressBar = new JProgressBar(0, 9);
-        progressBar.setMaximumSize(new Dimension(350, 10));
-        progressBar.setAlignmentX(Component.CENTER_ALIGNMENT);
-        progressBar.setAlignmentY(Component.LEFT_ALIGNMENT);
-
-
-        //load and scale the splash image
-        ImageIcon splashImage;
-        boolean useJPGImage = new File("data/images/mekwarssplash.jpg").exists();
-
-        if (useJPGImage) {
-            splashImage = new ImageIcon("data/images/mekwarssplash.jpg");
-        } else {
-            splashImage = new ImageIcon("data/images/mekwarssplash.gif");
-        }
-
-        Image tempImage = splashImage.getImage().getScaledInstance(350, 350, Image.SCALE_SMOOTH);
-        splashImage.setImage(tempImage);
-
-        //format the label
-        JLabel imageLabel = new JLabel(MESSAGES.getString("mekwarsClientUpdateWithVersionCapture"), splashImage, SwingConstants.CENTER);
-        splashWindow.setTitle(MESSAGES.getString("mekwarsClientUpdateWithVersionCapture.title"));
-        imageLabel.setVerticalTextPosition(SwingConstants.BOTTOM);
-        imageLabel.setHorizontalTextPosition(SwingConstants.CENTER);
-        imageLabel.setVerticalTextPosition(SwingConstants.BOTTOM);
-        imageLabel.setIconTextGap(6);
-
-        //create a version label
-        // the second line keeps room for the statuses that have two lines, because the window is not packed again
-        versionLabel = new JLabel(MESSAGES.getString("initializing"),
-              SwingConstants.CENTER);
-
-        //place the labels in a panel
-        JPanel windowPanel = new JPanel();
-
-        //give the labels a fixed amount of buffer space
-        imageLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 4, 0));
-        versionLabel.setBorder(BorderFactory.createEmptyBorder(4, 0, 0, 0));
-
-        //use a box layout to align panel components vertically
-        windowPanel.setLayout(new BoxLayout(windowPanel, BoxLayout.Y_AXIS));
-
-        //format the panel - JLabels and a divider
-        windowPanel.add(imageLabel);
-        windowPanel.add(new JSeparator());
-        windowPanel.add(versionLabel);
-
-        windowPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        windowPanel.setAlignmentY(Component.CENTER_ALIGNMENT);
-
-        //give the panel an attractive border
-        windowPanel.setBorder(BorderFactory.createCompoundBorder(
-              ClientTheme.createLineBorder(),
-              BorderFactory.createEmptyBorder(6, 6, 6, 6)));
-
-        splashWindow.getContentPane().add(windowPanel);
-        splashWindow.getContentPane().add(progressBar, BorderLayout.SOUTH);
+        splashWindow.setTitle(MESSAGES.getString("window.title"));
+        splashWindow.setContentPane(createContent(versionLabel, progressBar));
         splashWindow.pack();
         splashWindow.setLocationRelativeTo(null);
 
         splashWindow.setVisible(true);
         AnimationThread animator = new AnimationThread(this);
         animator.start();
+    }
+
+    /**
+     * @param status   shows what the client does
+     * @param progress shows that the client works
+     *
+     * @return the content of the window: the name and version of the program, the picture, and the progress below it
+     */
+    static JPanel createContent(JLabel status, JProgressBar progress) {
+        JPanel heading = new JPanel(new BorderLayout());
+        heading.add(WindowParts.createHeading(MESSAGES.getString("heading")), BorderLayout.WEST);
+        heading.add(WindowParts.createNote(MessageFormat.format(MESSAGES.getString("version"), IClient.CLIENT_VERSION)),
+              BorderLayout.EAST);
+
+        ImageIcon image = new ImageIcon(findPicture(new File("data/images")).getPath());
+        image.setImage(image.getImage().getScaledInstance(IMAGE_SIZE, IMAGE_SIZE, Image.SCALE_SMOOTH));
+        JLabel imageLabel = new JLabel(image, SwingConstants.CENTER);
+        imageLabel.setBorder(WindowParts.createFrame(10));
+
+        progress.setPreferredSize(new Dimension(CONTENT_WIDTH, PROGRESS_HEIGHT));
+        JPanel footer = new JPanel(new BorderLayout(0, GAP));
+        footer.add(progress, BorderLayout.NORTH);
+        footer.add(status, BorderLayout.CENTER);
+
+        JPanel content = new JPanel(new BorderLayout(0, GAP));
+        content.setBorder(BorderFactory.createCompoundBorder(ClientTheme.createLineBorder(),
+              BorderFactory.createEmptyBorder(14, 16, 12, 16)));
+        content.add(heading, BorderLayout.NORTH);
+        content.add(imageLabel, BorderLayout.CENTER);
+        content.add(footer, BorderLayout.SOUTH);
+        return content;
+    }
+
+    /**
+     * @param folder the folder with the pictures
+     *
+     * @return the picture that the operator has chosen in the server wizard (PNG) or has sent (JPG), or else the
+     *       standard picture
+     */
+    static File findPicture(File folder) {
+        for (String name : List.of("mekwarssplash.png", "mekwarssplash.jpg", "mekwarssplash-standard.png")) {
+            File picture = new File(folder, name);
+            if (picture.isFile()) {
+                return picture;
+            }
+        }
+        // clients that were installed earlier only have the old picture
+        return new File(folder, "mekwarssplash.gif");
     }
 
     /**

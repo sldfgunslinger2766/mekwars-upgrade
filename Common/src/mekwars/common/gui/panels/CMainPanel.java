@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2004 Helge Richter (McWizard)
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -35,13 +35,16 @@
 package mekwars.common.gui.panels;
 
 import java.awt.Component;
+import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
 import java.io.Serial;
+import java.text.MessageFormat;
 import java.util.ResourceBundle;
 import java.util.stream.Stream;
 import javax.swing.AbstractAction;
+import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JSplitPane;
 import javax.swing.JTabbedPane;
@@ -55,6 +58,7 @@ import javax.swing.event.ChangeListener;
 import megamek.logging.MMLogger;
 import mekwars.common.BMEquipment;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.ArrowSplitPane;
 import mekwars.common.gui.CMainFrame;
 import mekwars.common.gui.SupportPrices;
 
@@ -62,16 +66,16 @@ import mekwars.common.gui.SupportPrices;
  * The top-level container panel for the MekWars client's main game window.
  * <p>
  * This is the panel that {@code CMainFrame} places in its content pane once the player is connected. It lays out the
- * whole play screen using nested {@link JSplitPane}s: a horizontal split between the tabbed content area / chat
- * (left, {@link #TabSPane}) and the side column (right, {@link #SideSPane}) containing the {@link CPlayerPanel}
- * (player summary) above the {@link CUserListPanel} (connected users list). The tabbed content area itself is a
+ * whole play screen: the bar with the values of the player ({@link CPlayerPanel}) at the top, and below it nested
+ * {@link JSplitPane}s: a horizontal split between the tabbed content area / chat (left, {@link #TabSPane}) and the
+ * {@link CUserListPanel} (connected users list, right). The tabbed content area itself is a
  * vertical split between {@link #MainTPane} (the main tab strip: HQ, Black Market, House Status, Battles, Map,
  * Rules) and the {@link CCommPanel} chat window below it.
  * <p>
  * Which optional tabs exist, and whether each one lives in the top {@link #MainTPane} row or is nested inside the
  * chat panel's own tab strip ({@code CommPanel.CommTPane}), is entirely driven by client configuration flags (e.g.
- * {@code HQ_TAB_VISIBLE}, {@code HQ_IN_TOP_ROW}) read from {@code client.getConfig()}. This class also restores
- * split-pane divider positions (also config-driven) whenever the window is resized or shown, and reacts to
+ * {@code HQ_TAB_VISIBLE}, {@code HQ_IN_TOP_ROW}) read from {@code client.getConfig()}. This class also places the
+ * dividers of the split panes when the window gets its size and when a part of it becomes visible, and reacts to
  * login/logout/reserve status changes by showing or hiding the player/user-list panels.
  */
 
@@ -81,28 +85,37 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
 
     @Serial
     private static final long serialVersionUID = -7817596095411018999L;
-    /** Horizontal split: {@link #TabSPane} (tabs + chat) on the left, {@link #SideSPane} (player/user list) on the right. */
-    private final JSplitPane MainSPane;
+    /** Horizontal split: {@link #TabSPane} (tabs + chat) on the left, {@link #UserListPanel} on the right. */
+    private final ArrowSplitPane MainSPane;
     /** Vertical split: {@link #MainTPane} (main content tabs) on top, {@link #CommPanel} (chat) below. */
-    private final JSplitPane TabSPane;
-    /** Vertical split: {@link #PlayerPanel} on top, {@link #UserListPanel} below. */
-    private final JSplitPane SideSPane;
-    /** The connected-players list shown in the lower half of {@link #SideSPane}; created once and never rebuilt. */
+    private final ArrowSplitPane TabSPane;
+    /** The connected-players list shown at the right; created once and never rebuilt. */
     private final CUserListPanel UserListPanel;
-    /** Bottom-tabbed pane holding the main content tabs (HQ, Black Market, House Status, Battles, Map, Rules). */
-    private final JTabbedPane MainTPane = new JTabbedPane(SwingConstants.BOTTOM);
+    /** The main tabs at the top of the window; also holds the channels of the chat that the player puts there. */
+    final JTabbedPane MainTPane = new JTabbedPane(SwingConstants.TOP, JTabbedPane.SCROLL_TAB_LAYOUT);
     /** Client connection/session used for config lookups and sending commands to the server. */
     private final IClient client;
-    /** Configured pixel location for the {@link #TabSPane} divider (between main tabs and chat). */
-    private final int panelDivider;
-    /** Configured pixel location for the {@link #SideSPane} divider (between player panel and user list). */
-    private final int playerPanelDivider;
-    /** Configured pixel location for the {@link #MainSPane} divider (between tab area and side column). */
-    private final int verticalPanelDivider;
-    /** Player summary panel at the top of the window (also placed at the top of {@link #SideSPane}). */
+    /** The main tabs get this part of the height; the chat gets the rest. */
+    private static final double MAIN_TABS_SHARE = 0.6;
+    private static final int PLAYER_LIST_WIDTH = 240;
+    /** A list with this width or less shows nothing. */
+    private static final int COLLAPSED_WIDTH = 20;
+    /** The part of the height that the main tabs have now; the player changes it with the divider. */
+    private double mainTabsShare = MAIN_TABS_SHARE;
+    private int playerListWidth = PLAYER_LIST_WIDTH;
+    /** The sizes for which the dividers have been placed. They tell a move by the player from one by a new size. */
+    private int placedHeight;
+    private int placedWidth;
+    /** The bar with the values of the player at the top of the window. */
     private CPlayerPanel PlayerPanel;
     /** Chat/communications panel; also hosts its own nested tab strip ({@code CommTPane}) for tabs configured to live there instead of {@link #MainTPane}. */
     private CCommPanel CommPanel;
+    /** Shows the chat again if the player has switched it off in the configuration, and tells about new messages. */
+    private final JButton chatButton = new JButton();
+    /** The player has made the list of players as narrow as possible, such as with the arrow of its divider. */
+    private boolean isListCollapsed;
+    private int newMessages;
+    private boolean isConnected;
     /** HQ (Command Center / Hangars) tab; {@code null} unless {@code HQ_TAB_VISIBLE} is set. */
     private CHQPanel HQPanel = null;
     /** Tab with the player's pilots; {@code null} unless {@code PERSONNEL_TAB_VISIBLE} is set. */
@@ -151,28 +164,31 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
         setMinimumSize(new java.awt.Dimension(620, 400));
         addComponentListener(this);
         createMainTPane(mainFrame);
+        CommPanel.setTopRow(MainTPane, this::updateVisibility);
         PlayerPanel = new CPlayerPanel(this.client);
         UserListPanel = new CUserListPanel(this.client);
         add(PlayerPanel, java.awt.BorderLayout.NORTH);
-        panelDivider = this.client.getConfig().getIntParam("PANEL_DIVIDER");
-        int sPanelDivider = this.client.getConfig().getIntParam("SPLIT_TER_SIZE");
-        playerPanelDivider = this.client.getConfig().getIntParam("PLAYER_PANEL_DIVIDER");
-        verticalPanelDivider = this.client.getConfig().getIntParam("VERTICAL_DIVIDER");
 
-        TabSPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT, MainTPane, CommPanel);
-        TabSPane.setOneTouchExpandable(true);
-        TabSPane.setDividerLocation(panelDivider);
-        TabSPane.setDividerSize(sPanelDivider);
+        TabSPane = new ArrowSplitPane(JSplitPane.VERTICAL_SPLIT, MainTPane, CommPanel);
+        TabSPane.setCanHideFirstPart(false);
+        TabSPane.addPropertyChangeListener(JSplitPane.DIVIDER_LOCATION_PROPERTY, event -> keepTabDivider());
+        TabSPane.addComponentListener(this);
 
-        SideSPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT, PlayerPanel, UserListPanel);
-        SideSPane.setOneTouchExpandable(true);
-        SideSPane.setDividerLocation(playerPanelDivider);
-        SideSPane.setDividerSize(sPanelDivider);
-        MainSPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, TabSPane, SideSPane);
-        MainSPane.setOneTouchExpandable(true);
-        MainSPane.setDividerLocation(verticalPanelDivider);
-        MainSPane.setDividerSize(sPanelDivider);
+        JPanel chatButtonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 2));
+        chatButtonPanel.add(chatButton);
+        JPanel leftPanel = new JPanel(new java.awt.BorderLayout());
+        leftPanel.add(TabSPane, java.awt.BorderLayout.CENTER);
+        leftPanel.add(chatButtonPanel, java.awt.BorderLayout.SOUTH);
+
+        MainSPane = new ArrowSplitPane(JSplitPane.HORIZONTAL_SPLIT, leftPanel, UserListPanel);
+        MainSPane.setCanHideFirstPart(false);
+        MainSPane.addPropertyChangeListener(JSplitPane.DIVIDER_LOCATION_PROPERTY, event -> keepListDivider());
+        MainSPane.addComponentListener(this);
         add(MainSPane, java.awt.BorderLayout.CENTER);
+
+        chatButton.addActionListener(event -> showChat(mainFrame));
+        CommPanel.setMessageListener(this::countNewMessage);
+        updateVisibility();
 
         CTabForwardAction forwardMainTab = new CTabForwardAction();
         getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("alt X"), "TabForward");
@@ -207,7 +223,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             tabText = client.getConfig().getParam("HQ_TAB_NAME");
             mnemonicText = client.getConfig().getParam("HQ_MNEMONIC");
 
-            if (client.getConfig().isParam("HQ_IN_TOP_ROW")) {
+            if (isInTopRow("HQ_IN_TOP_ROW")) {
                 addPanelMain(HQPanel,
                       HQSelect,
                       tabText,
@@ -233,7 +249,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             tabText = client.getConfig().getParam("BM_TAB_NAME");
             mnemonicText = client.getConfig().getParam("BM_MNEMONIC");
 
-            if (client.getConfig().isParam("BM_IN_TOP_ROW")) {
+            if (isInTopRow("BM_IN_TOP_ROW")) {
                 addPanelMain(BMPanel,
                       BMSelect,
                       tabText,
@@ -262,7 +278,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             tabText = client.getConfig().getParam("BME_TAB_NAME");
             mnemonicText = client.getConfig().getParam("BME_MNEMONIC");
 
-            if (client.getConfig().isParam("BME_IN_TOP_ROW")) {
+            if (isInTopRow("BME_IN_TOP_ROW")) {
                 addPanelMain(BMETabbed,
                       BMESelect,
                       tabText,
@@ -286,7 +302,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             tabText = client.getConfig().getParam("H_STATUS_TAB_NAME");
             mnemonicText = client.getConfig().getParam("H_STATUS_MNEMONIC");
 
-            if (client.getConfig().isParam("H_STATUS_IN_TOP_ROW")) {
+            if (isInTopRow("H_STATUS_IN_TOP_ROW")) {
                 addPanelMain(HSPanel,
                       HSSelect,
                       tabText,
@@ -310,7 +326,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             tabText = client.getConfig().getParam("BATTLE_TAB_NAME");
             mnemonicText = client.getConfig().getParam("BATTLE_MNEMONIC");
 
-            if (client.getConfig().isParam("BATTLE_IN_TOP_ROW")) {
+            if (isInTopRow("BATTLE_IN_TOP_ROW")) {
                 addPanelMain(BattlePanel,
                       BattleSelect,
                       tabText,
@@ -334,7 +350,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             MapSelect = new CMainPanel.CSelectTabAction(MapPanel);
             tabText = client.getConfig().getParam("MAP_TAB_NAME");
             mnemonicText = client.getConfig().getParam("MAP_MNEMONIC");
-            if (client.getConfig().isParam("MAP_IN_TOP_ROW")) {
+            if (isInTopRow("MAP_IN_TOP_ROW")) {
                 addPanelMain(MapPanel,
                       MapSelect,
                       tabText,
@@ -358,7 +374,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             tabText = client.getConfig().getParam("RULES_TAB_NAME");
             mnemonicText = client.getConfig().getParam("RULES_MNEMONIC");
 
-            if (client.getConfig().isParam("RULES_IN_TOP_ROW")) {
+            if (isInTopRow("RULES_IN_TOP_ROW")) {
                 addPanelMain(RulesPanel,
                       RulesSelect,
                       tabText,
@@ -395,7 +411,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
         String name = client.getConfig().getParam("PERSONNEL_TAB_NAME");
         String mnemonic = client.getConfig().getParam("PERSONNEL_MNEMONIC");
         String tooltip = PersonnelPanel.getTabTooltip(mnemonic);
-        if (client.getConfig().isParam("PERSONNEL_IN_TOP_ROW")) {
+        if (isInTopRow("PERSONNEL_IN_TOP_ROW")) {
             addPanelMain(personnelPanel, personnelSelect, name, tooltip, mnemonic, "PersonnelSelect");
         } else {
             addPanelCComm(personnelPanel, personnelSelect, name, tooltip, mnemonic, "PersonnelSelect", CommPanel);
@@ -528,7 +544,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
      * Reacts to a client login-status transition (called by the client/session logic, not a Swing listener).
      * <p>
      * When freshly transitioning into "reserve" status from a logged-out state, shows the player panel (if
-     * configured) and restores the {@link #TabSPane}/{@link #SideSPane} divider positions. When transitioning to
+     * configured) and restores the {@link #TabSPane} divider position. When transitioning to
      * disconnected or logged-out, hides the player panel and marks the user list as logged out. In all cases,
      * {@link #MainTPane} is hidden entirely while disconnected.
      *
@@ -545,8 +561,8 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
                     PlayerPanel.setVisible(true);
                 }
 
-                TabSPane.setDividerLocation(panelDivider);
-                SideSPane.setDividerLocation(playerPanelDivider);
+                placeTabDivider();
+                placeListDivider();
             }
         }
 
@@ -556,7 +572,144 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             PlayerPanel.setVisible(false);
         }
 
-        MainTPane.setVisible(status != IClient.STATUS_DISCONNECTED);
+        isConnected = (status != IClient.STATUS_DISCONNECTED);
+        MainTPane.setVisible(isConnected);
+        updateVisibility();
+    }
+
+    private void placeTabDivider() {
+        int height = TabSPane.getHeight();
+        placedHeight = 0;
+        if (height > 0) {
+            TabSPane.setDividerLocation((int) Math.round(height * mainTabsShare));
+            placedHeight = height;
+        }
+    }
+
+    private void placeListDivider() {
+        int width = MainSPane.getWidth();
+        placedWidth = 0;
+        if (width > 0) {
+            MainSPane.setDividerLocation(Math.max(width / 2, width - playerListWidth));
+            placedWidth = width;
+        }
+    }
+
+    /** Remembers where the player has dragged the divider, so that it stays there when the window gets another size. */
+    private void keepTabDivider() {
+        int height = TabSPane.getHeight();
+        if ((height > 0) && (height == placedHeight) && MainTPane.isVisible() && CommPanel.isVisible()) {
+            mainTabsShare = Math.clamp((double) TabSPane.getDividerLocation() / height, 0, 1);
+            if ((newMessages > 0) && !TabSPane.isSecondPartHidden()) {
+                newMessages = 0;
+                updateChatButton();
+            }
+        }
+    }
+
+    private void keepListDivider() {
+        int width = MainSPane.getWidth();
+        if ((width > 0) && (width == placedWidth) && UserListPanel.isVisible()) {
+            playerListWidth = Math.max(0, width - MainSPane.getDividerLocation());
+            boolean isCollapsed = playerListWidth <= (MainSPane.getDividerSize() + COLLAPSED_WIDTH);
+            if (isCollapsed != isListCollapsed) {
+                isListCollapsed = isCollapsed;
+                placeLogoAndActivateButton();
+            }
+        }
+    }
+
+    private void placeDividers() {
+        if (TabSPane.getHeight() != placedHeight) {
+            placeTabDivider();
+        }
+        if (MainSPane.getWidth() != placedWidth) {
+            placeListDivider();
+        }
+    }
+
+    /** A tab is also in the main row if the chat is hidden, because the player could not reach it otherwise. */
+    private boolean isInTopRow(String setting) {
+        return client.getConfig().isParam(setting) || !client.getConfig().isParam("SHOW_CHAT");
+    }
+
+    /**
+     * Shows or hides the chat and the list of players as the player has chosen. Without a connection the chat is always
+     * visible, because it is then the only part of the window and tells the player what happens. With all tabs in the top
+     * row, the chat area is empty and not visible.
+     */
+    private void updateVisibility() {
+        // the top row is only visible with a connection
+        CommPanel.arrangeChannels(isConnected);
+        boolean isChatUsed = client.getConfig().isParam("SHOW_CHAT") && (CommPanel.CommTPane.getTabCount() > 0);
+        boolean isChatVisible = isChatUsed || !isConnected;
+        boolean isChatChanged = CommPanel.isVisible() != isChatVisible;
+        CommPanel.setVisible(isChatVisible);
+        if (isChatVisible) {
+            if (!TabSPane.isSecondPartHidden()) {
+                newMessages = 0;
+            }
+            if (isChatChanged) {
+                placeTabDivider();
+            }
+        }
+
+        boolean isListVisible = client.getConfig().isParam("SHOW_PLAYER_LIST");
+        boolean isListChanged = UserListPanel.isVisible() != isListVisible;
+        UserListPanel.setVisible(isListVisible);
+        if (isListVisible && isListChanged) {
+            placeListDivider();
+        }
+        placeLogoAndActivateButton();
+        boolean isChatHidden = !client.getConfig().isParam("SHOW_CHAT");
+        chatButton.getParent().setVisible(isConnected && isChatHidden);
+        updateChatButton();
+        revalidate();
+    }
+
+    /** They belong to the list of players, and are in the bar at the top if the player does not see the list. */
+    private void placeLogoAndActivateButton() {
+        boolean isListVisible = UserListPanel.isVisible() && !isListCollapsed;
+        if (isListVisible) {
+            UserListPanel.addLogo(PlayerPanel.getLogoView());
+        } else {
+            PlayerPanel.addLogo();
+        }
+        if (PlayerPanel.isVisible() && !isListVisible) {
+            PlayerPanel.addActivateButton(UserListPanel.getActivateButton());
+        } else {
+            UserListPanel.addActivateButton();
+        }
+        revalidate();
+    }
+
+    JButton getChatButton() {
+        return chatButton;
+    }
+
+    private void updateChatButton() {
+        String key = (newMessages > 0) ? "chat.newMessages" : "chat.show";
+        String showText = MessageFormat.format(MESSAGES.getString(key), newMessages);
+        chatButton.setText(showText);
+        TabSPane.setTexts(showText, MESSAGES.getString("chat.hide"));
+        chatButton.setToolTipText(MESSAGES.getString("chat.show.tooltip"));
+    }
+
+    private void countNewMessage() {
+        if (!CommPanel.isVisible() || TabSPane.isSecondPartHidden()) {
+            newMessages++;
+            updateChatButton();
+        }
+    }
+
+    private void showChat(CMainFrame mainFrame) {
+        Component selectedTab = MainTPane.getSelectedComponent();
+        client.getConfig().setParam("SHOW_CHAT", "YES");
+        client.getConfig().saveConfig();
+        recreateMainTPane(mainFrame);
+        if ((selectedTab != null) && (MainTPane.indexOfComponent(selectedTab) >= 0)) {
+            MainTPane.setSelectedComponent(selectedTab);
+        }
     }
 
     /**
@@ -604,7 +757,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
         return PlayerPanel;
     }
 
-    /** Replaces the player summary panel reference. Note: does not re-add it to {@link #SideSPane}'s layout. */
+    /** Replaces the player summary panel reference. Note: does not add it to the window. */
     public void setPlayerPanel(CPlayerPanel panel) {
         PlayerPanel = panel;
     }
@@ -622,11 +775,6 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
     /** @return the outer horizontal split pane between the tab area and the side column. */
     public JSplitPane getMainSPane() {
         return MainSPane;
-    }
-
-    /** @return the vertical split pane between {@link #PlayerPanel} and {@link #UserListPanel}. */
-    public JSplitPane getSideSPane() {
-        return SideSPane;
     }
 
     /** @return the connected-users list panel. */
@@ -713,36 +861,29 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             return;
         }
 
+        CommPanel.showSelectedTab(MainTPane);
         if (MainTPane.getSelectedComponent() == CommPanel) {
             CommPanel.getInputField().requestFocusInWindow();
         }
     }
 
     /**
-     * {@link ComponentListener} callback: re-applies the three config-defined divider locations whenever this
-     * panel is resized, since Swing split panes otherwise tend to keep a stale/relative divider position that no
-     * longer matches the configured layout after a resize.
+     * {@link ComponentListener} callback: places the dividers again when the window or a part of it has another size: the
+     * main tabs keep their share of the height, and the list of players keeps its width.
      */
     @Override
     public void componentResized(ComponentEvent componentEvent) {
-        TabSPane.setDividerLocation(panelDivider);
-        SideSPane.setDividerLocation(playerPanelDivider);
-        MainSPane.setDividerLocation(verticalPanelDivider);
+        placeDividers();
     }
 
     /** {@link ComponentListener} callback; intentionally a no-op (move events don't affect layout here). */
     @Override
     public void componentMoved(ComponentEvent componentEvent) {}
 
-    /**
-     * {@link ComponentListener} callback: re-applies the three config-defined divider locations when this panel is
-     * shown (e.g. after being hidden while disconnected), for the same reason as {@link #componentResized}.
-     */
+    /** {@link ComponentListener} callback: see {@link #componentResized}. */
     @Override
     public void componentShown(ComponentEvent componentEvent) {
-        TabSPane.setDividerLocation(panelDivider);
-        SideSPane.setDividerLocation(playerPanelDivider);
-        MainSPane.setDividerLocation(verticalPanelDivider);
+        placeDividers();
     }
 
     /** {@link ComponentListener} callback; intentionally a no-op (nothing needs to react to being hidden). */
@@ -801,7 +942,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             tabText = client.getConfig().getParam("HQ_TAB_NAME");
             mnemonicText = client.getConfig().getParam("HQ_MNEMONIC");
 
-            if (client.getConfig().isParam("HQ_IN_TOP_ROW")) {
+            if (isInTopRow("HQ_IN_TOP_ROW")) {
                 addPanelMain(HQPanel,
                       HQSelect,
                       tabText,
@@ -830,7 +971,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             tabText = client.getConfig().getParam("BM_TAB_NAME");
             mnemonicText = client.getConfig().getParam("BM_MNEMONIC");
 
-            if (client.getConfig().isParam("BM_IN_TOP_ROW")) {
+            if (isInTopRow("BM_IN_TOP_ROW")) {
                 addPanelMain(BMPanel,
                       BMSelect,
                       tabText,
@@ -862,7 +1003,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             tabText = client.getConfig().getParam("BME_TAB_NAME");
             mnemonicText = client.getConfig().getParam("BME_MNEMONIC");
 
-            if (client.getConfig().isParam("BME_IN_TOP_ROW")) {
+            if (isInTopRow("BME_IN_TOP_ROW")) {
                 addPanelMain(BMETabbed,
                       BMSelect,
                       tabText,
@@ -891,7 +1032,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             tabText = client.getConfig().getParam("H_STATUS_TAB_NAME");
             mnemonicText = client.getConfig().getParam("H_STATUS_MNEMONIC");
 
-            if (client.getConfig().isParam("H_STATUS_IN_TOP_ROW")) {
+            if (isInTopRow("H_STATUS_IN_TOP_ROW")) {
                 addPanelMain(HSPanel,
                       HSSelect,
                       tabText,
@@ -918,7 +1059,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             tabText = client.getConfig().getParam("BATTLE_TAB_NAME");
             mnemonicText = client.getConfig().getParam("BATTLE_MNEMONIC");
 
-            if (client.getConfig().isParam("BATTLE_IN_TOP_ROW")) {
+            if (isInTopRow("BATTLE_IN_TOP_ROW")) {
                 addPanelMain(BattlePanel,
                       BattleSelect,
                       tabText,
@@ -948,7 +1089,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             tabText = client.getConfig().getParam("MAP_TAB_NAME");
             mnemonicText = client.getConfig().getParam("MAP_MNEMONIC");
 
-            if (client.getConfig().isParam("MAP_IN_TOP_ROW")) {
+            if (isInTopRow("MAP_IN_TOP_ROW")) {
                 addPanelMain(MapPanel,
                       MapSelect,
                       tabText,
@@ -975,7 +1116,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             tabText = client.getConfig().getParam("RULES_TAB_NAME");
             mnemonicText = client.getConfig().getParam("RULES_MNEMONIC");
 
-            if (client.getConfig().isParam("RULES_IN_TOP_ROW")) {
+            if (isInTopRow("RULES_IN_TOP_ROW")) {
                 addPanelMain(RulesPanel,
                       RulesSelect,
                       tabText,
@@ -993,6 +1134,7 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
             }
         }
 
+        updateVisibility();
         MainTPane.addChangeListener(this);
     }
 

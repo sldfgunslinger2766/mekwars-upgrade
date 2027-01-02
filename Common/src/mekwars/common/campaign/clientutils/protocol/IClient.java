@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -106,6 +106,8 @@ public interface IClient {
     /** Status code: connected but logged out (no active session). */
     int STATUS_LOGGED_OUT = 1;
     /** Status code: logged in but held in reserve (not actively fighting). */
+    /** The setting of the server for the names "Reserve" and "Active" in place of garrison and looking for a game. */
+    String CLASSIC_STATES_SETTING = "UseReserveAndActive";
     int STATUS_RESERVE = 2;
     /** Status code: logged in and actively available. */
     int STATUS_ACTIVE = 3;

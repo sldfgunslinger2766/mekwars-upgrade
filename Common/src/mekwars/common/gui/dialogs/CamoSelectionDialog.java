@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -49,328 +49,314 @@
 
 package mekwars.common.gui.dialogs;
 
+import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.Image;
-import java.awt.Toolkit;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.io.IOException;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.io.Serial;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
+import java.text.MessageFormat;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
-import java.util.TreeMap;
-import java.util.stream.Stream;
 import javax.swing.*;
-import javax.swing.event.ListSelectionEvent;
-import javax.swing.event.ListSelectionListener;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 
+import jakarta.annotation.Nullable;
 import megamek.common.icons.Camouflage;
 import megamek.common.units.Entity;
-import megamek.logging.MMLogger;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.GUIClientConfig;
-import mekwars.common.gui.MekInfo;
+import mekwars.common.gui.WindowParts;
 import mekwars.common.util.UnitUtils;
 
 /**
- * Modal dialog that lets a player choose their client-wide unit camouflage pattern (stored in the client config
- * under {@code UNIT_CAMO}).
- * <p>
- * Presents a scrollable list of every image file (png/jpeg/jpg/gif) found in {@code ./data/images/camo} and its
- * subfolders (named by their path below that folder, with {@code /} between the parts), plus a
- * "no camouflage" entry, alongside a live side-by-side preview: the "Old Camo" panel shows a representative unit
- * (a random unit from the player's hangar, or a freshly-generated placeholder if the hangar is empty) rendered
- * with the player's current camo, and the "New Camo" panel re-renders the same unit with whatever pattern is
- * currently highlighted in the list. Loaded/scaled camo images are cached in {@link #camos} so re-selecting a
- * pattern doesn't reload it from disk.
- * <p>
- * Pressing OK (only if a different pattern than the original was chosen) persists the new camo to the client
- * config, reloads the relevant image resource, and refreshes the main window's HQ panel so the change is
- * reflected immediately; pressing Cancel (or re-selecting the original camo) simply disposes the dialog with no
- * changes applied.
+ * The window in which players choose the camouflage of their units (setting {@code UNIT_CAMO}). At the left are the
+ * factions, in the middle the pictures, and at the right units of the player in the camouflage of today and in the new
+ * one. The player can also search all pictures.
  */
-public class CamoSelectionDialog extends JDialog implements ListSelectionListener, ActionListener {
+public class CamoSelectionDialog extends JDialog {
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.common.gui.dialogs.CamoSelectionDialog");
-    private final static MMLogger LOGGER = MMLogger.create(CamoSelectionDialog.class);
-
-    /**
-     * Serialization id for this {@link JDialog} subclass.
-     */
     @Serial
     private static final long serialVersionUID = 491308053668750747L;
-    /** The camo pattern in effect when the dialog was opened; used to detect whether OK actually changed anything. */
-    private final String originalCamo;
-    /** Back-link to the client used to read/write config, and to refresh the GUI after a change is applied. */
-    private final IClient client;
-    /** Action command string used by the OK button so {@link #actionPerformed} can identify it. */
-    private final String okayCommand = "Okay";
-    /** Cache of camo file name to loaded {@link ImageIcon} (or the placeholder string {@code "filler"} until
-     *  the image has actually been loaded and scaled on first selection). */
-    private TreeMap<String, Object> camos;
-    /** List box of available camo file names (plus the "no camouflage" entry). */
-    private JList<String> camoList;
-    /** Preview widget showing the sample unit rendered with the currently-highlighted camo pattern. */
-    private MekInfo newCamo;
-    /** The sample unit entity used to render both the "old" and "new" camo previews. */
-    private Entity newEntity;
+    private static final Dimension SIZE = new Dimension(1000, 640);
+    private static final Dimension CELL = new Dimension(108, 102);
+    private static final int GAP = 8;
+    private static final int GROUPS_WIDTH = 210;
+    private static final int PREVIEW_UNITS = 3;
+    private static final Path FOLDER = Path.of(GUIClientConfig.CAMO_PATH);
 
-    // CONSTRUCTOR
+    /** One line of the list of factions; the name is empty for all pictures. */
+    private record Group(String name, long count) {
+        @Override
+        public String toString() {
+            return MessageFormat.format(MESSAGES.getString("group"), name.isEmpty() ? MESSAGES.getString("all") : name, count);
+        }
+    }
+
+    private final transient IClient client;
+    private final String originalCamo;
+    private final transient CamoCatalog catalog = CamoCatalog.read(FOLDER);
+    private final transient CamoPictures pictures;
+    private final JList<Group> groupList = new JList<>();
+    private final JList<String> camoList = new JList<>();
+    private final JTextField searchField = new JTextField();
+    private final JLabel countLabel = WindowParts.createNote(" ");
+    private final JLabel titleLabel = new JLabel(" ");
+    private final JLabel groupLabel = WindowParts.createNote(" ");
+    private final JButton applyButton = new JButton(MESSAGES.getString("apply"));
+    private final transient CamoPreview newPreview;
+    private String chosenCamo;
+
     /**
-     * Builds and displays the camo selection dialog, loading the camo file list from disk and setting up the
-     * old/new preview panels.
-     * <p>
-     * If a representative unit entity cannot be obtained (see {@link UnitUtils#createOMG()} as the fallback
-     * when the player's hangar is empty), an error is logged and the dialog disposes itself immediately without
-     * finishing construction of the rest of the UI.
-     *
-     * @param parent owning frame, used for centering the dialog (though {@code setLocationRelativeTo(null)} is
-     *               actually used at the end of construction, centering on the screen rather than the parent).
-     * @param client active client connection; supplies the player's hangar/current camo config and applies the
-     *               chosen camo back to the client on OK.
+     * @param parent the window in front of which this one opens
+     * @param client the client with the units and the settings of the player
      */
     public CamoSelectionDialog(JFrame parent, IClient client) {
-
-        // init superclass
-        super(parent, "Select Camo Pattern", true);
-
-        // save the client
+        super(parent, MESSAGES.getString("title"), true);
         this.client = client;
+        originalCamo = client.getConfig().getParam("UNIT_CAMO");
+        chosenCamo = originalCamo;
+        pictures = new CamoPictures(FOLDER, camoList::repaint);
 
-        // save the original camo
-        originalCamo = client.getConfigParam("UNIT_CAMO");
+        List<Entity> units = findUnits();
+        newPreview = new CamoPreview(units);
+        CamoPreview oldPreview = new CamoPreview(units);
+        oldPreview.setCamo(loadPicture(originalCamo));
 
-        // set up entities used to render the "before"/"after" camo previews
-        Entity oldEntity;
+        setUpGroups();
+        setUpCamos();
+        JPanel content = new JPanel(new BorderLayout(GAP, GAP));
+        content.setBorder(BorderFactory.createEmptyBorder(GAP, GAP, GAP, GAP));
+        content.add(createSearchPanel(), BorderLayout.NORTH);
+        JScrollPane groupPane = new JScrollPane(groupList);
+        groupPane.setPreferredSize(new Dimension(GROUPS_WIDTH, 0));
+        content.add(groupPane, BorderLayout.WEST);
+        JScrollPane camoPane = new JScrollPane(camoList, ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS,
+              ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        camoPane.getVerticalScrollBar().setUnitIncrement(CELL.height / 2);
+        content.add(camoPane, BorderLayout.CENTER);
+        content.add(createPreviewPanel(oldPreview), BorderLayout.EAST);
+        content.add(createButtons(), BorderLayout.SOUTH);
+        setContentPane(content);
 
-        try {
-            // show a random unit from the player's hangar
-            CUnit toShow = null;
-            int hangarSize = client.getPlayer().getHangar().size();
-
-            if (hangarSize > 0) {
-                java.util.Random r = new java.util.Random();
-                toShow = client.getPlayer().getHangar().get(r.nextInt(hangarSize));
-            }
-
-            if (toShow != null) {
-                oldEntity = toShow.getEntity();
-                newEntity = toShow.getEntity();
-            } else {
-                oldEntity = UnitUtils.createOMG();// new
-                newEntity = UnitUtils.createOMG();// new
-            }
-        } catch (Exception e) {
-            LOGGER.error(e, "Unable to get Old or New Entity: {}", e.getLocalizedMessage());
-            dispose();
-            return;
-        }
-
-        // set up the buttons
-        JButton okayButton = new JButton(MESSAGES.getString("ok"));
-        okayButton.setActionCommand(okayCommand);
-        okayButton.addActionListener(this);
-
-        JButton cancelButton = new JButton(MESSAGES.getString("cancel"));
-        cancelButton.addActionListener(this);
-
-        // Create a list model and add NO CAMO
-        DefaultListModel<String> listModel = new DefaultListModel<>();
-        listModel.addElement(Camouflage.NO_CAMOUFLAGE);
-
-        // Get camo file names.
-        camos = new TreeMap<>();
-        for (String camoName : findCamoNames(Path.of("data/images/camo"))) {
-            camos.put(camoName, "filler");
-            listModel.addElement(camoName);
-        }
-
-        // create the "old camo" icon.
-        JPanel oldPanel = new JPanel();
-        oldPanel.setLayout(new BoxLayout(oldPanel, BoxLayout.Y_AXIS));
-
-        JLabel oldHeader = new JLabel(MESSAGES.getString("oldCamo"), SwingConstants.CENTER);
-        oldHeader.setAlignmentX(Component.CENTER_ALIGNMENT);
-        oldPanel.add(oldHeader);
-
-        String oldCamoName = client.getConfig().getParam("UNIT_CAMO");
-        Image oldCamoImage = Toolkit.getDefaultToolkit().getImage(String.format("./data/images/camo/%s", oldCamoName));
-        // QUIRK: getScaledInstance's return value (the actual scaled image) is discarded here, so this call has
-        // no effect - oldCamoImage below is still the original, unscaled image. The same pattern recurs in
-        // valueChanged(). The 84x72 target size is instead only enforced by the MekInfo/JPanel's minimum size.
-        oldCamoImage.getScaledInstance(84, 72, Image.SCALE_FAST);
-        camos.remove(oldCamoName);// remove the old
-        ImageIcon oldCamoIcon = new ImageIcon(oldCamoImage);
-        camos.put(oldCamoName, oldCamoIcon);
-
-        MekInfo oldCamo = new MekInfo(oldCamoIcon);
-        oldCamo.setUnit(oldEntity);
-        oldCamo.setMinimumSize(new Dimension(84, 72));
-        oldPanel.add(oldCamo);
-
-        // Create the "new camo" icon.
-        JPanel newPanel = new JPanel();
-        newPanel.setLayout(new BoxLayout(newPanel, BoxLayout.Y_AXIS));
-        JLabel newHeader = new JLabel(MESSAGES.getString("newCamo"), SwingConstants.CENTER);
-        newHeader.setAlignmentX(Component.CENTER_ALIGNMENT);
-        newPanel.add(newHeader);
-
-        newCamo = new MekInfo(new ImageIcon());
-        newCamo.setUnit(newEntity);
-        newCamo.setMinimumSize(new Dimension(84, 72));
-        newPanel.add(newCamo);
-
-        // create a panel to hold the icons.
-        JPanel iconPanel = new JPanel();
-        iconPanel.setLayout(new BoxLayout(iconPanel, BoxLayout.Y_AXIS));
-        iconPanel.add(oldPanel);
-        iconPanel.add(new JLabel("\n "));// spacer
-        iconPanel.add(new JLabel("\n "));// spacer
-        iconPanel.add(newPanel);
-
-        // create the actual list and put it in a scroll pane
-        camoList = new JList<>(listModel);
-        camoList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        camoList.setLayoutOrientation(JList.VERTICAL);
-        camoList.setVisibleRowCount(-1);
-        // holds the JList
-        JScrollPane scrollPane = new JScrollPane(camoList);
-        scrollPane.setAlignmentX(LEFT_ALIGNMENT);
-        scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        scrollPane.setPreferredSize(new Dimension(280, 425));
-
-        // update the "new camo" icon when an item is selected.
-        ListSelectionModel listSelectionModel = camoList.getSelectionModel();
-        listSelectionModel.addListSelectionListener(this);
-
-        // now, select the 1st camo on the list. this
-        // will trigger image placement for the new-camo-icon
-        camoList.setSelectedValue(oldCamoName, true);
-
-        // set a default button
-        getRootPane().setDefaultButton(okayButton);
-
-        // Perform the initial layout.
-        JPanel listAndIconFlow = new JPanel();
-        listAndIconFlow.add(scrollPane);
-        listAndIconFlow.add(iconPanel);
-
-        JPanel buttonFlow = new JPanel();
-        buttonFlow.add(okayButton);
-        buttonFlow.add(cancelButton);
-
-        JPanel generalLayout = new JPanel();
-        generalLayout.setLayout(new BoxLayout(generalLayout, BoxLayout.Y_AXIS));
-        generalLayout.add(listAndIconFlow);
-        generalLayout.add(buttonFlow);
-        getContentPane().add(generalLayout);
-        pack();
-        setResizable(false);
-
-        // center the dialog.
-        setLocationRelativeTo(null);
-
+        // closes the window with the Escape key
+        getRootPane().registerKeyboardAction(event -> dispose(), KeyStroke.getKeyStroke("ESCAPE"),
+              JComponent.WHEN_IN_FOCUSED_WINDOW);
+        getRootPane().setDefaultButton(applyButton);
+        setSize(SIZE);
+        setLocationRelativeTo(parent);
+        // the scroll pane needs its size before it can show the camouflage of today
+        validate();
+        showCamo(originalCamo);
     }
 
-    /**
-     * Finds every camo image in a folder and its subfolders.
-     *
-     * @param camoFolder the folder to search
-     *
-     * @return the sorted paths of the images, relative to the folder and separated by {@code /}
-     */
-    private static List<String> findCamoNames(Path camoFolder) {
-        try (Stream<Path> paths = Files.walk(camoFolder)) {
-            return paths.map(path -> camoFolder.relativize(path).toString().replace('\\', '/'))
-                         .filter(name -> name.toLowerCase().matches(".*\\.(png|jpeg|jpg|gif)"))
-                         .sorted()
-                         .toList();
-        } catch (IOException | UncheckedIOException ex) {
-            LOGGER.warn(ex, "Unable to list the camo images in {}. Check that the folder exists.", camoFolder);
-            return List.of();
-        }
-    }
-
-    /**
-     * Handles both the OK and Cancel buttons (Cancel has no action command set, so it falls through to the
-     * final {@code dispose()} without applying anything).
-     * <p>
-     * On OK, only if the currently-selected camo differs from {@link #originalCamo}: persists the new pattern
-     * to the client config, reloads the camo image resource, and refreshes the main window (re-selects its
-     * first tab and reinitializes the HQ panel) so the change is visible immediately. If the selection matches
-     * the original camo, nothing is applied - the dialog simply closes.
-     */
     @Override
-    public void actionPerformed(ActionEvent event) {
-        String command = event.getActionCommand();
+    public void dispose() {
+        pictures.close();
+        super.dispose();
+    }
 
-        // accepted the change, so push it back to the ConfigDialog
-        String currCamo = camoList.getSelectedValue();
-        if (command.equals(okayCommand) && !currCamo.equals(originalCamo)) {
-            // set and save the config
-            client.getConfig().setParam("UNIT_CAMO", currCamo);
+    /** @return some units of the player with different pictures, or a default unit for an empty hangar */
+    private List<Entity> findUnits() {
+        Map<String, Entity> units = new LinkedHashMap<>();
+        for (CUnit unit : new ArrayList<>(client.getPlayer().getHangar())) {
+            if ((unit.getEntity() != null) && (units.size() < PREVIEW_UNITS)) {
+                units.putIfAbsent(unit.getEntity().getChassis(), unit.getEntity());
+            }
+        }
+        return units.isEmpty() ? List.of(UnitUtils.createOMG()) : List.copyOf(units.values());
+    }
+
+    private void setUpGroups() {
+        DefaultListModel<Group> groups = new DefaultListModel<>();
+        groups.addElement(new Group("", catalog.camos().size()));
+        catalog.getGroups().forEach((name, count) -> groups.addElement(new Group(name, count)));
+        groupList.setModel(groups);
+        groupList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        String group = CamoCatalog.getGroup(originalCamo);
+        groupList.setSelectedIndex(0);
+        for (int index = 0; index < groups.size(); index++) {
+            if (groups.get(index).name().equals(group)) {
+                groupList.setSelectedIndex(index);
+            }
+        }
+        groupList.addListSelectionListener(event -> {
+            if (!event.getValueIsAdjusting() && !groupList.isSelectionEmpty()) {
+                // the search looks into all groups, so a click on a group ends it
+                searchField.setText("");
+                showCamos();
+            }
+        });
+    }
+
+    private void setUpCamos() {
+        camoList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        camoList.setLayoutOrientation(JList.HORIZONTAL_WRAP);
+        camoList.setVisibleRowCount(-1);
+        camoList.setFixedCellWidth(CELL.width);
+        camoList.setFixedCellHeight(CELL.height);
+        camoList.setCellRenderer(new CamoRenderer());
+        camoList.addListSelectionListener(event -> {
+            if (!event.getValueIsAdjusting() && (camoList.getSelectedValue() != null)) {
+                choose(camoList.getSelectedValue());
+            }
+        });
+        camoList.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent event) {
+                int index = camoList.locationToIndex(event.getPoint());
+                if ((event.getClickCount() == 2) && SwingUtilities.isLeftMouseButton(event) && (index >= 0)
+                          && camoList.getCellBounds(index, index).contains(event.getPoint())) {
+                    apply();
+                }
+            }
+        });
+        showCamos();
+    }
+
+    private JPanel createSearchPanel() {
+        searchField.putClientProperty("JTextField.placeholderText", MESSAGES.getString("search"));
+        searchField.putClientProperty("JTextField.showClearButton", true);
+        searchField.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent event) {
+                showCamos();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent event) {
+                showCamos();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent event) {
+                showCamos();
+            }
+        });
+        JPanel panel = new JPanel(new BorderLayout(GAP, 0));
+        panel.add(searchField, BorderLayout.CENTER);
+        panel.add(countLabel, BorderLayout.EAST);
+        return panel;
+    }
+
+    private JPanel createPreviewPanel(CamoPreview oldPreview) {
+        JPanel headings = new JPanel(new GridLayout(1, 2, GAP, 0));
+        headings.add(WindowParts.createHeading(MESSAGES.getString("oldCamo")));
+        headings.add(WindowParts.createHeading(MESSAGES.getString("newCamo")));
+        JPanel units = new JPanel(new GridLayout(1, 2, GAP, 0));
+        units.add(oldPreview);
+        units.add(newPreview);
+        JPanel names = new JPanel(new GridLayout(2, 1));
+        titleLabel.putClientProperty("FlatLaf.styleClass", "h4");
+        names.add(titleLabel);
+        names.add(groupLabel);
+
+        JPanel panel = new JPanel(new BorderLayout(0, GAP));
+        panel.setBorder(WindowParts.createFrame(GAP));
+        panel.add(headings, BorderLayout.NORTH);
+        panel.add(units, BorderLayout.CENTER);
+        panel.add(names, BorderLayout.SOUTH);
+        // long names must not change the width
+        panel.setPreferredSize(new Dimension((2 * oldPreview.getPreferredSize().width) + (4 * GAP), 0));
+        return panel;
+    }
+
+    private JPanel createButtons() {
+        JButton noneButton = new JButton(MESSAGES.getString("none"));
+        noneButton.addActionListener(event -> {
+            camoList.clearSelection();
+            choose(Camouflage.NO_CAMOUFLAGE);
+        });
+        applyButton.addActionListener(event -> apply());
+        JButton cancelButton = new JButton(MESSAGES.getString("cancel"));
+        cancelButton.addActionListener(event -> dispose());
+
+        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, GAP, 0));
+        right.add(applyButton);
+        right.add(cancelButton);
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.add(noneButton, BorderLayout.WEST);
+        panel.add(right, BorderLayout.EAST);
+        return panel;
+    }
+
+    /** Shows the pictures of the chosen group, or those that the player looks for. */
+    private void showCamos() {
+        Group group = groupList.getSelectedValue();
+        List<String> found = catalog.find((group == null) ? "" : group.name(), searchField.getText());
+        DefaultListModel<String> model = new DefaultListModel<>();
+        model.addAll(found);
+        camoList.setModel(model);
+        camoList.setSelectedValue(chosenCamo, false);
+        countLabel.setText(MessageFormat.format(MESSAGES.getString("count"), found.size()));
+    }
+
+    private void showCamo(String camo) {
+        camoList.setSelectedValue(camo, true);
+        groupList.ensureIndexIsVisible(groupList.getSelectedIndex());
+        choose(camo);
+    }
+
+    private void choose(String camo) {
+        chosenCamo = camo;
+        boolean isNone = camo.equals(Camouflage.NO_CAMOUFLAGE);
+        titleLabel.setText(isNone ? MESSAGES.getString("none") : CamoCatalog.getTitle(camo));
+        titleLabel.setToolTipText(titleLabel.getText());
+        int end = camo.lastIndexOf('/');
+        groupLabel.setText((end < 0) ? " " : camo.substring(0, end).replace("/", " / "));
+        newPreview.setCamo(loadPicture(camo));
+        applyButton.setEnabled(!camo.equals(originalCamo));
+    }
+
+    private @Nullable BufferedImage loadPicture(String camo) {
+        return (camo.isBlank() || camo.equals(Camouflage.NO_CAMOUFLAGE)) ? null : pictures.load(camo);
+    }
+
+    /** Saves the chosen camouflage and shows the units in it. */
+    private void apply() {
+        if (!chosenCamo.equals(originalCamo)) {
+            client.getConfig().setParam("UNIT_CAMO", chosenCamo);
             client.getConfig().saveConfig();
             client.setConfig();
 
-            // then reload images and update the GUI
-            client.getConfig().loadImage(GUIClientConfig.CAMO_PATH + currCamo, "CAMO", 84, 72);
+            client.getConfig().loadImage(GUIClientConfig.CAMO_PATH + chosenCamo, "CAMO", CamoPictures.WIDTH,
+                  CamoPictures.HEIGHT);
             client.getMainFrame().getMainPanel().selectFirstTab();
             client.getMainFrame().getMainPanel().getHQPanel().reinitialize();
         }
-
-        // dispose of the dialog
         dispose();
+    }
 
-    }// end actionPerformed
+    /** Draws one camouflage with its name below it. */
+    private class CamoRenderer extends DefaultListCellRenderer {
+        @Serial
+        private static final long serialVersionUID = 1L;
 
-    /**
-     * Updates the "New Camo" preview whenever the player selects a different entry in {@link #camoList}.
-     * Lazily loads and caches each camo image the first time it's selected (subsequent selections of the same
-     * pattern reuse the cached {@link ImageIcon} from {@link #camos} instead of reading the file again).
-     *
-     * @param event selection-change event from {@link #camoList}; ignored while {@link ListSelectionEvent#getValueIsAdjusting()}
-     *              is true so this only fires once the user settles on a final selection.
-     */
-    @Override
-    public void valueChanged(ListSelectionEvent event) {
-
-        // only care about the final selection, not sliders.
-        if (!event.getValueIsAdjusting()) {
-
-            // If "NO CAMO" is selected, clear the image.
-            if (camoList.getSelectedIndex() == 0) {
-                newCamo.setPreviewIcon(null);
-                newCamo.setUnit(newEntity);
-            } else {
-                // if the image hasnt been loaded and scaled
-                // yet, do the load and cache it for future use.
-                String currSelection = camoList.getSelectedValue();
-                ImageIcon currCamoIcon;
-
-                if (camos.get(currSelection).equals("filler")) {
-                    Image currCamo = Toolkit.getDefaultToolkit().getImage(String.format("./data/images/camo/%s", currSelection));
-                    // QUIRK: as in the constructor, getScaledInstance's result is discarded, so this scaling
-                    // call has no actual effect - the full-size image is what gets wrapped and cached below.
-                    currCamo.getScaledInstance(84, 72, Image.SCALE_FAST);
-                    camos.remove(currSelection);// remove the old
-                    currCamoIcon = new ImageIcon(currCamo);
-                    camos.put(currSelection, currCamoIcon);
-                } else {
-                    currCamoIcon = (ImageIcon) camos.get(currSelection);
-                }
-
-                // set the new icon.
-                newCamo.setPreviewIcon(currCamoIcon);
-                newCamo.setUnit(newEntity);
-
-            }// end else
-
-            newCamo.repaint();
+        @Override
+        public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected,
+              boolean cellHasFocus) {
+            String camo = (String) value;
+            super.getListCellRendererComponent(list, CamoCatalog.getTitle(camo), index, isSelected, cellHasFocus);
+            BufferedImage picture = pictures.get(camo);
+            // an empty picture keeps the place of one that is not loaded yet
+            setIcon(new ImageIcon((picture == null)
+                                        ? new BufferedImage(CamoPictures.WIDTH, CamoPictures.HEIGHT, BufferedImage.TYPE_INT_ARGB)
+                                        : picture));
+            setHorizontalAlignment(CENTER);
+            setHorizontalTextPosition(CENTER);
+            setVerticalTextPosition(BOTTOM);
+            setToolTipText(camo);
+            return this;
         }
-    }// end valueChanged()
-}// end CamoSelectionDialog
+    }
+}

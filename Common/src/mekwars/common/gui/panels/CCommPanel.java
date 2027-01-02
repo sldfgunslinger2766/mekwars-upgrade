@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2004 Helge Richter (McWizard)
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -48,11 +48,16 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.io.Serial;
 import java.io.StringReader;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.StringTokenizer;
 import javax.swing.*;
@@ -61,6 +66,7 @@ import javax.swing.event.ChangeListener;
 import javax.swing.text.BadLocationException;
 
 import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.clientutils.protocol.IClient;
@@ -216,6 +222,18 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
      * {@link #setChat(String, int, String)} to decide whether to preserve the user's current scroll position.
      */
     private boolean autoTextUpdate;
+    private transient Runnable messageListener = () -> {};
+    private static final String MAIL_TAB = "Mail Tab ";
+    private static final String MAIN_TOP_ROW = "MAIN_CHANNEL_IN_TOP_ROW";
+    private static final String MAIL_TOP_ROW = "PRIVATE_MAIL_IN_TOP_ROW";
+    /** The channels in the order of their tabs, with the setting that puts each of them into the top row. */
+    private final Map<JPanel, String> channelSettings = createChannelSettings();
+    /** The input fields of the channels in the top row. Those in the chat area share {@link #chatField}. */
+    private final Map<JPanel, CChatField> topRowFields = new HashMap<>();
+    /** The main tabs of the window; {@code null} if this panel is used alone. */
+    private JTabbedPane topRow;
+    private boolean isTopRowUsed;
+    private transient Runnable tabListener = () -> {};
 
     /**
      * Builds the full communications panel: constructs every channel's editor pane/scroll pane/tab, wires the
@@ -588,84 +606,196 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
      *         was aborted because a private-mail receiver could not be resolved
      */
     public boolean sendChat(String s) {
-        if (!s.startsWith(IClient.GUI_PREFIX) &&
-                  CommTPane.getSelectedIndex() == CommTPane.indexOfComponent(HMailPanel)) {
-            s = String.format("%sc hm#%s", IClient.GUI_PREFIX, s);
-        }
-        if (!s.startsWith(IClient.GUI_PREFIX) &&
-                  CommTPane.getSelectedIndex() == CommTPane.indexOfComponent(ModMailPanel)) {
-            s = String.format("%sc mm#%s", IClient.GUI_PREFIX, s);
-        }
-        if (!s.startsWith(IClient.GUI_PREFIX) &&
-                  CommTPane.getSelectedIndex() == CommTPane.indexOfComponent(RPGChannelPanel)) {
-            s = String.format("%sc ic#%s", IClient.GUI_PREFIX, s);
-        }
+        return sendChat(s, CommTPane.getSelectedComponent(), chatField);
+    }
 
-        if (!s.startsWith(IClient.GUI_PREFIX) &&
-                  !client.getConfig().isParam("USE_MULTIPLE_PM") &&
-                  CommTPane.getSelectedIndex() == CommTPane.indexOfComponent(PMailPanel)) {
-            String receiver = client.getLastQuery();
-            if (receiver != null && !receiver.isEmpty()) {
-                s = String.format("%smail %s,%s", IClient.GUI_PREFIX, receiver, s);
-            } else {
+    /** @param channel the tab for which the text is, @param field gets the text back if it cannot be sent */
+    private boolean sendChat(String s, @Nullable Component channel, CChatField field) {
+        boolean isMail = (channel == PMailPanel) || isMailTab(channel);
+        boolean isEmote = s.startsWith(String.format("%sme", IClient.GUI_PREFIX))
+              || s.startsWith(String.format("%sc me", IClient.GUI_PREFIX));
+        boolean isCommand = s.startsWith(IClient.GUI_PREFIX);
+        String receiver = "";
+        if (isMail && (isEmote || !isCommand)) {
+            receiver = isMailTab(channel) ? channel.getName().substring(MAIL_TAB.length()).trim() : client.getLastQuery();
+            if ((receiver == null) || receiver.isEmpty()) {
                 client.showInfoWindow("No receiver set.");
-                chatField.setText(s);
-                return false;
-            }
-        }
-        if (!s.startsWith(
-              IClient.GUI_PREFIX) &&
-                  client.getConfig().isParam("USE_MULTIPLE_PM") &&
-                  CommTPane.getComponent(CommTPane.getSelectedIndex()).getName() != null &&
-                  CommTPane.getComponent(CommTPane.getSelectedIndex()).getName()
-                        .startsWith("Mail Tab ")) {
-            JPanel panel = ((JPanel) CommTPane.getComponent(CommTPane.getSelectedIndex()));
-            String mailTab = "Mail Tab ";
-            String receiver = panel.getName().substring(mailTab.length()).trim();
-            if (!receiver.isEmpty()) {
-                s = String.format("%smail %s,%s", IClient.GUI_PREFIX, receiver, s);
-            } else {
-                client.showInfoWindow("No receiver set.");
-                chatField.setText(s);
+                field.setText(s);
                 return false;
             }
         }
 
-        if (s.startsWith(String.format("%sme", IClient.GUI_PREFIX)) || s.startsWith(String.format("%sc me", IClient.GUI_PREFIX))) {
-            if (CommTPane.getSelectedIndex() == CommTPane.indexOfComponent(RPGChannelPanel)) {
-                s += "|ic";
-            } else if (CommTPane.getSelectedIndex() == CommTPane.indexOfComponent(ModMailPanel)) {
-                s += "|mm";
-            } else if (CommTPane.getSelectedIndex() == CommTPane.indexOfComponent(HMailPanel)) {
-                s += "|hm";
-            } else if (!client.getConfig().isParam("USE_MULTIPLE_PM") &&
-                             CommTPane.getSelectedIndex() == CommTPane.indexOfComponent(PMailPanel)) {
-                s += "|mail";
-                String receiver = client.getLastQuery();
-                if (receiver != null && !receiver.isEmpty()) {
-                    s += String.format("|%s", receiver);
-                } else {
-                    client.showInfoWindow("No receiver set.");
-                    chatField.setText(s);
-                    return false;
-                }
-            } else if (client.getConfig().isParam("USE_MULTIPLE_PM") &&
-                             CommTPane.getComponent(CommTPane.getSelectedIndex()).getName() != null &&
-                             CommTPane.getComponent(CommTPane.getSelectedIndex()).getName().startsWith("Mail Tab ")) {
-                s += "|mail";
-                JPanel panel = ((JPanel) CommTPane.getComponent(CommTPane.getSelectedIndex()));
-                String mailTab = "Mail Tab ";
-                String receiver = panel.getName().substring(mailTab.length()).trim();
-                if (!receiver.isEmpty()) {s += String.format("|%s", receiver);} else {
-                    client.showInfoWindow("No receiver set.");
-                    chatField.setText(s);
-                    return false;
-                }
+        String text = s;
+        if (isEmote) {
+            if (channel == RPGChannelPanel) {
+                text += "|ic";
+            } else if (channel == ModMailPanel) {
+                text += "|mm";
+            } else if (channel == HMailPanel) {
+                text += "|hm";
+            } else if (isMail) {
+                text += String.format("|mail|%s", receiver);
             }
-
+        } else if (!isCommand) {
+            if (channel == HMailPanel) {
+                text = String.format("%sc hm#%s", IClient.GUI_PREFIX, s);
+            } else if (channel == ModMailPanel) {
+                text = String.format("%sc mm#%s", IClient.GUI_PREFIX, s);
+            } else if (channel == RPGChannelPanel) {
+                text = String.format("%sc ic#%s", IClient.GUI_PREFIX, s);
+            } else if (isMail) {
+                text = String.format("%smail %s,%s", IClient.GUI_PREFIX, receiver, s);
+            }
         }
-        client.processGUIInput(s);
+        client.processGUIInput(text);
         return true;
+    }
+
+    private Map<JPanel, String> createChannelSettings() {
+        Map<JPanel, String> settings = new LinkedHashMap<>();
+        settings.put(MChannelPanel, MAIN_TOP_ROW);
+        settings.put(HMailPanel, "HOUSE_MAIL_IN_TOP_ROW");
+        settings.put(RPGChannelPanel, "RPG_IN_TOP_ROW");
+        settings.put(PMailPanel, MAIL_TOP_ROW);
+        settings.put(PLogPanel, "PERSONAL_LOG_IN_TOP_ROW");
+        settings.put(SLogPanel, "SYSTEM_LOG_IN_TOP_ROW");
+        settings.put(MiscChannelPanel, "MISCELLANEOUS_IN_TOP_ROW");
+        // these two appear by themselves and have no settings of their own
+        settings.put(ModMailPanel, MAIN_TOP_ROW);
+        settings.put(ErrorLogPanel, MAIN_TOP_ROW);
+        return settings;
+    }
+
+    /**
+     * @param newTopRow the main tabs of the window, where the player can put the channels
+     * @param listener  is told when a tab appears or is closed
+     */
+    void setTopRow(JTabbedPane newTopRow, Runnable listener) {
+        topRow = newTopRow;
+        tabListener = listener;
+        topRow.addMouseListener(this);
+    }
+
+    /**
+     * Puts each channel where the player wants it: into the chat area or into the top row. In the top row, a channel has
+     * its own input field.
+     *
+     * @param isTopRowVisible {@code false} keeps all channels in the chat area
+     */
+    void arrangeChannels(boolean isTopRowVisible) {
+        isTopRowUsed = isTopRowVisible;
+        List<JPanel> channels = new ArrayList<>(channelSettings.keySet());
+        channels.addAll(getMailTabs());
+        for (JPanel channel : channels) {
+            JTabbedPane row = getRow(channel);
+            if (row == null) {
+                continue;
+            }
+            JTabbedPane target = getWantedRow(channel);
+            if (row != target) {
+                moveTab(channel, row, target);
+            }
+            updateInputField(channel, target == topRow);
+        }
+    }
+
+    /** @return the row of tabs that has this tab, or {@code null} if it is not visible */
+    private @Nullable JTabbedPane getRow(@Nullable Component tab) {
+        if (CommTPane.indexOfComponent(tab) >= 0) {
+            return CommTPane;
+        }
+        return ((topRow != null) && (topRow.indexOfComponent(tab) >= 0)) ? topRow : null;
+    }
+
+    private JTabbedPane getWantedRow(JPanel channel) {
+        String setting = channelSettings.getOrDefault(channel, MAIL_TOP_ROW);
+        return (isTopRowUsed && (topRow != null) && client.getConfig().isParam(setting)) ? topRow : CommTPane;
+    }
+
+    private void moveTab(JPanel channel, JTabbedPane from, JTabbedPane target) {
+        int index = from.indexOfComponent(channel);
+        String title = from.getTitleAt(index);
+        String toolTip = from.getToolTipTextAt(index);
+        int mnemonic = from.getDisplayedMnemonicIndexAt(index);
+        from.removeTabAt(index);
+
+        int place = (target == topRow) ? target.getTabCount() : countTabsBefore(channel);
+        target.insertTab(title, null, channel, toolTip, place);
+        if ((target == topRow) && (mnemonic >= 0)) {
+            // the keys of this panel do not work while the chat area is hidden
+            target.setMnemonicAt(place, KeyEvent.getExtendedKeyCodeForChar(title.charAt(mnemonic)));
+        }
+        target.setDisplayedMnemonicIndexAt(place, mnemonic);
+        if (title.startsWith("*")) {
+            highlightTab(target, place);
+        }
+    }
+
+    private int countTabsBefore(JPanel channel) {
+        int count = 0;
+        for (JPanel other : channelSettings.keySet()) {
+            if (other == channel) {
+                break;
+            } else if (CommTPane.indexOfComponent(other) >= 0) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private void updateInputField(JPanel channel, boolean isInTopRow) {
+        boolean isLog = (channel == PLogPanel) || (channel == SLogPanel) || (channel == MiscChannelPanel)
+              || (channel == ErrorLogPanel);
+        CChatField field = topRowFields.get(channel);
+        if (isInTopRow && !isLog) {
+            if (field == null) {
+                CChatField newField = new CChatField(this, client);
+                newField.addMouseListener(this);
+                newField.setReceiver(text -> sendChat(text, channel, newField));
+                topRowFields.put(channel, newField);
+                field = newField;
+            }
+            channel.add(field, BorderLayout.SOUTH);
+        } else if (field != null) {
+            channel.remove(field);
+        }
+        channel.revalidate();
+    }
+
+    private static boolean isMailTab(@Nullable Component tab) {
+        return (tab instanceof JPanel) && (tab.getName() != null) && tab.getName().startsWith(MAIL_TAB);
+    }
+
+    private List<JPanel> getMailTabs() {
+        List<JPanel> mailTabs = new ArrayList<>();
+        for (JTabbedPane row : (topRow == null) ? List.of(CommTPane) : List.of(CommTPane, topRow)) {
+            for (int index = 0; index < row.getTabCount(); index++) {
+                if (isMailTab(row.getComponentAt(index))) {
+                    mailTabs.add((JPanel) row.getComponentAt(index));
+                }
+            }
+        }
+        return mailTabs;
+    }
+
+    /** Closes the tab to which an input field belongs, if it is the error log or the mail of one player. */
+    void closeTab(CChatField field) {
+        closeTab((field == chatField) ? CommTPane.getSelectedComponent() : field.getParent());
+    }
+
+    private void closeTab(@Nullable Component tab) {
+        JTabbedPane row = getRow(tab);
+        if ((row != null) && isClosable(tab)) {
+            row.remove(tab);
+            if (isMailTab(tab)) {
+                topRowFields.remove(tab);
+            }
+            tabListener.run();
+        }
+    }
+
+    private boolean isClosable(@Nullable Component tab) {
+        return (tab == ErrorLogPanel) || isMailTab(tab);
     }
 
     /**
@@ -673,18 +803,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
      *         prefix {@code "Mail Tab "} (only relevant when {@code USE_MULTIPLE_PM} is enabled).
      */
     public int countMailTabs() {
-        javax.swing.JPanel panel;
-        int count = 0;
-
-        for (int pos = 0; pos < CommTPane.getTabCount(); pos++) {
-            if (CommTPane.getComponent(pos) instanceof JPanel) {
-                panel = (JPanel) CommTPane.getComponent(pos);
-                if (panel != null && panel.getName() != null && panel.getName().startsWith("Mail Tab ")) {
-                    count++;
-                }
-            }
-        }
-        return count;
+        return getMailTabs().size();
     }
 
     /**
@@ -742,6 +861,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(String.format("alt %s", mnemonic.toUpperCase())),
               String.format("Mail From %s", tabName));
         getActionMap().put(String.format("Mail From %s", tabName), LogSelect);
+        tabListener.run();
     }
 
     /**
@@ -753,47 +873,36 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
      * @return the lowest available mail-tab number
      */
     public int getNextMailTabNumber() {
-        JPanel panel;
-        int count;
         int maxTabs = client.getConfig().getIntParam("MAX_PM_TABS");
-        boolean found;
-
-        for (count = 1; count <= maxTabs; count++) {
-            found = false;
-            for (int pos = 0; pos < CommTPane.getTabCount(); pos++) {
-                if (CommTPane.getComponent(pos) instanceof JPanel) {
-                    panel = (JPanel) CommTPane.getComponent(pos);
-                    if (panel != null && panel.getName() != null && panel.getName().startsWith("Mail Tab ")) {
-                        String tabText = CommTPane.getTitleAt(pos).trim();
-
-                        if (tabText.startsWith("*")) {
-                            tabText = tabText.substring(1);
-                        }
-
-                        if (MathUtility.parseInt(tabText.substring(0, tabText.indexOf(".")), -1) == count) {
-                            found = true;
-                            break;// no reason to continue the search.
-                        }
-                    }
-                }
-            }
-
-            if (!found) {
-                break;
-            }
+        List<Integer> usedNumbers = new ArrayList<>();
+        for (JPanel tab : getMailTabs()) {
+            JTabbedPane row = getRow(tab);
+            String title = row.getTitleAt(row.indexOfComponent(tab)).trim().replaceFirst("^\\*", "");
+            usedNumbers.add(MathUtility.parseInt(title.substring(0, title.indexOf('.')), -1));
         }
-        return count;
 
+        int number = 1;
+        while ((number <= maxTabs) && usedNumbers.contains(number)) {
+            number++;
+        }
+        return number;
     }
 
     /** @return the text currently sitting in the chat input field (not yet submitted). */
     public String getInput() {
-        return chatField.getText();
+        return getInputField().getText();
     }
 
     /** Overwrites the chat input field's text, e.g. to restore a message after a failed {@link #sendChat(String)}. */
     public void setInput(String input) {
-        chatField.setText(input);
+        getInputField().setText(input);
+    }
+
+    /**
+     * @param listener is told about every new message, except those in the logs, also while this panel is hidden
+     */
+    void setMessageListener(Runnable listener) {
+        messageListener = listener;
     }
 
     /** Convenience overload of {@link #setChat(String, int, String)} for channels that don't need a mail-tab name. */
@@ -826,14 +935,14 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
      *                message is silently dropped.
      */
     public void setChat(String s, int channel, String mailTab) {
-        int tabChannel = channel;
+        JPanel tab = MChannelPanel;
         if (channel == CHANNEL_HOUSE_MAIL) {
             if (!client.getConfig().isParam("HOUSE_MAIL_VISIBLE")) {
                 printCommLog(s, channel);
                 return;
             }
             // else
-            tabChannel = CommTPane.indexOfComponent(HMailPanel);
+            tab = HMailPanel;
         } else if (channel == CHANNEL_PRIVATE_MAIL) {
 
             if (!client.getConfig().isParam("PRIVATE_MAIL_VISIBLE")) {
@@ -846,9 +955,9 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
                     return;
                 }
                 // else
-                tabChannel = CommTPane.indexOfComponent(findMailTab(mailTab));
+                tab = findMailTab(mailTab);
             } else {
-                tabChannel = CommTPane.indexOfComponent(PMailPanel);
+                tab = PMailPanel;
             }
         } else if (channel == CHANNEL_PERSONAL_LOG) {
             if (!client.getConfig().isParam("PERSONAL_LOG_VISIBLE")) {
@@ -856,38 +965,38 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
                 return;
             }
             // else
-            tabChannel = CommTPane.indexOfComponent(PLogPanel);
+            tab = PLogPanel;
         } else if (channel == CHANNEL_SYSTEM_LOG) {
             if (!client.getConfig().isParam("SYSTEM_LOG_VISIBLE")) {
                 printCommLog(s, channel);
                 return;
             }
             // else
-            tabChannel = CommTPane.indexOfComponent(SLogPanel);
+            tab = SLogPanel;
         } else if (channel == CHANNEL_MISC) {
             if (!client.getConfig().isParam("MISCELLANEOUS_VISIBLE")) {
                 printCommLog(s, channel);
                 return;
             }
             // else
-            tabChannel = CommTPane.indexOfComponent(MiscChannelPanel);
+            tab = MiscChannelPanel;
         } else if (channel == CHANNEL_MOD) {
-            if (CommTPane.indexOfComponent(ModMailPanel) == -1) {
+            if (getRow(ModMailPanel) == null) {
                 createModTab();
             }
-            tabChannel = CommTPane.indexOfComponent(ModMailPanel);
+            tab = ModMailPanel;
         } else if (channel == CHANNEL_ERROR) {
-            if (CommTPane.indexOfComponent(ErrorLogPanel) == -1) {
+            if (getRow(ErrorLogPanel) == null) {
                 createErrorTab();
             }
-            tabChannel = CommTPane.indexOfComponent(ErrorLogPanel);
+            tab = ErrorLogPanel;
         } else if (channel == CHANNEL_RPG) {
             if (!client.getConfig().isParam("RPG_VISIBLE")) {
                 printCommLog(s, channel);
                 return;
             }
             // else
-            tabChannel = CommTPane.indexOfComponent(RPGChannelPanel);
+            tab = RPGChannelPanel;
         }
 
         JEditorPane editorPane = getEditorPane(channel, mailTab);
@@ -900,16 +1009,24 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
             scrollbar = getScrollPane(channel, mailTab).getVerticalScrollBar();
         }
 
+        boolean isLog = (channel == CHANNEL_PERSONAL_LOG) || (channel == CHANNEL_SYSTEM_LOG)
+                              || (channel == CHANNEL_MISC) || (channel == CHANNEL_ERROR);
+        JTabbedPane row = getRow(tab);
+        // a message in the top row does not need the chat area
+        if (!isLog && ((topRow == null) || (row != topRow))) {
+            messageListener.run();
+        }
+
         int oldSize = editorPane.getDocument().getLength();
         boolean scroll = true;
-        if (CommTPane.getSelectedIndex() != -1 && CommTPane.getSelectedIndex() != tabChannel) {
-            String title = CommTPane.getTitleAt(tabChannel);
+        if ((row != null) && (row.getSelectedComponent() != null) && (row.getSelectedComponent() != tab)) {
+            int index = row.indexOfComponent(tab);
+            String title = row.getTitleAt(index);
             if (!title.startsWith("*")) {
-                int mnemo = CommTPane.getDisplayedMnemonicIndexAt(tabChannel);
-                mnemo++;
-                CommTPane.setTitleAt(tabChannel, String.format("*%s", title));
-                CommTPane.setDisplayedMnemonicIndexAt(tabChannel, mnemo);
-                highlightTab(tabChannel);
+                int mnemonic = row.getDisplayedMnemonicIndexAt(index);
+                row.setTitleAt(index, String.format("*%s", title));
+                row.setDisplayedMnemonicIndexAt(index, (mnemonic < 0) ? mnemonic : (mnemonic + 1));
+                highlightTab(row, index);
             }
         }
         // if scrollbar was moved up, add text, but keep scrollbar as it is,
@@ -998,14 +1115,9 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
      * @return the matching tab panel, or {@code null} if no such tab is currently open
      */
     public JPanel findMailTab(String tabName) {
-        JPanel panel;
-
-        for (int pos = 0; pos < CommTPane.getTabCount(); pos++) {
-            if (CommTPane.getComponent(pos) instanceof JPanel) {
-                panel = (JPanel) CommTPane.getComponent(pos);
-                if (panel != null && panel.getName() != null && panel.getName().equals(String.format("Mail Tab %s", tabName))) {
-                    return panel;
-                }
+        for (JPanel tab : getMailTabs()) {
+            if (tab.getName().equals(MAIL_TAB + tabName)) {
+                return tab;
             }
         }
         return null;
@@ -1030,7 +1142,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         ModMailSelect = new CCommPanel.CSelectTabAction(ModMailPanel);
         getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("alt O"), "ModMailSelect");
         getActionMap().put("ModMailSelect", ModMailSelect);
-
+        tabListener.run();
     }
 
     /**
@@ -1050,6 +1162,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         ErrorLogSelect = new CCommPanel.CSelectTabAction(ErrorLogPanel);
         getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("alt R"), "ErrorLogSelect");
         getActionMap().put("ErrorLogSelect", ErrorLogSelect);
+        tabListener.run();
     }
 
     /**
@@ -1155,14 +1268,18 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         return null;
     }
 
-    /** @return the chat input field, as a plain {@link JTextField} reference. */
+    /** @return the input field of the main channel, as a plain {@link JTextField} reference. */
     public JTextField getInputField() {
-        return chatField;
+        boolean isInTopRow = (topRow != null) && (getRow(MChannelPanel) == topRow);
+        return isInTopRow ? topRowFields.getOrDefault(MChannelPanel, chatField) : chatField;
     }
 
     /** Moves keyboard focus to the chat input field. */
     public void focusInputField() {
-        chatField.requestFocusInWindow(); // pass focus to input field
+        if ((topRow != null) && (getRow(MChannelPanel) == topRow)) {
+            topRow.setSelectedComponent(MChannelPanel);
+        }
+        getInputField().requestFocusInWindow();
     }
 
     /** @return the index of the given tab panel within {@link #CommTPane}, or -1 if it isn't a tab. */
@@ -1180,46 +1297,43 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
      */
     @Override
     public void stateChanged(ChangeEvent changeEvent) {
-        int index = CommTPane.getSelectedIndex();
-        if (changeEvent.getSource() == CommTPane) // watch CommTPane changes
-        {
-            if (index == -1) {
-                return;
-            }
+        if (changeEvent.getSource() == CommTPane) {
+            showSelectedTab(CommTPane);
+        }
+    }
 
-            String title = CommTPane.getTitleAt(CommTPane.getSelectedIndex()); // get
-            if (title.startsWith("*")) // if selected tab is marked with "*",
-            // remove mark and change color
-            {
-                int mnemo = CommTPane.getDisplayedMnemonicIndexAt(index);
-                mnemo--;
-                CommTPane.setTitleAt(index, title.substring(1));
-                CommTPane.setDisplayedMnemonicIndexAt(index, mnemo);
-                CommTPane.setForegroundAt(index, null);
-                CommTPane.setBackgroundAt(index, null);
-            }
-            chatField.requestFocusInWindow(); // pass focus to input field
+    /**
+     * Removes the mark for new messages from the selected tab and moves the focus to its input field.
+     *
+     * @param row the chat area or the top row
+     */
+    void showSelectedTab(JTabbedPane row) {
+        int index = row.getSelectedIndex();
+        if (index == -1) {
+            return;
+        }
+
+        String title = row.getTitleAt(index);
+        if (title.startsWith("*")) {
+            int mnemonic = row.getDisplayedMnemonicIndexAt(index);
+            row.setTitleAt(index, title.substring(1));
+            row.setDisplayedMnemonicIndexAt(index, Math.max(-1, mnemonic - 1));
+            row.setForegroundAt(index, null);
+            row.setBackgroundAt(index, null);
+        }
+        CChatField field = (row == CommTPane) ? chatField : topRowFields.get(row.getSelectedComponent());
+        if (field != null) {
+            field.requestFocusInWindow();
         }
     }
 
     /**
      * {@link ComponentListener} callback fired when this panel is resized; forces every channel's scrollbar down
      * to the bottom so text doesn't appear to "jump" oddly after a resize.
-     * <p>
-     * <b>Quirk/potential bug:</b> the loop variable {@code i} (0..{@link JTabbedPane#getTabCount()}-1) is the raw,
-     * positional tab index inside {@link #CommTPane}, but it is passed straight into {@link #getScrollPane(int)}/
-     * {@link #getEditorPane(int)}, whose {@code channel} parameter is meant to be one of the {@code CHANNEL_*}
-     * constants. This only lines up correctly when every optional channel happens to be visible and tabs were added
-     * in exactly {@code CHANNEL_*} numeric order; if any optional channel (house mail, private mail, personal log,
-     * etc.) is hidden via its {@code *_VISIBLE} config flag, the tab actually occupying a given position will not
-     * match the channel constant of that same value, so this method can silently scroll/caret-jump the wrong
-     * channel's pane (or, if {@code getScrollPane}/{@code getEditorPane} return null for that mismatched constant,
-     * simply skip a tab that should have been scrolled).
      */
     @Override
     public void componentResized(ComponentEvent componentEvent) {
-        for (int i = 0; i < CommTPane.getTabCount(); i++) {
-
+        for (int i = CHANNEL_MAIN; i <= CHANNEL_ERROR; i++) {
             if (getScrollPane(i) == null || getEditorPane(i) == null) {
                 continue;
             }
@@ -1242,25 +1356,33 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         for (JPanel channel : channels) {
             if (channel.getParent() == null) {
                 SwingUtilities.updateComponentTreeUI(channel);
-                refreshChatColors(channel);
+            }
+            refreshChatColors(channel);
+        }
+
+        for (JTabbedPane row : (topRow == null) ? List.of(CommTPane) : List.of(CommTPane, topRow)) {
+            for (int tab = 0; tab < row.getTabCount(); tab++) {
+                if (row.getTitleAt(tab).startsWith("*")) {
+                    highlightTab(row, tab);
+                }
             }
         }
 
-        for (int tab = 0; tab < CommTPane.getTabCount(); tab++) {
-            if (CommTPane.getTitleAt(tab).startsWith("*")) {
-                highlightTab(tab);
-            }
-        }
-
-        refreshChatColors(CommTPane);
+        getMailTabs().forEach(this::refreshChatColors);
         ClientTheme.applyChatColors(chatField, client);
+        for (CChatField field : topRowFields.values()) {
+            if (field.getParent() == null) {
+                SwingUtilities.updateComponentTreeUI(field);
+            }
+            ClientTheme.applyChatColors(field, client);
+        }
     }
 
     /** Colors the title of a tab with new messages. The logs always have new messages, so they are not colored. */
-    private void highlightTab(int tab) {
-        Component channel = CommTPane.getComponentAt(tab);
+    private void highlightTab(JTabbedPane row, int tab) {
+        Component channel = row.getComponentAt(tab);
         if ((channel != PLogPanel) && (channel != SLogPanel)) {
-            CommTPane.setForegroundAt(tab, ClientTheme.readable(TabForeground, ClientTheme.getBackgroundColor()));
+            row.setForegroundAt(tab, ClientTheme.readable(TabForeground, ClientTheme.getBackgroundColor()));
         }
     }
 
@@ -1371,34 +1493,20 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
             return;
         }
 
-        if (mouseEvent.getSource() instanceof CChatField) {
-            JPopupMenu clipboard = getClipboard();
+        if (mouseEvent.getSource() instanceof CChatField field) {
+            JPopupMenu clipboard = getClipboard(field);
 
             clipboard.show(mouseEvent.getComponent(), mouseEvent.getX(), mouseEvent.getY());
             return;
         }
 
-        // only close from click on CommTPane
-        if (!mouseEvent.getComponent().equals(CommTPane)) {
-            return;
-        }
-
-        // offer to close error tab
-        if (CommTPane.getSelectedIndex() == CommTPane.indexOfComponent(ErrorLogPanel)) {
-            JPopupMenu popup = new JPopupMenu();
-            JMenuItem info = new JMenuItem(MESSAGES.getString("close"));
-            info.addActionListener(actionEvent -> CommTPane.remove(CommTPane.getSelectedComponent()));
-            popup.add(info);
-            popup.show(mouseEvent.getComponent(), mouseEvent.getX(), mouseEvent.getY());
-        }
-
-        // offer to close mail tabs
-        if (client.getConfig().isParam("USE_MULTIPLE_PM") &&
-                  CommTPane.getSelectedComponent() instanceof JPanel panel) {
-            if (panel.getName().startsWith("Mail Tab ")) {
+        // offer to close the error log and the mail of one player
+        if (mouseEvent.getSource() instanceof JTabbedPane row) {
+            Component tab = row.getSelectedComponent();
+            if (isClosable(tab)) {
                 JPopupMenu popup = new JPopupMenu();
                 JMenuItem info = new JMenuItem(MESSAGES.getString("close"));
-                info.addActionListener(actionEvent -> CommTPane.remove(CommTPane.getSelectedComponent()));
+                info.addActionListener(actionEvent -> closeTab(tab));
                 popup.add(info);
                 popup.show(mouseEvent.getComponent(), mouseEvent.getX(), mouseEvent.getY());
             }
@@ -1406,7 +1514,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
     }
 
     /**
-     * Builds a small Cut/Copy/Paste/Delete/Select All context menu for {@link #chatField}, shown by
+     * Builds a small Cut/Copy/Paste/Delete/Select All context menu for an input field, shown by
      * {@link #mouseClicked(MouseEvent)} on right-click. "Cut" and "Delete" both manually splice the field's text
      * around the current selection (there's no {@code cut()}/selection-replace API used here); "Cut" additionally
      * copies the removed text to the system clipboard first. Quirk: "Paste" always appends the clipboard contents
@@ -1414,21 +1522,22 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
      * selection, so pasting in the middle of existing text will not behave as a user would typically expect from a
      * text field.
      *
-     * @return a freshly-built popup menu wired to {@link #chatField}
+     * @param field the input field for which the menu is
+     * @return a freshly-built popup menu wired to the field
      */
-    private @Nonnull JPopupMenu getClipboard() {
+    private @Nonnull JPopupMenu getClipboard(CChatField field) {
         JPopupMenu clipboard = new JPopupMenu();
         JMenuItem copy = new JMenuItem(MESSAGES.getString("cut"));
 
         copy.addActionListener(actionEvent -> {
-            StringSelection stringSelection = new StringSelection(chatField.getSelectedText());
+            StringSelection stringSelection = new StringSelection(field.getSelectedText());
             Clipboard clipboard2 = Toolkit.getDefaultToolkit().getSystemClipboard();
             clipboard2.setContents(stringSelection, stringSelection);
             try {
-                String newText = chatField.getText(0, chatField.getSelectionStart());
-                newText += chatField.getText(chatField.getSelectionEnd(),
-                      chatField.getText().length() - chatField.getSelectionEnd());
-                chatField.setText(newText);
+                String newText = field.getText(0, field.getSelectionStart());
+                newText += field.getText(field.getSelectionEnd(),
+                      field.getText().length() - field.getSelectionEnd());
+                field.setText(newText);
             } catch (Exception ex) {
                 LOGGER.error(ex, "Untracked Exception - getClipboard(): {}", ex.getLocalizedMessage());
             }
@@ -1438,7 +1547,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
 
         copy = new JMenuItem(MESSAGES.getString("copy"));
         copy.addActionListener(actionEvent -> {
-            StringSelection stringSelection = new StringSelection(chatField.getSelectedText());
+            StringSelection stringSelection = new StringSelection(field.getSelectedText());
             Clipboard clipboard3 = Toolkit.getDefaultToolkit().getSystemClipboard();
             clipboard3.setContents(stringSelection, stringSelection);
         });
@@ -1460,7 +1569,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
                     LOGGER.error(ex, "Data: {}", clipping);
                 }
 
-                chatField.setText(chatField.getText() + clipping);
+                field.setText(field.getText() + clipping);
             }
         });
 
@@ -1469,10 +1578,10 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         copy = new JMenuItem(MESSAGES.getString("delete"));
         copy.addActionListener(actionEvent -> {
             try {
-                String newText = chatField.getText(0, chatField.getSelectionStart());
-                newText += chatField.getText(chatField.getSelectionEnd(),
-                      chatField.getText().length() - chatField.getSelectionEnd());
-                chatField.setText(newText);
+                String newText = field.getText(0, field.getSelectionStart());
+                newText += field.getText(field.getSelectionEnd(),
+                      field.getText().length() - field.getSelectionEnd());
+                field.setText(newText);
             } catch (Exception ex) {
                 LOGGER.error(ex, "Delete event listener: {}", ex.getLocalizedMessage());
             }
@@ -1483,7 +1592,7 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         clipboard.addSeparator();
 
         copy = new JMenuItem(MESSAGES.getString("selectAll"));
-        copy.addActionListener(actionEvent -> chatField.selectAll());
+        copy.addActionListener(actionEvent -> field.selectAll());
 
         clipboard.add(copy);
         return clipboard;
@@ -1800,8 +1909,9 @@ public class CCommPanel extends JPanel implements ChangeListener, ComponentListe
         /** Selects {@link #Tab}, but only if it's currently an enabled tab (no-op otherwise, e.g. if since removed). */
         @Override
         public void actionPerformed(ActionEvent actionEvent) {
-            if (CommTPane.isEnabledAt(CommTPane.indexOfComponent(Tab))) {
-                CommTPane.setSelectedComponent(Tab);
+            JTabbedPane row = getRow(Tab);
+            if ((row != null) && row.isEnabledAt(row.indexOfComponent(Tab))) {
+                row.setSelectedComponent(Tab);
             }
         }
     }

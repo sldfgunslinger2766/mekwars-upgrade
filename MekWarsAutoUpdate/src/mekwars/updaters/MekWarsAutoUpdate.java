@@ -76,6 +76,7 @@ import javax.swing.JOptionPane;
 
 import mekwars.connection.KnownServers;
 import mekwars.connection.SecureConnector;
+import mekwars.connection.ServerQuestion;
 import mekwars.connection.TrustedServer;
 import mekwars.connection.UntrustedServerException;
 
@@ -282,15 +283,7 @@ public class MekWarsAutoUpdate {
     }
 
     private static boolean askAboutServer(UntrustedServerException server) {
-        if (GraphicsEnvironment.isHeadless()) {
-            return false;
-        }
-        Object[] options = { UpdateMessages.get("connect"), UpdateMessages.get("doNotConnect") };
-        String question = UpdateMessages.get(server.isChanged() ? "changedServer" : "newServer", server.getHost(),
-              server.getFingerprintLines());
-        int type = server.isChanged() ? JOptionPane.WARNING_MESSAGE : JOptionPane.QUESTION_MESSAGE;
-        return JOptionPane.showOptionDialog(null, question, UpdateMessages.get("title"), JOptionPane.DEFAULT_OPTION,
-              type, null, options, options[1]) == 0;
+        return !GraphicsEnvironment.isHeadless() && ServerQuestion.ask(server);
     }
 
     private boolean hasUpdateUrl() {

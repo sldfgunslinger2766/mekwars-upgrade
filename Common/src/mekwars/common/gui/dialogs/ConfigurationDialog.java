@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -50,12 +50,20 @@
 
 package mekwars.common.gui.dialogs;
 
+
 import megamek.client.ui.clientGUI.UITheme;
 import megamek.codeUtilities.MathUtility;
 import mekwars.common.I18N.I18NMessages;
 import mekwars.common.VerticalLayout;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.ClientTheme;
+import mekwars.common.gui.ToolTipTime;
+import mekwars.common.gui.ScrollingPages;
+import mekwars.common.gui.StatusColors;
+import mekwars.common.gui.models.Renderer;
+import mekwars.common.gui.WindowColor;
+import mekwars.common.gui.WindowStyle;
+import mekwars.common.gui.models.DamageScars;
 import mekwars.common.util.SpringLayoutHelper;
 
 /**
@@ -136,6 +144,8 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
     private final javax.swing.JTextField mapOverLayField = new javax.swing.JTextField(3);
 
     // non-campaign GUI options (divider, etc);
+    private final javax.swing.JSpinner toolTipSpinner = new javax.swing.JSpinner(
+          new javax.swing.SpinnerNumberModel(ToolTipTime.DEFAULT_SECONDS, 1, ToolTipTime.MOST_SECONDS, 5));
     private final javax.swing.JTextField hqColumnsField = new javax.swing.JTextField(3);
     private final javax.swing.JCheckBox showUnitTechBaseCheckBox = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox showUnitBaseBVCheckBox = new javax.swing.JCheckBox();
@@ -177,11 +187,13 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
     // COMBO BOXES
     // Index of the selected item in each of these boxes is translated to/from a config string value by hand
     // (via if/else chains further down in the constructor) -- there is no enum backing these, just position.
-    private final String[] schemeChoices = { "Grey", "Tan", "Classic" };
-    private final javax.swing.JComboBox schemeComboBox = new javax.swing.JComboBox(schemeChoices);
+    private final javax.swing.JComboBox<StatusColors> statusColorsComboBox =
+          new javax.swing.JComboBox<>(StatusColors.values());
 
     private final javax.swing.JComboBox<UITheme> themeComboBox =
           new javax.swing.JComboBox<>(ClientTheme.getThemes().toArray(new UITheme[0]));
+    private final javax.swing.JComboBox<WindowStyle> styleComboBox = new javax.swing.JComboBox<>(WindowStyle.values());
+    private final javax.swing.JComboBox<WindowColor> colorComboBox = new javax.swing.JComboBox<>(WindowColor.values());
 
     private final String[] playerChatColorChoices = { "Player Defined", "Faction Colors", "Mixed (Faction Tag)",
                                                       "Mixed (Faction Name)" };
@@ -203,12 +215,21 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
     private final javax.swing.JCheckBox hsTabVisBox = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox batTabVisBox = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox mapTabVisBox = new javax.swing.JCheckBox();
-    private final javax.swing.JCheckBox hmTabVisBox = new javax.swing.JCheckBox();// bottom only
-    private final javax.swing.JCheckBox pmTabVisBox = new javax.swing.JCheckBox();// bottom only
-    private final javax.swing.JCheckBox pLogTabVisBox = new javax.swing.JCheckBox();// bottom only
-    private final javax.swing.JCheckBox sysLogTabVisBox = new javax.swing.JCheckBox();// bottom only
-    private final javax.swing.JCheckBox miscTabVisBox = new javax.swing.JCheckBox();// bottom only
-    private final javax.swing.JCheckBox RPGTabVisBox = new javax.swing.JCheckBox();// bottom only
+    /** The main channel is always visible. */
+    private final javax.swing.JCheckBox mcTabVisBox = new javax.swing.JCheckBox("", true);
+    private final javax.swing.JCheckBox mcTabOnTopBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox hmTabVisBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox hmTabOnTopBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox pmTabVisBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox pmTabOnTopBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox pLogTabVisBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox pLogTabOnTopBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox sysLogTabVisBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox sysLogTabOnTopBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox miscTabVisBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox miscTabOnTopBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox RPGTabVisBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox RPGTabOnTopBox = new javax.swing.JCheckBox();
     // tab location -- checked means the tab is grouped in the top row rather than the bottom row of tabs
     private final javax.swing.JCheckBox hqTabonTopBox = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox personnelTabOnTopBox = new javax.swing.JCheckBox();
@@ -227,6 +248,18 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
     private final javax.swing.JCheckBox autoConnectBox = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox viewUnitFluffBox = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox viewLogoBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox showChatBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox showPlayerListBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox largeUnitBoxesBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox damageGaugeBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox autoScrollBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox muteBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox logoBackgroundBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox damageScarsBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox pilotPortraitBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox showExperienceBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox showReputationBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox showRatingBox = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox armyPopUpBox = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox autoReOrder = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox testBuildTableBox = new javax.swing.JCheckBox();
@@ -296,7 +329,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
      * <p>
      * Flow:
      * <ol>
-     *   <li>Snapshot a handful of "before" values (column count, unit-hex flag, color scheme, look and feel,
+     *   <li>Snapshot a handful of "before" values (column count, unit-hex flag, status colors, look and feel,
      *       BM preview flag) so that, after the dialog closes, it can tell whether anything requiring a UI refresh
      *       actually changed.</li>
      *   <li>Build each settings tab (Player/User, Chat, Sounds, HUD Layout, Tab Visibility, Tab Naming, Function
@@ -319,13 +352,12 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         this.client = client;
 
         // stored "before" values, used at the end of the constructor to decide which parts of the main UI need to
-        // be refreshed after a successful save (see the "columnsChanged"/"schemeChanged"/etc. checks below).
+        // be refreshed after a successful save (see the "columnsChanged"/"statusColorsChanged"/etc. checks below).
         int originalColumns = Integer.parseInt(this.client.getConfigParam("UNITAMOUNT"));
         String originalUnitHex = this.client.getConfigParam("UNITHEX");
-        String originalScheme = this.client.getConfigParam("HQCOLORSCHEME").toLowerCase();
-        String originalLookAndFeel = this.client.getConfigParam("LOOKANDFEEL").toLowerCase();
-        // String originalMapBrightness =
-        // client.getConfigParam("DARKERMAP").toLowerCase();
+        StatusColors originalStatusColors = StatusColors.parse(this.client.getConfigParam(StatusColors.SETTING));
+        String originalTheme = ClientTheme.getTheme(this.client.getConfig());
+        String originalMapBrightness = this.client.getConfigParam("DARKERMAP");
         String originalBMPreview = this.client.getConfigParam("BMPREVIEWIMAGE").toLowerCase();
 
         // Set the tooltips and actions for dialouge buttons
@@ -359,7 +391,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         javax.swing.JPanel playerFieldsPanel = new javax.swing.JPanel(new javax.swing.SpringLayout());
         javax.swing.JPanel playerFieldsWrapper = new javax.swing.JPanel();
         playerFieldsWrapper.add(playerFieldsPanel);
-        javax.swing.JPanel playerLowerCBoxesPanel = new javax.swing.JPanel(new javax.swing.SpringLayout());
+        javax.swing.JPanel playerLowerCBoxesPanel = new javax.swing.JPanel(new java.awt.GridLayout(0, 2, 5, 5));
         javax.swing.JPanel playerUpperCBoxesPanel = new javax.swing.JPanel(new javax.swing.SpringLayout());
 
         // Make a dimension which sets the max vertical size same
@@ -399,6 +431,10 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         chatFontField.setMaximumSize(newDim);
         chatFontField.setToolTipText(MESSAGES.getString("chatFontSizeUse1010.toolTip"));
         playerFieldsPanel.add(chatFontField);
+
+        playerFieldsPanel.add(new javax.swing.JLabel(MESSAGES.getString("toolTipTime"), javax.swing.SwingConstants.TRAILING));
+        toolTipSpinner.setToolTipText(MESSAGES.getString("toolTipTime.tooltip"));
+        playerFieldsPanel.add(toolTipSpinner);
 
         if (this.client.getConfig().isParam("HQTABVISIBLE")) {
             playerFieldsPanel.add(new javax.swing.JLabel("HQ Columns:", javax.swing.SwingConstants.TRAILING));
@@ -469,18 +505,19 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
 
         SpringLayoutHelper.setupSpringGrid(playerUpperCBoxesPanel, 2);
 
-        // set up the color scheme panel/radio buttons
-        javax.swing.JPanel schemeWrapper = new javax.swing.JPanel();
-        schemeWrapper.setLayout(new javax.swing.BoxLayout(schemeWrapper, javax.swing.BoxLayout.Y_AXIS));
+        // set up the colors of states
+        javax.swing.JPanel statusColorsWrapper = new javax.swing.JPanel();
+        statusColorsWrapper.setLayout(new javax.swing.BoxLayout(statusColorsWrapper, javax.swing.BoxLayout.Y_AXIS));
 
         java.awt.Dimension comboDim = getComboBoxSize(themeComboBox);
 
-        javax.swing.JLabel schemeHeader = new javax.swing.JLabel("HQ Color Scheme:");
-        schemeHeader.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
-        schemeWrapper.add(schemeHeader);
-        schemeWrapper.add(schemeComboBox);
-        schemeComboBox.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
-        schemeComboBox.setMaximumSize(comboDim);
+        javax.swing.JLabel statusColorsHeader = new javax.swing.JLabel(MESSAGES.getString("statusColors.label"));
+        statusColorsHeader.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
+        statusColorsWrapper.add(statusColorsHeader);
+        statusColorsWrapper.add(statusColorsComboBox);
+        statusColorsComboBox.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
+        statusColorsComboBox.setMaximumSize(comboDim);
+        statusColorsComboBox.setToolTipText(MESSAGES.getString("statusColors.tooltip"));
 
         javax.swing.JPanel statusWrapper = new javax.swing.JPanel();
         statusWrapper.setLayout(new javax.swing.BoxLayout(statusWrapper, javax.swing.BoxLayout.Y_AXIS));
@@ -488,6 +525,28 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         // set up the system skin combo box
         javax.swing.JPanel skinWrapper = new javax.swing.JPanel();
         skinWrapper.setLayout(new javax.swing.BoxLayout(skinWrapper, javax.swing.BoxLayout.Y_AXIS));
+
+        javax.swing.JLabel styleHeader = new javax.swing.JLabel(MESSAGES.getString("windowStyle.label"));
+        styleHeader.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
+        skinWrapper.add(styleHeader);
+        skinWrapper.add(styleComboBox);
+        styleComboBox.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
+        styleComboBox.setMaximumSize(comboDim);
+        styleComboBox.setToolTipText(MESSAGES.getString("windowStyle.tooltip"));
+        // one style uses the color, the other one the theme
+        styleComboBox.addActionListener(event -> {
+            boolean isClassic = styleComboBox.getSelectedItem() == WindowStyle.CLASSIC;
+            themeComboBox.setEnabled(isClassic);
+            colorComboBox.setEnabled(!isClassic);
+        });
+
+        javax.swing.JLabel colorHeader = new javax.swing.JLabel(MESSAGES.getString("windowColor.label"));
+        colorHeader.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
+        skinWrapper.add(colorHeader);
+        skinWrapper.add(colorComboBox);
+        colorComboBox.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
+        colorComboBox.setMaximumSize(comboDim);
+        colorComboBox.setToolTipText(MESSAGES.getString("windowColor.tooltip"));
 
         javax.swing.JLabel skinHeader = new javax.swing.JLabel(MESSAGES.getString("theme.label"));
         skinHeader.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
@@ -523,6 +582,31 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         viewLogoBox.setToolTipText(
               MESSAGES.getString("whenCheckedThisWillShowYour.toolTip"));
 
+        showChatBox.setText(MESSAGES.getString("showChat"));
+        showChatBox.setToolTipText(MESSAGES.getString("showChat.tooltip"));
+        largeUnitBoxesBox.setText(MESSAGES.getString("largeUnitBoxes"));
+        largeUnitBoxesBox.setToolTipText(MESSAGES.getString("largeUnitBoxes.tooltip"));
+        autoScrollBox.setText(MESSAGES.getString("autoScroll"));
+        autoScrollBox.setToolTipText(MESSAGES.getString("autoScroll.tooltip"));
+        muteBox.setText(MESSAGES.getString("mute"));
+        muteBox.setToolTipText(MESSAGES.getString("mute.tooltip"));
+        logoBackgroundBox.setText(MESSAGES.getString("logoBackground"));
+        logoBackgroundBox.setToolTipText(MESSAGES.getString("logoBackground.tooltip"));
+        damageScarsBox.setText(MESSAGES.getString("damageScars"));
+        damageScarsBox.setToolTipText(MESSAGES.getString("damageScars.tooltip"));
+        pilotPortraitBox.setText(MESSAGES.getString("pilotPortrait"));
+        pilotPortraitBox.setToolTipText(MESSAGES.getString("pilotPortrait.tooltip"));
+        showExperienceBox.setText(MESSAGES.getString("showExperience"));
+        showExperienceBox.setToolTipText(MESSAGES.getString("showExperience.tooltip"));
+        showReputationBox.setText(MESSAGES.getString("showReputation"));
+        showReputationBox.setToolTipText(MESSAGES.getString("showReputation.tooltip"));
+        showRatingBox.setText(MESSAGES.getString("showRating"));
+        showRatingBox.setToolTipText(MESSAGES.getString("showRating.tooltip"));
+        damageGaugeBox.setText(MESSAGES.getString("damageGauge"));
+        damageGaugeBox.setToolTipText(MESSAGES.getString("damageGauge.tooltip"));
+        showPlayerListBox.setText(MESSAGES.getString("showPlayerList"));
+        showPlayerListBox.setToolTipText(MESSAGES.getString("showPlayerList.tooltip"));
+
         armyPopUpBox.setText("Army Dialog");
         armyPopUpBox.setToolTipText(MESSAGES.getString("ifCheckedAnArmyDialogSelection.toolTip"));
 
@@ -534,15 +618,26 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         playerLowerCBoxesPanel.add(timeStampBox);
         playerLowerCBoxesPanel.add(viewUnitFluffBox);
         playerLowerCBoxesPanel.add(viewLogoBox);
+        playerLowerCBoxesPanel.add(logoBackgroundBox);
+        playerLowerCBoxesPanel.add(showChatBox);
+        playerLowerCBoxesPanel.add(showPlayerListBox);
+        playerLowerCBoxesPanel.add(largeUnitBoxesBox);
+        playerLowerCBoxesPanel.add(damageGaugeBox);
+        playerLowerCBoxesPanel.add(damageScarsBox);
+        playerLowerCBoxesPanel.add(pilotPortraitBox);
+        playerLowerCBoxesPanel.add(showExperienceBox);
+        playerLowerCBoxesPanel.add(showReputationBox);
+        playerLowerCBoxesPanel.add(showRatingBox);
+        playerLowerCBoxesPanel.add(autoScrollBox);
+        playerLowerCBoxesPanel.add(muteBox);
         playerLowerCBoxesPanel.add(armyPopUpBox);
         playerLowerCBoxesPanel.add(autoReOrder);
-        SpringLayoutHelper.setupSpringGrid(playerLowerCBoxesPanel, 2);
 
         // lay out the main player panel
         playerPanel.add(playerFieldsWrapper);
         playerPanel.add(playerUpperCBoxesPanel);
         if (this.client.getConfig().isParam("HQTABVISIBLE")) {
-            playerPanel.add(schemeWrapper);
+            playerPanel.add(statusColorsWrapper);
             playerPanel.add(statusWrapper);
         } else {
             playerPanel.add(new javax.swing.JLabel("\n"));
@@ -986,53 +1081,48 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         tabVisibilitySpring.add(mapTabVisBox);
         tabVisibilitySpring.add(mapTabonTopBox);
 
+        tabVisibilitySpring.add(new javax.swing.JLabel(MESSAGES.getString("mainChannelTab.label"), javax.swing.SwingConstants.TRAILING));
+        mcTabVisBox.setEnabled(false);
+        mcTabVisBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        mcTabOnTopBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        tabVisibilitySpring.add(mcTabVisBox);
+        tabVisibilitySpring.add(mcTabOnTopBox);
+
         tabVisibilitySpring.add(new javax.swing.JLabel("House Channel:", javax.swing.SwingConstants.TRAILING));
         hmTabVisBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         tabVisibilitySpring.add(hmTabVisBox);
-        javax.swing.JCheckBox dopeCBox1 = new javax.swing.JCheckBox("", false);
-        dopeCBox1.setEnabled(false);
-        dopeCBox1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        tabVisibilitySpring.add(dopeCBox1);
+        hmTabOnTopBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        tabVisibilitySpring.add(hmTabOnTopBox);
 
         tabVisibilitySpring.add(new javax.swing.JLabel("Role Play:", javax.swing.SwingConstants.TRAILING));
         RPGTabVisBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         tabVisibilitySpring.add(RPGTabVisBox);
-        javax.swing.JCheckBox dopeCBox2 = new javax.swing.JCheckBox("", false);
-        dopeCBox2.setEnabled(false);
-        dopeCBox2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        tabVisibilitySpring.add(dopeCBox2);
+        RPGTabOnTopBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        tabVisibilitySpring.add(RPGTabOnTopBox);
 
         tabVisibilitySpring.add(new javax.swing.JLabel("Private Channel:", javax.swing.SwingConstants.TRAILING));
         pmTabVisBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         tabVisibilitySpring.add(pmTabVisBox);
-        javax.swing.JCheckBox dopeCBox3 = new javax.swing.JCheckBox("", false);
-        dopeCBox3.setEnabled(false);
-        dopeCBox3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        tabVisibilitySpring.add(dopeCBox3);
+        pmTabOnTopBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        tabVisibilitySpring.add(pmTabOnTopBox);
 
         tabVisibilitySpring.add(new javax.swing.JLabel("Personal Log:", javax.swing.SwingConstants.TRAILING));
         pLogTabVisBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         tabVisibilitySpring.add(pLogTabVisBox);
-        javax.swing.JCheckBox dopeCBox4 = new javax.swing.JCheckBox("", false);
-        dopeCBox4.setEnabled(false);
-        dopeCBox4.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        tabVisibilitySpring.add(dopeCBox4);
+        pLogTabOnTopBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        tabVisibilitySpring.add(pLogTabOnTopBox);
 
         tabVisibilitySpring.add(new javax.swing.JLabel("System Log:", javax.swing.SwingConstants.TRAILING));
         sysLogTabVisBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         tabVisibilitySpring.add(sysLogTabVisBox);
-        javax.swing.JCheckBox dopeCBox5 = new javax.swing.JCheckBox("", false);
-        dopeCBox5.setEnabled(false);
-        dopeCBox5.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        tabVisibilitySpring.add(dopeCBox5);
+        sysLogTabOnTopBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        tabVisibilitySpring.add(sysLogTabOnTopBox);
 
         tabVisibilitySpring.add(new javax.swing.JLabel("Miscellaneous:", javax.swing.SwingConstants.TRAILING));
         miscTabVisBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         tabVisibilitySpring.add(miscTabVisBox);
-        javax.swing.JCheckBox dopeCBox6 = new javax.swing.JCheckBox("", false);
-        dopeCBox6.setEnabled(false);
-        dopeCBox6.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        tabVisibilitySpring.add(dopeCBox6);
+        miscTabOnTopBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        tabVisibilitySpring.add(miscTabOnTopBox);
 
         tabVisibilitySpring.add(new javax.swing.JLabel("Rules:", javax.swing.SwingConstants.TRAILING)); //@salient
         rulesTabVisBox.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -1249,6 +1339,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         ConfigPane.addTab(MESSAGES.getString("hostSetup"), null, dedicatedHostPanel, MESSAGES.getString("hostConfiguration"));
         ConfigPane.addTab(MESSAGES.getString("miscellaneous"), null, miscPanel, MESSAGES.getString("miscellaneousOptions.title"));
         ConfigPane.addTab(MESSAGES.getString("developerOptions"), null, devPanel, MESSAGES.getString("developerOptions"));
+        ScrollingPages.makeScrollable(ConfigPane);
 
 
         // Create the panel that will hold the entire UI
@@ -1275,6 +1366,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         useStatusForIconBox.setSelected(this.client.getConfig().isParam("STATUSINTRAYICON"));
         showUnitTechBaseCheckBox.setSelected(this.client.getConfig().isParam("ShowUnitTechBase"));
         showUnitBaseBVCheckBox.setSelected(this.client.getConfig().isParam("ShowUnitBaseBV"));
+        toolTipSpinner.setValue(ToolTipTime.parse(this.client.getConfig().getParam(ToolTipTime.SETTING)));
         hqColumnsField.setText(this.client.getConfig().getParam("UNITAMOUNT"));
         defaultArmyNameField.setText(this.client.getConfig().getParam("DEFAULTARMYNAME"));
         mapOverLayField.setText(this.client.getConfig().getParam("MAPOVERLAYCOLOR"));
@@ -1291,6 +1383,21 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         timeStampBox.setSelected(this.client.getConfig().isParam("TIMESTAMP"));
         viewUnitFluffBox.setSelected(this.client.getConfig().isParam("VIEWFLUFF"));
         viewLogoBox.setSelected(this.client.getConfig().isParam("LOGO"));
+        showChatBox.setSelected(this.client.getConfig().isParam("SHOW_CHAT"));
+        boolean isOriginallyLarge = this.client.getConfig().isParam(Renderer.LARGE_BOXES_SETTING);
+        boolean isGaugeOriginallyVisible = this.client.getConfig().isParam(Renderer.GAUGE_SETTING);
+        boolean isScarsOriginallyVisible = this.client.getConfig().isParam(DamageScars.SETTING);
+        largeUnitBoxesBox.setSelected(isOriginallyLarge);
+        damageGaugeBox.setSelected(isGaugeOriginallyVisible);
+        autoScrollBox.setSelected(this.client.getConfig().isParam("AUTOSCROLL"));
+        muteBox.setSelected(this.client.getConfig().isParam("DISABLEALLSOUND"));
+        logoBackgroundBox.setSelected(this.client.getConfig().isParam("LOGO_BACKGROUND"));
+        damageScarsBox.setSelected(this.client.getConfig().isParam(DamageScars.SETTING));
+        pilotPortraitBox.setSelected(this.client.getConfig().isParam("SHOW_PILOT_PORTRAIT"));
+        showExperienceBox.setSelected(this.client.getConfig().isParam("SHOW_EXPERIENCE"));
+        showReputationBox.setSelected(this.client.getConfig().isParam("SHOW_REPUTATION"));
+        showRatingBox.setSelected(this.client.getConfig().isParam("SHOW_RATING"));
+        showPlayerListBox.setSelected(this.client.getConfig().isParam("SHOW_PLAYER_LIST"));
         armyPopUpBox.setSelected(this.client.getConfig().isParam("POPUPONATTACK"));
         autoReOrder.setSelected(this.client.getPlayer().getAutoReorder());
         autoConnectBox.setSelected(this.client.getConfig().isParam("AUTOCONNECT"));
@@ -1307,15 +1414,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         soundOnMenuField.setText(this.client.getConfig().getParam("SOUNDONMENU"));
         keywordsField.setText(this.client.getConfig().getParam("KEYWORDS"));
 
-        // Set the selected HQ color scheme button
-        String scheme = this.client.getConfigParam("HQCOLORSCHEME").toLowerCase();
-        if (scheme.equals("tan")) {
-            schemeComboBox.setSelectedIndex(1);
-        } else if (scheme.equals("grey")) {
-            schemeComboBox.setSelectedIndex(0);
-        } else {// scheme is classic
-            schemeComboBox.setSelectedIndex(2);
-        }
+        statusColorsComboBox.setSelectedItem(originalStatusColors);
 
         // set the selected Sys Message color scheme
         // sysMessageColorChoices = {"DarkGreen", "Gold", "Indigo", "Navy",
@@ -1341,6 +1440,8 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
 
         // Set the selected theme
         themeComboBox.setSelectedItem(new UITheme(this.client.getConfigParam("LOOKANDFEEL")));
+        colorComboBox.setSelectedItem(WindowColor.parse(this.client.getConfigParam(WindowColor.SETTING)));
+        styleComboBox.setSelectedItem(WindowStyle.parse(this.client.getConfigParam(WindowStyle.SETTING)));
 
         // set the chat name color button
         String chatNameColorMode = this.client.getConfigParam("PLAYERCHATCOLORMODE").toLowerCase();
@@ -1434,19 +1535,23 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         mapTabonTopBox.setSelected(this.client.getConfig().isParam("MAPINTOPROW"));
         mapTabVisBox.setSelected(this.client.getConfig().isParam("MAPTABVISIBLE"));
 
+        mcTabOnTopBox.setSelected(this.client.getConfig().isParam("MAINCHANNELINTOPROW"));
         mcTabNameField.setText(this.client.getConfig().getParam("MAINCHANNELTABNAME"));
         mcTabMnemonicField.setText(this.client.getConfig().getParam("MAINCHANNELMNEMONIC"));
 
         hmTabNameField.setText(this.client.getConfig().getParam("HOUSEMAILTABNAME"));
         hmTabVisBox.setSelected(this.client.getConfig().isParam("HOUSEMAILVISIBLE"));
+        hmTabOnTopBox.setSelected(this.client.getConfig().isParam("HOUSEMAILINTOPROW"));
         hmTabMnemonicField.setText(this.client.getConfig().getParam("HOUSEMAILMNEMONIC"));
 
         pmTabNameField.setText(this.client.getConfig().getParam("PRIVATEMAILTABNAME"));
         pmTabVisBox.setSelected(this.client.getConfig().isParam("PRIVATEMAILVISIBLE"));
+        pmTabOnTopBox.setSelected(this.client.getConfig().isParam("PRIVATEMAILINTOPROW"));
         pmTabMnemonicField.setText(this.client.getConfig().getParam("PRIVATEMAILMNEMONIC"));
 
         pLogTabNameField.setText(this.client.getConfig().getParam("PERSONALLOGTABNAME"));
         pLogTabVisBox.setSelected(this.client.getConfig().isParam("PERSONALLOGVISIBLE"));
+        pLogTabOnTopBox.setSelected(this.client.getConfig().isParam("PERSONALLOGINTOPROW"));
         // NOTE: apparent bug -- this loads the Private Mail tab's mnemonic ("PRIVATEMAILMNEMONIC") into the
         // Personal Log mnemonic field, rather than "PERSONALLOGMNEMONIC" (which is what the save logic below
         // writes this field's value back out to). The field displays the wrong initial value on open, though
@@ -1455,14 +1560,17 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
 
         sysLogTabNameField.setText(this.client.getConfig().getParam("SYSTEMLOGTABNAME"));
         sysLogTabVisBox.setSelected(this.client.getConfig().isParam("SYSTEMLOGVISIBLE"));
+        sysLogTabOnTopBox.setSelected(this.client.getConfig().isParam("SYSTEMLOGINTOPROW"));
         sysLogTabMnemonicField.setText(this.client.getConfig().getParam("SYSTEMLOGMNEMONIC"));
 
         miscTabNameField.setText(this.client.getConfig().getParam("MISCELLANEOUSTABNAME"));
         miscTabVisBox.setSelected(this.client.getConfig().isParam("MISCELLANEOUSVISIBLE"));
+        miscTabOnTopBox.setSelected(this.client.getConfig().isParam("MISCELLANEOUSINTOPROW"));
         miscTabMnemonicField.setText(this.client.getConfig().getParam("MISCELLANEOUSMNEMONIC"));
 
         RPGTabNameField.setText(this.client.getConfig().getParam("RPGTABNAME"));
         RPGTabVisBox.setSelected(this.client.getConfig().isParam("RPGVISIBLE"));
+        RPGTabOnTopBox.setSelected(this.client.getConfig().isParam("RPGINTOPROW"));
         RPGTabMnemonicField.setText(this.client.getConfig().getParam("RPGMNEMONIC"));
 
         hmInMainBox.setSelected(this.client.getConfig().isParam("MAINCHANNELHM"));
@@ -1521,13 +1629,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
 
         // Show the dialog and get the user's input
         dialog.setModal(true);
-        dialog.pack();
-        // Dimension dim = Toolkit.getDefaultToolkit().getScreenSize();
-
-        // Determine the new location of the window
-        // int h = dialog.getSize().height;
-        // int y = (dim.height - h) / 2;
-
+        ScrollingPages.pack(dialog, ConfigPane);
         dialog.setLocationRelativeTo(this.client.getMainFrame());
         dialog.setVisible(true);
 
@@ -1552,6 +1654,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
             }
 
             this.client.getConfig().setParam("UNITAMOUNT", hqColumnsField.getText());
+            this.client.getConfig().setParam(ToolTipTime.SETTING, toolTipSpinner.getValue().toString());
             this.client.getConfig().setParam("DEFAULTARMYNAME", defaultArmyNameField.getText());
             this.client.getConfig().setParam("MAPOVERLAYCOLOR", mapOverLayField.getText());
             this.client.getConfig().setParam("NAME", uNameField.getText());
@@ -1565,6 +1668,19 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
             this.client.getConfig().setParam("TIMESTAMP", Boolean.toString(timeStampBox.isSelected()));
             this.client.getConfig().setParam("VIEWFLUFF", Boolean.toString(viewUnitFluffBox.isSelected()));
             this.client.getConfig().setParam("LOGO", Boolean.toString(viewLogoBox.isSelected()));
+            this.client.getConfig().setParam("SHOW_CHAT", Boolean.toString(showChatBox.isSelected()));
+            this.client.getConfig().setParam(Renderer.LARGE_BOXES_SETTING, Boolean.toString(largeUnitBoxesBox.isSelected()));
+            this.client.getConfig().setParam("AUTOSCROLL", Boolean.toString(autoScrollBox.isSelected()));
+            this.client.getMainFrame().getMainPanel().getCommPanel().setAutoTextUpdate(autoScrollBox.isSelected());
+            this.client.setSoundMuted(muteBox.isSelected());
+            this.client.getConfig().setParam("LOGO_BACKGROUND", Boolean.toString(logoBackgroundBox.isSelected()));
+            this.client.getConfig().setParam(DamageScars.SETTING, Boolean.toString(damageScarsBox.isSelected()));
+            this.client.getConfig().setParam("SHOW_PILOT_PORTRAIT", Boolean.toString(pilotPortraitBox.isSelected()));
+            this.client.getConfig().setParam("SHOW_EXPERIENCE", Boolean.toString(showExperienceBox.isSelected()));
+            this.client.getConfig().setParam("SHOW_REPUTATION", Boolean.toString(showReputationBox.isSelected()));
+            this.client.getConfig().setParam("SHOW_RATING", Boolean.toString(showRatingBox.isSelected()));
+            this.client.getConfig().setParam(Renderer.GAUGE_SETTING, Boolean.toString(damageGaugeBox.isSelected()));
+            this.client.getConfig().setParam("SHOW_PLAYER_LIST", Boolean.toString(showPlayerListBox.isSelected()));
             this.client.getConfig().setParam("POPUPONATTACK", Boolean.toString(armyPopUpBox.isSelected()));
             this.client.getConfig().setParam("AUTOCONNECT", Boolean.toString(autoConnectBox.isSelected()));
             this.client.getConfig().setParam("SOUNDONCALL", soundOnCallField.getText());
@@ -1592,21 +1708,23 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
             this.client.getConfig()
                   .setParam("EXPANDEDUNITTOOLTIP", Boolean.toString(expandedUnitToolTipBox.isSelected()));
 
-            // set the HQCOLORSCHEME based on selected button.
-            // private final String[] schemeChoices = {"Grey", "Tan",
-            // "Classic"};
-            if (schemeComboBox.getSelectedIndex() == 1) {
-                this.client.getConfig().setParam("HQCOLORSCHEME", "tan");
-            } else if (schemeComboBox.getSelectedIndex() == 0) {
-                this.client.getConfig().setParam("HQCOLORSCHEME", "grey");
-            } else {// scheme is classic
-                this.client.getConfig().setParam("HQCOLORSCHEME", "classic");
+            StatusColors statusColors = (StatusColors) statusColorsComboBox.getSelectedItem();
+            if (statusColors != null) {
+                this.client.getConfig().setParam(StatusColors.SETTING, statusColors.getSettingValue());
             }
 
             // set the LOOKANDFEEL based on the selected theme.
             UITheme theme = (UITheme) themeComboBox.getSelectedItem();
             if (theme != null) {
                 this.client.getConfig().setParam("LOOKANDFEEL", theme.getClassName());
+            }
+            WindowStyle style = (WindowStyle) styleComboBox.getSelectedItem();
+            if (style != null) {
+                this.client.getConfig().setParam(WindowStyle.SETTING, style.getSettingValue());
+            }
+            WindowColor color = (WindowColor) colorComboBox.getSelectedItem();
+            if (color != null) {
+                this.client.getConfig().setParam(WindowColor.SETTING, color.getSettingValue());
             }
 
             // set the SYSMESSAGECOLOR based on selected button
@@ -1729,32 +1847,39 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
             this.client.getConfig().setParam("MAPINTOPROW", Boolean.toString(mapTabonTopBox.isSelected()));
             this.client.getConfig().setParam("MAPTABVISIBLE", Boolean.toString(mapTabVisBox.isSelected()));
 
+            this.client.getConfig().setParam("MAINCHANNELINTOPROW", Boolean.toString(mcTabOnTopBox.isSelected()));
             this.client.getConfig().setParam("MAINCHANNELTABNAME", mcTabNameField.getText());
             this.client.getConfig().setParam("MAINCHANNELMNEMONIC", mcTabMnemonicField.getText());
 
             this.client.getConfig().setParam("HOUSEMAILTABNAME", hmTabNameField.getText());
             this.client.getConfig().setParam("HOUSEMAILMNEMONIC", hmTabMnemonicField.getText());
             this.client.getConfig().setParam("HOUSEMAILVISIBLE", Boolean.toString(hmTabVisBox.isSelected()));
+            this.client.getConfig().setParam("HOUSEMAILINTOPROW", Boolean.toString(hmTabOnTopBox.isSelected()));
 
             this.client.getConfig().setParam("PRIVATEMAILTABNAME", pmTabNameField.getText());
             this.client.getConfig().setParam("PRIVATEMAILMNEMONIC", pmTabMnemonicField.getText());
             this.client.getConfig().setParam("PRIVATEMAILVISIBLE", Boolean.toString(pmTabVisBox.isSelected()));
+            this.client.getConfig().setParam("PRIVATEMAILINTOPROW", Boolean.toString(pmTabOnTopBox.isSelected()));
 
             this.client.getConfig().setParam("PERSONALLOGTABNAME", pLogTabNameField.getText());
             this.client.getConfig().setParam("PERSONALLOGMNEMONIC", pLogTabMnemonicField.getText());
             this.client.getConfig().setParam("PERSONALLOGVISIBLE", Boolean.toString(pLogTabVisBox.isSelected()));
+            this.client.getConfig().setParam("PERSONALLOGINTOPROW", Boolean.toString(pLogTabOnTopBox.isSelected()));
 
             this.client.getConfig().setParam("SYSTEMLOGTABNAME", sysLogTabNameField.getText());
             this.client.getConfig().setParam("SYSTEMLOGMNEMONIC", sysLogTabMnemonicField.getText());
             this.client.getConfig().setParam("SYSTEMLOGVISIBLE", Boolean.toString(sysLogTabVisBox.isSelected()));
+            this.client.getConfig().setParam("SYSTEMLOGINTOPROW", Boolean.toString(sysLogTabOnTopBox.isSelected()));
 
             this.client.getConfig().setParam("MISCELLANEOUSTABNAME", miscTabNameField.getText());
             this.client.getConfig().setParam("MISCELLANEOUSMNEMONIC", miscTabMnemonicField.getText());
             this.client.getConfig().setParam("MISCELLANEOUSVISIBLE", Boolean.toString(miscTabVisBox.isSelected()));
+            this.client.getConfig().setParam("MISCELLANEOUSINTOPROW", Boolean.toString(miscTabOnTopBox.isSelected()));
 
             this.client.getConfig().setParam("RPGTABNAME", RPGTabNameField.getText());
             this.client.getConfig().setParam("RPGMNEMONIC", RPGTabMnemonicField.getText());
             this.client.getConfig().setParam("RPGVISIBLE", Boolean.toString(RPGTabVisBox.isSelected()));
+            this.client.getConfig().setParam("RPGINTOPROW", Boolean.toString(RPGTabOnTopBox.isSelected()));
 
             this.client.getConfig().setParam("MAINCHANNELHM", Boolean.toString(hmInMainBox.isSelected()));
             this.client.getConfig().setParam("MAINCHANNELPM", Boolean.toString(pmInMainBox.isSelected()));
@@ -1822,7 +1947,9 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
                 this.client.sendChat(IClient.CAMPAIGN_PREFIX + "setautoreorder " + autoReOrder.isSelected());
             }
 
+            ToolTipTime.apply(this.client.getConfig());
             this.client.getMainFrame().getMainPanel().recreateMainTPane(this.client.getMainFrame());
+            this.client.getMainFrame().getMainPanel().getPlayerPanel().refresh();
 
             /*
              * Last but not least, figure out which (if any) components need to
@@ -1831,11 +1958,11 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
              * so...
              */
             boolean columnsChanged = false;
-            boolean schemeChanged = false;
+            boolean statusColorsChanged = false;
             boolean unitHexChanged = false;
             boolean mapBrightnessChanged = false;
 
-            if (!this.client.getConfigParam("LOOKANDFEEL").equalsIgnoreCase(originalLookAndFeel)) {
+            if (!ClientTheme.getTheme(this.client.getConfig()).equals(originalTheme)) {
                 this.client.setLookAndFeel(true);
             } else {
                 // The chat colors may have changed.
@@ -1846,16 +1973,11 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
                 unitHexChanged = true;
             }
 
-            if (!this.client.getConfigParam("HQCOLORSCHEME").equalsIgnoreCase(originalScheme)) {
-                schemeChanged = true;
+            if (statusColors != originalStatusColors) {
+                statusColorsChanged = true;
             }
 
-            // NOTE: apparent bug -- this compares the new "DARKERMAP" value against "originalScheme" (the
-            // color scheme captured at dialog-open time), not against the map brightness setting's own
-            // original value. A commented-out "originalMapBrightness" capture near the top of this
-            // constructor suggests that was the intent. As written, mapBrightnessChanged is effectively
-            // driven by comparing two unrelated settings and may not reflect an actual brightness change.
-            if (!this.client.getConfigParam("DARKERMAP").equalsIgnoreCase(originalScheme)) {
+            if (!this.client.getConfigParam("DARKERMAP").equalsIgnoreCase(originalMapBrightness)) {
                 mapBrightnessChanged = true;
             }
 
@@ -1864,7 +1986,10 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
                 columnsChanged = true;
             }
 
-            if (columnsChanged || schemeChanged || unitHexChanged) {
+            boolean areBoxesChanged = (largeUnitBoxesBox.isSelected() != isOriginallyLarge)
+                  || (damageGaugeBox.isSelected() != isGaugeOriginallyVisible)
+                  || (damageScarsBox.isSelected() != isScarsOriginallyVisible);
+            if (columnsChanged || statusColorsChanged || unitHexChanged || areBoxesChanged) {
                 // only reinit. no image loading.
                 this.client.getMainFrame().getMainPanel().selectFirstTab();
                 this.client.getMainFrame().getMainPanel().getCommPanel().selectFirstTab();

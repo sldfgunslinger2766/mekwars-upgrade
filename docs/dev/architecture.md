@@ -6,6 +6,10 @@
 
 The client uses FlatLaf themes, set up in `common.gui.ClientTheme`. Do not use fixed colors in the UI: leave colors to the theme, or adapt them with the methods of that class so that they are readable in light and dark themes and follow a change of the theme.
 
+The look of the client has two styles (`WindowStyle`): "Console" with the theme `ConsoleLaf` in one of the colors of `WindowColor`, and "Classic" with the theme that the player chooses. Use `WindowParts` for headings, notes and frames, `StatusColors` for good, warning and danger (it knows the setting for color blind players), and `ArrowSplitPane` for parts that the player can hide. With a scaled screen the first line of pixels of a component can be cut off: do not draw an outline there.
+
+`UnitTable` and `Renderer` draw the units of the headquarters; `UnitToolTip` builds the tooltip only when it is needed. `DamageLevel` is the one source for the gauge, the scars on the picture and the tooltip.
+
 `MekWarsDedicated` is a headless game host; `MekWarsAdmin` is admin menus/dialogs for the client; `MekWarsOpEditor` edits operation files; `MekWarsTracker` and `HPGNet` collect reports from running servers and generate web pages (HPGNet is intended to replace the tracker).
 
 ### Using MekHQ and MegaMekLab

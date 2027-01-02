@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -2281,9 +2281,6 @@ public final class MWClient extends GameHost implements IClient {
      */
     @Override
     public void processTick(int time) {
-        // set tick counter
-        getMainFrame().getMainPanel().getPlayerPanel()
-              .setNextTick(System.currentTimeMillis() + time);
         getMainFrame().getMainPanel().getMapPanel().getMap().processTick();
         System.gc(); // Decicded to have the client do a GC every tick as
         // well.
@@ -2521,7 +2518,7 @@ public final class MWClient extends GameHost implements IClient {
      */
     @Override
     public void setLookAndFeel(boolean isRedraw) {
-        ClientTheme.apply(Config.getParam("LOOKANDFEEL"));
+        ClientTheme.apply(ClientTheme.getTheme(Config));
         if (isRedraw) {
             getMainFrame().refreshTheme();
         }
@@ -2762,8 +2759,6 @@ public final class MWClient extends GameHost implements IClient {
                   "VERTICALDIVIDER",
                   Integer.toString(getMainFrame().getMainPanel()
                                          .getMainSPane().getDividerLocation()));
-            getConfig().setParam("PLAYERPANELDIVIDER",
-                  Integer.toString(getMainFrame().getMainPanel().getSideSPane().getDividerLocation()));
             getConfig().setParam("WINDOWSTATE", Integer.toString(getMainFrame().getExtendedState()));
             getConfig().setParam("WINDOWHEIGHT", Integer.toString(getMainFrame().getHeight()));
             getConfig().setParam("WINDOWWIDTH", Integer.toString(getMainFrame().getWidth()));
@@ -2806,7 +2801,6 @@ public final class MWClient extends GameHost implements IClient {
     @Override
     public void setSoundMuted(boolean soundMuted) {
         SoundMuted = soundMuted;
-        MainFrame.setSoundMuted(soundMuted);
 
         // see if the setting should be saved
         if (soundMuted != getConfig().isParam("DISABLEALLSOUND")) {
@@ -2841,19 +2835,20 @@ public final class MWClient extends GameHost implements IClient {
     @Override
     public String getStatus() {
         if (Status == STATUS_DISCONNECTED) {
-            return ("Not connected");
+            return MESSAGES.getString("status.disconnected");
         }
         if (Status == STATUS_LOGGED_OUT) {
-            return ("Logged out");
+            return MESSAGES.getString("status.loggedOut");
         }
+        boolean isClassic = Boolean.parseBoolean(getServerConfigs(CLASSIC_STATES_SETTING));
         if (Status == STATUS_RESERVE) {
-            return ("Reserve duty");
+            return MESSAGES.getString(isClassic ? "status.reserve.classic" : "status.reserve");
         }
         if (Status == STATUS_ACTIVE) {
-            return ("Active duty");
+            return MESSAGES.getString(isClassic ? "status.active.classic" : "status.active");
         }
         if (Status == STATUS_FIGHTING) {
-            return ("Fighting");
+            return MESSAGES.getString("status.fighting");
         }
         return ("");
     }

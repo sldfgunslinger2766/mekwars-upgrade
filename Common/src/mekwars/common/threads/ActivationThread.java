@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -48,7 +48,11 @@ import mekwars.common.campaign.clientutils.protocol.IClient;
  * network/socket machinery used by the other classes in this package. It does not communicate with
  * the server or any reader/writer thread; the {@link IClient} reference is stored but currently
  * unused by the animation logic itself.
+ *
+ * @deprecated the button has no pictures any more; it shows its state with
+ *       {@link mekwars.common.gui.panels.CUserListPanel#setActivateButtonText(String)}
  */
+@Deprecated(since = "0.8.0", forRemoval = true)
 public class ActivationThread extends Thread {
 
     /** Icon shown briefly to draw attention ("flashed" on/off against {@link #startIcon}). */

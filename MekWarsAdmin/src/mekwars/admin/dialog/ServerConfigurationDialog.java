@@ -66,6 +66,7 @@ import megamek.logging.MMLogger;
 import mekwars.admin.dialog.serverConfigDialogs.*;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.chaos.ChaosSetting.Section;
+import mekwars.common.gui.ScrollingPages;
 import mekwars.common.gui.panels.RulePresetSelector;
 import mekwars.common.presets.RulePresetFolder;
 import mekwars.common.presets.RulePresetGroup;
@@ -257,6 +258,7 @@ public final class ServerConfigurationDialog implements ActionListener {
         // not one of the setting panels, because its controls are no settings
         ConfigPane.addTab(MESSAGES.getString("rulePresets"), null, createRulePresetSelector(),
               MESSAGES.getString("rulePresets.toolTip"));
+        ScrollingPages.makeScrollable(ConfigPane);
 
         // Create the panel that will hold the entire UI
         JPanel mainConfigPanel = new JPanel();
@@ -277,9 +279,9 @@ public final class ServerConfigurationDialog implements ActionListener {
         settingPanels.forEach(this::findAndPopulateTextAndCheckBoxes);
 
         // Show the dialog and get the user's input
-        dialog.setLocationRelativeTo(client.getMainFrame());
         dialog.setModal(true);
-        dialog.pack();
+        ScrollingPages.pack(dialog, ConfigPane);
+        dialog.setLocationRelativeTo(client.getMainFrame());
         dialog.setVisible(true);
 
         if (pane.getValue() == okayButton) {

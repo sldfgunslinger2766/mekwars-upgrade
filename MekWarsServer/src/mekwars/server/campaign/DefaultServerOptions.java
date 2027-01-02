@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -463,6 +463,8 @@ public class DefaultServerOptions {
         defaults.setProperty("IPCheck", "false");
         defaults.setProperty("ProbeInReserve", "false");
         defaults.setProperty("HideActiveStatus", "false");
+        // the clients show "Reserve" and "Active" in place of "PvE" (garrison) and "PvP"
+        defaults.setProperty("UseReserveAndActive", "false");
         defaults.setProperty("ForcedDeactivation", "false");
 
         // map factors

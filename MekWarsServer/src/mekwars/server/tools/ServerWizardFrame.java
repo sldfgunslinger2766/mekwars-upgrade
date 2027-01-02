@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -46,6 +46,7 @@ import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -127,6 +128,7 @@ class ServerWizardFrame extends JFrame {
     private final JTextField nameField = new JTextField(30);
     private final JSpinner serverPortSpinner = createSpinner(1, 1, LAST_PORT);
     private final JSpinner dataPortSpinner = createSpinner(1, 1, LAST_PORT);
+    private final SplashPicturePanel splashPanel = new SplashPicturePanel();
     private final JCheckBox routerCheckBox = new JCheckBox(FactionGeneratorMessages.get("wizard.server.router"));
     private final JSpinner yearSpinner = createSpinner(ServerWizard.DEFAULT_YEAR, ServerWizard.FIRST_YEAR,
           ServerWizard.LAST_YEAR);
@@ -272,6 +274,7 @@ class ServerWizardFrame extends JFrame {
         addWide(form, 8, createText("wizard.server.system.text"));
         addWide(form, 9, routerCheckBox);
         addWide(form, 10, indent(createText("wizard.server.router.text")));
+        addRow(form, 11, "wizard.splash", splashPanel);
 
         systemComboBox.setRenderer(new DefaultListCellRenderer() {
             @Override
@@ -771,6 +774,7 @@ class ServerWizardFrame extends JFrame {
             showError(exception.getMessage());
             return;
         }
+        BufferedImage splashPicture = splashPanel.getPicture();
         state = WorkState.WORKING;
         isCancelled = false;
         cancelButton.setEnabled(true);
@@ -780,7 +784,7 @@ class ServerWizardFrame extends JFrame {
         new SwingWorker<String, String>() {
             @Override
             protected String doInBackground() throws Exception {
-                return wizard.run(settings, start, units, new ServerWizard.Progress() {
+                String report = wizard.run(settings, start, units, new ServerWizard.Progress() {
                     @Override
                     public void start(String text) {
                         publish(text);
@@ -791,6 +795,7 @@ class ServerWizardFrame extends JFrame {
                         return isCancelled;
                     }
                 });
+                return (splashPicture == null) ? report : report + "\n\n" + wizard.saveSplashPicture(splashPicture);
             }
 
             @Override

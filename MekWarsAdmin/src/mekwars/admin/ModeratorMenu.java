@@ -109,7 +109,7 @@ public class ModeratorMenu extends JMenu {
 
     // constructor
     public ModeratorMenu() {
-        super("Player Config");
+        super(MESSAGES.getString("moderation"));
     }
 
     public void createMenu(IClient client) {

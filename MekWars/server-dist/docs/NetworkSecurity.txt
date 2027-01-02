@@ -61,14 +61,18 @@ Clients and hosts of older versions cannot connect.
 
 3. WHAT PLAYERS SEE
 -------------------
-At the first connection to a server, the client shows its fingerprint and asks
-whether to connect. Compare it with the one that the operator has published.
-If they are the same, click "Connect". The client does not ask again.
+At the first connection to a server, the client names it and asks whether to
+connect. It remembers the answer and does not ask again. Players who want to be
+sure open "Security check" and paste the fingerprint that the operator has
+published. The client calls it "security code" and compares it. With a wrong
+code, it does not connect.
 
-If the client WARNS that the server has another certificate than before, do
-not connect until you have asked the operator. Either the operator has
-replaced it, or somebody else pretends to be the server and wants your
+If the client WARNS that the server is not the same as before, do not connect
+until you have asked the operator. Either the operator has replaced the
+certificate, or somebody else pretends to be the server and wants your
 password.
+
+The client does not ask about a server on the same computer.
 
 The password is saved for your user on this computer only. If you copy the
 client to another computer, enter the password again.

@@ -517,42 +517,9 @@ public class CPlayer extends Player {
      */
     public void sortHangar() {
 
-        // load configs
-        String primeSortOrder = client.getConfigParam("PRIMARY_HQ_SORT_ORDER");
-        String secondarySortOrder = client.getConfigParam("SECONDARY_HQ_SORT_ORDER");
-        String tertiarySortOrder = client.getConfigParam("TERTIARY_HQ_SORT_ORDER");
-
-        // Choices [note - this array must be duplicated in CHQPanel's
-        // maybeShowPopup()]
-        String[] choices = { "Name", "Battle Value", "Gunnery Skill", "ID Number", "MP (Jumping)", "MP (Walking)",
-                             "Pilot Kills", "Unit Type", "Weight (Class)", "Weight (Tons)", "No Sort" };
-
-        // determine which sort will dominate
-        int primarySort = CUnitComparator.HQ_SORT_NONE;
-
-        for (int i = 0; i < choices.length; i++) {
-            if (primeSortOrder.equals(choices[i])) {
-                primarySort = i;
-            }
-        }
-
-        // determine secondary sort
-        int secondarySort = CUnitComparator.HQ_SORT_NONE;
-
-        for (int i = 0; i < choices.length; i++) {
-            if (secondarySortOrder.equals(choices[i])) {
-                secondarySort = i;
-            }
-        }
-
-        // determine tertiary sort
-        int tertiarySort = CUnitComparator.HQ_SORT_NONE;
-
-        for (int i = 0; i < choices.length; i++) {
-            if (tertiarySortOrder.equals(choices[i])) {
-                tertiarySort = i;
-            }
-        }
+        int primarySort = CUnitComparator.findHangarSort(client.getConfigParam("PRIMARY_HQ_SORT_ORDER"));
+        int secondarySort = CUnitComparator.findHangarSort(client.getConfigParam("SECONDARY_HQ_SORT_ORDER"));
+        int tertiarySort = CUnitComparator.findHangarSort(client.getConfigParam("TERTIARY_HQ_SORT_ORDER"));
 
         synchronized (listLock) {
             // a copy, because other threads may read the list now
@@ -1116,7 +1083,7 @@ public class CPlayer extends Player {
         // determine which sort will dominate
         int primarySort = CArmyComparator.ARMY_SORT_NONE;
         for (int i = 0; i < choices.length; i++) {
-            if (primeSortOrder.equals(choices[i])) {
+            if (primeSortOrder.equalsIgnoreCase(choices[i])) {
                 primarySort = i;
             }
         }
@@ -1124,7 +1091,7 @@ public class CPlayer extends Player {
         // determine secondary sort
         int secondarySort = CArmyComparator.ARMY_SORT_NONE;
         for (int i = 0; i < choices.length; i++) {
-            if (secondarySortOrder.equals(choices[i])) {
+            if (secondarySortOrder.equalsIgnoreCase(choices[i])) {
                 secondarySort = i;
             }
         }
@@ -1132,7 +1099,7 @@ public class CPlayer extends Player {
         // determine tertiary sort
         int tertiarySort = CArmyComparator.ARMY_SORT_NONE;
         for (int i = 0; i < choices.length; i++) {
-            if (tertiarySortOrder.equals(choices[i])) {
+            if (tertiarySortOrder.equalsIgnoreCase(choices[i])) {
                 tertiarySort = i;
             }
         }

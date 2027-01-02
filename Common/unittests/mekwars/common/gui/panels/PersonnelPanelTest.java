@@ -85,11 +85,12 @@ class PersonnelPanelTest {
         CUnit vehicle = createUnit(19, Unit.VEHICLE, "Dan");
         model.setPilots(PersonnelPanel.createRows(List.of(), List.of(piloted, vacant, vehicle)));
 
-        assertEquals(1, model.getRowCount());
+        assertEquals(2, model.getRowCount(), "A unit without a pilot has no row");
+        assertEquals("Dan", model.getValueAt(1, Column.NAME.ordinal()));
         assertEquals(List.of("Cara", "Atlas AS7-D (#17)", "Mek", Unit.ASSAULT, 4, 5, "", 0, 0), getRow(0));
     }
 
-    private static CUnit createUnit(int id, int type, String pilotName) {
+    static CUnit createUnit(int id, int type, String pilotName) {
         Entity entity = new BipedMek();
         entity.setChassis("Atlas");
         entity.setModel("AS7-D");

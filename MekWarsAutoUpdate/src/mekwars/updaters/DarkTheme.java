@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -42,20 +42,23 @@ import javax.swing.plaf.metal.DefaultMetalTheme;
 import javax.swing.plaf.metal.MetalLookAndFeel;
 
 /**
- * Dark colors for the windows of the updater, like those of the dark themes of the client. The updater replaces the
+ * Dark colors for the windows of the updater, like those of the default style of the client. The updater replaces the
  * library with these themes, so it cannot use them itself.
  */
 class DarkTheme extends DefaultMetalTheme {
     private static final System.Logger LOGGER = System.getLogger(DarkTheme.class.getName());
 
     private static final String THEME_SETTING = "LOOKANDFEEL";
-    private static final ColorUIResource TEXT = new ColorUIResource(0xBBBBBB);
-    private static final ColorUIResource TEXT_BACKGROUND = new ColorUIResource(0x2B2B2B);
-    private static final ColorUIResource PANEL = new ColorUIResource(0x3C3F41);
-    private static final ColorUIResource PRESSED = new ColorUIResource(0x55595C);
-    private static final ColorUIResource BORDER = new ColorUIResource(0x6B6E70);
-    private static final ColorUIResource FOCUS = new ColorUIResource(0x6E9ACF);
-    private static final ColorUIResource SELECTION = new ColorUIResource(0x4B6EAF);
+    /** The window style of the client. Only the classic style uses the chosen theme, and the others are dark. */
+    private static final String STYLE_SETTING = "WINDOWSTYLE";
+    private static final String CLASSIC_STYLE = "classic";
+    private static final ColorUIResource TEXT = new ColorUIResource(0xE7E9EB);
+    private static final ColorUIResource TEXT_BACKGROUND = new ColorUIResource(0x131517);
+    private static final ColorUIResource PANEL = new ColorUIResource(0x17191B);
+    private static final ColorUIResource PRESSED = new ColorUIResource(0x303438);
+    private static final ColorUIResource BORDER = new ColorUIResource(0x585F65);
+    private static final ColorUIResource FOCUS = new ColorUIResource(0xBDCFE0);
+    private static final ColorUIResource SELECTION = new ColorUIResource(0x4A5158);
 
     /**
      * Activates the dark colors unless the player has chosen a light theme in the client.
@@ -80,13 +83,18 @@ class DarkTheme extends DefaultMetalTheme {
      * @return {@code true} if the client uses a dark theme; this is its default
      */
     static boolean isDark(Properties clientConfig) {
+        String theme = "";
+        String style = "";
         for (String name : clientConfig.stringPropertyNames()) {
-            if (name.replace("_", "").toUpperCase(Locale.ROOT).equals(THEME_SETTING)) {
-                String theme = clientConfig.getProperty(name);
-                return !theme.endsWith(".FlatLightLaf") && !theme.endsWith(".FlatIntelliJLaf");
+            String setting = name.replace("_", "").toUpperCase(Locale.ROOT);
+            if (setting.equals(THEME_SETTING)) {
+                theme = clientConfig.getProperty(name);
+            } else if (setting.equals(STYLE_SETTING)) {
+                style = clientConfig.getProperty(name).strip();
             }
         }
-        return true;
+        boolean isLightTheme = theme.endsWith(".FlatLightLaf") || theme.endsWith(".FlatIntelliJLaf");
+        return !isLightTheme || !style.equalsIgnoreCase(CLASSIC_STYLE);
     }
 
     @Override

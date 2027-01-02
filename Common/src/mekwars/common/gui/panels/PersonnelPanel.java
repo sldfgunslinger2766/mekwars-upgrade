@@ -43,9 +43,7 @@ import java.util.List;
 import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
-import javax.swing.JMenuItem;
 import javax.swing.JPanel;
-import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SwingConstants;
@@ -53,6 +51,7 @@ import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableColumnModel;
 
+import jakarta.annotation.Nullable;
 import megamek.common.units.Entity;
 import mekwars.common.Unit;
 import mekwars.common.campaign.CPersonalPilotQueues.QueuedPilot;
@@ -60,13 +59,11 @@ import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.campaign.pilot.Pilot;
-import mekwars.common.chaos.PriceRules.Crew;
-import mekwars.common.gui.SupportPrices;
 
 /**
- * The tab that shows the player's pilots, with their skills, special abilities, experience and current unit: those in the
- * personal queue, who wait for a unit, and those in the units that take pilots from this queue. Crews of vehicles and
- * infantry are not listed, because they stay with their unit. The player can sort the table by each column.
+ * The tab that shows the player's pilots and crews, with their skills, special abilities, experience and current unit: those in the
+ * personal queue, who wait for a unit, and those in units. The crews of vehicles and infantry stay
+ * with their unit. The player can sort the table by each column, and each pilot has a {@link PilotMenu}.
  */
 public class PersonnelPanel extends JPanel {
     @Serial
@@ -109,7 +106,7 @@ public class PersonnelPanel extends JPanel {
         columns.getColumn(Column.ABILITIES.ordinal()).setCellRenderer(new AbilitiesRenderer());
 
         summary.setBorder(BorderFactory.createEmptyBorder(GAP, GAP, GAP, GAP));
-        pilotTable.addMouseListener(new HealingMenu(pilotTable));
+        pilotTable.addMouseListener(new PilotMenuOpener(pilotTable));
         add(summary, BorderLayout.NORTH);
         add(new JScrollPane(pilotTable), BorderLayout.CENTER);
         refresh();
@@ -158,13 +155,15 @@ public class PersonnelPanel extends JPanel {
                   queued.weightClass(),
                   MESSAGES.getString("assignedTo.none"),
                   String.join("#", "barracks", String.valueOf(queued.unitType()), String.valueOf(queued.weightClass()),
-                        String.valueOf(position))));
+                        String.valueOf(position)),
+                  position,
+                  null));
             previous = queued;
         }
         for (CUnit unit : units) {
-            if (unit.isSinglePilotUnit() && !unit.hasVacantPilot()) {
+            if (!unit.hasVacantPilot()) {
                 rows.add(new PilotRow(unit.getPilot(), unit.getType(), unit.getWeightClass(), describe(unit),
-                      "unit#" + unit.getId()));
+                      "unit#" + unit.getId(), -1, unit));
             }
         }
         return rows;
@@ -177,11 +176,11 @@ public class PersonnelPanel extends JPanel {
         return MessageFormat.format(MESSAGES.getString("assignedTo.unit"), name, Integer.toString(unit.getId()));
     }
 
-    /** Offers to heal the pilot under the mouse if players pay for it. */
-    private final class HealingMenu extends MouseAdapter {
+    /** Opens the menu of the pilot under the mouse. */
+    private final class PilotMenuOpener extends MouseAdapter {
         private final JTable table;
 
-        HealingMenu(JTable table) {
+        PilotMenuOpener(JTable table) {
             this.table = table;
         }
 
@@ -200,19 +199,9 @@ public class PersonnelPanel extends JPanel {
             if (!event.isPopupTrigger() || (row < 0)) {
                 return;
             }
+            table.setRowSelectionInterval(row, row);
             PilotRow selected = pilotTableModel.getPilot(table.convertRowIndexToModel(row));
-            SupportPrices prices = SupportPrices.find(client);
-            int wounds = selected.pilot().getHits();
-            if (!prices.hasPrices() || (wounds <= 0)) {
-                return;
-            }
-            JPopupMenu menu = new JPopupMenu();
-            JMenuItem item = new JMenuItem(prices.getHealingText(Crew.MEK_PILOT, wounds));
-            // without a price: the queue can have changed, so the server names the pilot first
-            item.addActionListener(action -> client.sendChat(
-                  IClient.CAMPAIGN_PREFIX + "c healpilot#" + selected.place()));
-            menu.add(item);
-            menu.show(table, event.getX(), event.getY());
+            new PilotMenu(client, selected).create().show(table, event.getX(), event.getY());
         }
     }
 
@@ -224,8 +213,11 @@ public class PersonnelPanel extends JPanel {
      * @param weightClass the weight class of the unit, or the one that the pilot waits for
      * @param assignedTo  the unit of the pilot, as the player sees it
      * @param place       where the command for healing finds the pilot
+     * @param position    the position among the waiting pilots for the same kind of unit, or -1 in a unit
+     * @param unit        the unit of the pilot, or {@code null} while the pilot waits for one
      */
-    record PilotRow(Pilot pilot, int unitType, int weightClass, String assignedTo, String place) {}
+    record PilotRow(Pilot pilot, int unitType, int weightClass, String assignedTo, String place, int position,
+          @Nullable CUnit unit) {}
 
     /** The columns of the table, in their order. */
     enum Column {

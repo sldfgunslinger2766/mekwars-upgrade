@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -32,6 +32,7 @@
  */
 package mekwars.server.tools;
 
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -333,6 +334,24 @@ final class ServerWizard {
     private static @Nullable String findUnitFile(String name) {
         MekSummary unit = MekSummaryCache.getInstance().getMek(name);
         return (unit == null) ? null : UnitFileNames.toFileName(unit);
+    }
+
+    /**
+     * Saves the picture on the splash screen of the clients. The server is complete without it, so a problem only
+     * appears in the report.
+     *
+     * @param picture the picture that the operator has chosen
+     *
+     * @return the line for the report
+     */
+    String saveSplashPicture(BufferedImage picture) {
+        try {
+            SplashPicture.save(picture, server);
+            return FactionGeneratorMessages.get("wizard.splash.saved");
+        } catch (IOException exception) {
+            LOGGER.error(exception, "Could not save the picture of the splash screen");
+            return FactionGeneratorMessages.get("wizard.splash.failed", SplashPicture.FILE);
+        }
     }
 
     /**

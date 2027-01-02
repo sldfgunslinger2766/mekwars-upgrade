@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -49,6 +49,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * Checks the themes of the client and the colors that {@link ClientTheme} derives from them.
@@ -89,15 +91,16 @@ class ClientThemeTest {
 
     @Test
     void otherProgramsUseTheThemeOfTheClient(@TempDir Path folder) throws Exception {
-        Path config = Files.writeString(folder.resolve("mwconfig.txt"), "NAME=Tester\nLOOKANDFEEL=" + LIGHT_THEME);
+        Path config = Files.writeString(folder.resolve("mwconfig.txt"),
+              "NAME=Tester\nWINDOW_STYLE=classic\nLOOKANDFEEL=" + LIGHT_THEME);
         assertEquals(LIGHT_THEME, ClientTheme.getClientTheme(config));
 
-        Files.writeString(config, "LOOK_AND_FEEL=" + LIGHT_THEME);
+        Files.writeString(config, "WINDOWSTYLE=Classic\nLOOK_AND_FEEL=" + LIGHT_THEME);
         assertEquals(LIGHT_THEME, ClientTheme.getClientTheme(config));
 
         Files.writeString(config, "NAME=Tester");
-        assertEquals(ClientTheme.DEFAULT_THEME, ClientTheme.getClientTheme(config));
-        Files.writeString(config, "LOOKANDFEEL=metal");
+        assertEquals(ConsoleLaf.Steel.class.getName(), ClientTheme.getClientTheme(config));
+        Files.writeString(config, "WINDOW_STYLE=classic\nLOOKANDFEEL=metal");
         assertEquals(ClientTheme.DEFAULT_THEME, ClientTheme.getClientTheme(config));
     }
 
@@ -105,6 +108,28 @@ class ClientThemeTest {
     void lightThemesKeepBackgrounds() throws Exception {
         UIManager.setLookAndFeel(LIGHT_THEME);
         assertEquals(PALE_GREY, ClientTheme.adaptBackground(PALE_GREY));
+    }
+
+    @Test
+    void consoleInSteelIsTheDefaultAndIgnoresTheTheme(@TempDir Path folder) throws Exception {
+        Path config = Files.writeString(folder.resolve("mwconfig.txt"), "LOOKANDFEEL=" + LIGHT_THEME);
+        assertEquals(ConsoleLaf.Steel.class.getName(), ClientTheme.getClientTheme(config));
+
+        Files.writeString(config, "WINDOW_COLOR=Violet\nLOOKANDFEEL=" + LIGHT_THEME);
+        assertEquals(ConsoleLaf.Violet.class.getName(), ClientTheme.getClientTheme(config));
+    }
+
+    @ParameterizedTest
+    @EnumSource(WindowColor.class)
+    void consoleHasTheChosenColor(WindowColor color) {
+        String className = ConsoleLaf.getClassName(color);
+        ClientTheme.apply(className);
+        assertEquals(className, UIManager.getLookAndFeel().getClass().getName());
+        assertTrue(ClientTheme.isDark());
+        assertEquals(new Color(color.getPalette().get("panel")), new Color(UIManager.getColor("Panel.background").getRGB()));
+        assertEquals(new Color(color.getPalette().get("accent")),
+              new Color(UIManager.getColor("TabbedPane.underlineColor").getRGB()));
+        assertFalse(ClientTheme.isAvailable(className), "Players choose it as a style, not as a theme");
     }
 
     @Test

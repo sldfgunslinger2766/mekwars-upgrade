@@ -7,6 +7,8 @@ apply from: "${rootDir}/gradle/java-module.gradle"
 dependencies {
     implementation project(':MekWarsConnection')
     implementation "org.megamek:megamek"
+    // the version of MegaMek
+    implementation 'com.formdev:flatlaf:3.7.1'
     implementation 'com.thoughtworks.xstream:xstream:1.4.21'
     implementation 'org.apache.logging.log4j:log4j-api:2.25.5'
     implementation 'org.apache.logging.log4j:log4j-core:2.25.5'

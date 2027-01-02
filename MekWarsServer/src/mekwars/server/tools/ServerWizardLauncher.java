@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -40,9 +40,10 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-import megamek.client.ui.clientGUI.GUIPreferences;
 import megamek.logging.MMLogger;
 import mekwars.common.gui.ClientTheme;
+import mekwars.common.gui.WindowColor;
+import mekwars.common.gui.WindowStyle;
 
 /**
  * Opens the server creation wizard before a new server starts for the first time.
@@ -83,7 +84,7 @@ public final class ServerWizardLauncher {
             }
             LOGGER.info("New server: opening the server creation wizard. The option {} skips it.", NO_WIZARD);
             CompletableFuture<Boolean> isServerWanted = new CompletableFuture<>();
-            ClientTheme.apply(GUIPreferences.getInstance().getUITheme());
+            ClientTheme.apply(ClientTheme.getTheme(WindowStyle.CONSOLE, WindowColor.STEEL, ClientTheme.DEFAULT_THEME));
             EventQueue.invokeLater(() -> {
                 try {
                     new ServerWizardFrame(new ServerWizard(server), isServerWanted::complete).setVisible(true);
