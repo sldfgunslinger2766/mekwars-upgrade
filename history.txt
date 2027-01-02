@@ -65,6 +65,18 @@ New MM 0.49
     Sphere and the Clans: units, BV, tons, same variant or chassis, units of other factions, skills, weight classes and
     types. StartForce false keeps the old way. The presets of Hinterlands and Draconis Reach begin with a veteran
     command: 6000 SP and Reputation 5. Staff: adminresetstartforce#<player> starts the choice again.
++ Chaos Campaign: mercenaries sign contracts, with the setting UseContracts (off; on in the presets of Hinterlands and Draconis
+  Reach) and campaign months. So far there is one offer for everybody, the simple contract of Draconis Reach: a raid for the
+  own faction. Players use the button "Contract..." in the player panel or contract#offer, sign, status, endmonth and break.
+  - The contract decides how many battles each month has; players learn it when the month begins. Without a contract a
+    month has no battles, as in the books. MissionsBetweenContracts allows some, for less pay; it is an addition of MekWars
+    and off in all presets. Players of the training faction need no contract.
+  - It pays SP each month and after each battle, also against bots (ContractBotPayPercent). The employer pays for repairs,
+    ammunition and healing, but not for units that were damaged before, until they are repaired once.
+  - Who wins gets a share of the value of the salvage in SP. The units go to the employer and leave the campaign; own units
+    come back. In a draw both sides keep theirs. Salvage of bots still needs the setting for it.
+  - The terms are on the page "Contracts and Tracks". A signed contract keeps its terms. The old contracts between players
+    are closed while this is on. Staff: modcontract#<player>#status or end.
 + Free Build: the limit for the same unit also works if the pilots have different skills, and two players who take units at
   the same time no longer disturb each other.
   - Defenders see what a battle costs in WP before they accept it, in the chat and in the window for the defense.
