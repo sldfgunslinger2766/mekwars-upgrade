@@ -123,7 +123,7 @@ final class BattlePlayer {
         for (Entity entity : game.getPlayerEntities(client.getLocalPlayer(), false)) {
             if (entity.getTotalArmor() < entity.getTotalOArmor()) {
                 damaged.add(client);
-                log.add("DAMAGED " + entity.getShortName());
+                log.add("BATTLE LOSS of armor: " + entity.getShortName());
                 return;
             }
         }

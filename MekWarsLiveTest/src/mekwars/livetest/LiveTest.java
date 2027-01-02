@@ -590,7 +590,7 @@ public final class LiveTest {
     private void damageUnit() throws IOException, InterruptedException {
         int experience = getExperience(attacker);
         startBattleWithBot();
-        attacker.waitFor("DAMAGED ", SECONDS_FOR_BATTLE);
+        attacker.waitFor("BATTLE LOSS of armor", SECONDS_FOR_BATTLE);
         attacker.send("say /victory");
         attacker.waitFor("BATTLE CHAT .*does not give up", SECONDS_FOR_ANSWER);
         attacker.send("say /defeat");
