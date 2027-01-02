@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -64,6 +64,7 @@ import mekwars.common.UnitFactory;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.chaos.BattleRules;
+import mekwars.common.flags.ResultsFlags;
 import mekwars.common.threads.ThreadManager;
 import mekwars.common.util.StringUtils;
 import mekwars.common.util.UnitFileNames;
@@ -429,59 +430,9 @@ public class ShortResolver {
         }
 
         // Set Player Flags as a result of the operation
-        String wFlags = o.getValue("WinnerFlags");
-        String lFlags = o.getValue("LoserFlags");
+        setResultFlags(o.getValue("WinnerFlags"), so.getWinners().values(), attackersWon, defendersWon);
+        setResultFlags(o.getValue("LoserFlags"), so.getLosers().values(), defendersWon, attackersWon);
 
-        java.util.StringTokenizer wST = new java.util.StringTokenizer(wFlags, "$");
-        java.util.StringTokenizer lST = new java.util.StringTokenizer(lFlags, "$");
-
-        while (wST.hasMoreElements()) {
-            java.util.StringTokenizer element = new java.util.StringTokenizer(wST.nextToken());
-            String flag = element.nextToken();
-            String value = element.nextToken();
-            boolean shouldApply = true; // if we're not using the new flags, we need to apply this regardless
-            if (element.hasMoreTokens()) {
-                shouldApply = false;
-                int appliesTo = Integer.parseInt(element.nextToken());
-                // Using ResultsFlags, rather than PlayerFlags
-                if (this.attackersWon && (appliesTo % 2 == 1)) {
-                    shouldApply = true;
-                }
-                if (this.defendersWon && (appliesTo > 1)) {
-                    shouldApply = true;
-                }
-            }
-            if (shouldApply) {
-                for (String cp : so.getWinners().keySet()) {
-                    CampaignMain.campaignMain.toUser("PF|SF|" + flag + "|" + value + "|", cp, false);
-                }
-            }
-        }
-
-        while (lST.hasMoreElements()) {
-            java.util.StringTokenizer element = new java.util.StringTokenizer(lST.nextToken());
-            String flag = element.nextToken();
-            String value = element.nextToken();
-            boolean shouldApply = true; // if we're not using the new flags, we need to apply this regardless
-            if (element.hasMoreTokens()) {
-                shouldApply = false;
-                int appliesTo = Integer.parseInt(element.nextToken());
-                // Using ResultsFlags, rather than PlayerFlags
-                if (this.attackersWon && (appliesTo > 1)) {
-                    // Attacker won, this applies to defender, losers are defenders
-                    shouldApply = true;
-                }
-                if (this.defendersWon && (appliesTo % 2 == 1)) {
-                    // Defender won, this applies to attacker, losers are attackers
-                    shouldApply = true;
-                }
-            }
-            if (shouldApply) {
-                for (String cp : so.getLosers().keySet()) {
-                    CampaignMain.campaignMain.toUser("PF|SF|" + flag + "|" + value + "|", cp, false);
-                }
-            }
-        }
         /*
          * Send messages to the players, remove them from fighting status, and
          * inform them of any immunity they may have received.
@@ -590,6 +541,49 @@ public class ShortResolver {
         }
         so.getReporter().closeOperation(drawGame, attackersWon);
         so.getReporter().commit();
+    }
+
+    /**
+     * Sets the player flags that an operation gives to its winners or losers, on the server and in the client of the
+     * player. The caller saves the players. A damaged entry is skipped, so that it cannot stop the result of the battle.
+     *
+     * @param flags     entries that end with {@code $}, as the operation editor writes them: {@code name#true#2#}. The
+     *                  number tells who gets the flag: 1 for attackers, 2 for defenders, 3 for both. Without it,
+     *                  everybody does. Old files can have spaces in place of {@code #}.
+     * @param players   the winners or the losers
+     * @param attackers {@code true} if these players attacked
+     * @param defenders {@code true} if these players defended
+     */
+    private void setResultFlags(String flags, java.util.Collection<SPlayer> players, boolean attackers,
+          boolean defenders) {
+        for (String entry : flags.split("\\$")) {
+            if (entry.isBlank()) {
+                continue;
+            }
+
+            String[] parts = entry.trim().split(entry.contains("#") ? "#" : "\\s+");
+            boolean isValid = (parts.length >= 2) && !parts[0].isBlank() && parts[1].matches("(?i)true|false") &&
+                                    ((parts.length == 2) || parts[2].matches("[0-3]"));
+            if (!isValid) {
+                LOGGER.error("Skipping the damaged player flag \"{}\" of operation {}", entry, shortOp.getName());
+                continue;
+            }
+
+            if (parts.length > 2) {
+                int appliesTo = Integer.parseInt(parts[2]);
+                boolean isForAttackers = (appliesTo & ResultsFlags.APPLIES_TO_ATTACKER) != 0;
+                boolean isForDefenders = (appliesTo & ResultsFlags.APPLIES_TO_DEFENDER) != 0;
+                if (!(attackers && isForAttackers) && !(defenders && isForDefenders)) {
+                    continue;
+                }
+            }
+
+            boolean value = Boolean.parseBoolean(parts[1]);
+            for (SPlayer player : players) {
+                player.setFlagStatus(parts[0], value);
+                CampaignMain.campaignMain.toUser("PF|SF|" + parts[0] + "|" + value + "|", player.getName(), false);
+            }
+        }
     }
 
     /**

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -44,10 +44,12 @@ import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -83,6 +85,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.InOrder;
 
 /**
  * Tests what a battle report does to the campaign. Hanse of Davion attacks with unit 1, and Romano of Liao defends with
@@ -487,15 +491,41 @@ class ShortResolverTest {
         verify(romano).setRating(lt(1600.0));
     }
 
-    @Test
-    void winnerGetsTheFlagsOfTheOperation() {
-        set("WinnerFlags", "Conqueror true 1$Guardian true 2$Veteran true");
+    /** The first format is that of the operation editor, the second one that of old files. */
+    @ParameterizedTest
+    @ValueSource(strings = { "Conqueror#true#1#$Guardian#true#2#$Both#false#3#$Nobody#true#0#$Veteran#true$",
+                             "Conqueror true 1$Guardian true 2$Both false 3$Nobody true 0$Veteran true" })
+    void winnerGetsTheFlagsOfTheOperation(String flags) {
+        set("WinnerFlags", flags);
 
         resolve("Hanse", unit(1, "Hanse", SURVIVED), unit(2, "Romano", SURVIVED));
 
-        assertTrue(campaign.messages().contains("hanse: PF|SF|Conqueror|true|"));
-        assertTrue(campaign.messages().contains("hanse: PF|SF|Veteran|true|"));
-        assertTrue(campaign.messages().stream().noneMatch(message -> message.contains("Guardian")));
+        assertEquals(List.of("Hanse: PF|SF|Conqueror|true|", "Hanse: PF|SF|Both|false|", "Hanse: PF|SF|Veteran|true|"),
+              flagMessages());
+        InOrder order = inOrder(hanse);
+        order.verify(hanse).setFlagStatus("Conqueror", true);
+        order.verify(hanse).setFlagStatus("Both", false);
+        order.verify(hanse).setFlagStatus("Veteran", true);
+        // the flags are kept only if the player is saved after them
+        order.verify(hanse).setSave();
+        verify(hanse, never()).setFlagStatus(eq("Guardian"), anyBoolean());
+        verify(hanse, never()).setFlagStatus(eq("Nobody"), anyBoolean());
+        verify(romano, never()).setFlagStatus(anyString(), anyBoolean());
+    }
+
+    private List<String> flagMessages() {
+        return campaign.messages().stream().filter(message -> message.contains("PF|SF|")).toList();
+    }
+
+    @Test
+    void damagedFlagsDoNotStopTheResult() {
+        set("WinnerFlags", "$Name$#true#1#$Value#maybe#1#$Side#true#x#$ $Good#true#1#$");
+
+        resolve("Hanse", unit(1, "Hanse", SURVIVED), unit(2, "Romano", SURVIVED));
+
+        assertEquals(List.of("Hanse: PF|SF|Good|true|"), flagMessages());
+        verify(hanse).setFighting(false);
+        verify(battle).changeStatus(ShortOperation.STATUS_FINISHED);
     }
 
     @Test
@@ -661,13 +691,17 @@ class ShortResolverTest {
         verify(hanse.getUnit(1).getPilot()).setExperience(8);
     }
 
-    @Test
-    void defeatedDefenderGetsFlags() {
-        set("LoserFlags", "Beaten true 2");
+    @ParameterizedTest(name = "{0} wins")
+    @CsvSource({ "Hanse, Romano, Beaten", "Romano, Hanse, Repelled" })
+    void loserGetsTheFlagsOfTheOwnSide(String winner, String loser, String flag) {
+        set("LoserFlags", "Beaten#true#2#$Repelled#true#1#$");
 
-        resolve("Hanse", unit(1, "Hanse", SURVIVED), unit(2, "Romano", SURVIVED));
+        resolve(winner, unit(1, "Hanse", SURVIVED), unit(2, "Romano", SURVIVED));
 
-        assertTrue(campaign.messages().contains("romano: PF|SF|Beaten|true|"));
+        assertEquals(List.of(loser + ": PF|SF|" + flag + "|true|"), flagMessages());
+        SPlayer losingPlayer = loser.equals("Hanse") ? hanse : romano;
+        verify(losingPlayer).setFlagStatus(flag, true);
+        verify(losingPlayer, times(1)).setFlagStatus(anyString(), anyBoolean());
     }
 
     @Test
