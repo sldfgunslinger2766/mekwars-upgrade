@@ -116,6 +116,7 @@ import mekwars.server.campaign.util.*;
 import mekwars.server.campaign.util.scheduler.MWScheduler;
 import mekwars.server.campaign.votes.VoteManager;
 import mekwars.server.dataProvider.Server;
+import mekwars.server.tools.ServerWizardLauncher;
 import mekwars.server.util.AutomaticBackup;
 import mekwars.server.util.ConnectionLimits;
 import mekwars.server.util.MWPasswd;
@@ -293,6 +294,7 @@ public final class CampaignMain implements Serializable {
         gamesCompleted = 0;
 
         // Read the data from the SHouse Data File
+        ServerWizardLauncher.showStartStep("wizard.starting.factions");
         loadFactionData();
         loadPlanetData();
 
@@ -411,6 +413,7 @@ public final class CampaignMain implements Serializable {
      */
     private static void waitForUnits() {
         LOGGER.info("Reading the unit files. Players can connect when this is done. It takes a few minutes the first time.");
+        ServerWizardLauncher.showStartStep("wizard.starting.units");
         int unitCount = MekSummaryCache.getInstance().getAllMeks().length;
         Factions2.getInstance();
         LOGGER.info("Read {} units", unitCount);

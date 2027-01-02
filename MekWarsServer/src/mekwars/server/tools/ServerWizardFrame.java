@@ -116,7 +116,7 @@ class ServerWizardFrame extends JFrame {
     private enum Page { SERVER, START, ADMINISTRATOR, GENERATE, OLD_SERVER, BLANK, SANDBOX, UNITS, SUMMARY, WORK }
 
     /** What the button on the right does after the work. */
-    private enum WorkState { ASKING, WORKING, DONE }
+    private enum WorkState { ASKING, WORKING }
 
     private final ServerWizard wizard;
     private final Consumer<Boolean> onClose;
@@ -202,6 +202,8 @@ class ServerWizardFrame extends JFrame {
     private Page page = Page.SERVER;
     private WorkState state = WorkState.ASKING;
     private volatile boolean isCancelled;
+    /** Shown instead of this window while the wizard works */
+    private transient ServerProgressWindow progressWindow;
 
     /**
      * @param wizard  does the work
@@ -532,14 +534,7 @@ class ServerWizardFrame extends JFrame {
     private void updateButtons() {
         backButton.setEnabled((state == WorkState.ASKING) && (page != Page.SERVER));
         nextButton.setEnabled(state != WorkState.WORKING);
-        String key = "wizard.next";
-        if (state == WorkState.DONE) {
-            key = "wizard.startServer";
-        } else if (page == Page.SUMMARY) {
-            key = "wizard.create";
-        }
-        nextButton.setText(FactionGeneratorMessages.get(key));
-        cancelButton.setText(FactionGeneratorMessages.get((state == WorkState.DONE) ? "wizard.close" : "wizard.cancel"));
+        nextButton.setText(FactionGeneratorMessages.get((page == Page.SUMMARY) ? "wizard.create" : "wizard.next"));
     }
 
     private Page getOptionsPage() {
@@ -564,10 +559,6 @@ class ServerWizardFrame extends JFrame {
     }
 
     private void goOn() {
-        if (state == WorkState.DONE) {
-            close(true);
-            return;
-        }
         switch (page) {
             case SERVER -> {
                 String problem = findSpinnerProblem(serverPortSpinner, dataPortSpinner, yearSpinner,
@@ -846,6 +837,9 @@ class ServerWizardFrame extends JFrame {
         reportArea.setText("");
         progressBar.setIndeterminate(true);
         showPage(Page.WORK);
+        progressWindow = new ServerProgressWindow(settings.name(), splashPicture, this::cancel);
+        progressWindow.setVisible(true);
+        setVisible(false);
         new SwingWorker<String, String>() {
             @Override
             protected String doInBackground() throws Exception {
@@ -868,6 +862,9 @@ class ServerWizardFrame extends JFrame {
                 for (String text : texts) {
                     progressBar.setString(text);
                     reportArea.append(text + "\n");
+                    if (!isCancelled) {
+                        progressWindow.showStep(text);
+                    }
                 }
             }
 
@@ -875,13 +872,11 @@ class ServerWizardFrame extends JFrame {
             protected void done() {
                 progressBar.setIndeterminate(false);
                 try {
-                    String report = get();
-                    state = WorkState.DONE;
-                    progressBar.setValue(progressBar.getMaximum());
-                    progressBar.setString(FactionGeneratorMessages.get("wizard.done"));
-                    reportArea.setText(report);
-                    reportArea.setCaretPosition(0);
+                    ServerWizardLauncher.showStart(progressWindow, get());
+                    close(true);
+                    return;
                 } catch (ExecutionException exception) {
+                    progressWindow.dispose();
                     state = WorkState.ASKING;
                     if (exception.getCause() instanceof CancellationException) {
                         close(false);
@@ -896,6 +891,7 @@ class ServerWizardFrame extends JFrame {
                 }
                 cancelButton.setEnabled(true);
                 updateButtons();
+                setVisible(true);
             }
         }.execute();
     }
@@ -907,14 +903,10 @@ class ServerWizardFrame extends JFrame {
     }
 
     private void cancel() {
-        if (state == WorkState.DONE) {
-            close(false);
-            return;
-        }
         if (isCancelled) {
             return;
         }
-        int answer = JOptionPane.showConfirmDialog(this, FactionGeneratorMessages.get("wizard.cancel.question"),
+        int answer = JOptionPane.showConfirmDialog((state == WorkState.WORKING) ? progressWindow : this, FactionGeneratorMessages.get("wizard.cancel.question"),
               getTitle(), JOptionPane.YES_NO_OPTION);
         if (answer != JOptionPane.YES_OPTION) {
             return;
@@ -924,6 +916,7 @@ class ServerWizardFrame extends JFrame {
             isCancelled = true;
             cancelButton.setEnabled(false);
             reportArea.append(FactionGeneratorMessages.get("wizard.cancel.waiting") + "\n");
+            progressWindow.showCancelling();
         } else if (state == WorkState.ASKING) {
             close(false);
         }

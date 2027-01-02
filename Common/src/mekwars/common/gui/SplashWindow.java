@@ -52,6 +52,7 @@ package mekwars.common.gui;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.EventQueue;
 import java.awt.Image;
 import java.io.File;
 import java.text.MessageFormat;
@@ -82,6 +83,7 @@ import mekwars.common.threads.AnimationThread;
 public class SplashWindow {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.SplashWindow");
 
+    private static final File IMAGE_FOLDER = new File("data/images");
     private static final int STANDARD_SIZE = 330;
     /** The largest picture of an operator, so that the window fits on small screens */
     private static final int MAX_WIDTH = 640;
@@ -108,6 +110,7 @@ public class SplashWindow {
     public final int STATUS_LOADING_UNITS = 7;
     /** Label showing the current status text (despite the name, it doubles as the status message label). */
     private final JLabel versionLabel;
+    private final JLabel pictureLabel = new JLabel("", SwingConstants.CENTER);
     /** Progress bar shown at the bottom of the splash window. */
     private final JProgressBar progressBar;
     /** The undecorated top-level frame that hosts the splash content. */
@@ -133,7 +136,7 @@ public class SplashWindow {
         splashWindow = new JFrame();
         splashWindow.setUndecorated(true);
         splashWindow.setTitle(MESSAGES.getString("window.title"));
-        splashWindow.setContentPane(createContent(versionLabel, progressBar));
+        splashWindow.setContentPane(createContent(pictureLabel, versionLabel, progressBar));
         splashWindow.pack();
         splashWindow.setLocationRelativeTo(null);
 
@@ -143,19 +146,20 @@ public class SplashWindow {
     }
 
     /**
+     * @param picture  shows the picture
      * @param status   shows what the client does
      * @param progress shows that the client works
      *
      * @return the content of the window: the name and version of the program, the picture, and the progress below it
      */
-    static JPanel createContent(JLabel status, JProgressBar progress) {
+    static JPanel createContent(JLabel picture, JLabel status, JProgressBar progress) {
         JPanel heading = new JPanel(new BorderLayout());
         heading.add(WindowParts.createHeading(MESSAGES.getString("heading")), BorderLayout.WEST);
         heading.add(WindowParts.createNote(MessageFormat.format(MESSAGES.getString("version"), IClient.CLIENT_VERSION)),
               BorderLayout.EAST);
 
-        JLabel imageLabel = new JLabel(createPicture(findPicture(new File("data/images"))), SwingConstants.CENTER);
-        imageLabel.setBorder(WindowParts.createFrame(10));
+        picture.setIcon(createPicture(findPicture(IMAGE_FOLDER)));
+        picture.setBorder(WindowParts.createFrame(10));
 
         progress.setPreferredSize(new Dimension(CONTENT_WIDTH, PROGRESS_HEIGHT));
         JPanel footer = new JPanel(new BorderLayout(0, GAP));
@@ -166,7 +170,7 @@ public class SplashWindow {
         content.setBorder(BorderFactory.createCompoundBorder(ClientTheme.createLineBorder(),
               BorderFactory.createEmptyBorder(14, 16, 12, 16)));
         content.add(heading, BorderLayout.NORTH);
-        content.add(imageLabel, BorderLayout.CENTER);
+        content.add(picture, BorderLayout.CENTER);
         content.add(footer, BorderLayout.SOUTH);
         return content;
     }
@@ -211,6 +215,15 @@ public class SplashWindow {
         }
         // clients that were installed earlier only have the old picture
         return new File(folder, "mekwarssplash.gif");
+    }
+
+    /** Shows the picture that has just been saved for this server. */
+    public void showNewPicture() {
+        EventQueue.invokeLater(() -> {
+            pictureLabel.setIcon(createPicture(findPicture(IMAGE_FOLDER)));
+            splashWindow.pack();
+            splashWindow.setLocationRelativeTo(null);
+        });
     }
 
     /**

@@ -97,6 +97,7 @@ import mekwars.client.gui.commands.IGUICommand;
 import mekwars.client.gui.commands.MailGCmd;
 import mekwars.client.gui.commands.PingGCmd;
 import mekwars.client.protocol.DataFetchClient;
+import mekwars.client.protocol.SplashPictureRequest;
 import mekwars.common.*;
 import mekwars.common.campaign.Buildings;
 import mekwars.common.campaign.CCampaign;
@@ -321,6 +322,12 @@ public final class MWClient extends GameHost implements IClient {
 
                 trace.nextStep("Wait for the player");
                 signOn();
+                // the updater needs the address at the next start
+                getConfig().saveConfig();
+                if ((splash != null) && SplashPictureRequest.fetch(Config.getParam("SERVERIP"),
+                      Integer.parseInt(Config.getParam("DATAPORT")), Path.of(""))) {
+                    splash.showNewPicture();
+                }
 
                 if (splash != null) {
                     splash.setStatus(splash.STATUS_FETCHING_DATA);

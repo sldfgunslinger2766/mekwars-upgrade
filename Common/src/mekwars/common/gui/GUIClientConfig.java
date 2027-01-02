@@ -369,7 +369,7 @@ public class GUIClientConfig implements IClientConfig, Serializable {
         defaults.setProperty("STATUSINTRAYICON", "NO");
         defaults.setProperty("TRAYIMAGE", "reserve_colored.gif");
         defaults.setProperty("REPAIRIMAGE", "repair.gif");
-        defaults.setProperty("DISABLEALLSOUND", "false");// option menu, mute.
+        defaults.setProperty("DISABLEALLSOUND", "true");// option menu, mute.
         defaults.setProperty("SORTMODE", "NAME");// player list sort
         defaults.setProperty("SORTORDER", "ASCENDING");// player list order
         defaults.setProperty("BMSORTCOLUMN", "-2");
