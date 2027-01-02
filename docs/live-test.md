@@ -45,6 +45,11 @@ players have joined: they choose their starting force, fight one battle for WP, 
 the downtime, let a unit be damaged in a battle against a bot, and repair it. The balances must be those of the preset.
 Then the server starts again, and everything has to be the same.
 
+## A campaign for a test by hand
+
+`-Dmekwars.livetest.setup=true`, also together with the Chaos Campaign, stops after the players have joined. Then start the
+server and both clients with their normal scripts. The player Hanse is an administrator, and both log in by themselves.
+
 ## With a router (UPnP)
 
 `-Dmekwars.livetest.router` before `-jar` turns the option UPNP on in all programs, and leaves out steps 5, 7 and the passwords:

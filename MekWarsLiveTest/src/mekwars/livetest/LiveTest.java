@@ -110,8 +110,10 @@ public final class LiveTest {
     private final Path work;
     private final Log log;
     private final HomeRouter router = new HomeRouter();
-    /** Plays two months of a Chaos Campaign with the supplied preset, instead of the battles of a Classic campaign. */
+    /** Plays the first months of a Chaos Campaign with the supplied preset, instead of the battles of a Classic campaign. */
     private final boolean isChaosCampaign = Boolean.getBoolean("mekwars.livetest.chaos");
+    /** Only signs up the players and leaves the campaign for people who want to test by hand. */
+    private final boolean isSetupOnly = Boolean.getBoolean("mekwars.livetest.setup");
     private final Map<String, String> results = new LinkedHashMap<>();
     private final List<Program> programs = new ArrayList<>();
     private Program server;
@@ -148,7 +150,9 @@ public final class LiveTest {
                                     && step("Start the server", this::startServer)
                                     && step("Start both clients, trust the server, load an update", this::startClients)
                                     && step("Sign up two players", this::signUp);
-            if (isReady && isChaosCampaign) {
+            if (isReady && isSetupOnly) {
+                step("Leave the campaign for a test by hand", this::leaveCampaign);
+            } else if (isReady && isChaosCampaign) {
                 playChaosCampaign();
             } else if (isReady) {
                 step("Battle on a dedicated host", this::playOnDedicatedHost);
@@ -177,9 +181,9 @@ public final class LiveTest {
 
     /** Each step needs the balances that the one before it has left. */
     private void playChaosCampaign() throws InterruptedException {
-        boolean isPlayed = step("Month 1: a battle costs and brings WP", this::playFirstMonth)
+        boolean isPlayed = step("Month 2: a battle costs and brings WP", this::playSecondMonth)
                                  && step("Downtime: exchange WP and train a pilot", this::trainInDowntime)
-                                 && step("Month 2: a damaged unit in a battle against a bot", this::damageUnit)
+                                 && step("Month 3: a damaged unit in a battle against a bot", this::damageUnit)
                                  && step("Downtime: repair the unit for SP", this::repairInDowntime)
                                  && step("The campaign is the same after a restart", this::restartCampaign);
         if (isPlayed) {
@@ -403,7 +407,12 @@ public final class LiveTest {
         client.send("campaign activate#" + clientVersion());
         client.waitFor("still choosing the force", SECONDS_FOR_ANSWER);
         client.send("campaign startforce#ready");
-        waitForState(client, "startforce=closed month=1 downtime=false wp=" + START_POINTS + " sp=0 ");
+        // a campaign begins with a downtime
+        waitForState(client, "startforce=closed month=1 downtime=true wp=" + START_POINTS + " sp=0 ");
+        client.send("campaign activate#" + clientVersion());
+        client.waitFor("cannot fight during your downtime", SECONDS_FOR_ANSWER);
+        client.send("campaign advancemonth");
+        waitForState(client, "month=2 downtime=false wp=" + START_POINTS + ' ');
     }
 
     private Matcher waitForState(Program client, String pattern) throws IOException, InterruptedException {
@@ -558,10 +567,10 @@ public final class LiveTest {
 
     // Chaos Campaign
 
-    private void playFirstMonth() throws IOException, InterruptedException {
+    private void playSecondMonth() throws IOException, InterruptedException {
         playOnPlayerHost();
-        waitForState(attacker, "month=1 downtime=true wp=" + WINNER_POINTS + " sp=0 ");
-        waitForState(defender, "month=1 downtime=true wp=" + LOSER_POINTS + " sp=0 ");
+        waitForState(attacker, "month=2 downtime=true wp=" + WINNER_POINTS + " sp=0 ");
+        waitForState(defender, "month=2 downtime=true wp=" + LOSER_POINTS + " sp=0 ");
         attacker.send("campaign activate#" + clientVersion());
         attacker.waitFor("cannot fight during your downtime", SECONDS_FOR_ANSWER);
     }
@@ -574,7 +583,7 @@ public final class LiveTest {
         waitForState(attacker, "wp=" + points + " sp=0 .*#" + state.group(1) + " 3/3");
         savePictures("trained");
         attacker.send("campaign advancemonth");
-        waitForState(attacker, "month=2 downtime=false");
+        waitForState(attacker, "month=3 downtime=false");
     }
 
     /** The player is the only human in this battle, so nobody else has to agree to a Game Master. */
@@ -591,7 +600,7 @@ public final class LiveTest {
         finishBattle(attacker, experience);
         // the loser keeps the reward for the units that are left
         int points = (WINNER_POINTS - EXCHANGED_POINTS) - (START_POINTS - LOSER_POINTS);
-        waitForState(attacker, "month=2 downtime=true wp=" + points + " sp=0 ");
+        waitForState(attacker, "month=3 downtime=true wp=" + points + " sp=0 ");
     }
 
     /** Asks for the price of each unit, until one is damaged. */
@@ -609,7 +618,7 @@ public final class LiveTest {
                 attacker.send("campaign repairshop#repair#" + unit);
                 attacker.waitFor("has no damage\\.", SECONDS_FOR_ANSWER);
                 attacker.send("campaign advancemonth");
-                waitForState(attacker, "month=3 downtime=false");
+                waitForState(attacker, "month=4 downtime=false");
                 return;
             }
         }
@@ -632,7 +641,7 @@ public final class LiveTest {
         attacker = startAgain("client", ATTACKER);
         defender = startAgain("client2", DEFENDER);
         waitForState(attacker, Pattern.quote(before));
-        waitForState(defender, "month=1 downtime=true wp=" + LOSER_POINTS + " sp=0 ");
+        waitForState(defender, "month=2 downtime=true wp=" + LOSER_POINTS + " sp=0 ");
     }
 
     private Program startAgain(String folderName, String player) throws IOException, InterruptedException {
@@ -675,6 +684,17 @@ public final class LiveTest {
     }
 
     // End
+
+    /** The first player becomes an administrator. */
+    private void leaveCampaign() throws IOException, InterruptedException {
+        attacker.send("campaign adminpassword#level#" + ATTACKER + "#200");
+        // the players are saved when they leave
+        closeClients();
+        server.stop();
+        // the clients have encrypted the passwords with a key that only this test has
+        writeClientSettings("client", ATTACKER, ATTACKER_PORT, "127.0.0.1");
+        writeClientSettings("client2", DEFENDER, DEFENDER_PORT, "127.0.0.1");
+    }
 
     private void closeClients() throws IOException, InterruptedException {
         for (Program client : List.of(attacker, defender)) {
