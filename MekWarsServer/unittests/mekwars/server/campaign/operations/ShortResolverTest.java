@@ -54,11 +54,16 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Properties;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.Vector;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.UnaryOperator;
 
 import megamek.common.CriticalSlot;
 import megamek.common.interfaces.IEntityRemovalConditions;
@@ -67,6 +72,8 @@ import megamek.common.units.Mek;
 import mekwars.common.Unit;
 import mekwars.common.campaign.operations.DefaultOperation;
 import mekwars.common.campaign.operations.Operation;
+import mekwars.common.chaos.ContractTerms;
+import mekwars.common.chaos.ContractType;
 import mekwars.common.chaos.RepairTime;
 import mekwars.server.campaign.ImmunityThread;
 import mekwars.server.campaign.SArmy;
@@ -76,6 +83,7 @@ import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.TestCampaign;
 import mekwars.server.campaign.chaos.PlayerPoints;
+import mekwars.server.campaign.contracts.PlayerContract;
 import mekwars.server.campaign.months.PlayerMonth;
 import mekwars.server.campaign.pilot.SPilot;
 import org.junit.jupiter.api.AfterEach;
@@ -580,6 +588,72 @@ class ShortResolverTest {
         assertTrue(hanse.getPlayerMonth().isDowntime());
         assertTrue(romano.getPlayerMonth().isDowntime());
         verify(hanse).setFighting(false, true);
+    }
+
+    /** Turns on contracts. Both players have one battle left in this month of theirs. */
+    private Map<SPlayer, AtomicReference<PlayerContract>> useContracts() {
+        useMonths();
+        campaign.set("CampaignSystem", "ChaosCampaignMercenaries").set("UseContracts", true);
+        ContractTerms terms = new ContractTerms(ContractType.RAID, 1, 500, 500, 0, 500, 250, 750, 100, 50);
+        Map<SPlayer, AtomicReference<PlayerContract>> contracts = new HashMap<>();
+        for (SPlayer player : List.of(hanse, romano)) {
+            AtomicReference<PlayerContract> contract = new AtomicReference<>(
+                  PlayerContract.sign(1, terms, List.of(1, 1), Set.of()).withNextMonth());
+            contracts.put(player, contract);
+            when(player.getPoints()).thenReturn(new PlayerPoints());
+            when(player.getUnits()).thenReturn(new Vector<>());
+            when(player.addSupportPoints(anyInt())).thenAnswer(call -> call.getArgument(0));
+            when(player.getContract()).thenAnswer(call -> Optional.of(contract.get()));
+            doAnswer(call -> {
+                UnaryOperator<PlayerContract> change = call.getArgument(0);
+                contract.updateAndGet(change);
+                return null;
+            }).when(player).changeContract(any());
+        }
+        SUnit first = hanse.getUnit(1);
+        SUnit second = romano.getUnit(2);
+        when(attackers.getUnits()).thenReturn(new Vector<>(List.of(first)));
+        when(defenders.getUnits()).thenReturn(new Vector<>(List.of(second)));
+        return contracts;
+    }
+
+    @Test
+    void contractsPayBeforeTheMonthCountsTheBattle() {
+        Map<SPlayer, AtomicReference<PlayerContract>> contracts = useContracts();
+
+        resolve("Hanse", unit(1, "Hanse", SURVIVED), unit(2, "Romano", DESTROYED));
+
+        verify(hanse).addSupportPoints(500);
+        verify(romano).addSupportPoints(250);
+        assertEquals(1, contracts.get(hanse).get().victories());
+        assertEquals(0, contracts.get(romano).get().victories());
+        assertEquals(0, contracts.get(hanse).get().battlesLeft());
+        assertTrue(hanse.getPlayerMonth().isDowntime());
+        assertTrue(messageTo("hanse").contains("Your contract pays 500 SP"), messageTo("hanse"));
+        assertFalse(messageTo("hanse").contains("You received no pay"), messageTo("hanse"));
+    }
+
+    @Test
+    void contractsPayLessAfterADisconnection() {
+        Map<SPlayer, AtomicReference<PlayerContract>> contracts = useContracts();
+        campaign.set("DisconnectionPayPercentage", 50);
+
+        new ShortResolver().resolveShortAttack(operation, battle, "Hanse", "Romano");
+
+        verify(hanse).addSupportPoints(500);
+        assertTrue(contracts.get(romano).get().earned() <= 125);
+        assertEquals(0, contracts.get(romano).get().battlesLeft());
+    }
+
+    @Test
+    void trainingBattlesDoNotBelongToTheContract() {
+        Map<SPlayer, AtomicReference<PlayerContract>> contracts = useContracts();
+        set("NoDestructionMode", true);
+
+        resolve("Hanse", unit(1, "Hanse", SURVIVED), unit(2, "Romano", DESTROYED));
+
+        verify(hanse, never()).addSupportPoints(anyInt());
+        assertEquals(1, contracts.get(hanse).get().battlesLeft());
     }
 
     /** Turns on campaign months; both players are ready for battle. */

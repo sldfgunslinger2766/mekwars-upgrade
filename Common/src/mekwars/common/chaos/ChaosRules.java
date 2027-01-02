@@ -366,6 +366,11 @@ public final class ChaosRules {
               getNumber(ChaosSetting.SIMPLE_CONTRACT_SALVAGE));
     }
 
+    /** @return how much of the combat pay of a contract a battle against a bot pays, in percent */
+    public int getContractBotPercent() {
+        return getNumber(ChaosSetting.CONTRACT_BOT_PAY_PERCENT);
+    }
+
     /** @return the battles of players without a contract, or empty if only contracts have battles, as in the books */
     public Optional<MissionRules> getMissions() {
         return getSwitch(ChaosSetting.MISSIONS_BETWEEN_CONTRACTS) ? Optional.of(new MissionRules(

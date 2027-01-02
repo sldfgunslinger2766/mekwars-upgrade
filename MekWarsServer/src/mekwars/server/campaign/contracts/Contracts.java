@@ -151,6 +151,7 @@ public final class Contracts {
             player.setContract(null);
         } else {
             player.changeContract(PlayerContract::withNextMonth);
+            ContractPay.bookMonth(player);
         }
     }
 

@@ -80,6 +80,8 @@ import mekwars.server.campaign.chaos.PilotMarket;
 import mekwars.server.campaign.chaos.PilotTraining;
 import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.chaos.WarchestExchange;
+import mekwars.server.campaign.contracts.ContractPay;
+import mekwars.server.campaign.contracts.Contracts;
 import mekwars.server.campaign.months.CampaignMonths;
 import mekwars.server.campaign.pilot.SPilot;
 import mekwars.server.campaign.util.ELORanking;
@@ -408,6 +410,7 @@ public class ShortResolver {
          */
         assemblePaymentStrings(o, so, null);
         payWarchestPoints(o, so, null);
+        payContracts(so, null);
 
         processCapturedUnits(so);
 
@@ -763,6 +766,7 @@ public class ShortResolver {
                                 "Put together the payment strings, and pay the players");
         assemblePaymentStrings(o, so, loser);
         payWarchestPoints(o, so, loser);
+        payContracts(so, loser);
 
         LOGGER.debug("Autoreporting debug [" + so.getShortID() + "]:" + "Process Captured units");
         processCapturedUnits(so);
@@ -1616,7 +1620,10 @@ public class ShortResolver {
                 // set the player's payString
                 payStrings.put(currName, toSave.toString());
             } else {// no money, XP, Flu or RP so set a "no pay" message
-                payStrings.put(currName, BattlePoints.isEnabled() ? buildingReport :
+                // others tell the player what this battle pays
+                boolean isPaidElsewhere = BattlePoints.isEnabled()
+                                                || (!nonDestructionMode && Contracts.appliesTo(currP));
+                payStrings.put(currName, isPaidElsewhere ? buildingReport :
                                                (buildingReport +
                                                       "You received no pay (money, experience, etc.) for this game."));
             }
@@ -2537,6 +2544,29 @@ public class ShortResolver {
             String text = BattlePoints.reward(player, so, o, getOutcome(entry.getKey(), so),
                   isDisconnected ? disconnectionPercent : 100);
             payStrings.merge(entry.getKey(), text, (pay, points) -> pay + "<br>" + points);
+        }
+    }
+
+    /**
+     * Pays the players who fight under a contract. Battles without effects do not count.
+     *
+     * @param disconnector the player who was away too long, or {@code null}
+     */
+    private void payContracts(ShortOperation so, SPlayer disconnector) {
+        if (nonDestructionMode || !Contracts.isEnabled()) {
+            return;
+        }
+        int disconnectionPercent = Math.clamp(
+              CampaignMain.campaignMain.getIntegerConfig("DisconnectionPayPercentage"), 0, 100);
+        for (java.util.Map.Entry<String, SPlayer> entry : allPlayers.entrySet()) {
+            SPlayer player = entry.getValue();
+            if (player == null) {
+                continue;
+            }
+            boolean isDisconnected = (disconnector != null)
+                                           && disconnector.getName().equalsIgnoreCase(player.getName());
+            ContractPay.reward(player, so, getOutcome(entry.getKey(), so), isDisconnected ? disconnectionPercent : 100)
+                  .ifPresent(text -> payStrings.merge(entry.getKey(), text, (pay, points) -> pay + "<br>" + points));
         }
     }
 
