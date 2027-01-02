@@ -382,6 +382,23 @@ class SPlayerTest {
     }
 
     @Test
+    void theClientLearnsOnlyThePresentMonth() {
+        campaign.set("UseCampaignMonths", true).set("UseContracts", true).set("CampaignSystem", "ChaosCampaignMercenaries");
+        ContractTerms terms = new ContractTerms(ContractType.RAID, 1, 500, 500, 0, 500, 250, 750, 100, 50);
+        player.setContract(PlayerContract.sign(3, terms, List.of(1, 7), List.of(9)));
+        player.changeContract(PlayerContract::withNextMonth);
+        int messages = campaign.messages().size();
+        player.changeContract(contract -> contract);
+        assertEquals(messages, campaign.messages().size());
+        player.setContract(null);
+
+        List<String> sent = campaign.messages().stream().filter(text -> text.contains("PL|SCT|"))
+                                  .map(text -> text.substring(text.indexOf("PL|"))).toList();
+        assertEquals(List.of("PL|SCT|SIGNED#0#2#0#0#100#9", "PL|SCT|RUNNING#1#2#1#0#100#9",
+              "PL|SCT|NONE#0#0#0#0#0#"), sent);
+    }
+
+    @Test
     void onlyUnitsThatArriveDamagedAreNotCovered() {
         ContractTerms terms = new ContractTerms(ContractType.RAID, 1, 500, 500, 0, 500, 250, 750, 100, 50);
         player.setContract(PlayerContract.sign(3, terms, List.of(1), List.of()));

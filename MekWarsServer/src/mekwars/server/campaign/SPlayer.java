@@ -80,6 +80,7 @@ import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.chaos.UnitOffers;
 import mekwars.server.campaign.chaos.WarchestExchange;
 import mekwars.server.campaign.contracts.ContractSupport;
+import mekwars.server.campaign.contracts.Contracts;
 import mekwars.server.campaign.contracts.PlayerContract;
 import mekwars.server.campaign.market.IBuyer;
 import mekwars.server.campaign.market.ISeller;
@@ -2677,6 +2678,7 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     public void setContract(@Nullable PlayerContract signed) {
         contract.set(signed);
         setSave();
+        Contracts.send(this);
     }
 
     /**
@@ -2685,8 +2687,11 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
      * @param change gives the contract after the change; it can be called more than once
      */
     public void changeContract(UnaryOperator<PlayerContract> change) {
-        contract.updateAndGet(signed -> (signed == null) ? null : change.apply(signed));
-        setSave();
+        PlayerContract before = contract.getAndUpdate(signed -> (signed == null) ? null : change.apply(signed));
+        if (!Objects.equals(before, contract.get())) {
+            setSave();
+            Contracts.send(this);
+        }
     }
 
     /** @return whether the player still chooses the force for the start of the campaign */

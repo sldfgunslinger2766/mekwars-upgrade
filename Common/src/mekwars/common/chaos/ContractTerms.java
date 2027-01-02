@@ -81,6 +81,16 @@ public record ContractTerms(ContractType type, int scale, int basePay, int maint
      * @return what the player pays of it, rounded up
      */
     public int getOwnShare(int price) {
+        return getOwnShare(price, supportPercent);
+    }
+
+    /**
+     * @param price          the normal price
+     * @param supportPercent what the employer pays of it
+     *
+     * @return what the player pays, rounded up
+     */
+    public static int getOwnShare(int price, int supportPercent) {
         return Math.toIntExact(Math.ceilDiv((long) price * (100 - supportPercent), 100L));
     }
 }

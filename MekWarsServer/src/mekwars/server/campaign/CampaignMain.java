@@ -1285,6 +1285,7 @@ public final class CampaignMain implements Serializable {
             toLogin.sendSupportPoints();
             WarchestExchange.send(toLogin);
             StartForce.send(toLogin);
+            Contracts.send(toLogin);
             SinglePlayerFactions.onLogin(toLogin);
 
             // Send him the Tick Counter

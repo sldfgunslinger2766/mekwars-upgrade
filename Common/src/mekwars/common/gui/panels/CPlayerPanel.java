@@ -48,12 +48,15 @@ import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JEditorPane;
 import javax.swing.JLabel;
+import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.CPlayer;
+import mekwars.common.campaign.PlayerContractInfo;
 import mekwars.common.campaign.PlayerMonthInfo;
 import mekwars.common.campaign.clientutils.IClientConfig;
 import mekwars.common.campaign.clientutils.protocol.IClient;
@@ -127,6 +130,9 @@ public class CPlayerPanel extends JScrollPane {
     private final JLabel lblMonth = new JLabel();
     /** Ends the downtime, or begins one without a battle. */
     private final JButton btnMonth = new JButton();
+    /** The contract, on servers where players sign contracts. */
+    private final JLabel lblContract = new JLabel();
+    private final JButton btnContract = new JButton(MESSAGES.getString("contract.button"));
     /** Epoch-millis timestamp of the next campaign tick; updated externally via {@link #setNextTick(long)}. */
     protected long nextTick = System.currentTimeMillis();
     /** Client-side configuration (layout sizes, feature toggles) read during layout. */
@@ -163,6 +169,10 @@ public class CPlayerPanel extends JScrollPane {
         }
         CampaignParts parts = new ChaosRules(client::getServerConfigs).getParts();
         boolean isUsingSupportPoints = parts.usesSupportPoints();
+        boolean isUsingContracts = isUsingMonths && new ChaosRules(client::getServerConfigs).usesContracts();
+        if (isUsingContracts) {
+            height += lblStatus.getFontMetrics(lblStatus.getFont()).getHeight() + btnContract.getPreferredSize().height;
+        }
         if (parts.usesWarchestPoints()) {
             height += lblStatus.getFontMetrics(lblStatus.getFont()).getHeight() + btnExchange.getPreferredSize().height;
         }
@@ -261,7 +271,13 @@ public class CPlayerPanel extends JScrollPane {
             btnMonth.addActionListener(event -> changeMonth());
             InfoPanel.add(lblMonth);
             InfoPanel.add(btnMonth);
+            if (isUsingContracts) {
+                btnContract.addActionListener(event -> openContractMenu());
+                InfoPanel.add(lblContract);
+                InfoPanel.add(btnContract);
+            }
             showMonth();
+            showContract();
         }
 
         InfoPanel.add(lblNextTick);
@@ -366,12 +382,62 @@ public class CPlayerPanel extends JScrollPane {
                                                           client.getPlayer()
                                                                 .getMekToken())); //@Salient for free build
         showMonth();
+        showContract();
+    }
+
+    private void showContract() {
+        PlayerContractInfo contract = player.getContract();
+        lblContract.setVisible(contract.isKnown());
+        btnContract.setVisible(contract.isKnown());
+        if (contract.isKnown()) {
+            lblContract.setText(MessageFormat.format(MESSAGES.getString("contract." + contract.state()), contract.month(),
+                  contract.length()));
+            lblContract.setToolTipText(MessageFormat.format(MESSAGES.getString("contract.toolTip"),
+                  String.valueOf(contract.earned()), contract.battlesLeft()));
+        }
+    }
+
+    /** Opens the menu with what the player can do with the contract now. */
+    private void openContractMenu() {
+        PlayerContractInfo contract = player.getContract();
+        JPopupMenu menu = new JPopupMenu();
+        if (contract.state() != PlayerContractInfo.State.NONE) {
+            addContractItem(menu, "status", "status");
+        }
+        if (contract.isBinding()) {
+            addContractItem(menu, "break", "break#CONFIRM");
+        } else {
+            addContractItem(menu, "offer", "offer");
+            addContractItem(menu, "sign", "sign");
+        }
+        menu.show(btnContract, 0, btnContract.getHeight());
+    }
+
+    /** Adds an entry. If its texts have a question, the player has to confirm it first. */
+    private void addContractItem(JPopupMenu menu, String key, String arguments) {
+        JMenuItem item = new JMenuItem(MESSAGES.getString("contract." + key));
+        String question = "contract." + key + ".question";
+        item.addActionListener(event -> {
+            boolean isConfirmed = !MESSAGES.containsKey(question)
+                                        || (JOptionPane.showConfirmDialog(this, MESSAGES.getString(question),
+                                              MESSAGES.getString("contract.title"), JOptionPane.YES_NO_OPTION)
+                                                  == JOptionPane.YES_OPTION);
+            if (isConfirmed) {
+                client.sendChat(IClient.CAMPAIGN_PREFIX + "c contract#" + arguments);
+            }
+        });
+        menu.add(item);
+    }
+
+    /** With contracts, players can give up the battles of a month before the first one. */
+    private boolean canEndMonth(PlayerMonthInfo month) {
+        return month.isPause() || (player.getContract().isKnown() && month.isKnown() && !month.isDowntime());
     }
 
     private void showMonth() {
         PlayerMonthInfo month = player.getCampaignMonth();
         lblMonth.setVisible(month.isKnown());
-        btnMonth.setVisible(month.isDowntime() || month.isPause() || month.canSitOut());
+        btnMonth.setVisible(month.isDowntime() || canEndMonth(month) || month.canSitOut());
         String number = String.valueOf(month.number());
         String next = String.valueOf(month.number() + 1);
         lblMonth.setText(MessageFormat.format(MESSAGES.getString(getStateKey(month)), number, month.battlesLeft()));
@@ -390,18 +456,18 @@ public class CPlayerPanel extends JScrollPane {
     }
 
     /** @return the key of the texts for the step that is possible now */
-    private static String getButtonKey(PlayerMonthInfo month) {
+    private String getButtonKey(PlayerMonthInfo month) {
         if (month.isDowntime()) {
             return "month.advance";
         }
-        return month.isPause() ? "month.end" : "month.sitOut";
+        return canEndMonth(month) ? "month.end" : "month.sitOut";
     }
 
-    private static String getCommand(PlayerMonthInfo month) {
+    private String getCommand(PlayerMonthInfo month) {
         if (month.isDowntime()) {
             return "c advancemonth";
         }
-        return month.isPause() ? "c endmonth" : "c sitout";
+        return canEndMonth(month) ? "c endmonth" : "c sitout";
     }
 
     /** Asks the player, because none of these steps can be undone, and tells the server. */

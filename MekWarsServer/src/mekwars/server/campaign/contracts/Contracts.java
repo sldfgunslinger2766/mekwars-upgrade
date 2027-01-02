@@ -42,6 +42,8 @@ import java.util.ResourceBundle;
 import java.util.Set;
 
 import mekwars.common.House;
+import mekwars.common.campaign.PlayerContractInfo;
+import mekwars.common.campaign.PlayerContractInfo.State;
 import mekwars.common.chaos.ChaosRules;
 import mekwars.common.chaos.ContractTerms;
 import mekwars.common.chaos.MissionRules;
@@ -342,6 +344,25 @@ public final class Contracts {
         tell(player, "endedByStaff", staff);
         campaign.toUser("AM:" + note, staff, true);
         campaign.doSendModMail("NOTE", note);
+    }
+
+    /**
+     * Sends the contract to the client of a player. Without contracts nothing is sent. The client never gets the battles of
+     * later months.
+     *
+     * @param player the player
+     */
+    public static void send(SPlayer player) {
+        if (appliesTo(player)) {
+            String text = player.getContract().map(Contracts::getInfo).orElse(PlayerContractInfo.NONE).toText();
+            CampaignMain.campaignMain.toUser("PL|SCT|" + text, player.getName(), false);
+        }
+    }
+
+    private static PlayerContractInfo getInfo(PlayerContract contract) {
+        State state = contract.isFulfilled() ? State.FULFILLED : ((contract.month() == 0) ? State.SIGNED : State.RUNNING);
+        return new PlayerContractInfo(state, contract.month(), contract.length(), contract.battlesLeft(),
+              contract.earned(), contract.terms().supportPercent(), contract.uncoveredUnits());
     }
 
     // ---- Texts
