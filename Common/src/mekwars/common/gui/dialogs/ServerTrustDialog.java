@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -32,22 +32,17 @@
  */
 package mekwars.common.gui.dialogs;
 
-import java.text.MessageFormat;
 import java.util.HashSet;
-import java.util.ResourceBundle;
 import java.util.Set;
-import javax.swing.JOptionPane;
 
+import mekwars.connection.ServerQuestion;
 import mekwars.connection.TrustQuestion;
 import mekwars.connection.UntrustedServerException;
 
 /**
- * Asks the player whether to trust a server whose certificate is new or has changed.
+ * Asks the player whether to trust a server whose certificate is new or has changed, but only once for each.
  */
 public final class ServerTrustDialog implements TrustQuestion {
-    private static final ResourceBundle MESSAGES =
-          ResourceBundle.getBundle("mekwars.common.gui.dialogs.ServerTrustDialog");
-
     private final Set<String> refused = new HashSet<>();
 
     @Override
@@ -57,18 +52,10 @@ public final class ServerTrustDialog implements TrustQuestion {
         if (refused.contains(certificate)) {
             return false;
         }
-        Object[] options = { MESSAGES.getString("connect"), MESSAGES.getString("doNotConnect") };
-        int type = server.isChanged() ? JOptionPane.WARNING_MESSAGE : JOptionPane.QUESTION_MESSAGE;
-        boolean isTrusted = JOptionPane.showOptionDialog(null, getQuestion(server), MESSAGES.getString("title"),
-              JOptionPane.DEFAULT_OPTION, type, null, options, options[1]) == 0;
+        boolean isTrusted = ServerQuestion.ask(server);
         if (!isTrusted) {
             refused.add(certificate);
         }
         return isTrusted;
-    }
-
-    static String getQuestion(UntrustedServerException server) {
-        String question = MESSAGES.getString(server.isChanged() ? "changedServer" : "newServer");
-        return MessageFormat.format(question, server.getHost(), server.getFingerprintLines());
     }
 }

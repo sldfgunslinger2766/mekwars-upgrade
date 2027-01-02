@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -254,6 +254,11 @@ public class MiscOptionsPanel extends JPanel {
 
         baseCheckBox.setToolTipText(MESSAGES.getString("ifCheckedAllPlayersAreShown.toolTip"));
         baseCheckBox.setName("HideActiveStatus");
+        miscCBoxSpring.add(baseCheckBox);
+
+        baseCheckBox = new JCheckBox(MESSAGES.getString("reserveAndActive"));
+        baseCheckBox.setToolTipText(MESSAGES.getString("reserveAndActive.toolTip"));
+        baseCheckBox.setName("UseReserveAndActive");
         miscCBoxSpring.add(baseCheckBox);
 
         baseCheckBox = new JCheckBox(MESSAGES.getString("hideElo"));

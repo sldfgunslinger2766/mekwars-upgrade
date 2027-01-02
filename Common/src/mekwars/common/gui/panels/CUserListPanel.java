@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2004 Helge Richter (McWizard)
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -39,11 +39,12 @@ import java.awt.Component;
 import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.Insets;
 import java.awt.event.ActionListener;
-import java.io.File;
 import java.io.Serial;
 import java.net.URI;
+import java.text.MessageFormat;
+import java.util.Locale;
+import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.Icon;
@@ -54,15 +55,14 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
-import javax.swing.plaf.basic.BasicButtonUI;
 
 import megamek.logging.MMLogger;
 import mekwars.common.campaign.CUser;
 import mekwars.common.campaign.clientutils.protocol.IClient;
-import mekwars.common.gui.ClientTheme;
+import mekwars.common.gui.StatusColors;
+import mekwars.common.gui.WindowParts;
 import mekwars.common.gui.listeners.UserListPopupListener;
 import mekwars.common.gui.models.CUserListModel;
-import mekwars.common.threads.ActivationThread;
 
 /**
  * Backs the connected-users list shown in the lower half of {@link CMainPanel}'s side column (below
@@ -72,7 +72,7 @@ import mekwars.common.threads.ActivationThread;
  * constructor). Right-clicking an entry opens {@link UserListPopupListener}'s context menu (e.g. to challenge,
  * message, or view info about that player).
  * <p>
- * Below the list sits a player-count label and an "activity" toggle button that lets the player switch between
+ * Above the list is the number of players, and below it an "activity" toggle button that lets the player switch between
  * Active/Reserve/Login states (delegating to {@link #actionPerformed} which sends the appropriate {@code /c}
  * chat command). If the server enables a configurable "link area" ({@code Enable_Link_Area}), up to three
  * clickable link buttons (opening URLs in the system browser) are shown at the very bottom instead of the count
@@ -81,6 +81,8 @@ import mekwars.common.threads.ActivationThread;
 
 public class CUserListPanel extends JPanel implements ActionListener {
     private static final MMLogger LOGGER = MMLogger.create(CUserListPanel.class);
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.panels.CUserListPanel");
 
     @Serial
     private static final long serialVersionUID = 6676029823454849117L;
@@ -103,26 +105,16 @@ public class CUserListPanel extends JPanel implements ActionListener {
     public static int SORT_ORDER_ASCENDING = 1;
     /** Sort order: descending. */
     public static int SORT_ORDER_DESCENDING = 2;
-    /** Icon for the activity button when the player is inactive/reserve (invites them to activate). Loaded from {@code ./data/images/activatebutton.(png|jpg)}, or {@code null} if neither file exists. */
-    private final Icon activateIcon;
-    /** Icon for the activity button when the player is active (invites them to deactivate). Loaded from {@code ./data/images/deactivatebutton.(png|jpg)}, or {@code null} if neither file exists. */
-    private final Icon deactivateIcon;
-    /** Rollover (mouse-over) variant of {@link #activateIcon}. */
-    private final Icon mouseActivateIcon;
-    /** Rollover (mouse-over) variant of {@link #deactivateIcon}. */
-    private final Icon mouseDeactivateIcon;
-    /** Transient "flash" icon shown briefly by {@link ActivationThread} while transitioning into the activate state. */
-    private final Icon activateFlashIcon;
-    /** Transient "flash" icon shown briefly by {@link ActivationThread} while transitioning into the deactivate state. */
-    private final Icon deactivateFlashIcon;
-    /** Container for {@link #activityButton} and {@link #countLabel}, stacked vertically. */
+    /** Container for {@link #activityButton}. */
     private final JPanel countPanel = new JPanel();
-    /** Displays the current connected-player count (visible only when {@code USER_LIST_COUNT} is set). */
-    private final JLabel countLabel = new JLabel();
+    /** The heading with the number of connected players (visible only when {@code USER_LIST_COUNT} is set). */
+    private JLabel countLabel;
+    /** The logo of the player, and {@link #countLabel} below it */
+    private final JPanel header = new JPanel(new BorderLayout());
     /** Label for the optional server-configured link area (its text comes from {@code Link_Area_Label}). */
     private final JLabel linksLabel = new JLabel();
     /** Toggle button used to switch the player's active/reserve/login status; see {@link #actionPerformed}. */
-    private final JButton activityButton = new JButton();
+    private final DutySlider activityButton;
     /** First of up to three optional server-configured external link buttons (see {@link #createLinkArea()}). */
     private final JButton linkButton1 = new JButton();
     /** Second optional server-configured external link button. */
@@ -154,13 +146,22 @@ public class CUserListPanel extends JPanel implements ActionListener {
      */
     public CUserListPanel(IClient client) {
         this.client = client;
+        activityButton = new DutySlider(() -> StatusColors.parse(client.getConfigParam(StatusColors.SETTING)),
+              () -> Boolean.parseBoolean(client.getServerConfigs(IClient.CLASSIC_STATES_SETTING)));
         setLayout(new BorderLayout());
         setPreferredSize(new Dimension(180, 480));
         setMinimumSize(new Dimension(120, 100));
         setMaximumSize(new Dimension(180, 2000));
 
         cUserListModel = new CUserListModel(this.client);
-        cUserListModelJList = new JList<>(cUserListModel);
+        cUserListModelJList = new JList<>(cUserListModel) {
+            /** Long names are shortened, instead of a list that is wider than the window. */
+            @Override
+            public boolean getScrollableTracksViewportWidth() {
+                return true;
+            }
+        };
+        cUserListModelJList.setOpaque(false);
         cUserListModelJList.setAlignmentX(0.0F);
 
         UserListPopupListener userListPopup = new UserListPopupListener(this);
@@ -171,83 +172,25 @@ public class CUserListPanel extends JPanel implements ActionListener {
         userListSP.setPreferredSize(new Dimension(180, 380));
         userListSP.setMinimumSize(new Dimension(180, 100));
         userListSP.setMaximumSize(new Dimension(180, 2000));
-        userListSP.setBorder(ClientTheme.createLineBorder());
-        userListSP.setViewportView(cUserListModelJList);
+        userListSP.setBorder(BorderFactory.createEmptyBorder());
+        userListSP.setOpaque(false);
+        userListSP.getViewport().setOpaque(false);
         add(userListSP, BorderLayout.CENTER);
 
-        ClientTheme.applyChatColors(cUserListModelJList, this.client);
-        //set up the count label
-        countLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        countLabel.setAlignmentY(Component.CENTER_ALIGNMENT);
-        countLabel.setBorder(BorderFactory.createEmptyBorder(3, 2, 2, 2));
-        countLabel.setText(String.format("Player Count: %s", cUserListModelJList.getModel().getSize()));
-        countLabel.setVisible(this.client.getConfig().isParam("USER_LIST_COUNT"));
-
-        if (new File("./data/images/activatebutton.png").exists()) {
-            activateIcon = new ImageIcon("./data/images/activatebutton.png");
-        } else if (new File("./data/images/activatebutton.jpg").exists()) {
-            activateIcon = new ImageIcon("./data/images/activatebutton.jpg");
-        } else {
-            activateIcon = null;
-        }
-
-        if (new File("./data/images/deactivatebutton.png").exists()) {
-            deactivateIcon = new ImageIcon("./data/images/deactivatebutton.png");
-        } else if (new File("./data/images/deactivatebutton.jpg").exists()) {
-            deactivateIcon = new ImageIcon("./data/images/deactivatebutton.jpg");
-        } else {
-            deactivateIcon = null;
-        }
-
-        if (new File("./data/images/activatebuttonmouse.png").exists()) {
-            mouseActivateIcon = new ImageIcon("./data/images/activatebuttonmouse.png");
-        } else if (new File("./data/images/activatebuttonmouse.jpg").exists()) {
-            mouseActivateIcon = new ImageIcon("./data/images/activatebuttonmouse.jpg");
-        } else {
-            mouseActivateIcon = null;
-        }
-
-        if (new File("./data/images/deactivatebuttonmouse.png").exists()) {
-            mouseDeactivateIcon = new ImageIcon("./data/images/deactivatebuttonmouse.png");
-        } else if (new File("./data/images/deactivatebuttonmouse.jpg").exists()) {
-            mouseDeactivateIcon = new ImageIcon("./data/images/deactivatebuttonmouse.jpg");
-        } else {
-            mouseDeactivateIcon = null;
-        }
-
-        if (new File("./data/images/activateflashbutton.png").exists()) {
-            activateFlashIcon = new ImageIcon("./data/images/activateflashbutton.png");
-        } else if (new File("./data/images/activateflashbutton.jpg").exists()) {
-            activateFlashIcon = new ImageIcon("./data/images/activateflashbutton.jpg");
-        } else {
-            activateFlashIcon = null;
-        }
-
-        if (new File("./data/images/deactivateflashbutton.png").exists()) {
-            deactivateFlashIcon = new ImageIcon("./data/images/deactivateflashbutton.png");
-        } else if (new File("./data/images/deactivateflashbutton.jpg").exists()) {
-            deactivateFlashIcon = new ImageIcon("./data/images/deactivateflashbutton.jpg");
-        } else {
-            deactivateFlashIcon = null;
-        }
+        add(header, BorderLayout.NORTH);
+        createHeading(client.getConfig().isParam("USER_LIST_COUNT"));
 
         //set up activity button
         activityButton.setEnabled(false);
         activityButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         activityButton.setAlignmentY(Component.CENTER_ALIGNMENT);
         activityButton.addActionListener(this);
-        activityButton.setRolloverEnabled(true);
-        activityButton.setRolloverIcon(mouseActivateIcon);
-        activityButton.setIcon(activateIcon);
-
-        resetActivityButton();
 
         activityButton.setVisible(this.client.getConfig().isParam("USER_LIST_ACTIVITY_BUTTON"));
 
-        //add the button and label to CountPanel
+        //add the button to CountPanel
         countPanel.setLayout(new BoxLayout(countPanel, BoxLayout.Y_AXIS));
         countPanel.add(activityButton);
-        countPanel.add(countLabel);
 
         //@ Salient - toggle for link area
         if (this.client.getServerConfigs("Enable_Link_Area").equalsIgnoreCase("false")) {
@@ -285,28 +228,49 @@ public class CUserListPanel extends JPanel implements ActionListener {
 
     }
 
-    /**
-     * Shows the user list in the current theme and in the chat colors from the configuration.
-     */
+    /** Shows the user list in the current theme and with the colors from the configuration. */
     public void refreshTheme() {
-        ClientTheme.applyChatColors(cUserListModelJList, client);
-        resetActivityButton();
+        boolean isCountVisible = countLabel.isVisible();
+        header.remove(countLabel);
+        createHeading(isCountVisible);
+        revalidate();
+        repaint();
+    }
+
+    private void createHeading(boolean isVisible) {
+        countLabel = WindowParts.createHeading(getCountText());
+        countLabel.setBorder(BorderFactory.createEmptyBorder(8, 8, 4, 2));
+        countLabel.setVisible(isVisible);
+        header.add(countLabel, BorderLayout.CENTER);
+    }
+
+    private String getCountText() {
+        String text = MessageFormat.format(MESSAGES.getString("players"), cUserListModelJList.getModel().getSize());
+        return WindowParts.isConsole() ? text.toUpperCase(Locale.getDefault()) : text;
     }
 
     /**
-     * Strips the activity button down to a plain, borderless, unfilled image button (no margin/insets), but only
-     * if a custom activate icon image was actually found on disk; otherwise the button keeps the platform's
-     * default look and just shows text (see {@link #setActivateButtonText(String)}).
+     * Did prepare the activity button for its pictures. It is a normal button now, which follows the theme by itself.
+     *
+     * @deprecated there is nothing to do any more; {@link #refreshTheme()} updates this panel
      */
-    public void resetActivityButton() {
-        if (activateIcon != null) {
-            activityButton.setUI(new BasicButtonUI());
-            java.awt.Insets noInsets = new Insets(0, 0, 0, 0);
-            activityButton.setMargin(noInsets);
-            activityButton.setBorder(BorderFactory.createEmptyBorder());
-            activityButton.setContentAreaFilled(false);
-            activityButton.setLayout(null);
-            activityButton.setBorderPainted(false);
+    @Deprecated(since = "0.8.0", forRemoval = true)
+    public void resetActivityButton() {}
+
+    /** @param logo the logo of the player, which is above the list as long as the list is visible */
+    void addLogo(LogoView logo) {
+        if (logo.getParent() != header) {
+            logo.setLogoSize(LogoView.LARGE);
+            header.add(logo, BorderLayout.NORTH);
+            header.revalidate();
+        }
+    }
+
+    /** Takes the activity button back from the bar at the top of the window. */
+    void addActivateButton() {
+        if (activityButton.getParent() != countPanel) {
+            countPanel.add(activityButton, 0);
+            countPanel.revalidate();
         }
     }
 
@@ -466,7 +430,7 @@ public class CUserListPanel extends JPanel implements ActionListener {
         } catch (Exception ex) {
             LOGGER.error(ex, "Unable to refresh the model. {}", ex.getLocalizedMessage());
         }
-        countLabel.setText(String.format("Player Count: %s", cUserListModelJList.getModel().getSize()));
+        countLabel.setText(getCountText());
     }
 
     /** @return whether the local player is currently logged in. */
@@ -484,69 +448,39 @@ public class CUserListPanel extends JPanel implements ActionListener {
 
         if (loggedIn) {
             activityButton.setEnabled(true);//update button for status
-            setActivateButtonText("Activate");
+            activityButton.showSlider(false, "Activate");
         } else {//logged out
             activityButton.setEnabled(true);//update button for status
             setActivateButtonText("Login");
         }
     }
 
-    /**
-     * Sets the activity button's visible label, but only if no icon image is currently set on the button — when
-     * an icon is present, the text is cleared instead so the icon alone represents the state (see
-     * {@link #resetActivityButton()}/{@link #setActivityButton(Boolean)} for how icons get attached).
-     *
-     * @param s the label to show when the button is text-only (no icon)
-     */
-    public void setActivateButtonText(String s) {
-        if (activityButton.getIcon() == null) {
-            activityButton.setText(s);
-        } else {
-            activityButton.setText("");
-        }
+    /** @param text the text of the activity button while it is not a slider, such as for the login */
+    public void setActivateButtonText(String text) {
+        activityButton.showButton(text);
     }
 
     /**
-     * Flips the activity button between its two active-session states and plays an optional flash animation via
-     * {@link ActivationThread} plus an optional sound cue.
-     * <p>
-     * <b>Naming note:</b> {@code activate == true} means the button should now prompt the player to
-     * <em>activate</em> — i.e. the player has just gone inactive/reserve, so this plays the "deactivate" sound
-     * and flashes from the deactivate icon into the activate icon. Conversely {@code activate == false} means the
-     * player just activated, so the button now prompts "Deactivate". The parameter therefore describes the
-     * button's next prompt/target state, not the player's current status.
+     * Shows on the activity button what the player can do next, and plays the sound for the new status if the player
+     * wants it.
      *
-     * @param activate {@code true} to show the "Activate" prompt (player just went inactive); {@code false} to
-     *                 show the "Deactivate" prompt (player just went active)
+     * @param activate {@code true} if the player is inactive now and can become active, {@code false} if the player has
+     *                 just become active
      */
     public void setActivityButton(Boolean activate) {
         if (activate) {
-            setActivateButtonText("Activate");
+            activityButton.showSlider(false, "Activate");
 
             if (client.getConfig().isParam("ENABLE_DEACTIVATE_SOUND")) {
                 client.doPlaySound(client.getConfigParam("SOUND_ON_DEACTIVATE"));
             }
 
-            ActivationThread animator = new ActivationThread(client,
-                  activityButton,
-                  deactivateFlashIcon,
-                  activateIcon,
-                  mouseActivateIcon);
-            animator.start();
-
         } else {
-            setActivateButtonText("Deactivate");
+            activityButton.showSlider(true, "Deactivate");
 
             if (client.getConfig().isParam("ENABLE_ACTIVATE_SOUND")) {
                 client.doPlaySound(client.getConfigParam("SOUND_ON_ACTIVATE"));
             }
-
-            ActivationThread animator = new ActivationThread(client,
-                  activityButton,
-                  activateFlashIcon,
-                  deactivateIcon,
-                  mouseDeactivateIcon);
-            animator.start();
         }
     }
 

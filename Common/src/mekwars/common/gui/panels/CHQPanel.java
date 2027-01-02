@@ -45,31 +45,38 @@
 
 package mekwars.common.gui.panels;
 
+import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
+import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.io.Serial;
+import java.text.MessageFormat;
 import java.util.ResourceBundle;
-import javax.swing.BoxLayout;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
-import javax.swing.ListSelectionModel;
-import javax.swing.SpringLayout;
+import javax.swing.ScrollPaneConstants;
 
+import com.formdev.flatlaf.FlatClientProperties;
+import megamek.client.ui.WrapLayout;
 import mekwars.common.campaign.CArmy;
 import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.ConsoleTabsUI;
 import mekwars.common.gui.adapters.MekTableMouseAdapter;
 import mekwars.common.gui.dialogs.BulkRepairDialog;
 import mekwars.common.gui.dialogs.CamoSelectionDialog;
 import mekwars.common.gui.dialogs.SolFreeBuildDialog;
 import mekwars.common.gui.models.MekTableModel;
-import mekwars.common.util.SpringLayoutHelper;
+import mekwars.common.gui.models.UnitTable;
+import mekwars.common.util.CUnitComparator;
 import mekwars.common.util.UnitUtils;
 
 /**
@@ -96,8 +103,7 @@ public class CHQPanel extends JPanel {
     private CPlayer Player;
 
     // graphical components
-    /** Scratch/reused constraints object for GridBagLayout calls; reassigned repeatedly during layout. */
-    private GridBagConstraints gridBagConstraints;
+    private static final int SPACING = 8;
 
     private JPanel pnlMeks;
     private JScrollPane spMeks;
@@ -106,6 +112,8 @@ public class CHQPanel extends JPanel {
     private JButton btnAddLance;
     private JButton btnRemoveAllArmies;
     private JButton setCamoButton;
+    /** Opens the menu for the order of the units in the hangar; its tooltip has the current one. */
+    private JButton sortButton;
     /** Only shown to players in the server's configured "newbie" house; resets their starting units. */
     private JButton newbieResetUnitsButton;
     private JButton repairAllUnitsButton;
@@ -130,14 +138,6 @@ public class CHQPanel extends JPanel {
         Player = this.client.getPlayer();
         MekTable = new MekTableModel(this);
         mouseAdapter = new MekTableMouseAdapter(this);
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.gridheight = 2;
-        gridBagConstraints.fill = GridBagConstraints.BOTH;
-        gridBagConstraints.ipadx = 5;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
 
         init();
         refresh();
@@ -150,28 +150,22 @@ public class CHQPanel extends JPanel {
     private void init() {
         pnlMeks = new JPanel();
         spMeks = new JScrollPane();
-        tblMeks = new JTable();
-        pnlMeksButtons = new JPanel();
+        tblMeks = new UnitTable(MekTable);
+        pnlMeksButtons = new JPanel(new WrapLayout(FlowLayout.LEFT, SPACING, 0));
         btnAddLance = new JButton();
         btnRemoveAllArmies = new JButton();
         setCamoButton = new JButton();
+        sortButton = new JButton();
         newbieResetUnitsButton = new JButton();
         repairAllUnitsButton = new JButton();
         reloadAllUnitsButton = new JButton();
         //@Salient (mwosux@gmail.com) added for SolFreeBuild option
         solFreeBuildButton = new JButton();
 
-        setLayout(new GridBagLayout());
+        setLayout(new BorderLayout());
 
         createMeksPanel();
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = GridBagConstraints.BOTH;
-        gridBagConstraints.ipadx = 5;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        add(pnlMeks, gridBagConstraints);
+        add(pnlMeks, BorderLayout.CENTER);
         useAdvanceRepairs = client.isUsingAdvanceRepairs();
     }
 
@@ -182,55 +176,29 @@ public class CHQPanel extends JPanel {
     public void refresh() {
         useAdvanceRepairs = client.isUsingAdvanceRepairs();
         MekTable.refreshModel();
-        tblMeks.setPreferredSize(new Dimension(tblMeks.getWidth(), tblMeks.getRowHeight() * (MekTable.getRowCount())));
         tblMeks.revalidate();
+        int sort = CUnitComparator.findHangarSort(client.getConfigParam("PRIMARY_HQ_SORT_ORDER"));
+        sortButton.setToolTipText(MessageFormat.format(MESSAGES.getString("sort.toolTip"),
+              CUnitComparator.HQ_SORT_NAMES.get(sort)));
         client.getPlayer().sortArmies();
     }
 
-    /** Builds and lays out the scrollable units table and the button row beneath it, both inside {@link #pnlMeks}. */
+    /** Builds and lays out the scrollable units table and the button row above it, both inside {@link #pnlMeks}. */
     private void createMeksPanel() {
-        pnlMeks.setLayout(new GridBagLayout());
-        spMeks.setPreferredSize(new Dimension(300, 400));
-        tblMeks.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
-        tblMeks.setDoubleBuffered(true);
-        tblMeks.setMaximumSize(new Dimension(2147483647, 10000));
-        tblMeks.setPreferredScrollableViewportSize(new Dimension(300, 400));
-        tblMeks.setPreferredSize(new Dimension(300, 400));
-        tblMeks.setRowHeight(100);
-        tblMeks.setRowSelectionAllowed(false);
-        tblMeks.setColumnSelectionAllowed(false);
-        tblMeks.setCellSelectionEnabled(true);
-        tblMeks.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        pnlMeks.setLayout(new BorderLayout(0, SPACING));
+        pnlMeks.setBorder(BorderFactory.createEmptyBorder(SPACING, SPACING, 0, 0));
+        makeButtons();
+        pnlMeks.add(pnlMeksButtons, BorderLayout.NORTH);
 
-        tblMeks.setModel(MekTable);
-        tblMeks.getColumnModel().getColumn(0).setPreferredWidth(120);
-        tblMeks.getTableHeader().setReorderingAllowed(false);
-        for (int i = 0; i < tblMeks.getColumnCount(); i++) {
-            tblMeks.getColumnModel().getColumn(i).setCellRenderer(MekTable.getRenderer());
-        }
         tblMeks.addMouseListener(mouseAdapter);
         tblMeks.addMouseMotionListener(mouseAdapter);
-
+        // the scroll bar is always there, or the number of units in a row would change with it
+        spMeks.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
+        spMeks.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        spMeks.setBorder(BorderFactory.createEmptyBorder());
+        spMeks.setPreferredSize(new Dimension(300, 400));
         spMeks.setViewportView(tblMeks);
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = GridBagConstraints.BOTH;
-        gridBagConstraints.ipadx = 5;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        pnlMeks.add(spMeks, gridBagConstraints);
-
-        // set up the row of buttons under the table
-        pnlMeksButtons.setLayout(new BoxLayout(pnlMeksButtons, BoxLayout.Y_AXIS));
-        makeButtons();// makes pnlMeksButtons
-
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        pnlMeks.add(pnlMeksButtons, gridBagConstraints);
+        pnlMeks.add(spMeks, BorderLayout.CENTER);
     }
 
     /**
@@ -243,46 +211,40 @@ public class CHQPanel extends JPanel {
      */
     public void makeButtons() {
 
-        JPanel hqButtonSpring = new JPanel(new SpringLayout());
         pnlMeksButtons.removeAll();
 
         btnAddLance.setText(MESSAGES.getString("createNewArmy"));
         btnAddLance.addActionListener(this::btnAddLanceActionPerformed);
-        hqButtonSpring.add(btnAddLance);
-
-        btnRemoveAllArmies.setText(MESSAGES.getString("removeAllArmies"));
-        btnRemoveAllArmies.addActionListener(this::btnRemoveAllArmiesActionPerformed);
-        hqButtonSpring.add(btnRemoveAllArmies);
+        sortButton.setText(MESSAGES.getString("sort"));
+        sortButton.addActionListener(event -> openSortMenu());
+        pnlMeksButtons.add(sortButton);
+        pnlMeksButtons.add(btnAddLance);
 
         /*
          * Inefficient block of code used to check and see if a "Reset Units" button should be displayed. Hacky and ugly, but by no means unduly burdensome for the client.
          */
-        int numButtons = 3;
         CPlayer player = client.getPlayer();
         if (player != null) {
             if (player.getMyHouse().getName().equalsIgnoreCase(client.getServerConfigs("NewbieHouseName"))) {
                 newbieResetUnitsButton.setText(MESSAGES.getString("resetUnits"));
                 newbieResetUnitsButton.addActionListener(this::newbieResetUnitsButtonActionPerformed);
-                hqButtonSpring.add(newbieResetUnitsButton);
-                numButtons++;
+                pnlMeksButtons.add(newbieResetUnitsButton);
             }
         }
 
         if (useAdvanceRepairs) {
             repairAllUnitsButton.setText(MESSAGES.getString("repairAllUnits"));
             repairAllUnitsButton.addActionListener(this::repairAllUnitsButtonActionPerformed);
-            hqButtonSpring.add(repairAllUnitsButton);
-            numButtons++;
+            pnlMeksButtons.add(repairAllUnitsButton);
 
             reloadAllUnitsButton.setText(MESSAGES.getString("reloadAllUnits"));
             reloadAllUnitsButton.addActionListener(this::reloadAllUnitsButtonActionPerformed);
-            hqButtonSpring.add(reloadAllUnitsButton);
-            numButtons++;
+            pnlMeksButtons.add(reloadAllUnitsButton);
         }
 
         setCamoButton.setText(MESSAGES.getString("changeCamo"));
         setCamoButton.addActionListener(this::setCamoButtonActionPerformed);
-        hqButtonSpring.add(setCamoButton);
+        pnlMeksButtons.add(setCamoButton);
 
         //@Salient add sol free build button
         if (player != null) {
@@ -290,29 +252,30 @@ public class CHQPanel extends JPanel {
                       && client.getServerConfigs("Sol_FreeBuild").equalsIgnoreCase("true")) {
                 solFreeBuildButton.setText(MESSAGES.getString("createUnit"));
                 solFreeBuildButton.addActionListener(this::solFreeBuildButtonActionPerformed);
-                hqButtonSpring.add(solFreeBuildButton);
-                numButtons++;
+                pnlMeksButtons.add(solFreeBuildButton);
             }
             //also spawn button if post defection option is set
             if (!player.getMyHouse().getName().equalsIgnoreCase(client.getServerConfigs("NewbieHouseName"))
                       && client.getServerConfigs("FreeBuild_PostDefection").equalsIgnoreCase("true")) {
                 solFreeBuildButton.setText(MESSAGES.getString("createUnit"));
                 solFreeBuildButton.addActionListener(this::solFreeBuildButtonActionPerformed);
-                hqButtonSpring.add(solFreeBuildButton);
-                numButtons++;
+                pnlMeksButtons.add(solFreeBuildButton);
             }
         }
 
         if ((player != null) && player.getStartForce().isOpen()) {
             JButton startForceButton = new JButton(MESSAGES.getString("chooseStartForce"));
             startForceButton.addActionListener(this::solFreeBuildButtonActionPerformed);
-            hqButtonSpring.add(startForceButton);
-            numButtons++;
+            pnlMeksButtons.add(startForceButton);
         }
 
-        // do the spring layout on the buttons, then add them to the box
-        SpringLayoutHelper.setupSpringGrid(hqButtonSpring, 1, numButtons);
-        pnlMeksButtons.add(hqButtonSpring);
+        btnRemoveAllArmies.setText(MESSAGES.getString("removeAllArmies"));
+        btnRemoveAllArmies.addActionListener(this::btnRemoveAllArmiesActionPerformed);
+        pnlMeksButtons.add(btnRemoveAllArmies);
+        for (Component button : pnlMeksButtons.getComponents()) {
+            ((JComponent) button).putClientProperty(FlatClientProperties.MINIMUM_HEIGHT,
+                  ConsoleTabsUI.getVisibleTabHeight());
+        }
         pnlMeksButtons.validate();
         pnlMeksButtons.repaint();
     }
@@ -320,6 +283,12 @@ public class CHQPanel extends JPanel {
     // solFreeBuildButton, etc.) without removing previously-added ones first; calling it more than once on the
     // same CHQPanel instance (its only current caller is createMeksPanel(), invoked once per init()/reinitialize()
     // cycle) would stack duplicate listeners and fire handlers multiple times per click.
+
+    /** The button is at the bottom of the window, so the menu opens above it. */
+    private void openSortMenu() {
+        JPopupMenu menu = mouseAdapter.createHangarSortMenu();
+        menu.show(sortButton, 0, sortButton.getHeight());
+    }
 
     /** Sends the "create army" campaign command using the configured default army name. */
     private void btnAddLanceActionPerformed(ActionEvent evt) {
@@ -476,17 +445,12 @@ public class CHQPanel extends JPanel {
         Player = client.getPlayer();
         MekTable = new MekTableModel(this);
         mouseAdapter = new MekTableMouseAdapter(this);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.gridheight = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.ipadx = 5;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
 
         init();
         refresh();
+        // the new components have no size yet, and the window would keep the picture of the old ones
+        revalidate();
+        repaint();
     }
 
     /**

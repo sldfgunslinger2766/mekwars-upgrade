@@ -41,10 +41,16 @@
 
 package mekwars.server.MWChatServer.auth;
 
+import java.nio.file.Path;
+
 import megamek.logging.MMLogger;
 import mekwars.server.MWChatServer.MWChatClient;
 import mekwars.server.MWChatServer.MWChatServer;
+import mekwars.server.MWChatServer.commands.ICommands;
+import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.saves.PlayerFiles;
+import mekwars.server.util.FirstAdministrator;
 import mekwars.server.util.MWPasswd;
 import mekwars.server.util.MWPasswdRecord;
 
@@ -59,6 +65,8 @@ import mekwars.server.util.MWPasswdRecord;
  */
 public class PasswdAuthenticator extends NullAuthenticator {
     private final static MMLogger LOGGER = MMLogger.create(PasswdAuthenticator.class);
+
+    private static final Path DATA = Path.of("data");
 
     private final SignOnThrottle throttle;
 
@@ -83,6 +91,10 @@ public class PasswdAuthenticator extends NullAuthenticator {
 
             if (record == null) {
                 LOGGER.debug("record is null for: {}", userId);
+                FirstAdministrator administrator = FirstAdministrator.read(DATA);
+                if ((administrator != null) && administrator.hasName(userId)) {
+                    return authenticate(administrator, client.getHost(), userId, password);
+                }
                 if (_allowGuests) {
                     Auth auth = super.authenticate(client, password);
 
@@ -106,6 +118,35 @@ public class PasswdAuthenticator extends NullAuthenticator {
     }
 
     /**
+     * Signs on the administrator whom the operator has named in the server creation wizard. Nobody else gets in with this
+     * name. Without a campaign account, the player is registered when they enroll.
+     */
+    private Auth authenticate(FirstAdministrator administrator, String host, String userId, String password)
+          throws Exception {
+        checkThrottle(host, userId);
+        if ((password == null) || !administrator.hasPassword(password)) {
+            throttle.addFailure(host, userId);
+            LOGGER.info("Wrong password for the name of the first administrator: {}", userId);
+            throw new Exception(ICommands.ACCESS_DENIED);
+        }
+        throttle.addSuccess(host, userId);
+        SPlayer player = CampaignMain.campaignMain.getPlayer(userId);
+        if (player != null) {
+            administrator.register(player, DATA);
+        }
+        return new Auth(userId, IAuthenticator.ADMIN);
+    }
+
+    private void checkThrottle(String host, String userId) throws TooManyPasswordsException {
+        long seconds = throttle.getSecondsToWait(host, userId);
+        if (seconds > 0) {
+            LOGGER.info("Did not check the password of {} from {}: {} more seconds after too many wrong ones", userId,
+                  host, seconds);
+            throw new TooManyPasswordsException(seconds);
+        }
+    }
+
+    /**
      * Checks a password, unless there were too many wrong ones.
      *
      * @return the account, or {@code null} if there is none with this name
@@ -122,12 +163,7 @@ public class PasswdAuthenticator extends NullAuthenticator {
             }
             return null;
         }
-        long seconds = throttle.getSecondsToWait(host, userId);
-        if (seconds > 0) {
-            LOGGER.info("Did not check the password of {} from {}: {} more seconds after too many wrong ones", userId,
-                  host, seconds);
-            throw new TooManyPasswordsException(seconds);
-        }
+        checkThrottle(host, userId);
         try {
             MWPasswdRecord record = MWPasswd.getRecord(userId, password);
             throttle.addSuccess(host, userId);

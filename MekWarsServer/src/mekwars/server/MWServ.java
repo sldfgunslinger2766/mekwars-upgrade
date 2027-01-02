@@ -194,6 +194,7 @@ public class MWServ {
         mails = checkAndCreateConfig("./data/mails.txt");
         LOGGER.info("Mail file loaded.");
         LOGGER.info("Creating new campaign environment...");
+        ServerWizardLauncher.showStartStep("wizard.starting.campaign");
         campaign = new CampaignMain(this);
         campaign.getBotPlayerManager().getHosts().setHomeNetwork(homeNetwork);
         LOGGER.info("Environment created.");
@@ -348,10 +349,13 @@ public class MWServ {
             LOGGER.info("Server started without parameters");
         }
         try {
+            ServerWizardLauncher.showStartStep("wizard.starting.ports");
             myCommunicator = ServerWrapper.createServer(this);
             homeNetwork.start(getConfigParam(HomeNetwork.SETTING),
                   List.of(MathUtility.parseInt(getConfigParam("SERVER_PORT"), 2350),
                         MathUtility.parseInt(getConfigParam("DATA_PORT"), 4867)));
+            // the port is open already, and the next call waits for players until the server stops
+            ServerWizardLauncher.finishStart(true, getConfigParam("SERVER_PORT"), getConfigParam("DATA_PORT"));
             myCommunicator.start();
         } catch (Exception e) {
             LOGGER.error(e, "== PROBLEM STARTING SERVER WRAPPER ==");
@@ -509,7 +513,12 @@ public class MWServ {
             stop();
         }
         ErrorReporting.start("mekwars-server", SERVER_VERSION);
-        new MWServ(argv);
+        try {
+            // this only returns if the server cannot run
+            new MWServ(argv);
+        } finally {
+            ServerWizardLauncher.finishStart(false, "", "");
+        }
     }
 
     public static void stop() {

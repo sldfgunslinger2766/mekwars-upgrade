@@ -126,7 +126,7 @@ public final class UnitRestorer {
      *
      * @return the number of shots in it when it is full
      */
-    static int getFullShots(AmmoMounted bin) {
+    public static int getFullShots(AmmoMounted bin) {
         // launchers with a single shot have no bin of their own, and this must be asked first
         if (bin.getLocation() == Entity.LOC_NONE) {
             return 1;

@@ -50,14 +50,17 @@
 package mekwars.server.campaign.commands;
 
 
+import java.nio.file.Path;
 import java.util.ResourceBundle;
 
 import megamek.logging.MMLogger;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.PlayerNames;
+import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.SinglePlayerFactions;
 import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.saves.PlayerFiles;
+import mekwars.server.util.FirstAdministrator;
 
 /**
  * Signs up a new player for the campaign, who starts in the training faction.
@@ -66,6 +69,8 @@ public class EnrollCommand implements Command {
     private static final MMLogger LOGGER = MMLogger.create(EnrollCommand.class);
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.server.campaign.commands.messages");
+
+    private static final Path DATA = Path.of("data");
 
     int accessLevel = 0;
     String syntax = "";
@@ -165,6 +170,7 @@ public class EnrollCommand implements Command {
         }
 
         CampaignMain.campaignMain.doLoginPlayer(Username);
+        registerAdministrator(newPlayer);
         if (SinglePlayerFactions.isSinglePlayerServer()) {
             CampaignMain.campaignMain.toUser("AM:" + MESSAGES.getString("faction.howToFound"), Username, true);
         }
@@ -176,6 +182,16 @@ public class EnrollCommand implements Command {
         CampaignMain.campaignMain.doSendModMail("NOTE", Username + " enrolled in the campaign (IP: " + ip + ").");
 
     }//end process()
+
+    /** The administrator of the server creation wizard has signed on with the right password, or would not be here. */
+    private static void registerAdministrator(SPlayer player) {
+        FirstAdministrator administrator = FirstAdministrator.read(DATA);
+        boolean isAdministrator = (administrator != null) && administrator.hasName(player.getName())
+                                        && CampaignMain.campaignMain.getServer().isAdmin(player.getName());
+        if (isAdministrator) {
+            administrator.register(player, DATA);
+        }
+    }
 
     @Override
     public int getExecutionLevel() {return accessLevel;}

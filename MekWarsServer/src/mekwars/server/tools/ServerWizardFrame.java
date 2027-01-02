@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -46,12 +46,14 @@ import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.text.ParseException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -74,6 +76,7 @@ import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JPasswordField;
 import javax.swing.JProgressBar;
 import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
@@ -92,6 +95,7 @@ import megamek.logging.MMLogger;
 import mekwars.common.Unit;
 import mekwars.common.chaos.CampaignSystem;
 import mekwars.common.chaos.ChaosRules;
+import mekwars.server.util.FirstAdministrator;
 
 /**
  * The window of the server creation wizard. It asks for the settings of a new server page by page, and shows what
@@ -109,10 +113,10 @@ class ServerWizardFrame extends JFrame {
     private static final int MOST_FACTORIES = 24;
 
     /** The pages. The options page depends on how the campaign starts. */
-    private enum Page { SERVER, START, GENERATE, OLD_SERVER, BLANK, SANDBOX, UNITS, SUMMARY, WORK }
+    private enum Page { SERVER, START, ADMINISTRATOR, GENERATE, OLD_SERVER, BLANK, SANDBOX, UNITS, SUMMARY, WORK }
 
     /** What the button on the right does after the work. */
-    private enum WorkState { ASKING, WORKING, DONE }
+    private enum WorkState { ASKING, WORKING }
 
     private final ServerWizard wizard;
     private final Consumer<Boolean> onClose;
@@ -125,8 +129,12 @@ class ServerWizardFrame extends JFrame {
     private final JButton cancelButton = new JButton(FactionGeneratorMessages.get("wizard.cancel"));
 
     private final JTextField nameField = new JTextField(30);
+    private final JTextField administratorField = new JTextField(20);
+    private final JPasswordField passwordField = new JPasswordField(20);
+    private final JPasswordField repeatedPasswordField = new JPasswordField(20);
     private final JSpinner serverPortSpinner = createSpinner(1, 1, LAST_PORT);
     private final JSpinner dataPortSpinner = createSpinner(1, 1, LAST_PORT);
+    private final SplashPicturePanel splashPanel = new SplashPicturePanel();
     private final JCheckBox routerCheckBox = new JCheckBox(FactionGeneratorMessages.get("wizard.server.router"));
     private final JSpinner yearSpinner = createSpinner(ServerWizard.DEFAULT_YEAR, ServerWizard.FIRST_YEAR,
           ServerWizard.LAST_YEAR);
@@ -194,6 +202,8 @@ class ServerWizardFrame extends JFrame {
     private Page page = Page.SERVER;
     private WorkState state = WorkState.ASKING;
     private volatile boolean isCancelled;
+    /** Shown instead of this window while the wizard works */
+    private transient ServerProgressWindow progressWindow;
 
     /**
      * @param wizard  does the work
@@ -223,6 +233,7 @@ class ServerWizardFrame extends JFrame {
 
         pages.add(createServerPage(), Page.SERVER.name());
         pages.add(createStartPage(), Page.START.name());
+        pages.add(createAdministratorPage(), Page.ADMINISTRATOR.name());
         pages.add(createGeneratePage(), Page.GENERATE.name());
         pages.add(createOldServerPage(), Page.OLD_SERVER.name());
         pages.add(toTop(createText("wizard.blank.text")), Page.BLANK.name());
@@ -272,6 +283,7 @@ class ServerWizardFrame extends JFrame {
         addWide(form, 8, createText("wizard.server.system.text"));
         addWide(form, 9, routerCheckBox);
         addWide(form, 10, indent(createText("wizard.server.router.text")));
+        addRow(form, 11, "wizard.splash", splashPanel);
 
         systemComboBox.setRenderer(new DefaultListCellRenderer() {
             @Override
@@ -313,6 +325,15 @@ class ServerWizardFrame extends JFrame {
         return (getCampaignSystem() == CampaignSystem.CUSTOM) ? null
               : new ServerWizard.Economy(getCampaignSystem(), (Integer) warchestPointsSpinner.getValue(),
                     (Integer) supportPointsSpinner.getValue());
+    }
+
+    private JComponent createAdministratorPage() {
+        JPanel form = new JPanel(new GridBagLayout());
+        addWide(form, 0, createText("wizard.administrator.text"));
+        addRow(form, 1, "wizard.administrator.name", administratorField);
+        addRow(form, 2, "wizard.administrator.password", passwordField);
+        addRow(form, 3, "wizard.administrator.passwordAgain", repeatedPasswordField);
+        return toTop(form);
     }
 
     private JComponent createStartPage() {
@@ -513,14 +534,7 @@ class ServerWizardFrame extends JFrame {
     private void updateButtons() {
         backButton.setEnabled((state == WorkState.ASKING) && (page != Page.SERVER));
         nextButton.setEnabled(state != WorkState.WORKING);
-        String key = "wizard.next";
-        if (state == WorkState.DONE) {
-            key = "wizard.startServer";
-        } else if (page == Page.SUMMARY) {
-            key = "wizard.create";
-        }
-        nextButton.setText(FactionGeneratorMessages.get(key));
-        cancelButton.setText(FactionGeneratorMessages.get((state == WorkState.DONE) ? "wizard.close" : "wizard.cancel"));
+        nextButton.setText(FactionGeneratorMessages.get((page == Page.SUMMARY) ? "wizard.create" : "wizard.next"));
     }
 
     private Page getOptionsPage() {
@@ -536,7 +550,8 @@ class ServerWizardFrame extends JFrame {
     private void goBack() {
         showPage(switch (page) {
             case SERVER, START -> Page.SERVER;
-            case GENERATE, OLD_SERVER, BLANK, SANDBOX -> Page.START;
+            case ADMINISTRATOR -> Page.START;
+            case GENERATE, OLD_SERVER, BLANK, SANDBOX -> Page.ADMINISTRATOR;
             case UNITS -> getOptionsPage();
             case SUMMARY -> Page.UNITS;
             case WORK -> Page.SUMMARY;
@@ -544,10 +559,6 @@ class ServerWizardFrame extends JFrame {
     }
 
     private void goOn() {
-        if (state == WorkState.DONE) {
-            close(true);
-            return;
-        }
         switch (page) {
             case SERVER -> {
                 String problem = findSpinnerProblem(serverPortSpinner, dataPortSpinner, yearSpinner,
@@ -561,7 +572,18 @@ class ServerWizardFrame extends JFrame {
                     showError(problem);
                 }
             }
-            case START -> showPage(getOptionsPage());
+            case START -> {
+                showPage(Page.ADMINISTRATOR);
+                administratorField.requestFocusInWindow();
+            }
+            case ADMINISTRATOR -> {
+                String problem = findAdministratorProblem();
+                if (problem == null) {
+                    showPage(getOptionsPage());
+                } else {
+                    showError(problem);
+                }
+            }
             case GENERATE -> {
                 String problem = planetsCheckBox.isSelected()
                       ? findSpinnerProblem(distanceSpinner, minWorldsSpinner) : null;
@@ -589,6 +611,38 @@ class ServerWizardFrame extends JFrame {
             case UNITS -> showSummary();
             case SUMMARY, WORK -> work();
         }
+    }
+
+    private boolean hasAdministrator() {
+        return !administratorField.getText().isBlank() || (passwordField.getPassword().length > 0)
+                     || (repeatedPasswordField.getPassword().length > 0);
+    }
+
+    private @Nullable String findAdministratorProblem() {
+        if (!hasAdministrator()) {
+            // only an old server has players, and so perhaps an administrator
+            return (getOptionsPage() == Page.OLD_SERVER) ? null
+                         : FactionGeneratorMessages.get("wizard.error.administrator.missing");
+        }
+        if (!Arrays.equals(passwordField.getPassword(), repeatedPasswordField.getPassword())) {
+            return FactionGeneratorMessages.get("wizard.error.administrator.repeat");
+        }
+        FirstAdministrator.Problem problem = FirstAdministrator.findProblem(administratorField.getText().trim(),
+              String.valueOf(passwordField.getPassword()));
+        if (problem == null) {
+            return null;
+        }
+        return switch (problem) {
+            case NAME -> FactionGeneratorMessages.get("wizard.error.administrator.name",
+                  FirstAdministrator.LONGEST_NAME);
+            case PASSWORD -> FactionGeneratorMessages.get("wizard.error.administrator.password",
+                  FirstAdministrator.SHORTEST_PASSWORD, FirstAdministrator.LONGEST_PASSWORD);
+        };
+    }
+
+    private @Nullable FirstAdministrator getAdministrator() {
+        return hasAdministrator() ? FirstAdministrator.create(administratorField.getText().trim(),
+              String.valueOf(passwordField.getPassword())) : null;
     }
 
     private ServerWizard.Settings getSettings() {
@@ -748,6 +802,10 @@ class ServerWizardFrame extends JFrame {
                   economy.system().getDisplayName(), String.valueOf(economy.warchestPoints()),
                   String.valueOf(economy.supportPoints())) + "\n");
         }
+        if (hasAdministrator()) {
+            lines.add("\n" + FactionGeneratorMessages.get("wizard.report.administrator",
+                  administratorField.getText().trim()));
+        }
         for (String warning : wizard.findWarnings(settings, start, units)) {
             lines.add("\n" + warning);
         }
@@ -771,16 +829,21 @@ class ServerWizardFrame extends JFrame {
             showError(exception.getMessage());
             return;
         }
+        wizard.setAdministrator(getAdministrator());
+        BufferedImage splashPicture = splashPanel.getPicture();
         state = WorkState.WORKING;
         isCancelled = false;
         cancelButton.setEnabled(true);
         reportArea.setText("");
         progressBar.setIndeterminate(true);
         showPage(Page.WORK);
+        progressWindow = new ServerProgressWindow(settings.name(), splashPicture, this::cancel);
+        progressWindow.setVisible(true);
+        setVisible(false);
         new SwingWorker<String, String>() {
             @Override
             protected String doInBackground() throws Exception {
-                return wizard.run(settings, start, units, new ServerWizard.Progress() {
+                String report = wizard.run(settings, start, units, new ServerWizard.Progress() {
                     @Override
                     public void start(String text) {
                         publish(text);
@@ -791,6 +854,7 @@ class ServerWizardFrame extends JFrame {
                         return isCancelled;
                     }
                 });
+                return (splashPicture == null) ? report : report + "\n\n" + wizard.saveSplashPicture(splashPicture);
             }
 
             @Override
@@ -798,6 +862,9 @@ class ServerWizardFrame extends JFrame {
                 for (String text : texts) {
                     progressBar.setString(text);
                     reportArea.append(text + "\n");
+                    if (!isCancelled) {
+                        progressWindow.showStep(text);
+                    }
                 }
             }
 
@@ -805,13 +872,11 @@ class ServerWizardFrame extends JFrame {
             protected void done() {
                 progressBar.setIndeterminate(false);
                 try {
-                    String report = get();
-                    state = WorkState.DONE;
-                    progressBar.setValue(progressBar.getMaximum());
-                    progressBar.setString(FactionGeneratorMessages.get("wizard.done"));
-                    reportArea.setText(report);
-                    reportArea.setCaretPosition(0);
+                    ServerWizardLauncher.showStart(progressWindow, get());
+                    close(true);
+                    return;
                 } catch (ExecutionException exception) {
+                    progressWindow.dispose();
                     state = WorkState.ASKING;
                     if (exception.getCause() instanceof CancellationException) {
                         close(false);
@@ -826,6 +891,7 @@ class ServerWizardFrame extends JFrame {
                 }
                 cancelButton.setEnabled(true);
                 updateButtons();
+                setVisible(true);
             }
         }.execute();
     }
@@ -837,14 +903,10 @@ class ServerWizardFrame extends JFrame {
     }
 
     private void cancel() {
-        if (state == WorkState.DONE) {
-            close(false);
-            return;
-        }
         if (isCancelled) {
             return;
         }
-        int answer = JOptionPane.showConfirmDialog(this, FactionGeneratorMessages.get("wizard.cancel.question"),
+        int answer = JOptionPane.showConfirmDialog((state == WorkState.WORKING) ? progressWindow : this, FactionGeneratorMessages.get("wizard.cancel.question"),
               getTitle(), JOptionPane.YES_NO_OPTION);
         if (answer != JOptionPane.YES_OPTION) {
             return;
@@ -854,6 +916,7 @@ class ServerWizardFrame extends JFrame {
             isCancelled = true;
             cancelButton.setEnabled(false);
             reportArea.append(FactionGeneratorMessages.get("wizard.cancel.waiting") + "\n");
+            progressWindow.showCancelling();
         } else if (state == WorkState.ASKING) {
             close(false);
         }

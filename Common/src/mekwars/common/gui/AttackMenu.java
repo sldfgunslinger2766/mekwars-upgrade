@@ -206,7 +206,7 @@ public class AttackMenu extends JMenu implements ActionListener {
      * Each resulting operation becomes a {@link JMenuItem} (built by {@link #getJMenuItem}) wired to fire
      * {@link #actionPerformed(ActionEvent)} with the operation name as its action command.
      * <p>
-     * When {@code fullMenu} is {@code true}, this method also relabels the menu itself to "Games" (mnemonic 'G'),
+     * When {@code fullMenu} is {@code true}, this method also
      * inserts a non-interactive "Attacks:" header item at the top (its listeners are stripped immediately after
      * creation so it behaves as a label rather than a clickable entry), and appends fixed utility items: an
      * "Attack From Reserve" item (only if the server config {@code AllowAttackFromReserve} is enabled and the
@@ -490,9 +490,6 @@ public class AttackMenu extends JMenu implements ActionListener {
          */
 
         if (fullMenu) {
-            this.setText("Games");
-            this.setMnemonic('G');
-
             // Build a plain, non-interactive "Attacks:" header item by stripping every listener a fresh
             // JMenuItem/JComponent normally has, so it behaves like a label rather than a clickable/focusable
             // menu entry.

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -79,6 +79,14 @@ class MWClientFilesTest {
                 }
             }
         }
+    }
+
+    @Test
+    void onlyExistingServerAddressesAreAccepted() {
+        assertTrue(MWClient.isKnownAddress("127.0.0.1"));
+        assertTrue(MWClient.isKnownAddress(" localhost "));
+        assertFalse(MWClient.isKnownAddress(" "));
+        assertFalse(MWClient.isKnownAddress("server.invalid"));
     }
 
     private static Path save(String name, Duration age) throws IOException {

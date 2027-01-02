@@ -49,6 +49,8 @@
 
 package mekwars.common.util;
 
+import java.util.List;
+
 import mekwars.common.campaign.CUnit;
 
 /**
@@ -83,6 +85,23 @@ public class CUnitComparator implements java.util.Comparator<CUnit> {
     public static final int HQ_SORT_WEIGHT_TONS = 9;
     /** No sorting is applied; {@link #compare} always reports the two units as equal. */
     public static final int HQ_SORT_NONE = 10;
+    /** The names of the sort options, in the order of their numbers. The configuration of the client has these names. */
+    public static final List<String> HQ_SORT_NAMES = List.of("Name", "Battle Value", "Gunnery Skill", "ID Number",
+          "MP (Jumping)", "MP (Walking)", "Pilot Kills", "Unit Type", "Weight (Class)", "Weight (Tons)", "No Sort");
+
+    /**
+     * @param setting the value of a setting such as {@code PRIMARY_HQ_SORT_ORDER}, in any case
+     *
+     * @return the sort option, or {@link #HQ_SORT_NONE} if there is none with this name
+     */
+    public static int findHangarSort(String setting) {
+        for (int option = 0; option < HQ_SORT_NAMES.size(); option++) {
+            if (HQ_SORT_NAMES.get(option).equalsIgnoreCase(setting)) {
+                return option;
+            }
+        }
+        return HQ_SORT_NONE;
+    }
 
     /** One of the {@code HQ_SORT_*} constants selecting which field to compare on. */
     private final int sortOrder;

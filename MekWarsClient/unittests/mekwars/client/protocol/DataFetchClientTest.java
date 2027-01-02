@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -306,6 +306,52 @@ class DataFetchClientTest {
 
         assertTrue(Files.exists(cache.resolve("data.dat")));
         assertTrue(Files.exists(cache.resolve("dataLastUpdated.dat")));
+    }
+
+    /** After a start of the server it sends all planets; the map must not show all of them as changed. */
+    @Test
+    void aFullUpdateOnlyNotesPlanetsWithAnotherInfluence() {
+        mekwars.common.CampaignData data = new mekwars.common.CampaignData();
+        data.addPlanet(planet(1, 100));
+        data.addPlanet(planet(2, 100));
+        answerWithPlanets(true, planet(1, 100), planet(2, 60), planet(3, 100));
+
+        assertTrue(fetcher.getPlanetsUpdate(data));
+
+        assertEquals(3, data.getAllPlanets().size());
+        assertEquals(java.util.Set.of(2), fetcher.getChangesSinceLastRefresh().keySet());
+    }
+
+    @Test
+    void aPartialUpdateNotesAllItsPlanets() {
+        mekwars.common.CampaignData data = new mekwars.common.CampaignData();
+        data.addPlanet(planet(1, 100));
+        data.addPlanet(planet(2, 100));
+        answerWithPlanets(false, planet(1, 100));
+
+        assertTrue(fetcher.getPlanetsUpdate(data));
+
+        assertEquals(2, data.getAllPlanets().size());
+        assertEquals(java.util.Set.of(1), fetcher.getChangesSinceLastRefresh().keySet());
+    }
+
+    private static mekwars.common.Planet planet(int id, int influence) {
+        return new mekwars.common.Planet(id, "Planet " + id, new mekwars.common.util.Position(id, id),
+              new mekwars.common.Influences(new java.util.HashMap<>(Map.of(1, influence))));
+    }
+
+    private void answerWithPlanets(boolean full, mekwars.common.Planet... planets) {
+        java.io.StringWriter text = new java.io.StringWriter();
+        mekwars.common.persistence.BinWriter writer = new mekwars.common.persistence.BinWriter(
+              new java.io.PrintWriter(text));
+        writer.println(0, "houses.size");
+        writer.println("20260203040506", "lasttimestamp");
+        writer.println(full, "FullUpdate");
+        writer.println(planets.length, "planets.size");
+        for (mekwars.common.Planet planet : planets) {
+            planet.binOut(writer);
+        }
+        answers.put("PDiff", text.toString().lines().toList());
     }
 
     @Test

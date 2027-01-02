@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -42,9 +42,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
-import megamek.client.ui.clientGUI.GUIPreferences;
 import mekwars.common.Unit;
 import mekwars.common.gui.ClientTheme;
+import mekwars.common.gui.WindowColor;
+import mekwars.common.gui.WindowStyle;
 
 /**
  * Creates the factories of a new campaign from the manufacturers and primary factories in MegaMek's unit files. Runs in
@@ -82,7 +83,7 @@ public final class FactoryCreatorMain {
      */
     public static void main(String[] arguments) {
         if ((arguments.length == 0) && !GraphicsEnvironment.isHeadless()) {
-            ClientTheme.apply(GUIPreferences.getInstance().getUITheme());
+            ClientTheme.apply(ClientTheme.getTheme(WindowStyle.CONSOLE, WindowColor.STEEL, ClientTheme.DEFAULT_THEME));
             EventQueue.invokeLater(() -> new FactoryCreatorFrame().setVisible(true));
             return;
         }

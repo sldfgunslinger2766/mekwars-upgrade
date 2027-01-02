@@ -48,6 +48,7 @@ import java.io.InputStreamReader;
 import java.io.Serial;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.text.MessageFormat;
 import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalInt;
@@ -120,6 +121,8 @@ import mekwars.common.util.StringUtils;
  */
 public class CMainFrame extends JFrame {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.CMainFrame");
+    /** The setting of the client that adds its version to the title of the window */
+    public static final String VERSION_SETTING = "SHOW_CLIENT_VERSION";
     private static final MMLogger LOGGER = MMLogger.create(CMainFrame.class);
 
     @Serial
@@ -206,11 +209,7 @@ public class CMainFrame extends JFrame {
     JMenuItem jMenuCSHostLoadAndJoin = new JMenuItem();
     JMenuItem jMenuCSHostStop = new JMenuItem();
 
-    // OPTIONS menu components
-    JMenu jMenuOptions = new JMenu();
-    JCheckBoxMenuItem jMenuOptionsAutoScroll = new JCheckBoxMenuItem();
-    JCheckBoxMenuItem jMenuOptionsMute = new JCheckBoxMenuItem();
-    JMenuItem jMenuOptionsReloadAllData = new JMenuItem();
+    JMenuItem jMenuFileReloadData = new JMenuItem();
 
     // Leadership Menu
     JMenu jMenuLeaderShip = new JMenu();
@@ -251,6 +250,8 @@ public class CMainFrame extends JFrame {
     JMenu jMenuMod = new JMenu();
     JMenu jMenuAdmin = new JMenu();
     JMenu jMenuOperations = new JMenu();
+    /** Has the three menus above, for moderators and administrators only. */
+    JMenu jMenuStaff = new JMenu();
 
     /** The tabbed content panel (chat, HQ, map, etc.) that fills this frame's content pane; see {@code gui.panels.CMainPanel}. */
     CMainPanel MainPanel;
@@ -295,6 +296,7 @@ public class CMainFrame extends JFrame {
         client = myC;
         theCampaign = client.getCampaign();
         thePlayer = client.getPlayer();
+        ToolTipTime.apply(client.getConfig());
         MainPanel = new CMainPanel(client, this);
 
         useAdvanceRepairs = client.isUsingAdvanceRepairs();
@@ -314,7 +316,7 @@ public class CMainFrame extends JFrame {
         setResizable(true);
         setSize(new java.awt.Dimension(640, 480));
         setExtendedState(java.awt.Frame.MAXIMIZED_BOTH);
-        setTitle(String.format("%s (MekWars client %s)", client.getConfigParam("CAMPAIGN_SERVER_NAME"), IClient.CLIENT_VERSION));
+        setTitle(createTitle(client));
         contentPane = (JPanel) getContentPane();
         contentPane.setLayout(new java.awt.BorderLayout());
         // NOTE: redundant re-assignment — useAdvanceRepairs/usePersonalPilotQueues were already
@@ -489,9 +491,9 @@ public class CMainFrame extends JFrame {
                     Class<?> clazz = loader.loadClass("mekwars.admin.ModeratorMenu");
                     Object object = clazz.getDeclaredConstructor().newInstance();
                     clazz.getDeclaredMethod("createMenu", new Class[] { IClient.class }).invoke(object, client);
-                    jMenuBar1.remove(jMenuMod);
+                    jMenuStaff.remove(jMenuMod);
                     jMenuMod = (JMenu) object;
-                    jMenuBar1.add(jMenuMod);
+                    jMenuStaff.add(jMenuMod);
                 } catch (Exception ex) {
                     LOGGER.error(ex, "ModeratorMenu creation FAILED!");
                 }
@@ -500,16 +502,16 @@ public class CMainFrame extends JFrame {
                     Class<?> clazz = loader.loadClass("mekwars.admin.AdminMenu");
                     Object object = clazz.getDeclaredConstructor().newInstance();
                     clazz.getDeclaredMethod("createMenu", new Class[] { IClient.class }).invoke(object, client);
-                    jMenuBar1.remove(jMenuAdmin);
+                    jMenuStaff.remove(jMenuAdmin);
                     jMenuAdmin = (JMenu) object;
-                    jMenuBar1.add(jMenuAdmin);
+                    jMenuStaff.insert(jMenuAdmin, 0);
                 } catch (Exception ex) {
                     LOGGER.error(ex, "AdminMenu creation FAILED!");
                 }
             }// end else(Admin.jar exists)
 
             if (new java.io.File("./MekWarsOpEditor.jar").exists()) {
-                jMenuBar1.remove(jMenuOperations);
+                jMenuStaff.remove(jMenuOperations);
                 jMenuOperations.setText(MESSAGES.getString("operations"));
                 JMenuItem item = getJMenuItem();
                 jMenuOperations.add(item);
@@ -547,7 +549,7 @@ public class CMainFrame extends JFrame {
                     jMenuOperations.add(jMenuUpdateOperations);
                 }
 
-                jMenuBar1.add(jMenuOperations);
+                jMenuStaff.add(jMenuOperations);
             }
             hasAdminMenus = true;
         }// end if(is admin or mod)
@@ -555,6 +557,7 @@ public class CMainFrame extends JFrame {
         jMenuAdmin.setVisible(admin);
         jMenuMod.setVisible(mod);
         jMenuOperations.setVisible(mod);
+        jMenuStaff.setVisible((mod || admin) && (jMenuStaff.getItemCount() > 0));
 
         jMenuCampaign.setVisible(!disconnected);
         jMenuCampaignMyStatus.setVisible(loggedin);
@@ -647,8 +650,8 @@ public class CMainFrame extends JFrame {
     }
 
     /**
-     * Constructs every static menu (File, Campaign and its submenus, Host,
-     * Options, Leadership, Help, Emoji) and assembles them into {@link #jMenuBar1}.
+     * Constructs every static menu (File, Campaign and its submenus, Battles with Host,
+     * Faction, Help) and assembles them into {@link #jMenuBar1}.
      * This is invoked once from the constructor. Each menu item's text, mnemonic,
      * and {@link ActionListener} (usually delegating to a
      * {@code jMenuXyz_actionPerformed} method on this class) are set up here, and
@@ -901,28 +904,9 @@ public class CMainFrame extends JFrame {
             client.stopHost();
         });
 
-        jMenuOptions.setText(MESSAGES.getString("options"));
-        jMenuOptions.setMnemonic('I');
-
-        jMenuOptionsAutoScroll.setText(MESSAGES.getString("autoScroll"));
-        jMenuOptionsAutoScroll.setMnemonic('A');
-        jMenuOptionsAutoScroll.setState(MainPanel.getCommPanel().getAutoTextUpdate());
-        jMenuOptionsAutoScroll.addActionListener(actionEvent -> {
-            boolean newValue = !MainPanel.getCommPanel().getAutoTextUpdate();
-            MainPanel.getCommPanel().setAutoTextUpdate(newValue);
-            jMenuOptionsAutoScroll.setState(newValue);
-
-            client.getConfig().setParam("AUTOSCROLL", Boolean.toString(newValue));
-            client.getConfig().saveConfig();
-        });
-
-        jMenuOptionsMute.setText(MESSAGES.getString("mute"));
-        jMenuOptionsMute.setMnemonic('M');
-        jMenuOptionsMute.addActionListener(actionEvent -> client.setSoundMuted(jMenuOptionsMute.getState()));
-
-        jMenuOptionsReloadAllData.setText(MESSAGES.getString("reloadData"));
-        jMenuOptionsReloadAllData.setMnemonic('D');
-        jMenuOptionsReloadAllData.addActionListener(actionEvent -> client.reloadData());
+        jMenuFileReloadData.setText(MESSAGES.getString("reloadData"));
+        jMenuFileReloadData.setMnemonic('D');
+        jMenuFileReloadData.addActionListener(actionEvent -> client.reloadData());
 
         jMenuLeaderShip.setText(MESSAGES.getString("leadership"));
 
@@ -1068,6 +1052,7 @@ public class CMainFrame extends JFrame {
         jMenuFile.add(jMenuFileMail);
         jMenuFile.add(jMenuFileLastOnline);
         jMenuFile.add(jMenuFileConfig);
+        jMenuFile.add(jMenuFileReloadData);
         jMenuFile.addSeparator();
         jMenuFile.add(jMenuFileDisconnect);
         jMenuFile.add(jMenuFileExit);
@@ -1147,6 +1132,9 @@ public class CMainFrame extends JFrame {
         jMenuCampaign.add(jMenuCampaignSubBays);
         jMenuCampaign.add(jMenuCampaignSubTechs);
         jMenuCampaign.add(jMenuCampaignSubOther);
+        if (Boolean.parseBoolean(client.getServerConfigs("AllowEmoji"))) {
+            jMenuCampaign.add(jMenuEmoji);
+        }
         jMenuCampaign.addSeparator();
         jMenuCampaign.add(jMenuCampaignLogin);
         jMenuCampaign.add(jMenuCampaignActivate);
@@ -1163,11 +1151,7 @@ public class CMainFrame extends JFrame {
         jMenuHost.add(jMenuCSHostDedicated);
         jMenuHost.add(jMenuCSHostLoad);
         jMenuHost.add(jMenuCSHostStop);
-
-        jMenuOptions.add(jMenuOptionsAutoScroll);
-        jMenuOptions.add(jMenuOptionsMute);
-        jMenuOptions.addSeparator();
-        jMenuOptions.add(jMenuOptionsReloadAllData);
+        addHostMenu();
 
         jMenuLeaderShip.add(jMenuLeaderFluff);
         jMenuLeaderShip.add(jMenuLeaderMute);
@@ -1222,28 +1206,23 @@ public class CMainFrame extends JFrame {
         jMenuBar1.add(jMenuFile);
         jMenuBar1.add(jMenuCampaign);
         jMenuBar1.add(jMenuAttackMenu);
-        jMenuBar1.add(jMenuHost);
-        jMenuBar1.add(jMenuOptions);
         jMenuBar1.add(jMenuLeaderShip);
         jMenuBar1.add(jMenuHelp);
 
-        if (Boolean.parseBoolean(client.getServerConfigs("AllowEmoji"))) {
-            jMenuBar1.add(jMenuEmoji);
-        }
-
-        jMenuBar1.add(jMenuOperations);
+        jMenuStaff.setText(MESSAGES.getString("staff"));
+        jMenuStaff.setVisible(false);
+        jMenuBar1.add(jMenuStaff);
     }
 
     /**
      * Handles File &gt; Connect: asks the client to connect to the configured
-     * server, then, if the connection succeeded (status no longer the literal
-     * string {@code "Not connected"}), announces this client's version to the
+     * server, then, if the connection succeeded (it is not disconnected any more), announces this client's version to the
      * server so it can be recorded/validated server-side.
      */
     public void jMenuFileConnect_actionPerformed() {
         client.connectToServer();
         // Set Version upon reconnection.
-        if (!client.getStatus().equals("Not connected")) {
+        if (client.getMyStatus() != IClient.STATUS_DISCONNECTED) {
             client.sendChat(
                   String.format("%sc setclientversion#%s#%s", IClient.CAMPAIGN_PREFIX, client.getUsername()
                                                                             .trim(), IClient.CLIENT_VERSION));
@@ -3463,14 +3442,22 @@ How much do you wish to offer? (%s)
     }
 
     /**
-     * Synchronizes the Options &gt; Mute checkbox item's checked state with an
-     * externally-driven mute setting (e.g. loaded from config at startup), without
-     * re-triggering the mute logic itself.
+     * Does nothing: the window does not show any more whether the sound is muted.
      *
-     * @param b {@code true} if sound should show as muted
+     * @param isMuted {@code true} if the sound is muted
+     * @deprecated use {@link IClient#setSoundMuted(boolean)}
      */
-    public void setSoundMuted(boolean b) {
-        jMenuOptionsMute.setState(b);
+    @Deprecated(since = "0.8.0", forRemoval = true)
+    public void setSoundMuted(boolean isMuted) {}
+
+    /** The menu with the battles is emptied at each update, so the menu for hosts is added to its end again. */
+    private void addHostMenu() {
+        jMenuAttackMenu.setText(MESSAGES.getString("battles"));
+        jMenuAttackMenu.setMnemonic('B');
+        if (jMenuAttackMenu.getItemCount() > 0) {
+            jMenuAttackMenu.addSeparator();
+        }
+        jMenuAttackMenu.add(jMenuHost);
     }
 
     /**
@@ -3493,13 +3480,31 @@ How much do you wish to offer? (%s)
                 return;
             }
             jMenuAttackMenu.updateMenuItems(true);
+            addHostMenu();
         });
     }
 
     /**
-     * Shows the main window in the current theme and in the chat colors from the configuration.
+     * @param client knows the settings of the server and of the player
+     *
+     * @return the title of the main window: the name of the server, and the version of the client if the player wants it
+     */
+    static String createTitle(IClient client) {
+        String name = client.getServerConfigs("ServerName");
+        // the client writes -1 for settings that an older server does not have
+        if ((name == null) || name.isBlank() || name.equals("-1")) {
+            name = client.getConfigParam("CAMPAIGN_SERVER_NAME");
+        }
+        return client.getConfig().isParam(VERSION_SETTING)
+                     ? MessageFormat.format(MESSAGES.getString("window.titleWithVersion"), name, IClient.CLIENT_VERSION)
+                     : name;
+    }
+
+    /**
+     * Shows the main window with the title, the current theme and the chat colors from the configuration.
      */
     public void refreshTheme() {
+        setTitle(createTitle(client));
         colorHostMenu(jMenuCSHostStop.isEnabled());
         getMainPanel().refreshTheme();
     }

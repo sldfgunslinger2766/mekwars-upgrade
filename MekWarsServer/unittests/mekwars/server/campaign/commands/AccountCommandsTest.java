@@ -55,6 +55,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import mekwars.common.SubFaction;
 import mekwars.server.MWChatServer.MWChatClient;
+import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.commands.leader.DemotePlayerCommand;
@@ -62,6 +63,7 @@ import mekwars.server.campaign.commands.leader.PromotePlayerCommand;
 import mekwars.server.campaign.months.PlayerMonth;
 import mekwars.server.campaign.votes.Vote;
 import mekwars.server.campaign.votes.VoteManager;
+import mekwars.server.util.FirstAdministrator;
 import mekwars.server.util.MWPasswd;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -145,6 +147,43 @@ class AccountCommandsTest extends CommandTestBase {
             passwords.verify(() -> MWPasswd.writeRecord("melissa", 2, "secret"));
         }
         assertMessage("successfully registered");
+    }
+
+    @Test
+    void theAdministratorOfTheWizardNeedsTheChosenPassword() {
+        prepareRegistration("melissa");
+        FirstAdministrator administrator = mock(FirstAdministrator.class);
+        when(administrator.hasName("melissa")).thenReturn(true);
+        when(administrator.hasPassword("secret")).thenReturn(true);
+        try (MockedStatic<MWPasswd> passwords = mockStatic(MWPasswd.class);
+              MockedStatic<FirstAdministrator> first = mockStatic(FirstAdministrator.class)) {
+            first.when(() -> FirstAdministrator.read(any())).thenReturn(administrator);
+
+            send(new RegisterCommand(), "Melissa,guess", melissa);
+            assertMessage("belongs to the administrator");
+            passwords.verify(() -> MWPasswd.writeRecord(anyString(), anyInt(), anyString()), never());
+            first.verify(() -> FirstAdministrator.delete(any()), never());
+
+            send(new RegisterCommand(), "Melissa,secret", melissa);
+            passwords.verify(() -> MWPasswd.writeRecord("melissa", IAuthenticator.ADMIN, "secret"));
+            first.verify(() -> FirstAdministrator.delete(any()));
+        }
+        assertMessage("You are the administrator");
+    }
+
+    @Test
+    void otherPlayersRegisterAsUsualBeforeTheAdministrator() {
+        prepareRegistration("melissa");
+        FirstAdministrator administrator = mock(FirstAdministrator.class);
+        try (MockedStatic<MWPasswd> passwords = mockStatic(MWPasswd.class);
+              MockedStatic<FirstAdministrator> first = mockStatic(FirstAdministrator.class)) {
+            first.when(() -> FirstAdministrator.read(any())).thenReturn(administrator);
+
+            send(new RegisterCommand(), "Melissa,secret", melissa);
+
+            passwords.verify(() -> MWPasswd.writeRecord("melissa", IAuthenticator.REGISTERED, "secret"));
+            first.verify(() -> FirstAdministrator.delete(any()), never());
+        }
     }
 
     @Test

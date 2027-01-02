@@ -59,6 +59,7 @@ import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
+import javax.swing.JRadioButtonMenuItem;
 import javax.swing.event.MouseInputAdapter;
 
 import jakarta.annotation.Nonnull;
@@ -85,6 +86,7 @@ import mekwars.common.gui.dialogs.CustomUnitDialog;
 import mekwars.common.gui.dialogs.PromotePilotDialog;
 import mekwars.common.gui.filters.AlphaFilter;
 import mekwars.common.gui.panels.CHQPanel;
+import mekwars.common.util.CUnitComparator;
 import mekwars.common.util.MunitionUtils;
 import mekwars.common.util.UnitUtils;
 import mekwars.common.util.unitdamage.RepairOffer;
@@ -261,6 +263,38 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
         maybeShowPopup(mouseEvent);
     }
 
+    private void changeHangarSort(String setting, String name) {
+        chqPanel.getClient().getConfig().setParam(setting, name);
+        chqPanel.getClient().getConfig().saveConfig();
+        chqPanel.getClient().getPlayer().sortHangar();
+        chqPanel.refresh();
+    }
+
+    /** @return the menu with the three levels by which the units in the hangar are sorted */
+    public JPopupMenu createHangarSortMenu() {
+        JPopupMenu menu = new JPopupMenu();
+        menu.add(createHangarSortMenu("sort1st", "PRIMARY_HQ_SORT_ORDER", "PHQS"));
+        menu.add(createHangarSortMenu("sort2nd", "SECONDARY_HQ_SORT_ORDER", "SHQS"));
+        menu.add(createHangarSortMenu("sort3rd", "TERTIARY_HQ_SORT_ORDER", "THQS"));
+        return menu;
+    }
+
+    private JMenu createHangarSortMenu(String titleKey, String setting, String command) {
+        JMenu menu = new JMenu(MESSAGES.getString(titleKey));
+        int current = CUnitComparator.findHangarSort(chqPanel.getClient().getConfigParam(setting));
+        for (int option = 0; option < CUnitComparator.HQ_SORT_NAMES.size(); option++) {
+            if (option == CUnitComparator.HQ_SORT_NONE) {
+                menu.addSeparator();
+            }
+            String name = CUnitComparator.HQ_SORT_NAMES.get(option);
+            JMenuItem item = new JRadioButtonMenuItem(name, option == current);
+            item.setActionCommand(command + '|' + name);
+            item.addActionListener(this);
+            menu.add(item);
+        }
+        return menu;
+    }
+
     /**
      * Private method called on click and release. Checks to see if a mouse event should open a contextual menu (right
      * click, OS X control+click, etc.) and shows a popup menu if appropriate.
@@ -297,82 +331,7 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
 
             // --- Branch 1: hangar column-header cell -> hangar sort-order submenus ("PHQS"/"SHQS"/"THQS" commands) ---
             if ((col == 0) && (row >= chqPanel.getMekTable().getRowsForArmies())) {
-                JMenu primeSortMenu = new JMenu(MESSAGES.getString("sort1st"));
-                JMenu secondarySortMenu = new JMenu(MESSAGES.getString("sort2nd"));
-                JMenu tertiarySortMenu = new JMenu(MESSAGES.getString("sort3rd"));
-
-                popup.add(primeSortMenu);
-                popup.add(secondarySortMenu);
-                popup.add(tertiarySortMenu);
-
-                // Choices [note - this array must be duplicated in
-                // CPlayer's sortHangar()]
-                String[] choices = { "Name", "Battle Value", "Gunnery Skill", "ID Number", "MP (Jumping)",
-                                     "MP (Walking)", "Pilot Kills", "Unit Type", "Weight (Class)", "Weight (Tons)",
-                                     "No Sort" };
-
-                // indicate current selections w/ Italics
-                String menuName;
-                // boolean selectionFound = true;
-
-                // prime sort menu construction
-                for (int i = 0; i < choices.length; i++) {
-
-                    menuName = choices[i];
-                    if (chqPanel.getClient().getConfigParam("PRIMARY_HQ_SORT_ORDER").equals(choices[i])) {
-                        menuName = String.format("<HTML><i>%s</i></HTML>", menuName);
-                        // selectionFound = false;
-                    }
-                    menuItem = new JMenuItem(menuName);
-                    menuItem.setActionCommand(String.format("PHQS|%s", choices[i]));
-                    menuItem.addActionListener(this);
-                    primeSortMenu.add(menuItem);
-
-                    if ((i + 2) == choices.length) {
-                        primeSortMenu.addSeparator();
-                    }
-                }
-
-                // secondary sort menu construction
-                for (int i = 0; i < choices.length; i++) {
-
-                    menuName = choices[i];
-
-                    if (chqPanel.getClient().getConfigParam("SECONDARY_HQ_SORT_ORDER").equals(choices[i])) {
-                        menuName = String.format("<HTML><i>%s</i></HTML>", menuName);
-                        // selectionFound = false;
-                    }
-
-                    menuItem = new JMenuItem(menuName);
-                    menuItem.setActionCommand(String.format("SHQS|%s", choices[i]));
-                    menuItem.addActionListener(this);
-                    secondarySortMenu.add(menuItem);
-
-                    if ((i + 2) == choices.length) {
-                        secondarySortMenu.addSeparator();
-                    }
-                }
-
-                // tertiary sort menu construction
-                for (int i = 0; i < choices.length; i++) {
-
-                    menuName = choices[i];
-
-                    if (chqPanel.getClient().getConfigParam("TERTIARY_HQ_SORT_ORDER").equals(choices[i])) {
-                        menuName = String.format("<HTML><i>%s</i></HTML>", menuName);
-                    }
-
-                    menuItem = new JMenuItem(menuName);
-                    menuItem.setActionCommand(String.format("THQS|%s", choices[i]));
-                    menuItem.addActionListener(this);
-                    tertiarySortMenu.add(menuItem);
-
-                    if ((i + 2) == choices.length) {
-                        tertiarySortMenu.addSeparator();
-                    }
-                }
-
-                popup.show(mouseEvent.getComponent(), mouseEvent.getX(), mouseEvent.getY());
+                createHangarSortMenu().show(mouseEvent.getComponent(), mouseEvent.getX(), mouseEvent.getY());
 
             // --- Branch 2: click was over an army/lance row (row header or negative row) -> army context menu ---
             } else if ((row < 0) || (col == 0)) {
@@ -3078,21 +3037,9 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
             }
             // PHQS/SHQS/THQS: persist the chosen primary/secondary/tertiary hangar sort criterion to the
             // client config and immediately re-sort the hangar table.
-            case "PHQS" -> {
-                chqPanel.getClient().getConfig().setParam("PRIMARY_HQ_SORT_ORDER", stringTokenizer.nextToken());
-                chqPanel.getClient().getConfig().saveConfig();
-                chqPanel.getClient().getPlayer().sortHangar();
-            }
-            case "SHQS" -> {
-                chqPanel.getClient().getConfig().setParam("SECONDARY_HQ_SORT_ORDER", stringTokenizer.nextToken());
-                chqPanel.getClient().getConfig().saveConfig();
-                chqPanel.getClient().getPlayer().sortHangar();
-            }
-            case "THQS" -> {
-                chqPanel.getClient().getConfig().setParam("TERTIARY_HQ_SORT_ORDER", stringTokenizer.nextToken());
-                chqPanel.getClient().getConfig().saveConfig();
-                chqPanel.getClient().getPlayer().sortHangar();
-            }
+            case "PHQS" -> changeHangarSort("PRIMARY_HQ_SORT_ORDER", stringTokenizer.nextToken());
+            case "SHQS" -> changeHangarSort("SECONDARY_HQ_SORT_ORDER", stringTokenizer.nextToken());
+            case "THQS" -> changeHangarSort("TERTIARY_HQ_SORT_ORDER", stringTokenizer.nextToken());
             // PAS/SAS/TAS: same idea as PHQS/SHQS/THQS but for the army list's sort order. Only PAS is
             // reachable from the popup menus in this file (see the note at the top of this method); SAS/TAS
             // remain fully functional here but currently have no menu item to trigger them.

@@ -184,18 +184,7 @@ public class CChatField extends javax.swing.JTextField
             }
             setText(messageText.trim());
         } else if (e.getKeyCode() == java.awt.event.KeyEvent.VK_ESCAPE) {
-
-            if (cCommPanel.CommTPane.getSelectedIndex() ==
-                      cCommPanel.CommTPane.indexOfComponent(cCommPanel.ErrorLogPanel)) {
-                cCommPanel.CommTPane.remove(cCommPanel.CommTPane.getSelectedComponent());
-            } else if (cCommPanel.client.getConfig().isParam("USEMULTIPLEPM") &&
-                             cCommPanel.CommTPane.getSelectedComponent() instanceof javax.swing.JPanel) {
-                javax.swing.JPanel panel = (javax.swing.JPanel) cCommPanel.CommTPane.getSelectedComponent();
-                if (panel.getName() != null && panel.getName().startsWith("Mail Tab ")) {
-                    cCommPanel.CommTPane.remove(panel);
-                    panel = null;
-                }
-            }
+            cCommPanel.closeTab(this);
         } else {UserNumber = 0;}
 
     }

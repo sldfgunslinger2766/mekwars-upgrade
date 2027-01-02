@@ -68,14 +68,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import javax.swing.JOptionPane;
 
+import mekwars.connection.ConsoleDialog;
 import mekwars.connection.KnownServers;
 import mekwars.connection.SecureConnector;
+import mekwars.connection.ServerQuestion;
 import mekwars.connection.TrustedServer;
 import mekwars.connection.UntrustedServerException;
 
@@ -158,14 +161,22 @@ public class MekWarsAutoUpdate {
 
     private static void askForAction() throws IOException {
         Object[] options = { UpdateMessages.get("optionUpdate"), UpdateMessages.get("optionManifest") };
-        int selection = JOptionPane.showOptionDialog(null, UpdateMessages.get("selectOption"),
-              UpdateMessages.get("title"), JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, options,
-              options[0]);
-        if (selection == 0) {
+        Properties clientConfig = new Properties();
+        if (Files.exists(CONFIG_FILE)) {
+            try (InputStream in = Files.newInputStream(CONFIG_FILE)) {
+                clientConfig.load(in);
+            }
+        }
+        DarkTheme.applyIfChosen(clientConfig);
+        JOptionPane pane = new JOptionPane(UpdateMessages.get("selectOption"), JOptionPane.QUESTION_MESSAGE,
+              JOptionPane.DEFAULT_OPTION, null, options, options[0]);
+        ConsoleDialog.show(pane, UpdateMessages.get("title"));
+        if (options[0].equals(pane.getValue())) {
             new MekWarsAutoUpdate(new String[] { Mode.PLAYER.name() });
-        } else if (selection == 1) {
+        } else if (options[1].equals(pane.getValue())) {
             VersionManifest.createListFile();
-            JOptionPane.showMessageDialog(null, UpdateMessages.get("manifestCreated"));
+            ConsoleDialog.show(new JOptionPane(UpdateMessages.get("manifestCreated"), JOptionPane.INFORMATION_MESSAGE),
+                  UpdateMessages.get("title"));
         }
     }
 
@@ -251,13 +262,14 @@ public class MekWarsAutoUpdate {
         double megabytes = changes.stream().mapToLong(FileInfo::getSize).sum() / BYTES_PER_MEGABYTE;
         String question = UpdateMessages.get("question", address, changes.size(), String.format("%.1f", megabytes),
               version.getName());
-        return JOptionPane.showConfirmDialog(null, question, UpdateMessages.get("title"), JOptionPane.YES_NO_OPTION)
-                     == JOptionPane.YES_OPTION;
+        JOptionPane pane = new JOptionPane(question, JOptionPane.QUESTION_MESSAGE, JOptionPane.YES_NO_OPTION);
+        ConsoleDialog.show(pane, UpdateMessages.get("title"));
+        return Objects.equals(pane.getValue(), JOptionPane.YES_OPTION);
     }
 
     private void showMessage(String message, int type) {
         if ((mode != Mode.DEDICATED) && !GraphicsEnvironment.isHeadless()) {
-            JOptionPane.showMessageDialog(null, message, UpdateMessages.get("title"), type);
+            ConsoleDialog.show(new JOptionPane(message, type), UpdateMessages.get("title"));
         }
     }
 
@@ -282,15 +294,7 @@ public class MekWarsAutoUpdate {
     }
 
     private static boolean askAboutServer(UntrustedServerException server) {
-        if (GraphicsEnvironment.isHeadless()) {
-            return false;
-        }
-        Object[] options = { UpdateMessages.get("connect"), UpdateMessages.get("doNotConnect") };
-        String question = UpdateMessages.get(server.isChanged() ? "changedServer" : "newServer", server.getHost(),
-              server.getFingerprintLines());
-        int type = server.isChanged() ? JOptionPane.WARNING_MESSAGE : JOptionPane.QUESTION_MESSAGE;
-        return JOptionPane.showOptionDialog(null, question, UpdateMessages.get("title"), JOptionPane.DEFAULT_OPTION,
-              type, null, options, options[1]) == 0;
+        return !GraphicsEnvironment.isHeadless() && ServerQuestion.ask(server);
     }
 
     private boolean hasUpdateUrl() {

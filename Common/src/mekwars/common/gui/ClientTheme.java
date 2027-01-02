@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -66,7 +66,7 @@ import mekwars.common.util.StringUtils;
 /**
  * The FlatLaf themes of the client, and the colors that go with the active one.
  * <p>
- * These are the same four themes that MekHQ and MegaMek offer. Swing gives most components the colors of the theme by
+ * These are the same four themes that MekHQ and MegaMek offer, and {@link ConsoleLaf} for the window style with that name. Swing gives most components the colors of the theme by
  * itself. This class serves the places that need a color of their own, for example the units in the headquarters or the
  * names of factions in the chat: it adapts these colors so that they fit a light or a dark theme and stay readable.
  */
@@ -116,7 +116,7 @@ public final class ClientTheme {
      */
     public static void apply(String className) {
         String theme = className;
-        if (!isAvailable(theme)) {
+        if (!ConsoleLaf.isConsoleTheme(theme) && !isAvailable(theme)) {
             LOGGER.warn("Theme {} is not available, so the default theme is used. "
                               + "Choose another one in the client configuration.", className);
             theme = DEFAULT_THEME;
@@ -137,6 +137,27 @@ public final class ClientTheme {
 
         updateHtmlColors();
         UIUtil.updateAfterUiChange();
+    }
+
+    /**
+     * @param style       the window style that the player has chosen
+     * @param color       the window color that the player has chosen
+     * @param chosenTheme the class name of the theme that the player has chosen
+     *
+     * @return the class name of the theme that the client uses; some styles do not follow the choice of the player
+     */
+    public static String getTheme(WindowStyle style, WindowColor color, String chosenTheme) {
+        return (style == WindowStyle.CONSOLE) ? ConsoleLaf.getClassName(color) : chosenTheme;
+    }
+
+    /**
+     * @param config the settings of the client
+     *
+     * @return the class name of the theme that the client uses with these settings
+     */
+    public static String getTheme(IClientConfig config) {
+        return getTheme(WindowStyle.parse(config.getParam(WindowStyle.SETTING)),
+              WindowColor.parse(config.getParam(WindowColor.SETTING)), config.getParam("LOOKANDFEEL"));
     }
 
     /**
@@ -166,7 +187,9 @@ public final class ClientTheme {
         }
         // the client does the same if the player has not chosen a theme
         String theme = settings.getProperty("LOOKANDFEEL", DEFAULT_THEME);
-        return isAvailable(theme) ? theme : DEFAULT_THEME;
+        return getTheme(WindowStyle.parse(settings.getProperty(WindowStyle.SETTING)),
+              WindowColor.parse(settings.getProperty(WindowColor.SETTING)),
+              isAvailable(theme) ? theme : DEFAULT_THEME);
     }
 
     /**

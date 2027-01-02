@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -49,8 +49,9 @@ import java.util.stream.Stream;
 
 import jakarta.annotation.Nullable;
 import megamek.MMConstants;
-import megamek.client.ui.clientGUI.GUIPreferences;
 import mekwars.common.gui.ClientTheme;
+import mekwars.common.gui.WindowColor;
+import mekwars.common.gui.WindowStyle;
 
 /**
  * Starts the faction generator: with a window if there are no arguments, and otherwise on the command line. Run it in
@@ -112,7 +113,7 @@ public final class FactionGeneratorMain {
      */
     public static void main(String[] arguments) {
         if ((arguments.length == 0) && !GraphicsEnvironment.isHeadless()) {
-            ClientTheme.apply(GUIPreferences.getInstance().getUITheme());
+            ClientTheme.apply(ClientTheme.getTheme(WindowStyle.CONSOLE, WindowColor.STEEL, ClientTheme.DEFAULT_THEME));
             EventQueue.invokeLater(() -> new FactionGeneratorFrame().setVisible(true));
             return;
         }

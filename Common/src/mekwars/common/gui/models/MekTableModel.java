@@ -34,11 +34,15 @@
 package mekwars.common.gui.models;
 
 import java.io.Serial;
+import java.text.MessageFormat;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.ResourceBundle;
+import java.util.StringTokenizer;
 import java.util.Vector;
 import javax.swing.table.AbstractTableModel;
 
 import megamek.codeUtilities.MathUtility;
-import megamek.logging.MMLogger;
 import mekwars.common.Army;
 import mekwars.common.House;
 import mekwars.common.Unit;
@@ -47,28 +51,21 @@ import mekwars.common.campaign.CUnit;
 import mekwars.common.gui.panels.CHQPanel;
 
 /**
- * Table model backing the unit/army grid in {@link CHQPanel} (the player's "HQ" hangar screen).
- * This is not a conventional row-per-entity table: it lays out a fixed number of unit "slots" per
- * row (driven by the {@code UNIT_AMOUNT} server config), with column 0 reserved for an army
- * summary card and the remaining columns holding one unit each.
- * <p>
- * Rows are packed in blocks: each {@link CArmy} the player owns occupies
- * {@code ceil(unitCount / unitColumns)} rows (minimum 1, so even an empty army still shows a row),
- * one after another, followed by a block of "hangar" rows listing units not currently assigned to
- * any army plus a trailing indicator cell showing free repair bays or idle technicians. Column 0
- * shows the owning army's summary (name, BV, tonnage, locked/disabled state, unit-count limiter
- * range) on only the first row of that army's block, and simply "Hangar" once past all army rows.
- * Use {@link #getArmyAt(int)} and {@link #getMekAt(int, int)} to translate a grid cell back into
- * the {@link CArmy}/{@link CUnit} it represents.
+ * The armies and the hangar of the headquarters ({@link CHQPanel}), as {@link UnitTable} shows them. Each {@link CArmy}
+ * has as many rows as its units need, and at least one. The rows of the hangar follow. Column 0 stands for the whole army
+ * or hangar; the other columns have one unit each.
  */
 public class MekTableModel extends AbstractTableModel {
-    private static final MMLogger LOGGER = MMLogger.create(MekTableModel.class);
+    private static final ResourceBundle MESSAGES =
+          ResourceBundle.getBundle("mekwars.common.gui.models.MekTableModel");
 
     @Serial
     private static final long serialVersionUID = -7918520064078379615L;
 
     /** Owning HQ panel; supplies the client, player, armies, and hangar this model displays. */
     final CHQPanel chqPanel;
+
+    private int unitsThatFit = Integer.MAX_VALUE;
 
     /** @param chqPanel the HQ panel this model backs */
     public MekTableModel(CHQPanel chqPanel) {
@@ -107,210 +104,131 @@ public class MekTableModel extends AbstractTableModel {
         return hangarRows + armyRows;
     }
 
-    /** @return number of unit columns (from the {@code UNIT_AMOUNT} server config) plus one for the
-     *  leading army/label column. */
+    /** @return the number of units in a row, plus one for column 0, which stands for the army or hangar */
     @Override
     public int getColumnCount() {
-        return Integer.parseInt(chqPanel.getClient().getConfigParam("UNIT_AMOUNT")) + 1;
+        int chosen = MathUtility.parseInt(chqPanel.getClient().getConfigParam("UNIT_AMOUNT"), 10);
+        return Math.clamp(unitsThatFit, 1, Math.max(1, chosen)) + 1;
     }
 
     /**
-     * Builds the display text for a single grid cell.
-     * <p>
-     * For {@code col == 0}: while still within an army's row block, returns an HTML "army card"
-     * (army number, locked/disabled flags, custom name if not a {@link #isFakeName(String) fake
-     * name}, BV (and operations-rule-adjusted BV in parentheses when applicable), unit-count
-     * limiter range, and total tonnage) — but only on the first physical row of that army's block;
-     * subsequent rows of a multi-row army return {@code ""} for column 0. Once past all army rows,
-     * returns the literal string {@code "Hangar"}.
-     * <p>
-     * For other columns: resolves the {@link CUnit} at this cell via {@link #getMekAt(int, int)}.
-     * If there is no unit there but the row still belongs to an army, returns {@code " - "}
-     * (empty slot placeholder). If in the hangar section, the first empty slot immediately after
-     * the last real hangar unit instead shows a "Free Bays: N" or "Idle Techs: N" summary
-     * (depending on whether advanced repairs are enabled); all other empty hangar slots return
-     * {@code ""}. When a unit is present, the returned text is the unit's model name plus:
-     * one {@code *} per pilot skill listed in its skill string, a {@code |M|}/{@code |L|} suffix if
-     * the unit is a C3 master/linked member of its army's network, and a trailing {@code " Cmdr"}
-     * suffix if the unit is the army's commander and neither the "RIGHT_COMMANDER" nor
-     * "LEFT_COMMANDER" icon-based indicator config is enabled (i.e. this text marker is only a
-     * fallback for when no icon already conveys commander status).
+     * Changes the number of units in a row, if the width of the window has changed.
+     *
+     * @param unitsThatFit the number of units that fit into the window
      */
+    void setUnitsThatFit(int unitsThatFit) {
+        int oldCount = getColumnCount();
+        this.unitsThatFit = unitsThatFit;
+        if (getColumnCount() != oldCount) {
+            fireTableStructureChanged();
+        }
+    }
+
+    /** @return {@code true} if an army or the hangar begins with this row, so that its heading is above the row */
+    boolean isFirstRow(int row) {
+        return (row == 0) || (getArmyAt(row) != getArmyAt(row - 1));
+    }
+
+    /** @return the heading of the army or hangar in column 0, and the name of a unit or nothing in the others */
     @Override
     public String getValueAt(int row, int col) {
         if (row < 0) {
             return "";
         }
-
         if (col == 0) {
-            if (row < getRowsForArmies()) {
-                CArmy army = getArmyAt(row);
-
-                // only return the army description on the 1st row
-                // ie - return w/ no content on 2nd/3rd/etc. row
-                if (getRowsForArmy(army) > 1) {
-
-                    // yes, i know this code blows. sod off.
-                    int rowsUsed = 0;
-
-                    for (CArmy currArmy : chqPanel.getPlayer().getArmies()) {
-                        if ((currArmy.getID() == army.getID()) && (rowsUsed != row)) {
-                            return "";
-                        }
-                        // else
-                        rowsUsed += getRowsForArmy(currArmy);
-                    }// end while
-                }
-
-                int lid = army.getID();
-                String range = "";
-
-                boolean limitsAllowed = Boolean.parseBoolean(chqPanel.getClient().getServerConfigs("AllowLimiters"));
-                if (limitsAllowed) {
-                    // lower limit
-                    if (army.getLowerLimiter() == Army.NO_LIMIT) {
-                        range = "No Lower";
-                    } else if ((army.getAmountOfUnits() - army.getLowerLimiter()) < 1) {
-                        range = "1";
-                    } else {
-                        range = String.format("%s", army.getAmountOfUnits() - army.getLowerLimiter());
-                    }
-
-                    // divider
-                    range += " - ";
-
-                    // upper limit
-                    if (army.getUpperLimiter() == Army.NO_LIMIT) {
-                        range += "No Upper";
-                    } else {
-                        range += String.format("%s", army.getAmountOfUnits() + army.getUpperLimiter());
-                    }
-
-                    // overwrite if there are no limits at all
-                    if ((army.getLowerLimiter() == Army.NO_LIMIT) && (army.getUpperLimiter() == Army.NO_LIMIT)) {
-                        range = "No Limits";
-                    }
-                }
-
-                String armyName = army.getName();
-                if (armyName.length() > 11) {
-                    armyName = armyName.substring(0, 11);
-                }
-
-                String toReturn = String.format("<html><center><b>Army #%s</b><br>", lid);
-                if (army.isPlayerLocked()) {
-                    toReturn += "(locked)<br>";
-                }
-
-                if (army.isDisabled()) {
-                    toReturn += "(disabled)<br>";
-                }
-
-                // only show army name if one is actually set
-                boolean fakeName = isFakeName(armyName);
-
-                if (!fakeName) {
-                    if (armyName.length() > 10) {
-                        toReturn += String.format("%s...<br>", armyName.subSequence(0, 9));
-                    } else {
-                        toReturn += String.format("%s<br>", armyName);
-                    }
-                }
-
-                boolean useOpRule = MathUtility.parseBoolean(chqPanel.getClient().getServerConfigs("UseOperationsRule"),
-                      false);
-                String modifiedBV = "";
-                if (useOpRule && (army.getOpForceSize() < army.getUnits().size()) && (army.getOpForceSize() > 0)) {
-                    modifiedBV = String.format("(%s)", Math.round((army.getBV() *
-                                                           army.forceSizeModifier(army.getOpForceSize()))));
-                }
-
-                toReturn += String.format("BV: %s%s<br>%s</center>", army.getBV(), modifiedBV, range);
-                if (useOpRule &&
-                          (army.getOpForceSize() < army.getUnits().size()) &&
-                          (army.getOpForceSize() > 0)) {
-                    toReturn += String.format("Force Size: %s<br>", army.getOpForceSize());
-                }
-
-                // Put in the tonnage info
-                toReturn += String.format("Tons: %s<br>", army.getTotalTonnage());
-                toReturn += "</HTML>";
-                return toReturn;
-            }
-            // else
-            return "Hangar";
+            return isFirstRow(row) ? getHeading(row) : "";
         }
-
-        CUnit cm = getMekAt(row, col);
-        if ((cm == null) && (row < getRowsForArmies())) {
-            return " - ";
-        } else if (cm == null) {// and in hangar row
-            int hangerNum = (((row - getRowsForArmies()) * (getColumnCount() - 1)) + col) - 1;
-            if (hangerNum == chqPanel.getPlayer().getHangar().size()) {// only show in
-                // first free
-                // cell
-                if (chqPanel.useAdvanceRepairs()) {
-                    return String.format("Free Bays: %s", chqPanel.getClient().getPlayer().getFreeBays());
-                }
-                // else
-                return String.format("Idle Techs: %s", chqPanel.getClient().getPlayer().getFreeBays());
-            }
-            // else
-            return "";
-        }
-
-        // else
-        CArmy army = getArmyAt(row);
-        StringBuilder result = new StringBuilder(cm.getModelName());
-        // a new player's units arrive before their faction does
-        House house = chqPanel.getClient().getData().getHouseByName(chqPanel.getClient().getPlayer().getHouse());
-        String skillSet = (house == null) ?
-                                "" :
-                                cm.getPilot().getSkillString(false, house.getBasePilotSkill(cm.getType()));
-        java.util.StringTokenizer skills = new java.util.StringTokenizer(skillSet, ",");
-        while (skills.hasMoreElements()) {
-            skills.nextElement();
-            result.append("*");
-        }
-        if (army != null) {
-            if (cm.hasBeenC3LinkedTo(army)) {
-                result.append(" |M|");
-            } else if (army.getC3Network().get(cm.getId()) != null) {
-                result.append(" |L|");
-            }
-            if (!Boolean.parseBoolean(chqPanel.getClient().getConfig().getParam("RIGHT_COMMANDER")) &&
-                      !Boolean.parseBoolean(chqPanel.getClient().getConfig().getParam("LEFT_COMMANDER")) &&
-                      army.isCommander(cm.getId())) {
-                result.append(" Cmdr");
-            }
-        }
-
-        return result.toString();
+        CUnit unit = getMekAt(row, col);
+        return (unit == null) ? "" : unit.getModelName();
     }
 
-    // number of rows consumed by hangar
-    /**
-     * @return number of grid rows needed for the hangar block: the player's unassigned units plus
-     * at most one extra "slot" representing free repair bays / idle technicians. Regardless of how
-     * many free bays the player actually has, at most 1 is added here (that single cell later shows
-     * the "Free Bays"/"Idle Techs" count as text) and negative bay counts are floored to 0 so they
-     * never shrink the row count.
-     */
+    /** @return the name of the army that this row belongs to, or of the hangar */
+    String getHeading(int row) {
+        CArmy army = getArmyAt(row);
+        if (army == null) {
+            return MESSAGES.getString("hangar");
+        }
+        StringBuilder heading = new StringBuilder(isFakeName(army.getName()) ? format("army", army.getID())
+                                                        : format("army.named", army.getID(), army.getName()));
+        if (army.isLocked()) {
+            heading.append(' ').append(MESSAGES.getString("army.battle"));
+        }
+        if (army.isPlayerLocked()) {
+            heading.append(' ').append(MESSAGES.getString("army.locked"));
+        }
+        if (army.isDisabled()) {
+            heading.append(' ').append(MESSAGES.getString("army.disabled"));
+        }
+        return heading.toString();
+    }
+
+    /** @return the most important numbers of the army that this row belongs to, or of the hangar */
+    String getNote(int row) {
+        CArmy army = getArmyAt(row);
+        if (army == null) {
+            return format("units", chqPanel.getPlayer().getHangar().size()) + "   " +
+                         format(chqPanel.useAdvanceRepairs() ? "freeBays" : "idleTechs",
+                               chqPanel.getPlayer().getFreeBays());
+        }
+
+        List<String> notes = new ArrayList<>();
+        notes.add(format("units", army.getAmountOfUnits()));
+        boolean isLargerForceFaced = MathUtility.parseBoolean(
+              chqPanel.getClient().getServerConfigs("UseOperationsRule"), false) &&
+                                           (army.getOpForceSize() > 0) &&
+                                           (army.getOpForceSize() < army.getUnits().size());
+        if (isLargerForceFaced) {
+            notes.add(format("bv.modified", army.getBV(),
+                  Math.round(army.getBV() * army.forceSizeModifier(army.getOpForceSize()))));
+        } else {
+            notes.add(format("bv", army.getBV()));
+        }
+        notes.add(format("tons", army.getTotalTonnage()));
+        if (isLargerForceFaced) {
+            notes.add(format("forceSize", army.getOpForceSize()));
+        }
+        if (Boolean.parseBoolean(chqPanel.getClient().getServerConfigs("AllowLimiters"))) {
+            notes.add(getLimits(army));
+        }
+        return String.join("   ", notes);
+    }
+
+    private static String getLimits(CArmy army) {
+        boolean hasLower = army.getLowerLimiter() != Army.NO_LIMIT;
+        boolean hasUpper = army.getUpperLimiter() != Army.NO_LIMIT;
+        if (!hasLower && !hasUpper) {
+            return MESSAGES.getString("limits.none");
+        }
+        int units = army.getAmountOfUnits();
+        return format("limits",
+              hasLower ? Integer.toString(Math.max(1, units - army.getLowerLimiter())) :
+                    MESSAGES.getString("limits.noLower"),
+              hasUpper ? Integer.toString(units + army.getUpperLimiter()) : MESSAGES.getString("limits.noUpper"));
+    }
+
+    private static String format(String key, Object... values) {
+        return MessageFormat.format(MESSAGES.getString(key), values);
+    }
+
+    /** @return {@code true} if this is the first empty place of an army that can still get units */
+    boolean isFreePlace(int row, int col) {
+        CArmy army = getArmyAt(row);
+        return (army != null) && !army.isLocked() && !army.isPlayerLocked() && (col > 0) &&
+                     (((getOffset(row) + col) - 1) == army.getAmountOfUnits());
+    }
+
+    /** @return the number of skills that the pilot of a unit has besides those of all pilots of the faction */
+    int getSkillCount(CUnit unit) {
+        // a new player's units arrive before their faction does
+        House house = chqPanel.getClient().getData().getHouseByName(chqPanel.getPlayer().getHouse());
+        return (house == null) ? 0 :
+                     new StringTokenizer(unit.getPilot().getSkillString(false, house.getBasePilotSkill(unit.getType())),
+                           ",").countTokens();
+    }
+
+    /** @return the number of rows of the hangar; at least one, so that units can be dragged into an empty hangar */
     public int getRowsForHangar() {
-
-        /*
-         * no matter how many free bays a person has, return only one. this this solitary space shows players' remaining technicians. also - do not allow any adjustment in HQ display for negative bays.
-         */
-        int freebays = chqPanel.getPlayer().getFreeBays();
-
-        if (freebays > 1) {
-            freebays = 1;
-        }
-        if (freebays < 0) {
-            freebays = 0;
-        }
-
-        return (int) Math.ceil((double) (freebays + chqPanel.getPlayer().getHangar().size()) / (getColumnCount() - 1));
+        return Math.max(1, Math.ceilDiv(chqPanel.getPlayer().getHangar().size(), getColumnCount() - 1));
     }
 
     /** @return total grid rows consumed by all of the player's armies, summing

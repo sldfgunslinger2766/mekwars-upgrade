@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -54,7 +54,10 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.nio.file.Path;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -94,6 +97,7 @@ import mekwars.client.gui.commands.IGUICommand;
 import mekwars.client.gui.commands.MailGCmd;
 import mekwars.client.gui.commands.PingGCmd;
 import mekwars.client.protocol.DataFetchClient;
+import mekwars.client.protocol.SplashPictureRequest;
 import mekwars.common.*;
 import mekwars.common.campaign.Buildings;
 import mekwars.common.campaign.CCampaign;
@@ -317,7 +321,13 @@ public final class MWClient extends GameHost implements IClient {
                 }
 
                 trace.nextStep("Wait for the player");
-                new SignOnDialog(this);
+                signOn();
+                // the updater needs the address at the next start
+                getConfig().saveConfig();
+                if ((splash != null) && SplashPictureRequest.fetch(Config.getParam("SERVERIP"),
+                      Integer.parseInt(Config.getParam("DATAPORT")), Path.of(""))) {
+                    splash.showNewPicture();
+                }
 
                 if (splash != null) {
                     splash.setStatus(splash.STATUS_FETCHING_DATA);
@@ -2281,9 +2291,6 @@ public final class MWClient extends GameHost implements IClient {
      */
     @Override
     public void processTick(int time) {
-        // set tick counter
-        getMainFrame().getMainPanel().getPlayerPanel()
-              .setNextTick(System.currentTimeMillis() + time);
         getMainFrame().getMainPanel().getMapPanel().getMap().processTick();
         System.gc(); // Decicded to have the client do a GC every tick as
         // well.
@@ -2371,6 +2378,35 @@ public final class MWClient extends GameHost implements IClient {
     @Override
     public void setWaiting(boolean waiting) {
         waitingOnCommand = waiting;
+    }
+
+    /** Asks the player for the name and the server, again and again until the address of the server exists. */
+    private void signOn() {
+        new SignOnDialog(this);
+        while (!isKnownAddress(getConfigParam("SERVERIP"))) {
+            JOptionPane.showMessageDialog(null,
+                  MessageFormat.format(MESSAGES.getString("unknownServerAddress"), getConfigParam("SERVERIP")),
+                  MESSAGES.getString("connectionError"), JOptionPane.ERROR_MESSAGE);
+            new SignOnDialog(this);
+        }
+    }
+
+    /**
+     * @param address the IP address or the name of a computer
+     *
+     * @return {@code true} if there is such a computer, whether it answers or not
+     */
+    static boolean isKnownAddress(String address) {
+        if (address.isBlank()) {
+            return false;
+        }
+        try {
+            InetAddress.getByName(address.trim());
+            return true;
+        } catch (UnknownHostException exception) {
+            LOGGER.warn("The address of the server is unknown");
+            return false;
+        }
     }
 
     /**
@@ -2521,7 +2557,7 @@ public final class MWClient extends GameHost implements IClient {
      */
     @Override
     public void setLookAndFeel(boolean isRedraw) {
-        ClientTheme.apply(Config.getParam("LOOKANDFEEL"));
+        ClientTheme.apply(ClientTheme.getTheme(Config));
         if (isRedraw) {
             getMainFrame().refreshTheme();
         }
@@ -2762,8 +2798,6 @@ public final class MWClient extends GameHost implements IClient {
                   "VERTICALDIVIDER",
                   Integer.toString(getMainFrame().getMainPanel()
                                          .getMainSPane().getDividerLocation()));
-            getConfig().setParam("PLAYERPANELDIVIDER",
-                  Integer.toString(getMainFrame().getMainPanel().getSideSPane().getDividerLocation()));
             getConfig().setParam("WINDOWSTATE", Integer.toString(getMainFrame().getExtendedState()));
             getConfig().setParam("WINDOWHEIGHT", Integer.toString(getMainFrame().getHeight()));
             getConfig().setParam("WINDOWWIDTH", Integer.toString(getMainFrame().getWidth()));
@@ -2806,7 +2840,6 @@ public final class MWClient extends GameHost implements IClient {
     @Override
     public void setSoundMuted(boolean soundMuted) {
         SoundMuted = soundMuted;
-        MainFrame.setSoundMuted(soundMuted);
 
         // see if the setting should be saved
         if (soundMuted != getConfig().isParam("DISABLEALLSOUND")) {
@@ -2841,19 +2874,20 @@ public final class MWClient extends GameHost implements IClient {
     @Override
     public String getStatus() {
         if (Status == STATUS_DISCONNECTED) {
-            return ("Not connected");
+            return MESSAGES.getString("status.disconnected");
         }
         if (Status == STATUS_LOGGED_OUT) {
-            return ("Logged out");
+            return MESSAGES.getString("status.loggedOut");
         }
+        boolean isClassic = Boolean.parseBoolean(getServerConfigs(CLASSIC_STATES_SETTING));
         if (Status == STATUS_RESERVE) {
-            return ("Reserve duty");
+            return MESSAGES.getString(isClassic ? "status.reserve.classic" : "status.reserve");
         }
         if (Status == STATUS_ACTIVE) {
-            return ("Active duty");
+            return MESSAGES.getString(isClassic ? "status.active.classic" : "status.active");
         }
         if (Status == STATUS_FIGHTING) {
-            return ("Fighting");
+            return MESSAGES.getString("status.fighting");
         }
         return ("");
     }

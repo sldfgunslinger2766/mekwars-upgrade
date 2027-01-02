@@ -89,4 +89,12 @@ class CUnitComparatorTest {
 
         assertEquals(large, Stream.of(large, small).sorted(comparator).findFirst().orElseThrow());
     }
+
+    @Test
+    void settingsOfTheHangarAreFoundInAnyCase() {
+        assertEquals(CUnitComparator.HQ_SORT_NAME, CUnitComparator.findHangarSort("name"));
+        assertEquals(CUnitComparator.HQ_SORT_WEIGHT_CLASS, CUnitComparator.findHangarSort("Weight (Class)"));
+        assertEquals(CUnitComparator.HQ_SORT_NONE, CUnitComparator.findHangarSort("none"));
+        assertEquals(CUnitComparator.HQ_SORT_NONE + 1, CUnitComparator.HQ_SORT_NAMES.size());
+    }
 }

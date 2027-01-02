@@ -66,6 +66,7 @@ import mekwars.common.Unit;
 import mekwars.common.campaign.pilot.skills.PilotAbility;
 import mekwars.common.campaign.pilot.skills.PilotSkill;
 import mekwars.common.util.unitdamage.UnitDamageHandlerFactory;
+import mekwars.common.util.unitdamage.UnitRestorer;
 
 /**
  * Static grab-bag of BattleTech/MegaMek {@link Entity} helper methods used throughout MekWars for the "Advanced
@@ -2074,27 +2075,15 @@ public class UnitUtils {
     }
 
     /**
-     * Checks whether every ammo bin on a unit is fully stocked. An ammo bin not yet assigned to a location
-     * ({@code Entity.LOC_NONE}) is treated specially: it must have exactly 1 usable shot left (representing an
-     * as-yet-unallocated single reload unit) rather than a full bin's worth.
+     * Checks whether every ammo bin on a unit is fully stocked.
      *
      * @param unit the unit to check
      *
-     * @return {@code true} if every ammo bin is full (per the rules above)
+     * @return {@code true} if every ammo bin is full
      */
     public static boolean hasAllAmmo(Entity unit) {
         for (AmmoMounted ammo : unit.getAmmo()) {
-            int shots;
-
-            if (ammo.getUsableShotsLeft() > 0) {
-                shots = ammo.getOriginalShots();
-            } else {
-                shots = ammo.getType().getShots();
-            }
-
-            if (ammo.getLocation() == Entity.LOC_NONE && ammo.getUsableShotsLeft() != 1) {
-                return false;
-            } else if (ammo.getUsableShotsLeft() != shots) {
+            if (ammo.getUsableShotsLeft() != UnitRestorer.getFullShots(ammo)) {
                 return false;
             }
         }
@@ -2120,7 +2109,7 @@ public class UnitUtils {
                 continue;
             }
 
-            int shots = getShots(ammo);
+            int shots = UnitRestorer.getFullShots(ammo);
 
             if (ammo.getLocation() == Entity.LOC_NONE && ammo.getUsableShotsLeft() == 0) {
                 return true;

@@ -43,6 +43,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.startsWith;
@@ -50,6 +51,8 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockConstruction;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -78,12 +81,16 @@ import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.TestCampaign;
 import mekwars.server.campaign.bot.BotHostManager;
 import mekwars.server.campaign.bot.BotPlayerManager;
+import mekwars.server.campaign.commands.EnrollCommand;
+import mekwars.server.util.FirstAdministrator;
 import mekwars.server.util.MWPasswd;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedConstruction;
+import org.mockito.MockedStatic;
 
 /** Tests who gets into the server, with the lines that a client sends. No real connections are made. */
 class SignOnTest {
@@ -150,6 +157,55 @@ class SignOnTest {
 
         assertEquals(IAuthenticator.GUEST, client.getAccessLevel());
         assertTrue(campaign.messages().getLast().contains("not password protected"));
+    }
+
+    private interface SignOns {
+        void run() throws IOException;
+    }
+
+    /** Names the administrator of the server creation wizard while the action runs. */
+    private void withAdministrator(FirstAdministrator administrator, SignOns action) throws IOException {
+        try (MockedStatic<FirstAdministrator> first = mockStatic(FirstAdministrator.class)) {
+            first.when(() -> FirstAdministrator.read(any())).thenReturn(administrator);
+            action.run();
+        }
+    }
+
+    @Test
+    void administratorOfTheWizardNeedsTheChosenPassword() throws IOException {
+        withAdministrator(FirstAdministrator.create("Melissa", "secret"), () -> {
+            MWChatClient stranger = signOn("melissa", "guess");
+            assertTrue(stranger.getAccessLevel() < IAuthenticator.REGISTERED);
+            assertFalse(communicator.userExists("Melissa"));
+            assertEquals(IAuthenticator.GUEST, signOn("Katrina", "x1").getAccessLevel());
+
+            assertEquals(IAuthenticator.ADMIN, signOn("Melissa", "secret").getAccessLevel());
+        });
+    }
+
+    @Test
+    void administratorIsEnrolledAtTheFirstSignOn() throws IOException {
+        try (MockedConstruction<EnrollCommand> enrollments = mockConstruction(EnrollCommand.class,
+              (command, context) -> doAnswer(call -> campaign.mockPlayer("Melissa", mock(SHouse.class)))
+                                          .when(command).process(any(), eq("Melissa")))) {
+            withAdministrator(FirstAdministrator.create("Melissa", "secret"), () -> {
+                signOn("Katrina", "x1");
+                assertTrue(enrollments.constructed().isEmpty(), "Other players decide themselves");
+                signOn("Melissa", "secret");
+            });
+            assertEquals(1, enrollments.constructed().size());
+        }
+        verify(campaign.main(), never()).doLoginPlayer("Melissa");
+    }
+
+    @Test
+    void administratorWithAnAccountIsRegistered() throws IOException {
+        SPlayer melissa = campaign.mockPlayer("Melissa", mock(SHouse.class));
+        doNothing().when(campaign.main()).forceSavePlayer(melissa);
+        withAdministrator(FirstAdministrator.create("Melissa", "secret"), () -> signOn("Melissa", "secret"));
+
+        verify(melissa).setPassword(argThat(account -> account.access == IAuthenticator.ADMIN));
+        verify(campaign.main()).forceSavePlayer(melissa);
     }
 
     @Test

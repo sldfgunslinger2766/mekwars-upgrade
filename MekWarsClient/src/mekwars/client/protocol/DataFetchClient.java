@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -35,8 +35,10 @@ package mekwars.client.protocol;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
 
 import megamek.logging.MMLogger;
@@ -604,6 +606,9 @@ public class DataFetchClient {
 
     /**
      * Transfer only the differential planets since last timestamp.
+     * <p>
+     * The planets that changed are noted in {@link #getChangesSinceLastRefresh()}, and blink on the map. After a start
+     * of the server it sends all planets again; then only those with another influence than before are noted.
      */
     public boolean getPlanetsUpdate(CampaignData Data) {
         try {
@@ -626,7 +631,11 @@ public class DataFetchClient {
                 lastTimestamp = sdf.parse(in.readLine("lasttimestamp"));
                 boolean fullUpdate = in.readBoolean("FullUpdate");
 
+                Map<Integer, Influences> before = new HashMap<>();
                 if (fullUpdate) {
+                    for (Planet planet : data.getAllPlanets()) {
+                        before.put(planet.getId(), planet.getInfluence());
+                    }
                     data.clearPlanets();
                 }
 
@@ -635,7 +644,10 @@ public class DataFetchClient {
                     Planet planet = new Planet();
                     planet.binIn(in, data);
                     data.addPlanet(planet);
-                    changesSinceLastRefresh.put(planet.getId(), planet.getInfluence());
+                    Influences old = before.get(planet.getId());
+                    if (!fullUpdate || ((old != null) && !old.isSameAs(planet.getInfluence()))) {
+                        changesSinceLastRefresh.put(planet.getId(), planet.getInfluence());
+                    }
                 }
 
             } catch (Exception ex) {

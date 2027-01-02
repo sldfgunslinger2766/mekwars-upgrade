@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -33,13 +33,19 @@
 
 package mekwars.updaters;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.Color;
+import java.util.Map;
 import java.util.Properties;
 
 import mekwars.common.gui.ClientTheme;
+import mekwars.common.gui.WindowColor;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /** Tests that the updater, which cannot use the themes of the client, knows which of them are dark. */
 class DarkThemeTest {
@@ -54,6 +60,30 @@ class DarkThemeTest {
     }
 
     @Test
+    void onlyTheClassicStyleUsesALightTheme() {
+        Properties config = new Properties();
+        config.setProperty("LOOKANDFEEL", "com.formdev.flatlaf.FlatLightLaf");
+        assertTrue(DarkTheme.isDark(config));
+        config.setProperty("WINDOW_STYLE", "console");
+        assertTrue(DarkTheme.isDark(config));
+    }
+
+    @Test
+    void unknownColorsAreTheDefault() {
+        assertEquals(new DarkTheme("steel").getPrimary1(), new DarkTheme("pink").getPrimary1());
+    }
+
+    @ParameterizedTest
+    @EnumSource(WindowColor.class)
+    void hasTheColorsOfTheClient(WindowColor color) {
+        Map<String, Integer> palette = color.getPalette();
+        DarkTheme theme = new DarkTheme(color.getSettingValue());
+        assertEquals(new Color(palette.get("panel")), new Color(theme.getSecondary3().getRGB()));
+        assertEquals(new Color(palette.get("text")), new Color(theme.getBlack().getRGB()));
+        assertEquals(new Color(palette.get("accent")), new Color(theme.getPrimary1().getRGB()));
+    }
+
+    @Test
     void usesTheDefaultOfTheClientWithoutASetting() {
         assertTrue(DarkTheme.isDark(new Properties()));
     }
@@ -61,6 +91,7 @@ class DarkThemeTest {
     private static boolean isDark(String setting, String theme) {
         Properties config = new Properties();
         config.setProperty(setting, theme);
+        config.setProperty("WINDOW_STYLE", "classic");
         return DarkTheme.isDark(config);
     }
 }

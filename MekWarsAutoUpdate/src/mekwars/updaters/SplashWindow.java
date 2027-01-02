@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -51,27 +51,38 @@
 package mekwars.updaters;
 
 import java.awt.BorderLayout;
-import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Image;
+import java.awt.font.TextAttribute;
 import java.io.File;
+import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
 
 import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
-import javax.swing.JSeparator;
 import javax.swing.SwingConstants;
+import javax.swing.UIManager;
+import javax.swing.border.Border;
 
 /**
  * The window with a picture and a progress bar that the updater and the client show while they start.
  */
 public class SplashWindow {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.updaters.SplashWindow");
+
+    /** The largest picture of an operator, so that the window fits on small screens */
+    private static final int MAX_WIDTH = 640;
+    private static final int MAX_HEIGHT = 480;
+    private static final int CONTENT_WIDTH = 410;
+    private static final int PROGRESS_HEIGHT = 6;
+    private static final int GAP = 10;
+    private static final float LETTER_SPACING = 0.16f;
 
     public final int STATUS_INITIALIZING = 0;
     public final int STATUS_FETCHING_DATA = 1;
@@ -96,61 +107,79 @@ public class SplashWindow {
         splashWindow.setUndecorated(true);
         splashWindow.setTitle(MESSAGES.getString("mekwarsClientUpdate.title"));
         progressBar = new JProgressBar(0, 9);
-        progressBar.setMaximumSize(new Dimension(350, 10));
-        progressBar.setAlignmentX(Component.CENTER_ALIGNMENT);
-        progressBar.setAlignmentY(Component.LEFT_ALIGNMENT);
-
-        // load and scale the splash image
-        ImageIcon splashImage;
-        boolean useJPGImage = new File("data/images/mekwarssplash.jpg").exists();
-        if (useJPGImage) {splashImage = new ImageIcon("data/images/mekwarssplash.jpg");} else {
-            splashImage = new ImageIcon("data/images/mekwarssplash.gif");
-        }
-        Image tempImage = splashImage.getImage().getScaledInstance(350, 350, Image.SCALE_SMOOTH);
-        splashImage.setImage(tempImage);
-
-        // format the label
-        JLabel imageLabel = new JLabel(MESSAGES.getString("updatingMekwarsClientPleaseWait"),
-              splashImage,
-              SwingConstants.CENTER);
-        imageLabel.setVerticalTextPosition(SwingConstants.BOTTOM);
-        imageLabel.setHorizontalTextPosition(SwingConstants.CENTER);
-        imageLabel.setVerticalTextPosition(SwingConstants.BOTTOM);
-        imageLabel.setIconTextGap(6);
-
-        // create a version label
         versionLabel = new JLabel(MESSAGES.getString("initializing"), SwingConstants.CENTER);
-
-        // place the labels in a panel
-        JPanel windowPanel = new JPanel();
-
-        // give the labels a fixed amount of buffer space
-        imageLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 4, 0));
-        versionLabel.setBorder(BorderFactory.createEmptyBorder(4, 0, 0, 0));
-
-        // use a box layout to align panel components vertically
-        windowPanel.setLayout(new BoxLayout(windowPanel, BoxLayout.Y_AXIS));
-
-        // format the panel - Colours, JLabels and a divider
-        windowPanel.add(imageLabel);
-        windowPanel.add(new JSeparator());
-        windowPanel.add(versionLabel);
-
-        windowPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        windowPanel.setAlignmentY(Component.CENTER_ALIGNMENT);
-
-        // give the panel an attractive border
-        windowPanel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(imageLabel.getForeground(), 1),
-              BorderFactory.createEmptyBorder(6, 6, 6, 6)));
-
-        splashWindow.getContentPane().add(windowPanel);
-        splashWindow.getContentPane().add(progressBar, BorderLayout.SOUTH);
+        splashWindow.setContentPane(createContent(versionLabel, progressBar));
         splashWindow.pack();
         splashWindow.setLocationRelativeTo(null);
 
         splashWindow.setVisible(true);
         animator = new AnimationThread(this);
         animator.start();
+    }
+
+    /** Arranges the content like the splash window of the client, which the updater cannot use. */
+    static JPanel createContent(JLabel status, JProgressBar progress) {
+        JLabel heading = new JLabel(MESSAGES.getString("heading"));
+        heading.setFont(heading.getFont().deriveFont(Font.BOLD).deriveFont(Map.of(TextAttribute.TRACKING, LETTER_SPACING)));
+
+        File picture = findPicture(new File("data/images"));
+        JLabel imageLabel = new JLabel("", SwingConstants.CENTER);
+        imageLabel.setVisible(picture != null);
+        if (picture != null) {
+            imageLabel.setIcon(createPicture(picture));
+        }
+        Border line = BorderFactory.createLineBorder(UIManager.getColor("controlShadow"));
+        imageLabel.setBorder(BorderFactory.createCompoundBorder(line, BorderFactory.createEmptyBorder(10, 10, 10, 10)));
+
+        progress.setBorderPainted(false);
+        progress.setPreferredSize(new Dimension(CONTENT_WIDTH, PROGRESS_HEIGHT));
+        JPanel footer = new JPanel(new BorderLayout(0, GAP));
+        footer.add(progress, BorderLayout.NORTH);
+        footer.add(status, BorderLayout.CENTER);
+
+        JPanel content = new JPanel(new BorderLayout(0, GAP));
+        content.setBorder(BorderFactory.createCompoundBorder(line, BorderFactory.createEmptyBorder(14, 16, 12, 16)));
+        content.add(heading, BorderLayout.NORTH);
+        content.add(imageLabel, BorderLayout.CENTER);
+        content.add(footer, BorderLayout.SOUTH);
+        return content;
+    }
+
+    /**
+     * @param width  the width of the picture
+     * @param height the height of the picture
+     *
+     * @return the size on the window, which adapts to the picture; large pictures become smaller and keep their shape
+     */
+    static Dimension getPictureSize(int width, int height) {
+        double scale = Math.min(1, Math.min((double) MAX_WIDTH / width, (double) MAX_HEIGHT / height));
+        return new Dimension(Math.max(1, (int) Math.round(width * scale)), Math.max(1, (int) Math.round(height * scale)));
+    }
+
+    private static ImageIcon createPicture(File file) {
+        ImageIcon picture = new ImageIcon(file.getPath());
+        if (picture.getIconWidth() <= 0) {
+            return picture;
+        }
+        Dimension size = getPictureSize(picture.getIconWidth(), picture.getIconHeight());
+        picture.setImage(picture.getImage().getScaledInstance(size.width, size.height, Image.SCALE_SMOOTH));
+        return picture;
+    }
+
+    /**
+     * @param folder the folder with the pictures
+     *
+     * @return the picture that the operator has chosen in the server wizard (PNG) or has sent (JPG), or {@code null}.
+     *       The client has no picture of its own for now.
+     */
+    static File findPicture(File folder) {
+        for (String name : List.of("mekwarssplash.png", "mekwarssplash.jpg")) {
+            File picture = new File(folder, name);
+            if (picture.isFile()) {
+                return picture;
+            }
+        }
+        return null;
     }
 
     public void dispose() {

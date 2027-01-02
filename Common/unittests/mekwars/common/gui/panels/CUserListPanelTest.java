@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -34,15 +34,23 @@
 package mekwars.common.gui.panels;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.awt.event.MouseEvent;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import mekwars.common.campaign.clientutils.IClientConfig;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.StatusColors;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** Tests how the list of users follows the settings of the player. */
@@ -50,6 +58,76 @@ class CUserListPanelTest {
     @ParameterizedTest
     @ValueSource(booleans = { true, false })
     void activityButtonFollowsTheSettingThatItsMenuSaves(boolean visible) {
+        CUserListPanel panel = createPanel(visible);
+        assertEquals(visible, panel.getActivateButton().isVisible());
+    }
+
+    @Test
+    void activityButtonSaysWhatThePlayerCanDoNext() {
+        CUserListPanel panel = createPanel(true);
+        panel.setLoggedIn(false);
+        assertEquals("Login", panel.getActivateButton().getText());
+        panel.setLoggedIn(true);
+        assertEquals("Activate", panel.getActivateButton().getText());
+        panel.setActivityButton(false);
+        assertEquals("Deactivate", panel.getActivateButton().getText());
+        assertNull(panel.getActivateButton().getIcon());
+    }
+
+    @Test
+    void numberOfPlayersStaysHiddenInANewTheme() {
+        CUserListPanel panel = createPanel(true);
+        panel.getCountLabel().setVisible(false);
+
+        panel.refreshTheme();
+
+        assertFalse(panel.getCountLabel().isVisible());
+        assertEquals("Players (0)", panel.getCountLabel().getText());
+    }
+
+    @Test
+    void sliderShowsTheStateAfterTheLogin() {
+        CUserListPanel panel = createPanel(true);
+        DutySlider slider = (DutySlider) panel.getActivateButton();
+        panel.setLoggedIn(false);
+        assertFalse(slider.isSlider());
+
+        panel.setLoggedIn(true);
+        assertTrue(slider.isSlider());
+        assertFalse(slider.isPvp());
+        panel.setActivityButton(false);
+        assertTrue(slider.isPvp());
+        panel.setActivateButtonText("Disconnected");
+        assertFalse(slider.isSlider());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"false, garrison", "true, reserve"})
+    void serverChoosesTheNamesOfTheStates(boolean isClassic, String name) {
+        DutySlider slider = new DutySlider(() -> StatusColors.STANDARD, () -> isClassic);
+        slider.showSlider(false, "Activate");
+        assertTrue(slider.getToolTipText().contains("in " + name), slider.getToolTipText());
+    }
+
+    /** The slider waits for the server, so a click does not move it. */
+    @ParameterizedTest
+    @CsvSource({ "true, 150, 1", "true, 20, 0", "false, 150, 0" })
+    void onlyTheOtherSideOfTheSliderCanBeClicked(boolean isEnabled, int x, int clicks) {
+        DutySlider slider = new DutySlider(() -> StatusColors.STANDARD, () -> false);
+        AtomicInteger count = new AtomicInteger();
+        slider.addActionListener(event -> count.incrementAndGet());
+        slider.setSize(180, 32);
+        slider.showSlider(false, "Activate");
+        slider.setEnabled(isEnabled);
+
+        slider.dispatchEvent(new MouseEvent(slider, MouseEvent.MOUSE_RELEASED, 0, 0, x, 10, 1, false,
+              MouseEvent.BUTTON1));
+
+        assertEquals(clicks, count.get());
+        assertFalse(slider.isPvp());
+    }
+
+    private static CUserListPanel createPanel(boolean visible) {
         IClientConfig config = mock(IClientConfig.class);
         when(config.getParam(anyString())).thenReturn("");
         when(config.isParam("USER_LIST_ACTIVITY_BUTTON")).thenReturn(visible);
@@ -58,7 +136,6 @@ class CUserListPanelTest {
         when(client.getConfigParam(anyString())).thenReturn("");
         when(client.getServerConfigs(anyString())).thenReturn("false");
         when(client.getUsers()).thenReturn(List.of());
-
-        assertEquals(visible, new CUserListPanel(client).getActivateButton().isVisible());
+        return new CUserListPanel(client);
     }
 }

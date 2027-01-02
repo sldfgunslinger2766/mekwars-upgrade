@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -32,6 +32,7 @@
  */
 package mekwars.server.tools;
 
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -59,6 +60,7 @@ import mekwars.common.chaos.ChaosRules;
 import mekwars.common.chaos.ChaosSetting;
 import mekwars.common.util.RouterPorts;
 import mekwars.common.util.UnitFileNames;
+import mekwars.server.util.FirstAdministrator;
 import mekwars.server.util.HomeNetwork;
 
 /**
@@ -301,6 +303,7 @@ final class ServerWizard {
     /** The names of the imported unit files. */
     private Set<String> newUnits = Set.of();
     private final StringBuilder report = new StringBuilder();
+    private @Nullable FirstAdministrator administrator;
     /** The files and folders in {@code data} that are ready to replace those of the server. */
     private final Set<String> results = new HashSet<>();
     /** The files of old units with the files in which MegaMek has them now. */
@@ -333,6 +336,24 @@ final class ServerWizard {
     private static @Nullable String findUnitFile(String name) {
         MekSummary unit = MekSummaryCache.getInstance().getMek(name);
         return (unit == null) ? null : UnitFileNames.toFileName(unit);
+    }
+
+    /**
+     * Saves the picture on the splash screen of the clients. The server is complete without it, so a problem only
+     * appears in the report.
+     *
+     * @param picture the picture that the operator has chosen
+     *
+     * @return the line for the report
+     */
+    String saveSplashPicture(BufferedImage picture) {
+        try {
+            SplashPicture.save(picture, server);
+            return FactionGeneratorMessages.get("wizard.splash.saved");
+        } catch (IOException exception) {
+            LOGGER.error(exception, "Could not save the picture of the splash screen");
+            return FactionGeneratorMessages.get("wizard.splash.failed", SplashPicture.FILE);
+        }
     }
 
     /**
@@ -409,6 +430,15 @@ final class ServerWizard {
               orElse(serverConfig.getNumber("DATAPORT", 1, LAST_PORT), defaults.dataPort()),
               orElse(campaignConfig.getNumber("CampaignYear", FIRST_YEAR, LAST_YEAR), defaults.year()), null,
               (router == null) ? defaults.opensPorts() : RouterPorts.isOn(router));
+    }
+
+    /**
+     * Names the player who becomes the administrator when they register. Call this before {@link #run}.
+     *
+     * @param administrator the administrator, or {@code null} if an old server brings its own
+     */
+    void setAdministrator(@Nullable FirstAdministrator administrator) {
+        this.administrator = administrator;
     }
 
     /**
@@ -519,6 +549,11 @@ final class ServerWizard {
             }
             startStep(progress, "wizard.progress.install");
             writeSettings(finalSettings);
+            if (administrator != null) {
+                administrator.write(data);
+                results.add(FirstAdministrator.FILE);
+                addLine("wizard.report.administrator", administrator.name());
+            }
             Files.writeString(data.resolve(REPORT), getReport(), StandardCharsets.UTF_8);
             results.add(REPORT);
             Path backup = install();
