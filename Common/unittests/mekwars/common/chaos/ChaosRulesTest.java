@@ -67,6 +67,43 @@ class ChaosRulesTest {
         assertTrue(setting.getValue().isValid(setting.getDefaultValue()));
     }
 
+    /** Hot Spots: Draconis Reach, p. 25: the employer pays everything, and half of the salvage. */
+    @Test
+    void theSimpleContractHasTheTermsOfTheBook() {
+        ContractTerms terms = rules(Map.of()).getSimpleContract();
+
+        assertEquals(new ContractTerms(ContractType.RAID, 1, 500, 500, 0, 500, 250, 750, 100, 50), terms);
+        assertEquals(0, terms.getCombatPay(TrackResult.NOTHING_DONE));
+        assertEquals(250, terms.getCombatPay(TrackResult.UNSUCCESSFUL));
+        assertEquals(500, terms.getCombatPay(TrackResult.SUCCESSFUL));
+        assertEquals(750, terms.getCombatPay(TrackResult.ALL_OBJECTIVES));
+        assertEquals(0, terms.getOwnShare(301));
+    }
+
+    @Test
+    void theOperatorChangesTheTerms() {
+        ContractTerms terms = rules(Map.of("SimpleContractBasePay", "80", "SimpleContractTransport", "25",
+              "SimpleContractSupport", "50", "MercenaryTravelPrice", "301")).getSimpleContract();
+
+        assertEquals(400, terms.basePay());
+        assertEquals(226, terms.travelPrice());
+        assertEquals(151, terms.getOwnShare(301));
+    }
+
+    @Test
+    void contractsNeedTheSwitchAndASystemThatHasThem() {
+        assertFalse(rules(Map.of("CampaignSystem", "ChaosCampaignMercenaries")).usesContracts());
+        assertFalse(rules(Map.of("CampaignSystem", "ChaosCampaign", "UseContracts", "true")).usesContracts());
+        assertTrue(rules(Map.of("CampaignSystem", "ChaosCampaignMercenaries", "UseContracts", "true")).usesContracts());
+    }
+
+    @Test
+    void missionsAreOnlyAnOption() {
+        assertTrue(rules(Map.of()).getMissions().isEmpty());
+        assertEquals(new MissionRules(1, 50, false),
+              rules(Map.of("MissionsBetweenContracts", "true")).getMissions().orElseThrow());
+    }
+
     @Test
     void noNameIsUsedTwice() {
         Set<String> names = new HashSet<>();

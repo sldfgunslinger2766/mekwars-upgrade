@@ -140,6 +140,14 @@ class SuppliedRulePresetsTest {
         assertTrue(hinterlands.getMercenaryRules().isUnitCountAllowed(1, 9, 0));
     }
 
+    /** Battles without a contract are an addition of MekWars, so the presets do not turn them on. */
+    @ParameterizedTest
+    @CsvSource({ "Campaign Operations, false", "Tukayyid, false", "Draconis Reach, true", "Hinterlands, true" })
+    void onlyMercenariesHaveContracts(String name, boolean hasContracts) throws IOException {
+        assertEquals(hasContracts, getRules(name).usesContracts());
+        assertTrue(getRules(name).getMissions().isEmpty());
+    }
+
     /** The book rolls for the time between two battles of a month; the older one always has the standard time. */
     @Test
     void onlyDraconisReachRollsForRepairTime() throws IOException {

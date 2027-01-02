@@ -51,8 +51,12 @@ package mekwars.server.campaign;
 
 import java.util.LinkedList;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Vector;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.UnaryOperator;
 
+import jakarta.annotation.Nullable;
 import megamek.codeUtilities.MathUtility;
 import megamek.common.units.ProtoMek;
 import megamek.logging.MMLogger;
@@ -75,6 +79,7 @@ import mekwars.server.campaign.chaos.PlayerPoints;
 import mekwars.server.campaign.chaos.SupportEconomy;
 import mekwars.server.campaign.chaos.UnitOffers;
 import mekwars.server.campaign.chaos.WarchestExchange;
+import mekwars.server.campaign.contracts.PlayerContract;
 import mekwars.server.campaign.market.IBuyer;
 import mekwars.server.campaign.market.ISeller;
 import mekwars.server.campaign.mercenaries.ContractInfo;
@@ -134,6 +139,9 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
     private static final String START_FORCE_PREFIX = "sf:";
     /** Whether the player still chooses the force for the start of the campaign. */
     private volatile StartForceState startForce = StartForceState.CLOSED;
+    private static final String CONTRACT_PREFIX = "ct:";
+    /** The contract of the player, or {@code null}. */
+    private final AtomicReference<PlayerContract> contract = new AtomicReference<>();
     private final UnitOffers unitOffers = new UnitOffers();
     private int rewardPoints = 0; // number of rewards a player has. //@salient changed name to rewardPoints
     private int xpTillReward = 0; // counter until next RP injection triggered by XP gains, see XPRollOverCap in server options
@@ -2614,6 +2622,8 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
         if (startForce.isOpen()) {
             result.append(START_FORCE_PREFIX + startForce.toText());
         }
+        // only for the file: a client must not see the battles of later months
+        getContract().ifPresent(signed -> result.append(CONTRACT_PREFIX + signed.toText()));
         return result.toString();
     }
 
@@ -2631,6 +2641,8 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
                 points.load(value);
             } else if (value.startsWith(START_FORCE_PREFIX)) {
                 loadStartForce(value.substring(START_FORCE_PREFIX.length()));
+            } else if (value.startsWith(CONTRACT_PREFIX)) {
+                loadContract(value.substring(CONTRACT_PREFIX.length()));
             }
         }
     }
@@ -2642,6 +2654,37 @@ public final class SPlayer extends Player implements Comparable<Object>, IBuyer,
             LOGGER.warn("The start force \"{}\" of {} is not valid, so the player cannot change it. Use adminresetstartforce.",
                   text, name);
         }
+    }
+
+    private void loadContract(String text) {
+        try {
+            contract.set(PlayerContract.parse(text));
+        } catch (IllegalArgumentException exception) {
+            LOGGER.error(exception, "The contract \"{}\" of {} is not valid. The player has no contract now.", text, name);
+        }
+    }
+
+    /** @return the contract of the player, which can be fulfilled already; empty without one */
+    public Optional<PlayerContract> getContract() {
+        return Optional.ofNullable(contract.get());
+    }
+
+    /**
+     * @param signed the new contract of the player, or {@code null} for none
+     */
+    public void setContract(@Nullable PlayerContract signed) {
+        contract.set(signed);
+        setSave();
+    }
+
+    /**
+     * Changes the contract of the player. Without one nothing happens.
+     *
+     * @param change gives the contract after the change; it can be called more than once
+     */
+    public void changeContract(UnaryOperator<PlayerContract> change) {
+        contract.updateAndGet(signed -> (signed == null) ? null : change.apply(signed));
+        setSave();
     }
 
     /** @return whether the player still chooses the force for the start of the campaign */

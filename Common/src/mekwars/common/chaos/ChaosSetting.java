@@ -235,6 +235,17 @@ public enum ChaosSetting {
           "-, -, -, -, 0, 25, 50, 75, 100"),
     CONTRACT_EXCHANGE_PERCENT("ContractExchangePercent", Section.CONTRACTS, ChaosValue.number(0, 100),
           "25"),
+    USE_CONTRACTS("UseContracts", Section.SIMPLE_CONTRACT, ChaosValue.SWITCH, "false"),
+    SIMPLE_CONTRACT_BASE_PAY("SimpleContractBasePay", Section.SIMPLE_CONTRACT, ChaosValue.number(0, 1000), "100"),
+    SIMPLE_CONTRACT_TRANSPORT("SimpleContractTransport", Section.SIMPLE_CONTRACT, ChaosValue.number(0, 100), "100"),
+    SIMPLE_CONTRACT_SUPPORT("SimpleContractSupport", Section.SIMPLE_CONTRACT, ChaosValue.number(0, 100), "100"),
+    SIMPLE_CONTRACT_SALVAGE("SimpleContractSalvage", Section.SIMPLE_CONTRACT, ChaosValue.number(0, 100), "50"),
+    CONTRACT_BOT_PAY_PERCENT("ContractBotPayPercent", Section.SIMPLE_CONTRACT, ChaosValue.number(0, 1000), "100"),
+    CONTRACT_COVERS_HEALING("ContractCoversHealing", Section.SIMPLE_CONTRACT, ChaosValue.SWITCH, "true"),
+    MISSIONS_BETWEEN_CONTRACTS("MissionsBetweenContracts", Section.MISSIONS, ChaosValue.SWITCH, "false"),
+    BATTLES_WITHOUT_CONTRACT("BattlesWithoutContract", Section.MISSIONS, ChaosValue.number(1, 10), "1"),
+    MISSION_PAY_PERCENT("MissionPayPercent", Section.MISSIONS, ChaosValue.number(0, 1000), "50"),
+    MISSION_SALVAGE("MissionSalvage", Section.MISSIONS, ChaosValue.SWITCH, "false"),
     CONTRACT_TRACKS_RAID("ContractTracksRaid", Section.TRACK_COUNTS, ChaosValue.numbers(11, 11, 0, 10),
           "1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3"),
     CONTRACT_TRACKS_GARRISON("ContractTracksGarrison", Section.TRACK_COUNTS, ChaosValue.numbers(11, 11, 0, 10),
@@ -470,6 +481,10 @@ public enum ChaosSetting {
         MERCENARY_REPAIR(Part.REPAIRS),
         /** The terms of contracts and their negotiation. */
         CONTRACTS(Part.CONTRACTS),
+        /** Whether there are contracts, and the fixed terms of the simple one. */
+        SIMPLE_CONTRACT(Part.CONTRACTS),
+        /** Battles of players who have no contract. */
+        MISSIONS(Part.CONTRACTS),
         /** How long a contract is, and how many tracks it has. */
         TRACK_COUNTS(Part.CONTRACTS),
         /** The months of a contract in which its tracks are. */

@@ -52,7 +52,10 @@ import java.util.List;
 
 import mekwars.common.SubFaction;
 import mekwars.common.Unit;
+import mekwars.common.chaos.ContractTerms;
+import mekwars.common.chaos.ContractType;
 import mekwars.common.flags.PlayerFlags;
+import mekwars.server.campaign.contracts.PlayerContract;
 import mekwars.server.util.MWPasswdRecord;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -374,6 +377,35 @@ class SPlayerTest {
         campaign.set("ChaosStartWarchestPoints", 1);
         assertEquals(650, loaded.getWarchestPoints());
         assertEquals(30, loaded.getSupportPoints());
+    }
+
+    @Test
+    void contractIsOnlyInTheFileOfTheServer() {
+        String withoutContract = player.toSaveText();
+        String client = player.toClientText();
+        ContractTerms terms = new ContractTerms(ContractType.RAID, 1, 500, 500, 0, 500, 250, 750, 100, 50);
+        player.setContract(PlayerContract.sign(3, terms, List.of(0, 1, 2), List.of(7)));
+        player.changeContract(PlayerContract::withNextMonth);
+
+        SPlayer loaded = new SPlayer();
+        loaded.fromString(player.toSaveText());
+        assertEquals(player.getContract(), loaded.getContract());
+        assertEquals(1, loaded.getContract().orElseThrow().month());
+        assertEquals(client, player.toClientText());
+
+        SPlayer older = new SPlayer();
+        older.fromString(withoutContract);
+        assertTrue(older.getContract().isEmpty());
+        older.changeContract(PlayerContract::withNextMonth);
+        assertTrue(older.getContract().isEmpty());
+
+        SPlayer damaged = new SPlayer();
+        damaged.fromString(player.toSaveText().replace("ct:1:RAID", "ct:9:RAID"));
+        assertTrue(damaged.getContract().isEmpty());
+        assertEquals("Hanse", damaged.getName());
+
+        player.setContract(null);
+        assertEquals(withoutContract, player.toSaveText());
     }
 
     @Test
