@@ -75,7 +75,7 @@ New MM 0.49
     ammunition and healing, but not for units that were damaged before, until they are repaired once.
   - Who wins gets a share of the value of the salvage in SP. The units go to the employer and leave the campaign; own units
     come back. In a draw both sides keep theirs. Salvage of bots still needs the setting for it.
-  - The terms are on the page "Contracts and Tracks". A signed contract keeps its terms. The old contracts between players
+  - The terms are on the page "Mercenaries: Contracts and Prices". A signed contract keeps its terms. The old contracts between players
     are closed while this is on. Staff: modcontract#<player>#status or end.
 + Free Build: the limit for the same unit also works if the pilots have different skills, and two players who take units at
   the same time no longer disturb each other.

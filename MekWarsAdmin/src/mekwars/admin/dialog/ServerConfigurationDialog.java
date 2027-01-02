@@ -205,10 +205,10 @@ public final class ServerConfigurationDialog implements ActionListener {
               List.of(Section.NAMED_PILOTS, Section.MERCENARY_TRAINING), List.of(Section.REPUTATION))),
               MESSAGES.getString("chaosMercenaries.toolTip"));
         ConfigPane.addTab(MESSAGES.getString("chaosContracts"), null, new ChaosCampaignPanel(List.of(
-              List.of(Section.CONTRACTS), List.of(Section.MERCENARY_REPAIR), List.of(Section.MERCENARY_PRICES))),
+              List.of(Section.SIMPLE_CONTRACT, Section.MISSIONS, Section.CONTRACTS), List.of(Section.MERCENARY_REPAIR), List.of(Section.MERCENARY_PRICES))),
               MESSAGES.getString("chaosContracts.toolTip"));
         ConfigPane.addTab(MESSAGES.getString("chaosTracks"), null, new ChaosCampaignPanel(List.of(
-              List.of(Section.SIMPLE_CONTRACT, Section.MISSIONS, Section.TRACK_COUNTS, Section.TRACK_MONTHS))), MESSAGES.getString("chaosTracks.toolTip"));
+              List.of(Section.TRACK_COUNTS, Section.TRACK_MONTHS))), MESSAGES.getString("chaosTracks.toolTip"));
         ConfigPane.addTab(MESSAGES.getString("christmasUnits"), null, christmasPanel, MESSAGES.getString("merryChristmas"));
         ConfigPane.addTab(MESSAGES.getString("combat"), null, combatPanel, MESSAGES.getString("combat"));
         ConfigPane.addTab(MESSAGES.getString("defection"), null, defectionPanel, MESSAGES.getString("defectionConfiguration"));
