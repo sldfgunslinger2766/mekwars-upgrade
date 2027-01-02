@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2004 MekWars
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -95,6 +95,15 @@ public class Influences implements MutableSerializable {
      */
     public Influences(Influences influences) {
         setInfluence(new HashMap<>(influences.influences));
+    }
+
+    /**
+     * @param other the influence table to compare with
+     *
+     * @return {@code true} if the same factions have the same influence in both tables
+     */
+    public boolean isSameAs(Influences other) {
+        return influences.equals(other.influences);
     }
 
     /**
