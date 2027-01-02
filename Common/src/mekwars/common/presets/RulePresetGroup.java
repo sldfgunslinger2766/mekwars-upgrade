@@ -53,7 +53,7 @@ import mekwars.common.chaos.RepairTimeSetting;
  * on to others.</p>
  */
 public enum RulePresetGroup {
-    /** The campaign months, the own barracks for pilots, and all settings of {@link ChaosSetting}. */
+    /** The campaign months, the own barracks and the training of pilots, and all settings of {@link ChaosSetting}. */
     CHAOS_CAMPAIGN("ChaosCampaign", getChaosSettings());
 
     private final String key;
@@ -66,7 +66,8 @@ public enum RulePresetGroup {
 
     private static Map<String, Predicate<String>> getChaosSettings() {
         Map<String, Predicate<String>> settings = new LinkedHashMap<>();
-        for (String name : List.of("UseCampaignMonths", "AllowSittingOut", "AllowPersonalPilotQueues")) {
+        for (String name : List.of("UseCampaignMonths", "AllowSittingOut", "AllowPersonalPilotQueues",
+              "PlayersCanBuyPilotUpgrades")) {
             settings.put(name, ChaosValue.SWITCH::isValid);
         }
         settings.put("BattlesPerMonth", ChaosValue.BATTLES_PER_MONTH::isValid);

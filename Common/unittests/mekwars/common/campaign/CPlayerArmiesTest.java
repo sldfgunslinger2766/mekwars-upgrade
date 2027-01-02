@@ -34,6 +34,7 @@
 package mekwars.common.campaign;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -41,9 +42,11 @@ import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.withSettings;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import mekwars.common.Army;
 import mekwars.common.Unit;
@@ -53,6 +56,8 @@ import org.junit.jupiter.api.Test;
 
 /** Tests how the client keeps the armies of the player up to date from the messages of the server. */
 class CPlayerArmiesTest {
+    private static final int ARRIVING_ARMIES = 500;
+
     private final IClient client = mock(IClient.class, RETURNS_DEEP_STUBS);
     private CPlayer player;
     private CUnit first;
@@ -113,6 +118,32 @@ class CPlayerArmiesTest {
         assertEquals(List.of(first), player.getArmy(0).getUnits());
         assertEquals(1000, player.getArmy(0).getBV());
         assertEquals(0, player.getAmountOfTimesUnitExistsInArmies(12));
+    }
+
+    /** The window sorts the armies in its own thread, at any time. */
+    @Test
+    void anArmyThatArrivesWhileTheWindowSortsIsNotLost() throws InterruptedException {
+        IClient window = mock(IClient.class, withSettings().stubOnly().defaultAnswer(RETURNS_DEEP_STUBS));
+        when(window.getConfigParam(anyString())).thenReturn("");
+        player = new CPlayer(window);
+        AtomicBoolean isOpen = new AtomicBoolean(true);
+        Thread sorting = new Thread(() -> {
+            while (isOpen.get()) {
+                player.sortArmies();
+            }
+        });
+        sorting.start();
+        try {
+            for (int i = 0; i < ARRIVING_ARMIES; i++) {
+                addArmy(i);
+                assertNotNull(player.getArmy(i), "Army " + i);
+            }
+        } finally {
+            isOpen.set(false);
+            sorting.join();
+        }
+
+        assertEquals(ARRIVING_ARMIES, player.getArmies().size());
     }
 
     @Test

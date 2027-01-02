@@ -64,7 +64,7 @@ class RulePresetXmlTest {
     @Test
     void aPresetIsTheSameAfterWritingAndReading() throws RulePresetException {
         Map<String, String> values = new HashMap<>(Map.of("UseCampaignMonths", "true", "AllowSittingOut", "false",
-              "BattlesPerMonth", "2", "AllowPersonalPilotQueues", "true"));
+              "BattlesPerMonth", "2", "AllowPersonalPilotQueues", "true", "PlayersCanBuyPilotUpgrades", "true"));
         for (RepairTimeSetting setting : RepairTimeSetting.values()) {
             values.put(setting.getKey(), setting.getDefaultValue());
         }

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?><rulePreset group="ChaosCampaign" version="1">
     <name>Campaign Operations</name>
     <description>Chaos Campaign with warchest points and support points. The values for mercenaries stay as they are.</description>
+    <setting name="UseCampaignMonths">true</setting>
     <setting name="AllowPersonalPilotQueues">true</setting>
+    <setting name="PlayersCanBuyPilotUpgrades">true</setting>
     <setting name="CampaignSystem">ChaosCampaign</setting>
     <setting name="StartForce">true</setting>
     <setting name="StartForceSkillCounted">false</setting>

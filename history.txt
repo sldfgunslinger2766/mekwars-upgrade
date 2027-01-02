@@ -65,6 +65,12 @@ New MM 0.49
     Sphere and the Clans: units, BV, tons, same variant or chassis, units of other factions, skills, weight classes and
     types. StartForce false keeps the old way. The presets of Hinterlands and Draconis Reach begin with a veteran
     command: 6000 SP and Reputation 5. Staff: adminresetstartforce#<player> starts the choice again.
+  - The presets Campaign Operations, Draconis Reach and Hinterlands turn on the campaign months (UseCampaignMonths), since
+    their rules count in months. The preset Tukayyid turns them off.
+  - All presets of the Chaos Campaign let players train their pilots (PlayersCanBuyPilotUpgrades). Before, the prices for
+    training had no effect with a preset, unless this setting was turned on by hand.
+  - Client: a new army or unit no longer disappears from the lists until the next login if it arrives while the window sorts
+    them.
 + Free Build: the limit for the same unit also works if the pilots have different skills, and two players who take units at
   the same time no longer disturb each other.
   - Defenders see what a battle costs in WP before they accept it, in the chat and in the window for the defense.

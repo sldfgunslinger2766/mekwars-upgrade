@@ -33,8 +33,10 @@
 package mekwars.livetest;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Vector;
 
 import megamek.client.Client;
@@ -59,6 +61,7 @@ final class BattlePlayer {
     private final Log log;
     private final Map<Client, String> phases = new HashMap<>();
     private final Map<Client, Long> nextAction = new HashMap<>();
+    private final Set<Client> damaged = new HashSet<>();
     private volatile boolean ready = false;
 
     BattlePlayer(Log log) {
@@ -88,6 +91,9 @@ final class BattlePlayer {
         String text = "BATTLE round " + game.getRoundCount() + ' ' + phase + " units " + game.getNoOfEntities();
         if (!text.equals(phases.put(client, text))) {
             log.add(text);
+            if (!damaged.contains(client)) {
+                reportDamage(client, game);
+            }
         }
         long now = System.currentTimeMillis();
         if (now < nextAction.getOrDefault(client, 0L)) {
@@ -108,6 +114,17 @@ final class BattlePlayer {
                                   : game.getFirstEntity(game.getTurn());
             if (entity != null) {
                 play(client, game, phase, entity);
+            }
+        }
+    }
+
+    /** Reports the first own unit in a battle that has lost armor. */
+    private void reportDamage(Client client, Game game) {
+        for (Entity entity : game.getPlayerEntities(client.getLocalPlayer(), false)) {
+            if (entity.getTotalArmor() < entity.getTotalOArmor()) {
+                damaged.add(client);
+                log.add("BATTLE LOSS of armor: " + entity.getShortName());
+                return;
             }
         }
     }

@@ -135,9 +135,14 @@ public class CPlayer extends Player {
     /** Extra technician-pay surcharge applied once hangar occupancy passes a sliding-cost threshold; added on top of {@link #TechCost}. */
     private int hangarPenalty;
     /** All units ({@link CUnit}) owned by the player, whether assigned to an army or not. Kept sorted by {@link #sortHangar()}. */
-    private Vector<CUnit> Hangar;
+    private volatile Vector<CUnit> Hangar;
     /** All formations ({@link CArmy}) the player has organized their units into. Kept sorted by {@link #sortArmies()}. */
-    private Vector<CArmy> Armies;
+    private volatile Vector<CArmy> Armies;
+    /**
+     * Guards changes of the two lists. The window sorts them, which replaces them with a sorted copy. Without the lock, what
+     * the server sends in this moment would be lost. Hold it only for the change itself.
+     */
+    private final Object listLock = new Object();
     /** Client-assembled, non-persistent units (e.g. auto turrets/artillery) added to a scenario alongside the player's real armies. */
     private ArrayList<CUnit> AutoArmy;
     /** Queue of personal (named) pilots available to be assigned to this player's units. */
@@ -247,8 +252,10 @@ public class CPlayer extends Player {
             setAvailableTechs(x, 0);
         }
 
-        Armies.clear();
-        Hangar.clear();
+        synchronized (listLock) {
+            Armies.clear();
+            Hangar.clear();
+        }
 
         Name = TokenReader.readString(stringTokenizer);
 
@@ -260,7 +267,9 @@ public class CPlayer extends Player {
         for (i = 0; i < hangerCount; i++) {
             targetMek = new CUnit(client);
             if (targetMek.setData(TokenReader.readString(stringTokenizer))) {
-                Hangar.add(targetMek);
+                synchronized (listLock) {
+                    Hangar.add(targetMek);
+                }
             }
         }
 
@@ -269,7 +278,9 @@ public class CPlayer extends Player {
         for (i = 0; i < armiesCount; i++) {
             CArmy army = new CArmy();
             army.fromString(TokenReader.readString(stringTokenizer), this, "%", client);
-            Armies.add(army);
+            synchronized (listLock) {
+                Armies.add(army);
+            }
         }
 
         Bays = TokenReader.readInt(stringTokenizer);
@@ -426,10 +437,12 @@ public class CPlayer extends Player {
         // swap the armies
         removeArmy(newArmy.getID());
 
-        if (Armies.size() < newArmy.getID()) {
-            Armies.add(newArmy);
-        } else {
-            Armies.add(newArmy.getID(), newArmy);
+        synchronized (listLock) {
+            if (Armies.size() < newArmy.getID()) {
+                Armies.add(newArmy);
+            } else {
+                Armies.add(newArmy.getID(), newArmy);
+            }
         }
     }
 
@@ -456,12 +469,17 @@ public class CPlayer extends Player {
      * @param lanceID ID of the army (lance/formation) to remove
      */
     public void removeArmy(int lanceID) {
-        for (Iterator<CArmy> i = Armies.iterator(); i.hasNext(); ) {
-            if (i.next().getID() == lanceID) {
-                i.remove();
-                client.getMainFrame().updateAttackMenu();// removing an army
-                return;
+        boolean isRemoved = false;
+        synchronized (listLock) {
+            for (Iterator<CArmy> i = Armies.iterator(); i.hasNext() && !isRemoved; ) {
+                if (i.next().getID() == lanceID) {
+                    i.remove();
+                    isRemoved = true;
+                }
             }
+        }
+        if (isRemoved) {
+            client.getMainFrame().updateAttackMenu();// removing an army
         }
     }
 
@@ -475,7 +493,9 @@ public class CPlayer extends Player {
         try {
             CUnit unit = new CUnit(client);
             if (unit.setData(data)) {
-                Hangar.add(unit);
+                synchronized (listLock) {
+                    Hangar.add(unit);
+                }
                 sortHangar();// sort it!
             }
         } catch (Exception e) {
@@ -534,33 +554,29 @@ public class CPlayer extends Player {
             }
         }
 
-        // we know this holds CUnits. Can safely cast.
-        Vector<CUnit> unitsArray = new Vector<>(Hangar);
+        synchronized (listLock) {
+            // a copy, because other threads may read the list now
+            Vector<CUnit> sorted = new Vector<>(Hangar);
 
-        // run third sort
-        if ((tertiarySort != primarySort) &&
-                  (tertiarySort != secondarySort) &&
-                  (tertiarySort != CUnitComparator.HQ_SORT_NONE)) {
-            unitsArray.sort(new CUnitComparator(tertiarySort));
+            // run third sort
+            if ((tertiarySort != primarySort) &&
+                      (tertiarySort != secondarySort) &&
+                      (tertiarySort != CUnitComparator.HQ_SORT_NONE)) {
+                sorted.sort(new CUnitComparator(tertiarySort));
+            }
+
+            // run the second sort
+            if ((primarySort != secondarySort) && (secondarySort != CUnitComparator.HQ_SORT_NONE)) {
+                sorted.sort(new CUnitComparator(secondarySort));
+            }
+
+            // now the primary sort
+            if (primarySort != CUnitComparator.HQ_SORT_NONE) {
+                sorted.sort(new CUnitComparator(primarySort));
+            }
+
+            Hangar = sorted;
         }
-
-        // run the second sort
-        if ((primarySort != secondarySort) && (secondarySort != CUnitComparator.HQ_SORT_NONE)) {
-            unitsArray.sort(new CUnitComparator(secondarySort));
-        }
-
-        // now the primary sort
-        if (primarySort != CUnitComparator.HQ_SORT_NONE) {
-            unitsArray.sort(new CUnitComparator(primarySort));
-        }
-
-        // overwrite the hangar with a new arraylist constructed from the
-        // unitsArray.
-        Vector<CUnit> Hangar2 = new Vector<>(1, 1);
-        Hangar2.addAll(unitsArray);
-
-        // replace the hangar and flush the array
-        Hangar = Hangar2;
     }
 
     /**
@@ -628,14 +644,9 @@ public class CPlayer extends Player {
      * for details/explanation.
      */
     public boolean removeUnit(int unitID) {
-        for (java.util.Iterator<mekwars.common.campaign.CUnit> i = Hangar.iterator(); i.hasNext(); ) {
-            if (i.next().getId() == unitID) {
-                i.remove();
-                return (true);
-            }
+        synchronized (listLock) {
+            return Hangar.removeIf(unit -> unit.getId() == unitID);
         }
-
-        return (false);
     }
 
     /** @return the name of the {@link House} (faction) this player belongs to */
@@ -1126,33 +1137,29 @@ public class CPlayer extends Player {
             }
         }
 
-        // we know this holds CUnits. Can safely cast.
-        Vector<CArmy> armiesArray = new Vector<>(Armies);
+        synchronized (listLock) {
+            // a copy, because other threads may read the list now
+            Vector<CArmy> sorted = new Vector<>(Armies);
 
-        // run third sort
-        if ((tertiarySort != primarySort) &&
-                  (tertiarySort != secondarySort) &&
-                  (tertiarySort != CArmyComparator.ARMY_SORT_NONE)) {
-            armiesArray.sort(new CArmyComparator(tertiarySort));
+            // run third sort
+            if ((tertiarySort != primarySort) &&
+                      (tertiarySort != secondarySort) &&
+                      (tertiarySort != CArmyComparator.ARMY_SORT_NONE)) {
+                sorted.sort(new CArmyComparator(tertiarySort));
+            }
+
+            // run the second sort
+            if ((primarySort != secondarySort) && (secondarySort != CArmyComparator.ARMY_SORT_NONE)) {
+                sorted.sort(new CArmyComparator(secondarySort));
+            }
+
+            // now the primary sort
+            if (primarySort != CArmyComparator.ARMY_SORT_NONE) {
+                sorted.sort(new CArmyComparator(primarySort));
+            }
+
+            Armies = sorted;
         }
-
-        // run the second sort
-        if ((primarySort != secondarySort) && (secondarySort != CArmyComparator.ARMY_SORT_NONE)) {
-            armiesArray.sort(new CArmyComparator(secondarySort));
-        }
-
-        // now the primary sort
-        if (primarySort != CArmyComparator.ARMY_SORT_NONE) {
-            armiesArray.sort(new CArmyComparator(primarySort));
-        }
-
-        // overwrite the hangar with a new arraylist constructed from the
-        // unitsArray.
-        Vector<CArmy> Army2 = new Vector<>(1, 1);
-        Army2.addAll(armiesArray);
-
-        // replace the hangar and flush the array
-        Armies = Army2;
     }
 
     /**
