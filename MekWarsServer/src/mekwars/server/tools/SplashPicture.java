@@ -49,18 +49,18 @@ import javax.imageio.ImageIO;
 final class SplashPicture {
     /** Where the picture is in the folder of the server. The clients prefer this file to the picture they come with. */
     static final Path FILE = Path.of("client-files", "data", "images", "mekwarssplash.png");
-    /** Twice the size on the splash screen, for screens with a high resolution. */
-    static final int SIZE = 660;
+    /** Twice the largest size on the splash screen, for screens with a high resolution. */
+    static final int MAX_WIDTH = 1280;
+    static final int MAX_HEIGHT = 960;
 
     private SplashPicture() {}
 
     /**
-     * Reads a picture and fits it into a square, because the splash screen shows a square. The picture keeps its shape,
-     * and the rest of the square is transparent.
+     * Reads a picture, and makes it smaller if it is very large. It keeps its shape, and the splash screen adapts to it.
      *
      * @param file a picture in a format that Java can read, such as PNG, JPG or GIF
      *
-     * @return the square picture
+     * @return the picture
      *
      * @throws IOException if the file cannot be read or is not a picture
      */
@@ -69,17 +69,18 @@ final class SplashPicture {
         if (picture == null) {
             throw new IOException(FactionGeneratorMessages.get("wizard.splash.noPicture", file.getFileName()));
         }
-        double scale = (double) SIZE / Math.max(picture.getWidth(), picture.getHeight());
+        double scale = Math.min(1,
+              Math.min((double) MAX_WIDTH / picture.getWidth(), (double) MAX_HEIGHT / picture.getHeight()));
         int width = Math.max(1, (int) Math.round(picture.getWidth() * scale));
         int height = Math.max(1, (int) Math.round(picture.getHeight() * scale));
 
-        BufferedImage square = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D graphics = square.createGraphics();
+        BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = result.createGraphics();
         graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
         graphics.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-        graphics.drawImage(picture, (SIZE - width) / 2, (SIZE - height) / 2, width, height, null);
+        graphics.drawImage(picture, 0, 0, width, height, null);
         graphics.dispose();
-        return square;
+        return result;
     }
 
     /**

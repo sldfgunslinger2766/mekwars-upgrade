@@ -225,6 +225,7 @@ public class GUIClientConfig implements IClientConfig, Serializable {
         defaults.setProperty("SHOW_DAMAGE_SCARS", "true");
         defaults.setProperty("SHOW_PILOT_PORTRAIT", "YES");
         defaults.setProperty("SHOW_RATING", "YES");
+        defaults.setProperty(CMainFrame.VERSION_SETTING, "NO");
         defaults.setProperty("POP_UP_ON_ATTACK", "YES"); // pop up dialog on attack
         defaults.setProperty("POP_UP_ON_MESSAGE", "NO"); // pop up dialog on popup
         // message

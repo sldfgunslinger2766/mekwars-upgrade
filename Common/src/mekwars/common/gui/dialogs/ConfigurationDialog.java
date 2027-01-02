@@ -57,6 +57,7 @@ import mekwars.common.I18N.I18NMessages;
 import mekwars.common.VerticalLayout;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.chaos.ChaosRules;
+import mekwars.common.gui.CMainFrame;
 import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.ScrollingPages;
 import mekwars.common.gui.StatusColors;
@@ -261,6 +262,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
     private final javax.swing.JCheckBox showExperienceBox = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox showReputationBox = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox showRatingBox = new javax.swing.JCheckBox();
+    private final javax.swing.JCheckBox showVersionBox = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox armyPopUpBox = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox autoReOrder = new javax.swing.JCheckBox();
     private final javax.swing.JCheckBox testBuildTableBox = new javax.swing.JCheckBox();
@@ -603,6 +605,8 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         showReputationBox.setToolTipText(MESSAGES.getString("showReputation.tooltip"));
         showRatingBox.setText(MESSAGES.getString("showRating"));
         showRatingBox.setToolTipText(MESSAGES.getString("showRating.tooltip"));
+        showVersionBox.setText(MESSAGES.getString("showVersion"));
+        showVersionBox.setToolTipText(MESSAGES.getString("showVersion.tooltip"));
         damageGaugeBox.setText(MESSAGES.getString("damageGauge"));
         damageGaugeBox.setToolTipText(MESSAGES.getString("damageGauge.tooltip"));
         showPlayerListBox.setText(MESSAGES.getString("showPlayerList"));
@@ -631,6 +635,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
             playerLowerCBoxesPanel.add(showReputationBox);
         }
         playerLowerCBoxesPanel.add(showRatingBox);
+        playerLowerCBoxesPanel.add(showVersionBox);
         playerLowerCBoxesPanel.add(autoScrollBox);
         playerLowerCBoxesPanel.add(muteBox);
         playerLowerCBoxesPanel.add(armyPopUpBox);
@@ -1400,6 +1405,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
         showExperienceBox.setSelected(this.client.getConfig().isParam("SHOW_EXPERIENCE"));
         showReputationBox.setSelected(this.client.getConfig().isParam("SHOW_REPUTATION"));
         showRatingBox.setSelected(this.client.getConfig().isParam("SHOW_RATING"));
+        showVersionBox.setSelected(this.client.getConfig().isParam(CMainFrame.VERSION_SETTING));
         showPlayerListBox.setSelected(this.client.getConfig().isParam("SHOW_PLAYER_LIST"));
         armyPopUpBox.setSelected(this.client.getConfig().isParam("POPUPONATTACK"));
         autoReOrder.setSelected(this.client.getPlayer().getAutoReorder());
@@ -1682,6 +1688,7 @@ public final class ConfigurationDialog implements java.awt.event.ActionListener 
             this.client.getConfig().setParam("SHOW_EXPERIENCE", Boolean.toString(showExperienceBox.isSelected()));
             this.client.getConfig().setParam("SHOW_REPUTATION", Boolean.toString(showReputationBox.isSelected()));
             this.client.getConfig().setParam("SHOW_RATING", Boolean.toString(showRatingBox.isSelected()));
+            this.client.getConfig().setParam(CMainFrame.VERSION_SETTING, Boolean.toString(showVersionBox.isSelected()));
             this.client.getConfig().setParam(Renderer.GAUGE_SETTING, Boolean.toString(damageGaugeBox.isSelected()));
             this.client.getConfig().setParam("SHOW_PLAYER_LIST", Boolean.toString(showPlayerListBox.isSelected()));
             this.client.getConfig().setParam("POPUPONATTACK", Boolean.toString(armyPopUpBox.isSelected()));

@@ -17,7 +17,9 @@ New MM 0.49
   - The camouflage picker and the splash screen are new. Pilots and crews have a menu in the Personnel tab.
   - Players switch between garrison (PvE) and looking for a game (PvP) with a slider. Operators who prefer the names
     Reserve and Active set UseReserveAndActive, off by default (Misc Options). Only the names change, not the rules.
-  - Operators can choose the picture of the splash screen in the Server Creation Wizard.
+  - Operators can choose the picture of the splash screen in the Server Creation Wizard. The window
+    gets the shape of the picture.
+  - The title of the window is the name of the server. The version of the client is a switch in the configuration.
   - The map no longer shows all planets as changed after a restart of the server.
   - The login window opens again if the address of the server does not exist.
   - The question whether a server is the right one is easier to understand.

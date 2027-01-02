@@ -76,7 +76,10 @@ import javax.swing.border.Border;
 public class SplashWindow {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.updaters.SplashWindow");
 
-    private static final int IMAGE_SIZE = 330;
+    private static final int STANDARD_SIZE = 330;
+    /** The largest picture of an operator, so that the window fits on small screens */
+    private static final int MAX_WIDTH = 640;
+    private static final int MAX_HEIGHT = 480;
     private static final int CONTENT_WIDTH = 410;
     private static final int PROGRESS_HEIGHT = 6;
     private static final int GAP = 10;
@@ -120,9 +123,7 @@ public class SplashWindow {
         JLabel heading = new JLabel(MESSAGES.getString("heading"));
         heading.setFont(heading.getFont().deriveFont(Font.BOLD).deriveFont(Map.of(TextAttribute.TRACKING, LETTER_SPACING)));
 
-        ImageIcon image = new ImageIcon(findPicture(new File("data/images")).getPath());
-        image.setImage(image.getImage().getScaledInstance(IMAGE_SIZE, IMAGE_SIZE, Image.SCALE_SMOOTH));
-        JLabel imageLabel = new JLabel(image, SwingConstants.CENTER);
+        JLabel imageLabel = new JLabel(createPicture(findPicture(new File("data/images"))), SwingConstants.CENTER);
         Border line = BorderFactory.createLineBorder(UIManager.getColor("controlShadow"));
         imageLabel.setBorder(BorderFactory.createCompoundBorder(line, BorderFactory.createEmptyBorder(10, 10, 10, 10)));
 
@@ -138,6 +139,31 @@ public class SplashWindow {
         content.add(imageLabel, BorderLayout.CENTER);
         content.add(footer, BorderLayout.SOUTH);
         return content;
+    }
+
+    /**
+     * @param isStandard {@code true} for the picture that comes with the client
+     * @param width      the width of the picture
+     * @param height     the height of the picture
+     *
+     * @return the size on the window, which adapts to the picture; large pictures become smaller and keep their shape
+     */
+    static Dimension getPictureSize(boolean isStandard, int width, int height) {
+        int maxWidth = isStandard ? STANDARD_SIZE : MAX_WIDTH;
+        int maxHeight = isStandard ? STANDARD_SIZE : MAX_HEIGHT;
+        double scale = Math.min(1, Math.min((double) maxWidth / width, (double) maxHeight / height));
+        return new Dimension(Math.max(1, (int) Math.round(width * scale)), Math.max(1, (int) Math.round(height * scale)));
+    }
+
+    private static ImageIcon createPicture(File file) {
+        ImageIcon picture = new ImageIcon(file.getPath());
+        if (picture.getIconWidth() <= 0) {
+            return picture;
+        }
+        boolean isStandard = file.getName().contains("-standard") || file.getName().endsWith(".gif");
+        Dimension size = getPictureSize(isStandard, picture.getIconWidth(), picture.getIconHeight());
+        picture.setImage(picture.getImage().getScaledInstance(size.width, size.height, Image.SCALE_SMOOTH));
+        return picture;
     }
 
     /**

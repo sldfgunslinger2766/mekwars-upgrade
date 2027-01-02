@@ -48,6 +48,7 @@ import java.io.InputStreamReader;
 import java.io.Serial;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.text.MessageFormat;
 import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalInt;
@@ -120,6 +121,8 @@ import mekwars.common.util.StringUtils;
  */
 public class CMainFrame extends JFrame {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.CMainFrame");
+    /** The setting of the client that adds its version to the title of the window */
+    public static final String VERSION_SETTING = "SHOW_CLIENT_VERSION";
     private static final MMLogger LOGGER = MMLogger.create(CMainFrame.class);
 
     @Serial
@@ -313,7 +316,7 @@ public class CMainFrame extends JFrame {
         setResizable(true);
         setSize(new java.awt.Dimension(640, 480));
         setExtendedState(java.awt.Frame.MAXIMIZED_BOTH);
-        setTitle(String.format("%s (MekWars client %s)", client.getConfigParam("CAMPAIGN_SERVER_NAME"), IClient.CLIENT_VERSION));
+        setTitle(createTitle(client));
         contentPane = (JPanel) getContentPane();
         contentPane.setLayout(new java.awt.BorderLayout());
         // NOTE: redundant re-assignment — useAdvanceRepairs/usePersonalPilotQueues were already
@@ -3482,9 +3485,26 @@ How much do you wish to offer? (%s)
     }
 
     /**
-     * Shows the main window in the current theme and in the chat colors from the configuration.
+     * @param client knows the settings of the server and of the player
+     *
+     * @return the title of the main window: the name of the server, and the version of the client if the player wants it
+     */
+    static String createTitle(IClient client) {
+        String name = client.getServerConfigs("ServerName");
+        // the client writes -1 for settings that an older server does not have
+        if ((name == null) || name.isBlank() || name.equals("-1")) {
+            name = client.getConfigParam("CAMPAIGN_SERVER_NAME");
+        }
+        return client.getConfig().isParam(VERSION_SETTING)
+                     ? MessageFormat.format(MESSAGES.getString("window.titleWithVersion"), name, IClient.CLIENT_VERSION)
+                     : name;
+    }
+
+    /**
+     * Shows the main window with the title, the current theme and the chat colors from the configuration.
      */
     public void refreshTheme() {
+        setTitle(createTitle(client));
         colorHostMenu(jMenuCSHostStop.isEnabled());
         getMainPanel().refreshTheme();
     }

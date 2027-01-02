@@ -50,8 +50,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class SplashPictureTest {
-    private static final int MIDDLE = SplashPicture.SIZE / 2;
-
     @TempDir
     private Path server;
 
@@ -70,10 +68,17 @@ class SplashPictureTest {
     void widePictureKeepsItsShape() throws IOException {
         BufferedImage picture = SplashPicture.read(createPicture("wide.png", "png", 200, 100));
 
-        assertEquals(SplashPicture.SIZE, picture.getWidth());
-        assertEquals(SplashPicture.SIZE, picture.getHeight());
-        assertEquals(Color.RED.getRGB(), picture.getRGB(MIDDLE, MIDDLE));
-        assertEquals(0, picture.getRGB(MIDDLE, 10) >>> 24, "The space above the picture must be transparent");
+        assertEquals(200, picture.getWidth());
+        assertEquals(100, picture.getHeight());
+        assertEquals(Color.RED.getRGB(), picture.getRGB(0, 0), "There is no empty space around the picture");
+    }
+
+    @Test
+    void largePictureBecomesSmaller() throws IOException {
+        BufferedImage picture = SplashPicture.read(createPicture("large.png", "png", 4000, 1000));
+
+        assertEquals(SplashPicture.MAX_WIDTH, picture.getWidth());
+        assertEquals(SplashPicture.MAX_WIDTH / 4, picture.getHeight());
     }
 
     @Test
@@ -86,7 +91,7 @@ class SplashPictureTest {
         ClientFiles.Snapshot snapshot = new ClientFiles(server.resolve("client-files"), "1").getSnapshot();
         assertEquals(1, snapshot.files().size());
         Path file = snapshot.files().get("data/images/mekwarssplash.png");
-        assertEquals(SplashPicture.SIZE, ImageIO.read(file.toFile()).getWidth());
+        assertEquals(50, ImageIO.read(file.toFile()).getWidth());
         try (Stream<Path> files = Files.list(server)) {
             assertEquals(2, files.count(), "Only the picture of the operator and client-files may be there");
         }

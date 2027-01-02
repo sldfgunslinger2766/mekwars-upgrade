@@ -88,9 +88,15 @@ class SplashPicturePanel extends JPanel {
     final void setPicture(@Nullable BufferedImage picture) {
         this.picture = picture;
         preview.setText((picture == null) ? FactionGeneratorMessages.get("wizard.splash.preview") : "");
-        preview.setIcon((picture == null) ? null
-              : new ImageIcon(picture.getScaledInstance(PREVIEW_SIZE, PREVIEW_SIZE, Image.SCALE_SMOOTH)));
+        preview.setIcon((picture == null) ? null : createPreview(picture));
         standardButton.setEnabled(picture != null);
+    }
+
+    private static ImageIcon createPreview(BufferedImage picture) {
+        double scale = (double) PREVIEW_SIZE / Math.max(picture.getWidth(), picture.getHeight());
+        int width = Math.max(1, (int) Math.round(picture.getWidth() * scale));
+        int height = Math.max(1, (int) Math.round(picture.getHeight() * scale));
+        return new ImageIcon(picture.getScaledInstance(width, height, Image.SCALE_SMOOTH));
     }
 
     private void choose() {

@@ -35,6 +35,7 @@ package mekwars.common.gui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.awt.Dimension;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -44,6 +45,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class SplashWindowTest {
+    @Test
+    void windowAdaptsToThePictureOfTheOperator() {
+        assertEquals(new Dimension(500, 200), SplashWindow.getPictureSize(false, 500, 200));
+        assertEquals(new Dimension(640, 160), SplashWindow.getPictureSize(false, 1280, 320));
+        assertEquals(new Dimension(240, 480), SplashWindow.getPictureSize(false, 480, 960));
+        assertEquals(new Dimension(330, 330), SplashWindow.getPictureSize(true, 660, 660));
+    }
+
     @Test
     void picturesOfTheOperatorReplaceTheStandardOne(@TempDir Path folder) throws IOException {
         File images = folder.toFile();
