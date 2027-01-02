@@ -113,18 +113,18 @@ public record UnitFacts(int gameId, int campaignId, String owner, int team, int 
 
     /**
      * A host that has loaded a saved battle does not know when something happened before. So the earlier moment counts if
-     * both facts say that it has happened.
+     * both facts say that it has happened. Nor does it know where a unit was deployed that has left.
      *
      * @param earlier what was known about the same unit before
      *
-     * @return these facts with the moments that were known already
+     * @return these facts with the moments and the start that were known already
      */
     UnitFacts keepMomentsOf(@Nullable UnitFacts earlier) {
         if (earlier == null) {
             return this;
         }
         BattleMoment gone = (state == earlier.state) ? first(goneSince, earlier.goneSince) : goneSince;
-        return new UnitFacts(gameId, campaignId, owner, team, battleValue, start, state, edge, isCommander,
+        return new UnitFacts(gameId, campaignId, owner, team, battleValue, earlier.start, state, edge, isCommander,
               isPilotKilled, first(crippledSince, earlier.crippledSince), gone);
     }
 

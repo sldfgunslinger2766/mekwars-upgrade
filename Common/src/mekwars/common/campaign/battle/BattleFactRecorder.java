@@ -172,10 +172,12 @@ public class BattleFactRecorder {
         if (state.isGone()) {
             goneSince = ((known == null) || (known.state() != state)) ? now : known.goneSince();
         }
+        // MegaMek replaces it by the edge over which a unit flees
+        int start = (known == null) ? unit.getStartingPos() : known.start();
         OffBoardDirection edge = (state == State.LEFT) ? unit.getRetreatedDirection() : OffBoardDirection.NONE;
         boolean isPilotKilled = isPilotKilled(unit) || ((known != null) && known.isPilotKilled());
         units.put(unit.getId(), new UnitFacts(unit.getId(), getCampaignId(unit), unit.getOwner().getName(),
-              unit.getOwner().getTeam(), unit.getInitialBV(), unit.getStartingPos(), state, edge, unit.isCommander(),
+              unit.getOwner().getTeam(), unit.getInitialBV(), start, state, edge, unit.isCommander(),
               isPilotKilled, crippledSince, goneSince));
     }
 
