@@ -137,19 +137,6 @@ public final class PlayerMonth {
     }
 
     /**
-     * Begins the downtime during a pause. The battles that are left are lost.
-     *
-     * @return {@code false} if there is no pause, and nothing changed
-     */
-    synchronized boolean endEarly() {
-        if (!isPause()) {
-            return false;
-        }
-        beginDowntime();
-        return true;
-    }
-
-    /**
      * Ends the downtime and begins the next month. If it has no battles, it is a downtime, too.
      *
      * @param battles how many battles the next month has
@@ -187,7 +174,7 @@ public final class PlayerMonth {
     }
 
     /**
-     * Begins a downtime by order of the staff. Unlike a battle, it does not allow the player to sit out again.
+     * Begins a downtime by order of the staff, or because the player gives up battles. Unlike a battle, it does not allow the player to sit out again.
      *
      * @return {@code false} if there already was a downtime, and nothing changed
      */

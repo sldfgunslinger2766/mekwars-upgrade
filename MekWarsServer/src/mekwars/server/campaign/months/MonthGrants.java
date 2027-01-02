@@ -89,7 +89,7 @@ final class MonthGrants {
     static int receive(SPlayer player) {
         PlayerMonth month = player.getPlayerMonth();
         String before = month.toSaveText();
-        int added = addMissing(month, player.getMyHouse().getId());
+        int added = addMissing(month, player.getMyHouse().getId(), CampaignMonths.getBattlesPerMonth(player));
         // Outside of the lock, because saving waits while the server makes a backup
         if (!before.equals(month.toSaveText())) {
             player.setSave();
@@ -97,11 +97,11 @@ final class MonthGrants {
         return added;
     }
 
-    private static synchronized int addMissing(PlayerMonth month, int factionId) {
+    private static synchronized int addMissing(PlayerMonth month, int factionId, int battles) {
         try {
             Properties counts = read();
             return month.receive(count(counts, EVERYONE), factionId, count(counts, FACTION + factionId),
-                  CampaignMonths.getBattlesPerMonth());
+                  battles);
         } catch (IOException exception) {
             // Without the right numbers the player would get months twice later
             LOGGER.error(exception, "Unable to read {}. Players do not get months of their groups until it is repaired.",

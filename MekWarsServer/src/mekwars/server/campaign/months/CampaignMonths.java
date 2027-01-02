@@ -52,6 +52,7 @@ import mekwars.server.campaign.chaos.BattlePoints;
 import mekwars.server.campaign.chaos.PilotTraining;
 import mekwars.server.campaign.chaos.StartForce;
 import mekwars.server.campaign.chaos.WarchestExchange;
+import mekwars.server.campaign.contracts.Contracts;
 
 /**
  * The rules of campaign months: when a player may fight, and when they may repair, buy and train. Without the setting
@@ -122,9 +123,17 @@ public final class CampaignMonths {
     }
 
     /**
-     * @return how many battles a player can fight in a month before the downtime. With 0 nobody can fight
+     * @param player a player
+     *
+     * @return how many battles the player can fight in a month before the downtime. Under a contract, only those that are
+     *       left: a month from the staff does not give new ones
      */
-    static int getBattlesPerMonth() {
+    static int getBattlesPerMonth(SPlayer player) {
+        return Contracts.getBattles(player).orElseGet(CampaignMonths::getUsualBattles);
+    }
+
+    /** @return how many battles a month has without contracts. With 0 nobody can fight */
+    private static int getUsualBattles() {
         String battles = CampaignMain.campaignMain.getConfig("BattlesPerMonth");
         return ChaosValue.BATTLES_PER_MONTH.isValid(battles) ? Integer.parseInt(battles) : DEFAULT_BATTLES;
     }
@@ -151,13 +160,15 @@ public final class CampaignMonths {
         PlayerMonth month = player.getPlayerMonth();
         if (month.isDowntime()) {
             boolean isBattle = BATTLE_COMMANDS.contains(command.toUpperCase(Locale.ROOT));
-            return isBattle ? Optional.of(getText("noBattle", next(month))) : Optional.empty();
+            String refusal = isWithoutBattles(player) ? Contracts.getText("noBattle") : getText("noBattle", next(month));
+            return isBattle ? Optional.of(refusal) : Optional.empty();
         }
         if (DowntimeActivity.ofCommand(command).isEmpty()) {
             return Optional.empty();
         }
         if (!month.isPause()) {
-            return Optional.of(getText(canSitOut(player) ? "noServiceSitOut" : "noService"));
+            String key = canSitOut(player) ? "noServiceSitOut" : "noService";
+            return Optional.of(getText(Contracts.appliesTo(player) ? "noServiceEndMonth" : key));
         }
         if (player.getDutyStatus() != SPlayer.STATUS_RESERVE) {
             return Optional.of(getText("noServiceOnDuty"));
@@ -202,7 +213,13 @@ public final class CampaignMonths {
             return false;
         }
         PlayerMonth month = player.getPlayerMonth();
-        boolean isDowntime = month.endBattle(getBattlesPerMonth(), roll.time());
+        // the contract knows its battles, whatever the setting for other players says
+        boolean isUnderContract = Contracts.getRunning(player).isPresent();
+        Contracts.countBattle(player);
+        boolean isDowntime = month.endBattle(isUnderContract ? Integer.MAX_VALUE : getBattlesPerMonth(player), roll.time());
+        if (isDowntime) {
+            Contracts.giveUpBattles(player);
+        }
         String number = String.valueOf(month.getNumber());
         String battlesLeft = String.valueOf(month.getBattlesLeft());
         player.setSave();
@@ -214,6 +231,9 @@ public final class CampaignMonths {
                   getText("repairTime." + roll.time())) : "";
             MonthHistory.add(player.getName(), getText("historyPause", number, battlesLeft, dice));
             tell(player, getText("pause", number, battlesLeft, getPauseServices(month), dice));
+        }
+        if (isDowntime) {
+            Contracts.report(player);
         }
         sendMonth(player);
         return true;
@@ -228,7 +248,18 @@ public final class CampaignMonths {
         PlayerMonth month = player.getPlayerMonth();
         if (!isEnabled()) {
             tell(player, getText("disabled"));
-        } else if (month.advance(getBattlesPerMonth())) {
+            return;
+        }
+        // a battle without a contract is only an offer
+        boolean isOptional = Contracts.appliesTo(player) && player.getContract().isEmpty();
+        if (isOptional && !month.isPause() && !closeMonth(player)) {
+            tell(player, getText("endEarlyOnDuty"));
+            return;
+        }
+        if (month.isDowntime()) {
+            Contracts.beginMonth(player);
+        }
+        if (month.advance(getBattlesPerMonth(player))) {
             String number = String.valueOf(month.getNumber());
             player.setSave();
             if (month.isDowntime()) {
@@ -239,15 +270,20 @@ public final class CampaignMonths {
                 MonthHistory.add(player.getName(), getText("historyAdvanced", number));
                 tell(player, getText("advanced", number, String.valueOf(month.getBattlesLeft())));
             }
+            if (isWithoutBattles(player)) {
+                tell(player, Contracts.getText("noContractMonth"));
+            }
+            Contracts.report(player);
             sendMonth(player);
         } else {
-            tell(player, getText(month.isPause() ? "noDowntimePause" : "noDowntime", String.valueOf(month.getNumber())));
+            boolean canEnd = month.isPause() || Contracts.appliesTo(player);
+            tell(player, getText(canEnd ? "noDowntimePause" : "noDowntime", String.valueOf(month.getNumber())));
         }
     }
 
     /**
-     * Begins the downtime of a player who has fought in this month and does not want the other battles, or tells them why
-     * not.
+     * Begins the downtime of a player who does not want the other battles of this month, or tells them why not. Without
+     * contracts, the player must have fought in this month.
      *
      * @param player the player
      */
@@ -257,22 +293,51 @@ public final class CampaignMonths {
             tell(player, getText("disabled"));
         } else if (month.isDowntime()) {
             tell(player, getText("alreadyDowntime", next(month)));
-        } else if (!month.isPause()) {
+        } else if (!month.isPause() && !Contracts.appliesTo(player)) {
             tell(player, getText(canSitOut(player) ? "noBattleYetSitOut" : "noBattleYet"));
-        } else if (player.getDutyStatus() != SPlayer.STATUS_RESERVE) {
+        } else if ((player.getDutyStatus() != SPlayer.STATUS_RESERVE) || !closeMonth(player)) {
             tell(player, getText("endEarlyOnDuty"));
-        } else if (month.endEarly()) {
-            RepairShop.endWaitsOfPause(player);
-            player.setSave();
+        } else {
             MonthHistory.add(player.getName(), getText("historyEndedEarly", String.valueOf(month.getNumber())));
             tell(player, getText("downtime", String.valueOf(month.getNumber()), next(month)));
-            sendMonth(player);
+            Contracts.report(player);
         }
     }
 
     /**
+     * Begins the downtime of a player, and gives up the battles that are left in this month. In the downtime nothing
+     * changes.
+     *
+     * @param player the player
+     *
+     * @return {@code false} if the player is active or fighting, so that the month cannot end now
+     */
+    public static boolean closeMonth(SPlayer player) {
+        PlayerMonth month = player.getPlayerMonth();
+        if (month.isDowntime()) {
+            return true;
+        }
+        int status = player.getDutyStatus();
+        if ((status == SPlayer.STATUS_ACTIVE) || (status == SPlayer.STATUS_FIGHTING)) {
+            return false;
+        }
+        boolean isPause = month.isPause();
+        month.reopenDowntime();
+        Contracts.giveUpBattles(player);
+        if (isPause) {
+            RepairShop.endWaitsOfPause(player);
+        } else {
+            PilotTraining.noteIdleMonth(player);
+            RepairShop.endWaits(player);
+        }
+        player.setSave();
+        sendMonth(player);
+        return true;
+    }
+
+    /**
      * Gives a player a downtime without a battle, or tells them why not. During a pause this is the same as
-     * {@link #endEarly(SPlayer)}, because the player has fought in this month.
+     * {@link #endEarly(SPlayer)}, because the player has fought in this month. With contracts it is always the same.
      *
      * @param player the player
      */
@@ -280,7 +345,7 @@ public final class CampaignMonths {
         PlayerMonth month = player.getPlayerMonth();
         if (!isEnabled()) {
             tell(player, getText("disabled"));
-        } else if (month.isPause()) {
+        } else if (month.isPause() || Contracts.appliesTo(player)) {
             endEarly(player);
         } else if (!CampaignMain.campaignMain.getBooleanConfig("AllowSittingOut")) {
             tell(player, getText("sitOutForbidden"));
@@ -316,7 +381,9 @@ public final class CampaignMonths {
         if (month.isDowntime()) {
             tell(player, getText("statusDowntime", number, next(month)));
         } else {
-            String key = month.isPause() ? "pause" : (canSitOut(player) ? "statusReadySitOut" : "statusReady");
+            String readyKey = canSitOut(player) ? "statusReadySitOut"
+                                    : (Contracts.appliesTo(player) ? "statusReadyEndMonth" : "statusReady");
+            String key = month.isPause() ? "pause" : readyKey;
             tell(player, getText(key, number, String.valueOf(month.getBattlesLeft()), getPauseServices(month), ""));
         }
     }
@@ -371,8 +438,14 @@ public final class CampaignMonths {
         return !month.isDowntime()
                      && !month.isPause()
                      && !month.hasSatOut()
+                     && !Contracts.appliesTo(player)
                      && CampaignMain.campaignMain.getBooleanConfig("AllowSittingOut")
                      && BattlePoints.getSkipRefusal(player).isEmpty();
+    }
+
+    /** @return {@code true} if the player has to sign a contract first to get battles */
+    private static boolean isWithoutBattles(SPlayer player) {
+        return Contracts.appliesTo(player) && player.getContract().isEmpty() && (getBattlesPerMonth(player) == 0);
     }
 
     private static String next(PlayerMonth month) {

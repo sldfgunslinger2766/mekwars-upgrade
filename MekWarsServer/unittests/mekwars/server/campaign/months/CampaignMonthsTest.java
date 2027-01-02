@@ -316,7 +316,7 @@ class CampaignMonthsTest {
     void impossibleNumberOfBattlesIsOne(String battles) {
         campaign.set("BattlesPerMonth", battles);
 
-        assertEquals(1, CampaignMonths.getBattlesPerMonth());
+        assertEquals(1, CampaignMonths.getBattlesPerMonth(hanse));
     }
 
     @Test

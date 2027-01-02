@@ -47,6 +47,7 @@ import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.bot.BotPlayers;
 import mekwars.server.campaign.chaos.PilotTraining;
+import mekwars.server.campaign.contracts.Contracts;
 
 /**
  * What the staff can do with the campaign months of players. The commands check the rights and the number of arguments
@@ -81,7 +82,7 @@ public final class MonthOrders {
         PlayerMonth month = player.getPlayerMonth();
         int before = month.getNumber();
         boolean isPause = month.isPause();
-        month.add(months, CampaignMonths.getBattlesPerMonth());
+        month.add(months, CampaignMonths.getBattlesPerMonth(player));
         PilotTraining.noteIdleMonth(player);
         if (isPause) {
             RepairShop.endWaitsOfPause(player);
@@ -165,12 +166,14 @@ public final class MonthOrders {
         PlayerMonth month = player.getPlayerMonth();
         boolean isPause = month.isPause();
         if (month.reopenDowntime()) {
+            Contracts.giveUpBattles(player);
             if (isPause) {
                 RepairShop.endWaitsOfPause(player);
             } else {
                 PilotTraining.noteIdleMonth(player);
             }
             changed(staff, player, month.getNumber(), "staffDowntime");
+            Contracts.report(player);
         } else {
             tell(staff, CampaignMonths.getText("staffHasDowntime", player.getName()));
         }

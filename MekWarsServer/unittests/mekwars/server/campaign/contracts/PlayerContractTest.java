@@ -65,16 +65,16 @@ class PlayerContractTest {
 
         contract = contract.withNextMonth();
         assertEquals(0, contract.battlesLeft());
-        contract = contract.withNextMonth().withBattle(true);
+        contract = contract.withNextMonth().withBattle().withVictory();
         assertEquals(1, contract.battlesLeft());
-        contract = contract.withBattle(false);
+        contract = contract.withBattle();
         assertEquals(0, contract.battlesLeft());
         assertEquals(1, contract.victories());
         assertFalse(contract.isFulfilled());
 
         contract = contract.withNextMonth();
         assertFalse(contract.isFulfilled());
-        assertTrue(contract.withBattle(true).isFulfilled());
+        assertTrue(contract.withBattle().isFulfilled());
         assertTrue(contract.withoutBattlesLeft().isFulfilled());
         assertThrows(IllegalStateException.class, contract.withoutBattlesLeft()::withNextMonth);
     }
@@ -90,7 +90,7 @@ class PlayerContractTest {
     void noBattleCountsBeyondTheSchedule() {
         PlayerContract quiet = sign(0, 1).withNextMonth();
 
-        assertThrows(IllegalStateException.class, () -> quiet.withBattle(true));
+        assertThrows(IllegalStateException.class, quiet::withBattle);
     }
 
     @Test
@@ -109,7 +109,7 @@ class PlayerContractTest {
 
     @Test
     void everythingIsSaved() {
-        PlayerContract begun = sign(0, 2, 1).withNextMonth().withNextMonth().withBattle(true).withPay(751);
+        PlayerContract begun = sign(0, 2, 1).withNextMonth().withNextMonth().withBattle().withVictory().withPay(751);
 
         assertEquals("1:RAID:1:12:0-2-1:2:1:500:490:75:501:250:750:100:50:751:1:7,103", begun.toText());
         assertEquals(begun, PlayerContract.parse(begun.toText()));

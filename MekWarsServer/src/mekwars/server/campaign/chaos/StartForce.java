@@ -103,6 +103,7 @@ public final class StartForce {
             player.getPersonalPilotQueue().flushQueue();
         }
         player.getPoints().reset();
+        player.setContract(null);
         player.setStartForce(StartForceState.open());
         tell(player, "begin");
     }

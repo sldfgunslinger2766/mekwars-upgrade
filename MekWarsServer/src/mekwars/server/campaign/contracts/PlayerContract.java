@@ -123,18 +123,21 @@ public record PlayerContract(int employerId, ContractTerms terms, List<Integer> 
     }
 
     /**
-     * @param isVictory {@code true} if the player has won
-     *
      * @return the contract after a battle
      *
      * @throws IllegalStateException if this month has no more battles
      */
-    public PlayerContract withBattle(boolean isVictory) {
+    public PlayerContract withBattle() {
         if (battlesLeft == 0) {
             throw new IllegalStateException("No battle is left in this month of the contract");
         }
         return new PlayerContract(employerId, terms, schedule, month, battlesLeft - 1, earned,
-              victories + (isVictory ? 1 : 0), uncoveredUnits);
+              victories, uncoveredUnits);
+    }
+
+    /** @return the contract with one more victory */
+    public PlayerContract withVictory() {
+        return new PlayerContract(employerId, terms, schedule, month, battlesLeft, earned, victories + 1, uncoveredUnits);
     }
 
     /** @return the contract if the player gives up the battles that are left in this month */

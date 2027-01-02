@@ -98,6 +98,7 @@ import mekwars.server.campaign.commands.helpers.HireAndRequestUsedHelper;
 import mekwars.server.campaign.commands.helpers.RemoveAndAddNoPlayHelper;
 import mekwars.server.campaign.commands.leader.*;
 import mekwars.server.campaign.commands.mod.*;
+import mekwars.server.campaign.contracts.Contracts;
 import mekwars.server.campaign.market.Market;
 import mekwars.server.campaign.market.PartsMarket;
 import mekwars.server.campaign.mercenaries.ContractInfo;
@@ -620,7 +621,8 @@ public final class CampaignMain implements Serializable {
                 }
 
                 Optional<String> refusal = SupportEconomy.getRefusal(task)
-                                                 .or(() -> StartForce.getRefusal(task, Username));
+                                                 .or(() -> StartForce.getRefusal(task, Username))
+                                                 .or(() -> Contracts.getRefusal(task, Username));
                 if (refusal.isEmpty()) {
                     refusal = CampaignMonths.getRefusal(task, getArguments(text), Username);
                 }
@@ -1556,6 +1558,7 @@ public final class CampaignMain implements Serializable {
         commands.put("CREATEUNIT", new CreateUnitCommand());
         commands.put("DEACTIVATE", new DeactivateCommand());
         commands.put("DECLINEATTACKFROMRESERVE", new DeclineAttackFromReserveCommand());
+        commands.put("CONTRACT", new ContractCommand());
         commands.put("DEFECT", new DefectCommand());
         commands.put("DEFEND", new DefendCommand());
         commands.put("BOTDEFEND", new BotDefendCommand());
@@ -1659,6 +1662,7 @@ public final class CampaignMain implements Serializable {
         //
         commands.put("MODADVANCEMONTH", new ModAdvanceMonthCommand());
         commands.put("MODCAMPAIGNMONTH", new ModCampaignMonthCommand());
+        commands.put("MODCONTRACT", new ModContractCommand());
         commands.put("MODOPENDOWNTIME", new ModOpenDowntimeCommand());
         commands.put("MODDEACTIVATE", new ModDeactivateCommand());
         commands.put("MODGAMES", new ModGamesCommand());
