@@ -215,6 +215,10 @@ New MM 0.49
 + Chaos Campaign: settings for forces that are bought by BV, in the sizes Star, Binary and Trinary (ChaosForceBudgets), with an
   advantage for the Clans, whose pilots cost less (ChaosPilotDiscountSteps), and one for ComStar, which can have a larger
   force (ChaosFreeSupport, ChaosSupportBudgetValue, ChaosSupportBattleValue, ChaosSupportUnitsOnly). Nothing uses them yet.
++ The host of a battle now tells the server what happens to each unit during the battle: crippled, destroyed, captured or
+  left, in which round and phase, over which edge, whether it has the commander, and whether its pilot is dead. The units of
+  the bots of players are included. This is for objectives of battles, which do not exist yet; rewards and salvage do not
+  change. The server writes the facts of a finished battle to its log. Clients and dedicated hosts must be updated.
 + Staff tools for campaign months: "Campaign Months..." in the moderator menu and in the menu of a player. Commands for
   moderators: ModAdvanceMonth, ModOpenDowntime and ModCampaignMonth (month and latest changes). Commands for administrators:
   AdminAdvanceMonthFaction, AdminAdvanceMonthAll and AdminSetMonth. Offline players get the months of their faction or of

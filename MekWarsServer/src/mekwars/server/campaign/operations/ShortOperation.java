@@ -78,6 +78,7 @@ import mekwars.common.PlanetEnvironment;
 import mekwars.common.Unit;
 import mekwars.common.UnitFactory;
 import mekwars.common.campaign.Buildings;
+import mekwars.common.campaign.battle.BattleFacts;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.common.util.StringUtils;
 import mekwars.common.util.UnitUtils;
@@ -218,6 +219,9 @@ public class ShortOperation implements Comparable<Object> {
     // The map size, to save. Default to 2x1 FASA. Store to resend after logout.
     private Dimension mapSize = new Dimension(32, 17);
     // autoReport String
+    /** What the host has reported about the units so far; {@code null} before its first report */
+    private BattleFacts battleFacts = null;
+
     private String autoReportString = null;
     private int playersReported = 0;
     private String bots;
@@ -2729,6 +2733,28 @@ public class ShortOperation implements Comparable<Object> {
             }
         }
         return false;
+    }
+
+    /**
+     * @param news the next report of the host about the units
+     */
+    public synchronized void addBattleFacts(BattleFacts news) {
+        boolean wasOver = (battleFacts != null) && battleFacts.isOver();
+        battleFacts = (battleFacts == null) ? news : battleFacts.add(news);
+        if (battleFacts.isOver() && !wasOver) {
+            LOGGER.info("Facts of battle {}: {}", shortID, battleFacts);
+        }
+    }
+
+    /**
+     * What these facts are worth is for the rules of the campaign. Players must not see them, because they also have the
+     * hidden units.
+     *
+     * @return what the host has reported about the units so far, or {@code null} before its first report
+     */
+    @Nullable
+    public synchronized BattleFacts getBattleFacts() {
+        return battleFacts;
     }
 
     /**
