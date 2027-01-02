@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -33,11 +33,15 @@
 
 package mekwars.server.campaign.commands;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -46,7 +50,9 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.io.IOException;
 import java.lang.reflect.Field;
+import java.nio.file.Path;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
@@ -65,8 +71,11 @@ import mekwars.server.campaign.votes.Vote;
 import mekwars.server.campaign.votes.VoteManager;
 import mekwars.server.util.FirstAdministrator;
 import mekwars.server.util.MWPasswd;
+import mekwars.server.util.MWPasswdRecord;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 
 /** Tests the commands for the registration, the rank and the votes of players. */
@@ -317,6 +326,33 @@ class AccountCommandsTest extends CommandTestBase {
         send(new RemoveVoteCommand(), "melissa", hanse);
 
         verify(votes).removeVote(vote);
+    }
+
+    /** The login reads the player from their file, so the server saves another object than the one that enrolled. */
+    @Test
+    void theAdministratorIsRegisteredInThePlayerThatTheServerSaves(@TempDir Path data) throws IOException {
+        FirstAdministrator.create("Melissa", "secret").write(data);
+        when(campaign.server().isAdmin("Melissa")).thenReturn(true);
+        doNothing().when(campaign.main()).forceSavePlayer(any());
+
+        EnrollCommand.registerAdministrator("Melissa", data);
+
+        ArgumentCaptor<MWPasswdRecord> password = ArgumentCaptor.forClass(MWPasswdRecord.class);
+        verify(melissa).setPassword(password.capture());
+        assertEquals(IAuthenticator.ADMIN, password.getValue().getAccess());
+        verify(campaign.main()).forceSavePlayer(melissa);
+        assertNull(FirstAdministrator.read(data));
+    }
+
+    @Test
+    void nobodyElseBecomesTheAdministrator(@TempDir Path data) throws IOException {
+        FirstAdministrator.create("Hanse", "secret").write(data);
+        when(campaign.server().isAdmin(anyString())).thenReturn(true);
+
+        EnrollCommand.registerAdministrator("Melissa", data);
+
+        verify(melissa, never()).setPassword(any());
+        assertNotNull(FirstAdministrator.read(data));
     }
 
     private void prepareRegistration(String name) {

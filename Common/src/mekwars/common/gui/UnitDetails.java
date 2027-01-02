@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -32,10 +32,14 @@
  */
 package mekwars.common.gui;
 
+import java.awt.Component;
+import java.awt.Container;
+import javax.swing.JButton;
 import javax.swing.JFrame;
 
 import jakarta.annotation.Nullable;
 import megamek.client.ui.dialogs.unitSelectorDialogs.EntityReadoutDialog;
+import megamek.client.ui.dialogs.unitSelectorDialogs.EntityReadoutPanel;
 import megamek.common.units.Crew;
 import megamek.common.units.Entity;
 import mekwars.common.I18N.I18NMessages;
@@ -73,7 +77,28 @@ public final class UnitDetails {
         unit.loadAllWeapons();
         EntityReadoutDialog dialog = new EntityReadoutDialog(owner, unit);
         dialog.setTitle(title);
+        hideUselessArrows(dialog.getContentPane(), false);
         dialog.setVisible(true);
+    }
+
+    /**
+     * The window has arrows for the pictures of the unit. They only work if there are several pictures, but are always there,
+     * also in the middle of an empty window.
+     *
+     * @param container   the window, or a part of it
+     * @param isInReadout {@code true} if the container belongs to the panel with the arrows
+     */
+    static void hideUselessArrows(Container container, boolean isInReadout) {
+        for (Component part : container.getComponents()) {
+            if (isInReadout && (part instanceof JButton button)
+                      && (button.getText().equals("<") || button.getText().equals(">"))) {
+                button.setVisible(button.isEnabled());
+                // the pictures are found later
+                button.addPropertyChangeListener("enabled", event -> button.setVisible(button.isEnabled()));
+            } else if (part instanceof Container inner) {
+                hideUselessArrows(inner, isInReadout || (part instanceof EntityReadoutPanel));
+            }
+        }
     }
 
     /**

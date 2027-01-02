@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -50,7 +50,11 @@
 
 package mekwars.admin.dialog;
 
-import java.awt.Dimension;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
@@ -63,6 +67,7 @@ import java.util.ResourceBundle;
 import java.util.TreeSet;
 import javax.swing.*;
 
+import jakarta.annotation.Nullable;
 import megamek.codeUtilities.MathUtility;
 import megamek.common.planetaryConditions.Atmosphere;
 import megamek.logging.MMLogger;
@@ -75,12 +80,11 @@ import mekwars.common.StaticMap;
 import mekwars.common.Terrain;
 import mekwars.common.UnitFactory;
 import mekwars.common.campaign.clientutils.protocol.IClient;
-import mekwars.common.gui.ClientTheme;
+import mekwars.common.gui.WindowParts;
 import mekwars.common.gui.dialogs.BoardDialog;
-import mekwars.common.util.SpringLayoutHelper;
 
 /**
- * Window in which administrators edit planets: owners, factories, terrains and other properties.
+ * The System Editor, in which administrators edit planets: owners, factories, terrains and other properties.
  */
 public final class PlanetEditorDialog implements ActionListener, KeyListener {
     private static final MMLogger LOGGER = MMLogger.create(PlanetEditorDialog.class);
@@ -103,7 +107,7 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
     private final static String planetTerrainsCombo = "PlanetTerrainsCombo";
     private final static String planetAdvancedTerrainsCombo = "PlanetAdvancedTerrainsCombo";
     private final static String planetOwnersListCommand = "PlanetOwnersList";
-    private final static String windowName = "Vertigo's Planet Editor";
+    private static final int GAP = 10;
     // store the client backlink for other things to use
     private final IClient client;
     private final ArrayList<String> removedOwners = new ArrayList<>();
@@ -194,7 +198,6 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
     private JPanel planetInfo;
     private JPanel planetProduction;
     private JPanel planetTerrain;
-    private JPanel planetAdvancedTerrain;
     private JTabbedPane ConfigPane = new JTabbedPane(SwingConstants.TOP);
     private String[] factoryTypes = { "All", "Mek", "Vee", "Mek & Vee", "Inf", "Mek & Inf", "Vee & Inf",
                                       "Mek & Inf & Vee", "Proto", "Mek & Proto", "Vee & Proto", "Mek & Vee & Proto",
@@ -246,13 +249,14 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
 
         JPanel infoPanel = new JPanel();
         infoPanel.setLayout(new BoxLayout(infoPanel, BoxLayout.Y_AXIS));
+        infoPanel.setBorder(BorderFactory.createEmptyBorder(GAP, 0, 0, 0));
         infoPanel.add(planetInfo);
+        infoPanel.add(Box.createVerticalStrut(GAP));
         infoPanel.add(planetProduction);
 
-        JPanel terrainPanel = new JPanel();
-        terrainPanel.setLayout(new BoxLayout(terrainPanel, BoxLayout.Y_AXIS));
-        terrainPanel.add(planetTerrain);
-        terrainPanel.add(planetAdvancedTerrain);
+        JPanel terrainPanel = new JPanel(new BorderLayout());
+        terrainPanel.setBorder(BorderFactory.createEmptyBorder(GAP, 0, 0, 0));
+        terrainPanel.add(planetTerrain, BorderLayout.NORTH);
 
         ConfigPane.addTab(MESSAGES.getString("info"), infoPanel);
         ConfigPane.addTab(MESSAGES.getString("terrain"), terrainPanel);
@@ -265,7 +269,7 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
         pane = new JOptionPane(masterPanel, JOptionPane.PLAIN_MESSAGE, JOptionPane.DEFAULT_OPTION, null, options, null);
 
         // Create the main dialog and set the default button
-        dialog = pane.createDialog(masterPanel, windowName);
+        dialog = pane.createDialog(masterPanel, MESSAGES.getString("title"));
         dialog.getRootPane().setDefaultButton(cancelButton);
 
         // Show the dialog and get the user's input
@@ -982,77 +986,34 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
         loadPlanetTerrain();
 
         advanceTerrainId = getTerrainId();
-        loadAdvancedTerrains();
 
         masterPanel.repaint();
     }
 
     private void loadPlanetInfo() {
-        planetInfo = new JPanel();
-        planetInfo.setLayout(null);
-
-        Dimension textFieldSize = new Dimension(35, 22);
-        Dimension comboBoxSize = new Dimension(150, 22);
-        planetInfo.setLayout(new BoxLayout(planetInfo, BoxLayout.Y_AXIS));
-        JPanel panel1 = new JPanel();
-        panel1.add(new JLabel(MESSAGES.getString("coords"), JLabel.TRAILING));
-
-        planetXPosition.setPreferredSize(textFieldSize);
-        planetXPosition.setMaximumSize(textFieldSize);
-        planetXPosition.setMinimumSize(textFieldSize);
+        planetInfo = createSection("section.system");
         planetXPosition.setText(Double.toString(selectedPlanet.getPosition().getX()));
         planetXPosition.setToolTipText(MESSAGES.getString("planetsXCoord.toolTip"));
-        panel1.add(planetXPosition);
-        panel1.add(new JLabel(",", JLabel.TRAILING));
 
-        planetYPosition.setPreferredSize(textFieldSize);
-        planetYPosition.setMaximumSize(textFieldSize);
-        planetYPosition.setMinimumSize(textFieldSize);
         planetYPosition.setText(Double.toString(selectedPlanet.getPosition().getY()));
         planetYPosition.setToolTipText(MESSAGES.getString("planetsYCoord.toolTip"));
-        panel1.add(planetYPosition);
+        addLine(planetInfo, "coords", planetXPosition, planetYPosition);
 
-        isHomeWorldCB.setText("HomeWorld");
+        isHomeWorldCB.setText(MESSAGES.getString("homeWorld"));
         isHomeWorldCB.setSelected(selectedPlanet.isHomeWorld());
-        panel1.add(isHomeWorldCB);
 
-        isConquerable.setText("Conquerable");
+        isConquerable.setText(MESSAGES.getString("conquerable"));
         isConquerable.setSelected(selectedPlanet.isConquerable());
         isConquerable.setToolTipText(MESSAGES.getString("ifCheckedThenConquerPointsCan.toolTip"));
-        panel1.add(isConquerable);
 
-        JPanel panel2 = new JPanel();
-        panel2.add(new JLabel(MESSAGES.getString("minownership"), JLabel.TRAILING));
         minPlanetOwnerShip.setText(Integer.toString(selectedPlanet.getMinPlanetOwnerShip()));
-        panel2.add(minPlanetOwnerShip);
-        minPlanetOwnerShip.setPreferredSize(textFieldSize);
-        minPlanetOwnerShip.setMaximumSize(textFieldSize);
-        minPlanetOwnerShip.setMinimumSize(textFieldSize);
 
-        panel2.add(new JLabel(MESSAGES.getString("conquerPoints"), JLabel.TRAILING));
-        planetConquerPoints.setPreferredSize(textFieldSize);
-        planetConquerPoints.setMaximumSize(textFieldSize);
-        planetConquerPoints.setMinimumSize(textFieldSize);
         planetConquerPoints.setText(Integer.toString(selectedPlanet.getConquestPoints()));
-        panel2.add(planetConquerPoints);
 
-        JPanel panel3 = new JPanel(new SpringLayout());
-        panel3.add(new JLabel(MESSAGES.getString("originalOwner"), JLabel.TRAILING));
         houseNames = new JComboBox();
         populateHouseNames(houseNames);
 
-        houseNames.setPreferredSize(comboBoxSize);
-        houseNames.setMaximumSize(comboBoxSize);
-        houseNames.setMinimumSize(comboBoxSize);
         houseNames.setSelectedItem(selectedPlanet.getOriginalOwner());
-        panel3.add(houseNames);
-
-        SpringLayoutHelper.setupSpringGrid(panel3, 2);
-
-        JPanel panel4 = new JPanel();
-        panel4.setLayout(new BoxLayout(panel4, BoxLayout.LINE_AXIS));
-
-        panel4.add(new JLabel(MESSAGES.getString("owners"), JLabel.LEFT));
 
         TreeSet<String> houseList = new TreeSet<String>();
         for (House house : selectedPlanet.getInfluence().getHouses()) {
@@ -1064,29 +1025,11 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
         planetOwnersList.addActionListener(this);
         planetOwnersList.setActionCommand(planetOwnersListCommand);
         planetOwnersList.setSelectedIndex(0);
-        planetOwnersList.setPreferredSize(comboBoxSize);
-        planetOwnersList.setMaximumSize(comboBoxSize);
-        planetOwnersList.setMinimumSize(comboBoxSize);
 
-        panel4.add(planetOwnersList);
-
-        currentFactionOwnerShip.setPreferredSize(textFieldSize);
-        currentFactionOwnerShip.setMaximumSize(textFieldSize);
-        currentFactionOwnerShip.setMinimumSize(textFieldSize);
         currentFactionOwnerShip.addKeyListener(this);
-        panel4.add(currentFactionOwnerShip);
-
-        JPanel panel5 = new JPanel();
 
         ownerNames = new JComboBox();
         populateHouseNames(ownerNames);
-        ownerNames.setPreferredSize(comboBoxSize);
-        ownerNames.setMaximumSize(comboBoxSize);
-        ownerNames.setMinimumSize(comboBoxSize);
-        panel5.add(ownerNames);
-        panel5.add(newFacitonOwnerShip);
-
-        JPanel buttonPanel = new JPanel();
 
         addOwnerButton.addActionListener(this);
         addOwnerButton.setActionCommand(addOwnerCommand);
@@ -1095,53 +1038,25 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
         resetOwnersButton.addActionListener(this);
         resetOwnersButton.setActionCommand(resetOwnersCommand);
 
-        buttonPanel.add(addOwnerButton);
-        buttonPanel.add(removeOwnerButton);
-        buttonPanel.add(resetOwnersButton);
-        planetInfo.add(panel1);
-        planetInfo.add(panel2);
-        planetInfo.add(panel3);
-        planetInfo.add(panel4);
-        planetInfo.add(panel5);
-        planetInfo.add(buttonPanel);
-        planetInfo.setBorder(ClientTheme.createLineBorder());
+        addLine(planetInfo, null, isHomeWorldCB, isConquerable);
+        addLine(planetInfo, "minownership", minPlanetOwnerShip);
+        addLine(planetInfo, "conquerPoints", planetConquerPoints);
+        addLine(planetInfo, "originalOwner", houseNames);
+        addLine(planetInfo, "owners", planetOwnersList, currentFactionOwnerShip);
+        addLine(planetInfo, "newOwner", ownerNames, newFacitonOwnerShip);
+        addLine(planetInfo, null, addOwnerButton, removeOwnerButton, resetOwnersButton);
         planetInfo.repaint();
     }
 
     private void loadPlanetProduction() {
-        planetProduction = new JPanel();
-        Dimension textFieldSize = new Dimension(35, 22);
-        Dimension comboBoxSize = new Dimension(150, 22);
-
-        planetProduction.setBorder(ClientTheme.createLineBorder());
-        planetProduction.setLayout(new BoxLayout(planetProduction, BoxLayout.Y_AXIS));
-
-        JPanel panel1 = new JPanel(new SpringLayout());
-        panel1.add(new JLabel(MESSAGES.getString("warehouses"), JLabel.TRAILING));
-
+        planetProduction = createSection("section.production");
         planetBays.setText(Integer.toString(selectedPlanet.getBaysProvided()));
         planetBays.setName("BaysProvided");
         planetBays.addActionListener(this);
-        planetBays.setPreferredSize(textFieldSize);
-        planetBays.setMaximumSize(textFieldSize);
-        planetBays.setMinimumSize(textFieldSize);
-        panel1.add(planetBays);
-
-        panel1.add(new JLabel(MESSAGES.getString("production"), JLabel.TRAILING));
 
         planetComps.setText(Integer.toString(selectedPlanet.getCompProduction()));
         planetComps.setName("CompProduction");
         planetComps.addActionListener(this);
-        planetComps.setPreferredSize(textFieldSize);
-        planetComps.setMaximumSize(textFieldSize);
-        planetComps.setMinimumSize(textFieldSize);
-        panel1.add(planetComps);
-
-        SpringLayoutHelper.setupSpringGrid(panel1, 4);
-
-        JPanel panel2 = new JPanel();
-
-        panel2.add(new JLabel(MESSAGES.getString("factories"), JLabel.TRAILING));
 
         TreeSet<String> factoryList = new TreeSet<String>();
         for (UnitFactory factory : selectedPlanet.getUnitFactories()) {
@@ -1172,59 +1087,36 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
 
         planetFactories = new JComboBox(factoryList.toArray());
         planetFactories.setOpaque(false);
-        panel2.add(planetFactories);
-
-        JPanel panel3 = new JPanel(new SpringLayout());
 
         newFactoryName.setToolTipText(MESSAGES.getString("nameOfYourNewFactory.toolTip"));
         factoryOwners = new JComboBox();
         populateHouseNames(factoryOwners);
-        factoryOwners.setPreferredSize(comboBoxSize);
-        factoryOwners.setMaximumSize(comboBoxSize);
-        factoryOwners.setMinimumSize(comboBoxSize);
-        panel3.add(factorySize);
-        panel3.add(factoryType);
-        panel3.add(factoryOwners);
-        panel3.add(newFactoryName);
-        panel3.add(new JLabel(MESSAGES.getString("buildTable"), JLabel.TRAILING));
-        panel3.add(newFactoryBuildTable);
         newFactoryBuildTable.setToolTipText(MESSAGES.getString("factoryCanUseASubFolder.toolTip"));
-        panel3.add(new JLabel(MESSAGES.getString("accessLevel"), JLabel.TRAILING));
-        panel3.add(newFactoryAccessLevel);
         newFactoryAccessLevel.setToolTipText(MESSAGES.getString("subfactionLevelNeededToAccessThis.toolTip"));
-
-        SpringLayoutHelper.setupSpringGrid(panel3, 4);
-
-        JPanel buttonPanel = new JPanel();
 
         addFactory.addActionListener(this);
         addFactory.setActionCommand(addFactoryCommand);
-        buttonPanel.add(addFactory);
 
         removeFactory.addActionListener(this);
         removeFactory.setActionCommand(removeFactoryCommand);
-        buttonPanel.add(removeFactory);
 
         removeAllFactories.addActionListener(this);
         removeAllFactories.setActionCommand(removeAllFactoriesCommand);
-        buttonPanel.add(removeAllFactories);
 
-        planetProduction.add(panel1);
-        planetProduction.add(panel2);
-        planetProduction.add(panel3);
-        planetProduction.add(buttonPanel);
+        addLine(planetProduction, "warehouses", planetBays);
+        addLine(planetProduction, "production", planetComps);
+        addLine(planetProduction, "factories", planetFactories);
+        addLine(planetProduction, null, removeFactory, removeAllFactories);
+        addLine(planetProduction, "newFactory", factorySize, factoryType, factoryOwners);
+        addLine(planetProduction, "factoryName", newFactoryName);
+        addLine(planetProduction, "buildTable", newFactoryBuildTable);
+        addLine(planetProduction, "accessLevel", newFactoryAccessLevel);
+        addLine(planetProduction, null, addFactory);
         planetProduction.repaint();
     }
 
     private void loadPlanetTerrain() {
-        planetTerrain = new JPanel();
-        planetTerrain.setBorder(ClientTheme.createLineBorder());
-        planetTerrain.setLayout(new BoxLayout(planetTerrain, BoxLayout.Y_AXIS));
-
-        JPanel panel1 = new JPanel();
-
-        panel1.add(new JLabel(MESSAGES.getString("terrains"), JLabel.CENTER));
-
+        planetTerrain = createSection("section.terrain");
         Iterator<Continent> terrains = selectedPlanet.getEnvironments().iterator();
         planetTerrains = new JComboBox();
         while (terrains.hasNext()) {
@@ -1234,9 +1126,6 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
             continentMap.put(displayName, terrain);
         }
 
-        panel1.add(planetTerrains);
-
-        JPanel panel2 = new JPanel();
         allTerrains = new JComboBox();
         allAdvancedTerrains = new JComboBox();
 
@@ -1250,7 +1139,6 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
         }
 
         addAllItems(allTerrains, allTerrainList);
-        panel2.add(allTerrains);
 
         ArrayList<String> allAdvTerrainList = new ArrayList<String>();
         Collection<AdvancedTerrain> AdvTerrainCollection = client.getData().getAllAdvancedTerrains();
@@ -1263,57 +1151,35 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
         }
 
         addAllItems(allAdvancedTerrains, allAdvTerrainList);
-        panel2.add(allAdvancedTerrains);
-
 
         newTerrainPercent.setToolTipText(MESSAGES.getString("enterTheChanceForThisNew.toolTip"));
-        panel2.add(newTerrainPercent);
-
-        JPanel buttonPanel = new JPanel();
 
         addTerrain.addActionListener(this);
         addTerrain.setActionCommand(addTerrainCommand);
-        buttonPanel.add(addTerrain);
 
         addStaticMap.addActionListener(this);
         addStaticMap.setActionCommand(addStaticMapCommand);
         addStaticMap.setToolTipText(MESSAGES.getString("addStaticMap.toolTipText"));
-        buttonPanel.add(addStaticMap);
 
         removeTerrain.addActionListener(this);
         removeTerrain.setActionCommand(RemoveTerrainCommand);
-        buttonPanel.add(removeTerrain);
 
         removeAllTerrains.addActionListener(this);
         removeAllTerrains.setActionCommand(removeAllTerrainsCommand);
-        buttonPanel.add(removeAllTerrains);
 
-        planetTerrain.add(panel1);
-        planetTerrain.add(panel2);
-        planetTerrain.add(buttonPanel);
+        addLine(planetTerrain, "terrains", planetTerrains);
+        addLine(planetTerrain, null, removeTerrain, removeAllTerrains);
+        addLine(planetTerrain, "newTerrain", allTerrains);
+        addLine(planetTerrain, "newClimate", allAdvancedTerrains);
+        addLine(planetTerrain, "newTerrainChance", newTerrainPercent);
+        addLine(planetTerrain, null, addTerrain, addStaticMap);
         planetTerrain.repaint();
-    }
-
-    private void loadAdvancedTerrains() {
-
-        planetAdvancedTerrain = new JPanel();
-
-        planetAdvancedTerrain.setBorder(ClientTheme.createLineBorder());
-        /*
-         * Format the Reward Points panel. Spring layout.
-         */
-        planetAdvancedTerrain.setLayout(new BoxLayout(planetAdvancedTerrain, BoxLayout.Y_AXIS));
-
-        new JPanel(new SpringLayout());
-        new JPanel();
-        planetAdvancedTerrain.repaint();
     }
 
     private void loadPlanetNames() {
 
         planets = new JPanel();
         Collection<Planet> planets = client.getData().getAllPlanets();
-        //Dimension comboBoxSize = new Dimension(200, 22);
         // setup the a list of names to feed into a list
         TreeSet<String> pNames = new TreeSet<String>();// tree to alpha sort
         for (Planet planet : planets) {
@@ -1325,14 +1191,54 @@ public final class PlanetEditorDialog implements ActionListener, KeyListener {
         planetNames.setSelectedItem(selectedItem);
         planetNames.addActionListener(this);
         planetNames.setActionCommand(refreshCommand);
-        //planetNames.setPreferredSize(comboBoxSize);
-        //planetNames.setMaximumSize(comboBoxSize);
-        //planetNames.setMinimumSize(comboBoxSize);
 
-        this.planets.add(new JLabel(MESSAGES.getString("planet"), JLabel.TRAILING));
-        this.planets.add(planetNames);
+        JLabel label = new JLabel(MESSAGES.getString("planet"));
+        label.setForeground(WindowParts.getMutedColor());
+        this.planets.setLayout(new BorderLayout(GAP, 0));
+        this.planets.setBorder(BorderFactory.createEmptyBorder(0, 0, GAP, 0));
+        this.planets.add(label, BorderLayout.WEST);
+        this.planets.add(planetNames, BorderLayout.CENTER);
+    }
 
-        this.planets.setBorder(ClientTheme.createLineBorder());
+    /**
+     * @param titleKey the key of the title in the texts
+     *
+     * @return a framed part of the window with a title; see {@link #addLine(JPanel, String, JComponent...)}
+     */
+    private static JPanel createSection(String titleKey) {
+        JPanel section = new JPanel(new GridBagLayout());
+        section.setBorder(WindowParts.createFrame(GAP));
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridwidth = GridBagConstraints.REMAINDER;
+        constraints.anchor = GridBagConstraints.LINE_START;
+        constraints.insets = new Insets(0, 0, GAP, 0);
+        section.add(WindowParts.createHeading(MESSAGES.getString(titleKey)), constraints);
+        return section;
+    }
+
+    /**
+     * Adds a line to a part of the window.
+     *
+     * @param section  the part
+     * @param labelKey the key of the label in the texts; {@code null} for no label
+     * @param parts    the fields and buttons behind the label
+     */
+    private static void addLine(JPanel section, @Nullable String labelKey, JComponent... parts) {
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridx = 0;
+        constraints.anchor = GridBagConstraints.LINE_START;
+        constraints.insets = new Insets(0, 0, GAP / 2, GAP);
+        JLabel label = new JLabel((labelKey == null) ? "" : MESSAGES.getString(labelKey));
+        label.setForeground(WindowParts.getMutedColor());
+        section.add(label, constraints);
+        JPanel line = new JPanel(new FlowLayout(FlowLayout.LEADING, GAP / 2, 0));
+        for (JComponent part : parts) {
+            line.add(part);
+        }
+        constraints.gridx = 1;
+        constraints.weightx = 1;
+        constraints.insets = new Insets(0, 0, GAP / 2, 0);
+        section.add(line, constraints);
     }
 
     @Override

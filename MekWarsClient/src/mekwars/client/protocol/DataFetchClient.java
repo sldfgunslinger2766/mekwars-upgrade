@@ -41,6 +41,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 
+import jakarta.annotation.Nullable;
 import megamek.logging.MMLogger;
 import mekwars.client.MWClient;
 import mekwars.common.CampaignData;
@@ -85,7 +86,7 @@ public class DataFetchClient {
      */
     public DataFetchClient(int dataport, int socketDelayTime) {
         dataPort = dataport;
-        changesSinceLastRefresh = new java.util.HashMap<Integer, Influences>();
+        changesSinceLastRefresh = new java.util.concurrent.ConcurrentHashMap<>();
 
         if (socketDelayTime > 0) {
             this.socketDelayTime = socketDelayTime;
@@ -611,72 +612,104 @@ public class DataFetchClient {
      * of the server it sends all planets again; then only those with another influence than before are noted.
      */
     public boolean getPlanetsUpdate(CampaignData Data) {
-        try {
-            BinReader in = openConnection("PDiff", 60000, true);
-            data = Data;
-            if (data == null) {
-                LOGGER.error("data is null getPlanetsUpdate");
-                return false;
-            }
-            try {
-
-                data.clearHouses();
-                int size = in.readInt("houses.size");
-                for (int count = 0; count < size; count++) {
-                    House house = new House(in);
-                    data.addHouse(house);
-                }
-
-                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyyMMddHHmmss");
-                lastTimestamp = sdf.parse(in.readLine("lasttimestamp"));
-                boolean fullUpdate = in.readBoolean("FullUpdate");
-
-                Map<Integer, Influences> before = new HashMap<>();
-                if (fullUpdate) {
-                    for (Planet planet : data.getAllPlanets()) {
-                        before.put(planet.getId(), planet.getInfluence());
-                    }
-                    data.clearPlanets();
-                }
-
-                size = in.readInt("planets.size");
-                for (int count = 0; count < size; count++) {
-                    Planet planet = new Planet();
-                    planet.binIn(in, data);
-                    data.addPlanet(planet);
-                    Influences old = before.get(planet.getId());
-                    if (!fullUpdate || ((old != null) && !old.isSameAs(planet.getInfluence()))) {
-                        changesSinceLastRefresh.put(planet.getId(), planet.getInfluence());
-                    }
-                }
-
-            } catch (Exception ex) {
-                LOGGER.error(ex, "");
-            }// Bin empty
-
-            /*
-             * changesSinceLastRefresh = new HashMap();
-             * data.decodeMutablePlanets(in, changesSinceLastRefresh); String
-             * serverMD5 = in.readLine("md5");
-             * MWLogger.infoLog("read MD5 checksum: "+serverMD5);
-             * MD5OutputStream md5 = new MD5OutputStream(); BinWriter md5Writer
-             * = new BinWriter(new PrintWriter(md5)); data.binOut(md5Writer);
-             * md5Writer.close();
-             * MWLogger.infoLog("own checksum: "+md5.getHashString());
-             * if (!serverMD5.equals(md5.getHashString())) { md5.close(); return
-             * false; } //else md5.close(); //in.close();
-             */
-        } catch (java.io.IOException e) {
-            LOGGER.error(e, "");
+        data = Data;
+        if (data == null) {
+            LOGGER.error("data is null getPlanetsUpdate");
             return false;
-        } catch (RuntimeException e) {
+        }
+        try {
+            applyPlanetsUpdate(data, readPlanetsUpdate(data, 60000));
+        } catch (java.io.IOException | java.text.ParseException | RuntimeException e) {
             LOGGER.error(e, "");
             return false;
         }
-        // this.data = data;
-
-        store();
         return true;
+    }
+
+    /**
+     * What changed on the map since the last request.
+     *
+     * @param houses    all factions
+     * @param planets   the planets that changed, or all of them
+     * @param isFull    whether these are all planets
+     * @param timestamp the time of the server
+     */
+    public record PlanetsUpdate(List<House> houses, List<Planet> planets, boolean isFull, java.util.Date timestamp) {
+        /** @return {@code true} if nothing on the map has changed */
+        public boolean isEmpty() {
+            return planets.isEmpty() && !isFull;
+        }
+    }
+
+    /**
+     * Asks for the planets that changed since the last timestamp, without changing any data.
+     *
+     * @param campaignData the data with the terrains that the planets refer to
+     * @param timeout      how long to wait for each part of the answer, in milliseconds
+     *
+     * @return the changes
+     *
+     * @throws java.io.IOException      if the server does not answer
+     * @throws java.text.ParseException if the answer is wrong
+     */
+    public PlanetsUpdate readPlanetsUpdate(CampaignData campaignData, int timeout)
+          throws java.io.IOException, java.text.ParseException {
+        BinReader in = openConnection("PDiff", timeout, true);
+        try {
+            List<House> houses = new java.util.ArrayList<>();
+            int size = in.readInt("houses.size");
+            for (int count = 0; count < size; count++) {
+                houses.add(new House(in));
+            }
+            java.util.Date timestamp = new java.text.SimpleDateFormat("yyyyMMddHHmmss").parse(
+                  in.readLine("lasttimestamp"));
+            boolean isFull = in.readBoolean("FullUpdate");
+            List<Planet> planets = new java.util.ArrayList<>();
+            size = in.readInt("planets.size");
+            for (int count = 0; count < size; count++) {
+                Planet planet = new Planet();
+                planet.binIn(in, campaignData);
+                planets.add(planet);
+            }
+            return new PlanetsUpdate(houses, planets, isFull, timestamp);
+        } catch (java.io.IOException | java.text.ParseException | RuntimeException ex) {
+            // the rest of the answer would be taken for the next one
+            closeDataConnection();
+            throw ex;
+        }
+    }
+
+    /**
+     * Puts changes into the data, and notes them as {@link #getChangesSinceLastRefresh()}.
+     *
+     * @param campaignData the data to change
+     * @param update       the changes
+     */
+    public void applyPlanetsUpdate(CampaignData campaignData, PlanetsUpdate update) {
+        data = campaignData;
+        Map<Integer, Influences> before = new HashMap<>();
+        for (Planet planet : campaignData.getAllPlanets()) {
+            before.put(planet.getId(), planet.getInfluence());
+        }
+        campaignData.replaceHouses(update.houses());
+        for (Planet planet : update.planets()) {
+            Influences old = before.get(planet.getId());
+            if (!update.isFull() || ((old != null) && !old.isSameAs(planet.getInfluence()))) {
+                changesSinceLastRefresh.put(planet.getId(), planet.getInfluence());
+            }
+        }
+        if (update.isFull()) {
+            campaignData.replacePlanets(update.planets());
+        } else {
+            update.planets().forEach(campaignData::addPlanet);
+        }
+        lastTimestamp = update.timestamp();
+        store();
+    }
+
+    /** @return the time of the server at the last update of the planets; {@code null} if there was none */
+    public @Nullable java.util.Date getLastTimestamp() {
+        return lastTimestamp;
     }
 
     /**

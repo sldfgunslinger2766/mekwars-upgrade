@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2004 Helge Richter (McWizard)
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -35,10 +35,17 @@
 package mekwars.common.gui;
 
 import java.awt.Color;
+import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.event.*;
+import java.awt.geom.Path2D;
+import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -48,14 +55,24 @@ import java.io.Serial;
 import java.io.StreamTokenizer;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Iterator;
+import java.util.Comparator;
+import java.util.ConcurrentModificationException;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
+import javax.swing.ButtonModel;
 import javax.swing.ImageIcon;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JComponent;
@@ -65,11 +82,14 @@ import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
+import javax.swing.Timer;
 
 import com.thoughtworks.xstream.XStreamException;
 import com.thoughtworks.xstream.io.xml.DomDriver;
+import jakarta.annotation.Nullable;
 import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
+import mekwars.common.CampaignData;
 import mekwars.common.House;
 import mekwars.common.Influences;
 import mekwars.common.Planet;
@@ -77,6 +97,12 @@ import mekwars.common.campaign.CArmy;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.dialogs.PlanetSearchDialog;
 import mekwars.common.gui.panels.CMapPanel;
+import mekwars.common.gui.starmap.MapLayer;
+import mekwars.common.gui.starmap.MapView;
+import mekwars.common.gui.starmap.MapWorld;
+import mekwars.common.gui.starmap.RecentChanges;
+import mekwars.common.gui.starmap.StarMapPainter;
+import mekwars.common.gui.starmap.TerritoryMap;
 import mekwars.common.util.MMNetXStream;
 import mekwars.common.util.Position;
 import mekwars.common.util.StringUtils;
@@ -92,16 +118,15 @@ import mekwars.common.util.StringUtils;
  * User interaction is handled directly by this class, which implements the AWT/Swing mouse and action listener
  * interfaces itself (rather than delegating to separate adapter classes):
  * <ul>
- * <li>Left-click selects (activates) the nearest planet to the click.</li>
- * <li>Left-drag pans the map (see {@link #mouseDragged}).</li>
+ * <li>A left click selects (activates) the nearest planet.</li>
+ * <li>Dragging with the left or right button moves the map (see {@link #mouseDragged}).</li>
  * <li>Right-click opens a context menu with information, search, centering, display/filter toggles, and
  * (for privileged users) admin/leader actions.</li>
- * <li>The mouse wheel zooms in/out via the map panel's zoom slider.</li>
+ * <li>The mouse wheel zooms in and out.</li>
  * <li>Hovering over a planet can show an influence-breakdown tooltip.</li>
  * </ul>
- * Screen-space and map-space (world) coordinates are related through {@link #scr2mapX}/{@link #scr2mapY} and their
- * inverses {@link #map2scrX}/{@link #map2scrY}, which apply the current scale and pan offset and account for the
- * component being centered on screen.
+ * Screen-space and map-space (world) coordinates are related through {@link MapView}. {@link StarMapPainter} does the
+ * drawing.
  *
  * @author Imi
  */
@@ -114,28 +139,9 @@ public class InnerStellarMap extends JComponent
 
     @Serial
     private static final long serialVersionUID = 8655078955521790260L;
-    /** Human-readable labels for each display toggle, in the same order as the {@code DISPLAY_*} indices. */
-    private static final String[] displayStr = { "Planet Names", "Planet Control", "Factories", "Warehouses",
-                                                 "Attack Ranges", "Recent Changes", "Overlay", "Tooltips" };
-    /** Index into {@link #display}/{@link InnerStellarMapConfig#getDisplay()}: show planet name labels. */
-    private static final int DISPLAY_NAMES = 0;
-    /** Index: draw the influence/ownership percentage bar under each planet. */
-    private static final int DISPLAY_INFLUENCE = 1;
-    /** Index: draw the factory (unit production) star icon on planets that have factories. */
-    private static final int DISPLAY_UNITS = 2;
-    /** Index: draw the warehouse/bay count next to planets that provide storage bays. */
-    private static final int DISPLAY_WAREHOUSES = 3;
-    /** Index: draw attack-range circles around the currently selected planet. */
-    private static final int DISPLAY_RANGES = 4;
-    /** Index: blink planets that appear in {@link #changesSinceLastRefresh} (recently changed). */
-    private static final int DISPLAY_LAST_CHANGED = 5;
-    /** Index: draw the background as user-defined overlay lines instead of the static map image. */
-    private static final int DISPLAY_OVERLAY = 6;
-    /** Index: show a mouse-hover tooltip with planet influence info. */
-    private static final int DISPLAY_TOOLTIPS = 7;
-    /** Human-readable labels for each filter toggle, in the same order as the {@code FILTER_*} indices. */
-    private static final String[] filterStr = { "All", "", "Factories", "Facilities", "Faction", "Disputed",
-                                                "Contested" };
+    /** The names of the filters in the texts, in the same order as the {@code FILTER_*} indices. */
+    private static final String[] FILTER_KEYS = { "filter.all", "", "filter.factories", "filter.facilities",
+                                                  "filter.faction", "filter.disputed", "filter.contested" };
     /** Name of the client setting with the state of all filters, separated by {@code "$"}. */
     private static final String FILTER_SETTING = "MAP_FILTER_1";
     /** Index: show all planets, ignoring the other filter toggles. */
@@ -152,22 +158,42 @@ public class InnerStellarMap extends JComponent
     private static final int FILTER_DISPUTED = 5;
     /** Index: show planets with more than one house holding influence (contested). */
     private static final int FILTER_CONTESTED = 6;
-    /** The enclosing panel that hosts this map component (provides the zoom slider, selected-planet panel, etc). */
+    /** The setting of the server with the share of the influence that a faction needs to own a hex, in percent. */
+    private static final String MAJORITY_SETTING = "TerritoryMajority";
+    /** The pixels for each light year are this number divided by the limits in {@link InnerStellarMapConfig}. */
+    private static final double SCALE_DIVIDEND = 50.0;
+    /** How much one click of the mouse wheel or a button changes the scale. */
+    static final double ZOOM_STEP = 1.2;
+    /** How far from a world the player can click to select it, in pixels. */
+    private static final int CLICK_DISTANCE = 40;
+    /** How far from a world the mouse pointer can be to show its tooltip, in pixels. */
+    private static final int TOOLTIP_DISTANCE = 14;
+    /** The mouse has to move this far before the map does, in pixels, so that a click is not taken for a drag. */
+    private static final int DRAG_DISTANCE = 4;
+    /** Attacks with a longer range can go anywhere, a circle would not help. */
+    private static final int LONGEST_RANGE = 2000;
+    private static final int BLINK_TIME = 1000;
+    /** How often the map asks for changes while the player sees it, in milliseconds. */
+    private static final int UPDATE_TIME = 15_000;
+    /** How long a changed world blinks while the player sees the map, in steps of {@link #BLINK_TIME}. */
+    private static final int CHANGE_DURATION = UPDATE_TIME / BLINK_TIME;
+    private static final int FIRST_UPDATE_TIME = 500;
+    /** The picture is larger than the map on each side, so that the player can drag the map without a new one. */
+    private static final int PICTURE_MARGIN = 200;
+    /** The enclosing panel that hosts this map component (provides the selected-planet panel, etc). */
     private final CMapPanel mapPanel;
     /**
      * The main client to access
      */
     private final IClient client;
-    /** Lazily-populated, never-evicted cache of loaded {@link ImageIcon}s keyed by file path. */
-    private final IconProvider iconCache = new IconProvider();
     /**
      * Various display options
      *
      * @see InnerStellarMapConfig
      */
-    private final JCheckBoxMenuItem[] display = new JCheckBoxMenuItem[displayStr.length];
+    private final JCheckBoxMenuItem[] display = new JCheckBoxMenuItem[MapLayer.values().length];
     /** Checkbox menu items backing the "Filter" submenu, parallel to {@link #filterSettings}. */
-    private final JCheckBoxMenuItem[] filter = new JCheckBoxMenuItem[filterStr.length];
+    private final JCheckBoxMenuItem[] filter = new JCheckBoxMenuItem[FILTER_KEYS.length];
     /**
      * A data structure to hold all planets marked as "changed" since last update. - see
      * common.CampaignData.decodeMutablePlanets()
@@ -188,6 +214,23 @@ public class InnerStellarMap extends JComponent
     Point lastMousePos = null;
     /** The mouse button held down during the current drag, as an {@link MouseEvent} button constant, or 0 if none. */
     int mouseMod = 0;
+    /** Where the mouse was when the button was pressed; {@code null} if no button is pressed. */
+    private Point pressPosition = null;
+    private boolean isDragging = false;
+    /** The lines of {@link #overlayLines}, ready to draw. */
+    private final List<StarMapPainter.Line> lines = new ArrayList<>();
+    /** The picture of the operator behind the worlds; {@code null} if there is none. */
+    private final StarMapPainter.Background background;
+    /** Increases when new planets and influence arrive. */
+    private final AtomicInteger dataVersion = new AtomicInteger();
+    private final AtomicBoolean isUpdating = new AtomicBoolean();
+    private SceneKey sceneKey = null;
+    private StarMapPainter painter = null;
+    private PictureKey pictureKey = null;
+    /** Where the map was when the picture was drawn, see {@link InnerStellarMapConfig#getOffset()}. */
+    private Point pictureOffset = new Point();
+    /** The map without the marks that change often, see {@link PictureKey}. */
+    private BufferedImage picture = null;
     /** The planet most recently selected by a left-click, used to keep the view centered on it while zooming. */
     private Planet selectedPlanet = null;
     /**
@@ -198,7 +241,7 @@ public class InnerStellarMap extends JComponent
     /**
      * Constructs the ISMap, wiring up mouse/wheel listeners, loading persisted map configuration (zoom, pan,
      * display/filter toggles, last-selected planet) from disk, parsing the optional overlay-line file, and starting
-     * a background "blink" thread that toggles {@link #blinkPhase} once per second so recently-changed planets can
+     * a timer that toggles {@link #blinkPhase} once per second so recently-changed planets can
      * flash on screen.
      *
      * @param panel     - The panel it belongs to.
@@ -231,7 +274,7 @@ public class InnerStellarMap extends JComponent
             conf.setReverseScaleMax(Math.max(conf.getReverseScaleMax(),
                   new InnerStellarMapConfig().getReverseScaleMax()));
 
-            if (conf.getDisplay().length != displayStr.length) {
+            if (conf.getDisplay().length != MapLayer.values().length) {
                 conf = new InnerStellarMapConfig();
             }
         } catch (Exception e) {
@@ -241,45 +284,28 @@ public class InnerStellarMap extends JComponent
 
         try {
             parseOverlayFile();
+            createLines();
         } catch (Exception e) {
             LOGGER.error(e, "Could not read map overlay file: {}", e.getLocalizedMessage());
         }
 
-        for (int i = 0; i < displayStr.length; ++i) {
-            display[i] = new JCheckBoxMenuItem(displayStr[i], conf.getDisplay()[i]);
+        background = loadBackground();
+
+        for (MapLayer layer : MapLayer.values()) {
+            int i = layer.ordinal();
+            display[i] = new JCheckBoxMenuItem(layer.toString(), conf.getDisplay()[i]);
             display[i].addActionListener(this);
         }
 
-        // read in map filter settings
-        // NOTE: the loop condition allows the body to execute even once the tokenizer is exhausted
-        // (currFilter < filterStr.length can still be true); in that case nextToken() below will throw
-        // NoSuchElementException. In practice this only happens if the "$"-delimited MAP_FILTER_1 config
-        // value has fewer tokens than filterStr.length entries.
         StringTokenizer tokenizer = new StringTokenizer(this.client.getConfigParam(FILTER_SETTING), "$");
-        int currFilter = FILTER_ALL;
-        while (tokenizer.hasMoreElements() || currFilter < filterStr.length) {
-            String nextToken = tokenizer.nextToken();
-
-            if (currFilter == FILTER_SEP) {
-                currFilter++;
-                continue;
+        for (int i = 0; i < FILTER_KEYS.length; i++) {
+            boolean filterState = !tokenizer.hasMoreTokens()
+                                        || MathUtility.parseBoolean(tokenizer.nextToken(), false);
+            if (i != FILTER_SEP) {
+                filterSettings[i] = filterState;
+                filter[i] = new JCheckBoxMenuItem(MESSAGES.getString(FILTER_KEYS[i]), filterState);
+                filter[i].addActionListener(this);
             }
-
-            if (nextToken != null) {
-                boolean filterState = MathUtility.parseBoolean(nextToken, false);
-                filterSettings[currFilter] = filterState;
-                filter[currFilter] = new JCheckBoxMenuItem(filterStr[currFilter], filterState);
-                filter[currFilter].addActionListener(this);
-            }
-
-            // null. default to true and add.
-            else {
-                filterSettings[currFilter] = true;
-                filter[currFilter] = new JCheckBoxMenuItem(filterStr[currFilter], true);
-                filter[currFilter].addActionListener(this);
-            }
-
-            currFilter++;
         }
 
         mainFrame.addWindowListener(new WindowAdapter() {
@@ -290,21 +316,23 @@ public class InnerStellarMap extends JComponent
         });
 
         changesSinceLastRefresh = client.getChangesSinceLastRefresh();
-        new Thread(() -> {
-            while (true) {
-                try {
-                    Thread.sleep(1000);
-                } catch (InterruptedException ignored) {
-                    // Thread interruption...
-                }
-
-                blinkPhase = !blinkPhase;
-
-                if (!changesSinceLastRefresh.isEmpty()) {
-                    mapPanel.repaint();
-                }
+        RecentChanges recentChanges = new RecentChanges(changesSinceLastRefresh, CHANGE_DURATION);
+        new Timer(BLINK_TIME, event -> {
+            blinkPhase = !blinkPhase;
+            if (!changesSinceLastRefresh.isEmpty() && isShowing()) {
+                recentChanges.countSeen();
+                mapPanel.repaint();
             }
         }).start();
+        Timer updateTimer = new Timer(UPDATE_TIME, event -> requestUpdate());
+        updateTimer.setInitialDelay(FIRST_UPDATE_TIME);
+        updateTimer.start();
+        // new data as soon as the player opens the map
+        addHierarchyListener(event -> {
+            if (((event.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0) && isShowing()) {
+                updateTimer.restart();
+            }
+        });
 
         // restore previous zoom level
         double storedValue = Double.parseDouble(client.getConfigParam("MAP_ZOOM_LEVEL"));
@@ -388,6 +416,96 @@ public class InnerStellarMap extends JComponent
 
         if (!line.isEmpty()) {
             overlayLines.add(line);
+        }
+    }
+
+    /** Prepares the overlay for drawing. Each part of a line has the color of the point at its end. */
+    private void createLines() {
+        Map<String, Path2D> paths = new LinkedHashMap<>();
+        for (List<Position> points : overlayLines) {
+            for (int i = 1; i < points.size(); i++) {
+                Path2D path = paths.computeIfAbsent(points.get(i).getColor(), color -> new Path2D.Double());
+                path.moveTo(points.get(i - 1).x, points.get(i - 1).y);
+                path.lineTo(points.get(i).x, points.get(i).y);
+            }
+        }
+        paths.forEach((color, path) -> lines.add(new StarMapPainter.Line(path, StringUtils.html2Color(color))));
+    }
+
+    /** Reads the picture that an operator can put behind the worlds. */
+    private @Nullable StarMapPainter.Background loadBackground() {
+        for (String file : List.of("data/images/mekwarsmap.jpg", "data/images/mekwarsmap.gif")) {
+            if (new File(file).exists()) {
+                return new StarMapPainter.Background(new ImageIcon(file).getImage(),
+                      new Rectangle2D.Double(client.getConfig().getIntParam("MAP_IMAGE_X"),
+                            client.getConfig().getIntParam("MAP_IMAGE_Y"),
+                            client.getConfig().getIntParam("MAP_IMAGE_WIDTH"),
+                            client.getConfig().getIntParam("MAP_IMAGE_HEIGHT")));
+            }
+        }
+        return null;
+    }
+
+    /** @return the layers that there is something to show for */
+    public List<MapLayer> getAvailableLayers() {
+        List<MapLayer> result = new ArrayList<>(List.of(MapLayer.TERRITORIES, MapLayer.GRID, MapLayer.FACTION_NAMES,
+              MapLayer.NAMES, MapLayer.INFLUENCE, MapLayer.FACTORIES, MapLayer.WAREHOUSES, MapLayer.RANGES,
+              MapLayer.CHANGES, MapLayer.TOOLTIPS, MapLayer.PICTURE, MapLayer.LINES, MapLayer.LEGEND));
+        if (lines.isEmpty()) {
+            result.remove(MapLayer.LINES);
+        }
+        if (background == null) {
+            result.remove(MapLayer.PICTURE);
+        }
+        return result;
+    }
+
+    /**
+     * @param layer a layer
+     *
+     * @return the state of the layer, for another control that switches it
+     */
+    public ButtonModel getLayerModel(MapLayer layer) {
+        return display[layer.ordinal()].getModel();
+    }
+
+    /** @return {@code true} if the player sees all worlds, {@code false} if only those that the filters choose */
+    public boolean isShowingAllWorlds() {
+        return filterSettings[FILTER_ALL];
+    }
+
+    /** Adds the filters to a menu. They can be in only one menu at a time. */
+    private void addFilters(Consumer<JMenuItem> items, Runnable separator) {
+        for (JCheckBoxMenuItem item : filter) {
+            if (item == null) {
+                separator.run();
+            } else {
+                items.accept(item);
+            }
+        }
+    }
+
+    /**
+     * Shows the menu with the filters.
+     *
+     * @param invoker the button that the menu belongs to
+     */
+    public void showFilterMenu(Component invoker) {
+        JPopupMenu menu = new JPopupMenu();
+        addFilters(menu::add, menu::addSeparator);
+        menu.show(invoker, 0, invoker.getHeight());
+    }
+
+    /** Asks for changes of the planets, without waiting for them. */
+    private void requestUpdate() {
+        if (isShowing() && isUpdating.compareAndSet(false, true)) {
+            Thread.ofPlatform().daemon().name("Map update").start(() -> {
+                try {
+                    client.updateMap();
+                } finally {
+                    isUpdating.set(false);
+                }
+            });
         }
     }
 
@@ -517,57 +635,7 @@ public class InnerStellarMap extends JComponent
 
             // Information
             JMenuItem info = new JMenuItem(MESSAGES.getString("information"));
-            info.addActionListener(actionEvent -> {
-                JEditorPane label;
-                if (MathUtility.parseBoolean(client.getServerConfigs("UseStaticMaps"), false)) {
-                    House house = client.getData().getHouseByName(mapPanel.getPPanel().getPlanet().getOriginalOwner());
-                    String color = client.getServerConfigs("DisputedPlanetColor");
-                    String name = "None";
-
-                    if (house != null) {
-                        color = house.getHouseColor();
-                        name = house.getName();
-                    }
-
-                    label = createPlanetInfo(
-                          String.format("<html>%s<b>Original Owner:</b><br><font color=%s>%s</font></html>", mapPanel.getPPanel()
-                                             .getPlanet()
-                                             .getAdvanceDescription(client.getUser(client.getUsername())
-                                                                          .getUserLevel()), color, name));
-                    label.setEditable(false);
-                    label.setCaretPosition(0);
-                    label.setPreferredSize(new java.awt.Dimension(500, 400));
-                    JOptionPane.showMessageDialog(
-                          InnerStellarMap.this,
-                          new JScrollPane(label),
-                          String.format("Information for %s", mapPanel.getPPanel().getPlanet().getName()),
-                          JOptionPane.INFORMATION_MESSAGE);
-                } else {
-                    House houseByName = client.getData()
-                                              .getHouseByName(mapPanel.getPPanel().getPlanet().getOriginalOwner());
-                    String color = client.getServerConfigs("DisputedPlanetColor");
-                    String name = "None";
-
-                    if (houseByName != null) {
-                        color = houseByName.getHouseColor();
-                        name = houseByName.getName();
-                    }
-
-                    label = createPlanetInfo(
-                          String.format("<html>%s<b>Original Owner:</b><br><font color=%s>%s</font></html>", mapPanel.getPPanel()
-                                             .getPlanet()
-                                             .getLongDescription(true), color, name));
-                    // client.getData().getHouseByName("hi").getName();
-                    label.setEditable(false);
-                    label.setCaretPosition(0);
-                    label.setPreferredSize(new java.awt.Dimension(500, 400));
-                    JOptionPane.showMessageDialog(
-                          InnerStellarMap.this,
-                          new JScrollPane(label),
-                          String.format("Information for %s", mapPanel.getPPanel().getPlanet().getName()),
-                          javax.swing.JOptionPane.INFORMATION_MESSAGE);
-                }
-            });
+            info.addActionListener(actionEvent -> showPlanetInformation());
             popup.add(info);
 
             /*
@@ -593,8 +661,7 @@ public class InnerStellarMap extends JComponent
 
             if (planet != null) {// only add if there is a planet to center on
                 item.addActionListener(actionEvent -> {
-                    conf.getOffset().setLocation(-planet.getPosition().x * conf.getScale(),
-                          planet.getPosition().y * conf.getScale());
+                    activate(planet, true);
                     mapPanel.repaint();
                 });
 
@@ -605,7 +672,6 @@ public class InnerStellarMap extends JComponent
             item.addActionListener(actionEvent -> {
                 conf.setOffset(new Point());
                 conf.setScale(1);
-                mapPanel.getSlider().setValue((int) Math.round(50 / conf.getScale()));
                 mapPanel.repaint();
             });
             centerM.add(item);
@@ -615,23 +681,13 @@ public class InnerStellarMap extends JComponent
             JMenu displayMenu = new JMenu(MESSAGES.getString("display"));
             popup.add(displayMenu);
 
-            for (int i = 0; i < displayStr.length; ++i) {
-                displayMenu.add(display[i]);
-            }
+            getAvailableLayers().forEach(layer -> displayMenu.add(display[layer.ordinal()]));
 
             // FILTER options
             JMenu filterMenu = new JMenu(MESSAGES.getString("filter"));
             popup.add(filterMenu);
 
-            for (int i = 0; i < filterStr.length; i++) {
-
-                if (i == FILTER_SEP) {
-                    filterMenu.addSeparator();
-                    continue;
-                }
-
-                filterMenu.add(filter[i]);
-            }
+            addFilters(filterMenu::add, filterMenu::addSeparator);
 
             if (client.isLeader() &&
                       client.getUserLevel() >= client.getData().getAccessLevel("PurchaseFactory")) {
@@ -680,58 +736,32 @@ public class InnerStellarMap extends JComponent
 
             popup.show(this, e.getX() + 10, e.getY() + 10);
         } else if (e.getButton() == MouseEvent.BUTTON1) {
-            if (e.getClickCount() >= 2) {
-                JEditorPane label;
-                if (Boolean.parseBoolean(client.getServerConfigs("UseStaticMaps"))) {
-                    House h = client.getData().getHouseByName(mapPanel.getPPanel().getPlanet().getOriginalOwner());
-                    String color = client.getServerConfigs("DisputedPlanetColor");
-                    String name = "None";
-
-                    if (h != null) {
-                        color = h.getHouseColor();
-                        name = h.getName();
-                    }
-
-                    label = createPlanetInfo(
-                          String.format("<html>%s<b>Original Owner:</b><br><font color=%s>%s</font></html>", mapPanel.getPPanel()
-                                             .getPlanet()
-                                             .getAdvanceDescription(client.getUser(client.getUsername())
-                                                                          .getUserLevel()), color, name));
-                    label.setEditable(false);
-                    label.setCaretPosition(0);
-                    label.setPreferredSize(new Dimension(500, 400));
-                    JOptionPane.showMessageDialog(
-                          InnerStellarMap.this,
-                          new JScrollPane(label),
-                          String.format("Information for %s", mapPanel.getPPanel().getPlanet().getName()),
-                          JOptionPane.INFORMATION_MESSAGE);
-                } else {
-                    House houseByName = client.getData()
-                                              .getHouseByName(mapPanel.getPPanel().getPlanet().getOriginalOwner());
-                    String color = client.getServerConfigs("DisputedPlanetColor");
-                    String name = "None";
-
-                    if (houseByName != null) {
-                        color = houseByName.getHouseColor();
-                        name = houseByName.getName();
-                    }
-
-                    label = createPlanetInfo(
-                          String.format("<html>%s<b>Original Owner:</b><br><font color=%s>%s</font></html>", mapPanel.getPPanel()
-                                             .getPlanet()
-                                             .getLongDescription(true), color, name));
-                    // client.getData().getHouseByName("hi").getName();
-                    label.setEditable(false);
-                    label.setCaretPosition(0);
-                    label.setPreferredSize(new java.awt.Dimension(500, 400));
-                    javax.swing.JOptionPane.showMessageDialog(
-                          mekwars.common.gui.InnerStellarMap.this,
-                          new javax.swing.JScrollPane(label),
-                          String.format("Information for %s", mapPanel.getPPanel().getPlanet().getName()),
-                          javax.swing.JOptionPane.INFORMATION_MESSAGE);
-                }
+            if (e.getClickCount() == 2) {
+                showPlanetInformation();
             }
         }
+    }
+
+    /** Opens a window with everything about the selected world. */
+    public void showPlanetInformation() {
+        Planet planet = mapPanel.getPPanel().getPlanet();
+        if (planet == null) {
+            return;
+        }
+        House house = client.getData().getHouseByName(planet.getOriginalOwner());
+        String color = (house == null) ? client.getServerConfigs("DisputedPlanetColor") : house.getHouseColor();
+        String name = (house == null) ? MESSAGES.getString("nobody") : house.getName();
+        String description = MathUtility.parseBoolean(client.getServerConfigs("UseStaticMaps"), false) ?
+                                   planet.getAdvanceDescription(client.getUser(client.getUsername()).getUserLevel()).toString() :
+                                   planet.getLongDescription(true).toString();
+        JEditorPane label = createPlanetInfo(MessageFormat.format(MESSAGES.getString("planetInformation"), description,
+              color, name));
+        label.setEditable(false);
+        label.setCaretPosition(0);
+        label.setPreferredSize(new Dimension(500, 400));
+        JOptionPane.showMessageDialog(this, new JScrollPane(label),
+              MessageFormat.format(MESSAGES.getString("informationFor"), planet.getName()),
+              JOptionPane.INFORMATION_MESSAGE);
     }
 
     /** Creates the text of the planet information. The editor kit keeps the colors of the factions readable. */
@@ -757,14 +787,17 @@ public class InnerStellarMap extends JComponent
      * @return the closest visible planet to (x, y), or {@code null} if no planet is visible
      */
     private Planet nearestNeighbour(double x, double y) {
-        Iterator<Planet> it = mapPanel.getData().getAllPlanets().iterator();
-        double minDiff = Double.MAX_VALUE;
-        double diff;
+        return nearestNeighbour(x, y, Double.MAX_VALUE);
+    }
+
+    /** Finds the closest visible planet that is not farther away than {@code maxDistance} light years. */
+    private @Nullable Planet nearestNeighbour(double x, double y, double maxDistance) {
+        double minDiff = maxDistance;
         Planet minPlanet = null;
 
-        while (it.hasNext()) {
-            Planet p = it.next();
-            diff = p.getPosition().distanceSq(x, y);
+        for (Planet p : mapPanel.getData().getAllPlanets()) {
+            // the distance itself, not its square
+            double diff = p.getPosition().distanceSq(x, y);
             if (diff < minDiff && planetIsVisible(p)) {
                 minDiff = diff;
                 minPlanet = p;
@@ -774,10 +807,16 @@ public class InnerStellarMap extends JComponent
         return minPlanet;
     }
 
+    /** Finds the visible planet at a position of the mouse. */
+    private @Nullable Planet findPlanetAt(MouseEvent mouseEvent, int maxPixels) {
+        Point2D position = createView().toMap(mouseEvent.getX(), mouseEvent.getY());
+        return nearestNeighbour(position.getX(), position.getY(), maxPixels / conf.getScale());
+    }
+
     /**
      * Computes the map-coordinate from the screen coordinate system
      * <p>
-     * Inverts {@link #map2scrX}: undoes the component-centering, pan offset, and zoom scale that were applied when
+     * Undoes the component-centering, pan offset, and zoom scale that were applied when
      * converting a map x-coordinate to a screen pixel x-coordinate.
      *
      * @param x screen-space (pixel) x coordinate, e.g. from a {@link MouseEvent}
@@ -790,7 +829,7 @@ public class InnerStellarMap extends JComponent
 
     /**
      * Computes the map-coordinate from the screen coordinate system. Note the y-axis is flipped relative to screen
-     * space (map "up"/positive-y is screen "up", i.e. smaller pixel y), matching {@link #map2scrY}.
+     * space (map "up"/positive-y is screen "up", i.e. smaller pixel y).
      *
      * @param y screen-space (pixel) y coordinate, e.g. from a {@link MouseEvent}
      *
@@ -869,27 +908,32 @@ public class InnerStellarMap extends JComponent
     }
 
     /**
-     * Records which mouse button is currently down (used by {@link #mouseDragged} to distinguish panning from other
-     * drags) and, on a left-button (BUTTON1) press, selects the nearest planet under the cursor and activates it.
+     * Records which mouse button is currently down, and where, for {@link #mouseDragged} and
+     * {@link #mouseReleased}.
      *
      * @see MouseListener#mousePressed(MouseEvent)
      */
     @Override
     public void mousePressed(MouseEvent mouseEvent) {
         mouseMod = mouseEvent.getButton();
-
-        if (mouseEvent.getButton() != MouseEvent.BUTTON1) {
-            return;
-        }
-
-        selectedPlanet = nearestNeighbour(scr2mapX(mouseEvent.getX()), scr2mapY(mouseEvent.getY()));
-        activate(selectedPlanet);
+        pressPosition = mouseEvent.getPoint();
+        isDragging = false;
     }
 
-    /** Clears the tracked mouse button state, ending any in-progress pan drag. */
+    /** Ends a drag, or selects the planet near the mouse if there was none. */
     @Override
     public void mouseReleased(MouseEvent mouseEvent) {
+        if (!isDragging && (mouseMod == MouseEvent.BUTTON1)) {
+            Planet planet = findPlanetAt(mouseEvent, CLICK_DISTANCE);
+            if (planet != null) {
+                selectedPlanet = planet;
+                activate(planet);
+            }
+        }
         mouseMod = 0;
+        pressPosition = null;
+        isDragging = false;
+        setCursor(Cursor.getDefaultCursor());
     }
 
     /** Tracks the mouse entering the component so drag deltas have a valid starting point. */
@@ -906,272 +950,217 @@ public class InnerStellarMap extends JComponent
     }
 
     /**
-     * Actually does the drawing of the map. Overrides {@link JComponent#paint} directly (rather than
-     * {@code paintComponent}) to do all rendering itself, including the background.
-     * <p>
-     * Rendering order: (1) fill the background with the configured background color; (2) either draw the overlay
-     * polylines from {@link #overlayLines} (if the overlay display option is on) or draw the static map background
-     * image ({@code data/images/mekwarsmap.jpg} if present, else the {@code .gif} variant), scaled by the current
-     * zoom; (3) iterate every planet known to the campaign data, skipping ones hidden by {@link #planetIsVisible},
-     * and for each visible one draw: a highlight ring if it is the currently-selected planet, the planet's dot
-     * (colored by owning house, or "disputed" color if unowned/contested — brightened via {@link #adjustColor}
-     * unless "darker map" is configured, and drawn white/enlarged while blinking if it recently changed), its name
-     * label, an influence percentage bar, a factory star icon, a warehouse bay count, and a homeworld icon; (4) if
-     * the "Attack Ranges" display option is on, draw a circle around the selected planet for each legal operation
-     * type the player's armies can perform, sized by that operation's range.
+     * What the painter was made from. If one of these values changes, the worlds and territories are prepared again.
+     *
+     * @param data    the data of the campaign
+     * @param version the number of the last change, see {@link #dataVersion}
+     * @param houseId the number of the faction of the player, which a filter uses
+     * @param filters the filters
+     * @param isDark  whether the player wants the colors of the factions as they are
+     */
+    private record SceneKey(CampaignData data, int version, int houseId, List<Boolean> filters, boolean isDark) {}
+
+    /**
+     * What the picture of the map shows. It is drawn again if one of these values changes.
+     *
+     * @param painter    the worlds and territories
+     * @param width      the width of the map
+     * @param height     the height of the map
+     * @param scale      the pixels for each light year
+     * @param layers     the layers that are shown
+     * @param ground     the color behind the map, which depends on the theme
+     * @param pixelScale the pixels of the screen for each pixel of the window
+     */
+    private record PictureKey(StarMapPainter painter, int width, int height, double scale, Set<MapLayer> layers,
+          Color ground, double pixelScale) {}
+
+    /**
+     * Draws the map. The territories, worlds and names are a picture that is only drawn again if it changes; the
+     * selection, the ranges of attacks and the blinking of changed worlds are drawn on it each time.
      *
      * @param graphics the graphics context to paint into
      */
     @Override
     public void paint(Graphics graphics) {
-        Collection<Planet> planets = mapPanel.getData().getAllPlanets();
-        // background
-        graphics.setColor(StringUtils.html2Color(conf.getBackgroundColor()));
-        graphics.fillRect(0, 0, getWidth(), getHeight());
-        int size = (int) Math.round(Math.max(5, Math.log(conf.getScale()) * 15 + 5));
-        size = Math.clamp(size, conf.getMinDotSize(), conf.getMaxDotSize());
-
-        if (conf.getDisplay()[DISPLAY_OVERLAY] && overlayLines != null) {
-            for (java.util.ArrayList<Position> points : overlayLines) {
-                Position last = null;
-                for (Position p : points) {
-                    if (last != null) {
-                        graphics.setColor(StringUtils.html2Color(p.getColor()));
-                        graphics.drawLine(map2scrX(last.x), map2scrY(last.y), map2scrX(p.x), map2scrY(p.y));
-                    }
-                    last = p;
-                }
-            }
-        } else {
-            try {
-                int x = client.getConfig().getIntParam("MAP_IMAGE_X");
-                int y = client.getConfig().getIntParam("MAP_IMAGE_Y");
-                int height = (int) (client.getConfig().getIntParam("MAP_IMAGE_HEIGHT") * conf.getScale());
-                int width = (int) (client.getConfig().getIntParam("MAP_IMAGE_WIDTH") * conf.getScale());
-                ImageIcon ic;
-
-                boolean useJPGImage = new File("data/images/mekwarsmap.jpg").exists();
-
-                if (useJPGImage) {
-                    ic = new ImageIcon("data/images/mekwarsmap.jpg");
-                } else {
-                    ic = new ImageIcon("data/images/mekwarsmap.gif");
-                }
-
-                graphics.drawImage(ic.getImage(), map2scrX(x), map2scrY(y), width, height, ic.getImageObserver());
-            } catch (Exception ex) {
-                LOGGER.error(ex, "Unable to load image: {}", ex.getLocalizedMessage());
-            }
-
+        if ((getWidth() <= 0) || (getHeight() <= 0)) {
+            return;
         }
-
-        // For each through the collection of Planets
-        for (Planet p : planets) {
-
-            /*
-             * check the visibility of the planet.
-             *
-             * TODO: Checking on every part is slow. We should cache the visibility data in a map of some kind and
-             *  clear it on refresh or viewing option change.
-             */
-            if (!planetIsVisible(p)) {
-                continue;
-            }
-
-            // calculate the color of the faction owner
-            Integer houseID = p.getInfluence().getOwner();
-            String houseColor;
-
-            if (houseID == null ||
-                      houseID == -1 ||
-                      p.getInfluence().getInfluence(houseID) < client.getMinPlanetOwnerShip(p)) {
-                houseColor = client.getServerConfigs("DisputedPlanetColor");
-            } else {
-                houseColor = client.getData().getHouse(houseID).getHouseColor();
-            }
-
-            Color white = Color.WHITE;
-
-            if (MathUtility.parseBoolean(client.getConfigParam("DARKER_MAP"), false)) {
-                try {
-                    white = StringUtils.html2Color(houseColor);
-                } catch (Exception ex) {
-                    LOGGER.error(ex, String.format("Bad House for planet: %s", p.getName()));
-                }
-            } else {
-                try {
-                    white = adjustColor(StringUtils.html2Color(houseColor));
-                } catch (Exception ex) {
-                    LOGGER.error(ex, String.format("Bad House for planet: %s", p.getName()));
-                }
-            }
-
-            if ((white.getRed() == 0 && white.getBlue() == 0)) {
-                white = java.awt.Color.white;
-            }
-
-            // calculate the current screen position
-            int x = map2scrX(p.getPosition().x) - size / 2;
-            int y = map2scrY(p.getPosition().y) - size / 2;
-
-            if (mapPanel.getPPanel() != null &&
-                      mapPanel.getPPanel().getPlanet() != null &&
-                      mapPanel.getPPanel().getPlanet().equals(p)) {
-                graphics.setColor(java.awt.Color.WHITE);
-                graphics.fillArc(x - 2, y - 2, size + 4, size + 4, 0, 360);
-            }
-
-            // planet dot
-            int dotSize = size;
-            boolean blink = false;
-
-            if (conf.getDisplay()[DISPLAY_LAST_CHANGED] &&
-                      blinkPhase &&
-                      changesSinceLastRefresh.containsKey(p.getId())) {
-                graphics.setColor(java.awt.Color.WHITE);
-                dotSize++;
-                blink = true;
-            } else {
-                graphics.setColor(white);
-            }
-
-            if (size < 3) {
-                graphics.fillRect(x, y, dotSize, dotSize);
-            } else {
-                graphics.fillArc(x, y, dotSize, dotSize, 0, 360);
-            }
-            // names
-            if (!blink) {
-                graphics.setColor(white);
-            }
-            if (conf.getDisplay()[DISPLAY_NAMES] &&
-                      (conf.getShowPlanetNamesThreshold() == 0 ||
-                             conf.getScale() > conf.getShowPlanetNamesThreshold())) {
-                graphics.drawString(p.getName(), x + size, y);
-            }
-
-            // influence icon
-            if (conf.getDisplay()[DISPLAY_INFLUENCE] &&
-                      (conf.getShowInfluenceThreshold() == 0 || conf.getScale() > conf.getShowInfluenceThreshold())) {
-                int pos = 0;
-
-                for (House h : p.getInfluence().getHouses()) {
-                    String color = client.getServerConfigs("DisputedPlanetColor");
-                    int id = -1;
-
-                    if (h != null) {
-                        color = h.getHouseColor();
-                        id = h.getId();
-                    }
-
-                    int flu = p.getInfluence().getInfluence(id) / 10;
-
-                    if (flu != 10) {
-                        Color factionColor = StringUtils.html2Color(color);
-                        graphics.setColor(factionColor);
-                        graphics.fillRect(x - 10, y + size + pos, 10, flu);
-                        pos += flu;
-                    }
-                }
-            }
-
-            // unit factories
-            if (conf.getDisplay()[DISPLAY_UNITS] &&
-                      (conf.getShowUnitFactoriesThreshold() == 0 || conf.getScale() >
-                                                                          conf.getShowUnitFactoriesThreshold())) {
-                int pos = 0;
-
-                if (p.getFactoryCount() > 0) {
-                    ImageIcon starIcon = iconCache.get("data/images/star.gif");
-                    starIcon.paintIcon(this, graphics, x + size + pos, y + size / 2);
-                }
-            }
-
-            // warehouses
-            if (conf.getDisplay()[DISPLAY_WAREHOUSES] && p.getBaysProvided() > 0) {
-                graphics.setColor(java.awt.Color.WHITE);
-                graphics.drawString(Integer.toString(p.getBaysProvided()), x - 8, y);
-            }
-
-            if (p.isHomeWorld()) {
-                ImageIcon imageIcon = iconCache.get("data/images/homeworld.gif");
-                imageIcon.paintIcon(this, graphics, x, y);
-            }
-        }
-
+        Graphics2D target = (Graphics2D) graphics.create();
         try {
-
-            /*
-             * Draw Range Circles. This is not so simple as it was with Tasks.
-             */
-
-            if (conf.getDisplay()[DISPLAY_RANGES]) {
-
-                // determine which ops the player is eligible for
-                TreeSet<String> legalOps = new TreeSet<>();
-
-                for (CArmy currA : client.getPlayer().getArmies()) {
-                    legalOps.addAll(currA.getLegalOperations());
-                }
-
-                // loop and draw
-                for (String typeName : legalOps) {
-                    String[] vals = client.getAllOps().get(typeName);
-                    double range = MathUtility.parseDouble(vals[0], 0.0);
-
-                    // don't draw stupidly large ranges.
-                    if (range < 2000) {
-                        Planet p = mapPanel.getPPanel().getPlanet();
-
-                        /*
-                         * TODO: Replace the constant visibility checks with a map. See earlier comment.
-                         */
-                        if (!planetIsVisible(p)) {
-                            continue;
-                        }
-
-                        int x = map2scrX(p.getPosition().x);
-                        int y = map2scrY(p.getPosition().y);
-
-                        Color html2Color = StringUtils.html2Color(vals[1]);
-
-                        graphics.setColor(html2Color);
-                        int rSize = (int) Math.round(2 * range * conf.getScale());
-                        graphics.drawArc(x - rSize / 2, y - rSize / 2, rSize, rSize, 0, 360);
-                    }
-
-                }
-            }// end if(should display)
-
-        } catch (Exception ex) {
+            updatePainter();
+            MapView view = createView();
+            Set<MapLayer> layers = MapLayer.getShown(conf.getDisplay());
+            drawPicture(target, view, layers);
+            boolean isBlinking = blinkPhase && layers.contains(MapLayer.CHANGES);
+            MapWorld selected = findSelectedWorld();
+            painter.paintMarks(target, view, selected,
+                  layers.contains(MapLayer.RANGES) ? findRanges() : List.of(),
+                  isBlinking ? changesSinceLastRefresh.keySet() : Set.of());
+        } catch (ConcurrentModificationException ex) {
+            // new data arrives at this moment
+            LOGGER.debug(ex, "The map is drawn again after the data has arrived");
+            sceneKey = null;
+            repaint();
+        } catch (RuntimeException ex) {
             LOGGER.error(ex, "Paint error: {}", ex.getLocalizedMessage());
+        } finally {
+            target.dispose();
         }
+    }
 
+    private MapView createView() {
+        return new MapView(getWidth(), getHeight(), conf.getScale(), conf.getOffset().x, conf.getOffset().y);
+    }
+
+    private void drawPicture(Graphics2D target, MapView view, Set<MapLayer> layers) {
+        double pixelScale = target.getTransform().getScaleX();
+        PictureKey key = new PictureKey(painter, view.width(), view.height(), view.scale(), layers,
+              StarMapPainter.getGround(StringUtils.html2Color(conf.getBackgroundColor())), pixelScale);
+        boolean isMovedFar = (Math.abs(view.offsetX() - pictureOffset.x) > PICTURE_MARGIN)
+                                   || (Math.abs(view.offsetY() - pictureOffset.y) > PICTURE_MARGIN);
+        int pictureWidth = view.width() + (2 * PICTURE_MARGIN);
+        int pictureHeight = view.height() + (2 * PICTURE_MARGIN);
+        if (isMovedFar || !key.equals(pictureKey)) {
+            int width = (int) Math.ceil(pictureWidth * pixelScale);
+            int height = (int) Math.ceil(pictureHeight * pixelScale);
+            if ((picture == null) || (picture.getWidth() != width) || (picture.getHeight() != height)) {
+                picture = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+            }
+            Graphics2D content = picture.createGraphics();
+            content.scale(pixelScale, pixelScale);
+            painter.paintMap(content, new MapView(pictureWidth, pictureHeight, view.scale(), view.offsetX(),
+                  view.offsetY()), layers, key.ground(), background, lines);
+            content.dispose();
+            pictureKey = key;
+            pictureOffset = new Point(view.offsetX(), view.offsetY());
+        }
+        target.drawImage(picture, view.offsetX() - pictureOffset.x - PICTURE_MARGIN,
+              view.offsetY() - pictureOffset.y - PICTURE_MARGIN, pictureWidth, pictureHeight, null);
+    }
+
+    /** Prepares the worlds and territories if something has changed, see {@link SceneKey}. */
+    private void updatePainter() {
+        CampaignData data = mapPanel.getData();
+        House playerHouse = (client.getPlayer() == null) ? null : client.getPlayer().getMyHouse();
+        List<Boolean> filters = new ArrayList<>();
+        for (boolean setting : filterSettings) {
+            filters.add(setting);
+        }
+        SceneKey key = new SceneKey(data, dataVersion.get(), (playerHouse == null) ? -1 : playerHouse.getId(), filters,
+              MathUtility.parseBoolean(client.getConfigParam("DARKER_MAP"), false));
+        if (key.equals(sceneKey)) {
+            return;
+        }
+        Map<Integer, Color> colors = new HashMap<>();
+        Map<Integer, String> names = new HashMap<>();
+        for (House house : data.getAllHouses()) {
+            names.put(house.getId(), house.getName());
+            colors.put(house.getId(), getMapColor(house.getHouseColor(), key.isDark()));
+        }
+        Color disputedColor = getMapColor(client.getServerConfigs("DisputedPlanetColor"), key.isDark());
+        List<MapWorld> worlds = new ArrayList<>();
+        List<TerritoryMap.World> influence = new ArrayList<>();
+        for (Planet planet : data.getAllPlanets()) {
+            if (!planet.isConnector()) {
+                influence.add(new TerritoryMap.World(planet.getPosition().x, planet.getPosition().y,
+                      getShares(planet)));
+                if (planetIsVisible(planet)) {
+                    worlds.add(createWorld(planet, colors, disputedColor));
+                }
+            }
+        }
+        int majority = MathUtility.parseInt(client.getServerConfigs(MAJORITY_SETTING), -1);
+        painter = new StarMapPainter(worlds,
+              TerritoryMap.create(influence, (majority < 0) ? TerritoryMap.DEFAULT_MAJORITY : majority), colors,
+              names);
+        sceneKey = key;
+    }
+
+    private static Color getMapColor(String color, boolean isDark) {
+        Color result = StringUtils.html2Color(color);
+        return isDark ? result : StarMapPainter.makeVivid(result);
+    }
+
+    /** @return the part of a world that each faction controls, by the number of the faction */
+    private static Map<Integer, Double> getShares(Planet planet) {
+        Map<Integer, Double> result = new HashMap<>();
+        double total = Math.max(1, planet.getConquestPoints());
+        for (House house : planet.getInfluence().getHouses()) {
+            if ((house != null) && (house.getId() >= 0)) {
+                int influence = planet.getInfluence().getInfluence(house.getId());
+                if (influence > 0) {
+                    result.put(house.getId(), Math.min(1, influence / total));
+                }
+            }
+        }
+        return result;
+    }
+
+    private MapWorld createWorld(Planet planet, Map<Integer, Color> colors, Color disputedColor) {
+        List<MapWorld.Share> shares = new ArrayList<>();
+        getShares(planet).forEach((id, share) -> shares.add(
+              new MapWorld.Share(client.getData().getHouse(id).getName(), colors.getOrDefault(id, disputedColor),
+                    share)));
+        shares.sort(Comparator.comparingDouble(MapWorld.Share::portion).reversed()
+                          .thenComparing(MapWorld.Share::faction));
+        House owner = findOwner(planet);
+        return new MapWorld(planet.getId(), planet.getName(), planet.getPosition().x, planet.getPosition().y,
+              (owner == null) ? disputedColor : colors.getOrDefault(owner.getId(), disputedColor), List.copyOf(shares),
+              planet.getFactoryCount(), planet.getBaysProvided(), planet.isHomeWorld());
     }
 
     /**
-     * Converts a map-space x coordinate to a screen-space (pixel) x coordinate, centering the origin in the
-     * component and applying the current zoom scale and pan offset. Inverse of {@link #scr2mapX}.
+     * @param planet a planet
      *
-     * @param x map-space x coordinate
-     *
-     * @return the corresponding screen pixel x coordinate
+     * @return the faction that has enough influence to own it; {@code null} if it is disputed
      */
-    private int map2scrX(double x) {
-        return (int) Math.round((double) getWidth() / 2 + x * conf.getScale()) + conf.getOffset().x;
+    public @Nullable House findOwner(Planet planet) {
+        Integer houseId = planet.getInfluence().getOwner();
+        if ((houseId == null) || (houseId < 0)
+                  || (planet.getInfluence().getInfluence(houseId) < client.getMinPlanetOwnerShip(planet))) {
+            return null;
+        }
+        return client.getData().getHouse(houseId);
     }
 
     /**
-     * Converts a map-space y coordinate to a screen-space (pixel) y coordinate. Note the sign flip on {@code y}:
-     * increasing map-space y moves up the screen (decreasing pixel y), matching conventional 2D star-map
-     * orientation rather than AWT's top-down pixel space. Inverse of {@link #scr2mapY}.
+     * @param planet a planet
      *
-     * @param y map-space y coordinate
-     *
-     * @return the corresponding screen pixel y coordinate
+     * @return the planet as the map shows it, with the colors of the factions; {@code null} if the filters hide it
      */
-    private int map2scrY(double y) {
-        return (int) Math.round((double) getHeight() / 2 - y * conf.getScale()) + conf.getOffset().y;
+    public @Nullable MapWorld findWorld(Planet planet) {
+        updatePainter();
+        for (MapWorld world : painter.getWorlds()) {
+            if (world.id() == planet.getId()) {
+                return world;
+            }
+        }
+        return null;
+    }
+
+    private @Nullable MapWorld findSelectedWorld() {
+        Planet planet = (mapPanel.getPPanel() == null) ? null : mapPanel.getPPanel().getPlanet();
+        return (planet == null) ? null : findWorld(planet);
+    }
+
+    /** Finds the ranges of the attacks that the armies of the player can make, each only once. */
+    private Collection<StarMapPainter.Range> findRanges() {
+        Map<Double, StarMapPainter.Range> ranges = new TreeMap<>();
+        if (client.getPlayer() != null) {
+            Set<String> operations = new TreeSet<>();
+            for (CArmy army : client.getPlayer().getArmies()) {
+                operations.addAll(army.getLegalOperations());
+            }
+            for (String operation : operations) {
+                String[] values = client.getAllOps().get(operation);
+                double range = (values == null) ? 0 : MathUtility.parseDouble(values[0], 0.0);
+                if ((range > 0) && (range < LONGEST_RANGE)) {
+                    ranges.putIfAbsent(range, new StarMapPainter.Range(range,
+                          StarMapPainter.makeVivid(StringUtils.html2Color(values[1]))));
+                }
+            }
+        }
+        return ranges.values();
     }
 
     /**
@@ -1180,7 +1169,10 @@ public class InnerStellarMap extends JComponent
      * @param color the house/faction color to brighten
      *
      * @return a new {@link Color} with each channel passed through {@link #adj}
+     *
+     * @deprecated use {@link StarMapPainter#makeVivid(Color)}
      */
+    @Deprecated(since = "0.8.0", forRemoval = true)
     public Color adjustColor(Color color) {
         return new Color(adj(color.getRed()), adj(color.getGreen()), adj(color.getBlue()));
     }
@@ -1215,78 +1207,53 @@ public class InnerStellarMap extends JComponent
     }
 
     /**
-     * Pans the map when the user drags with the right mouse button held down (see {@link #mouseMod}, set in
-     * {@link #mousePressed}): shifts the pan offset by the delta between the last recorded mouse position and the
-     * current one, then delegates to {@link #mouseMoved} to refresh the tooltip/hover state and repaints. Dragging
-     * with any other button is ignored.
+     * Moves the map with the mouse while the left or right button is pressed.
      *
      * @see MouseMotionListener#mouseDragged(MouseEvent)
      */
     @Override
     public void mouseDragged(MouseEvent mouseEvent) {
-        if (mouseMod != java.awt.event.MouseEvent.BUTTON3) {
+        if ((pressPosition == null) || (mouseMod == MouseEvent.BUTTON2)) {
             return;
         }
-
-        if (lastMousePos != null) {
-            conf.getOffset().x -= lastMousePos.x - mouseEvent.getX();
-            conf.getOffset().y -= lastMousePos.y - mouseEvent.getY();
+        if (!isDragging && (pressPosition.distance(mouseEvent.getPoint()) < DRAG_DISTANCE)) {
+            return;
         }
-
-        mouseMoved(mouseEvent);
+        if (!isDragging) {
+            isDragging = true;
+            lastMousePos = pressPosition;
+            setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR));
+        }
+        conf.getOffset().translate(mouseEvent.getX() - lastMousePos.x, mouseEvent.getY() - lastMousePos.y);
+        lastMousePos = mouseEvent.getPoint();
         mapPanel.repaint();
     }
 
     /**
-     * Updates the last-known mouse position and, when the "Tooltips" display option is enabled, builds and sets an
-     * HTML tooltip showing the influence breakdown (house name/color and percentage of conquest points) for the
-     * planet nearest the cursor. Otherwise clears the tooltip.
-     * <p>
-     * Note: if no planet is currently visible under any filter, {@link #nearestNeighbour} returns {@code null} and
-     * {@code planet.getName()} below will throw a {@link NullPointerException}.
+     * Shows the influence on the planet near the mouse as a tooltip, if the player wants tooltips.
      *
      * @see MouseMotionListener#mouseMoved(MouseEvent)
      */
     @Override
     public void mouseMoved(MouseEvent mouseEvent) {
+        lastMousePos = mouseEvent.getPoint();
+        Planet planet = conf.getDisplay()[MapLayer.TOOLTIPS.ordinal()] ?
+                              findPlanetAt(mouseEvent, TOOLTIP_DISTANCE) :
+                              null;
+        setToolTipText((planet == null) ? null : createToolTip(planet));
+    }
 
-        if (lastMousePos == null) {
-            lastMousePos = new Point(mouseEvent.getX(), mouseEvent.getY());
-        } else {
-            lastMousePos.x = mouseEvent.getX();
-            lastMousePos.y = mouseEvent.getY();
+    private String createToolTip(Planet planet) {
+        StringBuilder rows = new StringBuilder();
+        for (House house : planet.getInfluence().getHouses()) {
+            String color = (house == null) ? client.getServerConfigs("DisputedPlanetColor") : house.getHouseColor();
+            String name = (house == null) ? MESSAGES.getString("nobody") : house.getName();
+            int influence = planet.getInfluence().getInfluence((house == null) ? -1 : house.getId());
+            rows.append(MessageFormat.format(MESSAGES.getString("toolTip.faction"),
+                  ClientTheme.readableHtml(color, "ToolTip.background"), name,
+                  (100 * influence) / Math.max(1, planet.getConquestPoints())));
         }
-
-        if (conf.getDisplay()[DISPLAY_TOOLTIPS]) {
-
-            Planet planet = nearestNeighbour(scr2mapX(mouseEvent.getX()), scr2mapY(mouseEvent.getY()));
-            StringBuilder result = new StringBuilder(String.format("<html><center><b><u>%s</b></u></center>", planet.getName()));
-            result.append("<TABLE CELLPADDING=1 CELLSPACING=1>");
-
-            for (House house : planet.getInfluence().getHouses()) {
-                String color = client.getServerConfigs("DisputedPlanetColor");
-                String name = "None";
-                int id = -1;
-
-                if (house != null) {
-                    color = house.getHouseColor();
-                    name = house.getName();
-                    id = house.getId();
-                }
-                color = ClientTheme.readableHtml(color, "ToolTip.background");
-
-                result.append(String.format("<TR><TD><font color=%s>%s</font></TD><TD>%s%%</TD></TR>", color, name, Math.floor((double) (100 *
-                                                                                                                    planet.getInfluence()
-                                                                                                                          .getInfluence(
-                                                                                                                                id)) /
-                                                                                                          planet.getConquestPoints())));
-            }
-            result.append("</TABLE></html>");
-
-            setToolTipText(result.toString());
-        } else {
-            setToolTipText(null);
-        }
+        return MessageFormat.format(MESSAGES.getString("toolTip"), planet.getName(), rows);
     }
 
     /**
@@ -1322,21 +1289,54 @@ public class InnerStellarMap extends JComponent
     }
 
     /**
-     * Zooms the map in/out by adjusting the map panel's zoom slider by 3 units per wheel-rotation "click", then, if
-     * a planet is currently selected, re-centers the view on it at the new scale so zooming keeps the selection
-     * centered.
+     * Zooms the map in or out. The place under the mouse stays where it is.
      *
      * @see MouseWheelListener#mouseWheelMoved(MouseWheelEvent)
      */
     @Override
     public void mouseWheelMoved(MouseWheelEvent mouseWheelEvent) {
-        mapPanel.getSlider().setValue(mapPanel.getSlider().getValue() + mouseWheelEvent.getWheelRotation() * 3);
-        if (selectedPlanet != null) {
-            conf.getOffset().setLocation(-selectedPlanet.getPosition().x * conf.getScale(),
-                  selectedPlanet.getPosition().y * conf.getScale());
+        zoom(Math.pow(ZOOM_STEP, -mouseWheelEvent.getPreciseWheelRotation()), mouseWheelEvent.getPoint());
+    }
+
+    /** Zooms in; the middle of the map stays where it is. */
+    public void zoomIn() {
+        zoom(ZOOM_STEP * ZOOM_STEP, new Point(getWidth() / 2, getHeight() / 2));
+    }
+
+    /** Zooms out; the middle of the map stays where it is. */
+    public void zoomOut() {
+        zoom(1 / (ZOOM_STEP * ZOOM_STEP), new Point(getWidth() / 2, getHeight() / 2));
+    }
+
+    private void zoom(double factor, Point anchor) {
+        Point2D position = createView().toMap(anchor.x, anchor.y);
+        conf.setScale(limitScale(conf.getScale() * factor));
+        conf.getOffset().setLocation(anchor.x - (getWidth() / 2.0) - (position.getX() * conf.getScale()),
+              (anchor.y - (getHeight() / 2.0)) + (position.getY() * conf.getScale()));
+        mapPanel.repaint();
+    }
+
+    private double limitScale(double scale) {
+        return Math.clamp(scale, SCALE_DIVIDEND / conf.getReverseScaleMax(),
+              SCALE_DIVIDEND / conf.getReverseScaleMin());
+    }
+
+    /** Shows all worlds that the filters do not hide. */
+    public void showAllWorlds() {
+        updatePainter();
+        Rectangle2D bounds = null;
+        for (MapWorld world : painter.getWorlds()) {
+            Rectangle2D position = new Rectangle2D.Double(world.x(), world.y(), 1, 1);
+            bounds = (bounds == null) ? position : bounds.createUnion(position);
+        }
+        if (bounds != null) {
+            double border = 2 * TerritoryMap.HEX_SIZE;
+            conf.setScale(limitScale(Math.min(getWidth() / (bounds.getWidth() + border),
+                  getHeight() / (bounds.getHeight() + border))));
+            conf.getOffset().setLocation(-bounds.getCenterX() * conf.getScale(),
+                  bounds.getCenterY() * conf.getScale());
             mapPanel.repaint();
         }
-
     }
 
     /**
@@ -1392,7 +1392,7 @@ public class InnerStellarMap extends JComponent
         mapPanel.repaint();
 
         // save display settings
-        for (int i = 0; i < displayStr.length; ++i) {
+        for (int i = 0; i < display.length; ++i) {
             conf.getDisplay()[i] = display[i].isSelected();
         }
 
@@ -1411,6 +1411,7 @@ public class InnerStellarMap extends JComponent
 
         client.getConfig().setParam(FILTER_SETTING, filterString.toString());
         client.getConfig().saveConfig();
+        mapPanel.updateControls();
     }
 
     /**
@@ -1423,7 +1424,9 @@ public class InnerStellarMap extends JComponent
      * @param changes map of planet id to the influence delta fetched from the server
      */
     public void dataFetched(Map<Integer, Influences> changes) {
-        for (int id : changes.keySet()) {
+        dataVersion.incrementAndGet();
+        // the client hands over the same changes that are already here
+        for (int id : (changes == changesSinceLastRefresh) ? Set.<Integer>of() : changes.keySet()) {
             try {
                 Influences addInfluences = changes.get(id);
                 Influences oldInfluences = changesSinceLastRefresh.get(id);
@@ -1441,6 +1444,11 @@ public class InnerStellarMap extends JComponent
                 LOGGER.error(ex, "Error with Planet: {}", client.getData().getPlanet(id).getName());
             }
         }
+        // the lock of the client is held here, so do not wait for the window
+        WindowThread.run(() -> {
+            mapPanel.updateControls();
+            mapPanel.repaint();
+        });
     }
 
     /**
@@ -1449,31 +1457,4 @@ public class InnerStellarMap extends JComponent
     public Map<Integer, Influences> getChangesSinceLastRefresh() {
         return changesSinceLastRefresh;
     }
-
-    /**
-     * A cache for image icons. key=filename(String), value=ImageIcon
-     */
-    private static class IconProvider extends TreeMap<String, ImageIcon> {
-        /**
-         *
-         */
-        @Serial
-        private static final long serialVersionUID = 4594828039895948331L;
-
-        /**
-         * Returns the cached icon for the given file path, loading and caching it via {@code new ImageIcon(key)} on
-         * first request. The cache is never evicted, so every unique path loaded during the session stays in memory.
-         *
-         * @param key the icon's file path, also used as the cache key
-         *
-         * @return the (possibly newly-loaded) icon for that path
-         */
-        public ImageIcon get(String key) {
-            if (!containsKey(key)) {
-                put(key, new ImageIcon(key));
-            }
-            return super.get(key);
-        }
-    }
-
 }

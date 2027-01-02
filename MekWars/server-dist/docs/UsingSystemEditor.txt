@@ -1,5 +1,5 @@
 1) make sure you have the correct access level.
-2) right click on the planet to edit, select Vertigos tool
+2) right click on the planet to edit, select System Editor
 3) fill out the changes you wish to make (add factories, remove factories, change terrain/advancedTerrain)
 4) click save
 5) exit the tool

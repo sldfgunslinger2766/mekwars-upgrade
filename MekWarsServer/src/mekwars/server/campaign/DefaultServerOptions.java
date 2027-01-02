@@ -967,6 +967,8 @@ public class DefaultServerOptions {
         // Disputed plants
         defaults.setProperty("DisputedPlanetColor", "999999");
         defaults.setProperty("MinPlanetOwnerShip", "50");
+        // the share of the influence in a hex of the map, in percent, that a faction needs to own it
+        defaults.setProperty("TerritoryMajority", "75");
 
         // Advanced Repair
         defaults.setProperty("UseAdvanceRepair", "false");

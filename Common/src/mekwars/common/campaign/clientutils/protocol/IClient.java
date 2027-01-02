@@ -333,6 +333,12 @@ public interface IClient {
     void refreshData();
 
     /**
+     * Asks the server what has changed on the map since the last time, and shows it. This waits for the server, so it must
+     * not run in the thread of the windows or hold any locks.
+     */
+    default void updateMap() {}
+
+    /**
      * Asks the server which boards it has, see {@link mekwars.common.StaticMap}.
      *
      * @return the paths of the boards in the {@code data/boards} folder of the server; empty if it did not send them,

@@ -39,12 +39,15 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
+import java.awt.Frame;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.awt.font.TextAttribute;
 import java.util.Locale;
 import java.util.Map;
@@ -96,15 +99,26 @@ public final class ConsoleDialog {
         if (isConsole && (pane.getIcon() == null)) {
             pane.setIcon(new SignIcon(pane.getMessageType()));
         }
-        JDialog dialog = pane.createDialog(null, title);
         if (!isConsole) {
-            return dialog;
+            return pane.createDialog(null, title);
         }
 
-        // the frame can only be taken away while there is no window of the system
-        dialog.dispose();
+        // Not JOptionPane.createDialog: its window has the frame of the system. Taking that away would close the window
+        // for a moment, and then the buttons of the pane no longer close it.
+        JDialog dialog = new JDialog((Frame) null, title, true);
         dialog.setUndecorated(true);
         dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        pane.addPropertyChangeListener(JOptionPane.VALUE_PROPERTY, event -> {
+            if (!JOptionPane.UNINITIALIZED_VALUE.equals(event.getNewValue())) {
+                dialog.dispose();
+            }
+        });
+        dialog.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowOpened(WindowEvent event) {
+                pane.selectInitialValue();
+            }
+        });
         Color line = UIManager.getColor(LINE);
         pane.setBorder(BorderFactory.createEmptyBorder(14, 16, 12, 16));
         JPanel content = new JPanel(new BorderLayout());

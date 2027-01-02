@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -33,7 +33,13 @@
 package mekwars.common.gui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import javax.swing.JButton;
+import javax.swing.JPanel;
+
+import megamek.client.ui.dialogs.unitSelectorDialogs.EntityReadoutPanel;
 import megamek.common.enums.Gender;
 import megamek.common.units.BipedMek;
 import megamek.common.units.Crew;
@@ -62,5 +68,28 @@ class UnitDetailsTest {
         Entity unitWithoutCrew = createUnit("", 4, 5);
         unitWithoutCrew.setCrew(null);
         assertEquals("Atlas AS7-D", UnitDetails.getTitleWithPilot(unitWithoutCrew));
+    }
+
+    @Test
+    void arrowsOnlyShowIfThereAreSeveralPictures() {
+        JPanel window = new JPanel();
+        EntityReadoutPanel readout = new EntityReadoutPanel();
+        JButton arrow = new JButton("<");
+        arrow.setEnabled(false);
+        readout.add(arrow);
+        JButton otherButton = new JButton("<");
+        otherButton.setEnabled(false);
+        window.add(readout);
+        window.add(otherButton);
+
+        UnitDetails.hideUselessArrows(window, false);
+        assertFalse(arrow.isVisible());
+        assertTrue(otherButton.isVisible());
+
+        arrow.setEnabled(true);
+        assertTrue(arrow.isVisible());
+
+        arrow.setEnabled(false);
+        assertFalse(arrow.isVisible());
     }
 }

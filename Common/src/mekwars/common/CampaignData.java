@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2004 MekWars
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -46,10 +46,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.TreeMap;
 import java.util.Vector;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.stream.Collectors;
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
@@ -447,6 +449,28 @@ public class CampaignData implements TerrainProvider {
      */
     public void clearPlanets() {
         planets.clear();
+    }
+
+    /**
+     * Replaces all planets. Code that uses them at the same time never finds the list empty.
+     *
+     * @param newPlanets the new planets
+     */
+    public void replacePlanets(Collection<Planet> newPlanets) {
+        newPlanets.forEach(this::addPlanet);
+        Set<Integer> ids = newPlanets.stream().map(Planet::getId).collect(Collectors.toSet());
+        planets.keySet().retainAll(ids);
+    }
+
+    /**
+     * Replaces all factions. Code that uses them at the same time never finds the list empty.
+     *
+     * @param newHouses the new factions
+     */
+    public void replaceHouses(Collection<House> newHouses) {
+        newHouses.forEach(this::addHouse);
+        Set<Integer> ids = newHouses.stream().map(House::getId).collect(Collectors.toSet());
+        factions.keySet().retainAll(ids);
     }
 
     /**

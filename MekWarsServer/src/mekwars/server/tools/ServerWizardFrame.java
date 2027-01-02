@@ -840,6 +840,8 @@ class ServerWizardFrame extends JFrame {
         progressWindow = new ServerProgressWindow(settings.name(), splashPicture, this::cancel);
         progressWindow.setVisible(true);
         setVisible(false);
+        // the system can put another program in front when the wizard disappears
+        progressWindow.toFront();
         new SwingWorker<String, String>() {
             @Override
             protected String doInBackground() throws Exception {

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -170,7 +170,7 @@ public class EnrollCommand implements Command {
         }
 
         CampaignMain.campaignMain.doLoginPlayer(Username);
-        registerAdministrator(newPlayer);
+        registerAdministrator(Username, DATA);
         if (SinglePlayerFactions.isSinglePlayerServer()) {
             CampaignMain.campaignMain.toUser("AM:" + MESSAGES.getString("faction.howToFound"), Username, true);
         }
@@ -183,13 +183,21 @@ public class EnrollCommand implements Command {
 
     }//end process()
 
-    /** The administrator of the server creation wizard has signed on with the right password, or would not be here. */
-    private static void registerAdministrator(SPlayer player) {
-        FirstAdministrator administrator = FirstAdministrator.read(DATA);
-        boolean isAdministrator = (administrator != null) && administrator.hasName(player.getName())
-                                        && CampaignMain.campaignMain.getServer().isAdmin(player.getName());
-        if (isAdministrator) {
-            administrator.register(player, DATA);
+    /**
+     * Registers the administrator of the server creation wizard, who has signed on with the right password, or would not
+     * be here. Call this after the login: it reads the player from their file, so the object from before the login is not
+     * the one that the server saves later.
+     *
+     * @param username the name of the player
+     * @param data     the data folder of the server
+     */
+    static void registerAdministrator(String username, Path data) {
+        FirstAdministrator administrator = FirstAdministrator.read(data);
+        boolean isAdministrator = (administrator != null) && administrator.hasName(username)
+                                        && CampaignMain.campaignMain.getServer().isAdmin(username);
+        SPlayer player = isAdministrator ? CampaignMain.campaignMain.getPlayer(username) : null;
+        if (player != null) {
+            administrator.register(player, data);
         }
     }
 
