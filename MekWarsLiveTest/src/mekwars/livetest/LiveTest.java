@@ -208,6 +208,7 @@ public final class LiveTest {
               "UseFronts=true", "FrontOpposingPercent=999",
               "BotDefenseEnabled=true", "BotDefenseDelay=20", "BotOnlyOperations=BotStrike", "BotHostMode=Process",
               "BotHostJoinTimeout=" + SECONDS_TO_RETURN, "DisconnectionAddUnitsDestroyed=0", "DisconnectionAddUnitsSalvage=1");
+        useOpposingPercentOfServer(folder("server").resolve("data/fronts/tracks.xml"));
         String operation = String.join("\n", "MinAttackerBV=0", "MaxAttackerBV=50000", "MaxBVDifference=50000",
               "BaseAttackerPayExperience=20", "BaseDefenderPayExperience=20",
               "BaseAttackerSalvagePercent=100", "BaseDefenderSalvagePercent=100", "");
@@ -225,6 +226,16 @@ public final class LiveTest {
         writeClientSettings("client2", DEFENDER, DEFENDER_PORT, router.getServerAddress());
         // The update has to bring this file back
         Files.deleteIfExists(folder("client").resolve("MekWarsAdmin.jar"));
+    }
+
+    /** Most tracks allow the second army only the size of the first one. Then the lots would decide whether it can fight. */
+    private static void useOpposingPercentOfServer(Path tracks) throws IOException {
+        String text = Files.readString(tracks);
+        String changed = text.replaceAll(" opposingPercent=\"\\d+\"", "");
+        if (changed.equals(text)) {
+            throw new IOException("The tracks have no size for the second army: " + tracks);
+        }
+        Files.writeString(tracks, changed);
     }
 
     private Path folder(String name) {
