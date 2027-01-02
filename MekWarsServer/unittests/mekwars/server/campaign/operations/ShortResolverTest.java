@@ -66,6 +66,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.UnaryOperator;
 
 import megamek.common.CriticalSlot;
+import megamek.common.SimpleTechLevel;
 import megamek.common.interfaces.IEntityRemovalConditions;
 import megamek.common.units.BipedMek;
 import megamek.common.units.Mek;
@@ -643,6 +644,64 @@ class ShortResolverTest {
         verify(hanse).addSupportPoints(500);
         assertTrue(contracts.get(romano).get().earned() <= 125);
         assertEquals(0, contracts.get(romano).get().battlesLeft());
+    }
+
+    /** The winner gets SP, and the unit of the enemy leaves the campaign; the pilot stays with the owner. */
+    @Test
+    void theEmployerTakesTheSalvageOfTheEnemy() {
+        useContracts();
+        set("BaseAttackerSalvagePercent", 0);
+        giveEntity(hanse.getUnit(1), 1000);
+        giveEntity(romano.getUnit(2), 1600);
+
+        resolve("Hanse", unit(1, "Hanse", SALVAGE), unit(2, "Romano", SALVAGE));
+
+        // a quarter of the BV: half of it is the selling price, and the share is 50 percent
+        verify(hanse).addSupportPoints(400);
+        verify(hanse).addSupportPoints(500);
+        verify(hanse, never()).addUnit(any(SUnit.class), anyBoolean());
+        verify(hanse, never()).removeUnit(anyInt(), anyBoolean());
+        verify(romano).removeUnit(2, false);
+        assertTrue(messageTo("hanse").contains("Your share: 400 SP"), messageTo("hanse"));
+        assertTrue(messageTo("romano").contains("has taken your"), messageTo("romano"));
+        assertFalse(messageTo("romano").contains("utterly destroyed"), messageTo("romano"));
+    }
+
+    @ParameterizedTest(name = "draw: {0}")
+    @CsvSource({ "true", "false" })
+    void everybodyKeepsTheirUnitsWithoutARightToSalvage(boolean isDraw) {
+        Map<SPlayer, AtomicReference<PlayerContract>> contracts = useContracts();
+        set("BaseAttackerSalvagePercent", 100);
+        set("BaseDefenderSalvagePercent", 100);
+        if (!isDraw) {
+            // a battle beyond those of the contract
+            contracts.get(hanse).updateAndGet(PlayerContract::withoutBattlesLeft);
+        }
+
+        resolve(isDraw ? "DRAW" : "Hanse", unit(1, "Hanse", SALVAGE), unit(2, "Romano", SALVAGE));
+
+        verify(hanse, never()).removeUnit(anyInt(), anyBoolean());
+        verify(romano, never()).removeUnit(anyInt(), anyBoolean());
+        assertTrue(messageTo("romano").contains("You recovered your"), messageTo("romano"));
+    }
+
+    @Test
+    void theRulesOfTheOperationCanProtectTheUnits() {
+        useContracts();
+        set("DefenderAlwaysSalvagesOwnUnits", true);
+
+        resolve("Hanse", unit(1, "Hanse", SURVIVED), unit(2, "Romano", SALVAGE));
+
+        verify(romano, never()).removeUnit(anyInt(), anyBoolean());
+        verify(hanse).addSupportPoints(500);
+    }
+
+    private static void giveEntity(SUnit unit, int battleValue) {
+        Mek mek = mock(Mek.class);
+        when(mek.calculateBattleValue(true, true)).thenReturn(battleValue);
+        when(mek.getWeight()).thenReturn(50.0);
+        when(mek.getStaticTechLevel()).thenReturn(SimpleTechLevel.STANDARD);
+        when(unit.getEntity()).thenReturn(mek);
     }
 
     @Test

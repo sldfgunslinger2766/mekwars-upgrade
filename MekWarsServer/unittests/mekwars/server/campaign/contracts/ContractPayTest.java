@@ -47,13 +47,17 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.UnaryOperator;
 
+import megamek.common.SimpleTechLevel;
+import megamek.common.units.Mek;
 import mekwars.common.chaos.BattleRules.Outcome;
 import mekwars.common.chaos.ChaosRules;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SHouse;
 import mekwars.server.campaign.SPlayer;
+import mekwars.server.campaign.SUnit;
 import mekwars.server.campaign.TestCampaign;
 import mekwars.server.campaign.chaos.PlayerPoints;
+import mekwars.server.campaign.contracts.ContractSalvage.Claim;
 import mekwars.server.campaign.operations.ShortOperation;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -181,6 +185,43 @@ class ContractPayTest {
         assertEquals((2 * (400 - 500)) - 150, getGain());
         assertEquals(800, contract.get().earned());
         assertTrue(campaign.messages().getLast().contains("You have 650 SP"), campaign.messages().toString());
+    }
+
+    @Test
+    void theEmployerTakesTheSalvageOnlyInBattlesOfTheContract() {
+        assertEquals(Claim.NONE, ContractSalvage.getClaim(hanse));
+        campaign.set("MissionsBetweenContracts", true);
+        assertEquals(Claim.NONE, ContractSalvage.getClaim(hanse));
+        campaign.set("MissionSalvage", true);
+        assertEquals(Claim.OPERATION, ContractSalvage.getClaim(hanse));
+
+        sign(0, 1);
+        contract.updateAndGet(PlayerContract::withNextMonth);
+        assertEquals(Claim.NONE, ContractSalvage.getClaim(hanse));
+        contract.updateAndGet(PlayerContract::withNextMonth);
+        assertEquals(Claim.EMPLOYER, ContractSalvage.getClaim(hanse));
+
+        campaign.set("UseContracts", false);
+        assertEquals(Claim.OPERATION, ContractSalvage.getClaim(hanse));
+        assertEquals(Claim.OPERATION, ContractSalvage.getClaim(campaign.mockPlayer("[Bot] Liao", mock(SHouse.class))));
+    }
+
+    /** The example of the book: 3,000 BV sell for 1,500 SP, and with 50 percent the player gets 750 SP. */
+    @Test
+    void theShareIsAPartOfTheSellingPrice() {
+        sign(1);
+        contract.updateAndGet(PlayerContract::withNextMonth);
+        Mek mek = mock(Mek.class);
+        when(mek.calculateBattleValue(true, true)).thenReturn(3000);
+        when(mek.getWeight()).thenReturn(100.0);
+        when(mek.getStaticTechLevel()).thenReturn(SimpleTechLevel.STANDARD);
+        SUnit unit = mock(SUnit.class);
+        when(unit.getEntity()).thenReturn(mek);
+
+        assertEquals(750, ContractSalvage.pay(hanse, unit));
+
+        assertEquals(750, getGain());
+        assertEquals(750, contract.get().earned());
     }
 
     @Test
