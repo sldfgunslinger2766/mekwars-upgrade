@@ -33,11 +33,14 @@
 
 package mekwars.updaters;
 
+import java.awt.Font;
+import java.awt.Toolkit;
 import java.util.Locale;
 import java.util.Properties;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.plaf.ColorUIResource;
+import javax.swing.plaf.FontUIResource;
 import javax.swing.plaf.metal.DefaultMetalTheme;
 import javax.swing.plaf.metal.MetalLookAndFeel;
 
@@ -59,6 +62,16 @@ class DarkTheme extends DefaultMetalTheme {
     private static final ColorUIResource BORDER = new ColorUIResource(0x585F65);
     private static final ColorUIResource FOCUS = new ColorUIResource(0xBDCFE0);
     private static final ColorUIResource SELECTION = new ColorUIResource(0x4A5158);
+
+    /** The font of messages in Windows, which the themes of the client use as well */
+    private static final String SYSTEM_FONT = "win.messagebox.font";
+
+    private final FontUIResource font = findFont();
+
+    private static FontUIResource findFont() {
+        return (Toolkit.getDefaultToolkit().getDesktopProperty(SYSTEM_FONT) instanceof Font systemFont)
+                     ? new FontUIResource(systemFont) : new FontUIResource(Font.SANS_SERIF, Font.PLAIN, 12);
+    }
 
     /**
      * Activates the dark colors unless the player has chosen a light theme in the client.
@@ -100,6 +113,21 @@ class DarkTheme extends DefaultMetalTheme {
     @Override
     public String getName() {
         return "MekWars Dark";
+    }
+
+    @Override
+    public FontUIResource getControlTextFont() {
+        return font;
+    }
+
+    @Override
+    public FontUIResource getSystemTextFont() {
+        return font;
+    }
+
+    @Override
+    public FontUIResource getUserTextFont() {
+        return font;
     }
 
     @Override

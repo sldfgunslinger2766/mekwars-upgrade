@@ -133,6 +133,14 @@ class ClientThemeTest {
     }
 
     @Test
+    void consoleTitlesHaveTheFontOfHeadings() {
+        ClientTheme.apply(ConsoleLaf.Steel.class.getName());
+        assertEquals(WindowParts.createHeading("Test").getFont(), UIManager.getFont("TitlePane.font"));
+        assertEquals(UIManager.getFont("TitlePane.font"), UIManager.getFont("TitledBorder.font"));
+        assertEquals(WindowParts.getAccentColor(), UIManager.getColor("TitlePane.foreground"));
+    }
+
+    @Test
     void darkThemesReverseShades() throws Exception {
         UIManager.setLookAndFeel(ClientTheme.DEFAULT_THEME);
         int lightUnit = ClientTheme.adaptBackground(PALE_GREY).getRed();

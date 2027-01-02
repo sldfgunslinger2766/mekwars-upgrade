@@ -19,6 +19,7 @@ New MM 0.49
     Reserve and Active set UseReserveAndActive, off by default (Misc Options). Only the names change, not the rules.
   - Operators can choose the picture of the splash screen in the Server Creation Wizard.
   - The map no longer shows all planets as changed after a restart of the server.
+  - The login window opens again if the address of the server does not exist.
   - The question whether a server is the right one is easier to understand.
 + Operations with the "deep" deployment zones (Northwest (Deep) and so on in the operation editor) work again. MegaMek no
   longer has such zones, so units had nowhere to deploy. They start in 3 rows of hexes again, a fifth of the map away from

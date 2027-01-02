@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -192,7 +192,7 @@ public final class SignOnDialog implements java.awt.event.ActionListener {
             client.setPassword(new String(passwordField.getPassword()));
             client.getConfig().setParam("SERVERPORT", chatPortField.getText());
             client.getConfig().setParam("DATAPORT", dataPortField.getText());
-            client.getConfig().setParam("SERVERIP", ipaddressField.getText());
+            client.getConfig().setParam("SERVERIP", ipaddressField.getText().trim());
         }
 
         //not ok with signing on? ok. quit!

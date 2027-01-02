@@ -35,6 +35,7 @@ package mekwars.common.gui;
 
 import java.io.Serial;
 import java.util.Properties;
+import javax.swing.UIDefaults;
 
 import com.formdev.flatlaf.FlatDarkLaf;
 
@@ -97,6 +98,16 @@ public abstract class ConsoleLaf extends FlatDarkLaf {
     protected Properties getAdditionalDefaults() {
         Properties defaults = new Properties();
         color.getPalette().forEach((name, rgb) -> defaults.setProperty("@" + name, String.format("#%06X", rgb)));
+        return defaults;
+    }
+
+    /** Gives the titles of windows and of frames in them the font of the headings. */
+    @Override
+    public UIDefaults getDefaults() {
+        UIDefaults defaults = super.getDefaults();
+        UIDefaults.ActiveValue headingFont = table -> WindowParts.createConsoleHeadingFont(table.getFont("Label.font"));
+        defaults.put("TitlePane.font", headingFont);
+        defaults.put("TitledBorder.font", headingFont);
         return defaults;
     }
 

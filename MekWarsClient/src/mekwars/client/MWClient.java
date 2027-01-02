@@ -54,7 +54,10 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.nio.file.Path;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -317,7 +320,7 @@ public final class MWClient extends GameHost implements IClient {
                 }
 
                 trace.nextStep("Wait for the player");
-                new SignOnDialog(this);
+                signOn();
 
                 if (splash != null) {
                     splash.setStatus(splash.STATUS_FETCHING_DATA);
@@ -2368,6 +2371,35 @@ public final class MWClient extends GameHost implements IClient {
     @Override
     public void setWaiting(boolean waiting) {
         waitingOnCommand = waiting;
+    }
+
+    /** Asks the player for the name and the server, again and again until the address of the server exists. */
+    private void signOn() {
+        new SignOnDialog(this);
+        while (!isKnownAddress(getConfigParam("SERVERIP"))) {
+            JOptionPane.showMessageDialog(null,
+                  MessageFormat.format(MESSAGES.getString("unknownServerAddress"), getConfigParam("SERVERIP")),
+                  MESSAGES.getString("connectionError"), JOptionPane.ERROR_MESSAGE);
+            new SignOnDialog(this);
+        }
+    }
+
+    /**
+     * @param address the IP address or the name of a computer
+     *
+     * @return {@code true} if there is such a computer, whether it answers or not
+     */
+    static boolean isKnownAddress(String address) {
+        if (address.isBlank()) {
+            return false;
+        }
+        try {
+            InetAddress.getByName(address.trim());
+            return true;
+        } catch (UnknownHostException exception) {
+            LOGGER.warn("The address of the server is unknown");
+            return false;
+        }
     }
 
     /**

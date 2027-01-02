@@ -52,6 +52,7 @@ package mekwars.updaters;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Image;
 import java.awt.font.TextAttribute;
 import java.io.File;
@@ -117,7 +118,7 @@ public class SplashWindow {
     /** Arranges the content like the splash window of the client, which the updater cannot use. */
     static JPanel createContent(JLabel status, JProgressBar progress) {
         JLabel heading = new JLabel(MESSAGES.getString("heading"));
-        heading.setFont(heading.getFont().deriveFont(Map.of(TextAttribute.TRACKING, LETTER_SPACING)));
+        heading.setFont(heading.getFont().deriveFont(Font.BOLD).deriveFont(Map.of(TextAttribute.TRACKING, LETTER_SPACING)));
 
         ImageIcon image = new ImageIcon(findPicture(new File("data/images")).getPath());
         image.setImage(image.getImage().getScaledInstance(IMAGE_SIZE, IMAGE_SIZE, Image.SCALE_SMOOTH));

@@ -78,14 +78,22 @@ public final class WindowParts {
     }
 
     /**
+     * @param font the font of normal text
+     *
+     * @return the font of headings in the console style
+     */
+    static Font createConsoleHeadingFont(Font font) {
+        return font.deriveFont(Font.BOLD).deriveFont(Map.of(TextAttribute.TRACKING, LETTER_SPACING));
+    }
+
+    /**
      * @param text the text of a heading; the console style shows it in spaced capitals
      *
      * @return a small heading
      */
     public static JLabel createHeading(String text) {
         JLabel label = new JLabel(isConsole() ? text.toUpperCase(Locale.getDefault()) : text);
-        Font font = label.getFont().deriveFont(Font.BOLD);
-        label.setFont(isConsole() ? font.deriveFont(Map.of(TextAttribute.TRACKING, LETTER_SPACING)) : font);
+        label.setFont(isConsole() ? createConsoleHeadingFont(label.getFont()) : label.getFont().deriveFont(Font.BOLD));
         label.setForeground(getAccentColor());
         return label;
     }

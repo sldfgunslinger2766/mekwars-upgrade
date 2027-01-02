@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -49,7 +49,6 @@
 
 package mekwars.common.gui.dialogs;
 
-import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
@@ -108,6 +107,8 @@ import mekwars.common.util.UnitUtils;
  * refreshed unit snapshot after server-side unit state changes (e.g. a previous repair job completing).
  */
 public class AdvancedRepairDialog extends JFrame implements ActionListener, MouseListener, KeyListener, ChangeListener {
+    /** Small, because all parts of a unit are visible at once */
+    private static final float SLOT_FONT_SIZE = 10;
     private static final ResourceBundle MESSAGES =
           ResourceBundle.getBundle("mekwars.common.gui.dialogs.AdvancedRepairDialog");
 
@@ -450,7 +451,7 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
                 ArmorSlotList.addKeyListener(this);
                 ArmorSlotList.setVisibleRowCount(armorNames.size());
                 ArmorSlotList.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
-                ArmorSlotList.setFont(new java.awt.Font("Arial", java.awt.Font.PLAIN, 10));
+                ArmorSlotList.setFont(ArmorSlotList.getFont().deriveFont(SLOT_FONT_SIZE));
                 // Name encodes the location index (e.g. "armor3") so mouseClicked() can parse it back out.
                 ArmorSlotList.setName(String.format("armor%s", location));
                 // Route this location's armor list into the correct sub-panel (one per Mek location constant)
@@ -605,7 +606,7 @@ public class AdvancedRepairDialog extends JFrame implements ActionListener, Mous
                 CriticalSlotList.addKeyListener(this);
                 CriticalSlotList.setVisibleRowCount(critNames.size());
                 CriticalSlotList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-                CriticalSlotList.setFont(new Font("Arial", java.awt.Font.PLAIN, 10));
+                CriticalSlotList.setFont(CriticalSlotList.getFont().deriveFont(SLOT_FONT_SIZE));
                 // Name is just the raw location index (contrast with ArmorSlotList's "armor<n>" naming), so
                 // mouseClicked() can tell crit lists and armor lists apart by whether the name starts with "armor".
                 CriticalSlotList.setName(Integer.toString(location));
