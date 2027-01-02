@@ -586,14 +586,11 @@ public final class LiveTest {
         waitForState(attacker, "month=3 downtime=false");
     }
 
-    /** The player is the only human in this battle, so nobody else has to agree to a Game Master. */
+    /** The player stands still until the bot has hit a unit, and then gives up. */
     private void damageUnit() throws IOException, InterruptedException {
         int experience = getExperience(attacker);
         startBattleWithBot();
-        attacker.send("say /gm");
-        attacker.waitFor("becomes Game Master", SECONDS_FOR_ANSWER);
-        attacker.send("damage");
-        attacker.waitFor("BATTLE round 3 MOVEMENT", SECONDS_FOR_BATTLE);
+        attacker.waitFor("DAMAGED ", SECONDS_FOR_BATTLE);
         attacker.send("say /victory");
         attacker.waitFor("BATTLE CHAT .*does not give up", SECONDS_FOR_ANSWER);
         attacker.send("say /defeat");

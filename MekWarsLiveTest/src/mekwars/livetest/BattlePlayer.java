@@ -33,8 +33,10 @@
 package mekwars.livetest;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Vector;
 
 import megamek.client.Client;
@@ -55,12 +57,11 @@ final class BattlePlayer {
     private static final int PAUSE_IN_LOBBY = 2_700;
     private static final int LONGEST_WALK = 5;
     private static final int FACINGS = 6;
-    /** Too little to destroy a unit, and a pilot survives a hit to the head */
-    private static final int DAMAGE = 10;
 
     private final Log log;
     private final Map<Client, String> phases = new HashMap<>();
     private final Map<Client, Long> nextAction = new HashMap<>();
+    private final Set<Client> damaged = new HashSet<>();
     private volatile boolean ready = false;
 
     BattlePlayer(Log log) {
@@ -90,6 +91,9 @@ final class BattlePlayer {
         String text = "BATTLE round " + game.getRoundCount() + ' ' + phase + " units " + game.getNoOfEntities();
         if (!text.equals(phases.put(client, text))) {
             log.add(text);
+            if (!damaged.contains(client)) {
+                reportDamage(client, game);
+            }
         }
         long now = System.currentTimeMillis();
         if (now < nextAction.getOrDefault(client, 0L)) {
@@ -114,17 +118,15 @@ final class BattlePlayer {
         }
     }
 
-    /** Lets a bomb from orbit hit an own unit at the end of the round. The player must be the Game Master of the battle. */
-    void damage(Client client) {
-        for (Entity entity : client.getGame().getPlayerEntities(client.getLocalPlayer(), false)) {
-            Coords place = entity.getPosition();
-            if (place != null) {
-                log.add("DAMAGE " + entity.getShortName());
-                client.sendChat("/ob " + (place.getX() + 1) + ' ' + (place.getY() + 1) + ' ' + DAMAGE + " 1");
+    /** Reports the first own unit in a battle that has lost armor. */
+    private void reportDamage(Client client, Game game) {
+        for (Entity entity : game.getPlayerEntities(client.getLocalPlayer(), false)) {
+            if (entity.getTotalArmor() < entity.getTotalOArmor()) {
+                damaged.add(client);
+                log.add("DAMAGED " + entity.getShortName());
                 return;
             }
         }
-        log.add("ERROR in damage: no unit is on the map");
     }
 
     private void sendDone(Client client, long now) {

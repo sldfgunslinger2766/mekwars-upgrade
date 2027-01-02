@@ -157,7 +157,6 @@ final class PlayerCommands implements Runnable {
                 client.startClient(argument, true);
             }
             case "ready" -> battlePlayer.setReady(true);
-            case "damage" -> battlePlayer.damage(findBattle());
             case "exchange" -> exchange(Integer.parseInt(argument));
             case "say" -> {
                 Client battle = findBattle();
