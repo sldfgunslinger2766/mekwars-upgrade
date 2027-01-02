@@ -581,7 +581,9 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
         int height = TabSPane.getHeight();
         placedHeight = 0;
         if (height > 0) {
-            TabSPane.setDividerLocation((int) Math.round(height * mainTabsShare));
+            // a hidden chat stays hidden, whatever the size of the window
+            TabSPane.setDividerLocation(Math.min((int) Math.round(height * mainTabsShare),
+                  height - TabSPane.getDividerSize()));
             placedHeight = height;
         }
     }
@@ -599,7 +601,8 @@ public class CMainPanel extends JPanel implements ChangeListener, ComponentListe
     private void keepTabDivider() {
         int height = TabSPane.getHeight();
         if ((height > 0) && (height == placedHeight) && MainTPane.isVisible() && CommPanel.isVisible()) {
-            mainTabsShare = Math.clamp((double) TabSPane.getDividerLocation() / height, 0, 1);
+            mainTabsShare = TabSPane.isSecondPartHidden() ? 1
+                                  : Math.clamp((double) TabSPane.getDividerLocation() / height, 0, 1);
             if ((newMessages > 0) && !TabSPane.isSecondPartHidden()) {
                 newMessages = 0;
                 updateChatButton();

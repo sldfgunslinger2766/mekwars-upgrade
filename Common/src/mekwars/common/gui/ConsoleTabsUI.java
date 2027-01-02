@@ -46,6 +46,11 @@ public class ConsoleTabsUI extends FlatTabbedPaneUI {
     /** With a scaled screen the first line of a component can lie outside of it, and the outline would lose its top. */
     private static final int TOP_GAP = 2;
 
+    /** @return the height of the outline of a tab, for buttons that are in rows near the tabs */
+    public static int getVisibleTabHeight() {
+        return UIManager.getInt("TabbedPane.tabHeight") - TOP_GAP;
+    }
+
     /**
      * Swing calls this method by its name.
      *

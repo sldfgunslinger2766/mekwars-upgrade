@@ -260,6 +260,20 @@ class CMainPanelTest {
         });
     }
 
+    @Test
+    void hiddenChatStaysHiddenInALargerWindow() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            CMainPanel panel = createConnectedPanel();
+            resize(panel, 1000, 700);
+            JSplitPane parts = panel.getTabSPane();
+            parts.setDividerLocation(parts.getHeight() - parts.getDividerSize());
+            layOut(panel);
+
+            resize(panel, 1900, 1100);
+            assertEquals(parts.getHeight() - parts.getDividerSize(), parts.getDividerLocation());
+        });
+    }
+
     private static String getTitles(JTabbedPane row) {
         StringBuilder titles = new StringBuilder();
         for (int tab = 0; tab < row.getTabCount(); tab++) {

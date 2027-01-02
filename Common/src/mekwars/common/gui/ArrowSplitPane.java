@@ -63,6 +63,8 @@ public class ArrowSplitPane extends JSplitPane {
     private static final int BUTTON_GAP = 4;
     private static final int ARROW_LENGTH = 7;
     private static final int TEXT_MARGIN = 10;
+    /** A part with no more space than this counts as hidden, because nobody can use it. */
+    private static final int HIDDEN_SIZE = 12;
 
     private String showText = "";
     private String hideText = "";
@@ -107,8 +109,28 @@ public class ArrowSplitPane extends JSplitPane {
         return (getOrientation() == VERTICAL_SPLIT) ? getHeight() : getWidth();
     }
 
+    /** @return the place of the divider that leaves no space for the upper or left part */
+    private int getStart() {
+        return (getOrientation() == VERTICAL_SPLIT) ? getInsets().top : getInsets().left;
+    }
+
+    /** @return the place of the divider that leaves no space for the lower or right part */
+    private int getEnd() {
+        int edge = (getOrientation() == VERTICAL_SPLIT) ? getInsets().bottom : getInsets().right;
+        return getLength() - edge - getDividerSize();
+    }
+
+    /** Swing only shows a hidden part again if the divider is exactly at the edge, which a new window size can change. */
+    private void moveToEdge() {
+        int edge = isSecondPartHidden() ? getEnd() : getStart();
+        if (getDividerLocation() != edge) {
+            setDividerLocation(edge);
+            doLayout();
+        }
+    }
+
     private boolean isFirstPartHidden() {
-        return getDividerLocation() <= ((getOrientation() == VERTICAL_SPLIT) ? getInsets().top : getInsets().left);
+        return getDividerLocation() <= (getStart() + HIDDEN_SIZE);
     }
 
     /** Remembers the sizes, if both parts are visible. */
@@ -131,8 +153,7 @@ public class ArrowSplitPane extends JSplitPane {
 
     /** @return {@code true} if the player has moved the divider so far that the lower or right part has no space */
     public boolean isSecondPartHidden() {
-        int edge = (getOrientation() == VERTICAL_SPLIT) ? getInsets().bottom : getInsets().right;
-        return (getLength() > 0) && (getDividerLocation() >= (getLength() - edge - getDividerSize()));
+        return (getLength() > 0) && (getDividerLocation() >= (getEnd() - HIDDEN_SIZE));
     }
 
     @Override
@@ -247,7 +268,11 @@ public class ArrowSplitPane extends JSplitPane {
                 return;
             }
             boolean isHidden = pane.isFirstPartHidden() || pane.isSecondPartHidden();
-            pane.keepSizes();
+            if (isHidden) {
+                pane.moveToEdge();
+            } else {
+                pane.keepSizes();
+            }
             super.fireActionPerformed(event);
             if (isHidden) {
                 // Swing only knows the last place of the divider, which can be that of a drag or of another window size

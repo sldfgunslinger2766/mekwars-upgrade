@@ -149,7 +149,7 @@ final class PilotPortrait {
             Graphics2D graphics = small.createGraphics();
             graphics.drawImage(scaled, 0, 0, null);
             graphics.dispose();
-            File file = File.createTempFile("mekwars-portrait", ".png");
+            File file = Files.createTempFile("mekwars-portrait", ".png").toFile();
             file.deleteOnExit();
             ImageIO.write(small, "png", file);
             return file.toURI().toString();

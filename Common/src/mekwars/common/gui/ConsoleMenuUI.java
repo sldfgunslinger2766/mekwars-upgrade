@@ -46,7 +46,7 @@ import com.formdev.flatlaf.ui.FlatUIUtils;
 /** The menus of {@link ConsoleLaf}: those in the bar at the top of a window have the same outline as its tabs. */
 public class ConsoleMenuUI extends FlatMenuUI {
     private static final int GAP_X = 2;
-    private static final int GAP_Y = 4;
+    private static final int GAP_Y = 3;
 
     /**
      * Swing calls this method by its name.

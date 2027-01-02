@@ -91,6 +91,24 @@ class ArrowSplitPaneTest {
         });
     }
 
+    /** A new window size can leave the divider a few pixels before the edge. */
+    @ParameterizedTest
+    @ValueSource(ints = { 1, 5, 12 })
+    void partReturnsIfTheDividerIsNotExactlyAtTheEdge(int distance) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            ArrowSplitPane parts = create(JSplitPane.VERTICAL_SPLIT, LENGTH);
+            parts.setDividerLocation(760);
+            parts.setCanHideFirstPart(false);
+            parts.setTexts("Show Chat", "Hide Chat");
+            click(parts);
+            parts.setSize(1050, 1050);
+            parts.setDividerLocation(1050 - parts.getDividerSize() - distance);
+            assertTrue(parts.isSecondPartHidden());
+            click(parts);
+            assertEquals(810, parts.getDividerLocation());
+        });
+    }
+
     private static ArrowSplitPane create(int orientation, int length) {
         ArrowSplitPane parts = new ArrowSplitPane(orientation, new JPanel(), new JPanel());
         parts.setSize(length, length);

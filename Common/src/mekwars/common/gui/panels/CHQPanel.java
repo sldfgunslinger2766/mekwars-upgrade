@@ -46,6 +46,7 @@
 package mekwars.common.gui.panels;
 
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
@@ -54,6 +55,7 @@ import java.text.MessageFormat;
 import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
@@ -61,11 +63,13 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.ScrollPaneConstants;
 
+import com.formdev.flatlaf.FlatClientProperties;
 import megamek.client.ui.WrapLayout;
 import mekwars.common.campaign.CArmy;
 import mekwars.common.campaign.CPlayer;
 import mekwars.common.campaign.CUnit;
 import mekwars.common.campaign.clientutils.protocol.IClient;
+import mekwars.common.gui.ConsoleTabsUI;
 import mekwars.common.gui.adapters.MekTableMouseAdapter;
 import mekwars.common.gui.dialogs.BulkRepairDialog;
 import mekwars.common.gui.dialogs.CamoSelectionDialog;
@@ -268,6 +272,10 @@ public class CHQPanel extends JPanel {
         btnRemoveAllArmies.setText(MESSAGES.getString("removeAllArmies"));
         btnRemoveAllArmies.addActionListener(this::btnRemoveAllArmiesActionPerformed);
         pnlMeksButtons.add(btnRemoveAllArmies);
+        for (Component button : pnlMeksButtons.getComponents()) {
+            ((JComponent) button).putClientProperty(FlatClientProperties.MINIMUM_HEIGHT,
+                  ConsoleTabsUI.getVisibleTabHeight());
+        }
         pnlMeksButtons.validate();
         pnlMeksButtons.repaint();
     }
