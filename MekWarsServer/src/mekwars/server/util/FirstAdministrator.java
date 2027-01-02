@@ -43,6 +43,9 @@ import java.util.Properties;
 import jakarta.annotation.Nullable;
 import megamek.logging.MMLogger;
 import mekwars.common.util.StringUtils;
+import mekwars.server.MWChatServer.auth.IAuthenticator;
+import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.SPlayer;
 
 /**
  * The administrator whom the operator names in the server creation wizard. The campaign has no players at that time, so
@@ -159,6 +162,22 @@ public record FirstAdministrator(String name, String passwordHash) {
         } catch (IOException exception) {
             LOGGER.error(exception, "Delete {} by hand: the administrator has registered", data.resolve(FILE));
         }
+    }
+
+    /**
+     * Gives the account of this player the chosen password and the rights of an administrator. Call this only after the
+     * player has proved to know the password.
+     *
+     * @param player the player with the name of the administrator
+     * @param data   the data folder of the server
+     */
+    public void register(SPlayer player, Path data) {
+        player.setPassword(new MWPasswdRecord(player.getName(), IAuthenticator.ADMIN, passwordHash,
+              System.currentTimeMillis(), ""));
+        // before the file is gone, or nobody is the administrator after a crash
+        CampaignMain.campaignMain.forceSavePlayer(player);
+        delete(data);
+        LOGGER.info("{} is registered as the administrator", name);
     }
 
     /** @return {@code true} if this is the name of the administrator, in any case */

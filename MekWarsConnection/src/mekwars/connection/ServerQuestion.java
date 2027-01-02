@@ -43,7 +43,6 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComponent;
-import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -249,9 +248,7 @@ public final class ServerQuestion {
 
     private boolean show() {
         JOptionPane pane = createPane();
-        JDialog dialog = pane.createDialog(null, MESSAGES.getString(prefix + "title"));
-        dialog.setVisible(true);
-        dialog.dispose();
+        ConsoleDialog.show(pane, MESSAGES.getString(prefix + "title"));
         return pane.getValue() == btnConnect;
     }
 }

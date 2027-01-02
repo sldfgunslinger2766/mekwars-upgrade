@@ -66,6 +66,9 @@ public abstract class ConsoleLaf extends FlatDarkLaf {
             case CYAN -> Cyan.class.getName();
             case BLUE -> Blue.class.getName();
             case VIOLET -> Violet.class.getName();
+            case RED -> Red.class.getName();
+            case ORANGE -> Orange.class.getName();
+            case YELLOW -> Yellow.class.getName();
         };
     }
 
@@ -148,6 +151,36 @@ public abstract class ConsoleLaf extends FlatDarkLaf {
 
         public Violet() {
             super(WindowColor.VIOLET);
+        }
+    }
+
+    /** The theme with {@link WindowColor#RED}. */
+    public static final class Red extends ConsoleLaf {
+        @Serial
+        private static final long serialVersionUID = 1L;
+
+        public Red() {
+            super(WindowColor.RED);
+        }
+    }
+
+    /** The theme with {@link WindowColor#ORANGE}. */
+    public static final class Orange extends ConsoleLaf {
+        @Serial
+        private static final long serialVersionUID = 1L;
+
+        public Orange() {
+            super(WindowColor.ORANGE);
+        }
+    }
+
+    /** The theme with {@link WindowColor#YELLOW}. */
+    public static final class Yellow extends ConsoleLaf {
+        @Serial
+        private static final long serialVersionUID = 1L;
+
+        public Yellow() {
+            super(WindowColor.YELLOW);
         }
     }
 }

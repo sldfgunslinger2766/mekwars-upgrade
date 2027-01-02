@@ -48,7 +48,10 @@ public enum WindowColor {
     /** The color of MekHQ's newer windows. */
     CYAN(-1, 1),
     BLUE(215, 0.95f),
-    VIOLET(268, 0.8f);
+    VIOLET(268, 0.8f),
+    RED(2, 0.85f),
+    ORANGE(26, 0.95f),
+    YELLOW(48, 0.9f);
 
     /** The setting of the client with the name of the color. */
     public static final String SETTING = "WINDOW_COLOR";

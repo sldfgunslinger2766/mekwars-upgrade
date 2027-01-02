@@ -97,7 +97,8 @@ B. Send maps, pictures or other data
     client, for example client-files/data/boards.
  2. Players get them at their next start of the client.
  3. The picture of the splash screen is data/images/mekwarssplash.png. The
-    server wizard can set it. Square pictures of 660 x 660 fit best.
+    server wizard can set it. The window gets the shape of the picture.
+    Without this file, the splash screen has no picture.
 
 C. Replace a file
  1. Copy the new file over the old one in client-files.

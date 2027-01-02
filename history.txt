@@ -4,11 +4,11 @@ Updated to be compatible with openjdk11.  Please note new lib files both client 
 New MM 0.49
 
 ----------------
-+ The server creation wizard asks for the name and password of the administrator. This player is an administrator as soon as they
-  register, and nobody else can register the name. Only administrators can use adminpassword. A server that is set up without the
++ The server creation wizard asks for the name and password of the administrator. This player is an administrator at the first
+  sign-on with this password, without enrolling or registering, and nobody else can use the name. Only administrators can use adminpassword. A server that is set up without the
   wizard and has no administrator: stop it, change ADMINPASSWORD#200 to ADMINPASSWORD#2 in data/commands/commands.dat (the first
   start writes this file), start it, register, and enter /c adminpassword#level#NAME#200. Then set the level back to 200.
-+ The client has a new look, close to that of MekHQ. Players choose between "Console" (steel, cyan, blue or violet) and
++ The client has a new look, close to that of MekHQ. Players choose between "Console" (steel, cyan, blue, violet, red, orange or yellow) and
   "Classic" with the themes as before, and can switch on status colors for color blind players, all in the configuration.
   - The values of the player are in a bar at the top, and the tabs are above their content. Chat and player list can be
     hidden. The headquarters is called TO&E by default.
@@ -20,8 +20,10 @@ New MM 0.49
   - Operators can choose the picture of the splash screen in the Server Creation Wizard. The window
     gets the shape of the picture.
   - The wizard shows each step while it creates the server, and then starts the server without another click.
+  - Without a picture of the operator, the splash screen only shows the progress.
   - Clients get the splash screen of a server at the first login already, and keep the address and name for the next time.
   - New clients are muted. The sounds are in the configuration (Mute All Sounds), and players who have saved it keep theirs.
+  - The windows of the updater have the style and color of the client.
   - The title of the window is the name of the server. The version of the client is a switch in the configuration.
   - The map no longer shows all planets as changed after a restart of the server.
   - The login window opens again if the address of the server does not exist.

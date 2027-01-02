@@ -53,13 +53,18 @@
  * Our thanks to the original authors.
  */
 package mekwars.server.MWChatServer.commands;
+import java.nio.file.Path;
+import java.util.StringTokenizer;
+
 import megamek.logging.MMLogger;
 import mekwars.common.util.StringUtils;
 import mekwars.server.MWChatServer.auth.IAuthenticator;
 import mekwars.server.MWChatServer.auth.LockedAccountException;
 import mekwars.server.MWChatServer.auth.TooManyPasswordsException;
 import mekwars.server.campaign.CampaignMain;
+import mekwars.server.campaign.commands.EnrollCommand;
 import mekwars.server.campaign.saves.PlayerFiles;
+import mekwars.server.util.FirstAdministrator;
 
 /**
  * @author Steve Hawkins
@@ -155,7 +160,9 @@ public class SignOn extends CommandBase implements ICommands {
                       client.getUserId(),
                       false);
             } else {
-                CampaignMain.campaignMain.doLoginPlayer(username);
+                if (!enrollAdministrator(client)) {
+                    CampaignMain.campaignMain.doLoginPlayer(username);
+                }
                 CampaignMain.campaignMain.getOpsManager().doReconnectCheckOnPlayer(username);
                 if (client.getAccessLevel() < IAuthenticator.REGISTERED) {
                     CampaignMain.campaignMain.toUser(
@@ -197,6 +204,24 @@ public class SignOn extends CommandBase implements ICommands {
         }
 
         return false;
+    }
+
+    /**
+     * Gives the administrator of the server creation wizard an account at the first sign-on, and logs them in.
+     *
+     * @return {@code false} if this is another player, or somebody who has an account already
+     */
+    private static boolean enrollAdministrator(mekwars.server.MWChatServer.MWChatClient client) {
+        String name = client.getUserId();
+        boolean isNew = (client.getAccessLevel() >= IAuthenticator.ADMIN)
+                              && (CampaignMain.campaignMain.getPlayer(name) == null);
+        FirstAdministrator administrator = isNew ? FirstAdministrator.read(Path.of("data")) : null;
+        if ((administrator == null) || !administrator.hasName(name)) {
+            return false;
+        }
+        new EnrollCommand().process(new StringTokenizer(""), name);
+        // without an account, for example because there is no training faction, the player sees what to do
+        return CampaignMain.campaignMain.getPlayer(name) != null;
     }
 
     /** Lets somebody in as a guest whose password was not accepted. */

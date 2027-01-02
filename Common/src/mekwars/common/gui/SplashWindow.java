@@ -66,6 +66,7 @@ import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.SwingConstants;
 
+import jakarta.annotation.Nullable;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.threads.AnimationThread;
 
@@ -84,7 +85,6 @@ public class SplashWindow {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.SplashWindow");
 
     private static final File IMAGE_FOLDER = new File("data/images");
-    private static final int STANDARD_SIZE = 330;
     /** The largest picture of an operator, so that the window fits on small screens */
     private static final int MAX_WIDTH = 640;
     private static final int MAX_HEIGHT = 480;
@@ -158,7 +158,7 @@ public class SplashWindow {
         heading.add(WindowParts.createNote(MessageFormat.format(MESSAGES.getString("version"), IClient.CLIENT_VERSION)),
               BorderLayout.EAST);
 
-        picture.setIcon(createPicture(findPicture(IMAGE_FOLDER)));
+        showPicture(picture);
         picture.setBorder(WindowParts.createFrame(10));
 
         progress.setPreferredSize(new Dimension(CONTENT_WIDTH, PROGRESS_HEIGHT));
@@ -176,17 +176,22 @@ public class SplashWindow {
     }
 
     /**
-     * @param isStandard {@code true} for the picture that comes with the client
-     * @param width      the width of the picture
-     * @param height     the height of the picture
+     * @param width  the width of the picture
+     * @param height the height of the picture
      *
      * @return the size on the window, which adapts to the picture; large pictures become smaller and keep their shape
      */
-    static Dimension getPictureSize(boolean isStandard, int width, int height) {
-        int maxWidth = isStandard ? STANDARD_SIZE : MAX_WIDTH;
-        int maxHeight = isStandard ? STANDARD_SIZE : MAX_HEIGHT;
-        double scale = Math.min(1, Math.min((double) maxWidth / width, (double) maxHeight / height));
+    static Dimension getPictureSize(int width, int height) {
+        double scale = Math.min(1, Math.min((double) MAX_WIDTH / width, (double) MAX_HEIGHT / height));
         return new Dimension(Math.max(1, (int) Math.round(width * scale)), Math.max(1, (int) Math.round(height * scale)));
+    }
+
+    private static void showPicture(JLabel label) {
+        File picture = findPicture(IMAGE_FOLDER);
+        label.setVisible(picture != null);
+        if (picture != null) {
+            label.setIcon(createPicture(picture));
+        }
     }
 
     private static ImageIcon createPicture(File file) {
@@ -194,8 +199,7 @@ public class SplashWindow {
         if (picture.getIconWidth() <= 0) {
             return picture;
         }
-        boolean isStandard = file.getName().contains("-standard") || file.getName().endsWith(".gif");
-        Dimension size = getPictureSize(isStandard, picture.getIconWidth(), picture.getIconHeight());
+        Dimension size = getPictureSize(picture.getIconWidth(), picture.getIconHeight());
         picture.setImage(picture.getImage().getScaledInstance(size.width, size.height, Image.SCALE_SMOOTH));
         return picture;
     }
@@ -203,24 +207,23 @@ public class SplashWindow {
     /**
      * @param folder the folder with the pictures
      *
-     * @return the picture that the operator has chosen in the server wizard (PNG) or has sent (JPG), or else the
-     *       standard picture
+     * @return the picture that the operator has chosen in the server wizard (PNG) or has sent (JPG), or {@code null}.
+     *       The client has no picture of its own for now.
      */
-    static File findPicture(File folder) {
-        for (String name : List.of("mekwarssplash.png", "mekwarssplash.jpg", "mekwarssplash-standard.png")) {
+    static @Nullable File findPicture(File folder) {
+        for (String name : List.of("mekwarssplash.png", "mekwarssplash.jpg")) {
             File picture = new File(folder, name);
             if (picture.isFile()) {
                 return picture;
             }
         }
-        // clients that were installed earlier only have the old picture
-        return new File(folder, "mekwarssplash.gif");
+        return null;
     }
 
     /** Shows the picture that has just been saved for this server. */
     public void showNewPicture() {
         EventQueue.invokeLater(() -> {
-            pictureLabel.setIcon(createPicture(findPicture(IMAGE_FOLDER)));
+            showPicture(pictureLabel);
             splashWindow.pack();
             splashWindow.setLocationRelativeTo(null);
         });

@@ -44,6 +44,8 @@ import java.util.Properties;
 import mekwars.common.gui.ClientTheme;
 import mekwars.common.gui.WindowColor;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /** Tests that the updater, which cannot use the themes of the client, knows which of them are dark. */
 class DarkThemeTest {
@@ -67,12 +69,18 @@ class DarkThemeTest {
     }
 
     @Test
-    void hasTheDefaultColorOfTheClient() {
-        Map<String, Integer> steel = WindowColor.parse(null).getPalette();
-        DarkTheme theme = new DarkTheme();
-        assertEquals(new Color(steel.get("panel")), new Color(theme.getSecondary3().getRGB()));
-        assertEquals(new Color(steel.get("text")), new Color(theme.getBlack().getRGB()));
-        assertEquals(new Color(steel.get("accent")), new Color(theme.getPrimary1().getRGB()));
+    void unknownColorsAreTheDefault() {
+        assertEquals(new DarkTheme("steel").getPrimary1(), new DarkTheme("pink").getPrimary1());
+    }
+
+    @ParameterizedTest
+    @EnumSource(WindowColor.class)
+    void hasTheColorsOfTheClient(WindowColor color) {
+        Map<String, Integer> palette = color.getPalette();
+        DarkTheme theme = new DarkTheme(color.getSettingValue());
+        assertEquals(new Color(palette.get("panel")), new Color(theme.getSecondary3().getRGB()));
+        assertEquals(new Color(palette.get("text")), new Color(theme.getBlack().getRGB()));
+        assertEquals(new Color(palette.get("accent")), new Color(theme.getPrimary1().getRGB()));
     }
 
     @Test

@@ -76,7 +76,6 @@ import javax.swing.border.Border;
 public class SplashWindow {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.updaters.SplashWindow");
 
-    private static final int STANDARD_SIZE = 330;
     /** The largest picture of an operator, so that the window fits on small screens */
     private static final int MAX_WIDTH = 640;
     private static final int MAX_HEIGHT = 480;
@@ -123,7 +122,12 @@ public class SplashWindow {
         JLabel heading = new JLabel(MESSAGES.getString("heading"));
         heading.setFont(heading.getFont().deriveFont(Font.BOLD).deriveFont(Map.of(TextAttribute.TRACKING, LETTER_SPACING)));
 
-        JLabel imageLabel = new JLabel(createPicture(findPicture(new File("data/images"))), SwingConstants.CENTER);
+        File picture = findPicture(new File("data/images"));
+        JLabel imageLabel = new JLabel("", SwingConstants.CENTER);
+        imageLabel.setVisible(picture != null);
+        if (picture != null) {
+            imageLabel.setIcon(createPicture(picture));
+        }
         Border line = BorderFactory.createLineBorder(UIManager.getColor("controlShadow"));
         imageLabel.setBorder(BorderFactory.createCompoundBorder(line, BorderFactory.createEmptyBorder(10, 10, 10, 10)));
 
@@ -142,16 +146,13 @@ public class SplashWindow {
     }
 
     /**
-     * @param isStandard {@code true} for the picture that comes with the client
-     * @param width      the width of the picture
-     * @param height     the height of the picture
+     * @param width  the width of the picture
+     * @param height the height of the picture
      *
      * @return the size on the window, which adapts to the picture; large pictures become smaller and keep their shape
      */
-    static Dimension getPictureSize(boolean isStandard, int width, int height) {
-        int maxWidth = isStandard ? STANDARD_SIZE : MAX_WIDTH;
-        int maxHeight = isStandard ? STANDARD_SIZE : MAX_HEIGHT;
-        double scale = Math.min(1, Math.min((double) maxWidth / width, (double) maxHeight / height));
+    static Dimension getPictureSize(int width, int height) {
+        double scale = Math.min(1, Math.min((double) MAX_WIDTH / width, (double) MAX_HEIGHT / height));
         return new Dimension(Math.max(1, (int) Math.round(width * scale)), Math.max(1, (int) Math.round(height * scale)));
     }
 
@@ -160,8 +161,7 @@ public class SplashWindow {
         if (picture.getIconWidth() <= 0) {
             return picture;
         }
-        boolean isStandard = file.getName().contains("-standard") || file.getName().endsWith(".gif");
-        Dimension size = getPictureSize(isStandard, picture.getIconWidth(), picture.getIconHeight());
+        Dimension size = getPictureSize(picture.getIconWidth(), picture.getIconHeight());
         picture.setImage(picture.getImage().getScaledInstance(size.width, size.height, Image.SCALE_SMOOTH));
         return picture;
     }
@@ -169,18 +169,17 @@ public class SplashWindow {
     /**
      * @param folder the folder with the pictures
      *
-     * @return the picture that the operator has chosen in the server wizard (PNG) or has sent (JPG), or else the
-     *       standard picture
+     * @return the picture that the operator has chosen in the server wizard (PNG) or has sent (JPG), or {@code null}.
+     *       The client has no picture of its own for now.
      */
     static File findPicture(File folder) {
-        for (String name : List.of("mekwarssplash.png", "mekwarssplash.jpg", "mekwarssplash-standard.png")) {
+        for (String name : List.of("mekwarssplash.png", "mekwarssplash.jpg")) {
             File picture = new File(folder, name);
             if (picture.isFile()) {
                 return picture;
             }
         }
-        // clients that were installed earlier only have the old picture
-        return new File(folder, "mekwarssplash.gif");
+        return null;
     }
 
     public void dispose() {
