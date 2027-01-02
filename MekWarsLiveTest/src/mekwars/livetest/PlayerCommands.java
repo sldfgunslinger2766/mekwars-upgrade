@@ -147,7 +147,7 @@ final class PlayerCommands implements Runnable {
     private void execute(String command, String argument) throws IOException, InterruptedException {
         switch (command) {
             case "campaign" -> client.sendChat(IClient.CAMPAIGN_PREFIX + "c " + argument);
-            case "army" -> createArmy();
+            case "army" -> createArmy(argument.isBlank() ? Integer.MAX_VALUE : Integer.parseInt(argument));
             case "state" -> logState();
             case "host" -> client.startHost(false, true, false);
             case "stophost" -> client.stopHost();
@@ -157,6 +157,8 @@ final class PlayerCommands implements Runnable {
                 client.startClient(argument, true);
             }
             case "ready" -> battlePlayer.setReady(true);
+            case "damage" -> battlePlayer.damage(findBattle());
+            case "exchange" -> exchange(Integer.parseInt(argument));
             case "say" -> {
                 Client battle = findBattle();
                 if (battle == null) {
@@ -172,6 +174,12 @@ final class PlayerCommands implements Runnable {
         }
     }
 
+    /** Exchanges WP for SP. The client has to name the SP, as its window does. */
+    private void exchange(int warchestPoints) {
+        int supportPoints = client.getPlayer().getWarchest().toSupportPoints(warchestPoints);
+        client.sendChat(IClient.CAMPAIGN_PREFIX + "c exchangepoints#support#" + warchestPoints + '#' + supportPoints);
+    }
+
     private Client findBattle() {
         for (ClientThread battle : new ArrayList<>(client.getMMClients())) {
             if ((battle.getMMClient() != null) && battle.getMMClient().isConnected()) {
@@ -182,14 +190,14 @@ final class PlayerCommands implements Runnable {
     }
 
     /** Puts all units into one army. */
-    private void createArmy() throws InterruptedException {
+    private void createArmy(int mostUnits) throws InterruptedException {
         CPlayer campaignPlayer = client.getPlayer();
         client.sendChat(IClient.CAMPAIGN_PREFIX + "c createarmy#Test");
         for (int i = 0; (i < 40) && campaignPlayer.getArmies().isEmpty(); i++) {
             Thread.sleep(PAUSE);
         }
         int army = campaignPlayer.getArmies().getFirst().getID();
-        for (CUnit unit : new ArrayList<>(campaignPlayer.getHangar())) {
+        for (CUnit unit : campaignPlayer.getHangar().stream().limit(mostUnits).toList()) {
             client.sendChat(IClient.CAMPAIGN_PREFIX + "c exm#" + army + ",-1#" + unit.getId());
             Thread.sleep(PAUSE);
         }
@@ -206,8 +214,14 @@ final class PlayerCommands implements Runnable {
                                                      + campaignPlayer.getHangar().size() + " inarmy=");
         text.append(campaignPlayer.getArmies().isEmpty() ? 0
                           : campaignPlayer.getArmies().getFirst().getUnits().size());
+        text.append(" startforce=").append(campaignPlayer.getStartForce().isOpen() ? "open" : "closed")
+              .append(" month=").append(campaignPlayer.getCampaignMonth().number())
+              .append(" downtime=").append(campaignPlayer.getCampaignMonth().isDowntime())
+              .append(" wp=").append(campaignPlayer.getWarchest().warchestPoints())
+              .append(" sp=").append(campaignPlayer.getSupportPoints());
         for (CUnit unit : new ArrayList<>(campaignPlayer.getHangar())) {
-            text.append(" | ").append(unit.getModelName());
+            text.append(" | ").append(unit.getModelName()).append(" #").append(unit.getId()).append(' ')
+                  .append(unit.getPilot().getGunnery()).append('/').append(unit.getPilot().getPiloting());
         }
         log.add(text.toString());
     }

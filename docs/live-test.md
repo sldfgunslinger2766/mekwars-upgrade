@@ -23,8 +23,8 @@ It does not look at the pictures. Look at them yourself after changes of windows
 ## On GitHub
 
 "Actions", "Live Test on Linux", "Run workflow". Choose the branch. The page of the run shows the results; `live-test` at
-its end has the logs and the pictures. Pull requests that change the test run it, too. It plays twice at the same time:
-all programs in one network, and with a router.
+its end has the logs and the pictures. Pull requests that change the test run it, too. It plays three times at
+the same time: all programs in one network, with a router, and a Chaos Campaign.
 
 ## On your computer
 
@@ -37,6 +37,13 @@ java -jar MekWarsLiveTest/build/libs/MekWarsLiveTest.jar <new folder> <folder fo
 ```
 
 The second client is a copy of the first, `client2`.
+
+## A Chaos Campaign
+
+`-Dmekwars.livetest.chaos=true` before `-jar` loads the preset "Campaign Operations" and plays other steps after the
+players have joined: they choose their starting force, fight one battle for WP, exchange WP for SP and train a pilot in
+the downtime, let a unit be damaged in a battle against a bot, and repair it. The balances must be those of the preset.
+Then the server starts again, and everything has to be the same.
 
 ## With a router (UPnP)
 

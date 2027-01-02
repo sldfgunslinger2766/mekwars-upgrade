@@ -111,6 +111,7 @@ class RulePresetSelectorTest {
         settings.put("AllowSittingOut", "true");
         settings.put("BattlesPerMonth", "1");
         settings.put("AllowPersonalPilotQueues", "false");
+        settings.put("PlayersCanBuyPilotUpgrades", "false");
         for (RepairTimeSetting setting : RepairTimeSetting.values()) {
             settings.put(setting.getKey(), setting.getDefaultValue());
         }

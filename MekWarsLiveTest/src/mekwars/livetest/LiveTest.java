@@ -94,11 +94,24 @@ public final class LiveTest {
     private static final int STATUS_RESERVE = 2;
     private static final int STATUS_ACTIVE = 3;
     private static final int STATUS_FIGHTING = 4;
+    /** The WP after a battle without losses: 200 to enter it, 100 for the victory, 100 for the units that are left */
+    private static final int START_POINTS = 1000;
+    private static final int WINNER_POINTS = 1000;
+    private static final int LOSER_POINTS = 900;
+    /** The most that a player can exchange in a month */
+    private static final int EXCHANGED_POINTS = 100;
+    /** What three formations of four simple units get for these WP. It is also the price of a better piloting skill. */
+    private static final int SUPPORT_POINTS = 150;
+    /** The largest force for the start. Only the first units of it fight, so that the battles are short. */
+    private static final int START_UNITS = 12;
+    private static final int UNITS_IN_BATTLE = 4;
 
     private final Path install;
     private final Path work;
     private final Log log;
     private final HomeRouter router = new HomeRouter();
+    /** Plays two months of a Chaos Campaign with the supplied preset, instead of the battles of a Classic campaign. */
+    private final boolean isChaosCampaign = Boolean.getBoolean("mekwars.livetest.chaos");
     private final Map<String, String> results = new LinkedHashMap<>();
     private final List<Program> programs = new ArrayList<>();
     private Program server;
@@ -135,7 +148,9 @@ public final class LiveTest {
                                     && step("Start the server", this::startServer)
                                     && step("Start both clients, trust the server, load an update", this::startClients)
                                     && step("Sign up two players", this::signUp);
-            if (isReady) {
+            if (isReady && isChaosCampaign) {
+                playChaosCampaign();
+            } else if (isReady) {
                 step("Battle on a dedicated host", this::playOnDedicatedHost);
                 step("Battle on the host of a player", this::playOnPlayerHost);
                 step("Battle against a bot", this::playAgainstBot);
@@ -158,6 +173,18 @@ public final class LiveTest {
         }
         writeResults();
         return results.values().stream().allMatch("passed"::equals);
+    }
+
+    /** Each step needs the balances that the one before it has left. */
+    private void playChaosCampaign() throws InterruptedException {
+        boolean isPlayed = step("Month 1: a battle costs and brings WP", this::playFirstMonth)
+                                 && step("Downtime: exchange WP and train a pilot", this::trainInDowntime)
+                                 && step("Month 2: a damaged unit in a battle against a bot", this::damageUnit)
+                                 && step("Downtime: repair the unit for SP", this::repairInDowntime)
+                                 && step("The campaign is the same after a restart", this::restartCampaign);
+        if (isPlayed) {
+            step("Close the clients", this::closeClients);
+        }
     }
 
     private boolean step(String name, Step step) throws InterruptedException {
@@ -202,6 +229,15 @@ public final class LiveTest {
               "MaxNegativeBaysForActivation=-1",
               "BotDefenseEnabled=true", "BotDefenseDelay=20", "BotOnlyOperations=BotStrike", "BotHostMode=Process",
               "BotHostJoinTimeout=" + SECONDS_TO_RETURN, "DisconnectionAddUnitsDestroyed=0", "DisconnectionAddUnitsSalvage=1");
+        if (isChaosCampaign) {
+            Path preset = folder("client").resolve("data/rulepresets/Campaign Operations.xml");
+            String[] rules = Pattern.compile("<setting name=\"([^\"]+)\">([^<]*)</setting>")
+                                   .matcher(Files.readString(preset))
+                                   .results()
+                                   .map(setting -> setting.group(1) + '=' + setting.group(2))
+                                   .toArray(String[]::new);
+            append(folder("server").resolve("data/campaignconfig.txt"), rules);
+        }
         String operation = String.join("\n", "MinAttackerBV=0", "MaxAttackerBV=50000", "MaxBVDifference=50000",
               "BaseAttackerPayExperience=20", "BaseDefenderPayExperience=20",
               "BaseAttackerSalvagePercent=100", "BaseDefenderSalvagePercent=100", "");
@@ -332,20 +368,42 @@ public final class LiveTest {
     // Players
 
     private void signUp() throws IOException, InterruptedException {
-        signUp(attacker, ATTACKER, "Federated Suns");
-        signUp(defender, DEFENDER, "Draconis Combine");
+        signUp(attacker, ATTACKER, "Federated Suns",
+              List.of("Enforcer ENF-4R", "Valkyrie VLK-QA"));
+        signUp(defender, DEFENDER, "Draconis Combine",
+              List.of("Wolverine WVR-6K", "Panther PNT-9R"));
         savePictures("signed-up");
     }
 
-    private void signUp(Program client, String name, String faction) throws IOException, InterruptedException {
+    private void signUp(Program client, String name, String faction, List<String> startForce)
+          throws IOException, InterruptedException {
         client.send("campaign enroll");
         client.waitFor("WELCOME TO MEKWARS", SECONDS_FOR_ANSWER);
         client.send("campaign register#" + name + ',' + password(name));
         client.waitFor("successfully registered", SECONDS_FOR_ANSWER);
         client.send("campaign defect#" + faction + "#CONFIRM");
         waitForState(client, "faction=" + faction + ";");
-        client.send("army");
+        if (isChaosCampaign) {
+            chooseStartForce(client, startForce);
+        }
+        client.send(isChaosCampaign ? ("army " + UNITS_IN_BATTLE) : "army");
         client.waitFor("inarmy=[1-9]", SECONDS_FOR_HOST);
+    }
+
+    /**
+     * In a Chaos Campaign, players choose free units from the build tables of their faction before they can fight. The
+     * units of the attacker weigh at most 50 tons, so that the SP of one month are enough for each repair.
+     */
+    private void chooseStartForce(Program client, List<String> units) throws IOException, InterruptedException {
+        waitForState(client, " units=0 .*startforce=open");
+        for (int i = 0; i < START_UNITS; i++) {
+            client.send("campaign solcreateunit#" + units.get(i % units.size()) + ".mtf#0");
+            waitForState(client, " units=" + (i + 1) + ' ');
+        }
+        client.send("campaign activate#" + clientVersion());
+        client.waitFor("still choosing the force", SECONDS_FOR_ANSWER);
+        client.send("campaign startforce#ready");
+        waitForState(client, "startforce=closed month=1 downtime=false wp=" + START_POINTS + " sp=0 ");
     }
 
     private Matcher waitForState(Program client, String pattern) throws IOException, InterruptedException {
@@ -496,6 +554,92 @@ public final class LiveTest {
         if (remainingUnits != (units - 1)) {
             throw new IOException("The player had " + units + " units and now has " + remainingUnits);
         }
+    }
+
+    // Chaos Campaign
+
+    private void playFirstMonth() throws IOException, InterruptedException {
+        playOnPlayerHost();
+        waitForState(attacker, "month=1 downtime=true wp=" + WINNER_POINTS + " sp=0 ");
+        waitForState(defender, "month=1 downtime=true wp=" + LOSER_POINTS + " sp=0 ");
+        attacker.send("campaign activate#" + clientVersion());
+        attacker.waitFor("cannot fight during your downtime", SECONDS_FOR_ANSWER);
+    }
+
+    private void trainInDowntime() throws IOException, InterruptedException {
+        attacker.send("exchange " + EXCHANGED_POINTS);
+        int points = WINNER_POINTS - EXCHANGED_POINTS;
+        Matcher state = waitForState(attacker, "wp=" + points + " sp=" + SUPPORT_POINTS + " \\| [^|]*#(\\d+) 3/4");
+        attacker.send("campaign promotepilot#" + state.group(1) + "#piloting");
+        waitForState(attacker, "wp=" + points + " sp=0 .*#" + state.group(1) + " 3/3");
+        savePictures("trained");
+        attacker.send("campaign advancemonth");
+        waitForState(attacker, "month=2 downtime=false");
+    }
+
+    /** The player is the only human in this battle, so nobody else has to agree to a Game Master. */
+    private void damageUnit() throws IOException, InterruptedException {
+        int experience = getExperience(attacker);
+        startBattleWithBot();
+        attacker.send("say /gm");
+        attacker.waitFor("becomes Game Master", SECONDS_FOR_ANSWER);
+        attacker.send("damage");
+        attacker.waitFor("BATTLE round 3 MOVEMENT", SECONDS_FOR_BATTLE);
+        attacker.send("say /victory");
+        attacker.waitFor("BATTLE CHAT .*does not give up", SECONDS_FOR_ANSWER);
+        attacker.send("say /defeat");
+        finishBattle(attacker, experience);
+        // the loser keeps the reward for the units that are left
+        int points = (WINNER_POINTS - EXCHANGED_POINTS) - (START_POINTS - LOSER_POINTS);
+        waitForState(attacker, "month=2 downtime=true wp=" + points + " sp=0 ");
+    }
+
+    /** Asks for the price of each unit, until one is damaged. */
+    private void repairInDowntime() throws IOException, InterruptedException {
+        attacker.send("exchange " + EXCHANGED_POINTS);
+        String state = waitForState(attacker, " sp=" + SUPPORT_POINTS + " .*").group();
+        List<String> units = Pattern.compile("#(\\d+) ").matcher(state).results().map(unit -> unit.group(1)).toList();
+        for (String unit : units) {
+            attacker.send("campaign repairshop#repair#" + unit);
+            Matcher answer = attacker.waitFor("has no damage\\.|c (repairshop#repair#" + unit + "#(\\d+))",
+                  SECONDS_FOR_ANSWER);
+            if (answer.group(1) != null) {
+                attacker.send("campaign " + answer.group(1));
+                waitForState(attacker, " sp=" + (SUPPORT_POINTS - Integer.parseInt(answer.group(2))) + ' ');
+                attacker.send("campaign repairshop#repair#" + unit);
+                attacker.waitFor("has no damage\\.", SECONDS_FOR_ANSWER);
+                attacker.send("campaign advancemonth");
+                waitForState(attacker, "month=3 downtime=false");
+                return;
+            }
+        }
+        throw new IOException("No unit is damaged: " + state);
+    }
+
+    private void restartCampaign() throws IOException, InterruptedException {
+        String before = waitForState(attacker, "startforce=.*").group();
+        attacker.send("exit");
+        if (!attacker.waitForEnd(SECONDS_FOR_ANSWER)) {
+            throw new IOException("The client does not end");
+        }
+        defender.send("exit");
+        defender.waitForEnd(SECONDS_FOR_ANSWER);
+        server.stop();
+        startServer();
+        // The new clients would do all commands of the old ones again
+        Files.deleteIfExists(work.resolve(ATTACKER + ".commands"));
+        Files.deleteIfExists(work.resolve(DEFENDER + ".commands"));
+        attacker = startAgain("client", ATTACKER);
+        defender = startAgain("client2", DEFENDER);
+        waitForState(attacker, Pattern.quote(before));
+        waitForState(defender, "month=1 downtime=true wp=" + LOSER_POINTS + " sp=0 ");
+    }
+
+    private Program startAgain(String folderName, String player) throws IOException, InterruptedException {
+        Program client = startClient(folderName, player, List.of());
+        client.skipLog();
+        client.waitFor("STARTED", SECONDS_TO_READ_UNITS);
+        return client;
     }
 
     private void startBattleWithBot() throws IOException, InterruptedException {

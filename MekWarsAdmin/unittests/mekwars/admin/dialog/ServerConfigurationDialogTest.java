@@ -214,8 +214,9 @@ class ServerConfigurationDialogTest {
         pages.add(new CampaignMonthsPanel());
         pages.add(new ChaosCampaignPanel(List.of(List.of(ChaosSetting.Section.values()))));
         PilotsPanel pilots = new PilotsPanel(client);
+        List<String> pilotSettings = List.of("AllowPersonalPilotQueues", "PlayersCanBuyPilotUpgrades");
         for (String setting : RulePresetGroup.CHAOS_CAMPAIGN.getSettings()) {
-            JPanel page = setting.equals("AllowPersonalPilotQueues") ? pilots : pages;
+            JPanel page = pilotSettings.contains(setting) ? pilots : pages;
             assertNotNull(ServerConfigurationDialog.getFieldValue(page, setting), setting);
         }
 

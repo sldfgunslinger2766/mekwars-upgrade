@@ -106,8 +106,15 @@ class SuppliedRulePresetsTest {
             assertEquals(isExpected, entry.content().preset().values().containsKey(setting.getKey()), setting.getKey());
         }
         assertEquals("true", entry.content().preset().values().get("AllowPersonalPilotQueues"));
-        // the months already have an effect, so a preset must not switch them without being asked
-        assertFalse(entry.content().preset().values().containsKey("UseCampaignMonths"));
+        // without it, the prices for training have no effect
+        assertEquals("true", entry.content().preset().values().get("PlayersCanBuyPilotUpgrades"));
+    }
+
+    /** Battle of Tukayyid, p. 15, only knows the time between tracks. It says so, in case another preset came before it. */
+    @ParameterizedTest
+    @CsvSource({ "Campaign Operations, true", "Draconis Reach, true", "Hinterlands, true", "Tukayyid, false" })
+    void aPresetSwitchesTheCampaignMonths(String name, String isOn) throws IOException {
+        assertEquals(isOn, find(name).content().preset().values().get("UseCampaignMonths"));
     }
 
     /** With a preset, "Custom" begins as a copy of its system, and the operator changes what should be different. */

@@ -55,6 +55,8 @@ final class BattlePlayer {
     private static final int PAUSE_IN_LOBBY = 2_700;
     private static final int LONGEST_WALK = 5;
     private static final int FACINGS = 6;
+    /** Too little to destroy a unit, and a pilot survives a hit to the head */
+    private static final int DAMAGE = 10;
 
     private final Log log;
     private final Map<Client, String> phases = new HashMap<>();
@@ -110,6 +112,19 @@ final class BattlePlayer {
                 play(client, game, phase, entity);
             }
         }
+    }
+
+    /** Lets a bomb from orbit hit an own unit at the end of the round. The player must be the Game Master of the battle. */
+    void damage(Client client) {
+        for (Entity entity : client.getGame().getPlayerEntities(client.getLocalPlayer(), false)) {
+            Coords place = entity.getPosition();
+            if (place != null) {
+                log.add("DAMAGE " + entity.getShortName());
+                client.sendChat("/ob " + (place.getX() + 1) + ' ' + (place.getY() + 1) + ' ' + DAMAGE + " 1");
+                return;
+            }
+        }
+        log.add("ERROR in damage: no unit is on the map");
     }
 
     private void sendDone(Client client, long now) {

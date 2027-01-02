@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        network: [ one-network, home-router ]
+        network: [ one-network, home-router, chaos-campaign ]
     env:
       ROUTER: ${{ github.workspace }}/mekwars/MekWarsLiveTest/router/home-router.sh
 
@@ -69,11 +69,13 @@ jobs:
 
       - name: Play
         timeout-minutes: 45
-        if: matrix.network == 'one-network'
+        if: matrix.network != 'home-router'
+        env:
+          CHAOS_CAMPAIGN: ${{ matrix.network == 'chaos-campaign' }}
         run: |
           xvfb-run --auto-servernum --server-args='-screen 0 1600x1000x24' bash -c '
             openbox &
-            java -Dmekwars.livetest.screen=true -jar mekwars/MekWarsLiveTest/build/libs/MekWarsLiveTest.jar \
+            java -Dmekwars.livetest.screen=true "-Dmekwars.livetest.chaos=$CHAOS_CAMPAIGN" -jar mekwars/MekWarsLiveTest/build/libs/MekWarsLiveTest.jar \
               "$RUNNER_TEMP/live/install" "$RUNNER_TEMP/live/results"'
 
       - name: Play with a router

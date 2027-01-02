@@ -6,7 +6,9 @@
     <setting name="RepairTimeStandardUpTo">9</setting>
     <setting name="RepairTimeExtendedUpTo">11</setting>
     <setting name="RepairTimeOmniReady">false</setting>
+    <setting name="UseCampaignMonths">true</setting>
     <setting name="AllowPersonalPilotQueues">true</setting>
+    <setting name="PlayersCanBuyPilotUpgrades">true</setting>
     <setting name="CampaignSystem">ChaosCampaignMercenaries</setting>
     <setting name="StartForce">true</setting>
     <setting name="StartForceSkillCounted">false</setting>
