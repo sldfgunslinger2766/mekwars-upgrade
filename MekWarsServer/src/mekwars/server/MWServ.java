@@ -77,6 +77,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import megamek.codeUtilities.MathUtility;
 import megamek.logging.MMLogger;
 import mekwars.common.MMGame;
+import mekwars.common.campaign.battle.BattleFacts;
 import mekwars.common.campaign.clientutils.GameHost;
 import mekwars.common.campaign.operations.BattleRole;
 import mekwars.common.campaign.operations.BattleTicket;
@@ -1202,6 +1203,8 @@ public class MWServ {
                 getCampaign().doProcessAutomaticReport(result, name);
             } else if (task.equals(GameHost.GAME_MASTER_REPORT)) {
                 recordGameMaster(name, lineIn.substring(lineIn.indexOf('|') + 1));
+            } else if (task.equals(BattleFacts.COMMAND)) {
+                getCampaign().addBattleFacts(lineIn.substring(lineIn.indexOf('|') + 1), name);
             } else if (task.equals("IPU")) {// InProgressUpdate
                 String result = st.nextToken();
                 getCampaign().addInProgressUpdate(result, name);

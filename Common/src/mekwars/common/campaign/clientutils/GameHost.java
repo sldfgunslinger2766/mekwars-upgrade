@@ -66,6 +66,8 @@ import megamek.logging.MMLogger;
 import megamek.server.Server;
 import mekwars.common.MMGame;
 import mekwars.common.campaign.Buildings;
+import mekwars.common.campaign.battle.BattleFactRecorder;
+import mekwars.common.campaign.battle.BattleFacts;
 import mekwars.common.campaign.bot.PlayerBots;
 import mekwars.common.campaign.clientutils.protocol.CConnector;
 import mekwars.common.campaign.clientutils.protocol.IClient;
@@ -127,6 +129,8 @@ public abstract class GameHost implements GameListener, IGameHost {
     private volatile CampaignGameManager gameManager;
     /** Whether the campaign server has the result of the battle that was decided last */
     private boolean isResultReported = false;
+    /** Notes when the units are crippled or destroyed or leave; {@code null} until it is needed */
+    private BattleFactRecorder factRecorder;
     /** Whether the host is about to close */
     private volatile boolean isClosing = false;
     /** {@code true} from the order to restart until it happens */
@@ -241,6 +245,7 @@ public abstract class GameHost implements GameListener, IGameHost {
                 gameManager.revokeInvalidGameMaster();
             }
         }
+        reportFacts(e);
         try {
 
             /*
@@ -256,6 +261,28 @@ public abstract class GameHost implements GameListener, IGameHost {
         }// end try
         catch (Exception ex) {
             LOGGER.error(ex, "Error reporting game: {}", ex.getMessage());
+        }
+    }
+
+    private synchronized BattleFactRecorder getFactRecorder() {
+        if (factRecorder == null) {
+            factRecorder = new BattleFactRecorder();
+        }
+        return factRecorder;
+    }
+
+    /** Tells the campaign server what has happened to the units in the phase that has ended. */
+    private void reportFacts(GamePhaseChangeEvent event) {
+        Server server = myServer;
+        if ((server == null) || !(server.getGame() instanceof Game game)) {
+            return;
+        }
+        try {
+            getFactRecorder().changePhase(game, event.getOldPhase(), event.getNewPhase())
+                  .ifPresent(facts -> serverSend(facts.toMessage()));
+        } catch (RuntimeException exception) {
+            // the battle must go on
+            LOGGER.error(exception, "Unable to report the facts of the battle");
         }
     }
 
@@ -578,6 +605,11 @@ public abstract class GameHost implements GameListener, IGameHost {
 
         // get the entity
         Entity removedE = e.getEntity();
+        try {
+            getFactRecorder().remove(removedE);
+        } catch (RuntimeException exception) {
+            LOGGER.error(exception, "Unable to note the removal of {}", removedE.getDisplayName());
+        }
         if (PlayerBots.isBotOfPlayer(removedE.getOwner())) {
             return;
         }
@@ -661,6 +693,11 @@ public abstract class GameHost implements GameListener, IGameHost {
             return;
         }
         try {
+            // once more, because the connection can have been lost in between
+            BattleFacts facts = getFactRecorder().getAll();
+            if (facts != null) {
+                serverSend(facts.toMessage());
+            }
             sendGameReport();
         } catch (RuntimeException exception) {
             // it can be tried again before the host closes

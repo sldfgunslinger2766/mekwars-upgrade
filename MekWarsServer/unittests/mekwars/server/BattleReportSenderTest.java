@@ -47,9 +47,12 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 import mekwars.common.MMGame;
+import mekwars.common.campaign.battle.BattleFacts;
 import mekwars.server.campaign.CampaignMain;
 import mekwars.server.campaign.SPlayer;
 import mekwars.server.campaign.TestCampaign;
@@ -64,6 +67,7 @@ import org.junit.jupiter.api.Test;
 class BattleReportSenderTest {
     private static final String HOST = "[Dedicated] Galax";
     private static final String OTHER_HOST = "[Dedicated] Solaris";
+    private static final BattleFacts FACTS = new BattleFacts(true, 1, false, false, List.of());
     private static final String REPORT = "Hanse#GY*Hanse#AL*Katrina";
 
     private final TestCampaign campaign = new TestCampaign();
@@ -150,6 +154,34 @@ class BattleReportSenderTest {
     void hostThatAFighterHasJoinedCanReport() {
         server.clientRecieve("JG|" + HOST, "Hanse");
         assertAccepted(HOST);
+    }
+
+    private void sendFacts(String sender) {
+        doReturn(new TreeMap<>(Map.of(1, operation))).when(campaign.operations()).getRunningOps();
+        server.clientRecieve(FACTS.toMessage(), sender);
+    }
+
+    @Test
+    void factsOfTheHostAreKept() {
+        server.clientRecieve("JG|" + HOST, "Hanse");
+        sendFacts(HOST);
+        verify(operation).addBattleFacts(FACTS);
+    }
+
+    @Test
+    void factsOfOthersAreIgnored() {
+        server.clientRecieve("JG|" + HOST, "Hanse");
+        sendFacts(OTHER_HOST);
+        sendFacts("Katrina");
+        verify(operation, never()).addBattleFacts(any());
+    }
+
+    @Test
+    void damagedFactsAreIgnored() {
+        server.clientRecieve("JG|" + HOST, "Hanse");
+        doReturn(new TreeMap<>(Map.of(1, operation))).when(campaign.operations()).getRunningOps();
+        server.clientRecieve("BFR|nonsense", HOST);
+        verify(operation, never()).addBattleFacts(any());
     }
 
     @Test

@@ -76,6 +76,7 @@ import mekwars.common.Equipment;
 import mekwars.common.House;
 import mekwars.common.Influences;
 import mekwars.common.Planet;
+import mekwars.common.campaign.battle.BattleFacts;
 import mekwars.common.campaign.operations.Operation;
 import mekwars.common.chaos.ChaosRules;
 import mekwars.common.flags.PlayerFlags;
@@ -1051,6 +1052,33 @@ public final class CampaignMain implements Serializable {
         }
 
     }// end doProcessAutomaticReport
+
+    /**
+     * Keeps what a host reports about the units in a battle. Nobody else can report it, also no fighter.
+     *
+     * @param report   the text of {@link BattleFacts}
+     * @param hostName the name of the sender
+     */
+    public void addBattleFacts(String report, String hostName) {
+        ShortOperation battle = null;
+        for (ShortOperation operation : getOpsManager().getRunningOps().values()) {
+            if ((operation.getStatus() != ShortOperation.STATUS_FINISHED)
+                      && (operation.isBotBattle()
+                                || operation.isBattleHost(hostName, getServer().getIP(hostName)))
+                      && botPlayerManager.isReportAccepted(operation, hostName)) {
+                battle = operation;
+            }
+        }
+        if (battle == null) {
+            LOGGER.warn("Ignored facts from {}, which is not the host of a battle.", hostName);
+            return;
+        }
+        try {
+            battle.addBattleFacts(BattleFacts.parse(report));
+        } catch (IllegalArgumentException ex) {
+            LOGGER.warn(ex, "Ignored damaged facts from {}", hostName);
+        }
+    }
 
     /**
      * Method which pre-processes auto-disconnection info updates. Clients connected to a host send these updates when a
