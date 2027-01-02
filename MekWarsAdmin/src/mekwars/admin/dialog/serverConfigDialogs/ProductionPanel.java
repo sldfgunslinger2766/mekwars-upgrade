@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -165,6 +165,12 @@ public class ProductionPanel extends JPanel {
         prodMiscPanel.add(new JLabel(MESSAGES.getString("minPlanetOwnership"), SwingConstants.TRAILING));
         baseTextField.setToolTipText(MESSAGES.getString("theLeastAmountOfLandA.toolTip"));
         baseTextField.setName("MinPlanetOwnerShip");
+        prodMiscPanel.add(baseTextField);
+
+        baseTextField = new JTextField(5);
+        prodMiscPanel.add(new JLabel(MESSAGES.getString("territoryMajority"), SwingConstants.TRAILING));
+        baseTextField.setToolTipText(MESSAGES.getString("territoryMajority.toolTip"));
+        baseTextField.setName("TerritoryMajority");
         prodMiscPanel.add(baseTextField);
 
         baseTextField = new JTextField(5);

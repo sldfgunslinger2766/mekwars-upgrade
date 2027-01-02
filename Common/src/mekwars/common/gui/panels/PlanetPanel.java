@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -50,112 +50,191 @@
 
 package mekwars.common.gui.panels;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.GridBagLayout;
 import java.io.Serial;
+import java.text.MessageFormat;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
+import javax.swing.Box;
+import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
+import javax.swing.JMenuItem;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
+import javax.swing.UIManager;
 
+import jakarta.annotation.Nullable;
 import mekwars.common.House;
 import mekwars.common.Planet;
 import mekwars.common.campaign.clientutils.protocol.IClient;
-import mekwars.common.util.StringUtils;
+import mekwars.common.gui.AttackMenu;
+import mekwars.common.gui.InnerStellarMap;
+import mekwars.common.gui.StatusColors;
+import mekwars.common.gui.WindowParts;
+import mekwars.common.gui.starmap.MapBox;
+import mekwars.common.gui.starmap.MapWorld;
 
 /**
- * A small info box, shown in the corner of the stellar map ({@link CMapPanel}), that displays summary statistics
- * (name, owning faction, and factory count) for whichever {@link Planet} is currently selected on the map.
+ * A box in the corner of the stellar map ({@link CMapPanel}) that shows who controls the selected {@link Planet}, and
+ * what is on it.
  *
  * @author Imi
  */
 
-public class PlanetPanel extends JPanel {
+public class PlanetPanel extends MapBox {
 
     /** Serialization version identifier. */
     @Serial
     private static final long serialVersionUID = -2092699724451823560L;
-    /** The map this panel is attached to; used to look up the {@link mekwars.common.gui.InnerStellarMap}. */
+    private static final String OPEN_SETTING = "MAP_PLANET_OPEN";
+    private static final int WIDTH = 290;
+    private static final int LABEL_WIDTH = 82;
+    private static final int ROW_GAP = 4;
+    private static final int PART_GAP = 12;
+    private static final int COLOR_SIZE = 10;
+    private static final int BAR_HEIGHT = 12;
+    private static final int PERCENT = 100;
+
     private final CMapPanel map;
-    /** Connection/session handle used to resolve the owning house of the displayed planet. */
     private final IClient client;
-    /** Displays the planet's name. */
-    private final JLabel name;
-    //private JLabel position;
-    /** Displays the owning faction (or "Disputed"), colored to match that faction's map color. */
-    private final JLabel influence;
-    //private JLabel terrain;
-    /** Displays the planet's factory count. */
-    private final JLabel unitFactories;
-    /** The planet currently being displayed; {@code null} (or stale) until {@link #update(Planet)} is called. */
+    /** The planet currently being displayed; {@code null} until {@link #update(Planet)} is called. */
     private Planet planet;
 
     /**
-     * Builds the panel with placeholder ("???") labels; call {@link #update(Planet)} to populate real data once a
-     * planet has been selected on the map.
+     * Builds the panel with a hint; call {@link #update(Planet)} once a planet has been selected on the map.
      *
-     * @param panel  the owning map panel, used to resolve map coloring
+     * @param panel  the owning map panel
      * @param client used to resolve house/faction data when displaying ownership
      */
     PlanetPanel(CMapPanel panel, IClient client) {
+        super(MESSAGES.getString("title"), client.getConfig().isParam(OPEN_SETTING), isOpen -> {
+            client.getConfig().setParam(OPEN_SETTING, Boolean.toString(isOpen));
+            client.getConfig().saveConfig();
+        });
         this.client = client;
-
-        setForeground(Color.WHITE);
         this.map = panel;
-        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        setBorder(BorderFactory.createEmptyBorder(0, 5, 5, 5));
-        name = new WhiteLabel("Name: ???");
-
-        add(name);
-
-        influence = new WhiteLabel("Owner: ???");
-        add(influence);
-        unitFactories = new WhiteLabel("Factories: ???");
-        setOpaque(false);
-        add(unitFactories);
+        showHint();
     }
-    //private JLabel warehouses;
+
+    private void showHint() {
+        addRow(new JLabel(MESSAGES.getString("hint.select")), 0);
+        addRow(WindowParts.createNote(MESSAGES.getString("hint.move")), ROW_GAP);
+    }
+
+    @Override
+    public Dimension getPreferredSize() {
+        return new Dimension(WIDTH, super.getPreferredSize().height);
+    }
 
     /**
-     * Refreshes all displayed labels to reflect the given planet: name, factory count, and ownership. Ownership is
-     * shown as "Disputed" (in the server-configured disputed color) if there is no owning house, or if the owning
-     * house's influence on the planet is below {@link IClient#getMinPlanetOwnerShip(Planet)}; otherwise the owning
-     * faction's name is shown in that faction's map color.
-     * <p>
-     * As a side effect, this also resets the map control panel's bounds to a fixed 2000x2000 box (unrelated to
-     * planet display, presumably to ensure the control panel stays large enough to lay out its children).
+     * Shows the given planet.
      *
-     * @param planet the planet to display; must be non-null (its name/influence/factory count are read directly)
+     * @param planet the planet to display
      */
     public void update(Planet planet) {
         this.planet = planet;
-        name.setText(String.format("Name: %s", planet.getName()));
-        // influence
-        StringBuilder stringBuilder = new StringBuilder("<html><body>Owner: ");
-
-        Integer houseID = planet.getInfluence().getOwner();
-        House faction = null;
-
-        if (houseID != null) {
-            faction = client.getData().getHouse(houseID);
+        InnerStellarMap stellarMap = map.getMap();
+        House owner = stellarMap.findOwner(planet);
+        MapWorld world = stellarMap.findWorld(planet);
+        setTitle(planet.getName());
+        getContent().removeAll();
+        addValue("owner", (owner == null) ? MESSAGES.getString("owner.disputed") : owner.getName(),
+              (owner == null) ? StatusColors.parse(client.getConfigParam(StatusColors.SETTING))
+                                      .getColor(StatusColors.Meaning.WARNING, UIManager.getColor("Panel.background")) :
+                    null, 0);
+        addValue("position", String.format("%.0f / %.0f", planet.getPosition().x, planet.getPosition().y), null,
+              ROW_GAP);
+        if (planet.getFactoryCount() > 0) {
+            addValue("factories", String.valueOf(planet.getFactoryCount()), null, ROW_GAP);
         }
-
-        Color color;
-        String planetOwner;
-        if (faction == null ||
-                  planet.getInfluence().getInfluence(faction.getId()) < client.getMinPlanetOwnerShip(planet)) {
-            color = StringUtils.html2Color(client.getServerConfigs("DisputedPlanetColor"));
-            planetOwner = "Disputed";
-        } else {
-            color = StringUtils.html2Color(faction.getHouseColor());
-            planetOwner = faction.getName();
+        if (planet.getBaysProvided() > 0) {
+            addValue("warehouses", String.valueOf(planet.getBaysProvided()), null, ROW_GAP);
         }
-        stringBuilder.append("<font color=");
-        stringBuilder.append(StringUtils.color2html(map.getMap().adjustColor(color))).append(">");
-        stringBuilder.append("<b>").append(planetOwner).append("</b></font></body></html>");
-        this.influence.setText(stringBuilder.toString());
-        unitFactories.setText(String.format("Factories: %s", planet.getFactoryCount()));
+        if (world != null) {
+            addInfluence(world.shares());
+        }
+        addRow(createButtons(), PART_GAP);
+        revalidate();
+        repaint();
+    }
 
-        map.getMapControl().setBounds(0, 0, 2000, 2000);
+    private void addValue(String key, String text, @Nullable Color color, int distance) {
+        JPanel row = new JPanel(new BorderLayout());
+        JLabel label = new JLabel(MESSAGES.getString(key));
+        label.setForeground(WindowParts.getMutedColor());
+        label.setPreferredSize(new Dimension(LABEL_WIDTH, label.getPreferredSize().height));
+        JLabel value = new JLabel(text);
+        value.setFont(value.getFont().deriveFont(Font.BOLD));
+        if (color != null) {
+            value.setForeground(color);
+        }
+        row.add(label, BorderLayout.WEST);
+        row.add(value, BorderLayout.CENTER);
+        addRow(row, distance);
+    }
+
+    private void addInfluence(List<MapWorld.Share> shares) {
+        List<MapWorld.Share> all = new ArrayList<>(shares);
+        double rest = 1 - shares.stream().mapToDouble(MapWorld.Share::portion).sum();
+        if (Math.round(rest * PERCENT) > 0) {
+            all.add(new MapWorld.Share(MESSAGES.getString("influence.nobody"), WindowParts.getMutedColor(), rest));
+        }
+        addRow(WindowParts.createHeading(MESSAGES.getString("influence")), PART_GAP);
+        addRow(new InfluenceBar(all), ROW_GAP);
+        for (MapWorld.Share share : all) {
+            JPanel row = new JPanel(new BorderLayout(COLOR_SIZE, 0));
+            JLabel color = new JLabel();
+            color.setOpaque(true);
+            color.setBackground(share.color());
+            color.setPreferredSize(new Dimension(COLOR_SIZE, COLOR_SIZE));
+            JPanel colorPlace = new JPanel(new GridBagLayout());
+            colorPlace.add(color);
+            row.add(colorPlace, BorderLayout.WEST);
+            row.add(new JLabel(share.faction()), BorderLayout.CENTER);
+            row.add(new JLabel(MessageFormat.format(MESSAGES.getString("percent"),
+                  Math.round(share.portion() * PERCENT))), BorderLayout.EAST);
+            addRow(row, ROW_GAP);
+        }
+    }
+
+    private JPanel createButtons() {
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEADING, 0, 0));
+        JButton attack = new JButton(MESSAGES.getString("attack"));
+        attack.addActionListener(event -> showAttacks(attack));
+        JButton details = new JButton(MESSAGES.getString("details"));
+        details.addActionListener(event -> map.getMap().showPlanetInformation());
+        JButton center = new JButton(MESSAGES.getString("center"));
+        center.addActionListener(event -> {
+            map.getMap().activate(planet, true);
+            map.repaint();
+        });
+        for (JButton button : List.of(attack, details, center)) {
+            button.setFocusable(false);
+            buttons.add(button);
+            buttons.add(Box.createHorizontalStrut(2 * ROW_GAP));
+        }
+        return buttons;
+    }
+
+    /** Shows the same attacks as the menu of the map. */
+    private void showAttacks(JButton button) {
+        AttackMenu attacks = new AttackMenu(client, -1, planet.getName());
+        attacks.updateMenuItems(false);
+        JPopupMenu menu = attacks.getPopupMenu();
+        if (menu.getComponentCount() == 0) {
+            JMenuItem nothing = new JMenuItem(MESSAGES.getString("attack.none"));
+            nothing.setEnabled(false);
+            menu.add(nothing);
+        }
+        menu.show(button, 0, button.getHeight());
     }
 
     /**
@@ -172,19 +251,26 @@ public class PlanetPanel extends JPanel {
         this.planet = planet;
     }
 
-    /** A non-opaque {@link JLabel} with white foreground text, used so labels blend into the map's dark background. */
-    private static class WhiteLabel extends JLabel {
-        /** Serialization version identifier. */
-        @Serial
-        private static final long serialVersionUID = -8911863558331233209L;
+    /** A bar with the influence of each faction. */
+    private static class InfluenceBar extends JComponent {
+        private final transient List<MapWorld.Share> shares;
 
-        /**
-         * @param name the initial label text
-         */
-        WhiteLabel(String name) {
-            super(name);
-            setOpaque(false);
-            setForeground(java.awt.Color.WHITE);
+        InfluenceBar(List<MapWorld.Share> shares) {
+            this.shares = shares;
+            setBorder(BorderFactory.createLineBorder(UIManager.getColor("Component.borderColor")));
+            setPreferredSize(new Dimension(WIDTH, BAR_HEIGHT));
+            setMaximumSize(new Dimension(Integer.MAX_VALUE, BAR_HEIGHT));
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            double position = 0;
+            for (MapWorld.Share share : shares) {
+                int start = (int) Math.round(position * getWidth());
+                position += share.portion();
+                graphics.setColor(share.color());
+                graphics.fillRect(start, 0, (int) Math.round(position * getWidth()) - start, getHeight());
+            }
         }
     }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -51,14 +51,12 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.io.Serial;
-import java.text.MessageFormat;
 import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.ScrollPaneConstants;
@@ -76,7 +74,6 @@ import mekwars.common.gui.dialogs.CamoSelectionDialog;
 import mekwars.common.gui.dialogs.SolFreeBuildDialog;
 import mekwars.common.gui.models.MekTableModel;
 import mekwars.common.gui.models.UnitTable;
-import mekwars.common.util.CUnitComparator;
 import mekwars.common.util.UnitUtils;
 
 /**
@@ -113,7 +110,6 @@ public class CHQPanel extends JPanel {
     private JButton btnRemoveAllArmies;
     private JButton setCamoButton;
     /** Opens the menu for the order of the units in the hangar; its tooltip has the current one. */
-    private JButton sortButton;
     /** Only shown to players in the server's configured "newbie" house; resets their starting units. */
     private JButton newbieResetUnitsButton;
     private JButton repairAllUnitsButton;
@@ -155,7 +151,6 @@ public class CHQPanel extends JPanel {
         btnAddLance = new JButton();
         btnRemoveAllArmies = new JButton();
         setCamoButton = new JButton();
-        sortButton = new JButton();
         newbieResetUnitsButton = new JButton();
         repairAllUnitsButton = new JButton();
         reloadAllUnitsButton = new JButton();
@@ -177,9 +172,6 @@ public class CHQPanel extends JPanel {
         useAdvanceRepairs = client.isUsingAdvanceRepairs();
         MekTable.refreshModel();
         tblMeks.revalidate();
-        int sort = CUnitComparator.findHangarSort(client.getConfigParam("PRIMARY_HQ_SORT_ORDER"));
-        sortButton.setToolTipText(MessageFormat.format(MESSAGES.getString("sort.toolTip"),
-              CUnitComparator.HQ_SORT_NAMES.get(sort)));
         client.getPlayer().sortArmies();
     }
 
@@ -215,9 +207,6 @@ public class CHQPanel extends JPanel {
 
         btnAddLance.setText(MESSAGES.getString("createNewArmy"));
         btnAddLance.addActionListener(this::btnAddLanceActionPerformed);
-        sortButton.setText(MESSAGES.getString("sort"));
-        sortButton.addActionListener(event -> openSortMenu());
-        pnlMeksButtons.add(sortButton);
         pnlMeksButtons.add(btnAddLance);
 
         /*
@@ -283,12 +272,6 @@ public class CHQPanel extends JPanel {
     // solFreeBuildButton, etc.) without removing previously-added ones first; calling it more than once on the
     // same CHQPanel instance (its only current caller is createMeksPanel(), invoked once per init()/reinitialize()
     // cycle) would stack duplicate listeners and fire handlers multiple times per click.
-
-    /** The button is at the bottom of the window, so the menu opens above it. */
-    private void openSortMenu() {
-        JPopupMenu menu = mouseAdapter.createHangarSortMenu();
-        menu.show(sortButton, 0, sortButton.getHeight());
-    }
 
     /** Sends the "create army" campaign command using the configured default army name. */
     private void btnAddLanceActionPerformed(ActionEvent evt) {

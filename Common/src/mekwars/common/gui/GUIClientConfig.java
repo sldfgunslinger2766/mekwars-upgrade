@@ -328,6 +328,8 @@ public class GUIClientConfig implements IClientConfig, Serializable {
         defaults.setProperty("MAPTABVISIBLE", "YES");
         defaults.setProperty("MAPTABONCLICK", "YES");
         defaults.setProperty("MAPTABNAME", "Map");
+        defaults.setProperty("MAPLAYERSOPEN", "true");
+        defaults.setProperty("MAPPLANETOPEN", "true");
         defaults.setProperty("MAPINTOPROW", "NO");
         defaults.setProperty("MAPMNEMONIC", "A");
         defaults.setProperty("PLAYERPANELDIVIDER", "-1");

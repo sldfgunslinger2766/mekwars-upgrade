@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2004 Helge Richter (McWizard)
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -34,119 +34,80 @@
 
 package mekwars.common.gui.panels;
 
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.awt.Insets;
 import java.io.Serial;
+import java.util.List;
+import java.util.ResourceBundle;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
-import javax.swing.event.ChangeListener;
 
 import megamek.logging.MMLogger;
 import mekwars.common.CampaignData;
+import mekwars.common.Planet;
 import mekwars.common.campaign.clientutils.protocol.IClient;
 import mekwars.common.gui.CMainFrame;
 import mekwars.common.gui.InnerStellarMap;
+import mekwars.common.gui.starmap.LegendBox;
+import mekwars.common.gui.starmap.MapBox;
+import mekwars.common.gui.starmap.MapLayer;
+import mekwars.common.gui.starmap.WorldSearchField;
 
 /**
- * The "Map" tab of the MekWars client: hosts the interactive stellar map ({@link InnerStellarMap}), a zoom slider,
- * and an overlay panel showing stats for the currently-selected planet ({@link PlanetPanel}). This class itself
- * does no drawing; it lays out and wires together those three sub-components using absolute positioning
- * (a {@code null} layout manager), with bounds recalculated on resize via a {@link ComponentAdapter}.
- * <p>
- * The map is drawn online at demand. Hope the speed is ok.
+ * The "Map" tab of the MekWars client: the interactive stellar map ({@link InnerStellarMap}), and over it the box of the
+ * selected planet ({@link PlanetPanel}), the search, the layers, the legend and the buttons to zoom.
  *
  * @author Imi (immanuel.scholz@gmx.de)
  */
 
 public class CMapPanel extends JPanel {
     private static final MMLogger LOGGER = MMLogger.create(CMapPanel.class);
+    private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("mekwars.common.gui.starmap.StarMap");
 
     @Serial
     private static final long serialVersionUID = 5547551465585402891L;
+    private static final String LAYERS_SETTING = "MAP_LAYERS_OPEN";
+    private static final int EDGE = 12;
+    private static final int GAP = 8;
+    private static final int BUTTON_SIZE = 36;
+    /** The space for the scale in the lower left corner of the map. */
+    private static final int SCALE_HEIGHT = 50;
     /**
      * The main map
      */
     private final InnerStellarMap map;
-    /**
-     * The zoom slider
-     */
-    private final JSlider slider;
+    private final IClient client;
     /**
      * Statistics of the current selected planet.
      */
-    private final PlanetPanel planetPanel;
-    /**
-     * The map control in top left corner
-     */
-    private final JPanel mapControl;
-    /**
-     * A vector of all planets to be drawn at demand.
-     */
-    private final IClient client;
+    private PlanetPanel planetPanel;
+    private WorldSearchField search;
+    private JPanel filterPanel;
+    private JButton filterButton;
+    private MapBox layersBox;
+    private LegendBox legend;
+    private JPanel zoomButtons;
 
     /**
-     * Assembles the map control overlay (containing {@link #planetPanel} and {@link #slider}) plus the
-     * {@link InnerStellarMap} itself, wires a resize listener that keeps the map and slider bounds in sync with
-     * this panel's size, and — if the map tab is configured as initially visible — activates (selects) the
-     * previously-remembered planet from client config.
+     * Assembles the map with its controls, and — if the map tab is configured as initially visible — activates
+     * (selects) the previously-remembered planet from client config.
      *
      * @param client    used to read map/planet configuration and data
      * @param mainFrame the top-level client window, passed through to the map for dialog parenting etc.
-     * @param xsize     unused; the panel uses a {@code null} layout and is sized by its container instead
-     * @param ysize     unused; the panel uses a {@code null} layout and is sized by its container instead
+     * @param xsize     unused; the panel is sized by its container instead
+     * @param ysize     unused; the panel is sized by its container instead
      */
     public CMapPanel(IClient client, CMainFrame mainFrame, int xsize, int ysize) {
         this.client = client;
         setLayout(null);
-        mapControl = new javax.swing.JPanel();
-        mapControl.setOpaque(false);
-        mapControl.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        add(mapControl);
-
-        mapControl.setLayout(new javax.swing.BoxLayout(mapControl, javax.swing.BoxLayout.Y_AXIS));
-
-        // ISMap
         map = new InnerStellarMap(this, this.client, mainFrame);
-
-        // planet info
-        planetPanel = new PlanetPanel(this, this.client);
-        mapControl.add(planetPanel);
-        planetPanel.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
-        planetPanel.setAlignmentY(java.awt.Component.TOP_ALIGNMENT);
-
-        // zoom slider
-        slider = new CMapPanel.ZoomSlider();
-        slider.setValue((int) Math.round(50 / map.getConf().getScale()));
-        slider.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
-        slider.setAlignmentY(java.awt.Component.TOP_ALIGNMENT);
-        slider.setOpaque(false);
-        slider.setMajorTickSpacing(slider.getMaximum() / 5);
-        slider.setMinorTickSpacing(slider.getMaximum() / 10);
-        slider.setPaintTicks(true);
-        add(slider);
-        add(map);
-
-        // Keep the map filling this panel and the slider pinned to the top-right corner as the panel is resized
-        // or first shown.
-        addComponentListener(new ComponentAdapter() {
-            @Override
-            public void componentResized(ComponentEvent componentEvent) {
-                map.setSize(componentEvent.getComponent().getSize());
-                slider.setBounds(componentEvent.getComponent().getWidth() - 155,
-                      5,
-                      150,
-                      slider.getPreferredSize().height);
-            }
-
-            @Override
-            public void componentShown(ComponentEvent componentEvent) {
-                map.setSize(componentEvent.getComponent().getSize());
-                slider.setBounds(componentEvent.getComponent().getWidth() - 155,
-                      5,
-                      150,
-                      slider.getPreferredSize().height);
-            }
-        });
+        createControls();
 
         //if the map is visible, select the correct planet last (since this involves several updates)
         if (client.getConfig().isParam("MAP_TAB_VISIBLE")) {
@@ -159,6 +120,139 @@ public class CMapPanel extends JPanel {
 
     }
 
+    /** Creates everything over the map, with the colors of the active theme. */
+    private void createControls() {
+        Planet planet = (planetPanel == null) ? null : planetPanel.getPlanet();
+        removeAll();
+        planetPanel = new PlanetPanel(this, client);
+        search = new WorldSearchField(this::getWorldNames, this::selectWorld);
+        filterButton = new JButton();
+        filterButton.setFocusable(false);
+        filterButton.addActionListener(event -> map.showFilterMenu(filterButton));
+        filterPanel = new JPanel(new BorderLayout());
+        filterPanel.add(filterButton);
+        layersBox = createLayersBox();
+        legend = new LegendBox();
+        zoomButtons = new JPanel(new GridLayout(0, 1, 0, GAP / 2));
+        zoomButtons.setOpaque(false);
+        zoomButtons.add(createZoomButton("+", "zoomIn.toolTip", map::zoomIn));
+        zoomButtons.add(createZoomButton("\u2013", "zoomOut.toolTip", map::zoomOut));
+        zoomButtons.add(createZoomButton("\u25A3", "zoomFit.toolTip", map::showAllWorlds));
+        for (Component part : List.of(search, filterPanel, planetPanel, layersBox, legend, zoomButtons, map)) {
+            add(part);
+        }
+        if (planet != null) {
+            planetPanel.update(planet);
+        }
+        updateControls();
+    }
+
+    private MapBox createLayersBox() {
+        return new MapBox(MESSAGES.getString("layers"), client.getConfig().isParam(LAYERS_SETTING), isOpen -> {
+            client.getConfig().setParam(LAYERS_SETTING, Boolean.toString(isOpen));
+            client.getConfig().saveConfig();
+        }) {
+            {
+                for (MapLayer layer : map.getAvailableLayers()) {
+                    JCheckBox box = new JCheckBox(layer.toString());
+                    box.setModel(map.getLayerModel(layer));
+                    box.setFocusable(false);
+                    addRow(box, 0);
+                }
+            }
+        };
+    }
+
+    private static JButton createZoomButton(String text, String toolTip, Runnable action) {
+        JButton button = new JButton(text);
+        button.setToolTipText(MESSAGES.getString(toolTip));
+        button.setFont(button.getFont().deriveFont(Font.BOLD, button.getFont().getSize2D() + 4));
+        button.setPreferredSize(new Dimension(BUTTON_SIZE, BUTTON_SIZE));
+        button.setMargin(new Insets(0, 0, 0, 0));
+        button.setFocusable(false);
+        button.addActionListener(event -> action.run());
+        return button;
+    }
+
+    private List<String> getWorldNames() {
+        return getData().getAllPlanets().stream().filter(planet -> !planet.isConnector()).map(Planet::getName).toList();
+    }
+
+    private void selectWorld(String name) {
+        Planet planet = getData().getPlanetByName(name);
+        if (planet != null) {
+            map.setSelectedPlanet(planet);
+            map.activate(planet, true);
+            repaint();
+        }
+    }
+
+    /** Shows the current filters, layers and data in the controls. */
+    public void updateControls() {
+        if (legend == null) {
+            return;
+        }
+        filterButton.setText(MESSAGES.getString(map.isShowingAllWorlds() ? "show.all" : "show.some"));
+        legend.setVisible(map.getLayerModel(MapLayer.LEGEND).isSelected());
+        Planet selected = planetPanel.getPlanet();
+        if (selected != null) {
+            // new data can have a new object for the same planet
+            Planet current = getData().getPlanet(selected.getId());
+            if (current != null) {
+                planetPanel.update(current);
+            }
+        }
+        revalidate();
+    }
+
+    @Override
+    public void updateUI() {
+        super.updateUI();
+        if (legend != null) {
+            createControls();
+        }
+    }
+
+    /** The controls are over the map, so Swing has to draw them after it. */
+    @Override
+    public boolean isOptimizedDrawingEnabled() {
+        return false;
+    }
+
+    @Override
+    public void doLayout() {
+        int width = getWidth();
+        int height = getHeight();
+        map.setBounds(0, 0, width, height);
+        place(planetPanel, EDGE, EDGE, height - (2 * EDGE));
+        place(layersBox, width - EDGE - layersBox.getPreferredSize().width, EDGE, height - (2 * EDGE));
+
+        int searchWidth = search.getPreferredSize().width;
+        int filterWidth = filterPanel.getPreferredSize().width;
+        int left = planetPanel.getX() + planetPanel.getWidth() + EDGE;
+        int searchX = Math.max(left, (width - searchWidth - filterWidth) / 2);
+        place(search, searchX, EDGE, height - (2 * EDGE));
+        place(filterPanel, searchX + searchWidth, EDGE, height);
+
+        int zoomHeight = zoomButtons.getPreferredSize().height;
+        int zoomX = width - EDGE - zoomButtons.getPreferredSize().width;
+        int zoomY = height - EDGE - zoomHeight;
+        if (zoomY < (layersBox.getY() + layersBox.getHeight() + GAP)) {
+            zoomX = layersBox.getX() - GAP - zoomButtons.getPreferredSize().width;
+        }
+        place(zoomButtons, zoomX, zoomY, zoomHeight);
+
+        int legendHeight = legend.getPreferredSize().height;
+        int legendY = height - SCALE_HEIGHT - legendHeight;
+        boolean isBesidePlanet = legendY < (planetPanel.getY() + planetPanel.getHeight() + GAP);
+        place(legend, isBesidePlanet ? left : EDGE, Math.max(EDGE, legendY), height - (2 * EDGE));
+    }
+
+    private static void place(Component part, int x, int y, int maxHeight) {
+        Dimension size = part.getPreferredSize();
+        part.setBounds(x, y, size.width, Math.min(size.height, maxHeight));
+    }
+
     /**
      * @return Returns the data.
      */
@@ -167,10 +261,13 @@ public class CMapPanel extends JPanel {
     }
 
     /**
-     * @return Returns the slider.
+     * @return a slider without any effect
+     *
+     * @deprecated the map has buttons to zoom; use {@link InnerStellarMap#zoomIn()} and {@link InnerStellarMap#zoomOut()}
      */
-    public javax.swing.JSlider getSlider() {
-        return slider;
+    @Deprecated(since = "0.8.0", forRemoval = true)
+    public JSlider getSlider() {
+        return new JSlider();
     }
 
     /**
@@ -181,10 +278,13 @@ public class CMapPanel extends JPanel {
     }
 
     /**
-     * @return Returns the mapControl.
+     * @return the box of the selected planet
+     *
+     * @deprecated use {@link #getPPanel()}
      */
+    @Deprecated(since = "0.8.0", forRemoval = true)
     public JPanel getMapControl() {
-        return mapControl;
+        return planetPanel;
     }
 
     /**
@@ -192,36 +292,5 @@ public class CMapPanel extends JPanel {
      */
     public InnerStellarMap getMap() {
         return map;
-    }
-
-    /**
-     * A {@link JSlider} that controls the stellar map's zoom level. Slider values are inversely related to the
-     * map's scale factor (higher slider value = more zoomed in), via {@code scale = 50 / value}; range and default
-     * value/midpoint come from the map's configuration ({@code getReverseScaleMin()}/{@code getReverseScaleMax()}).
-     */
-    private class ZoomSlider extends JSlider implements ChangeListener {
-        /** Serialization version identifier. */
-        @Serial
-        private static final long serialVersionUID = -2214264904474265394L;
-
-        /** Builds the slider with range and initial value derived from the map's configured zoom limits. */
-        ZoomSlider() {
-            super(HORIZONTAL, map.getConf().getReverseScaleMin(), map.getConf().getReverseScaleMax(),
-                  map.getConf().getReverseScaleMin() +
-                        (map.getConf().getReverseScaleMax() - map.getConf().getReverseScaleMin()) / 2);
-            addChangeListener(this);
-        }
-
-        /**
-         * Applies the slider's current value to the map's scale (inversely: {@code 50 / value}) and repaints the
-         * enclosing {@link CMapPanel}.
-         *
-         * @param e the slider change event (unused; current value is read via {@link #getValue()})
-         */
-        @Override
-        public void stateChanged(javax.swing.event.ChangeEvent e) {
-            map.setScale(50 / (double) getValue());
-            CMapPanel.this.repaint();
-        }
     }
 }

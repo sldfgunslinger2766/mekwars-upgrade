@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -34,6 +34,8 @@
 package mekwars.common.gui;
 
 import java.awt.Point;
+
+import mekwars.common.gui.starmap.MapLayer;
 
 /**
  * Holds the display/configuration state for the MekWars in-game star map (rendered by {@code InnerStellarMap}):
@@ -84,13 +86,8 @@ public final class InnerStellarMapConfig {
      * The maps background color
      */
     private String backgroundColor = "#000000";
-    /**
-     * Various per-layer display toggles for the map (e.g. planet names, faction control coloring, factories,
-     * warehouses, ranges, recent changes). Note: the array has 8 elements but only 6 names are listed in this
-     * comment, so the mapping of index to meaning for all 8 slots is not fully documented here; consult the
-     * {@code InnerStellarMap} rendering code for the authoritative index-to-purpose mapping.
-     */
-    private boolean[] display = new boolean[] { true, false, true, true, true, true, true, true };
+    /** Whether each {@link MapLayer} is shown, in the order of the layers. */
+    private boolean[] display = MapLayer.createDefaults();
     /**
      * The actual scale factor. 1.0 for default, higher means bigger.
      */

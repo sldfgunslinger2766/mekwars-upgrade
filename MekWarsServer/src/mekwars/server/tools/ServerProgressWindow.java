@@ -98,6 +98,8 @@ final class ServerProgressWindow extends JFrame {
         super(FactionGeneratorMessages.get("wizard.creating"));
         this.onCancel = onCancel;
         setUndecorated(true);
+        // otherwise it is easy to miss behind other windows, and nothing else shows that the program works
+        setAlwaysOnTop(true);
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             @Override
@@ -232,6 +234,7 @@ final class ServerProgressWindow extends JFrame {
      */
     void showResult(String text, boolean isSuccess) {
         progressBar.setIndeterminate(false);
+        setAlwaysOnTop(false);
         progressBar.setValue(isSuccess ? progressBar.getMaximum() : progressBar.getMinimum());
         button.setText(FactionGeneratorMessages.get("wizard.close"));
         button.setEnabled(true);

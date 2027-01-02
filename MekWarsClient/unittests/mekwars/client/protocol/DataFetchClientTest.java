@@ -335,6 +335,39 @@ class DataFetchClientTest {
         assertEquals(java.util.Set.of(1), fetcher.getChangesSinceLastRefresh().keySet());
     }
 
+    @Test
+    void readingAnUpdateChangesNothingYet() throws IOException, java.text.ParseException {
+        mekwars.common.CampaignData data = new mekwars.common.CampaignData();
+        data.addPlanet(planet(1, 100));
+        answerWithPlanets(false, planet(1, 60));
+
+        DataFetchClient.PlanetsUpdate update = fetcher.readPlanetsUpdate(data, 5_000);
+
+        assertFalse(update.isEmpty());
+        assertEquals(100, data.getPlanet(1).getInfluence().getInfluence(1));
+        assertTrue(fetcher.getChangesSinceLastRefresh().isEmpty());
+        assertNull(fetcher.getLastTimestamp());
+    }
+
+    @Test
+    void anUpdateWithoutPlanetsIsEmpty() throws IOException, java.text.ParseException {
+        answerWithPlanets(false);
+
+        assertTrue(fetcher.readPlanetsUpdate(new mekwars.common.CampaignData(), 5_000).isEmpty());
+    }
+
+    @Test
+    void planetsThatNoLongerExistDisappear() {
+        mekwars.common.CampaignData data = new mekwars.common.CampaignData();
+        data.addPlanet(planet(1, 100));
+        data.addPlanet(planet(2, 100));
+        answerWithPlanets(true, planet(2, 100));
+
+        assertTrue(fetcher.getPlanetsUpdate(data));
+
+        assertEquals(List.of(2), data.getAllPlanets().stream().map(mekwars.common.Planet::getId).toList());
+    }
+
     private static mekwars.common.Planet planet(int id, int influence) {
         return new mekwars.common.Planet(id, "Planet " + id, new mekwars.common.util.Position(id, id),
               new mekwars.common.Influences(new java.util.HashMap<>(Map.of(1, influence))));

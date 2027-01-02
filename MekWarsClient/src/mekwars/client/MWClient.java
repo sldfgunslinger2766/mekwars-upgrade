@@ -58,6 +58,7 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.nio.file.Path;
 import java.text.MessageFormat;
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -177,6 +178,10 @@ public final class MWClient extends GameHost implements IClient {
     CampaignData data = null;
     DataFetchClient dataFetcher;
     Thread updateDataFetcher;
+    /** How long to wait for changes of the map, in milliseconds. */
+    private static final int MAP_TIMEOUT = 10_000;
+    /** Asks for changes of the map, see {@link #updateMap()}; only used by one thread. */
+    private DataFetchClient mapFetcher;
     TimeOutThread TO;
     List<CUser> Users;
     List<ClientThread> mmClientThreads = new ArrayList<>();
@@ -2269,6 +2274,41 @@ public final class MWClient extends GameHost implements IClient {
                   .dataFetched(changesSinceLastRefresh);
         }
         LOGGER.info("update for new planet data finished");
+    }
+
+    @Override
+    public void updateMap() {
+        CampaignData currentData = data;
+        if ((currentData == null) || (dataFetcher == null) || (Status == STATUS_DISCONNECTED)
+                  || (dataFetcher.getLastTimestamp() == null)) {
+            return;
+        }
+        // a connection of its own: others can use that of dataFetcher meanwhile
+        if (mapFetcher == null) {
+            mapFetcher = new DataFetchClient(Integer.parseInt(Config.getParam("DATAPORT")), MAP_TIMEOUT);
+            mapFetcher.setData(Config.getParam("SERVERIP"), getCacheDir());
+        }
+        Date timestamp = dataFetcher.getLastTimestamp();
+        mapFetcher.setLastTimestamp(timestamp);
+        try {
+            DataFetchClient.PlanetsUpdate update = mapFetcher.readPlanetsUpdate(currentData, MAP_TIMEOUT);
+            if (update.isEmpty()) {
+                return;
+            }
+            synchronized (this) {
+                if ((data != currentData) || !timestamp.equals(dataFetcher.getLastTimestamp())) {
+                    // somebody else has asked for the changes meanwhile
+                    return;
+                }
+                dataFetcher.applyPlanetsUpdate(currentData, update);
+            }
+            if (getMainFrame() != null) {
+                getMainFrame().getMainPanel().getMapPanel().getMap()
+                      .dataFetched(dataFetcher.getChangesSinceLastRefresh());
+            }
+        } catch (IOException | ParseException | RuntimeException ex) {
+            LOGGER.warn("The map could not be updated: {}", ex.toString());
+        }
     }
 
     @Override

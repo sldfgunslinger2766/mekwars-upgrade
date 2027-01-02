@@ -12,7 +12,7 @@ Instructions for operators: MekWars/server-dist/docs/StaticMaps.txt
 
 WHAT YOU CAN SET
 ----------------
-Planet editor, tab "Terrain":
+System Editor, tab "Terrain":
  * "Add Static Map" adds a continent with a board to any planet. Select the
    climate and enter the chance first. "Save" sends it to the server.
  * Command: admincreateterrain#Planet#Static Map: folder/board#Climate#Chance
@@ -72,7 +72,7 @@ CHECKS
 NOT TESTED YET
 --------------
  * A real battle on a static map with a server, a host and players.
- * "Add Static Map" in the planet editor, and the picker with the list from a
+ * "Add Static Map" in the System Editor, and the picker with the list from a
    running server.
 
 
@@ -81,7 +81,7 @@ GOOD TO KNOW
  * The server needs the boards too. A server folder from an older build may not
    have data/boards; "gradlew installServer" adds it.
  * Your own boards must be on the server, all clients and all dedicated hosts.
- * The planet editor reloads the planet right after "Save", maybe before the
+ * The System Editor reloads the planet right after "Save", maybe before the
    server is done. If the new continent is missing, do not save again: that
    would remove it. Close the editor, right-click the map, choose "Refresh" and
    open the editor again.

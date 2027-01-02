@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2026-2027 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MekWars.
  *
@@ -279,6 +279,15 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
         return menu;
     }
 
+    /** @return the same menu as a part of the menus of the units and empty places in the hangar */
+    private JMenu createHangarSortSubmenu() {
+        JMenu menu = new JMenu(MESSAGES.getString("sortHangar"));
+        for (Component level : createHangarSortMenu().getComponents()) {
+            menu.add(level);
+        }
+        return menu;
+    }
+
     private JMenu createHangarSortMenu(String titleKey, String setting, String command) {
         JMenu menu = new JMenu(MESSAGES.getString(titleKey));
         int current = CUnitComparator.findHangarSort(chqPanel.getClient().getConfigParam(setting));
@@ -312,9 +321,9 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
      *   unit, C3 link/unlink, View/Customize Unit, Auto Eject toggle, Set/Remove Commander).</li>
      *   <li>Otherwise (a hangar-only unit cell, below the army rows): the hangar unit context menu (View/
      *   Customize Unit, Repairs submenu, Auto Eject toggle, Maintain/Unmaintained, RePod, Transactions
-     *   submenu, Pilot submenu, Show To Faction, Remove From All).</li>
-     *   <li>An empty hangar bay cell (only the first free bay): "Sell Excess Bays" (advanced repairs) or
-     *   "Fire Excess Techs" (simple repairs).</li>
+     *   submenu, Pilot submenu, Show To Faction, Remove From All, sort order).</li>
+     *   <li>An empty hangar bay cell: the sort order, and for the first free bay "Sell Excess Bays" (advanced
+     *   repairs) or "Fire Excess Techs" (simple repairs).</li>
      * </ol>
      * Every {@link JMenuItem} built here has {@code this} added as its {@link ActionListener} and an
      * {@code actionCommand} string encoding, pipe-delimited, the command mnemonic dispatched by
@@ -1743,17 +1752,18 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                         menuItem.setEnabled(false);
                     }
 
+                    popup.addSeparator();
+                    popup.add(createHangarSortSubmenu());
                     popup.show(mouseEvent.getComponent(), mouseEvent.getX(), mouseEvent.getY());
-                // Branch 5: hangar cell is empty AND the player still has at least one free bay -> offer to
-                // pare down unused bay capacity, but only from the single cell that represents the very
-                // first free (unoccupied) bay slot, to avoid repeating the option on every empty cell.
-                } else if ((chqPanel.getPlayer().getFreeBays() > 0)
-                                 && SupportPrices.isOffered(chqPanel.getClient(), "FIRETECHS")) {
+                // Branch 5: hangar cell is empty -> sort order, and if it is the first free bay, an offer to pare down
+                // unused bay capacity
+                } else {
                     int hangerNum = (((row - chqPanel.getMekTable().getRowsForArmies()) *
                                             (chqPanel.getMekTable().getColumnCount() - 1)) +
                                            col) - 1;
-                    if (hangerNum == chqPanel.getClient().getPlayer().getHangar().size()) {// only
-                        // show in first free cell
+                    if ((chqPanel.getPlayer().getFreeBays() > 0)
+                              && SupportPrices.isOffered(chqPanel.getClient(), "FIRETECHS")
+                              && (hangerNum == chqPanel.getClient().getPlayer().getHangar().size())) {
                         if (chqPanel.useAdvanceRepairs()) {
                             menuItem = new JMenuItem(MESSAGES.getString("sellExcessBays"));
                             menuItem.setActionCommand("SEB");
@@ -1763,8 +1773,10 @@ public class MekTableMouseAdapter extends MouseInputAdapter implements ActionLis
                         }
                         menuItem.addActionListener(this);
                         popup.add(menuItem);
-                        popup.show(mouseEvent.getComponent(), mouseEvent.getX(), mouseEvent.getY());
+                        popup.addSeparator();
                     }
+                    popup.add(createHangarSortSubmenu());
+                    popup.show(mouseEvent.getComponent(), mouseEvent.getX(), mouseEvent.getY());
                 }
             }
         }
